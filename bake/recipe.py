@@ -5,7 +5,7 @@ tools/height_quick_world.sh run what this returns (and `release.sh --dry-run` pr
 recipe is added here once; docs/current/bake-pipeline.md points at `release.sh --dry-run`.
 
 Tiers of command():
-  release-land   the release's stage 1: the land before any notch (--snapshots, --surface-resume), into `out`
+  release-land   the release's stage 1: the land before any notch (--snapshots), into `out`
   release-world  stage 2: the same inputs with the ledges, from stage 1's snapshot in the same release (--from-stage fine_field)
   baseline-fast  bake/baseline.sh fast: --surface quick, one story pass, no planes/faces stage
   baseline-full  baseline.sh full: the release's settings in ONE stage (no --ledges: the baseline's reference was made so;
@@ -14,7 +14,7 @@ Tiers of command():
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
-                               [--resume DIR] [--ledges L] [--desolation DIR] [--label NAME] [--snapshot-run RUN] [--from-stage S]
+                               [--ledges L] [--desolation DIR] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
@@ -30,11 +30,11 @@ TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "qui
 STORY_PASSES = "3"
 
 
-def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
+def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
             ways=None, desolation=None, people=None, front_stairs=None, edge_land=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
-    does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `desolation` (both release tiers): the
+    does not take are ignored (`workers` and `dump` are the baseline's). `desolation` (both release tiers): the
     folder whose desolation record both stages read (--desolation-of)."""
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
@@ -56,8 +56,6 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--planes-faces=all", "--arda", arda]
     if readings:
         argv += ["--readings", readings]
-    if resume:
-        argv += ["--surface-resume", resume]
     argv += ["--tile-pieces", "land" if tier == "release-land" else "world"]
     argv += ["--desolation-of", desolation] if desolation else []
     if tier == "release-land":
@@ -129,7 +127,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
-    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
+    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "ledges", "label", "snapshot-run", "workers", "dump",
                  "from-stage", "ways", "desolation", "people", "front-stairs", "edge-land", "rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
@@ -146,7 +144,7 @@ def main(argv=None):
         five.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
-        lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
+        lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
                         ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, desolation=a.desolation, front_stairs=a.front_stairs,
                         people=a.people, edge_land=a.edge_land, rooms=a.rooms)

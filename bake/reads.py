@@ -8,10 +8,14 @@ fingerprints as REWRITTEN, which nothing equals: a result made from a file this 
 """
 from __future__ import annotations
 
+import atexit
 import contextlib
 import hashlib
 import os
 import sys
+import tempfile
+
+from bake import paths
 
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so")
 SYSTEM = ("/proc/", "/sys/", "/dev/")
@@ -24,20 +28,100 @@ _SHA = {}
 
 
 class Recording:
+    """The reads of one recording. A worker forked while it runs inherits it: the worker appends each read it makes (the code, the
+    system, the memos and the scratch folder left out, as fingerprint() leaves them) to the recording's spool, one write a line, and the
+    parent takes them in when it reads `reads`, so what a forked worker read counts as the parent's. A worker forked while the recording
+    ran still spools after it stops; the spool goes when the process that made it ends."""
+
     def __init__(self):
-        self.reads = {}
+        self._reads = {}
+        self.owner = os.getpid()
+        self.spool = None
+        self._taken = 0
+        self._spooled = set()
+
+    @property
+    def reads(self):
+        self._take_spool()
+        return self._reads
 
     def add(self, kind, path):
         path = os.path.abspath(os.fsdecode(path))
-        if (kind, path) not in self.reads:
-            self.reads[(kind, path)] = _stamp(path)
+        if (kind, path) in self._reads:
+            return
+        stamp = _stamp(path)
+        self._reads[(kind, path)] = stamp
+        if os.getpid() != self.owner and self.spool is not None and (kind, path) not in self._spooled:
+            self._spooled.add((kind, path))
+            if not _left_in_child(kind, path):
+                _append(self.spool, "%s\t%s\t%s\n" % (kind, "" if stamp is None else "%d,%d,%d" % stamp, path))
 
     def merge(self, other):
+        self._take_spool()
         for key, stamp in other.items():
-            self.reads.setdefault(key, stamp)
+            self._reads.setdefault(key, stamp)
 
     def fingerprint(self, names=None, leave=()):
         return fingerprint(self.reads, names, leave)
+
+    def open_spool(self):
+        if self.spool is None and os.getpid() == self.owner:
+            handle, self.spool = tempfile.mkstemp(prefix="reads-", suffix=".spool", dir=paths.scratch())
+            os.close(handle)
+            _SPOOLS.append((self.owner, self.spool))
+
+    def _take_spool(self):
+        if self.spool is None or os.getpid() != self.owner or not os.path.exists(self.spool):
+            return
+        with open(self.spool, "rb") as handle:
+            handle.seek(self._taken)
+            data = handle.read()
+        end = data.rfind(b"\n") + 1
+        self._taken += end
+        for line in data[:end].decode().splitlines():
+            kind, stamp, path = line.split("\t", 2)
+            self._reads.setdefault((kind, path), tuple(int(n) for n in stamp.split(",")) if stamp else None)
+
+
+_SPOOLS = []
+_CHILD_LEFT = []
+
+
+def _append(path, line):
+    handle = os.open(path, os.O_WRONLY | os.O_APPEND)
+    try:
+        os.write(handle, line.encode())
+    finally:
+        os.close(handle)
+
+
+def _left_in_child(kind, path):
+    held, scratch = _CHILD_LEFT[0]
+    return ignored(path, kind, held) or _under(path, (scratch,))
+
+
+def _before_fork():
+    """In the parent, before a fork while recording: each recording's spool, and the folders a worker leaves out (machinery(), the
+    scratch folder), worked out here so that a worker's audit hook only compares paths: it never imports, opens or runs a process."""
+    if not _ACTIVE:
+        return
+    for rec in _ACTIVE:
+        rec.open_spool()
+    _CHILD_LEFT[:] = [(machinery(), os.path.abspath(paths.scratch(create=False)))]
+
+
+def _remove_spools():
+    for owner, path in _SPOOLS:
+        if owner == os.getpid():
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(before=_before_fork)
+atexit.register(_remove_spools)
 
 
 def _stamp(path):
@@ -48,10 +132,28 @@ def _stamp(path):
     return (st.st_size, st.st_mtime_ns, st.st_ino)
 
 
-def ignored(path):
+def machinery():
+    """The paths whose files are no input of what reads them: the keyed caches (bake/paths.py cache()), the piece store (bake_store(),
+    with its journal files) and the states kept beside it (bake_keep()). Each holds results keyed by their own inputs; a lookup's listing
+    or a read of an entry is the memo's machinery, and a cache that keeps a new entry would else move every result whose run looked."""
+    store = os.path.abspath(paths.bake_store())
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep())
+
+
+def _imports_from(path):
+    return path in sys.path or os.path.isfile(os.path.join(path, "__init__.py"))
+
+
+def ignored(path, kind="f", held=None):
+    """Whether a read of `path` is none of the run's inputs: code, the system, the interpreter's own files, the keyed caches and the
+    store (machinery(); `held` when the caller made it once), and the import system's listing of a folder it imports from."""
     if path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM):
         return True
-    return any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p)
+    if any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p):
+        return True
+    if _under(path, machinery() if held is None else held):
+        return True
+    return kind == "l" and _imports_from(path)
 
 
 def _add(kind, path):
@@ -100,6 +202,32 @@ def start():
     _ACTIVE.append(rec)
     os.stat = _stat
     return rec
+
+
+_PROCESS = []
+
+
+def start_process():
+    """The process's own recording, from its first import on (tools/world_bake.py): what its imports read as well as its stages."""
+    rec = start()
+    _PROCESS[:] = [rec]
+    return rec
+
+
+def process():
+    """The process's own recording (start_process()), or None."""
+    return _PROCESS[0] if _PROCESS else None
+
+
+def data_fingerprint(*recordings):
+    """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
+    process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
+    ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
+    merged = Recording()
+    for rec in (process(),) + recordings:
+        if rec is not None:
+            merged.merge(rec.reads)
+    return fingerprint(merged.reads, leave=[paths.scratch(create=False)])
 
 
 def stop(rec):
@@ -161,7 +289,7 @@ def _parents(path):
         path = parent
 
 
-def _namer(names):
+def _namer(names, scratch=None):
     above = {}
     for root, name in sorted(names.items()):
         for ups, parent in enumerate(_parents(root), 1):
@@ -177,6 +305,11 @@ def _namer(names):
         if path in above:
             ups, name = above[path]
             return name + "/.." * ups
+        if scratch and _under(path, (scratch,)):
+            for parent in _parents(path):
+                if parent in above:
+                    ups, name = above[parent]
+                    return name + "/.." * ups + "/" + os.path.relpath(path, parent).replace(os.sep, "/")
         return path
     return name_of
 
@@ -191,14 +324,16 @@ def _path_of(name, paths):
 
 
 def fingerprint(reads, names=None, leave=()):
-    """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; code and system files and the paths under
+    """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; what ignored() names and the paths under
     `leave` (inputs keyed by value) left out. `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
-    folder by `name/rest`, a folder above a handed path by `name/..`: where the run was handed its files is no part of what it read."""
-    name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()})
+    folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch folder beside or below such a folder (a
+    handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it read."""
+    name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
     leave = [os.path.abspath(p) for p in leave]
+    held = machinery()
     out = []
     for (kind, path), stamp in sorted(reads.items()):
-        if ignored(path) or _under(path, leave):
+        if ignored(path, kind, held) or _under(path, leave):
             continue
         now = digest(kind, path)
         if kind == "f" and stamp != _stamp(path):

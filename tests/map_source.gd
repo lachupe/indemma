@@ -28,9 +28,6 @@ const SHARED_FIXTURES: String = "res://data/fixtures/"
 static func require() -> String:
 	return HeadlessWorld.require()
 
-## The committed overlay tests/fixtures/NAME.json, to load over the shipped layers where a test checks a hand's
-## entries: `app.begin_load(map_path, MapSource.fixture("hobbiton_hand"))`, or layers(fixture(...)). A fixture is
-## read, never written: a test that saves writes a file of its own under user://.
 static func fixture(name: String) -> String:
 	if FileAccess.file_exists(SHARED_FIXTURES + name + ".json"):
 		return SHARED_FIXTURES + name + ".json"

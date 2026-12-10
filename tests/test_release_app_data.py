@@ -14,8 +14,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools", "release", "macapp"))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools", "release", "macapp")]
 import app_data  # noqa: E402
+from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 
 def git(repo, *args):
@@ -29,6 +30,7 @@ class AppData(unittest.TestCase):
         self.store = os.path.join(base, "store")
         os.makedirs(self.store)
         git(self.store, "init", "-q")
+        disable_git_store_maintenance(self.store)
         git(self.store, "config", "user.email", "t@example.org")
         git(self.store, "config", "user.name", "t")
         files = {"maps/current.txt": "m-1.xml\n", "maps/m-1.xml": "<map/>",

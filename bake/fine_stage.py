@@ -252,7 +252,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     its floor is a `fixed` one of heights.json.
     Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}})."""
     import os
-    from bake import surface_resume
+    from bake import reads, surface_resume
     from bake.common import Clock, log
     clock = Clock()                 # the fine stage's parts with their cores (FEAT.223 measure)
     resume = (solved or {}).get("resume")
@@ -270,9 +270,10 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     state = surface_resume.load(resume, key, parts, log) if resume else None
     clock.lap("stamp key, lookup")
     if state is None:
-        state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settling_file, flows, solved)
+        with reads.recording() as made:
+            state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settling_file, flows, solved)
         if resume:
-            surface_resume.save(resume, key, state, parts)
+            surface_resume.save(resume, key, state, parts, reads=reads.data_fingerprint(made))
             log("  the fine grid: the rooms stamped and the mountains' field kept (%s)" % key[:12])
     else:
         log("  the fine grid: the rooms stamped and the mountains' field read back (%s, the same code and inputs)" % key[:12])

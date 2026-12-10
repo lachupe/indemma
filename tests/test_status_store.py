@@ -10,8 +10,9 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_store  # noqa: E402
+from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 
 def git(folder, *args):
@@ -25,6 +26,7 @@ class Store(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.origin = self.base / "origin.git"
         git(self.base, "init", "-q", "--bare", "-b", "main", str(self.origin))
+        disable_git_store_maintenance(self.origin)
         self.one = self.clone("one")
         (self.one / "README.md").write_text("state\n")
         git(self.one, "checkout", "-q", "-B", "main")
@@ -36,6 +38,7 @@ class Store(unittest.TestCase):
 
     def clone(self, name):
         git(self.base, "clone", "-q", str(self.origin), name)
+        disable_git_store_maintenance(self.base / name)
         for key, value in (("user.email", "test@example.invalid"), ("user.name", "test")):
             git(self.base / name, "config", key, value)
         return self.base / name
@@ -54,6 +57,15 @@ class Store(unittest.TestCase):
         self.assertNotIn("empty", event)
         self.assertEqual(git(self.one, "status", "--porcelain"), "")
         self.assertEqual(git(self.one, "log", "-1", "--format=%s"), "one: gate")
+
+    def test_a_store_without_an_origin_commits_without_starting_background_sync(self):
+        git(self.one, "remote", "remove", "origin")
+        with self.env(self.one, "one"), mock.patch.object(
+            status_store, "subprocess", wraps=subprocess, Popen=mock.Mock()
+        ) as commands:
+            status_store.append("note", {"topic": "board", "text": "ready"})
+        self.assertEqual(commands.Popen.call_count, 0)
+        self.assertEqual(git(self.one, "log", "-1", "--format=%s"), "one: note")
 
     def test_a_repository_that_is_not_the_projects_writes_nothing(self):
         scratch = self.clone("scratch")
