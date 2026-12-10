@@ -1,11 +1,12 @@
 ---
 id: "PERF.88"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "97e3f33c669c 2026-12-10"
 ---
 
 # PERF.88 — Rooms build on a readiness ladder: shell, cover, props, full; one queue, an adaptive frame slice, built detached, no forced room a frame
@@ -56,11 +57,23 @@ forbid rows at 0; tools/quick_gate.sh; perf_tour before/after, plus one tour wit
   and `build_all_pending`'s second build path.
 - Takes over the room-building half of PERF.14. Session 2 of 3 (after PERF.90, before PERF.89); 14-16 Opus hours.
 
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none (design only, branch docs/room-ladder-design)
-Implemented: nothing yet
-Validation: none
-Next action: read the design, then write room_ladder.gd and stream_slice() with their smokes first
-Blockers / unverified: the detail-curve branch (perf/detail-curve) changes counts in draw_reach/far_tree/distance_dial; rebase on it once it lands
+Commit: branch perf/88-room-ladder
+Implemented: RoomLadder (rung_of owns room.readiness; window work first in the frame, background preloads last in
+RoomLadder.Tail); rooms built in pieces (MapRoomView.begin_build + build_next_piece; RoomPlans collects per view);
+shell (2a, with the plans' floor and cover laid) then props (2c, three pieces); the body's room leads the queue, its
+plans urgent on the workers, never built in the step frame; adaptive slice with a 4 ms floor; deletions (fixed caps,
+forced room, counts, plans_enabled, the main-thread plan path, LATE_PER_FRAME as a count).
+Validation: tools/quick_gate.sh passed (storage tmp/indemma-gate-542804); room_ladder_smoke, far_ring_smoke (per frame, scripted walk), frame_budget_smoke, reach_preload_smoke,
+plans_late_smoke; tour laptop gpu warm: arrive_s 8.8 vs main 9.6, walk_fps 28.9 vs 12.3, held_median 22.1 vs 58.1.
+Next action: none for PERF.88's shell/props rungs. Left to PERF.89: 2b laid apart from 2a (BandSite lay order shares
+`shifted` with borders and skirt), 2d split, detached build (views are still add_child'ed at make, hidden until they
+wake), demotion (drop 2d then 2c), props placement on workers.
+Blockers / unverified: the step frame itself (owner "step", ~70 ms a refresh) is untouched; settle_s and step_worst
+are a little worse than main (slower fill at the slice's floor, by design: ADR 0313's "spread out into frames").

@@ -13,7 +13,6 @@ var bind_mask: Callable = Callable()
 var mask_changed: Callable = Callable()
 var hold_base: Callable = Callable()
 var spaces_index: Callable = Callable()
-var foot_of: Callable = Callable()
 
 func count(key: String, by: int = 1) -> void:
 	stats[key] = TypedRead.int_val(stats.get(key, 0)) + by
@@ -129,39 +128,26 @@ func base_input(catalogue: MapCatalogue, table: GroundTable, worker: bool = true
 	var started: int = Time.get_ticks_usec()
 	var layout: MapLayout = catalogue.layout
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var input := GroundRaster.BaseInput.new()
-	input.table = table
-	input.west = surface.west
-	input.north = surface.north
-	input.width = surface.width
-	input.height = surface.height
-	input.enabled = policy.enabled
+	var visited: Dictionary = policy.visited
+	var secrets: Dictionary = policy.secrets
 	if worker:
-		if policy.enabled:
-			input.visited = policy.visited.duplicate()
-		input.secrets = policy.secrets.duplicate(true)
-		input.ground = ways._ground
-	else:
-		input.visited = policy.visited
-		input.secrets = policy.secrets
+		visited = policy.visited.duplicate() if policy.enabled else {}
+		secrets = policy.secrets.duplicate(true)
+	var sight: GroundSight = GroundSight.live(policy.enabled, visited, secrets,
+		func(space: StringName) -> bool: return policy.space_drawn(catalogue, space))
+	var input: GroundRaster.BaseInput = GroundRaster.input_of(table, ways._ground if worker else null, layout.room_rows, sight,
+		Rect2i(surface.west, surface.north, surface.width, surface.height), layout.paths_drawn)
+	if not worker:
 		input.asked = answer_offsets
 		input.mipmaps = false
 	input.revision = policy.map_revision
 	input.configured_at = policy.configured_at
-	input.paths_on = layout.paths_drawn
-	if layout.paths_drawn:
-		input.paths = GroundPath.rows(catalogue, layout)
 	input.catalogue_id = catalogue.get_instance_id()
 	input.layout_id = layout.get_instance_id()
 	input.layout_version = layout.version
 	var found: Array = spaces_index.call(catalogue)
 	input.claims = found[0]
 	input.watch = found[1]
-	for space: StringName in input.claims:
-		var foot: Dictionary = foot_of.call(catalogue, space, input.claims[space], not policy.enabled or policy.space_drawn(catalogue, space))
-		var foot_cells: Array = foot["cells"]
-		foot["roads"] = GroundTable.foot_roads(layout, foot_cells, GroundTable.table_roads(table, input.enabled, input.visited))
-		input.feet.append(foot)
 	if worker:
 		stats["base_input_ms"] = (Time.get_ticks_usec() - started) / 1000.0
 	return input

@@ -24,6 +24,9 @@ class Handover(unittest.TestCase):
         (self.repo / "tools").mkdir(parents=True)
         for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
+        (self.repo / "bake").mkdir()
+        for name in ("__init__.py", "paths.py"):
+            shutil.copy2(REAL / "bake" / name, self.repo / "bake" / name)
         (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
         (self.repo / "tools/store.sh").chmod(0o755)
         self.git("init", "-q", "-b", "main")
@@ -46,7 +49,7 @@ class Handover(unittest.TestCase):
     def record(self, **fields):
         head = self.git("rev-parse", "HEAD")
         body = {"head": head, "kind": "code", "status": 0, "line": "tests: 4 of 4 passed; PASSED in 20 s", "dirty": False,
-                "main": "x", "main_known": True, "reds": [], "new_reds": [], "shared_reds": []}
+                "main": "x", "main_known": True, "full_gate": True, "reds": [], "new_reds": [], "shared_reds": []}
         body.update(fields)
         folder = self.repo / ".git/gate-results"
         folder.mkdir(exist_ok=True)
@@ -70,13 +73,13 @@ class Handover(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("no gate record for HEAD", said)
         self.record(new_reds=["a_smoke"], reds=["a_smoke"])
-        self.assertIn("reds beyond main's: not on main: a_smoke", self.check()[1])
+        self.assertIn("red(s) main does not share: a_smoke", self.check()[1])
         self.record(status=1)
         self.assertIn("did not pass", self.check()[1])
         self.record(dirty=True)
         self.assertIn("dirty tree", self.check()[1])
         self.record(reds=["a_smoke"], main_known=False)
-        self.assertIn("cannot be compared", self.check()[1])
+        self.assertIn("no stored result of main", self.check()[1])
         self.record()
         (self.repo / "work.txt").write_text("changed\n")
         self.assertIn("tracked files are modified", self.check()[1])
@@ -92,13 +95,28 @@ class Handover(unittest.TestCase):
                                     env={**self.env, "STORE_CODE": "1"}, capture_output=True, text=True).returncode, ""
         self.assertEqual(code, 1)
 
-    def test_a_gate_red_only_on_mains_reds_is_handed_over(self):
-        self.record(status=1, reds=["a_smoke"], shared_reds=["a_smoke"], checks_failed=False, recorded=1, main="b" * 40)
-        code, said = self.check()
-        self.assertEqual(code, 0, said)
+    def test_handover_reads_the_record_written_against_main(self):
+        results = self.tmp / "results.txt"
+        results.write_text("a_smoke 1 1s\n")
+        command = [sys.executable, "tools/gate_results.py"]
+        for main_results, expected in ((None, 1), ("b_smoke 1 1s\n", 1), ("a_smoke 1 1s\n", 0)):
+            with self.subTest(main_results=main_results):
+                if main_results:
+                    main = self.tmp / "main.txt"
+                    main.write_text(main_results)
+                    subprocess.run([*command, "main-put", str(main), "--sha=origin/main"],
+                                   cwd=self.repo, env=self.env, check=True, capture_output=True)
+                subprocess.run([*command, "record", str(results), "--status=1", "--checks-failed=0"],
+                               cwd=self.repo, env=self.env, check=True, capture_output=True)
+                code, said = self.check("--no-fetch")
+                self.assertEqual(code, expected, said)
         self.assertIn("reds shared with main: a_smoke", said)
-        self.record(status=1, reds=["a_smoke"], shared_reds=["a_smoke"], checks_failed=True, recorded=1)
-        self.assertIn("did not pass", self.check()[1])
+
+    def test_handover_refuses_a_passing_partial_record(self):
+        self.record(full_gate=False, named=["a_smoke"])
+        code, said = self.check("--no-fetch")
+        self.assertEqual(code, 1, said)
+        self.assertIn("the record is not a full gate", said)
 
     def test_a_new_script_needs_its_uid_committed(self):
         (self.repo / "tools/new_tool.gd").write_text("extends Node\n")
@@ -216,16 +234,15 @@ class Handover(unittest.TestCase):
         self.commit("the branch adds a map-tier smoke")
         for main_known in (True, False):
             self.record(needs_bake="bake data/world: stale from land", bake_reds=["ways_climb_smoke"],
-                        reds=["ways_climb_smoke"], new_reds=["ways_climb_smoke"] if main_known else [], main_known=main_known)
+                        reds=["ways_climb_smoke"], own_reds=["ways_climb_smoke"], new_reds=["ways_climb_smoke"] if main_known else [], main_known=main_known)
             code, said = self.check("--no-fetch")
             self.assertEqual(code, 0, said)
             self.assertNotIn("beyond main's", said)
             self.assertIn("the branch's own new test(s), red until the bake (main does not have them yet): ways_climb_smoke", said)
-        # without NEEDS BAKE, or for a test main already has, the red is still judged against main
         self.record(reds=["ways_climb_smoke"], new_reds=["ways_climb_smoke"])
-        self.assertIn("reds beyond main's: not on main: ways_climb_smoke", self.check("--no-fetch")[1])
+        self.assertIn("red(s) main does not share: ways_climb_smoke", self.check("--no-fetch")[1])
         self.record(needs_bake="stale", bake_reds=["other_smoke"], reds=["other_smoke"], main_known=False)
-        self.assertIn("cannot be compared: other_smoke", self.check("--no-fetch")[1])
+        self.assertIn("no stored result of main at the branch base for: other_smoke", self.check("--no-fetch")[1])
 
 
 if __name__ == "__main__":

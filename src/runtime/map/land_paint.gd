@@ -1,40 +1,22 @@
 class_name LandPaint
 extends RefCounted
 
-# The surface bake's paint for the land's shader (R6, docs/tasks/archive/height-field/r6.md; design/render.md section 6), from
-# world.json's "surface" "paint" (tools/surface_bake.py paint_layers(); docs/current/ground-and-ways.md, "The land on screen"):
-#   paint.bin          RGBA8 a fine point (8 a cell) over the cells `cells` [west, south, east, north]: r the plate (the
-#                      room's floor share), g the walked path's distance from its centre line over its half width / 4 (0.25
-#                      its edge), b the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), a wet ground. Cut
-#                      into a near window the way GroundHeight cuts height_fine: the same window, point for point, so the
-#                      shader reads it at world_near's coordinates (land_paint.gdshaderinc).
-#   paint_ways.bin     RGBA8 at the same points (optional; the near window holds it beside the paint's): rg the offset to
-#                      the nearest path's centre line (128 + 16 a unit, east and south), b its half width (32 a unit), a 255
-#                      where a path is that near; read bilinear it is the exact distance to a path narrower than the points
-#                      are apart (land_paint.gdshaderinc).
-# Which ground lies where is the cover map's (cover.bin, WorldSurface.cover_texture, FEAT.290), not the paint's.
-
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var paint: Image = null
-## paint_ways.bin over the same points as `paint`; set with it (a paint without its ways is refused, take()).
 var ways: Image = null
-## The paint's first point in the fine grid of the box (x east, y south).
 var paint_origin := Vector2i.ZERO
 var near_image: Image = null
 var near_texture: ImageTexture = null
 var _near_point := Vector2i(-1, -1)
 var _surface_id: int = 0
 var load_ms: int = 0
-## Why a paint file world.json names could not be used (BakedFile's reasons); the land is then drawn without it.
 var notes: Array[String] = []
 
 func note(reason: String) -> void:
 	notes.append(reason)
 	push_warning("LandPaint: %s" % reason)
 
-## Reads `surface`'s paint, once for each surface. Missing or mismatched files leave everything null (paint_on false: the
-## shader draws the land as before).
 func take(surface: WorldSurfaceScript) -> void:
 	if surface == null or not surface.loaded or not BakeFolder.paint_on():
 		forget()
@@ -101,8 +83,6 @@ func forget() -> void:
 	_near_point = Vector2i(-1, -1)
 	_surface_id = 0
 
-## Puts the near window of the paint where `ground`'s near texture is (NearWindow.follow()): the same points; out of
-## the paint the window holds a far path (g 1) and nothing else. True where it moved or was made.
 func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
 	if paint == null or ground == null or NearWindow.of(ground).texture == null or not ground.has_fine():
 		return false
@@ -112,7 +92,6 @@ func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
 		return false
 	_near_point = first
 	var points: int = NearWindow.NEAR_CELLS * per
-	# With the ways' offsets the window is two side by side, the paint's and the ways' (land_paint.gdshaderinc, paint_ways_on).
 	var wide: int = points * 2
 	if near_image == null:
 		near_image = Image.create(wide, points, false, Image.FORMAT_RGBA8)
@@ -129,10 +108,3 @@ func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
 	else:
 		near_texture.update(near_image)
 	return true
-
-## Hands a land material what it reads of these (land_paint.gdshaderinc): world_paint, paint_on and paint_ways_on (the window
-## holds the ways' offsets beside the paint).
-func bind(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("world_paint", near_texture)
-	material.set_shader_parameter("paint_on", near_texture != null)
-	material.set_shader_parameter("paint_ways_on", near_texture != null)

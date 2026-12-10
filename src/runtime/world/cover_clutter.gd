@@ -1,13 +1,12 @@
 extends WindowHook
 
-
 const CLUTTER_SHADER: Shader = preload("res://src/runtime/world/shaders/cover_clutter.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const EAR_LENGTH: float = 0.16
 const EAR_WIDTH: float = 1.8
 const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
-const SETTLE_USEC: int = 2500
+const SETTLE: StringName = &"cover.settle"
 const POSES: StringName = &"cover_poses"
 const PLANS_AT_ONCE: int = 3
 const KEEP_MARGIN: float = 24.0
@@ -111,13 +110,15 @@ func process_frame_work() -> void:
 		_focus = focus
 		seek(window)
 	ask(window)
-	var until: int = Time.get_ticks_usec() + SETTLE_USEC
+	var started: int = Time.get_ticks_usec()
+	var until: int = started + window.budget.take(SETTLE)
 	for chunk: Vector2i in _wanted.duplicate():
 		if Time.get_ticks_usec() >= until:
 			break
 		if _plans.has(chunk) and build_chunk(window, chunk, until):
 			_wanted.erase(chunk)
 	renew_stale(until)
+	window.budget.spent(SETTLE, Time.get_ticks_usec() - started)
 	_frames += 1
 	if _frames % COUNT_FRAMES == 0:
 		count_shown(window)
@@ -125,7 +126,7 @@ func process_frame_work() -> void:
 func refresh(window: MapWindow) -> bool:
 	var terrain: Object = window.surround.terrain
 	var surface: Object = terrain.get("surface") if terrain != null else null
-	if surface == null or not bool(surface.get("loaded")) or surface.get("cover_image") == null:
+	if surface == null or not bool(surface.get("loaded")) or (surface.get("cover_cells") as Array).is_empty():
 		if _surface != null:
 			clear_all()
 			_forget_source()
@@ -143,8 +144,9 @@ func refresh(window: MapWindow) -> bool:
 	if _source == null and not _source_asked:
 		_source_asked = true
 		var country: Image = terrain.get("country") as Image
-		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_image"), int(surface.get("west")),
-			int(surface.get("north")), surface.get("classes"), country, int(surface.get("width"))),
+		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_cells"), str(surface.get("bake_dir")),
+			(surface.get("surface_info") as Dictionary).get("ground_field"), int(surface.get("west")), int(surface.get("north")),
+			surface.get("classes"), country, int(surface.get("width"))),
 			func(made: CoverPlan.Source) -> void: _source = made)
 		if not threaded:
 			_jobs.drain()

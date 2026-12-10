@@ -102,17 +102,19 @@ func same_packages() -> void:
 		socket_link.receive(package if body.is_empty() else package + " " + body)
 	core_link.open()
 	transport.feed_from_mud(Bytes.will_gmcp())
-	transport.pump()
+	transport.flush()
 	var session: PackedByteArray = Bytes.session(12345)
 	for i: int in range(0, session.size(), 37):
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
 	transport.clock.advance(0.4)
-	core_link.process_frame_work(0.0)
+	transport.flush()
 	transport.written.clear()
 	core_link.send_command("north")
+	transport.flush()
 	check(transport.written.get_string_from_utf8().contains("north"),
-		"a command sent is MUME's bytes written in the same call, before the link's next frame: %s" % [transport.written.get_string_from_utf8()])
+		"a command sent is MUME's bytes written by the link's thread, with no frame of the link between: %s" % [transport.written.get_string_from_utf8()])
 	transport.mud_closed("MUME closed the connection")
+	transport.flush()
 	var kinds: Dictionary = {}
 	for entry: Array in by_core:
 		kinds[entry[0]] = true
@@ -144,13 +146,14 @@ func kept_rules(link: MumeLink) -> void:
 	ranked.rules_path = path
 	ranked.send_package = link.send_package
 	ranked.listen(link)
-	link.open()   # Log in again: the same core, subscribed afresh
-	(link.transport as CoreTransport).pump()
+	link.open()
+	(link.transport as CoreTransport).flush()
+	(link.transport as CoreTransport).flush()
 	var user: Array = ranked.rules().get("user", [])
 	check(ranked.restored == 1 and user.size() == 1 and str((user[0] as Dictionary).get("text")) == "<N> pats you on the head.",
 		"the kept rule is given to the core again: restored %d, the core's user layer %s" % [ranked.restored, user])
 	ranked.set_rule({"text": "<N> waves happily.", "priority": 2})
-	(link.transport as CoreTransport).pump()
+	(link.transport as CoreTransport).flush()
 	var kept: Variant = JsonFile.read(path)
 	var kept_user: Array = kept.get("user", []) if kept is Dictionary else []
 	check(kept_user.size() == 2 and not (kept_user[0] as Dictionary).has("id"),

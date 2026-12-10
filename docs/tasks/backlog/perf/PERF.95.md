@@ -1,0 +1,51 @@
+---
+id: "PERF.95"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.95 — Arrival: the room you stand in and its near ring reach full detail before the view opens (start and relocation), within a bounded time
+## Goal and scope
+
+At the start of the game and after a relocation (portal, recall, fixed travel), the room the body stands in and its near
+ring reach full detail (shell, cover, props, house models, near land textures) before the view opens, within a bounded
+time; the room ladder's per-frame slicing (PERF.88) then fills the rest. Today the start takes about 10 s on the laptop
+until the body's own room is drawn in detail, because start-up gets the same small per-frame slice as walking.
+Owned paths: src/runtime/world/map_window.gd (settle_now, the arrival), src/runtime/world/room_ladder.gd,
+src/runtime/core/frame_budget.gd, the loading curtain's owner.
+
+Fact and owner: the arrival's readiness shape; check `tools/facts.py who` (room ladder / stream slice) before writing.
+
+## Acceptance
+
+- At start and after a relocation the body's room is at the full rung, with its house models and near land detail, when the
+  view opens; the time until then is measured on the laptop preset (warns, never fails).
+- Walking keeps PERF.88's slicing unchanged.
+
+## Validation
+
+The laptop's play-session logs (frames.jsonl, the start lines) before and after; a scripted relocation on the test machine;
+quick gate.
+
+## Decisions and evidence
+
+The user, 2026-12-10, after a laptop play test of main with PERF.87/88/90 and FIX.993 (verbatim): "one thing we managed for
+sure - the fps and snappiness feeling is way, way better. However when i move some 10 rooms or so. The rooms do not manage
+to render in time, so i walk on a quite plain terrain. Which might be ok. What bothers me that notable rendering, like
+slowly detalizing land textures, even houses at the start of the game - it takes like 10 second until the game starts
+drawing the room I stand in in high detail".
+Walking outrunning the building is left to PERF.36 (baked tiles). Logs of the play session: requested from the laptop
+(<storage>/perf/play-1210/ there).
+
+## Handoff / resume
+
+Updated: 2026-12-10
+Commit: ticket only
+Implemented: nothing yet
+Validation: none
+Next action: read the play session's start log: what the 10 s are spent on (building, model loads, land textures, disk)
+Blockers / unverified: the laptop's logs

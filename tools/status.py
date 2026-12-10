@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The status board (FEAT.583, docs/manual/status-board.md): who works on what, what waits and what got lost.
 
-    tools/status.py board [--since=HOURS] [--no-fetch] [--rows=N]
-                                      the board: what waits on the user, ticket counts, slices in flight, machines and
-                                      sessions, the last landings, the lost items and what happened since the last look
+    tools/status.py board [--no-fetch] [--rows=N]
+                                      the board: what waits on the user, ticket counts, machines, and each session's
+                                      machine, topic, ticket and backlog
     tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
                                       the board as a page: served on this machine (127.0.0.1:8583), or written once
     tools/status.py lost [--no-fetch] the lost items alone
@@ -40,6 +40,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
 
@@ -119,6 +120,8 @@ def sessions_here() -> list[dict]:
         if not alive(data.get("pid")):
             continue
         folder = Path(str(data.get("cwd", "")))
+        if not store.ours(folder):
+            continue
         found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""), "status": data.get("status", ""),
                       "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000})
     return found
@@ -158,8 +161,14 @@ def jobs_here() -> list[dict]:
         words = record.read_text().split(None, 4)
         if len(words) < 3 or not words[0].isdigit() or started(words[0]) != words[1]:
             continue
+        who = (record.with_suffix(".who").read_text().split(None, 1) if record.with_suffix(".who").exists() else []) + ["", ""]
+        folder = who[1].strip()
+        queued = record.parent / "queue" / record.stem
         running.append({"name": record.stem, "minutes": int((store.now().timestamp() - int(words[2])) // 60),
-                        "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")[:90]})
+                        "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")[:90],
+                        "session": who[0] if who[0] not in ("", "-") else "",
+                        "branch": store.git(folder, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() if folder and Path(folder).is_dir() else "",
+                        "waiting": queued.is_file() and queued.read_text().rstrip().endswith(" waiting")})
     return sorted(running, key=lambda j: j["minutes"])
 
 
@@ -352,11 +361,16 @@ def beat(named: dict) -> int:
     return 0
 
 
+def place() -> str:
+    from bake import paths
+    return "the edit machine" if paths.machine("TEST_HOST", "") else "the test machine"
+
+
 def snapshot_now() -> dict:
     storage = store.storage()
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
     queue = storage / "landing-queue.txt"
-    return {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
+    return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), "memory_free_gb": memory_free_gb(),
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
@@ -365,27 +379,13 @@ def snapshot_now() -> dict:
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
 
 
-def seen_file() -> Path:
-    return store.storage() / "status-board.seen"
-
-
 def board(named: dict, only_lost: bool = False) -> int:
     import status_board
     data = status_board.collect(fetch=not named.get("no-fetch"))
-    now = store.now()
     if only_lost:
-        text = status_board.render(data, now, rows=int(named.get("rows", 30)))
-        print("== lost?" + text.split("== lost?", 1)[1])
+        print("\n".join(status_board.lost_lines(data, store.now(), int(named.get("rows", 30)))))
         return 0
-    marker = seen_file()
-    if named.get("since"):
-        since = now - datetime.timedelta(hours=float(named["since"]))
-    elif marker.is_file():
-        since = store.moment(marker.read_text().strip())
-    else:
-        since = now - datetime.timedelta(hours=24)
-    print(status_board.render(data, now, since, rows=int(named.get("rows", 8))))
-    marker.write_text(store.stamp(now) + "\n")
+    print(status_board.render(data, store.now(), rows=int(named.get("rows", 8))))
     return 0
 
 
@@ -395,7 +395,7 @@ def page(named: dict) -> int:
     rows = int(named.get("rows", 12))
     if isinstance(named.get("out"), str):
         now = store.now()
-        text = status_page.page(status_board.collect(fetch=not named.get("no-fetch")), now, now - datetime.timedelta(hours=24), rows)
+        text = status_page.page(status_board.collect(fetch=not named.get("no-fetch")), now, rows)
         Path(named["out"]).write_text(text)
         return 0
     bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))

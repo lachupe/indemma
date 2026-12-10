@@ -22,8 +22,8 @@ Read in this order, and nothing else until the task needs it (no backlog, change
    rows in docs/plan/goals.md and your tickets; worker: skill indemma-gate-and-hand-over.
 3. **Where things stand, measured**: `git fetch -q origin && git log -1 --oneline origin/main`; `tools/coordinator_status.sh`
    (packages, queue, jobs); `tools/channel.sh --as=SIDE new` for the laptop; your task: `tools/task_index.py show ID`.
-   The board of all machines and sessions: `tools/status.py board` (what waits on the user, slices in flight, lost
-   items; docs/manual/status-board.md). Say once what you are: `tools/status.py hello --role=ROLE --topics=A,B`.
+   The board of all machines and sessions: `tools/status.py board` (what waits on the user, the queue, each
+   session's machine, topic and backlog; `tools/status.py lost` for the lost items; docs/manual/status-board.md). Say once what you are: `tools/status.py hello --role=ROLE --topics=A,B`.
    Messages for you: `tools/status.py inbox`; read ones are acknowledged with `tools/status.py ack ID`.
 4. **The rules that bite most** (AGENTS.md has all): workers do not bake; work in your own worktree and never switch the
    shared checkout; hand over as "PLEASE LAND branch @ SHA" after quick_gate and handover_check, pushed; read a "waiting for

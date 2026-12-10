@@ -117,14 +117,6 @@ class Codecs(unittest.TestCase):
         self.assertAlmostEqual(float(cc.patch_weight(cc.PATCH_WHOLE, 0.5)), 0.5)             # whole-room words: half and half at a side
         self.assertTrue(0.7 <= cc.PATCH_ROWS[cc.PATCH_PLAIN][0] + cc.PATCH_ROWS[cc.PATCH_PLAIN][1] <= 0.9)    # a plain reading's patch about 0.4 round
 
-    def test_the_far_fade(self):
-        self.assertEqual(float(cc.far_fade(0.0)), 0.0)
-        self.assertEqual(float(cc.far_fade(80.0)), 0.0)                    # none within the play camera's reach
-        self.assertAlmostEqual(float(cc.far_fade(200.0)), 0.3, delta=0.02)
-        self.assertAlmostEqual(float(cc.far_fade(1000.0)), 0.5, delta=0.02)    # never past half: the far land keeps its variety
-        d = np.linspace(0.0, 600.0, 601)
-        self.assertTrue(np.all(np.diff(cc.far_fade(d)) >= 0.0))
-
     def test_row_step_rides_in_the_kinds_top_bits(self):
         rng = np.random.default_rng(5)
         ka = rng.integers(0, len(cc.BASE_KINDS), 500)

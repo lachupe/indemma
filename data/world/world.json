@@ -7745,6 +7745,14 @@
 				"surface_bits": "A 4-7",
 				"condition_bits": "R 5-6"
 			}
+		},
+		"ground_field": {
+			"file": "ground_field.bin",
+			"tile": 256,
+			"bytes": 24,
+			"version": 2,
+			"layers": 6,
+			"layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"
 		}
 	},
 	"ground": {
@@ -230441,5 +230449,12 @@
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"
+	},
+	"land_cells": {
+		"file": "land_cells.bin",
+		"width": 1322,
+		"height": 622,
+		"sha256": "bc3fdb265bd3a20d2f77ef973036d3f6f98a065e482d7c1643606d1f7b0b3201",
+		"bytes": 10436
 	}
 }

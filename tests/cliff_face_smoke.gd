@@ -199,7 +199,7 @@ func check_built(xml_path: String, overlay_path: String) -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
-	LayoutLand.set_land(map.layout, land_sample)
+	BakedFixture.land(map.layout, land_sample)
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	var windows: Array[MapWindow] = []
 	var views: Dictionary[String, MapRoomView] = {}

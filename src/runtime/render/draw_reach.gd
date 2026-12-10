@@ -22,6 +22,7 @@ const WHOLE_STOREY: Dictionary[String, bool] = {"near": false, "normal": true, "
 const FAR_CELLS: Dictionary[String, int] = {"near": 7, "normal": 12, "far": 15}
 const FAR_CELLS_EYES: Dictionary[String, int] = {"near": 6, "normal": 10, "far": 15}
 const FAR_BIAS: Dictionary[String, float] = {"near": 0.25, "normal": 0.5, "far": 1.0}
+const STREAM_TARGET_USEC: Dictionary[String, int] = {"near": 12000, "normal": 15000, "far": 15000}
 const GROUP_FAR_NEW: StringName = &"far_ring_new"
 const META_OWN_BIAS: StringName = &"far_ring_own_bias"
 const META_PLAN: StringName = &"far_ring_plan"
@@ -68,6 +69,9 @@ static func far_cells(detail: String = "", eyes: bool = false) -> int:
 
 static func far_reach(detail: String = "", eyes: bool = false) -> float:
 	return float(far_cells(detail, eyes)) * Grid.SIZE
+
+static func stream_target_usec(detail: String = "") -> int:
+	return int(STREAM_TARGET_USEC[word(detail)])
 
 static func far_bias(detail: String = "") -> float:
 	return float(FAR_BIAS[word(detail)])

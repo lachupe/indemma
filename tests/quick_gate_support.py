@@ -13,9 +13,11 @@ REAL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REAL / "tools"))
 import pick_tests  # noqa: E402
 import test_cache  # noqa: E402
+sys.path.insert(0, str(REAL))
+from bake import manifest  # noqa: E402
 
-COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/gate_phase.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py",
-          "tools/pick_tests.py", "tools/pick_walks.py", "tools/gate_auto.py", "bake/__init__.py", "bake/manifest.py", "bake/godot_variant.py", "bake/godot_bytes.py", "bake/hand_layers.py", "bake/common.py", "bake/vocab.py", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py", "tools/status.py", "tools/status_store.py"]
+COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/slot_charge.py", "tools/lib/gate_phase.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py",
+          "tools/pick_tests.py", "tools/pick_walks.py", "tools/gate_auto.py", "bake/__init__.py", "bake/paths.py", "bake/manifest.py", "bake/godot_variant.py", "bake/godot_bytes.py", "bake/hand_layers.py", "bake/common.py", "bake/vocab.py", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py", "tools/status.py", "tools/status_store.py"]
 ENGINE = r'''#!/bin/bash
 # Stands in for Godot: a test passes unless its file holds the word FAIL.
 script="" list="" previous=""
@@ -67,7 +69,7 @@ class Scratch(unittest.TestCase):
         self.repo = self.tmp / "repo"
         for folder in ("tests", "tools", "src", "data", "scenes", "assets", "bin", ".godot"):
             (self.repo / folder).mkdir(parents=True)
-        for name in COPIED:
+        for name in COPIED + list(manifest.shader_reach(manifest.FAR_PRODUCER)):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, self.repo / name)
         for name in ("alpha_smoke", "beta_smoke", "gamma_smoke", "timed_smoke", "scripts_compile_smoke", "shared_runner",
@@ -91,7 +93,7 @@ class Scratch(unittest.TestCase):
         (self.tmp / "map.xml").write_text("<map/>\n")
         self.engine_log = self.tmp / "engine.log"
         self.env = {k: v for k, v in os.environ.items()
-                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_JOBS", "NICE", "SCRATCH", "STAGGER", "GATE_OUT_DIR"))}
+                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_"))}
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),

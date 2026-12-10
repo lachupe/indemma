@@ -57,6 +57,7 @@ import zlib
 import numpy as np
 
 from bake import cover_codecs as cc
+from bake import cover_field
 from bake import desolation
 from bake import road_surfaces
 from bake.common import log
@@ -582,7 +583,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
     return rooms, own, placed, bloom, census
 
 
-def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None):
+def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None, field_step=None, workers=None):
     """The cover map of the world folder `world` (a path or a WorldFolder): cover.bin, cover.json and world.json `surface.cover` written where
     `write`. Returns the census."""
     from bake import room_reading as rr
@@ -599,7 +600,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     records = fill(rooms, own)
     heights = world.load("heights.json")["rooms"]
     readings = load_readings(readings_path)
-    desol, desol_census = desolation.run(mm, keys, heights, readings, road_surfaces.load_materials(), say=say)
+    desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
@@ -660,6 +661,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/cover_codecs.py)",
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
+        meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
         world.flush()
     say("cover: %d open rooms (%s), %d cells of rooms, %d drawn; dropped: %d snow rows, %d unsure crops, %d crops on roads or built ground" % (
@@ -667,6 +669,18 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         census["snow_rows"], census["crop_unsure"], census["crop_on_road_or_built"]) + "; %d cell edges left sharp (faces and walls)" % len(sharp)
         + "; own patches %s" % ", ".join("%s %d" % kv for kv in sorted(census["patches"].items())))
     return dict(census)
+
+
+def field_window(tex, box):
+    T = cc.TEXELS_PER_CELL
+    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+
+
+def ground_field(world, tex, box, step, workers, say):
+    from bake import ctx
+    data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
+    world.write_bytes(cover_field.FILE, data)
+    return cover_field.spec()
 
 
 def main(argv=None):

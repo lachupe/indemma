@@ -58,12 +58,13 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES FAR_TILES ROLE TEST_HOST"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
     STAGGER|NICE|DEV_MODE) echo 0 ;;
     SCREEN|CAPTURES) echo ask ;;
+    FAR_TILES) echo off ;;
     ROLE) echo worker ;;
     PYTHON_JOBS) echo 6 ;;
     GODOT_SLOT_GB) echo 4.5 ;;
@@ -105,6 +106,7 @@ machine_valid() {
     VERIFY_TIMEOUT) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
     DEV_MODE) [[ "$2" == 0 || "$2" == 1 ]] ;;
     SCREEN|CAPTURES) [[ "$2" == ask || "$2" == ok ]] ;;
+    FAR_TILES) [[ "$2" == on || "$2" == off ]] ;;
     ROLE) [[ "$2" == integrator || "$2" == worker ]] ;;
     *) true ;;
   esac
@@ -138,6 +140,7 @@ proc_start() {
   { s="$(< "/proc/$1/stat")"; } 2>/dev/null || return 0
   s="${s##*) }"
   set -- $s
+  [[ "${1:-}" == Z || "${1:-}" == X ]] && return 0
   echo "${20}"
 }
 thermal_zones() {

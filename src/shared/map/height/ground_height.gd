@@ -903,27 +903,9 @@ func cell_room(id: String, east: int, south: int) -> String:
 		return ""
 	return (found as PackedStringArray)[(south + 1) * 3 + east + 1]
 
-func tile_ground(id: String) -> Array:
-	var record: Dictionary = _record(id)
-	return [record.get("tt", Color(GroundKinds.COLOUR_NONE)), int(record.get("tk", 0)), record.get("tw", Color(0, 0, 0, 0)), record.has("ts")]
-
-func secret_sides(id: String) -> int:
-	return int(_record(id).get("ts", 0))
-
-func road_offsets(id: String) -> PackedByteArray:
-	var found: Variant = _record(id).get("ro")
-	return found if found is PackedByteArray else PackedByteArray()
-
-func road_cell(id: String) -> Variant:
-	return _record(id).get("rc")
-
-func road_snapshot(id: String) -> Dictionary:
-	var found: Variant = _record(id).get("rs")
-	return found if found is Dictionary else {}
-
 static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
 	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
-		and is_nan(layout.footprint_level(cell)) and layout.ground.at_cell(cell) > 0.5
+		and is_nan(layout.footprint_level(cell)) and LandRead.cell_land(layout, cell)
 
 func land_side(id: String, side: int) -> int:
 	var sides: Variant = _record(id).get("ls")
@@ -937,6 +919,19 @@ func own_ground(id: String) -> bool:
 
 func surfaced(id: String) -> bool:
 	return bool(_record(id).get("S", false))
+
+func surfaced_floor(id: String, local: Vector3) -> float:
+	var placed: Transform3D = RectIndex.room_transform(layout(), id)
+	var world: Vector3 = placed * Vector3(local.x, 0.0, local.z)
+	return at(world.x, world.z) - placed.origin.y
+
+func drawn_floor(id: String, local: Vector3) -> float:
+	if surfaced(id):
+		return surfaced_floor(id, local)
+	var shape: PackedFloat32Array = relief(id)
+	if shape.is_empty():
+		return 0.0
+	return ReliefHeight.drawn_height(shape, edge(id), Vector2(local.x, local.z) * minf(relief_scale(id), 1.0))
 
 var _unbaked_told: bool = false
 

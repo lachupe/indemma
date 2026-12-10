@@ -99,7 +99,7 @@
   "bake/ground/layout_land.gd": 926,
   "tools/massifs.py": 901,
   "src/runtime/hud/order_bar.gd": 890,
-  "src/runtime/ground/ground_raster.gd": 881,
+  "src/shared/map/ground_raster.gd": 881,
   "tests/input_routing_smoke.gd": 877,
   "src/runtime/bodies/object_variety.gd": 876,
   "src/runtime/world/combat_director.gd": 839,

@@ -128,7 +128,7 @@
  "src/ground/ground_edges.gd": "src/shared/ground/ground_edges.gd",
  "src/ground/ground_jobs.gd": "src/runtime/ground/ground_jobs.gd",
  "src/ground/ground_model.gd": "src/shared/ground/ground_model.gd",
- "src/ground/ground_raster.gd": "src/runtime/ground/ground_raster.gd",
+ "src/ground/ground_raster.gd": "src/shared/map/ground_raster.gd",
  "src/ground/ground_takeup.gd": "src/runtime/ground/ground_takeup.gd",
  "src/ground/land_height.gd": "src/runtime/ground/land_height.gd",
  "src/ground/palette.gd": "src/runtime/ground/palette.gd",
@@ -876,7 +876,6 @@
  "src/shared/core/rect_cut.gd": "src/runtime/core/rect_cut.gd",
  "src/shared/core/script_run.gd": "src/runtime/core/script_run.gd",
  "src/shared/map/course_heights.gd": "src/runtime/rooms/course_heights.gd",
- "src/shared/map/cover_codecs.gd": "src/runtime/map/cover_codecs.gd",
  "src/shared/map/gem_schema.gd": "src/runtime/map/gem_schema.gd",
  "src/shared/map/play_zone.gd": "src/runtime/map/play_zone.gd",
  "src/shared/map/room_floors.gd": "src/runtime/rooms/room_floors.gd",
@@ -933,5 +932,11 @@
  "src/runtime/rooms/cave_room_field.gd": "src/runtime/ground/cave_room_field.gd",
  "src/shared/rooms/edge_way.gd": "src/shared/map/edge_way.gd",
  "src/runtime/rooms/canopy.gd": "src/runtime/render/canopy.gd",
- "src/shared/rooms/edge_doors.gd": "src/shared/map/edge_doors.gd"
+ "src/shared/rooms/edge_doors.gd": "src/shared/map/edge_doors.gd",
+ "src/runtime/ground/ground_raster.gd": "src/shared/map/ground_raster.gd",
+ "src/runtime/ground/ground_table.gd": "src/shared/map/ground_table.gd",
+ "src/runtime/ground/ground_input.gd": "src/shared/map/ground_input.gd",
+ "src/runtime/ground/ground_path.gd": "src/shared/map/ground_path.gd",
+ "src/runtime/map/cover_codecs.gd": "src/shared/map/cover_codecs.gd",
+ "src/runtime/world/cover_cells.gd": "src/shared/map/cover_cells.gd"
 }

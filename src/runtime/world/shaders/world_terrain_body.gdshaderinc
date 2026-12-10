@@ -1,13 +1,17 @@
 #include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
 
+uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
 uniform sampler2D world_sea_mask : hint_default_white, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
 const int ROOM_GROUNDS_LAYER = 0;
 const int ROOM_ROADS_LAYER = 1;
 const int ROOM_OFFSETS_LAYER = 2;
+const int ROOM_COVER_BASE_LAYER = 3;
+const int ROOM_COVER_REGION_LAYER = 4;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
+global uniform float land_clock;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
 uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 
@@ -16,10 +20,8 @@ uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 #include "res://src/runtime/world/shaders/road_surface.gdshaderinc"
 #include "res://src/runtime/world/shaders/road_wear.gdshaderinc"
 
-#ifdef LAND_BAKE
 uniform int bake_pass = 0;
-#endif
-#if defined(LAND_BAKE) && defined(GROUND_SURFACE)
+#ifdef GROUND_SURFACE
 LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
 	float rest = 1.0 - road;
@@ -119,7 +121,7 @@ vec3 room_colour(vec4 g, vec2 xz, vec4 near, vec4 far, float crowns, GroundPoint
 	} else if (kind == 5) {
 		c = marsh_wet(gp.marsh, near, far, crowns);
 	} else if (kind >= 4 && kind <= 6) {
-		c *= mix(0.93, 1.05, texture(noise_map, xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
+		c *= mix(0.93, 1.05, texture(noise_map, xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
 	}
 	if (kind >= 0 && kind <= 2) {
 		c = mix(c, gp.grass, cover_hold);
@@ -201,11 +203,7 @@ void fragment() {
 	vec3 wood = srgb_in(forest_color) * mix(0.74, 1.12, smoothstep(0.25, 0.7, crowns));
 	vec2 ground_dx = dFdx(world_xz);
 	vec2 ground_dy = dFdy(world_xz);
-#ifdef LAND_BAKE
-	CoverMix cover = cover_read(world_xz, distance(world_xz, focus));
-#else
-	CoverMix cover = cover_read(world_xz, length(CAMERA_POSITION_WORLD - world_at));
-#endif
+	CoverMix cover = cover_read(world_xz);
 	float cover_near = cover.hold * (1.0 - smoothstep(0.15, 0.6, length(fwidth(world_xz))));
 	float wood_blend = smoothstep(0.25, 0.6, kind.r) * (1.0 - cover_near) * (1.0 - cover.open);
 	float wood_share = wood_blend;
@@ -225,7 +223,7 @@ void fragment() {
 	float stone_grain = texture(noise_map, world_xz / 17.0 + vec2(0.0, h * 0.02)).b;
 	float mountain = 0.0;
 	if (country_on) {
-		float country = texture(world_country, uv).r;
+		float country = land_country(uv);
 		mountain = smoothstep(0.3, 0.56, country + (near.g - 0.5) * 0.3 + (far.b - 0.5) * 0.24);
 	}
 	float ground_shown = 1.0;
@@ -245,7 +243,7 @@ void fragment() {
 	}
 	color = mix(color, wood, wood_blend);
 	float reach_level = water_level_at(world_xz, world_origin);
-	bool levels_here = water_level_rect.w > 0.5 && owned_on && textureLod(world_owned, uv, 0.0).r > 0.5;
+	bool levels_here = water_level_rect.w > 0.5 && owned_on && land_owned(uv) > 0.5;
 	bool under_water = reach_level > WATER_DRY + 1.0 && h < reach_level + 0.02;
 	vec3 wet = marsh_wet(gp.marsh, near, far, crowns);
 	vec3 marsh_ground = wet;
@@ -383,11 +381,11 @@ void fragment() {
 	float sand_patches = mix(0.45, 0.9, smoothstep(0.35, 0.65, near.b * 0.7 + crowns * 0.3));
 	float shore_sand = sand_patches * mix(shore_share, coast * room_open, room_share);
 	color = mix(color, gp.sand, shore_sand * (1.0 - sea));
-	float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
-	vec2 sea_wave = sea_waves(world_xz, TIME, SEA_STRONG);
+	float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
+	vec2 sea_wave = sea_waves(world_xz, land_clock, SEA_STRONG);
 	vec3 waves = mix(srgb_in(deep_sea_color) * mottle * sea_wave.x, SEA_CAP, sea_wave.y);
 	if (ocean < 0.999) {
-		vec2 lake_wave = sea_waves(world_xz, TIME, SEA_CALM);
+		vec2 lake_wave = sea_waves(world_xz, land_clock, SEA_CALM);
 		waves = mix(mix(srgb_in(water_color) * mottle * lake_wave.x, SEA_CAP, lake_wave.y), waves, ocean);
 	}
 	color = mix(color, srgb_in(river_color), river);
@@ -395,7 +393,7 @@ void fragment() {
 	float sea_kind = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b) * (1.0 - room_share);
 	float surf_near = 1.0 - smoothstep(0.25, 0.6, length(fwidth(world_xz)));
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
-		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, TIME, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
+		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
 	}
 	float road_here = smoothstep(0.3, 0.6, kind.a) * (1.0 - sea) * (1.0 - room_share);
 	color = mix(color, srgb_in(road_color), road_here * 0.85);
@@ -464,8 +462,6 @@ void fragment() {
 		lit_bump = normalize(lit_bump + mix(ground_bump * bare, way_bump, painted_way));
 	}
 #endif
-	float marsh_here = marsh_share;
-#ifdef LAND_BAKE
 	float baked_water = max(max(sea, room_share * room_wet), road_pool);
 	float hold_here = 1.0;
 #ifdef MOUNTAIN_SURFACE
@@ -483,23 +479,5 @@ void fragment() {
 #endif
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
 		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
-#endif
-#ifndef LAND_BAKE
-	float snow_hold = 1.0;
-#ifdef MOUNTAIN_SURFACE
-	if (mountain_on) {
-		snow_hold = cover_hold(normal, mp);
-	}
-#endif
-	LandWeather weather;
-	color = land_marks(color, uv, class_wander, max(max(sea, river), room_share * room_wet), snow_hold, road_here, weather);
-	LandLook look = land_light(color, lit_bump, max(max(sea, room_share * room_wet), road_pool), road_pool, marsh_here, weather, cut_rim,
-		CAMERA_POSITION_WORLD);
-	ALBEDO = to_output(look.colour);
-#ifdef LAND_LIT
-	NORMAL = normalize((VIEW_MATRIX * vec4(look.normal, 0.0)).xyz);
-	ROUGHNESS = look.rough;
-	SPECULAR = look.spec;
-#endif
-#endif
+	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? land_country(uv) : 0.0) : 1.0);
 }

@@ -194,10 +194,9 @@ sys.exit(1 if bad else 0)
 EOF
 }
 
-# Makes the worktree, imports it, checks its class cache. Prints nothing on success; a reason on failure.
 make_worktree() {
   local v="$1" wt="$2" log="$3"
-  rm -rf "$wt"; git worktree prune
+  python3 -B tools/worktree_remove.py --force --missing-ok "$wt" || { echo "could not clear worktree $wt"; return 1; }
   git worktree add -q --detach "$wt" "${commit[$v]}" >>"$log" 2>&1 || { echo "git worktree add ${commit[$v]} failed"; return 1; }
   (cd "$wt" && { [[ -x tools/worktree_setup.sh ]] && tools/worktree_setup.sh || { cp -a "$repo/.godot" .godot; [[ -e assets/emaceart ]] || ln -s "$repo/assets/emaceart" assets/emaceart; }; }) >>"$log" 2>&1
   if [[ "$v" == main || "$v" == main-* || "$v" == hash || "$v" == tf-* || "$v" == ts-* || "$v" == br-* ]]; then cp "$probe_src" "$wt/tools/perf_probe.gd"
@@ -249,7 +248,9 @@ run_variant() {
   local v="$1" wt="$repo/.claude/worktrees/igpu-rerun-$1" why
   mkdir -p "$out/$v"
   if ! why="$(make_worktree "$v" "$wt" "$out/$v/import.log")"; then
-    failures+=("$v: $why"); git worktree remove --force "$wt" 2>/dev/null; return
+    failures+=("$v: $why")
+    python3 -B tools/worktree_remove.py --force --missing-ok "$wt" || failures+=("$v: worktree cleanup failed")
+    return
   fi
   local data="$out/$v/data" cache="$out/$v/cache"; mkdir -p "$data" "$cache"
   # Seed the space-rules cache so the loader doesn't rerun the rules (4-5 s); shader caches start cold.
@@ -273,20 +274,25 @@ run_variant() {
       echo "FAIL" > "$out/$v/run$i/FAILED"
     fi
   done
-  git worktree remove --force "$wt"
+  python3 -B tools/worktree_remove.py --force "$wt" || failures+=("$v: worktree cleanup failed")
 }
 
-started="$(date '+%F %T')"
-for v in "${vs[@]}"; do run_variant "$v"; done
-if (( hud )); then
-  wt="$repo/.claude/worktrees/igpu-rerun-hud"; rm -rf "$wt"; git worktree prune
+run_hud() {
+  local wt="$repo/.claude/worktrees/igpu-rerun-hud"
+  python3 -B tools/worktree_remove.py --force --missing-ok "$wt" || return 1
   git worktree add -q --detach "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh) &&
     nice -n "$NICE" "$godot" --path "$wt" --headless --import > "$out/hud-import.log" 2>&1
   echo "== hud_probe on main ($(date +%T))"
   tools/godot_slot.sh tools/headless_gpu_run.sh --out="$out/hud" --method=forward_plus --size=1920x1080 --expect="$expect" "${extra[@]}" \
     --project="$wt" --data="$out/hud/data" --cache="$out/hud/cache" --done='HUD nohud_top' -- \
     --script res://tools/hud_probe.gd -- --map="$map" --room=117089
-  git worktree remove --force "$wt"
+  python3 -B tools/worktree_remove.py --force "$wt"
+}
+
+started="$(date '+%F %T')"
+for v in "${vs[@]}"; do run_variant "$v"; done
+if (( hud )); then
+  run_hud || failures+=("hud: worktree setup or cleanup failed")
 fi
 
 val() { grep -o "PERF $1=[^ ]*" "$2" 2>/dev/null | head -1 | cut -d= -f2; }

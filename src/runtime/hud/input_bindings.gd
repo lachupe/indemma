@@ -221,8 +221,11 @@ static func normal(command: String) -> String:
 var group_of: Callable = Callable()
 ## Whether developer commands answer: off while the Developer menu is off the bar.
 var developer: bool = true
+var laid: int = 0
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
+var _chords: Dictionary[String, Array] = {}
+var _chords_laid: int = -1
 ## slot_of(key) -> the key that holds the slot now.
 var _slots: Dictionary[String, String] = {}
 var _refused: PackedStringArray = []
@@ -236,6 +239,7 @@ static func as_shipped() -> InputBindings:
 	return made
 
 func lay(own: Array) -> PackedStringArray:
+	laid += 1
 	_bound.clear()
 	_slots.clear()
 	_refused = []
@@ -249,6 +253,7 @@ func lay(own: Array) -> PackedStringArray:
 	return _refused
 
 func lay_one(layer: InputProfile) -> void:
+	laid += 1
 	for named: String in layer.lists:
 		var options: PackedStringArray = list_options(layer.lists[named])
 		if options.size() < 2:
@@ -432,16 +437,28 @@ func source_of(key: String) -> String:
 
 ## The chords of the play and global keys whose binding is exactly `command` (spec rule 5), in the layers' order.
 func chords_of(command: String) -> Array[Chord]:
-	var wanted: String = normal(command)
 	var found: Array[Chord] = []
+	var wanted: String = normal(command)
 	if wanted.is_empty():
 		return found
+	if _chords_laid != laid:
+		index_chords()
+	if _chords.has(wanted):
+		found.assign(_chords[wanted])
+	return found
+
+func index_chords() -> void:
+	_chords.clear()
+	_chords_laid = laid
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
 		if (key.begins_with(PLAY + "|") or key.begins_with(GLOBAL + "|")) and not spec.mouse and spec.combo.is_empty() \
-				and spec.event != "release" and normal(str(_bound[key]["command"])) == wanted:
-			found.append(spec.chord)
-	return found
+				and spec.event != "release":
+			var bound: String = normal(str(_bound[key]["command"]))
+			if not bound.is_empty():
+				if not _chords.has(bound):
+					_chords[bound] = []
+				_chords[bound].append(spec.chord)
 
 ## What a menu entry or a cell shows beside a command: the first key bound exactly to it, or "".
 func hint(command: String) -> String:

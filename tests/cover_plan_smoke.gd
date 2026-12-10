@@ -1,22 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The land cover's near pieces (FEAT.290 cover detail; CoverPlan, CoverClutter) on a made-up cover map: a field's crops stand on its ridges'
-# middle lines, straight across the plot and never on its headland; an orchard's trees in a grid; every accent's plant inside the patch the
-# shader's mask draws there (CoverPlan.accent_mask(), cover_accents()'s); counted accents keep their count; nothing outside its cell; the plan is
-# the same each time; the row step rides in the base texel's kind bits (CoverCodecs); the bake's maps keep pieces off water and paths.
-# FIX.572: the kind tables' texture (CoverCodecs.tables_texture()) holds every table value where the land's shader reads it.
-# FEAT.298: the one placer (PiecePlacer) is deterministic, honours the amounts (counted exactly n near and far, littered far more, few a
-# fixed count), ranks a near share 1 / count_far and the rest on the dial's starts; a vine row never thins; nothing taller than
-# ActiveArea.LOW on a room's active area or its ways; the near grass stands on the land's own grass where no reading is, and never on the
-# classes' water or roads, nor on a field's plot; a budget trims rank-fill pieces first and never counted ones.
-# FEAT.306 step 3: every standing cover kind has its data row (PiecePlacer.kind_row(), data/render/piece_kinds.json) and a dial class
-# that changes it with the dial; every piece the plan stands has a row; a mixed-in kind takes its host's class; a field's pieces show
-# never fewer far off than near.
-#
-#   ./run.sh --headless --script tests/cover_plan_smoke.gd
 
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 
 const WEST: int = 0
@@ -31,11 +16,9 @@ func base(kind: String, kind_b: String, share: float, state: String, variant: in
 func accent(kind: String, size: String) -> int:
 	return CoverCodecs.ACCENT_KINDS.find(kind) | (CoverCodecs.SIZES.find(size) << CoverCodecs.ACCENT_SIZE_SHIFT) | CoverCodecs.ACCENT_SEEDED
 
-## The region texel: kinds A and B, A's share, the room's patch class (CoverCodecs.PATCHES).
 func region(kind: String, kind_b: String, share: float, patch: String) -> PackedByteArray:
 	return PackedByteArray([CoverCodecs.BASE_KINDS.find(kind), CoverCodecs.BASE_KINDS.find(kind_b), roundi(share * 255.0), CoverCodecs.PATCHES.find(patch)])
 
-## A cell's three texels; with no region given, the cell's own kinds (grass round a field) and no patch.
 func put(image: Image, c: Vector2i, tx: PackedByteArray, accents: Array = [], reg: PackedByteArray = PackedByteArray()) -> void:
 	var T: int = CoverCodecs.TEXELS_PER_CELL
 	image.set_pixel(c.x * T, c.y, Color8(tx[0], tx[1], tx[2], tx[3]))
@@ -49,6 +32,21 @@ func put(image: Image, c: Vector2i, tx: PackedByteArray, accents: Array = [], re
 			else PackedByteArray([tx[0] & CoverCodecs.KIND_MASK, tx[1] & CoverCodecs.KIND_MASK, tx[2], 0])
 	image.set_pixel(c.x * T + CoverCodecs.REGION_TEXEL, c.y, Color8(reg[0], reg[1], reg[2], reg[3]))
 
+func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
+	var wide: int = cover.get_width() / CoverCodecs.TEXELS_PER_CELL
+	var folder: String = ProjectSettings.globalize_path(test_path("cover_plan_" + name))
+	DirAccess.make_dir_recursive_absolute(folder)
+	var raw := FileAccess.open(folder.path_join("cover.raw"), FileAccess.WRITE)
+	raw.store_buffer(cover.get_data())
+	raw.close()
+	var printed: Array = []
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/cover_field_sample.py"), folder.path_join("cover.raw"),
+		str(wide), str(cover.get_height()), str(WEST), str(NORTH), folder], printed, true)
+	check(code == 0, "tests/cover_field_sample.py baked the ground field of %s (exit %d) %s" % [name, code, printed])
+	var field: GroundFieldFile = GroundFieldFile.open(folder, JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field.json"))))
+	check(field != null, "the ground field of %s opens" % name)
+	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, WEST, NORTH)
+
 func run() -> void:
 	var cover := Image.create(6 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
 	put(cover, Vector2i(0, 0), base("crop_grain", "crop_grain", 1.0, "growing", 0, 10))
@@ -60,11 +58,10 @@ func run() -> void:
 	put(cover, Vector2i(1, 1), base("tall_grass", "tall_grass", 1.0, "growing", 0, 0), [accent("boulders", "few"), accent("fallen_trees", "patches")])
 	put(cover, Vector2i(2, 1), base("marsh_grass", "mud", 0.8, "growing", 0, 0), [accent("reeds", "patches")])
 	put(cover, Vector2i(3, 1), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("wildflowers", "whole"), accent("brambles", "few")])
-	var noise: Image = WorldTerrainScript.noise_image()
-	var src := CoverPlan.Source.new(cover, noise, WEST, NORTH)
+	var noise: Image = LandBind.noise_image()
+	var src: CoverPlan.Source = source(cover, noise, "plans")
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
 
-	# the codec: the row step and the kinds come back apart
 	var split: Dictionary = CoverCodecs.split_base(src.base(Vector2i(0, 0))[0], src.base(Vector2i(0, 0))[1], 255, 0)
 	check_eq(split["row"], 10, "the row step rides in the kinds' top bits")
 	check_eq(CoverCodecs.BASE_KINDS[split["a"]], "crop_grain", "the kind is the low five bits")
@@ -82,10 +79,8 @@ func run() -> void:
 	var pieces: int = 0
 	for c: Vector2i in plans:
 		pieces += (plans[c] as Array).size()
-	# twice each (the sameness check): the plan's cost a cell, for the worker's budget (printed, no check: timings warn only)
 	print("Cover plan: %d pieces in 10 cells, %.1f ms a cell" % [pieces, (Time.get_ticks_usec() - started) / 20000.0])
 
-	# a field's crops on its ridges' middles, straight, inside the plot
 	for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(4, 0)]:
 		var tx: PackedByteArray = src.base(c)
 		var frame: Array = CoverPlan.rows_of(tx)
@@ -111,7 +106,6 @@ func run() -> void:
 	check(vines >= 10, "a vineyard stands its vine rows (%d)" % vines)
 	var trees: Array = plans[Vector2i(3, 0)].filter(func(r: Array) -> bool: return r[0] == "apple_tree")
 	check(trees.size() >= 4 and trees.size() <= 16, "an orchard stands a grid of trees (%d)" % trees.size())
-	# a regular grid along the field's rows: every tree on a row line and a column line of its spacing (a hair of jitter)
 	var o_frame: Array = CoverPlan.rows_of(src.base(Vector2i(3, 0)))
 	var o_mid: Vector2 = CoverPlan.cell_middle(src, Vector2i(3, 0))
 	var jitter: float = float(PiecePlacer.kind_row("apple_tree")["jitter"])
@@ -125,7 +119,6 @@ func run() -> void:
 	check(leaves >= 30, "a vineyard's rows are in leaf (%d clumps)" % leaves)
 	check(plans[Vector2i(3, 0)].all(func(r: Array) -> bool: return r[0] != "stalks" and r[0] != "leafy"), "an orchard has no crop rows")
 
-	# accents' plants inside the shader's patches
 	var by_piece: Dictionary = {}
 	for kind: String in CoverPlan.ACCENT_PIECES:
 		for piece: String in CoverPlan.ACCENT_PIECES[kind]:
@@ -146,54 +139,11 @@ func run() -> void:
 	var heather: int = plans[Vector2i(0, 1)].filter(func(r: Array) -> bool: return r[0] == "heather").size()
 	check(heather > 10, "heath stands heather tufts (%d)" % heather)
 
-	# the region and the rooms' own patches (cover_read(), ported as read()): the region runs through, a room's own ground a patch round its middle
-	var land := Image.create(8 * CoverCodecs.TEXELS_PER_CELL, 8, false, Image.FORMAT_RGBA8)
-	var heath_region: PackedByteArray = region("heath", "heath", 1.0, "none")
-	for cy: int in range(8):
-		for cx: int in range(8):
-			put(land, Vector2i(cx, cy), base("heath", "heath", 1.0, "growing", 0, 0), [], heath_region)
-	put(land, Vector2i(3, 3), base("sand", "sand", 1.0, "growing", 0, 0), [], region("heath", "heath", 1.0, "whole"))
-	put(land, Vector2i(5, 2), base("gravel", "gravel", 1.0, "growing", 0, 0), [], region("heath", "heath", 1.0, "plain"))
-	put(land, Vector2i(1, 5), base("mud", "mud", 1.0, "growing", 0, 0), [], region("heath", "heath", 1.0, "none"))
-	put(land, Vector2i(5, 5), base("heath", "heath", 1.0, "growing", 0, 0), [], region("sand", "sand", 1.0, "none"))
-	put(land, Vector2i(6, 5), base("heath", "heath", 1.0, "growing", 0, 0), [], region("mud", "mud", 1.0, "none"))
-	put(land, Vector2i(5, 6), base("heath", "heath", 1.0, "growing", 0, 0), [], region("peat", "peat", 1.0, "none"))
-	put(land, Vector2i(6, 6), base("heath", "heath", 1.0, "growing", 0, 0), [], region("scree", "scree", 1.0, "none"))
-	var rsrc := CoverPlan.Source.new(land, noise, WEST, NORTH)
-	var kind := func(name: String) -> int: return CoverCodecs.BASE_KINDS.find(name)
-	# the point (absolute units) whose wandered place is `at` room sizes from the room's middle (the wander is smooth: a fixed point is found)
-	var meet := func(c: Vector2i, at: Vector2) -> Vector2:
-		var goal: Vector2 = CoverPlan.cell_middle(rsrc, c) + at * CoverPlan.SIZE
-		var q: Vector2 = goal
-		for i: int in range(60):
-			q = goal - CoverPlan.wander(q)
-		return q
-	var amp: float = CoverCodecs.PATCH_NOISE_AMP
-	for ang: int in range(12):
-		var way: Vector2 = Vector2.from_angle(float(ang) * CoverPlan.TAU_F / 12.0)
-		var core: float = CoverCodecs.PATCH_TABLE[CoverCodecs.PATCHES.find("whole")][0] - amp
-		var here: Dictionary = CoverPlan.read(rsrc, meet.call(Vector2i(3, 3), way * core))
-		check(absf(CoverPlan.kind_weight(here, kind.call("sand")) - 1.0) < 1e-3, "whole-room words fill the room's core (angle %d)" % ang)
-		var past: float = CoverCodecs.PATCH_TABLE[CoverCodecs.PATCHES.find("whole")][1] + amp + 0.01
-		here = CoverPlan.read(rsrc, meet.call(Vector2i(3, 3), way * past))
-		check(CoverPlan.kind_weight(here, kind.call("sand")) < 1e-6 and absf(CoverPlan.kind_weight(here, kind.call("heath")) - 1.0) < 1e-3,
-			"past its reach the room is its region's (angle %d)" % ang)
-		here = CoverPlan.read(rsrc, meet.call(Vector2i(5, 2), way * (CoverCodecs.PATCH_TABLE[CoverCodecs.PATCHES.find("plain")][1] + amp + 0.01)))
-		check(CoverPlan.kind_weight(here, kind.call("gravel")) < 1e-6, "a plain reading's patch keeps to its middle (angle %d)" % ang)
-	check(absf(CoverPlan.kind_weight(CoverPlan.read(rsrc, meet.call(Vector2i(5, 2), Vector2.ZERO)), kind.call("gravel")) - 1.0) < 1e-3,
-		"a plain reading's own ground at its middle")
-	check(CoverPlan.kind_weight(CoverPlan.read(rsrc, meet.call(Vector2i(1, 5), Vector2.ZERO)), kind.call("mud")) < 1e-6,
-		"no patch class: the room's own ground is not drawn, its region is")
-	# four regions meet at a corner: a quarter each, and the weights sum to one
-	var corner: Dictionary = CoverPlan.read(rsrc, meet.call(Vector2i(5, 5), Vector2(0.5, 0.5)))
-	var sum: float = 0.0
-	for name: String in ["sand", "mud", "peat", "scree"]:
-		var w: float = CoverPlan.kind_weight(corner, kind.call(name))
-		check(absf(w - 0.25) < 1e-3, "a quarter of %s at the corner: %.4f" % [name, w])
-		sum += w
-	check(absf(sum - 1.0) < 1e-3, "the ground's weights sum to one: %.4f" % sum)
-
-	# the bake's maps keep pieces off water and paths
+	var meadow: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(3, 1)))
+	check(float((meadow["w"] as Dictionary).get("meadow", 0.0)) > 0.9, "a meadow's middle reads the meadow from the field's grass: %s" % [meadow["w"]])
+	var heath: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(0, 1)))
+	check(float((heath["w"] as Dictionary).get("heath", 0.0)) > 0.3 and float(heath["total"]) <= 1.0 + 1e-3,
+		"a heath reads its heath and at most the whole ground: %s" % [heath["w"]])
 	var classes := Image.create(12, 6, false, Image.FORMAT_RGBA8)
 	classes.fill(Color(0, 0, 0, 0))
 	classes.set_pixel(0, 0, Color(0, 0, 1, 0))
@@ -208,14 +158,11 @@ func run() -> void:
 	check(not CoverClutterScript.maps_refuse(Vector2(20.0, -NORTH * 16.0 + 6.0), WEST, NORTH, 6, classes, paint, Vector2i.ZERO),
 		"open ground takes pieces")
 
-	# the clumps: two triangles a blade (two more for a grain's ear), one unit tall at most
 	for clump: String in ["stalks", "stubble", "blades"]:
 		var spec: Dictionary = CoverPlan.CLUMPS[clump]
 		var mesh: ArrayMesh = CoverClutterScript.clump_mesh(spec, Color(1, 1, 1), null)
 		check_eq(mesh.surface_get_array_index_len(0), int(spec["blades"]) * (12 if spec.has("ear") else 6), "%s: two triangles a blade, two an ear" % clump)
 		check(mesh.get_aabb().end.y <= 1.001, "%s is one unit tall at most" % clump)
-	# every piece draws something: its model where the model's file loads here, else its stand-in (an entry whose model was never
-	# imported drew nothing at all, 2026-11-16: no vines, no apple trees)
 	var clutter: Node = CoverClutterScript.new()
 	for piece: String in PiecePlacer.kinds():
 		var look: Array = clutter.look_of(piece, Color(1, 1, 1))
@@ -238,7 +185,6 @@ func run() -> void:
 	end_test(0)
 
 
-## The one placer's rules on a plain square.
 func check_placer() -> void:
 	var dial: Dictionary = DistanceDial.numbers()
 	var classes: Dictionary = CoverPlan.cover_dial(dial)["classes"]
@@ -259,20 +205,16 @@ func check_placer() -> void:
 	check(a.all(func(p: Array) -> bool: return box.has_point(p[0])), "every pose inside its area")
 	check(a.all(func(p: Array) -> bool: return absf(float(p[5]) - float(classes[PiecePlacer.RANK]["size_far"])) < 1e-6),
 		"a rank piece carries its class's size far")
-	# littered: far more near pieces than the same kind's whole
 	var littered: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.LITTERED), 3)
 	var own_littered: int = littered.filter(func(p: Array) -> bool: return float(p[3]) == 0.0).size()
 	check(own_littered > own.size() * 2.5, "littered stands far more near pieces (%d against %d)" % [own_littered, own.size()])
-	# few: a fixed count, no far ranks (size only)
 	var few: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.FEW), 3)
 	check(not few.is_empty() and few.all(func(p: Array) -> bool: return float(p[3]) == 0.0), "few: a fixed count, no far ranks")
-	# counted: exactly n, near and far, whatever the kind's density
 	for n: int in [1, 2, 5]:
 		var counted: Array = PiecePlacer.place(area, [], CoverPlan.row_of("stump", 1.0, 0.3, dial), PiecePlacer.amount(PiecePlacer.COUNTED, n), 9)
 		check_eq(counted.size(), n, "counted(%d) stands exactly %d" % [n, n])
 		check(counted.all(func(p: Array) -> bool: return float(p[3]) == 0.0 and int(p[4]) == int(PiecePlacer.CODES[PiecePlacer.COUNT])),
 			"counted pieces are near ranks of class counted (never multiplied)")
-	# a vine row (height only): its own pieces end to end, no far ranks, none thinned
 	var line: PiecePlacer.Area = PiecePlacer.area_of(box)
 	line.layout = "lines"
 	line.along = Vector2.RIGHT
@@ -287,7 +229,6 @@ func check_placer() -> void:
 		check(absf((vines[k][0] as Vector2).x - (vines[k - 1][0] as Vector2).x - 2.6) < 1e-3, "a vine row has no gap")
 	check(vines.all(func(p: Array) -> bool: return float(p[3]) == 0.0 and int(p[4]) == DistanceDial.LINE), "a vine row is a LINE piece, never thinned")
 
-## Every standing cover kind's data row and dial class (FEAT.306 step 3), and the far count of a field's pieces never under the near one.
 func check_kinds() -> void:
 	var dial: Dictionary = DistanceDial.numbers()
 	var classes: Dictionary = PiecePlacer.cover_classes(CoverPlan.cover_dial(dial), dial)
@@ -315,7 +256,6 @@ func check_kinds() -> void:
 			field_pieces.append_array(list)
 	for piece: String in named + field_pieces:
 		check(kinds.has(piece), "%s, which the plan stands, has its data row" % piece)
-	# a field's pieces on a ridge (or an orchard's grid): as the dial's t rises, never fewer show
 	var box := Rect2(0, 0, 16, 16)
 	var whole: Dictionary = PiecePlacer.amount(PiecePlacer.WHOLE)
 	for piece: String in field_pieces:
@@ -341,7 +281,6 @@ func check_kinds() -> void:
 			last = shown
 		check(last > 0, "%s stands on a field" % piece)
 
-## The clear places: nothing taller than ActiveArea.LOW on a room's active area or its ways, the low ones thinned.
 func check_clear(src: CoverPlan.Source) -> void:
 	var dial: Dictionary = DistanceDial.numbers()
 	for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(3, 1)]:
@@ -358,7 +297,6 @@ func check_clear(src: CoverPlan.Source) -> void:
 		var free: int = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, []).size()
 		check(free == 0 or on_area < free, "the active area is thinned, not bald nor full (%d of %d)" % [on_area, free])
 
-## The near grass: on the land's own grass where no reading is; none on the classes' water or roads; none on a field's plot.
 func check_grass(noise: Image) -> void:
 	var dial: Dictionary = DistanceDial.numbers()
 	var empty := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 2, false, Image.FORMAT_RGBA8)
@@ -366,10 +304,10 @@ func check_grass(noise: Image) -> void:
 	put(empty, Vector2i(3, 1), base("crop_grain", "crop_grain", 1.0, "growing", 0, 10))
 	var classes := Image.create(4, 2, false, Image.FORMAT_RGBA8)
 	classes.fill(Color(0, 0, 0, 0))
-	classes.set_pixel(1, 0, Color(0, 0, 1, 0))         # water
-	classes.set_pixel(2, 0, Color(0, 0, 0, 1))         # a road
-	classes.set_pixel(0, 1, Color(1, 0, 0, 0))         # a wood
-	var src := CoverPlan.Source.new(empty, noise, WEST, NORTH).with_land(classes, null, 4)
+	classes.set_pixel(1, 0, Color(0, 0, 1, 0))
+	classes.set_pixel(2, 0, Color(0, 0, 0, 1))
+	classes.set_pixel(0, 1, Color(1, 0, 0, 0))
+	var src: CoverPlan.Source = source(empty, noise, "grass").with_land(classes, null, 4)
 	var d: Dictionary = CoverPlan.DETAIL["normal"]
 	var land: Array = CoverPlan.plan_grass_cell(src, Vector2i(0, 0), d, dial)
 	check(land.size() > 200, "the land's own grass, no reading: near grass stands (%d)" % land.size())
@@ -379,7 +317,6 @@ func check_grass(noise: Image) -> void:
 		names[r[0]] = true
 		check(float(r[3]) > 0.0, "a clump has a height")
 	check(names.has("fine_grass"), "fine blades on the land's grass: %s" % [names.keys()])
-	# the middle of a water texel, of a road's and of a wood's: nothing (their edges blend with the next cell's, as the shader's)
 	for c: Vector2i in [Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1)]:
 		var middle: Vector2 = CoverPlan.cell_middle(src, c)
 		var inner := Rect2(middle - Vector2(4, 4), Vector2(8, 8))
@@ -389,22 +326,19 @@ func check_grass(noise: Image) -> void:
 	var middle_f: Vector2 = CoverPlan.cell_middle(src, Vector2i(3, 1))
 	var plot := Rect2(middle_f - Vector2(5, 5), Vector2(10, 10))
 	check(field.filter(func(r: Array) -> bool: return plot.has_point(r[1])).is_empty(), "no near grass on a field's plot (its crops stand there)")
-	# flowers where wildflowers are read, clover where clover is, dry stems on dry grass
 	var read := Image.create(3 * CoverCodecs.TEXELS_PER_CELL, 1, false, Image.FORMAT_RGBA8)
 	put(read, Vector2i(0, 0), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("wildflowers", "whole")])
 	put(read, Vector2i(1, 0), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("clover", "whole")])
 	put(read, Vector2i(2, 0), base("dry_grass", "dry_grass", 1.0, "growing", 0, 0))
-	var rsrc := CoverPlan.Source.new(read, noise, WEST, NORTH)
+	var rsrc: CoverPlan.Source = source(read, noise, "accents")
 	for pair: Array in [[Vector2i(0, 0), "fine_flowers"], [Vector2i(1, 0), "fine_clover"], [Vector2i(2, 0), "fine_dry"]]:
 		var got: int = CoverPlan.plan_grass_cell(rsrc, pair[0], d, dial).filter(func(r: Array) -> bool: return r[0] == pair[1]).size()
 		check(got > 5, "%s on cell %s (%d)" % [pair[1], pair[0], got])
-	# the fine clumps: varied, thin, under a unit and a bit (a flower head)
 	for clump: String in ["fine_grass", "fine_dry", "fine_flowers", "fine_clover", "fine_worn", "fine_tall"]:
 		for v: int in range(CoverPlan.VARIANTS.size()):
 			var mesh: ArrayMesh = CoverClutterScript.clump_mesh(CoverPlan.CLUMPS[clump], Color(1, 1, 1), null, v)
 			check(mesh.get_aabb().end.y <= 1.06 and mesh.surface_get_array_index_len(0) >= 6, "%s variant %d: a small clump" % [clump, v])
 
-## A budget trims rank-fill pieces first and never counted ones.
 func check_budget() -> void:
 	check(CoverClutterScript.within(99, 100, 0.0, false, 0.7), "a near piece under the budget stands")
 	check(not CoverClutterScript.within(100, 100, 0.0, false, 0.7), "a near piece at the budget is left out")
@@ -413,10 +347,8 @@ func check_budget() -> void:
 	var b: Dictionary = CoverClutterScript.budgets(DistanceDial.numbers(), "near")
 	check(int(b["grass"]) > 0 and int(b["clump"]) > 0 and float(b["fill_share"]) < 1.0, "the near tier's budgets come from the dial's file")
 
-## FIX.572: the land's shader reads the kind tables from CoverCodecs.tables_texture(), one table a row in SHADER_TABLES' order, each
-## kind's row laid one after the other: every value there, to a 32-bit float's precision.
 func check_tables_texture() -> void:
-	var image: Image = CoverCodecs.tables_texture().get_image()
+	var image: Image = CoverCodecs.tables_image()
 	check(image.get_format() == Image.FORMAT_RF and image.get_height() == CoverCodecs.SHADER_TABLES.size(),
 		"the tables' texture is one float row a table (%d rows)" % image.get_height())
 	var wrong: int = 0
