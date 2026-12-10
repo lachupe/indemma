@@ -50,8 +50,8 @@ class Drawer:
         for key in todo[:self.most]:
             level = fl.LEVELS[key[0]]
             side = flf.side_of(level)
-            cover = np.frombuffer(fl.cover_pictures(window, key), np.uint8).reshape(cf.LAYERS, side, side, 4)
-            out[key] = np.concatenate([cover[k % cf.LAYERS] for k in range(level["passes"])]).tobytes()
+            cover = np.frombuffer(fl.cover_pictures(window, key), np.uint8).reshape(cf.DRAWN_LAYERS, side, side, 4)
+            out[key] = np.concatenate([cover[k % cf.DRAWN_LAYERS] for k in range(level["passes"])]).tobytes()
         return out, "test driver", "" if self.most is None else "stopped after %d" % self.most
 
 
@@ -142,11 +142,11 @@ class FarLevels(unittest.TestCase):
         key = (0, -1, 0)
         level = SMALL[0]
         side = flf.side_of(level)
-        got = np.frombuffer(fl.cover_pictures(self.window, key), np.uint8).reshape(cf.LAYERS, side, side, 4)
+        got = np.frombuffer(fl.cover_pictures(self.window, key), np.uint8).reshape(cf.DRAWN_LAYERS, side, side, 4)
         middle = (np.arange(side) - level["apron"] + 0.5) * level["texel"] + key[1] * fl.span_of(level)
         rows = (np.arange(side) - level["apron"] + 0.5) * level["texel"] + key[2] * fl.span_of(level)
         want = cf.at_points(self.window, np.full(side, middle[3]), rows, land_table.FAR_FADE)
-        self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.BYTES), want))
+        self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.DRAWN_BYTES), want[:, :cf.DRAWN_BYTES]))
 
     def test_a_warm_run_starts_no_drawing_and_an_edit_redraws_only_the_tiles_its_window_reaches(self):
         world = World(self.window)

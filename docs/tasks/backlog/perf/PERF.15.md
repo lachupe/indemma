@@ -214,3 +214,10 @@ From the land study, `<storage>/bake-model/switch/LANDBAKE-STUDY.md` (sections 5
 - A prototype with no LandBake at all after the release (field and pictures read straight on screen). The user asked what it
   means (2026-12-08); it was explained ("Land detail off" is the full shader on every pixel every frame, the opposite) and is
   not answered.
+
+Slice CoverPlan (2026-12-10, feat/cover-plan-field): the ground field gained a sixth picture, the grass family's two kinds,
+share, weight and state (file version 2; the shader draws five). CoverPlan.read() blends the same four field points the
+shader blends; per-cell facts come from CoverCells' three cell images (WorldSurface.cover_cells; cover_image gone).
+SideFalloff's ground() and accent() ports are deleted; tests/test_cover_bin_readers.py forbids reading cover.bin's texel
+layout outside CoverCells and the codecs. The trees' edge pull port is PERF.94 (side dressing reads the baked field).
+Gate passed; needs a bake (every field tile redraws).
