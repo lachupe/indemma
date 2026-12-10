@@ -16,9 +16,11 @@ static func rows(source: RoomRowsFile) -> Array[GroundPath]:
 		row.from = str(record["from"])
 		row.to = str(record["to"])
 		row.doors = record.get("doors", [])
-		row.cells.assign(record.get("cells", []))
+		var cells: Array = record.get("cells", [])
+		var offsets: Array = record.get("offsets", [])
+		row.cells.assign(cells)
 		row.roads = record.get("roads", PackedColorArray())
-		row.offsets.assign(record.get("offsets", []))
+		row.offsets.assign(offsets)
 		found.append(row)
 	return found
 
