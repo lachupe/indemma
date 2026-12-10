@@ -26,17 +26,18 @@ func run() -> void:
 	check(not side.is_empty() and side == layout.portal(&"cave:test", "3 north") and side["look"] == "model",
 		"The model at 3 north is the cave's Portal there: %s" % [side])
 	check(layout.side_portal("2", north).is_empty(), "The main way's Portal is no side door's: %s" % [layout.side_portal("2", north)])
-	bake_made_up(map)
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	var main := LocalSpaceRoot.new()
 	holder.add_child(main)
-	main.configure(map, MapOverlay.new(), &"cave:test", null, Vector3i.ZERO)
+	main.configure(map, overlay, &"cave:test", null, Vector3i.ZERO)
 	check(main.entry == layout.front_way(&"cave:test") and main.outside_room() == "2" and main.icon != null,
 		"The cave's root stands at its main way, from 2: %s" % [main.entry])
 	var door := LocalSpaceRoot.new()
 	holder.add_child(door)
-	door.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
+	door.configure_portal(map, overlay, side, null, Vector3i.ZERO)
 	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceSchema.front_room(door.record) != "3",
 		"The side door's root stands at its Portal, from 3, by the same path, with no record made up that 3 is the anchor: %s" % [door.entry])
 	check(door.icon != null and not door.icon.pieces.is_empty() and main.icon != null,
@@ -53,7 +54,8 @@ func run() -> void:
 	room(field, "12", Vector3i(42, 40, 0), "INDOORS", {"west": "11", "south": "5"})
 	LayoutSpaces.apply_spaces(field.layout, SpaceFixture.section({
 		"house:test": {"rooms": ["10", "11", "12"], "front": "2 north", "origin": "hand", "display": "instance"}}))
-	bake_made_up(field)
+	var field_overlay := MapOverlay.new()
+	bake_made_up(field, field_overlay)
 	for stood: Array in [["5", false], ["3", true]]:
 		var way: Dictionary = field.layout.side_portal(str(stood[0]), north)
 		check(not way.is_empty() and bool(way["inside"]) == bool(stood[1]), "The model at %s north stands %s: %s" % [stood[0],
@@ -62,7 +64,7 @@ func run() -> void:
 			continue
 		var made := LocalSpaceRoot.new()
 		holder.add_child(made)
-		made.configure_portal(field, MapOverlay.new(), way, null, Vector3i.ZERO)
+		made.configure_portal(field, field_overlay, way, null, Vector3i.ZERO)
 		check(made.icon != null and not made.icon.pieces.is_empty(), "A piece is drawn at %s north" % [stood[0]])
 		if made.icon == null or made.icon.pieces.is_empty():
 			continue

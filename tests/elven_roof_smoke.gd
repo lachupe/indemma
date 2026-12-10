@@ -347,8 +347,8 @@ func run() -> void:
 		hole.map_overlay = holder.get("overlay")
 		holder.add_child(hole)
 		var place: String = MapRoof.flank_place(catalogue, overlay, flank)
-		hole.build(roofed(catalogue, overlay, {"rooms": [], "cells": [Vector3i(50, 0, 0)], "anchor": "hole:50:0:0", "place": place, "ridge_x": true,
-			"capped": [false], "eaves": [all_free]}), look)
+		hole.build({"rooms": [], "cells": [Vector3i(50, 0, 0)], "anchor": "hole:50:0:0", "place": place, "ridge_x": true,
+			"capped": [false], "eaves": [all_free]}, look)
 		var wanted: bool = flank.has("7")
 		check((hole.covering == "elven") == wanted and (hole.elven_look == "white_tile") == wanted,
 			"A mass in a hole flanked by %s is %s: %s, %s" % [flank, "elven in tile" if wanted else "not elven", hole.covering, hole.elven_look])

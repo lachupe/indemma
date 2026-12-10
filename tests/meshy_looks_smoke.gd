@@ -476,18 +476,16 @@ func hand_scale(resolved: Dictionary, prop: String) -> float:
 ## and none is left in the hand's "built" list; the rooms that only see one hold none; a huge one's ceiling is raised
 ## over it and no building's lid shrinks it; and the way through the tomb's colossus (119186 to 119187) is clear.
 func check_memorials(map_path: String) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, preload("res://tests/map_source.gd").layers())
-	check(result.error.is_empty(), "The map loads: %s" % result.error)
-	if not result.error.is_empty():
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
 		return
-	var map: MapCatalogue = result.catalogue
-	var overlay: MapOverlay = result.overlay
+	var map: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var waiting: Dictionary = PropNames.kinds()["statue"]["facets"]["rooms"]
 	for id: String in MEMORIALS:
 		var want: Dictionary = MEMORIALS[id]
 		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
 		check(not waiting.has(OverlayKeys.stable_key(map, id)), "%s is done, so it has left the list of statues kept as the built shape" % label)
-		bake_made_up(map, overlay)
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)

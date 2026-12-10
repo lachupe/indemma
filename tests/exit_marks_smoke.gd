@@ -224,7 +224,7 @@ func run() -> void:
 	check(window.views.has("2") and not window.views.has("3") and not window.views.has("0"), "Only the body's room is built in the step itself")
 	check(RoomExits.exit_marks_visible(window.views["2"]), "and its marks show at once")
 	window.settle_now()
-	check(shown(window, street) == "shown 1,2,3,5,6,B hidden 0,4",
+	check(shown(window, street) == "shown 1,2,3,5,6,70 hidden 0,4",
 		"Built after the body stood there, the rooms round it show their marks and the others do not: %s" % shown(window, street))
 	var here: MapRoomView = window.views["2"]
 	var there: MapRoomView = window.views["3"]
@@ -236,15 +236,15 @@ func run() -> void:
 			"A room further off keeps its marks built, hidden: %s" % id)
 	window.refresh("3")
 	window.settle_now()
-	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,B", "After a step east: %s" % shown(window, street))
+	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,70", "After a step east: %s" % shown(window, street))
 	window.rebuild_rooms(["4", "0"])
 	window.settle_now()
-	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,B", "Rooms built again keep to it: %s" % shown(window, street))
+	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,70", "Rooms built again keep to it: %s" % shown(window, street))
 	window.update_boundaries()
-	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,B", "The whole pass keeps to it: %s" % shown(window, street))
+	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,70", "The whole pass keeps to it: %s" % shown(window, street))
 	window.reload_visuals()
 	window.settle_now()
-	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,B", "The window built again keeps to it: %s" % shown(window, street))
+	check(shown(window, street) == "shown 2,3,4 hidden 0,1,5,6,70", "The window built again keeps to it: %s" % shown(window, street))
 	window.refresh("20")
 	window.settle_now()
 	var kept: Array = street.filter(func(id: String) -> bool: return window.views.has(id))

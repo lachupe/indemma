@@ -202,7 +202,7 @@ func _gate_leaves() -> void:
 	map.rooms["31"]["exits"]["south"]["flags"] = ["EXIT", "DOOR"]
 	map.rooms["32"]["exits"]["west"]["flags"] = ["EXIT", "DOOR"]
 	map.rooms["32"]["exits"]["west"]["door_flags"] = ["HIDDEN"]
-	map.layout.frames.spaces[&"space:g"] = {"members": ["40"]}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:g": {"rooms": ["40"], "front": "31 south", "origin": "hand", "display": "instance"}}))
 	var row: Dictionary = {"id": "gem.g", "gem": "instance_front", "space": "space:g", "laid": true, "drawn": true, "centre": [0.0, 0.0],
 		"turn": 0.0, "level": 0.0, "base": "pad", "sink": 0.0, "rooms": {"31": "away", "32": "away", "33": "away"}, "carrier": "31",
 		"size": [14.4, 14.4], "enclosure": {"kind": "palisade", "culture": "dunlending", "gates": [{"side": "north", "offset": 0.0, "room": "31"},
@@ -255,7 +255,7 @@ func _leaves_in_their_gates() -> void:
 	LayoutOrder.add_room(map, "41", Vector3i(2, 0, 0))
 	for each: Array in [["31", "south"], ["32", "west"], ["32", "east"], ["34", "north"]]:
 		map.rooms[each[0]]["exits"][each[1]]["flags"] = ["EXIT", "DOOR"]
-	map.layout.frames.spaces[&"space:h"] = {"members": ["40"]}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:h": {"rooms": ["40"], "front": "31 south", "origin": "hand", "display": "instance"}}))
 	map.layout.rects.sizes["32"] = Vector2(1.5, 1.0)
 	map.layout.rects.centres["32"] = Vector2(1.3, 0.2)
 	map.layout.rects.centres["34"] = Vector2(-0.2, -1.1)
@@ -415,4 +415,5 @@ static func flagstones(mesh: Mesh) -> float:
 static func row_of_piece() -> Dictionary:
 	return {"piece": "p"}
 
+const SpaceFixture = preload("res://tests/space_fixture.gd")
 var failed: bool = false
