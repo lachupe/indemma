@@ -88,8 +88,12 @@ Implemented:
 - The WebSocket transport stays on the main thread (a separate MMapper holds MUME's socket itself; the web export has no
   threads).
 Not in this ticket: point 3 (the stream slice as the ceiling) is PERF.88's `FrameBudget.stream_slice()`.
-Validation: see the commit and the PLEASE LAND line (heartbeat_smoke, the link smokes, quick gate).
-Next action: land; then the tour's show_* and heartbeat_gap_worst before/after (PERF.88's session measures with it).
+Validation: tests/heartbeat_smoke.gd passes (fake MUME, 500 ms held frame: the core's IAC DO GMCP and a typed "north"
+reach the wire and the packages are queued during the hold; next frame the transcript has the room before a priority-0
+node runs; heartbeat gap >= 500 ms). Passing alone too: mumecore_godot, core_guard, link_transports, protocol_decoder,
+position_sync, input_output_delay, link_quality, offline_link, main_thread_waits, architecture smokes. quick_gate PASSED
+(9 of 9 Godot tests, 172 Python modules); handover_check ok. The tour (show_*, heartbeat_gap_worst) not run here.
+Next action: land (no bake needed by the files: src/runtime and tests only); then the tour's show_* and heartbeat_gap_worst before/after (PERF.88's session measures with it).
 Blockers / unverified: native/mumecore_godot/src/mumecore_godot_node.h still says "Godot's main thread" in its header
 comment (not changed: any source change rekeys the native library and asks every checkout for a rebuild); no live MUME
 test (only when the user asks).
