@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/81-layout-by-key"
 ---
 
 # PERF.84 — MapLayout reads rooms and spaces by key, lazily
