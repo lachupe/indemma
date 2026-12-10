@@ -65,7 +65,7 @@ RoomLadder.Tail); rooms built in pieces (MapRoomView.begin_build + build_next_pi
 shell (2a, with the plans' floor and cover laid) then props (2c, three pieces); the body's room leads the queue, its
 plans urgent on the workers, never built in the step frame; adaptive slice with a 4 ms floor; deletions (fixed caps,
 forced room, counts, plans_enabled, the main-thread plan path, LATE_PER_FRAME as a count).
-Validation: room_ladder_smoke, far_ring_smoke (per frame, scripted walk), frame_budget_smoke, reach_preload_smoke,
+Validation: tools/quick_gate.sh passed (storage tmp/indemma-gate-542804); room_ladder_smoke, far_ring_smoke (per frame, scripted walk), frame_budget_smoke, reach_preload_smoke,
 plans_late_smoke; tour laptop gpu warm: arrive_s 8.8 vs main 9.6, walk_fps 28.9 vs 12.3, held_median 22.1 vs 58.1.
 Next action: none for PERF.88's shell/props rungs. Left to PERF.89: 2b laid apart from 2a (BandSite lay order shares
 `shifted` with borders and skirt), 2d split, detached build (views are still add_child'ed at make, hidden until they
