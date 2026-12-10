@@ -67,7 +67,9 @@ var _result: Dictionary = {}
 var _started_ms: int = 0
 var _window_cell := Vector2.ZERO
 var _radius: int = 8
-var _followed: Array = []
+var _followed_window: MapWindow = null
+var _followed_cell := Vector3i.ZERO
+var _followed_open: bool = false
 
 func _init() -> void:
 	name = "Horizon"
@@ -216,23 +218,20 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	mesh.custom_aabb = AABB(box.position - Vector3(0, 4, 0), box.size + Vector3(0, 4 + box.size.y, 0))
 	return mesh
 
-## After a room step: where the character stands, whether they stand under the open sky, and
-## which parts they see from there.
 func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 	if catalogue == null or window == null or not catalogue.rooms.has(id):
 		return
 	var cell: Vector3i = catalogue.coordinate(id)
-	_followed = [window, cell, BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN]
-	step(cell, bool(_followed[2]), window.origin, window.radius)
+	_followed_window = window
+	_followed_cell = cell
+	_followed_open = BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN
+	step(cell, _followed_open, window.origin, window.radius)
 
 func follow_reach() -> void:
-	if _followed.is_empty():
-		return
-	var window := _followed[0] as MapWindow
-	if window == null or not is_instance_valid(window):
-		_followed.clear()
-	elif window.radius != _radius:
-		step(_followed[1], bool(_followed[2]), window.origin, window.radius)
+	if not is_instance_valid(_followed_window):
+		_followed_window = null
+	elif _followed_window.radius != _radius:
+		step(_followed_cell, _followed_open, _followed_window.origin, _followed_window.radius)
 
 func step(cell: Vector3i, open_sky: bool, origin: Vector3i, radius: int) -> void:
 	position = Vector3(-origin.x * ROOM, -origin.z * Grid.LEVEL_HEIGHT, origin.y * ROOM)
