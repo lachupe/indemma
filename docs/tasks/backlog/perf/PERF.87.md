@@ -1,14 +1,12 @@
 ---
 id: "PERF.87"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "d3ef1a207386 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.87 — Detail curve per preset: fewer trees and extras on zoom-out, simple trees earlier on the laptop presets
@@ -47,6 +45,10 @@ tests/detail_curve_smoke.gd, graphics_settings_smoke, block_batch_smoke; perf_to
 
 Design and measurements: <storage>/perf/detail-curve-1210/NOTES.md. Own trees are not thinned by a share (that would
 need a stable shuffled instance order beside DialFollow's counts); the dial's extra ranks were what zooming out added.
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 

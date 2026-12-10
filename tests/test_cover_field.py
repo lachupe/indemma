@@ -94,6 +94,36 @@ class WhatAPointHolds(unittest.TestCase):
         self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
 
 
+class TheGrass(unittest.TestCase):
+    def setUp(self):
+        self.window = made_up(11, 24, 24)
+        pe, ps = np.meshgrid(np.arange(16.0, 360.0, 3.0), np.arange(16.0, 360.0, 3.0))
+        self.points = cf.split(cf.at_points(self.window, pe, ps, NEAR))
+
+    def test_the_grass_and_the_named_grounds_take_at_most_the_whole_point(self):
+        named = self.points["weights"].sum(axis=-1) + self.points["grass"]
+        self.assertLessEqual(float(named.max()), 1.0 + 6.0 / 255.0)
+
+    def test_the_grass_names_only_the_grass_family(self):
+        held = self.points["grass"] > 0.0
+        for key in ("grass_a", "grass_b"):
+            kinds = self.points[key][held]
+            self.assertTrue(bool(cf.GRASS[kinds].all()), sorted(set(kinds.tolist()) - set(np.nonzero(cf.GRASS)[0].tolist())))
+
+    def test_a_meadow_is_its_own_grass_and_a_heath_holds_none(self):
+        meadow = cf.split(cf.at_points(uniform(cc.B["meadow"]), np.array([64.0]), np.array([64.0]), NEAR))
+        self.assertEqual(int(meadow["grass_a"][0]), cc.B["meadow"])
+        self.assertGreater(float(meadow["grass"][0]), 0.95)
+        heath = cf.split(cf.at_points(uniform(cc.B["heath"]), np.array([64.0]), np.array([64.0]), NEAR))
+        self.assertEqual(float(heath["grass"][0]), 0.0)
+
+    def test_a_planted_rooms_core_holds_no_grass(self):
+        field = uniform(CROPS[0])
+        field.base[..., 3] &= ~np.uint8(cc.VARIANT_MASK << cc.VARIANT_SHIFT)
+        points = cf.split(cf.at_points(field, np.array([64.0]), np.array([64.0]), NEAR))
+        self.assertEqual(float(points["grass"][0]), 0.0)
+
+
 class WhereAPointLooks(unittest.TestCase):
     def test_a_tile_is_its_own_cells_and_two_around(self):
         window = made_up(5, 48, 48, -16, -16)

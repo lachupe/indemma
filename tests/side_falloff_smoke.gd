@@ -55,7 +55,6 @@ func run() -> void:
 # between two woods is a verge on both sides; a planted field shows open (its row step is no kind).
 func pairs() -> void:
 	var grass: int = CoverCodecs.BASE_KINDS.find("grass")
-	var region := PackedByteArray([CoverCodecs.BASE_KINDS.find("dry_grass"), 0, 255, 0])
 	for kind: int in range(CoverCodecs.EDGE_KINDS.size()):
 		var soft := PackedByteArray([grass | (4 << CoverCodecs.EDGE_SHIFT), 0, 255, 0])
 		var across := PackedByteArray([grass, kind << CoverCodecs.EDGE_KIND_SHIFT, 255, 0])
@@ -73,16 +72,6 @@ func pairs() -> void:
 			check(outside[0] == 0.0, "the water itself takes no band")
 		else:
 			check(outside[2] == kind, "from the across side the kind is the point's own cell's")
-		var g: Array = SideFalloff.ground(kind, region)
-		var r: Array = SideFalloff.row(kind)
-		if int(r[3]) >= 0:
-			check(g[0] == int(r[3]) and g[1] == int(r[4]), "a kind with its own ground turns to it (%s)" % CoverCodecs.EDGE_KINDS[kind])
-		else:
-			check(g[0] == region[0], "a kind with no ground of its own takes the across region (%s)" % CoverCodecs.EDGE_KINDS[kind])
-	check(SideFalloff.ground(CoverCodecs.EDGE_ROAD, region)[0] == grass, "a road's verge is grass")
-	check(SideFalloff.accent(CoverCodecs.EDGE_WATER)[0] == CoverCodecs.ACCENT_KINDS.find("reeds"), "a bank brings reeds")
-	check(SideFalloff.accent(CoverCodecs.EDGE_BRUSH)[0] == CoverCodecs.ACCENT_KINDS.find("bushes"), "brush brings its bushes")
-	check(SideFalloff.accent(CoverCodecs.EDGE_OPEN)[0] == 0, "open ground brings no accent")
 	check(SideFalloff.keep(1.0, CoverCodecs.EDGE_BRUSH, false) > SideFalloff.keep(1.0, CoverCodecs.EDGE_OPEN, false), "a brush edge keeps more undergrowth")
 	check(SideFalloff.keep(1.0, CoverCodecs.EDGE_ROAD, false) > SideFalloff.keep(1.0, CoverCodecs.EDGE_ROAD, true), "a verge keeps more bushes than trees")
 	# a planted field shows open whatever its row step

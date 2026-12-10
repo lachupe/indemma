@@ -24,7 +24,6 @@ class Gate(Scratch):
         self.assertIn("PASSED", said)
 
     def test_the_gate_leaves_gate_json_and_run_all_summary_json(self):
-        import json
         logs = self.tmp / "gate-out"
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "tests/beta_smoke.gd").write_text("# changed\n")
@@ -33,35 +32,63 @@ class Gate(Scratch):
         done = self.run_in("tools/quick_gate.sh", "gamma_smoke", GATE_OUT_DIR=str(logs))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         gate = json.loads((logs / "gate.json").read_text())
-        self.assertEqual((gate["status"], gate["verdict"], gate["logs"], gate["kind"]), (0, "PASSED", str(logs), "manual"))
+        self.assertEqual((gate["status"], gate["verdict"], gate["logs"], gate["kind"]), (0, "PASSED", str(logs), "named"))
         self.assertEqual(gate["head"], self.git("rev-parse", "HEAD"))
         self.assertTrue(gate["fingerprint"])
-        self.assertEqual((gate["tests"]["passed"], gate["tests"]["total"]), (3, 3))
+        self.assertEqual((gate["tests"]["passed"], gate["tests"]["total"]), (1, 1))
         self.assertTrue(gate["line"].startswith("quick_gate: PASSED"))
         summary = json.loads((logs / "tests/summary.json").read_text())
         self.assertEqual((summary["passed"], summary["total"], summary["failed"], summary["noslot"], summary["incomplete"]),
-                         (3, 3, [], [], False))
-        self.assertIn("3 of 3 passed", summary["line"])
+                         (1, 1, [], [], False))
+        self.assertIn("1 of 1 passed", summary["line"])
         got = subprocess.run([sys.executable, str(REAL / "tools/gate_json.py"), "get", str(logs / "gate.json"), "tests.passed", "logs"],
                              capture_output=True, text=True)
-        self.assertEqual(got.stdout.split(), ["3", str(logs)])
+        self.assertEqual(got.stdout.split(), ["1", str(logs)])
 
-    def test_a_changed_script_a_changed_test_and_a_named_one(self):
-        (self.repo / "src/thing.gd").write_text("# changed\n")
-        (self.repo / "tests/new_smoke.gd").write_text("# new, untracked\n")
-        (self.repo / "tests/new_smoke.gd.uid").write_text("uid://new\n")
-        self.git("add", "tests/new_smoke.gd.uid")
+    def test_a_named_gate_skips_automatic_godot_and_python_tests(self):
         self.git("checkout", "-q", "-b", "work")
-        (self.repo / "tests/beta_smoke.gd").write_text("# changed and committed\n")
-        self.git("add", "tests/beta_smoke.gd")
-        self.git("commit", "-q", "-m", "beta")
-        code, said = self.gate("gamma_smoke")
+        (self.repo / "src/thing.gd").write_text("changed\n")
+        (self.repo / "tests/beta_smoke.gd").write_text("changed\n")
+        (self.repo / "tests/test_fine.py").write_text(
+            "import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        self.fail('picker ran')\n")
+        head = self.commit("changed script and tests")
+        code, said = self.gate("--auto", "gamma_smoke", "alpha_smoke")
         self.assertEqual(code, 0, said)
-        self.assertEqual(self.engine_ran(), ["beta_smoke", "gamma_smoke", "new_smoke", "scripts_compile_smoke"])
-        code, said = self.gate("gamma_smoke")
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "gamma_smoke"])
+        record = json.loads((self.repo / ".git/gate-results" / f"{head}.json").read_text())
+        self.assertEqual(record["named"], ["gamma_smoke", "alpha_smoke"])
+        self.assertFalse(record["full_gate"])
+        refused = self.run_in("python3", "tools/gate_results.py", "accept")
+        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+        self.assertIn("not a full gate", refused.stdout)
+
+    def test_full_gate_can_add_tests_for_landing(self):
+        (self.repo / "tests/beta_smoke.gd").write_text("changed\n")
+        head = self.commit("changed test")
+        code, said = self.gate("--add-test=gamma_smoke")
         self.assertEqual(code, 0, said)
-        self.assertEqual(self.engine_ran(), [], "the second gate on the same tree runs no Godot")
-        self.assertIn("4 of them CACHED", said)
+        self.assertEqual(self.engine_ran(), ["beta_smoke", "gamma_smoke", "scripts_compile_smoke"])
+        record = json.loads((self.repo / ".git/gate-results" / f"{head}.json").read_text())
+        self.assertTrue(record["full_gate"])
+
+    def test_gate_exit_uses_the_stored_main_verdict(self):
+        base = self.git("rev-parse", "origin/main")
+        self.git("checkout", "-q", "-b", "work")
+        (self.repo / "tests/gamma_smoke.gd").write_text("FAIL\n")
+        head = self.commit("test red")
+        results = self.tmp / "main.txt"
+        for main_results, expected in ((None, 1), ("gamma_smoke 0 1s\n", 1), ("gamma_smoke 1 1s\n", 0)):
+            with self.subTest(main_results=main_results):
+                if main_results:
+                    results.write_text(main_results)
+                    stored = self.run_in("python3", "tools/gate_results.py", "main-put", str(results), f"--sha={base}")
+                    self.assertEqual(stored.returncode, 0, stored.stderr)
+                code, said = self.gate()
+                self.assertEqual(code, expected, said)
+                record = json.loads((self.repo / ".git/gate-results" / f"{head}.json").read_text())
+                self.assertEqual(record["status"], expected)
+                self.assertEqual(record["shared_reds"], [] if expected else ["gamma_smoke"])
+        self.assertIn(f"shared reds at main {base[:9]}: gamma_smoke", said)
 
     def test_a_changed_nightly_test_runs_only_when_named(self):
         self.git("checkout", "-q", "-b", "work")
@@ -118,6 +145,10 @@ class Gate(Scratch):
     def test_a_red_check_of_the_baked_world_waits_for_the_bake_and_any_other_red_still_fails(self):
         """NEEDS BAKE: the branch's own bake is pending (bake/needs.py exit 1), so the map test's red is the bake's to settle."""
         self.git("checkout", "-q", "-b", "work")
+        results = self.tmp / "main.txt"
+        results.write_text("gamma_smoke 0 1s\n")
+        stored = self.run_in("python3", "tools/gate_results.py", "main-put", str(results), "--sha=origin/main")
+        self.assertEqual(stored.returncode, 0, stored.stderr)
         (self.repo / "bake/needs.py").write_text("import sys\nprint('bake data/world: needs a bake (world)')\nsys.exit(1)\n")
         (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
         code, said = self.gate()
