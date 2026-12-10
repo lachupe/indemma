@@ -1,4 +1,4 @@
-"""bake/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
+"""bake/inputs/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
 from stage 0-2 inputs only; its readers refuse a missing record.
 
     python3 -m unittest tests/test_folk_people.py
@@ -12,7 +12,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import folk, needs
+from bake import needs
+from bake.inputs import folk
 from bake import bake_inputs  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},

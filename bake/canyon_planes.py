@@ -30,7 +30,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face, core_claims, rect_points
+from bake import abrupt_face
+from bake.inputs import rect_points
+from bake.inputs import core_claims
 from bake.shared.grid import east_cells, north_cells
 
 STEP = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}

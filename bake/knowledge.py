@@ -208,7 +208,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
     if generated.get("map", {}).get("sha1") != match["map"]["sha1"]:
         return give_up("%s was made from another map than the match" % os.path.basename(paths["facts"]))
     # The overlay's keys (mume:<server id>, fp:<fingerprint>), by the matcher's own rule, not a copy of it.
-    from bake import pandora_match
+    from bake.inputs import pandora_match
     from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}

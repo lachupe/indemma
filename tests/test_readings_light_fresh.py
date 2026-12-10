@@ -1,5 +1,5 @@
 """The readings' light layer is fresh (FIX.755): the digest of its inputs in data/overlays/readings_light.json's header (`inputs`: the
-readings, the map, tools/readings_light.py, bake/room_reading.py and the regions, whose palettes its tints nudge) matches the tree. On
+readings, the map, tools/readings_light.py, bake/inputs/room_reading.py and the regions, whose palettes its tints nudge) matches the tree. On
 2026-12-01 126 rooms' tints were darker than their region, made against older region colours. The fix is `python3 tools/readings_light.py`
 (and review its diff: never edit the file by hand). The same guard as tests/test_readings_materials_fresh.py (FIX.738)."""
 # reads: world

@@ -13,8 +13,9 @@ import os
 import re
 
 from bake import edge_records
+from bake.inputs.space_records import load_spaces
 from bake.shared import paths as store_paths
-from bake import room_reading as rr
+from bake.inputs import room_reading as rr
 from bake.shared import vocab
 from bake.shared.common import UnionFind
 
@@ -24,11 +25,6 @@ TEXT_IN = 360                # characters of the room inside's description
 NAMES = 14                   # room names of a space given to the reader
 
 # --- The closed vocabularies (the prompt copies these) --------------------------------------------------------------
-# TYPE: what the instance is; `variant` refines it (the culture, the animal).
-TYPES = ('city', 'town', 'village', 'fort', 'orc_camp', 'camp', 'tent', 'tower', 'temple', 'house', 'elven_home',
-         'hut', 'inn', 'shop', 'farm', 'barn', 'mill', 'cellar', 'cave', 'cave_system', 'mine', 'underground_hall',
-         'barrow', 'lair', 'nest', 'ent_house', 'tree_house', 'ruin', 'ship', 'garden', 'grove', 'thicket', 'shaft',
-         'water', 'path', 'other')
 VARIANTS = {'lair': ('spider', 'wolf', 'bear', 'snake', 'rat', 'troll', 'beast'),
             'nest': ('bird', 'hornet', 'bees', 'wasp', 'other'),
             'elven_home': ('talan', 'flet', 'house'),
@@ -109,29 +105,6 @@ def clip(text, n):
 
 
 # --- gather -----------------------------------------------------------------------------------------------------------
-
-def load_spaces():
-    """Every space: the found layer's, a hand space's fields over it (layout_hand.json)."""
-    from bake.spaces import found_part
-    found = found_part(os.path.join(ROOT, 'data', 'overlays', 'found.json'))['spaces']
-    hand = store_paths.read_json(os.path.join(ROOT, 'data', 'overlays', 'layout_hand.json'))['spaces']
-    out = {k: dict(v) for k, v in found.items()}
-    for k, v in hand.items():
-        if v.get('state') == 'rejected':      # a hand turned the rules' space down (its rooms are another place's)
-            out.pop(k, None)
-            continue
-        merged = dict(out.get(k, {}))
-        merged.update(v)
-        merged['origin'] = 'hand' if k not in found else 'found+hand'
-        out[k] = merged
-    gone = {k: (found.get(k) or {}).get('parent', '') for k, v in hand.items() if v.get('state') == 'rejected'}
-    for v in out.values():          # a rejected parent hands its children to its own parent
-        seen = set()
-        while v.get('parent') in gone and v['parent'] not in seen:
-            seen.add(v['parent'])
-            v['parent'] = gone[v['parent']]
-    return out
-
 
 def ancestors(spaces, space):
     """The spaces a space lies in (its parent, the parent's parent ...)."""

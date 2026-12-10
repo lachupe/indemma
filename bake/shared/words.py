@@ -61,7 +61,7 @@ CHALK = re.compile(r"\b(?:chalk\w*|limestone|white (?:cliffs?|rocks?|bluffs?|ban
 # The words of a sentence that make a wall natural rock (side_facts: a town's or a garden's wall is the boundary layers' business).
 NATURAL_WALL = pattern("rock|rocky|stone|cliffs?|mountains?|mountainside|granite|sheer|crags?|natural|cave|cliffside", group=True)
 
-# The sides' facts (bake/readings_sides.py), moved whole from there; the sides name them without the prefix.
+# The sides' facts (bake/inputs/readings_sides.py), moved whole from there; the sides name them without the prefix.
 SIDES_ROCKY = re.compile(r'\b(?:rocks?|rocky|stones?|stony|scree|boulders?|debris|rubble|cliffs?|crags?|craggy|granite|sheer|'
                          r'outcrops?|ledges?)\b', re.I)
 SIDES_NATURAL_WALL = re.compile(r'\b(?:rock|rocks|rocky|earth|earthen|natural|cavern|cave|cliffs?|mountain|gully|sheer|steep|'

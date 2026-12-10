@@ -73,14 +73,15 @@ def held_rooms(map_path, overlays_dir):
     members = {k for s in HELD_SPACES for k in (spaces.get(s) or {}).get("members") or ()}
     if not members:
         return set()
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     mm = pm.load_mmapper(map_path)
     return {str(i) for i, key in pm.overlay_keys(mm).items() if key in members}
 
 
 def city_rooms(map_path):
     """The map ids (str) of the rooms of a city (bake/town_houses.cities(): FEAT.116, ADR 0128)."""
-    from bake import room_reading, town_houses
+    from bake import town_houses
+    from bake.inputs import room_reading
     return {str(i) for i in town_houses.cities(room_reading.load(map_path))}
 
 

@@ -47,7 +47,7 @@
   "tests/terrain_smoke.gd": 2027,
   "src/runtime/hud/hud.gd": 1336,
   "tests/local_spaces_synthetic_smoke.gd": 1037,
-  "bake/room_reading.py": 2045,
+  "bake/inputs/room_reading.py": 2045,
   "tests/editor_smoke.gd": 818,
   "src/runtime/rooms/rock_mass.gd": 1091,
   "src/runtime/world/map_horizon.gd": 1411,
@@ -130,7 +130,7 @@
   "bake/layout/space_elevation.gd": 1385,
   "tools/props_bake.py": 1166,
   "bake/water_verdict.py": 999,
-  "bake/pandora_match.py": 1016,
+  "bake/inputs/pandora_match.py": 1016,
   "bake/mountain.py": 861
  }
 }

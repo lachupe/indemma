@@ -66,7 +66,8 @@ import re
 
 import numpy as np
 
-from bake import folk, model_pool
+from bake import model_pool
+from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
 
@@ -119,7 +120,7 @@ TOWER_TALL = 10.0                        # units: the most a picked tower model 
 # A tower's LOOK by its site's culture (sites.json; the reading's), then its state; "" none: the game's look (EntranceModels) stands. The
 # models of a look are the catalogue's (data/props/imported_pieces.json `entrance.looks`), one taken per tower by model_pool.pool_pick() of
 # its front's key (the user, 2026-11-19: "why can't we use all"; FIX.797 step 3c: the rule names a look, never a model, and one hash picks).
-# A front's people is its building's room's (bake/folk.py, the one owner of place.people, O1): a row word of data/folk_sizes.json.
+# A front's people is its building's room's (bake/inputs/folk.py, the one owner of place.people, O1): a row word of data/folk_sizes.json.
 TOWER_LOOK = {
     "dwarven": {"": "tower_dwarven"},
     "dunedain": {"ruined": "ruined_tower_dunedain", "": "tower_dunedain"},
@@ -430,7 +431,7 @@ def state_of(sites, key):
 
 
 def people_of_front(people, m):
-    """The people of front `m`'s building (its `into` room, else its own room): `people` {room id: people} (bake/folk.py ids_of()). Pure."""
+    """The people of front `m`'s building (its `into` room, else its own room): `people` {room id: people} (bake/inputs/folk.py ids_of()). Pure."""
     return str((people or {}).get(str(m.get("into") or ""), "") or (people or {}).get(str(m.get("room") or ""), ""))
 
 

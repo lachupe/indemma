@@ -34,7 +34,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face, face_line, rect_points
+from bake import abrupt_face, face_line
+from bake.inputs import rect_points
 from bake.shared import vocab
 from bake.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take
 from bake.shared.grid import FINE, east_cells, north_cells

@@ -39,7 +39,8 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
+from bake import abrupt_face, canyon_planes, surface_cuts, surface_plates, surface_window
+from bake.inputs import core_claims  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402
@@ -153,7 +154,7 @@ def rock_edge_shape(theta, spec):
 
 def load_rock_edges(path):
     """{room id: spec} of land_hand.json's `rock_edges` with a reason, an author and a date (others are left out)."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     rows = hand_layers.read(path).get("rock_edges") or []
     return {str(r["room"]): {"sheer": r.get("sheer", ""), "gentle": r.get("gentle", "")} for r in rows
             if isinstance(r, dict) and r.get("room") and hand_layers.provenance_ok(r)}

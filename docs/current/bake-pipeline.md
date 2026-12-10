@@ -21,7 +21,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/shared/shapefile.py`, `bake/arda.py` | ME-GIS shapefiles; Arda as pictures, the blend of room heights into the heightmap, the coast carve |
 | `bake/warp.py` | The thin-plate spline from MUME cells to Arda km (`fit_warp`, `WarpGrid`) |
 | `bake/arda_cache.py` | The warp and Arda's pictures bent to the cells, made once per inputs' hashes and kept in the process (the story passes) and under `store_paths.cache("bake-arda")` |
-| `bake/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
+| `bake/inputs/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
 | `bake/room_heights.py` | The map-wide room-height solve (`room_heights()`), word cues, rivers, flat clusters, corridors |
 | `bake/knowledge.py`, `bake/area_solve.py`, `bake/relief_land.py` | The knowledge layer per area: facts into the solve, an area solved again, the land of a relief area |
 | `bake/readings.py` | The room readings' heights in the first solve (`reading_pass`) |
@@ -86,7 +86,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
    rooms left out, the knowledge layer per area (`load_layer`), the readings' heights (`load_reading_facts`), the
    map-wide solve (`room_heights`), then the story (`story_enforce`). Defines `laid()` and `blended()`, which lay room
    heights and space footprints on the heightmap prior. A cell a room of a local space left (an instance's room off its MMapper cell,
-   no room of the land nor footprint there, a room of the land beside it: `bake/spaces.py vacated_cells()`, FIX.442) is laid as plain
+   no room of the land nor footprint there, a room of the land beside it: `bake/inputs/spaces.py vacated_cells()`, FIX.442) is laid as plain
    land at its neighbours' level; `heights.json` `vacated` names these cells, the planes stage holds them (no neighbour's side fact
    digs into them) and the side pass lays a course facing one on its land, never `emptied`.
 4. **land** (`land_stage`): the coarse land (2 texels a cell): surface areas solved again (`area_land`), the ground and
@@ -168,7 +168,7 @@ which check reads it.
 
 | Snapshot | Code | What it makes | Checks that cover it |
 |---|---|---|---|
-| `read` | `world_bake.read_stage`, `bake/shared/mapxml.py`, `bake/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
+| `read` | `world_bake.read_stage`, `bake/shared/mapxml.py`, `bake/inputs/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
 | `fit` | `fit_stage`, `bake/warp.py`, `bake/arda_cache.py`, `bake/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
 | `solve` | `solve_stage`, `bake/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
 | `land` | `land_stage`, `bake/relief_land.py`, `bake/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |

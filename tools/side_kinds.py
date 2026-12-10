@@ -44,8 +44,9 @@ import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 import barrier_words as bw  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
-from bake import readings_sides as rs  # noqa: E402
-from bake import drawn_rooms as rd, room_reading as rr, side_small as sm  # noqa: E402
+from bake.inputs import readings_sides as rs  # noqa: E402
+from bake import side_small as sm
+from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
 

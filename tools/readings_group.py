@@ -31,7 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths as store_paths  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claude_batch  # noqa: E402

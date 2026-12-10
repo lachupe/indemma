@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import hand_layers
+from bake.inputs import hand_layers
 from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -75,7 +75,7 @@ class Sources:
     """Every file the record joins, loaded once."""
 
     def __init__(self, map_path=None):
-        from bake import pandora_match
+        from bake.inputs import pandora_match
         from bake.shared import keys as room_keys, paths
         self.map_path = map_path or paths.map_path()
         self.mm = pandora_match.load_mmapper(self.map_path)

@@ -7,14 +7,15 @@ import hashlib
 import heapq
 import math
 
-from bake import hand_layers, landform_field, side_hand, water_rules
+from bake import landform_field, side_hand, water_rules
+from bake.shared import hand_layer_files
 from bake.shared import solver
 from bake.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
 from bake.room_graph import RoomGraph
-from bake.spaces import cut_off_ways
-from bake.rect_points import drawn_at, drawn_cell
+from bake.inputs.spaces import cut_off_ways
+from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.shared.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
 
 
@@ -422,7 +423,7 @@ def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
                         if j in members and j != i:
                             _, sign, e = edge(i, j)
                             e["word"] += sign * rise
-    # A room the spaces cut off (bake/spaces.py cut_off_ways()): its way up or down a climb to or from the space's front room, a compass way a walk.
+    # A room the spaces cut off (bake/inputs/spaces.py cut_off_ways()): its way up or down a climb to or from the space's front room, a compass way a walk.
     for i, ways in cut_off_ways(rooms, members, way_in).items():
         for direction, j, flags in ways:
             _, sign, e = edge(i, j)
@@ -451,7 +452,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     rivers, the lifts, the clamps and the water; "off" or None leaves this function exactly as it was.
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
     last from the rooms round it (listen()). `stand_in` (bake/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
-    `way_in` (bake/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
+    `way_in` (bake/inputs/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     The returned solve holds "first_solve" (on the grid). `clock` (bake/shared/common.py Clock, or None): each part lapped on it (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
@@ -724,7 +725,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
-                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layers.OVERLAYS)[0], rooms, set(ids))})
+                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layer_files.OVERLAYS)[0], rooms, set(ids))})
     lap("report")
     return result
 

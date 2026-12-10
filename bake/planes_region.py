@@ -17,13 +17,15 @@ import numpy as np
 
 from bake.shared import exit_rule
 from bake import planes_faces as pf
-from bake import abrupt_face, canyon_planes, core_claims, crest_planes, doorways, face_line, side_angle
+from bake import abrupt_face, canyon_planes, crest_planes, doorways, face_line, side_angle
+from bake.inputs import core_claims
 from bake import shape_checks as sc
-from bake import rect_points, surface_plates, surface_window
+from bake import surface_plates, surface_window
+from bake.inputs import rect_points
 from bake.shared import noise, surface_math, surface_recipe
 from bake.shared.common import env
 from bake.shared.ctx import point_cell, pt_of
-from bake.spaces import cells_mask
+from bake.inputs.spaces import cells_mask
 
 
 class RegionContext:
@@ -714,7 +716,7 @@ def stand_areas_step(ctx):
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
-    # a core point is its room's against a neighbour's rastered plate (bake/core_claims.py, B7 step 3): only another core or a deck keeps it,
+    # a core point is its room's against a neighbour's rastered plate (bake/inputs/core_claims.py, B7 step 3): only another core or a deck keeps it,
     # and a room drawn inside another's rectangle takes its whole stand from it (core_claims.yields_to(), FIX.878: the owner rule)
     claimed = core_claims.claims((H, W), (j0, i0), core_box.values())
     decks = [k_ for k_ in kidx if C.plates[k_]["kind"] == "bridge"]

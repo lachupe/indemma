@@ -214,7 +214,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             world.put_raster(cspec["file"], classes, 6)
     lap("closed_side_banks")
 
-    from bake import deck_ends, miniature_levels, water_verdict
+    from bake import deck_ends, water_verdict
+    from bake.inputs import miniature_levels
     from bake import land_pieces
     sheet_tiles = land_pieces.StepPieces(store + ".join_sheet") if store else None
     lowered = int(water_verdict.sheet_beds(fine, final, doc, pieces=sheet_tiles))
@@ -256,7 +257,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     snapshots.probe("planes.pits", fine, "the pits filled, before the doors are held")
     # the hand summits' tops held at their heights, then the doors (a summit over a door, LH.16 at 15279, raised it 49.7; bake/hand.py hold_summits(); MAPEDIT.126: the planes and the land's
     # detail shaved Caradhras' horn)
-    from bake.hand import hold_summits, read_hand_summits
+    from bake.hand import hold_summits
+    from bake.inputs.hand_readers import read_hand_summits
     from bake import horns as horns_
     # (the plates are final, water track 4b: no point a plate stands on is raised, so a plate's floor reads at its centre on the shipped land)
     plate_keep = pits_.held_mask(fine.shape, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], None, pf.FINE)

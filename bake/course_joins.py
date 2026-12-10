@@ -15,7 +15,7 @@ import numpy as np
 
 from bake import valleys
 from bake.shared.grid import east_cells, north_cells
-from bake.hand import smooth_line
+from bake.inputs.hand_readers import smooth_line
 
 ## The farthest (cells) an end runs on to meet its river, how far (cells) it runs into it, and how near (cells) a room's cell may lie to
 ## the join (a room's own land: no water is drawn across it); an end within HELD (cells) of a room's cell is drawn into that room.

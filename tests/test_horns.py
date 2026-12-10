@@ -7,7 +7,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import hand_layers, horns  # noqa: E402
+from bake import horns
+from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import hand_layer_files  # noqa: E402
 
 PROV = {'reason': 'test', 'author': 'test', 'made': '2026-11-12'}
 
@@ -24,8 +26,8 @@ HORN = dict(PROV, id='LH.H9', at=[0.0, 0.0], height=100.0, reach=3.0,
 
 class Shipped(unittest.TestCase):
     def test_every_horn_keeps_the_rules(self):
-        land = hand_layers.read(hand_layers.path_of('land'))
-        rows = horns.read_hand_horns(hand_layers.path_of('land'))
+        land = hand_layers.read(hand_layer_files.path_of('land'))
+        rows = horns.read_hand_horns(hand_layer_files.path_of('land'))
         self.assertEqual(len(rows), len(land.get('horns') or []), 'a horn without reason, author or date')
         for row in rows:
             self.assertEqual(horns.faults(row), [], row['id'])

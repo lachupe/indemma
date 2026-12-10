@@ -20,7 +20,8 @@ from __future__ import annotations
 import os
 import sys
 
-from bake import edge_pieces, edges, transform
+from bake import edge_pieces, edges
+from bake.inputs import transform
 from bake.shared import game_rows
 from bake.shared.common import PROJECT
 from bake.edges import checks, per_room

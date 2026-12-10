@@ -44,7 +44,7 @@ def slug(area):
 
 def reading():
     try:
-        from bake import room_reading
+        from bake.inputs import room_reading
     except ImportError:
         sys.exit('room_scout.py: tools/room_reading.py is missing (R.5\'s tool, docs/current/map-knowledge.md, "Room readings"); land it first')
     return room_reading
@@ -53,7 +53,7 @@ def reading():
 def load_map(path):
     """The export, as tools/room_reading.py loads it (its load() when present, a minimal reader otherwise)."""
     try:
-        from bake import room_reading
+        from bake.inputs import room_reading
         return room_reading.load(path)
     except ImportError:
         pass

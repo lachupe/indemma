@@ -15,6 +15,10 @@ import functools
 import json
 import os
 
+from bake.inputs.instance_types import TYPES
+from bake.inputs.reading_rows import reading_refused
+from bake.inputs.space_records import load_spaces
+from bake.shared import hand_layer_files
 from bake.shared.common import PROJECT
 
 PATH = os.path.join(PROJECT, "data", "folk_sizes.json")
@@ -92,9 +96,8 @@ def _rel(path):
 
 
 def _inputs():
-    from bake import hand_layers
-    return (_rel(hand_layers.path_of("layout")), "data/overlays/readings_materials.json", _rel(hand_layers.path_of("readings")),
-            _rel(hand_layers.path_of("instances")), "data/overlays/readings_instances.json", "data/overlays/place_culture.json",
+    return (_rel(hand_layer_files.path_of("layout")), "data/overlays/readings_materials.json", _rel(hand_layer_files.path_of("readings")),
+            _rel(hand_layer_files.path_of("instances")), "data/overlays/readings_instances.json", "data/overlays/place_culture.json",
             "data/overlays/regions.json", "data/folk_sizes.json")
 
 
@@ -153,10 +156,10 @@ def _culture(entry):
 
 
 def _read(rel, project=PROJECT):
-    """An input's document ({} where it is missing); a hand layer through bake/hand_layers.py, the one reader of those files (BAKE.8)."""
-    from bake import hand_layers
+    """An input's document ({} where it is missing); a hand layer through bake/inputs/hand_layers.py, the one reader of those files (BAKE.8)."""
+    from bake.inputs import hand_layers
     path = os.path.join(project, rel)
-    if any(rel == _rel(hand_layers.path_of(layer)) for layer in ("layout", "readings", "instances")):
+    if any(rel == _rel(hand_layer_files.path_of(layer)) for layer in ("layout", "readings", "instances")):
         return hand_layers.read(path)
     if not os.path.exists(path):
         return {}
@@ -172,8 +175,7 @@ def layers(project=PROJECT):
 def hand_space_rooms(hand_rows, index=None):
     """{space: [overlay key]} of the spaces the hand's sites speak for: the space's own rooms as the found layer and the hand's
     layout spaces list them (instance_rules.load_spaces(): stage 2, no edge table, no frame). `index`: {overlay key: MMapper id}."""
-    from bake import instance_rules as ir
-    spaces = ir.load_spaces()
+    spaces = load_spaces()
     out = {}
     for space in sorted(hand_rows or {}):
         record = spaces.get(space) or {}
@@ -189,14 +191,12 @@ def _site_words(hand_rows, reading_rows, space_rooms):
     """([(rooms, word, space)] of the hand's sites, the same of the readings' built sites, each the smallest place first, and the hand
     lines no room takes ([why]). A hand row speaks over its space's rooms (`space_rooms`, hand_space_rooms()); a reading row over its own
     built sites' room lists (no gathering from the edge table)."""
-    from bake import instance_rules as ir
-    from bake import sites as sites_mod
     hand, read, unseated = [], [], []
     for space, row in (reading_rows or {}).items():
-        if not isinstance(row, dict) or sites_mod.reading_refused(row) or not row.get("culture"):
+        if not isinstance(row, dict) or reading_refused(row) or not row.get("culture"):
             continue
         for d in row.get("sites") or ():
-            typ = d.get("type") if d.get("type") in ir.TYPES else row.get("type")
+            typ = d.get("type") if d.get("type") in TYPES else row.get("type")
             rooms = [str(r) for r in d.get("rooms") or ()]
             if typ in BUILT_SITES and rooms:
                 read.append((rooms, str(row["culture"]), space))
@@ -250,7 +250,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
     some of its rooms (room_reading.load()); `docs`: {input path: document} (layers()); `space_rooms`: {space: [overlay key]} of the
     hand's spaces (default hand_space_rooms()); `keys`: {MMapper id: overlay key} of the whole map (default: of `mm`), which the hand's
     spaces and the unseated lines read."""
-    from bake import regions as regions_mod
+    from bake.inputs import regions as regions_mod
     from bake.shared import keys as keys_mod
     docs = layers() if docs is None else docs
     get = lambda rel: docs.get(rel) or {}       # noqa: E731

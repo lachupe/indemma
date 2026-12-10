@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import building_size as bs  # noqa: E402
-from bake import folk  # noqa: E402
+from bake.inputs import folk  # noqa: E402
 
 MADE = [(1.0, 1.0, 1.0), (10.4, 11.1, 8.7), (7.2, 5.52, 5.64), (0.5, 2.0, 0.4), (12.8, 4.4, 6.1), (30.0, 8.0, 2.0)]
 

@@ -11,7 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import curtain_walls as cw  # noqa: E402
-from bake import hand_layers  # noqa: E402
+from bake.inputs import curtain_spec  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
 
 RECORDS = {"urgent_town_wall_stone_module": {"width": 4.0, "depth": 1.0, "height": 6.0},
            "urgent_town_wall_corner_tower": {"width": 8.0, "depth": 8.0, "height": 9.0},
@@ -152,7 +153,7 @@ class Curtain(unittest.TestCase):
     def test_every_kit_names_installed_pieces(self):
         from bake import gem_layout
         records = gem_layout.pieces()
-        for name, kit in cw.WALL_KITS.items():
+        for name, kit in curtain_spec.WALL_KITS.items():
             for role in ("wall", "tower", "gate", "corner", "stair", "leaf"):
                 if kit.get(role):
                     self.assertIn(kit[role], records, "%s %s" % (name, role))

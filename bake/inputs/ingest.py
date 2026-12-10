@@ -1,5 +1,5 @@
 """The ingest (option A, ADR 0256): the bake's text inputs into pieces of the store (bake/shared/store.py), read-on-write, a removal for
-what is gone. One map edit becomes the few pieces it really changes; a transformer wakes on those (bake/transform.py).
+what is gone. One map edit becomes the few pieces it really changes; a transformer wakes on those (bake/inputs/transform.py).
 
 Kinds (keys by bake.shared.keys.overlay_keys() only):
     room     the room as the MMapper XML writes it: map_id, server_id, name, x, y, z, its text children (area, terrain, description,
@@ -11,7 +11,7 @@ Kinds (keys by bake.shared.keys.overlay_keys() only):
     room.rr  room_reading.load()'s record of the room (+ `id`): what the people step reads (D7: interpreted, until FIX.927's
              "exits as corrected" step exists and both steps read room + exit).
     room.pm  pandora_match.load_mmapper()'s record (+ `id`): what the reading facts step reads.
-    reading  the room's stored reading (bake.readings.load_readings()).
+    reading  the room's stored reading (bake.inputs.reading_store.load_readings()).
     entry    `<file under the project>#<section>#<key>` of the layers in LAYERS: a dict section one piece an entry, a list section
              `#%05d` by index, a scalar `=`; sections starting `_` skipped. Read through the reader the step uses (folk._read()).
 The raw room, exit and cell pieces have no reader yet but tests/test_ingest.py: they are the seed (exits review, order step 1).
@@ -21,20 +21,20 @@ from __future__ import annotations
 import collections
 import os
 
-from bake import folk
+from bake.inputs import folk
 from bake.shared import paths
-from bake.room_facts import overlay
+from bake.inputs import overlay_defaults
 from bake.shared.common import PROJECT
 
 BY = "ingest"
 FOUND = "data/overlays/found.json"
 
 
-OVERLAY_SECTIONS = overlay.GROUPS
+OVERLAY_SECTIONS = overlay_defaults.GROUPS
 
 
 def _layers():
-    out = {rel: OVERLAY_SECTIONS for rel in overlay.DEFAULTS if rel != FOUND}
+    out = {rel: OVERLAY_SECTIONS for rel in overlay_defaults.DEFAULTS if rel != FOUND}
     out.update({rel: None for rel in folk.INPUTS})
     out[FOUND] = ("spaces", "facts")
     return out
@@ -99,9 +99,9 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
     """Every input into pieces (the module's kinds), in transaction `tx`. Returns an Ingested; its `changed` [(kind, key)] are the
     pieces whose bytes moved. Prints the counts per kind (pieces, changed). `sync` False (a step under the bake's driver, whose one
     ingest at the bake's start put the pieces, FEAT.517 F3): the inputs are read for the step, no piece is put."""
-    from bake import pandora_match as pm, room_reading
+    from bake.inputs import pandora_match as pm, room_reading
     from bake.shared import keys as keys_mod
-    from bake.readings import load_readings
+    from bake.inputs.reading_store import load_readings
     readings_dir = readings_dir or os.path.join(project, "data", "world", "readings")
     mm_rr = room_reading.load(map_path)
     mm_pm = pm.load_mmapper(map_path)

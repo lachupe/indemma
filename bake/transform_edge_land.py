@@ -155,7 +155,7 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
     back when faces_key() is the kept one and every face question is held, else asked of Godot by `ask` (faces_of()); the answers and
     the key put as pieces with the cursor in one transaction, the answered table written to `out`. Returns its counts."""
-    from bake import room_reading
+    from bake.inputs import room_reading
     from bake.shared import keys as keys_mod, paths
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load

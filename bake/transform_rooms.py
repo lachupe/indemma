@@ -20,7 +20,7 @@ import sys
 from bake.shared import game_rows
 from bake.shared.common import PROJECT
 from bake.room_facts.layout import WORLD
-from bake.transform import PER_CALL
+from bake.inputs.transform import PER_CALL
 
 NAME = "rooms"
 REACH = PER_CALL
@@ -156,7 +156,7 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake import transform
+    from bake.inputs import transform
     from bake.shared import paths
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":

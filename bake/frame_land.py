@@ -1260,9 +1260,10 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
     facts = with_decks(facts, folder)
     kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
-    from bake import hand_layers, side_hand
+    from bake import side_hand
+    from bake.shared import hand_layer_files
     shells, ways = {}, ways_out(table)
-    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layers.OVERLAYS)[0], memo, ways)
+    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways)
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
             handle.write(encode(lands, shells, ways))

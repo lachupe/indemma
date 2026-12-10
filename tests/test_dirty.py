@@ -111,7 +111,7 @@ if __name__ == "__main__":
 
 
 class TransformerSkip(unittest.TestCase):
-    """A transformer (bake/transform.py SKIPPABLE) computes nothing when none of its input kinds changed."""
+    """A transformer (bake/inputs/transform.py SKIPPABLE) computes nothing when none of its input kinds changed."""
 
     def setUp(self):
         from unittest import mock
@@ -123,7 +123,7 @@ class TransformerSkip(unittest.TestCase):
 
     def test_a_transformer_skips_when_no_input_changed(self):
         from unittest import mock
-        from bake import transform
+        from bake.inputs import transform
 
         class T:
             NAME, INPUTS, OUTPUT, REACH, SKIPPABLE = "tt", ("k",), "o", transform.WHOLE_MAP, True

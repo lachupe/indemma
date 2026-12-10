@@ -10,7 +10,7 @@ import unittest
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake.spaces import apply_positions, mmapper_cells  # noqa: E402
+from bake.inputs.spaces import apply_positions, mmapper_cells  # noqa: E402
 from bake.warp import ThinPlate, mume_point  # noqa: E402
 
 
@@ -88,7 +88,7 @@ class StandCells(unittest.TestCase):
     """FIX.307 (the user, 2026-10-28: "Warp point should sit at the icon. This where the city is in the world.")."""
 
     def setUp(self):
-        from bake.spaces import spaces_of
+        from bake.inputs.spaces import spaces_of
         self.rooms = {"1": room(100, -49), "10": room(100, -10), "11": room(102, -12), "3": room(129, -30), "30": room(130, -30),
                       "4": room(61, -60), "40": dict(room(60, -100), area="the Downs"), "41": dict(room(64, -96), area="the Forest"),
                       "5": room(71, -20), "50": room(75, -5), "7": room(200, -200)}

@@ -12,7 +12,7 @@ import hashlib
 import json
 import os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SCHEMA = 3
 WORLD = 'mume'
@@ -116,7 +116,7 @@ def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
                 h.update(chunk)
         files[name] = h.hexdigest()
     if readings_dir:
-        from bake import room_reading
+        from bake.inputs import room_reading
         for path in room_reading.reading_files([readings_dir]):
             add(os.path.relpath(path, root), path)
     for rel in input_files:

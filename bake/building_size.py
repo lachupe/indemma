@@ -10,7 +10,7 @@ out of the models, with no table by kind. The land still has its say after (buil
 
 The model's facts come from its catalogue row (data/props/imported_pieces.json, by piece or by its file): made `width`, `depth`,
 `height`, its door (`gem.doors`, measured once from the front elevation) and its `folk`; its storeys are measured from the same
-row (storeys_over_door(): how tall the model stands over its door). The folk's numbers are data/folk_sizes.json's (bake/folk.py).
+row (storeys_over_door(): how tall the model stands over its door). The folk's numbers are data/folk_sizes.json's (bake/inputs/folk.py).
 Owner of facts.json building.size; building_fronts.fit_models() and entrance_fronts.fit_fronts() / extra_fronts() call it."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import functools
 import json
 import os
 
-from bake import folk
+from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
 

@@ -101,7 +101,8 @@ def field(data, path):
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
     from bake.shared import keys as room_keys
-    from bake import knowledge, pandora_match
+    from bake import knowledge
+    from bake.inputs import pandora_match
     from bake.shared.common import sha1_of
     problems = []
     sha1 = sha1_of(map_path)

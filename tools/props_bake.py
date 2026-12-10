@@ -46,14 +46,14 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 from bake.shared import exit_rule  # noqa: E402
-from bake import folk  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import folk  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 import props_flag_sets as pfs  # noqa: E402
 from props_amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: E402,F401
 from props_amounts import REREAD_TALLIES, reread_decision, with_reread  # noqa: E402
 from props_fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: E402,F401
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 import props_registry as pr  # noqa: E402
 from props_drawn import drawn_building  # noqa: E402
 import props_contents as pc  # noqa: E402
@@ -248,7 +248,7 @@ ELVEN_WORDS = re.compile(r'\b(?:elf|elves|elven|elvish|eldar|silvan|noldor|sinda
 HUT_LOOK = {'mannish': 'timber', 'dunland': 'round', 'dwarven': 'stone', 'orc': 'lean_to', 'troll': 'lean_to', 'hobbit': 'shire'}
 # The peoples whose structures are never drawn as a hut beside a room (no mannish huts in elven places, ADR 0126).
 ELVEN_PEOPLES = ('elven', 'silvan')
-# {overlay key: people} the frontage reads (None: data/world/people.json, bake/folk.py recorded()); a test sets its own.
+# {overlay key: people} the frontage reads (None: data/world/people.json, bake/inputs/folk.py recorded()); a test sets its own.
 PEOPLE = None
 STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
@@ -295,7 +295,7 @@ def builders(reading):
 
 
 def hut_culture(key):
-    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people (bake/folk.py, the one
+    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people (bake/inputs/folk.py, the one
     owner of place.people, O1), as a row of HUT_LOOK (a people with none of its own by its `size_as` row: Dunedain, Rohan, Beorning huts
     are Men's), Men's where none is known. culture None: an elven people's (never drawn)."""
     people = folk.people_of(key, PEOPLE)

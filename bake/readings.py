@@ -10,7 +10,7 @@ import sys
 
 from bake.shared import solver
 from bake.shared.grid import CLIMB_MAX
-from bake.shared.common import TOOLS as HERE, WATERY
+from bake.shared.common import WATERY
 from bake.knowledge import SOURCE_RANK, sign_of
 from bake.relief_land import exit_verdict
 
@@ -51,14 +51,14 @@ def readings_settings(heights, overrides=None):
 
 def read_reading_facts(map_path, path, hand_path=None):
     """The one reader of the reading facts (tools/transform_facts.py's export, the bake's --readings FILE) and the hand's facts
-    (terrain_facts_hand.json, through bake.hand_layers: a broken one stops the bake): (data, hand, veto, id_of), id_of the map's
+    (terrain_facts_hand.json, through bake.inputs.hand_layers: a broken one stops the bake): (data, hand, veto, id_of), id_of the map's
     overlay keys to room ids. The file carries no map stamp: a fact naming a room not on the map is skipped and counted."""
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
-    from bake import pandora_match
+    from bake.inputs import pandora_match
     from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return data, hand, veto, {key: str(i) for i, key in keys.items()}
@@ -353,13 +353,3 @@ def reading_pass(rooms, ids, members, edges, wire_d, limit_of, held, named, chan
                   "landform_rooms": len(landform_rooms & free)},
         "held_rooms": len(held & set(ids))}
     return report, bounds
-
-
-def load_readings(mm, path):
-    """{MMapper id: reading} of the stored readings (tools/room_reading.py's store, keyed by the overlay keys it
-    makes with its own salt, which differ from ours only for the rare `local:` keys)."""
-    from bake import pandora_match as pm, room_reading
-    store = room_reading.stored_readings([path])
-    own = pm.overlay_keys(mm)
-    index = {key: i for i, key in own.items()}
-    return {index[key]: r for key, r in store.items() if key in index}

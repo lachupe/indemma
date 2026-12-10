@@ -31,7 +31,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
-from bake import pandora_match as pm  # noqa: E402
+from bake.inputs import pandora_match as pm  # noqa: E402
 import terrain_facts as tf  # noqa: E402
 
 ROOT = pm.ROOT

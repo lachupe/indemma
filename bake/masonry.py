@@ -16,7 +16,7 @@ import functools
 import os
 
 from bake.shared import keys
-from bake.spaces import found_part
+from bake.inputs.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -91,7 +91,7 @@ class Masonries:
 @functools.lru_cache(maxsize=4)
 def for_path(map_path, found_path=FOUND):
     """Masonries.for_map() of the map at `map_path`, read once a run (the shell asks it for every frame)."""
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     return Masonries.for_map(rr.load(map_path), found_path)
 
 

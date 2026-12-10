@@ -30,7 +30,8 @@ sys.path[:0] = [ROOT, HERE]
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
-from bake import folk, town_houses  # noqa: E402
+from bake import town_houses
+from bake.inputs import folk  # noqa: E402
 from bake.sides import door_models  # noqa: E402
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
@@ -504,7 +505,7 @@ def run(world, shire=False):
         members = r["rooms"] if shire or r["drawn"].startswith("door only") else cellars(r["rooms"], rooms, space_rooms)
         site = (sites[r["space"]][0] if r.get("space") in sites else next((by_way[m] for m in members if m in by_way), None)) or {}
         state = str(site.get("state") or "").lower()
-        culture = folk.people_of_id(members[0])      # the building's people: the one owner's (bake/folk.py, O1), never a site's word here
+        culture = folk.people_of_id(members[0])      # the building's people: the one owner's (bake/inputs/folk.py, O1), never a site's word here
         row = {"rooms": members, "name": r["name"], "kind": r["kind"], "where": r["where"], "wave": "shire" if shire else wave_of(r, modelled), "culture": culture, "state": state,
                "pad_move": r["worst"].get("pad_move"), "drawn": r["drawn"], "town": bool(r["town"])}
         out.append(row)
@@ -789,7 +790,7 @@ STEP2 = "FIX.797 step 2: "
 
 def read_census(path=None):
     """The census layer ({} sections when the file is missing)."""
-    from bake import overlay_layer
+    from bake.inputs import overlay_layer
     path = path or CENSUS
     if not os.path.exists(path):
         return overlay_layer.layer(CENSUS_COMMENT)
@@ -799,7 +800,7 @@ def read_census(path=None):
 
 def write_census(census, path=None):
     """The one writer of the census layer: laid out as the hand layer is (one field a line), atomically."""
-    from bake import overlay_layer
+    from bake.inputs import overlay_layer
     path = path or CENSUS
     census["_comment"] = CENSUS_COMMENT
     temporary = path + ".tmp"

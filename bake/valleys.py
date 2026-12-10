@@ -227,7 +227,7 @@ def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs
     the bank rule's report, with `valley_cut` the points cut()."""
     cells = {tuple(c) for c in (inputs or {}).get("room_cells") or []} | {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values() if p.get("c")}
     keep = near_rooms(land.shape, box, cells)
-    from bake.hand import read_hand_rivers
+    from bake.inputs.hand_readers import read_hand_rivers
     plain = {c["id"] for c in read_hand_rivers() if not c.get("canyon")}       # (a canyon keeps its walls; a gorge's or a step's course is no hand course)
     courses = [r for r in doc["reaches"] if r.get("kind") == "course" and r.get("course") in plain]
     report = bank_rule.settle(land, final, sheet, held, gentle=[int(r["id"]) for r in courses], away=~keep, pieces=pieces)

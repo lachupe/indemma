@@ -33,7 +33,8 @@ import math
 
 import numpy as np
 
-from bake import abrupt_face, hand_layers
+from bake import abrupt_face
+from bake.inputs import hand_layers
 from bake.shared.grid import east_cells, north_cells
 from bake.shared.noise import smoothstep
 from bake.shared.surface_math import box_blur
@@ -373,7 +374,7 @@ def lay_horns(grid, box, per_cell, horns, floors=None, room_cells=(), keep=None,
 
 def rooms_of(rooms, left_out=()):
     """The room cells {(x, y)} of the world's rooms on the land (world_bake.py's `rooms`, storey 0): every cell of their rectangles."""
-    from bake.rect_points import world_room_cells
+    from bake.inputs.rect_points import world_room_cells
     return world_room_cells(rooms, left_out)
 
 

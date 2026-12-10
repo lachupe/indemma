@@ -30,22 +30,8 @@ from __future__ import annotations
 import math
 import zlib
 
-WALL_KITS = {
-    # grey castle stone of Men: the stone town wall kit (urgent batch 2, 2026-11-07) and the Old Castle of the Lone-lands' gatehouse
-    "grey-castle": {"wall": "urgent_town_wall_stone_module", "tower": "urgent_town_wall_corner_tower",
-                    "gate": "icons_old_castle_gatehouse", "corner": None, "stair": "castle_wall_stair_grey",
-                    # a run whose top is broken to a ragged dip (never a breach to the ground: a broken castle wall stays impassable)
-                    "ruined": ["desolation_models_ruin_wall_mannish_run"],
-                    "buildings": ["icons_old_castle_gatehouse", "castle_keep_grey", "castle_wall_stair_grey"]},
-    # the pale ashlar of Arnor (the p1 Numenorean town wall kit): Fornost, the Weather Hills forts, Cardolan
-    "numenorean-ashlar": {"wall": "p1_wall_ashlar_straight", "tower": "p1_tower_intact", "gate": "p1_gate_arch",
-                          "corner": "p1_wall_ashlar_corner", "corner_elbow": 225.0,
-                          # one half of an iron-banded double gate, at 1.5 its 3.2 m filling the arch's 4 x 5 m gateway, each half's outer
-                          # 0.65 m in the jamb (an exit whose `leaf` is "double": shut, as a HIDDEN gate is drawn)
-                          "leaf": "opening_door_leaf_studded_gate", "leaf_scale": 1.5,
-                          "ruined": ["desolation_models_ruin_wall_numenorean_run", "mapedit_models_numenorean_wall_ruined_run"],
-                          "buildings": ["fornost_citadel", "fornost_barracks_roofless", "fornost_square_well"]},
-}
+from bake.inputs.curtain_spec import CORNERS, SIDES, WALL_KITS, fault, number
+
 # `buildings` (the user, 2026-11-24: "keep the pieces of the old castle, fornost etc and keep them as kits for future ruins"): the parts
 # made for one place in the kit's stone, for the next ruin in it to stand as hand `parts`; nothing lays them on its own.
 
@@ -57,50 +43,16 @@ def pieceless_gem(row):
     its table, its world side turned back into the gem's frame by the row's number `turn` ({} without a size or with `turn: auto`, which a
     row with no doors cannot solve: socket_bed.solve_turn())."""
     size, turn = row.get("size"), row.get("turn", 0)
-    if not (isinstance(size, list) and len(size) == 2 and all(_number(v) for v in size)) or not _number(turn):
+    if not (isinstance(size, list) and len(size) == 2 and all(number(v) for v in size)) or not number(turn):
         return {}
     doors = [dict({"bearing": (SIDE_BEARING[e["side"]] - float(turn)) % 360.0, "at": float(e.get("at", 0.0))},
                   **({"leaf": e["leaf"]} if e.get("leaf") else {}))
              for e in row.get("exits") or () if e.get("side") in SIDE_BEARING]
     return {"size": list(size), "doors": doors}
-SIDES = ("north", "east", "south", "west")
-CORNERS = {"ne": (1, 1), "nw": (-1, 1), "se": (1, -1), "sw": (-1, -1)}
 TURN = {"north": 0.0, "west": 90.0, "south": 180.0, "east": 270.0}         # a part's front (north at turn 0) outward, counter clockwise
 DOOR_SIDE = {90.0: "north", 0.0: "east", 270.0: "south", 180.0: "west"}    # a door's bearing in the gem's frame (socket_fit.BEARING)
 GATE_MARGIN = 1.0       # metres of gap each side of a door with no gate piece
 TOWER_IN = 0.6          # a tower's centre stands this many of its radii in from each edge of its corner
-
-
-def fault(spec):
-    """Why a row's `curtain` is refused ("" when sound). The same rule as GemSchema.curtain_fault()."""
-    if not isinstance(spec, dict):
-        return "curtain is not an object"
-    if spec.get("kit") not in WALL_KITS:
-        return "curtain kit is not one of %s" % ", ".join(sorted(WALL_KITS))
-    for key in ("height", "tower_height", "gate_scale"):
-        if key in spec and not (_number(spec[key]) and spec[key] > 0):
-            return "curtain %s is not a number over 0" % key
-    if any(c not in CORNERS for c in spec.get("towers", [])):
-        return "curtain towers are not among %s" % ", ".join(sorted(CORNERS))
-    for stretch in spec.get("open", []):
-        if not (isinstance(stretch, list) and len(stretch) == 3 and stretch[0] in SIDES and _number(stretch[1]) and _number(stretch[2])
-                and stretch[1] < stretch[2]):
-            return "curtain open is not a list of [side, from, to]"
-    if "broken" in spec and not (_number(spec["broken"]) and 0 <= spec["broken"] <= 1):
-        return "curtain broken is not a share from 0 to 1"
-    for stair in spec.get("stairs", []):
-        if not (isinstance(stair, list) and len(stair) == 2 and stair[0] in SIDES and _number(stair[1])):
-            return "curtain stairs is not a list of [side, at]"
-    if "gate" in spec and not isinstance(spec["gate"], bool):
-        return "curtain gate is not true or false"
-    bare = spec.get("bare", [])
-    if not isinstance(bare, list) or any(c not in CORNERS for c in bare) or set(bare) & set(spec.get("towers", [])):
-        return "curtain bare is not a list of corners (ne, nw, se, sw) without a tower"
-    return ""
-
-
-def _number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
 
 
 def parts(row, gem, records):

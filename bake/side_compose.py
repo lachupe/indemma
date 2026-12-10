@@ -1303,10 +1303,10 @@ def load_plates(map_path, world):
 
 
 def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
-    """The world the land's side passes compose on: the rooms on the world's land (bake/spaces.py land_floors(): no local frame of the edge
+    """The world the land's side passes compose on: the rooms on the world's land (bake/inputs/spaces.py land_floors(): no local frame of the edge
     table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
-    from bake.spaces import land_floors
+    from bake.inputs.spaces import land_floors
     world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
     world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
@@ -1344,7 +1344,7 @@ def main(argv=None):
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="write sides.json here")
     args = parser.parse_args(argv)
-    from bake.spaces import drawn_floors, off_land
+    from bake.inputs.spaces import drawn_floors, off_land
     with open(args.heights, encoding="utf-8") as handle:
         heights = json.load(handle)
     rooms = heights["rooms"]

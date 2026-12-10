@@ -15,7 +15,8 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import transform, transform_rooms  # noqa: E402
+from bake import transform_rooms
+from bake.inputs import transform  # noqa: E402
 from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import Layout  # noqa: E402

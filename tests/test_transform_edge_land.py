@@ -19,7 +19,8 @@ sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
-from bake import edge_pieces, room_reading, transform_edge_land as tel
+from bake import edge_pieces, transform_edge_land as tel
+from bake.inputs import room_reading
 from bake.shared import keys as keys_mod  # noqa: E402
 from bake.land_cells import NoLand  # noqa: E402
 from bake.shared.store import Store  # noqa: E402

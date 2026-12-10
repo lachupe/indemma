@@ -4,9 +4,9 @@ back). The face and the land beyond stay the side facts' (bake/side_facts.py set
 from __future__ import annotations
 
 from bake.shared import exit_rule
-from bake import hand_layers
+from bake.inputs import hand_layers
 from bake.shared.grid import rect_overlaps
-from bake.rect_points import rect_of
+from bake.inputs.rect_points import rect_of
 
 SET_IN_SIDES = ("north", "east", "south", "west")
 SET_IN_LEAST = 0.05                     # cells: a set_in orders only the rooms sharing its side over this length (tools/room_planes.py's)

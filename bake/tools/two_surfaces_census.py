@@ -195,7 +195,7 @@ def stands_of(heights):
 
 
 def terrace_of(surface):
-    """{room: terrace index} over surface.json `terraces`: the rooms of one terrace lie side by side on ONE plate at its `level` (bake/miniature_levels.py),
+    """{room: terrace index} over surface.json `terraces`: the rooms of one terrace lie side by side on ONE plate at its `level` (bake/inputs/miniature_levels.py),
     so their surface.json plates are one surface's inputs, never two surfaces."""
     return {str(rid): n for n, t in enumerate((surface.get("terraces") or {}).get("list", ())) for rid in t.get("rooms", ())}
 

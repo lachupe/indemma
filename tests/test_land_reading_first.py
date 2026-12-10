@@ -142,7 +142,7 @@ class Hints(unittest.TestCase):
 
     def test_the_hand_not_crest_list_needs_its_provenance(self):
         import tempfile
-        from bake.hand import read_land_extras
+        from bake.inputs.hand_readers import read_land_extras
         rows = [{'id': 'NR.1', 'room': '8549', 'reason': 'almost no place to stand', 'author': 'the user', 'made': '2026-11-29'},
                 {'id': 'NR.2', 'room': '8548'}]
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,7 +153,7 @@ class Hints(unittest.TestCase):
 
     def test_the_hand_not_canyon_list_needs_its_provenance(self):
         import tempfile
-        from bake.hand import read_land_extras
+        from bake.inputs.hand_readers import read_land_extras
         rows = [{'id': 'NC.1', 'room': '15267', 'reason': 'a cleft on the ledge road', 'author': 'the user', 'made': '2026-11-21'},
                 {'id': 'NC.2', 'room': '1'}]
         with tempfile.TemporaryDirectory() as tmp:

@@ -569,7 +569,7 @@ def run(census_path, world="data/world", listing=15, compare=None):
     in_y = steep_y & cover[:-1, :] & cover[1:, :]
     out["line_faces_in_rooms"] = {"count": longest(in_x, 0) + longest(in_y, 1), "steep_points": int(in_x.sum() + in_y.sum())}
     # --- cones: a point far above its whole ring (root C), the hand's summits apart
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     summits = hand_layers.read("land").get("summits", [])
     # in the cells rooms stand in (their plates are the held heights a cone stands on); the knolls of the land between them (Arda's,
     # its swell and crest) are not counted

@@ -183,7 +183,7 @@ def load_map(path):
 def load_reading_kinds(Indemma, map_path):
     """{room id: {dir: reading's exit kind}} via overlay keys (pandora_match.overlay_keys())."""
     sys.path.insert(0, os.path.join(Indemma, "tools"))
-    from bake import pandora_match as pm  # noqa: E402
+    from bake.inputs import pandora_match as pm  # noqa: E402
     mm = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mm)
     by_key = {k: str(i) for i, k in keys.items()}

@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
 import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
 from bake.shared.common import PROJECT  # noqa: E402
-from bake.transform import WHOLE_MAP  # noqa: E402
+from bake.inputs.transform import WHOLE_MAP  # noqa: E402
 
 BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
 WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
@@ -101,7 +101,7 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake import transform
+    from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store: reading_facts.json.",
                           OUT, argv)
 

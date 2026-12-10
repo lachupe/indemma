@@ -75,7 +75,7 @@ def first_difference(name, a, b):
 
 
 def begin(map_path, work, out, readings=None):
-    from bake import ingest
+    from bake.inputs import ingest
     store = _store()
     try:
         with store.tx() as tx:

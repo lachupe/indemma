@@ -1,4 +1,4 @@
-"""The ingest (bake/ingest.py, option A, ADR 0256): a made-up map's `room` and `exit` pieces are the map as written (the source the XML is
+"""The ingest (bake/inputs/ingest.py, option A, ADR 0256): a made-up map's `room` and `exit` pieces are the map as written (the source the XML is
 written from is the independent dump: flags in order, `unknown` and NO_EXIT exits, several targets, a door name, a target off the map);
 cells, the two loaders' records and the layers' entries; a second ingest of the same inputs changes nothing; the layers it holds are
 the rooms step's overlay layers and the people step's inputs, each an input of the bake's key.
@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import folk, ingest  # noqa: E402
+from bake.inputs import folk, ingest  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import map_import  # noqa: E402
@@ -148,7 +148,7 @@ class Ingest(unittest.TestCase):
                                                ("room.rr", "mm:3")])
 
     def test_the_declared_layers_are_what_the_rooms_and_people_steps_read(self):
-        from bake.room_facts import overlay
+        from bake.inputs import overlay_defaults as overlay
         rooms_layers = set(overlay.DEFAULTS) - {ingest.FOUND}
         self.assertEqual(set(ingest.LAYERS) - {ingest.FOUND}, rooms_layers | set(folk.INPUTS),
                          "the ingest holds the rooms step's overlay layers and the people step's inputs, nothing else")

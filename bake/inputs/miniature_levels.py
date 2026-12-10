@@ -79,7 +79,7 @@ def lifted_off(entry):
 
 def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
     """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "lift", "storey"}}, "spaces": {space: {"by", "front",
-    "relief_at"}}} (bake/spaces.py spaces_of()), each room's offset its lift and its space's relief (relief_of(), on these planes),
+    "relief_at"}}} (bake/inputs/spaces.py spaces_of()), each room's offset its lift and its space's relief (relief_of(), on these planes),
     `planes` {room: (floor, gx, gy)} of the global plane solve. floors: {room: floor} for every room on its space's ground (offset within
     LIFT_OFF_LAND) -- the caller sets the room's plane flat at it; space_levels: {space: level}; stands: {room: level + offset} for every
     room but a land room and one whose stand sinks below its plane (STAND_SINK_TOL) and is not dug(), the floor the room stands at (heights.json `stand`). A land room is in neither (its own floor stands).

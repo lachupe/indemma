@@ -16,7 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
-from bake import folk  # noqa: E402
+from bake.inputs import folk  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
 from bake import house_faults as hf  # noqa: E402
 from bake.shared.grid import east_cells, north_cells  # noqa: E402
@@ -382,7 +382,7 @@ class Fronts(unittest.TestCase):
         self.assertTrue(bf.pick("tower", "numenorean", "intact", "", "9:north|10:south"), "an intact Numenorean tower has a model")
 
     def test_a_fronts_people_is_its_buildings_room_and_its_state_its_sites(self):
-        # O1: the people is the owner's (bake/folk.py), the building's room's, never the site's culture word
+        # O1: the people is the owner's (bake/inputs/folk.py), the building's room's, never the site's culture word
         sites = {"sites": {"space:x": [{"culture": "mannish", "state": "intact", "entrances": [{"way": "1:east|2:west"}]}]}}
         self.assertEqual(bf.state_of(sites, "1:east|2:west"), "intact")
         self.assertEqual(bf.people_of_front({"2": "dunedain", "1": "mannish"}, {"room": "1", "into": "2"}), "dunedain")

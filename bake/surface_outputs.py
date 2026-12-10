@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 
+from bake.inputs.rect_points import rect_cells
 from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
 from bake.surface_plates import rim_of
@@ -17,23 +18,12 @@ from bake.shared.surface_recipe import UNIT
 # =============================================================================================================================
 # Outputs: the ownership mask, cuts.bin, rock.bin, surface.json, corridors.bin
 # =============================================================================================================================
-def rect_cells(rect):
-    """(xs, ys): every cell a room's rect (west, south, width, height in cells; a cell x spans x - 0.5 .. x + 0.5) lies over by more
-    than a sliver. A rect of whole cells gives its cells; a rect set off them by half a cell (a hand's half-cell position: MAPEDIT.64's
-    107789 On a Flat Shelf of Rock at -75.5) gives both cells it straddles, so the cell the client rounds it into (MapLayout.point_cell())
-    is owned whichever way it rounds. Before, one cell by floor(middle + 0.5) was marked and the client's other one was not: the
-    room stood on a plinth of its own beside the land (the user, 2026-10-25: "Floor is flat, this is not even a miniature")."""
-    w, s, ww, hh = rect
-    eps = 1e-6
-    xs = list(range(int(math.ceil(w - 0.5 + eps)), int(math.floor(w + ww + 0.5 - eps)) + 1))
-    ys = list(range(int(math.ceil(s - 0.5 + eps)), int(math.floor(s + hh + 0.5 - eps)) + 1))
-    return xs, ys
 
 
 def owned_cells(C):
     """A bool array over the box's cells (rows north to south): the cells whose ground is the solved surface: those of the plated rooms, of the
     miniatures' terraces (but over a cellar), of the deathtraps' cells, of the bridges' and of the portals' footprints, and the cells of a miniature's
-    footprint no room of it takes on any storey (FIX.662, C.land_cells: bake/spaces.py land_cells() of the client's LayoutLand.ground_cells())."""
+    footprint no room of it takes on any storey (FIX.662, C.land_cells: bake/inputs/spaces.py land_cells() of the client's LayoutLand.ground_cells())."""
     rows, cols = C.box["north"] - C.box["south"] + 1, C.box["east"] - C.box["west"] + 1
     owned = np.zeros((rows, cols), bool)
 

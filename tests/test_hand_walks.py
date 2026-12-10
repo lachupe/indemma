@@ -1,5 +1,5 @@
 """The hand's walks (data/overlays/land_hand.json `walks`, MAPEDIT.1303; the user, 2026-11-29: "change the slope of the exit going down to the
-lower room. Make it softer"): one reader (bake/hand.py read_land_extras(), walk_grades()) for the surface's corridor and the side land's band.
+lower room. Make it softer"): one reader (bake/inputs/hand_readers.py read_land_extras(), walk_grades()) for the surface's corridor and the side land's band.
 Rules on made-up plates and profiles, no map:
 
   - a row needs two rooms, a grade over 0 and at most 1, and its provenance; walk_grades() keys it by the pair, either order;
@@ -19,7 +19,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import hand, side_land  # noqa: E402
+from bake import side_land  # noqa: E402
+from bake.inputs import hand_readers  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 from bake.socket_fit import GRADE_TOL  # noqa: E402
 from bake.surface_corridors import NEED_PAD, apply_walks, corridor  # noqa: E402
@@ -38,7 +39,7 @@ class Reader(unittest.TestCase):
             path = os.path.join(folder, "land_hand.json")
             with open(path, "w") as handle:
                 json.dump({"walks": walks}, handle)
-            return hand.read_land_extras(path)["walks"]
+            return hand_readers.read_land_extras(path)["walks"]
 
     def test_a_row_needs_rooms_grade_and_provenance(self):
         rows = self.read([dict(PROVENANCE, id="LW.1", rooms=["8536", 8543], grade=0.4),
@@ -47,7 +48,7 @@ class Reader(unittest.TestCase):
                           dict(PROVENANCE, id="LW.4", rooms=["1", "2"], grade=1.5),
                           {"id": "LW.5", "rooms": ["1", "2"], "grade": 0.5}])
         self.assertEqual([r["id"] for r in rows], ["LW.1"])
-        self.assertEqual(hand.walk_grades(rows), {frozenset({"8536", "8543"}): 0.4})
+        self.assertEqual(hand_readers.walk_grades(rows), {frozenset({"8536", "8543"}): 0.4})
 
 
 class Corridor(unittest.TestCase):

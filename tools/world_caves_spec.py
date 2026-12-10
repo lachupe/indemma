@@ -158,7 +158,7 @@ def main():
     rooms = read_map(args.map or shell_rooms.default_map())
     with gzip.open(args.edges, "rt") as handle:
         framed = {r for f in json.load(handle)["frames"].values() for r in f["rooms"]}
-    from bake import hand_layers          # a room a hand's space already holds (Cave 20680) is that space's
+    from bake.inputs import hand_layers          # a room a hand's space already holds (Cave 20680) is that space's
     for space in (hand_layers.read("layout").get("spaces") or {}).values():
         if isinstance(space, dict) and space.get("state") != "rejected":
             for key in space.get("rooms", []):      # "map:ID" or the stable "mume:SERVER_ID"

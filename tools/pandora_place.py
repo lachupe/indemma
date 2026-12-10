@@ -1952,7 +1952,7 @@ class Placement:
 # --- An area of the real maps -------------------------------------------------------------------------------
 
 def load(args):
-    from bake.pandora_match import load_mmapper, overlay_keys, file_hash
+    from bake.inputs.pandora_match import load_mmapper, overlay_keys, file_hash
     with open(args.match, encoding='utf-8') as handle:
         match = json.load(handle)
     with open(args.areas, encoding='utf-8') as handle:

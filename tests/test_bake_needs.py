@@ -10,7 +10,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import folk, needs
+from bake import needs
+from bake.inputs import folk
 from bake.shared import manifest  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 

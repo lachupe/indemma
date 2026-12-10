@@ -43,7 +43,7 @@ class TerrainKinds(unittest.TestCase):
         self.assertEqual(common.WATERY, set(vocab.terrain("water")))
 
     def test_tools_hold_the_file(self):
-        from bake import room_reading
+        from bake.inputs import room_reading
         import special_places
         import terrain_facts
         import relief_read

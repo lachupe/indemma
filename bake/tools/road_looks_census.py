@@ -27,7 +27,7 @@ import json
 import os
 import sys
 
-from bake import room_reading as rr
+from bake.inputs import room_reading as rr
 from bake.shared import paths as store_paths
 from bake import road_surfaces
 

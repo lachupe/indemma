@@ -311,11 +311,11 @@ def _aloft(rd):
 def load_sides(mm, sides_dir, map_path):
     """{room id: stored sides reading} for the rooms whose reading matches the room's current text."""
     import gzip
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     out = {}
     if not os.path.isdir(sides_dir):
         return out
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     rmm = rr.load(map_path)
     index = {k: i for i, k in pm.overlay_keys(mm).items()}
     for name in sorted(os.listdir(sides_dir)):
@@ -436,7 +436,7 @@ def load_props_layer(path):
 
 
 def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props_path=None):
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     import terrain_facts as tf
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")

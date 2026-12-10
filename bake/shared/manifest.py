@@ -36,12 +36,12 @@ SCHEMA = 1
 
 
 
-from bake.shared import common  # noqa: E402
+from bake.shared import common, hand_layer_files  # noqa: E402
 
 # step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
 CODE = {
     "facts": ("transform_facts",),           # the reading facts on the piece store (ADR 0256); its rules tools/terrain_facts.py reading_facts()
-    "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/folk.py
+    "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
@@ -121,7 +121,7 @@ STEP_CODE = {
     "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
     "far_packed": StepCode(("bake.far_packed",)),
     "land_inputs": StepCode(CODE["land_inputs"], CODE_STOP["land_inputs"], data=("data/overlays/regions.json", "data/overlays/rock_hand.json",
-        "data/overlays/land_hand.json")),
+        os.path.relpath(hand_layer_files.path_of("land"), PROJECT).replace(os.sep, "/"))),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -266,7 +266,7 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
-    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
+    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/inputs/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
     "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()
@@ -280,7 +280,7 @@ OUTPUTS = {
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
     "people.json": ("git", True),               # which people built each room (O1 place.people, ADR 0231; bake/transform_people.py's export, ADR 0256): by the
                                                 # release's people step before any Godot step (--people), held and copied here by the world bake;
-                                                # read by bake/folk.py people_of() and the game's PlacePeople
+                                                # read by bake/inputs/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
     "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/room_floors.py, B9 FIX.444): read by RoomFloors
     "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/mouth_land.py, FEAT.224):

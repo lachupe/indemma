@@ -13,20 +13,21 @@ import os
 import re
 import unittest
 
-from bake import hand_layers
+from bake.inputs import hand_layers
+from bake.shared import hand_layer_files
 from bake.shared import keys, paths
-from bake import room_reading as rr
+from bake.inputs import room_reading as rr
 
 KEY = re.compile(r"^(mume:\d+|fp:[0-9a-f]{12}|mm:\d+|local:[0-9a-f]{64}:\d+)$")
 DIGITS = re.compile(r"^\d+$")
 ROOM_FIELDS = ("room", "rooms", "upper", "lower", "from", "to", "across", "other")
-EXTRA = ("sides_hand.json", "rock_hand.json")        # hand layers outside bake/hand_layers.py LAYERS
+EXTRA = ("sides_hand.json", "rock_hand.json")        # hand layers outside bake/inputs/hand_layers.py LAYERS
 
 
 def layer_paths():
-    """Every hand layer file: bake/hand_layers.py's LAYERS (by their folders) and the side and rock layers."""
-    out = [hand_layers.path_of(name) for name in hand_layers.LAYERS]
-    out += [os.path.join(hand_layers.OVERLAYS, name) for name in EXTRA]
+    """Every hand layer file: bake/inputs/hand_layers.py's LAYERS (by their folders) and the side and rock layers."""
+    out = [hand_layer_files.path_of(name) for name in hand_layer_files.LAYERS]
+    out += [os.path.join(hand_layer_files.OVERLAYS, name) for name in EXTRA]
     return [p for p in out if os.path.exists(p)]
 
 

@@ -1,4 +1,4 @@
-"""B7 step 3 (bake/core_claims.py): a point of a room's core box is that room's against a neighbour's rastered plate; another room's
+"""B7 step 3 (bake/inputs/core_claims.py): a point of a room's core box is that room's against a neighbour's rastered plate; another room's
 core box, a bridge's deck keep theirs; a word-rock's disc always yields."""
 import os
 import sys
@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import core_claims as cc  # noqa: E402
+from bake.inputs import core_claims as cc  # noqa: E402
 
 
 class Takes(unittest.TestCase):

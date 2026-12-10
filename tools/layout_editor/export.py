@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake import overlay_layer
+from bake.inputs import overlay_layer
 from bake.shared import exit_rule, map_seed, paths, vocab
 from bake.drawn_sides import EPS, DrawnLayout
 from tools.accept import request_block, rooms_in_text

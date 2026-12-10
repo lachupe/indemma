@@ -40,7 +40,7 @@ WATER_FLAGS = frozenset(("FLOW",))
 
 
 def ways_into(s, space, rooms):
-    """[(outside room, direction into the space, room of the space it leads to, flags)] of gem `s`: the space's portals (bake/spaces.py
+    """[(outside room, direction into the space, room of the space it leads to, flags)] of gem `s`: the space's portals (bake/inputs/spaces.py
     spaces_of(): {room, dir, to}) and the gem's exit table (room, direction), each way once, its flags the outside room's exit's less the
     water's (WATER_FLAGS). A way from a room of water (a river into the space, under a bridge) is the river's, not a way to the bed: left
     out (dropped_ways()); so is a way from a room not beside the gem's cells (beside())."""
@@ -125,7 +125,7 @@ def merged_space(s, spaces):
 
 def nodes(rows, spaces, rooms):
     """({bed id: the node's room record}, {room of a space: bed id}) for the AWAY gems of `rows` (socket_bed.resolve()'s) whose space is in
-    `spaces` (bake/spaces.py: {space id: {"rooms", "portals"}}) and that are entered from at least one room of `rooms` (the solve's, the
+    `spaces` (bake/inputs/spaces.py: {space id: {"rooms", "portals"}}) and that are entered from at least one room of `rooms` (the solve's, the
     space's own left out: a room of the space the solve holds stands for itself)."""
     out, stand_in = {}, StandIn(rooms)
     for s in away_rows(rows):
@@ -157,7 +157,7 @@ def nodes(rows, spaces, rooms):
 def enter(rooms, spaces, body, left_out, log):
     """world_bake.solve_stage()'s step before the story: the hand's gem rows resolved as the surface resolves them, their AWAY gems' nodes
     added to `rooms` (in place). Returns (nodes, stand_in, the solve's body: `body` and the nodes)."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     rows, _refused = socket_bed.resolve(hand_layers.gems(), {"mume:%s" % r["server"]: i for i, r in rooms.items() if r.get("server")},
                                         socket_bed.gem_pieces())
     found, stand_in = nodes(rows, spaces, {i: r for i, r in rooms.items() if i in body and i not in left_out})

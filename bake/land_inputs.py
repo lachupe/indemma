@@ -9,8 +9,8 @@ import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from bake import hand_layers
-from bake import regions
+from bake.inputs import hand_layers
+from bake.inputs import regions
 from bake.shared import tile_pieces
 from bake.shared.tile_pieces import digest_of
 
@@ -420,7 +420,7 @@ def valid_spot(spot):
 
 def world_rooms(layout, mm, keys, overlay):
     from bake import ground_owners
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     frames, rects, places = (ground_owners.plain(layout.get(n, {})) for n in ("frames", "rects", "places"))
     realised, frame_of, local = rects.get("realised", {}), frames.get("frame_of", {}), places.get("local", {})
     rooms = []
@@ -449,7 +449,7 @@ def plates_of(owners):
 def read_inputs(release, store, map_path):
     from bake import baked_layout, ground_owners
     from bake.shared import world_io
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     world = world_io.WorldFolder(release)
     meta = world.json("world.json")
     box = Box.of(meta["box"])

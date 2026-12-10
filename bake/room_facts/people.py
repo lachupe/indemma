@@ -1,4 +1,4 @@
-"""Who built a room: bake/folk.py's people.json read (PlacePeople), the kit's culture picked from it."""
+"""Who built a room: bake/inputs/folk.py's people.json read (PlacePeople), the kit's culture picked from it."""
 from __future__ import annotations
 
 import json

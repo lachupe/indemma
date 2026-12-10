@@ -1,5 +1,5 @@
 """Mountains by region (FEAT.91 package 14):
-  - bake/regions.py: an area's `land` is its region's with the area's own over it, key by key; the form knobs default where no
+  - bake/inputs/regions.py: an area's `land` is its region's with the area's own over it, key by key; the form knobs default where no
     land says, are held to their ranges; every shipped land row has valid colours, knobs in range and its evidence; face_kinds
     reads a room's region through regions.region_of_areas() (the one place);
   - bake/mountain.py terrace(): strength 0 leaves the land, 1 steps it (treads nearly level, short risers), never off the land by
@@ -14,7 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
-from bake import regions  # noqa: E402
+from bake.inputs import regions  # noqa: E402
 from bake import mountain  # noqa: E402
 
 DATA = {

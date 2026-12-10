@@ -1,6 +1,6 @@
 """FIX.442: a room moved into a local space (an instance) leaves ordinary land behind, never a hollow nor a side with no pieces.
 
-The one rule (bake/spaces.py vacated_cells()) on a made-up map, and what each pass reads of it: the land lays a vacated cell at its
+The one rule (bake/inputs/spaces.py vacated_cells()) on a made-up map, and what each pass reads of it: the land lays a vacated cell at its
 neighbours' level (vacated_levels(), world_bake laid()), the planes stage holds it so no neighbour's drop digs into it (cells_mask(),
 bake/planes_region.py), and the side pass lays a course facing it on that land rather than leaving the side `emptied` (bake/side_pieces.py).
 
@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.spaces import vacated_cells, vacated_levels, cells_mask  # noqa: E402
+from bake.inputs.spaces import vacated_cells, vacated_levels, cells_mask  # noqa: E402
 
 
 def room(x, y, z=0):

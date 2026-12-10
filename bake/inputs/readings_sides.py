@@ -71,11 +71,11 @@ import re
 import sys
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import drawn_rooms as rd, room_reading as rr  # noqa: E402
-from bake import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
+from bake.inputs import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
+from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 from bake.shared import words as word_lists  # noqa: E402
 
@@ -139,7 +139,7 @@ HIGH_WORDS = re.compile(r'\b(?:tall|high|towering|sheer|great|huge|massive|lofty
 # A side the words limit to a part of it ("the western half", "the east end", "the north-west corner").
 ALONG_WORDS = re.compile(r'\b(north|south|east|west)(?:ern)?(?:[- ](north|south|east|west)(?:ern)?)?\s+'
                          r'(half|end|part|corner|side of the (?:north|south|east|west))\b', re.I)
-# Under rock or a roof (the room's sky, bake/sky.py) a side is the cave's or the building's wall: no finer kind there (no band is drawn indoors).
+# Under rock or a roof (the room's sky, bake/inputs/sky.py) a side is the cave's or the building's wall: no finer kind there (no band is drawn indoors).
 WATER_ENCLOSED = ('UNDERWATER',)   # under the water: no band either (the water question, room.water, its own row after FIX.800 step 5)
 # Hedge-and-gate (the user, 2026-10-04): a door in open country its name or words call a gate, a wicket or a fence.
 GATE_NAME = re.compile(r'gate|wicket|fence', re.I)
@@ -192,7 +192,7 @@ SIDE_WORD = {'n': r'north(?!\s*-?\s*(?:east|west))', 's': r'south(?!\s*-?\s*(?:e
 # drop, the land vanishing or ending abruptly). Not a cliff seen from its foot ("waterfalls dance down the cliff walls").
 CLIFF_NAME = re.compile(r'\bcliffs?\b', re.I)
 CLIFF_TOP = re.compile(r'\b(?:below|beneath|base|drop\w*|vanish\w*|ends? abruptly|above)\b', re.I)
-# Under a roof or rock (the room's sky, bake/sky.py) the water's edge is the cave's or the building's to draw: no sea edge from any source.
+# Under a roof or rock (the room's sky, bake/inputs/sky.py) the water's edge is the cave's or the building's to draw: no sea edge from any source.
 # The sea's hand list (the user, 2026-10-04): every room whose sides open on the sea, and how. data/overlays/
 # sea_sides_hand.json, {"rooms": {"<map room id>": {"treatment": "open_sea"|"sea_cliff", "sides": [...] (default every
 # side without a way), "through_way": bool, "evidence": "..."}}}. open_sea: open water, no rock, hedge or band;
@@ -201,8 +201,8 @@ TREATMENT_CLIFF = 'treatment: sea_cliff'
 
 
 def load_sea_hand(path=None):
-    """The sea's hand list by map room id (bake.hand_layers "sea_sides", data/overlays/sea_sides_hand.json), {} without the file."""
-    from bake import hand_layers
+    """The sea's hand list by map room id (bake.inputs.hand_layers "sea_sides", data/overlays/sea_sides_hand.json), {} without the file."""
+    from bake.inputs import hand_layers
     return {str(k): v for k, v in (hand_layers.read(path or "sea_sides").get('rooms') or {}).items()}
 
 

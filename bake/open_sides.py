@@ -61,8 +61,8 @@ def hand_open_sides():
     open_sea rooms (an empty list: every side the room has no exit on) and land_hand.json's open_water_sides. world_bake.py lays the
     water over them; land_compile (tools/land_trench.py) never stands a canyon wall on them (FEAT.289: the River Bruinen leaves 6969
     through its east side, a gorge's wall there stood land over its water)."""
-    from bake import hand_layers
-    from bake.hand import read_land_extras
+    from bake.inputs import hand_layers
+    from bake.inputs.hand_readers import read_land_extras
     sides = {}
     for room_id, raw in (hand_layers.read("sea_sides").get("rooms") or {}).items():
         if isinstance(raw, dict) and raw.get("treatment") == "open_sea":
@@ -178,7 +178,7 @@ def side_items(plates, sides, sea_level=SEA_LEVEL):
 
 def ground_rects(plates, vacated=()):
     """The rects (cells) that are rooms' ground: every plate's, and each cell a room of a space left on the land (heights.json `vacated`,
-    bake/spaces.py vacated_cells()): a house drawn as a model keeps its cell as its pad's ground when its room leaves (FEAT.271: 878 A Dwarven
+    bake/inputs/spaces.py vacated_cells()): a house drawn as a model keeps its cell as its pad's ground when its room leaves (FEAT.271: 878 A Dwarven
     Home's shore by the Lhun mouth, its rim's ground before, stood 1.0 over the sea when its plate left with it)."""
     return [plate_rect(plate) for plate in plates.values() if "c" in plate] + [(x - 0.5, y - 0.5, 1.0, 1.0) for x, y in (tuple(c)[:2] for c in vacated)]
 

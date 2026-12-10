@@ -47,12 +47,12 @@ import math
 
 from bake.shared import exit_rule
 from bake import bed_outline
+from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake import surface_plates
 from bake.shared import grid
 from bake.shared import vocab
 
 STEP1_PLACES = ("on", "atop", "away")
-BEARING = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}      # degrees counter clockwise from east (the gem's own frame, `turn`)
 DOOR_SPREAD = 30.0      # degrees: a door meets a way leaving within this of its bearing
 FLOOR_TOL = 0.05        # units: the bed on the final land meets its level within this (the gem's floor meets its bed)
 GRADE_TOL = 0.01        # a corridor bent to its need ends at its grade: steep only past the grade and this (surface_corridors.corridor())
@@ -499,30 +499,6 @@ def bed_points(row, shape, west, north, per):
     ex, ey = c * x + s * y, -s * x + c * y
     inside = held_part(row, ex, ey, hx, hy)
     return j0, i0, inside, inside & ditch_part(row, ex, ey)
-
-
-def ditch_sides(ditch):
-    """The sides of a row's `ditch` (`side` is one of them, or a list: Bree's dike runs round its west and south)."""
-    side = ditch.get("side")
-    return [side] if isinstance(side, str) else list(side) if isinstance(side, (list, tuple)) else []
-
-
-def ditch_fault(ditch):
-    """Why a row's `ditch` is refused ("" when sound): {"side": north, east, south or west of the gem's own frame (or a list of them), "width",
-    "depth": units over 0, optional "gaps": [[side, from, to]] where the land is left whole: a road crossing the dike, from and to units along
-    that side, east for a north or south side, north for an east or west one}. The same rule as GemSchema.ditch_fault()."""
-    sides = ditch_sides(ditch) if isinstance(ditch, dict) else []
-    if not sides or any(side not in BEARING for side in sides):
-        return "ditch is not {side, width, depth}"
-    for key in ("width", "depth"):
-        v = ditch.get(key)
-        if not (isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and 0 < v < 1e6):
-            return "ditch %s is not a number of units over 0" % key
-    for gap in ditch.get("gaps", ()):
-        if not (isinstance(gap, (list, tuple)) and len(gap) == 3 and gap[0] in BEARING
-                and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v == v for v in gap[1:])):
-            return "ditch gaps is not a list of [side, from, to]"
-    return ""
 
 
 def ditch_part(row, ex, ey):

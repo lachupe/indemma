@@ -88,7 +88,7 @@ def opens(statement):
 
 
 def module_rel(dotted):
-    """The project path of a module named `dotted` (bake.spaces -> bake/spaces.py), "" where it is none of the project's."""
+    """The project path of a module named `dotted` (bake.inputs.spaces -> bake/inputs/spaces.py), "" where it is none of the project's."""
     found = manifest.module_file(dotted, manifest.ROOTS)
     return os.path.relpath(found, PROJECT).replace(os.sep, "/") if found else ""
 

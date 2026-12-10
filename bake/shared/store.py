@@ -1,6 +1,6 @@
 """The bake's piece store (option A, ADR 0256; FABLE-per-room-bake.md B.2): one SQLite file of intermediate results, never committed,
-never hashed, never compared as a file. Inputs stay text in git; the ingest (bake/ingest.py) turns them into pieces; transformers
-(bake/transform.py) wake on changed pieces and put their outputs back; exporters write the files the bake reads.
+never hashed, never compared as a file. Inputs stay text in git; the ingest (bake/inputs/ingest.py) turns them into pieces; transformers
+(bake/inputs/transform.py) wake on changed pieces and put their outputs back; exporters write the files the bake reads.
 
     store = Store(path)
     with store.tx() as tx:              # BEGIN IMMEDIATE; one seq a transaction

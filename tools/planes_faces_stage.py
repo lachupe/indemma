@@ -300,9 +300,10 @@ def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=35, say=print, rea
 def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
     reading facts whose orders the rooms' planes hold (the bake's --readings FILE; None: data/world/reading_facts.json). `statements`:
-    the hand's height statements (the bake's --statements FILE; None: the shipped layer, bake.hand_layers.path_of("heights"))."""
-    from bake import hand_layers
-    statements = statements or hand_layers.path_of("heights")
+    the hand's height statements (the bake's --statements FILE; None: the shipped layer, bake.shared.hand_layer_files.path_of("heights"))."""
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
+    statements = statements or hand_layer_files.path_of("heights")
     join_case = join_case_folder()
     os.environ["PYTHONHASHSEED"] = "0"
     from bake.shared.common import CpuLaps
@@ -349,7 +350,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # FIX.442: the cells the rooms of the local spaces left (heights.json `vacated`, world_bake.py's), held as plain land
     pc.vacated_cells.update((int(c[0]), int(c[1])) for c in hdoc.get("vacated") or [])
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
-    pc.rock_edges.update(pf.load_rock_edges(hand_layers.path_of("land")))
+    pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake import side_facts

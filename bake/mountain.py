@@ -105,7 +105,7 @@ SPIRE_LOBE = 0.35                # a pinnacle's foot wanders this share of its r
 SPIRE_LEDGES = 7                 # ledges up a pinnacle: its height rises in steps with short steep risers (strata, not a smooth flank)
 SPIRE_OFF_ROOM = 0.3             # cells off a room's rect over which the spires come in
 SPIRE_PROBE = (0.3, 1.5)         # cells off what is walked: the band the report measures (slope, peaks)
-TERRACE_STEP = 9.0               # units between two terraces up a mountainside where a region asks for them (bake/regions.py `form`
+TERRACE_STEP = 9.0               # units between two terraces up a mountainside where a region asks for them (bake/inputs/regions.py `form`
 TERRACE_RISER = 0.35             # terrace): the share of a step that is its riser (the rest a tread, tilted a little); its line wanders
 TERRACE_WANDER = 3.0             # this many units with the crags' noise, so no tread is level along a contour
 FORM_BLUR = 3                    # cells over which a region's form knobs ease into the next region's (never a cell's line)
@@ -462,9 +462,9 @@ def terrace(h, low, strength, wobble, step=TERRACE_STEP, riser=TERRACE_RISER):
 
 
 def form_cells(box, rooms, forms):
-    """The form knobs (bake/regions.py) per cell: {knob: (rows, cols) array}, each room's knobs over its rect, eased over FORM_BLUR cells into the next
+    """The form knobs (bake/inputs/regions.py) per cell: {knob: (rows, cols) array}, each room's knobs over its rect, eased over FORM_BLUR cells into the next
     and the defaults; `relief` whole on its rooms' own cells, eased between (the dale came out 0.7 blended). `forms` parallel to `rooms`."""
-    from bake.regions import FORM_DEFAULT
+    from bake.inputs.regions import FORM_DEFAULT
     rows_c, cols_c = box["north"] - box["south"] + 1, box["east"] - box["west"] + 1
     sums = {k: np.zeros((rows_c, cols_c), np.float32) for k in FORM_DEFAULT}
     have = np.zeros((rows_c, cols_c), np.float32)
@@ -999,7 +999,7 @@ class MountainField:
         cells, terrain, floor)] of the stamped rooms; walks: [((x, y), (x, y))] the lines of their compass exits between their centres,
         in cells (walked_clearance()); kept: rects (cells) walked whole (the entrances' footprints: bake/doors.py clearance(), whose fronts
         come in `walks`); rivers: [(rect in cells, level, room id)] the rooms of a river, whose banks the land rises from (bank_floor());
-        forms: parallel to `rooms`, each room's region's form knobs (bake/regions.py form_of_area(): ridge, spires, knolls, terrace),
+        forms: parallel to `rooms`, each room's region's form knobs (bake/inputs/regions.py form_of_area(): ridge, spires, knolls, terrace),
         or () for the defaults everywhere (FEAT.91 package 14).
         pieces: {"store": a bake store or None for the checkout's} (bake/shared/tile_keep.py): the mid grid by block (BLOCK), each block a piece of
         the store read back where the hash of what its window reads is its piece's; block: the blocks' size without a store (a test, the

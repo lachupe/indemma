@@ -10,7 +10,7 @@ land and stay out of the solve. Held, they would be new nodes on their map cells
 A roof room that leads only down stands over the room under it, as the rules' L-4 stands it for a room of the world (stand_over())."""
 from __future__ import annotations
 
-from bake import hand_layers
+from bake.inputs import hand_layers
 
 
 def stand_over(rooms, held_rooms):
@@ -77,7 +77,7 @@ def record(rooms, world_rooms, spaces, realised):
     """heights.json's note of the held rooms, for leave(): the rooms, and the cells they leave once they go (spaces.vacated_cells())."""
     if not rooms:
         return {}
-    from bake.spaces import vacated_cells
+    from bake.inputs.spaces import vacated_cells
     return {"house_rooms": sorted(rooms, key=int), "house_vacated": [list(c) for c in sorted(vacated_cells(world_rooms, spaces, realised))]}
 
 

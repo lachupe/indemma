@@ -1,5 +1,5 @@
 """Transformer `people` (facts.json place.people, O1, ADR 0231; option A, ADR 0256): which people built each room, a room at a time, on
-the piece store. The rules stay bake/folk.py build_people(); this step runs them for the woken rooms only and exports people.json.
+the piece store. The rules stay bake/inputs/folk.py build_people(); this step runs them for the woken rooms only and exports people.json.
 
     python3 -m bake.transform_people --map=M --out=FILE [--store=P]
 
@@ -15,9 +15,9 @@ import json
 import os
 import sys
 
-from bake import folk
+from bake.inputs import folk
 from bake.shared import godot_variant
-from bake.transform import PER_CALL
+from bake.inputs.transform import PER_CALL
 
 NAME = "people"
 REACH = PER_CALL
@@ -72,7 +72,7 @@ def document(people, unseated):
         ids[v["id"]] = v["people"]
         by[key] = v["by"]
         census[v["by"]] += 1
-    out = {"schema": folk.SCHEMA, "tool": "bake/folk.py", "what": WHAT}
+    out = {"schema": folk.SCHEMA, "tool": "bake/inputs/folk.py", "what": WHAT}
     out.update({"people": {k: v["people"] for k, v in sorted(people.items())}, "ids": ids, "by": dict(sorted(by.items())),
                 "census": dict(census), "unseated": unseated})
     return out
@@ -97,7 +97,7 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake import transform
+    from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The people of every room (facts.json place.people) on the piece store: people.json.",
                           folk.RECORD, argv)
 

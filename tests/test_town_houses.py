@@ -93,7 +93,7 @@ class InACity(unittest.TestCase):
     def setUp(self):
         import props_bake
         self.pb = props_bake
-        # the made-up city's people: its own record, never the shipped data/world/people.json (bake/folk.py, place.people, O1)
+        # the made-up city's people: its own record, never the shipped data/world/people.json (bake/inputs/folk.py, place.people, O1)
         saved = props_bake.PEOPLE
         props_bake.PEOPLE = {}
         self.addCleanup(setattr, props_bake, "PEOPLE", saved)

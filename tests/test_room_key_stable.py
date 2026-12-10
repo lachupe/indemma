@@ -158,9 +158,9 @@ MAP_HASH_IN_CODE = re.compile(r"source_hash|(file_hash|sha256_of|sha1_of|get_sha
 KNOWN_MAP_HASH_CODE = {
     "bake/knowledge.py",
     "bake/masonry.py",
-    "bake/pandora_match.py",
-    "bake/room_reading.py",
-    "bake/sky.py",
+    "bake/inputs/pandora_match.py",
+    "bake/inputs/room_reading.py",
+    "bake/inputs/sky.py",
     "src/runtime/features/edit/mapedit_request.gd",
     "src/runtime/session/sync_map.gd",
     "src/shared/map/map_catalogue.gd",
@@ -236,7 +236,7 @@ class StableOnTheMap(unittest.TestCase):
         path = paths.map_path()
         if not os.path.exists(path):
             raise unittest.SkipTest("no map at %s (tools/store.sh pull)" % path)
-        from bake.pandora_survey import load_mmapper
+        from bake.inputs.pandora_survey import load_mmapper
         cls.mm = load_mmapper(path)
         cls.resolve = staticmethod(keys.resolver(cls.mm))
         cls.layer_keys = set()

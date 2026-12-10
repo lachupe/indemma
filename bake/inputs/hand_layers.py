@@ -19,25 +19,9 @@ from __future__ import annotations
 import json
 import os
 
-from bake.shared.common import PROJECT
+from bake.inputs import bed_cells_fault, ditch_spec, curtain_spec
+from bake.shared.hand_layer_files import LAYERS, path_of
 
-OVERLAYS = os.path.join(PROJECT, "data", "overlays")
-WORLD = os.path.join(PROJECT, "data", "world")
-# the layers by name: file, and the lists whose entries carry an id (one registry per file); FOLDERS: a layer not in data/overlays
-LAYERS = {
-    "heights": ("heights_hand.json", ("statements",)),
-    "land": ("land_hand.json", ("summits", "lakes", "ridges", "horns", "walks")),
-    "rivers": ("rivers_hand.json", ("courses",)),
-    "sea_sides": ("sea_sides_hand.json", ()),
-    "facts": ("terrain_facts_hand.json", ("facts",)),
-    "layout": ("layout_hand.json", ()),
-    "readings": ("readings.json", ()),
-    "landmarks": ("landmarks_hand.json", ("landmarks",)),
-    "instances": ("instances_hand.json", ()),      # the sites per space the hand decides (bake/sites.py, FEAT.224 package 5)
-    "gems": ("gems_hand.json", ("gems",)),         # the special places, a gem in a socket each (FEAT.287; bake/socket_bed.py)
-    "play_zones": ("play_zones_hand.json", ("play_zones",)),   # the rooms whose people are drawn small (FEAT.268; bake/play_zones.py)
-}
-FOLDERS = {"facts": WORLD}
 STATEMENT_KINDS = ("above", "level", "share", "at", "top", "storey", "set_in", "ledge")
 FACT_KINDS = ("summit", "above", "level", "fall", "deck", "uses", "label")
 LANDMARK_STATUSES = ("draft", "accepted")
@@ -66,11 +50,6 @@ _CACHE = {}
 
 class HandLayerError(SystemExit):
     """A hand layer the bake cannot trust: the bake stops (a SystemExit whose message names the file and the error)."""
-
-
-def path_of(layer):
-    """The shipped file of a hand layer (LAYERS)."""
-    return os.path.join(FOLDERS.get(layer, OVERLAYS), LAYERS[layer][0])
 
 
 def _id_lists(path):
@@ -283,17 +262,14 @@ def hints_fault(row):
     if not isinstance(off, list) or len(off) != 2 or not all(_number(v) for v in off):
         return "offset is not [east, north] in units"
     if "bed_cells" in row:
-        from bake import bed_outline
-        if bed_outline.fault(row):
-            return bed_outline.fault(row)
+        if bed_cells_fault.fault(row):
+            return bed_cells_fault.fault(row)
     if "curtain" in row:
-        from bake import curtain_walls
-        if curtain_walls.fault(row["curtain"]):
-            return curtain_walls.fault(row["curtain"])
+        if curtain_spec.fault(row["curtain"]):
+            return curtain_spec.fault(row["curtain"])
     if "ditch" in row:
-        from bake import socket_fit
-        if socket_fit.ditch_fault(row["ditch"]):
-            return socket_fit.ditch_fault(row["ditch"])
+        if ditch_spec.ditch_fault(row["ditch"]):
+            return ditch_spec.ditch_fault(row["ditch"])
     zones = row.get("keep_clear", [])
     if not isinstance(zones, list) or any(not isinstance(z, list) or len(z) != 4 or not all(_number(v) for v in z) for z in zones):
         return "keep_clear is not a list of [x0, y0, x1, y1]"

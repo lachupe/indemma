@@ -4,7 +4,7 @@ trial: rooms with "lots of cracks and crevices so there was almost no place to s
 The land readings that shape a room's sides (tools/land_compile.py: the crest bodies, the per-room edges and their neighbour `nb`)
 and the edge table's pairing (bake/edges/edge_ways.gd) once read the rooms at their MMapper cells: a room the hand layout moved
 kept its faces at its old place and toward its old neighbours, and a narrow room squeezed beside a wide one found "nothing across".
-The drawn layout is the one the bake stamps (found.json's `bake`: positions and rects, bake/spaces.py client_spaces(), the cores of
+The drawn layout is the one the bake stamps (found.json's `bake`: positions and rects, bake/inputs/spaces.py client_spaces(), the cores of
 heights.json; bake/tools/ground_census.py walks the same): a room stands over its rectangle (west, south, width, height in cells, a cell c
 spanning c - 0.5 .. c + 0.5) on its storey z, and the rooms beside its side `letter` are those whose rectangles touch that side line
 with some length in common (several where narrow rooms share one wide side).
@@ -123,7 +123,7 @@ def across(e):
 
 def drawn_of(rooms, positions=None, rects=None, left_out=()):
     """A DrawnLayout of the world's rooms: `rooms` {id: {"x", "y", "z"}} on MMapper's cells (world_bake's read_map()), `positions`
-    {id: (x, y, z)} and `rects` {id: rect} the client's (bake/spaces.py client_spaces()); `left_out` {room: space id} the rooms of the
+    {id: (x, y, z)} and `rects` {id: rect} the client's (bake/inputs/spaces.py client_spaces()); `left_out` {room: space id} the rooms of the
     local spaces, which stand on their MMapper cells in their own frame (DrawnLayout.frame()), never beside a room of the world's land."""
     positions, rects = positions or {}, rects or {}
     left_out = left_out if isinstance(left_out, dict) else {k: "space" for k in left_out}
@@ -140,7 +140,7 @@ def read_drawn(map_path=None, found_path=None, given=None, allow_stale=True):
     --spaces), ids as str (the bake's view): what the bake stamps."""
     from bake.shared import paths as store_paths
     from bake.shared.mapxml import read_map
-    from bake.spaces import FOUND_PATH, client_spaces
+    from bake.inputs.spaces import FOUND_PATH, client_spaces
     map_path = map_path or store_paths.map_path()
     rooms = read_map(map_path)
     spaces, positions, rects = client_spaces(map_path, given, rooms, found_path or FOUND_PATH, allow_stale, {})

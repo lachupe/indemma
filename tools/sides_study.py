@@ -86,7 +86,7 @@ def claim_held(reason, detail, sr):
 
 def main(argv=None):
     import feature_catalogue as fc
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--keys", required=True)

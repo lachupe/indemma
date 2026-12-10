@@ -607,7 +607,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
 
 
 def off_storey(rows):
-    """{room: storey} of heights.json's `rows` the story keeps off storey 0 (bake/spaces.py off_land()): the world's rooms the land's pass lays
+    """{room: storey} of heights.json's `rows` the story keeps off storey 0 (bake/inputs/spaces.py off_land()): the world's rooms the land's pass lays
     nothing of (FIX.411), laid by world_storeys()."""
     return {str(rid): int(row["storey"]) for rid, row in rows.items() if int(row.get("storey") or 0) != 0}
 

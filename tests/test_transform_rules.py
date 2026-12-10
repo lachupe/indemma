@@ -28,7 +28,9 @@ from bake.tools import pieces_proof  # noqa: E402
 import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
-from bake import landform_facts, transform, transform_people
+from bake import transform_people
+from bake.inputs import landform_facts
+from bake.inputs import transform
 from bake import bake_inputs  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402

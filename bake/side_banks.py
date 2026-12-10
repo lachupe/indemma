@@ -76,7 +76,7 @@ def table(banks, beside):
 
 def beside_of(d, map_path):
     """{room id: its beside lists} of the `layout_room` pieces `d` (a Dirty declaring them) reads."""
-    from bake import room_reading
+    from bake.inputs import room_reading
     from bake.shared import keys as keys_mod
     from bake.shared.store import load
     ids = {key: str(mm_id) for mm_id, key in keys_mod.overlay_keys(room_reading.load(map_path)).items()}

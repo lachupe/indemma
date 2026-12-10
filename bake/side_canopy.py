@@ -43,7 +43,7 @@ def aloft_rooms(path=None):
     path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
     if path not in ALOFT:
         try:
-            from bake.spaces import found_part
+            from bake.inputs.spaces import found_part
             ALOFT[path] = {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
         except (OSError, ValueError):
             ALOFT[path] = set()

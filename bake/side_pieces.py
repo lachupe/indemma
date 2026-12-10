@@ -33,7 +33,8 @@ from collections import Counter
 
 import numpy as np
 
-from bake import course_heights, hand_receipts
+from bake import course_heights
+from bake.inputs import hand_receipts
 from bake import way_records
 from bake import model_doors
 from bake import coarse_bodies as cb
@@ -50,7 +51,7 @@ from bake import side_miniature
 from bake import side_takers as st
 from bake import side_stretches as stretches
 from bake import side_one_wall as one_wall
-from bake.spaces import VACATED_IN, drawn_floors, faces_vacated
+from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
@@ -1877,7 +1878,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
     failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
-    (bake/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
+    (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
     `memo`: a bake.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
@@ -1949,7 +1950,7 @@ def seat_ceiling():
 
 def hand_lines(result, framed, overlays_dir, book):
     """side_hand.note_fates() over the land's pass and every frame's storey: each hand line's side answered in the receipt book `book`
-    (bake/hand_receipts.py, the one record; FIX.832 slice c). Returns the book."""
+    (bake/inputs/hand_receipts.py, the one record; FIX.832 slice c). Returns the book."""
     from bake import side_hand
     rs = [result] + [f["result"] for f in framed]
     sides = dict(result.get("sides") or {})

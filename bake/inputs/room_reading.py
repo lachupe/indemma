@@ -75,7 +75,7 @@ import re
 import sys
 
 from bake.shared import exit_rule
-from bake import pandora_match as pm  # noqa: E402
+from bake.inputs import pandora_match as pm  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
 
 from bake.shared.paths import ROOT  # noqa: E402

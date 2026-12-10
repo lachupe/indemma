@@ -64,7 +64,7 @@ def cover(rect, box, core, others=()):
 
 
 # --- Rooms and their rectangles, for the stages that once rounded a room to its cell (crest_planes, canyon_planes) ----------------
-# A room's cells are surface_outputs.rect_cells()'s (every cell its rectangle lies over by more than a sliver, the client's RectIndex
+# A room's cells are rect_cells()'s (every cell its rectangle lies over by more than a sliver, the client's RectIndex
 # rule); the room beside a side is the one whose rectangle reaches into the strip past that side. A crest's or a canyon's member set
 # off the grid (8738, 6961, 8416, 8479, 8478, 110552 on adra) was its rounded cell: the points of the half cell it also covers
 # were not laid, and the room across a side was looked up a cell off.
@@ -109,7 +109,6 @@ def ctx_rect(ctx, i):
 
 def cells_of(ctx, known):
     """The cells the rooms `known` ({id: (x, y) its point}) stand over: each room's rectangle's cells, its rounded point where it has none."""
-    from bake.surface_outputs import rect_cells
     out = set()
     for i, (x, y) in known.items():
         rect = ctx_rect(ctx, i)
@@ -168,8 +167,7 @@ def side_line(ctx, i, letter, point):
 
 def world_room_cells(rooms, left_out=()):
     """The cells {(x, y)} the world's rooms on the land stand over (world_bake.py's `rooms`, storey 0): every cell of each room's rectangle
-    (surface_outputs.rect_cells(), rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
-    from bake.surface_outputs import rect_cells
+    (rect_cells(), rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
     out = set()
     for k, r in rooms.items():
         if r["z"] != 0 or k in left_out:
@@ -177,3 +175,16 @@ def world_room_cells(rooms, left_out=()):
         xs, ys = rect_cells(rect_of(r))
         out.update((x, y) for x in xs for y in ys)
     return out
+
+
+def rect_cells(rect):
+    """(xs, ys): every cell a room's rect (west, south, width, height in cells; a cell x spans x - 0.5 .. x + 0.5) lies over by more
+    than a sliver. A rect of whole cells gives its cells; a rect set off them by half a cell (a hand's half-cell position: MAPEDIT.64's
+    107789 On a Flat Shelf of Rock at -75.5) gives both cells it straddles, so the cell the client rounds it into (MapLayout.point_cell())
+    is owned whichever way it rounds. Before, one cell by floor(middle + 0.5) was marked and the client's other one was not: the
+    room stood on a plinth of its own beside the land (the user, 2026-10-25: "Floor is flat, this is not even a miniature")."""
+    w, s, ww, hh = rect
+    eps = 1e-6
+    xs = list(range(int(math.ceil(w - 0.5 + eps)), int(math.floor(w + ww + 0.5 - eps)) + 1))
+    ys = list(range(int(math.ceil(s - 0.5 + eps)), int(math.floor(s + hh + 0.5 - eps)) + 1))
+    return xs, ys

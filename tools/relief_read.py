@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
 from bake.shared import exit_rule  # noqa: E402
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake import knowledge
@@ -2935,7 +2935,7 @@ def main(argv=None):
                         help="write the climbs the ledge can draw as an overlay layer: a DRAFT under data/overlays/drafts/ for a draft area; data/overlays/relief_climbs.json, a shipped layer, for an area that is none")
     parser.add_argument("--climbs-report", default=None, metavar="FILE", help="write what was placed and what was not, and why (JSON)")
     args = parser.parse_args(argv)
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     params = dict(PARAMS)
     for item in args.set:
         name, _, value = item.partition("=")

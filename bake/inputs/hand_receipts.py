@@ -58,7 +58,7 @@ def write(folder, book):
     """`folder`/hand_receipts.json: every receipt of the bake and the counts by field and verdict."""
     path = os.path.join(folder, FILE)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/hand_receipts.py",
+        json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/inputs/hand_receipts.py",
                    "what": "FIX.832: every hand row's answer in this bake, (file, row, field) -> verdict (taken, moved, waiting, dropped) and why",
                    "counts": counts(book), "receipts": receipts(book)}, handle, separators=(",", ":"))
         handle.write("\n")
@@ -113,28 +113,3 @@ def set_in_receipts(book, file, raw, results):
                 r["rooms"][0], r["rooms"][1], r.get("got"), r.get("by_at_least"), r.get("why") or "rounds"))
         else:
             note(book, file, ident, "set_in", "taken")
-
-
-def face_line_receipts(book, file, lines, refused, rooms, floors):
-    """The receipts of the hand's face lines (sides_hand.json, bake/side_hand.py face_lines(): FIX.798 call C, a face line is a height
-    statement across its side), one a side (row "<line> <room> <side>", field `face_line`). Where a room stands across on the land
-    (side_hand.faces_across()), the line is taken where the floors stand its step and moved (by how much they do) where they do not; with no
-    room across, or a way across that wins, it waits for the land beyond (bake/side_facts.py, frame_land.lay_faces()), which bake/tools/verify.py
-    reads back; a line refused (no way, no height) waits for its fix. `rooms` {id: {x, y, z, exits}}, `floors` {room: floor}."""
-    from bake import side_hand
-    for name, why in refused or ():
-        note(book, file, name, "face_line", "waiting", "refused: %s" % why)
-    for line in lines or ():
-        rid, side, way, by, name = line
-        row = "%s %s %s" % (name, rid, side)
-        bound = side_hand.faces_across([line], rooms, set(floors))
-        if not bound:
-            note(book, file, row, "face_line", "waiting",
-                 "no room across on the land, or a way across wins: the land beyond carries the step (bake/side_facts.py, frame_land.lay_faces())")
-            continue
-        upper, lower, need = bound[0]
-        got = floors[upper] - floors[lower]
-        if got >= need - TOLERANCE:
-            note(book, file, row, "face_line", "taken")
-        else:
-            note(book, file, row, "face_line", "moved", "%s stands %.2f over %s, the line asks %.2f (the story's solve could not hold it)" % (upper, got, lower, need))

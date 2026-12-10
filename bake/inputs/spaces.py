@@ -9,7 +9,7 @@ import os
 import sys
 
 from bake.shared.common import PROJECT, log
-from bake.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
+from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
 
 def bake_paths(given, found_path=None):
@@ -130,7 +130,7 @@ def spaces_of(answer, rooms, source=None):
                                 if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
     if source is not None and answer.get("levels"):
         # FIX.366: the realised rooms' lifts off their outermost space's ground, and how each space stands (its level kind and front room):
-        # the bake gives the space its level (bake/miniature_levels.py)
+        # the bake gives the space its level (bake/inputs/miniature_levels.py)
         # `storey` (FIX.716): its storey in the miniature less the entrance's, so miniature_levels.dug() stands a cellar under the land
         # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads
         # `relief_at` (FIX.914): the spot inside its front room a space stands at, where the bake reads the relief off its own land
@@ -348,7 +348,7 @@ def drawn_floors(rows, levels=None, fixed=None):
     space's ground by more than LIFT_OFF_LAND, or dug under it (a cellar, miniature_levels.lifted_off()), its lift off its floor (its own floor:
     no relief of its front room, FIX.914). `fixed` (heights.json `fixed`): a bridge or a
     deck, which the grid does not hold, at its deck's floor."""
-    from bake.miniature_levels import STOREY, lift_of, lifted_off
+    from bake.inputs.miniature_levels import STOREY, lift_of, lifted_off
     out = {}
     for rid, row in rows.items():
         floor = row["floor"]

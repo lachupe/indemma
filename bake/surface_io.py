@@ -16,8 +16,8 @@ from bake.shared import land_codecs, steps
 from bake.shared.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
 from bake.shared.grid import sides_touch
-from bake.miniature_levels import on_ground
-from bake.rect_points import rect_of
+from bake.inputs.miniature_levels import on_ground
+from bake.inputs.rect_points import rect_of
 from bake.surface_paint import PAINT_MARGIN
 from bake.shared.surface_recipe import CARVED_ROCK
 from bake.shared.world_io import WorldFolder, as_folder
@@ -256,7 +256,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["houses"] = edge_houses(solved.get("edges"))
     extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
     extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())
     socket_fit.give_hidden(extras["sockets"], rooms)
@@ -267,7 +267,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["land_cells"] = [list(c) for c in solved.get("land_cells") or ()]
     extras["levels"] = solved.get("levels") or {"rooms": {}, "spaces": {}}
     from bake.fine import under_water_of
-    from bake.miniature_levels import lift_of
+    from bake.inputs.miniature_levels import lift_of
     offsets = extras["levels"].get("rooms") or {}
     extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "lift": lift_of(offsets.get(i))}
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}

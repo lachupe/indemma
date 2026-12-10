@@ -70,7 +70,7 @@ def model_rooms(world, edges):
     return out
 
 
-from bake import folk as _folk  # noqa: E402
+from bake.inputs import folk as _folk  # noqa: E402
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
 WALL_OUT = 0.9              # Smial.WALL_OUT: MapRoof grows each room's rectangle by it before it fits the model (build_turf_model())
 HOUSE_TALLEST = _folk.size_of("")["one_storey"]  # FolkSize.one_storey("") (data/folk_sizes.json, the default folk; SmialModel): no house model stands taller

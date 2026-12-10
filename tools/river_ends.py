@@ -174,7 +174,7 @@ def check_courses(map_path, arda, world):
     recipe, rooms, grid, gis = frame(map_path, arda)
     with open(os.path.join(world, "water.json")) as handle:
         doc = json.load(handle)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     courses = [c for c in hand_layers.read("rivers").get("courses", []) if "FEAT.197" in c.get("author", "") and "draws no line of its own" not in c.get("reason", "")]
     wet = [(rooms[r]["x"], rooms[r]["y"]) for r in doc["rooms"] if r in rooms]
     out = []

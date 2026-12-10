@@ -21,7 +21,8 @@ import json
 import os
 import sys
 
-from bake import hand_layers
+from bake.inputs import hand_layers
+from bake.shared import hand_layer_files
 from bake.shared.manifest import PROJECT, CODE, CODE_STOP, NO_BYTES, OUTPUTS, SCHEMA, code_file_sums, code_files, code_keys, file_sha, key, kernels, knobs, godot_reach, release_commits, stamp_code, tree_sums
 
 
@@ -30,7 +31,7 @@ from bake.shared.manifest import PROJECT, CODE, CODE_STOP, NO_BYTES, OUTPUTS, SC
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
     "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads
-                                                           # (PART_SUMS: bake/spaces.py found_read())
+                                                           # (PART_SUMS: bake/inputs/spaces.py found_read())
     "data/vocab/step_words.json": "read",                  # bake/shared/vocab.py, read when bake/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/shared/vocab.py (bake/shared/common.py WATER_TERRAINS, at import)
     "data/vocab/directions.json": "read",                  # bake/shared/vocab.py, at import: the compass of most bake modules and the reading facts'
@@ -44,9 +45,9 @@ INPUTS = {
     "data/overlays/readings_places_over.json": "planes",
     "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
     "data/overlays/readings_skies.json": "planes",
-    "data/overlays/readings_instances.json": "read",       # bake/sites.py (the planes stage); bake/folk.py's people step (a site reading's people), before Godot
-    "data/folk_sizes.json": "read",                        # bake/folk.py: the people rows (the people step, before Godot) and their sizes
-    "data/overlays/regions.json": "read",                  # bake/regions.py; bake/folk.py's people step (a room's area's and region's people), before Godot
+    "data/overlays/readings_instances.json": "read",       # bake/sites.py (the planes stage); bake/inputs/folk.py's people step (a site reading's people), before Godot
+    "data/folk_sizes.json": "read",                        # bake/inputs/folk.py: the people rows (the people step, before Godot) and their sizes
+    "data/overlays/regions.json": "read",                  # bake/inputs/regions.py; bake/inputs/folk.py's people step (a room's area's and region's people), before Godot
     "data/world/pandora_areas.json": "solve",
     "data/world/pandora_match.json": "solve",
     "data/world/terrain_facts.json": "solve",
@@ -60,7 +61,7 @@ INPUTS = {
     "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_hand.py
                                                            # faces_across(), room_heights()); the planes' side kinds read it again. The side
                                                            # kinds' table is made on the bake's own land, not read from a file; these are
-    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/folk.py's people step (a room's people), before Godot
+    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
@@ -82,7 +83,7 @@ INPUTS = {
     "data/model_doors.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
-    "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
+    "data/overlays/readings_materials.json": "read",       # bake/inputs/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
     "data/overlays/pandora_seed.json": "read",
     "data/overlays/relief_climbs.json": "read",
     "data/overlays/relief_scale.json": "read",
@@ -93,7 +94,7 @@ INPUTS = {
     "data/overlays/places_envelopes.json": "read",
     "data/overlays/readings_climbs.json": "read",
 }
-# the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
+# the hand's layers, named once in bake/inputs/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
 # (FEAT.137 P3: the landmarks layer is an input since its `fall` facts compile into the story's solve and the water stage, world_bake.py
 # bake_water_falls(); a layer read only by verify's verdicts would wait here)
 NOT_YET_INPUTS = ()
@@ -101,28 +102,28 @@ NOT_YET_INPUTS = ()
 # at the bake's start keeps a canyon wall off their open-water sides, FEAT.289)
 HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
                "readings": "solve", "landmarks": "solve",
-               "instances": "read",       # bake/folk.py's people step, before the Godot steps (O1); bake/sites.py at the planes stage
+               "instances": "read",       # bake/inputs/folk.py's people step, before the Godot steps (O1); bake/sites.py at the planes stage
                "gems": "solve",
                "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/gem_nodes.py), the beds plates of the surface
-INPUTS.update({os.path.relpath(hand_layers.path_of(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in hand_layers.LAYERS
+INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in hand_layer_files.LAYERS
                if layer not in NOT_YET_INPUTS})
 INPUTS["data/overlays/readings_sides.json"] = "read"
-NOT_READ = tuple(os.path.relpath(hand_layers.path_of(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
+NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
 # world_bake.py's arguments that name an input (a file or a folder), and the stage that first reads it: the map, the Arda folder,
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes",
                    "front_stairs": "planes", "rooms": "planes",
-                   "people": "read",       # O1: the people step's record (bake/folk.py), held before any stage and read by the land's fronts
+                   "people": "read",       # O1: the people step's record (bake/inputs/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
 }
 
 
 def _found_sum(path):
-    """found.json by what the bake reads of it (bake/spaces.py found_read()): a rewrite that changes only the header's time must leave
+    """found.json by what the bake reads of it (bake/inputs/spaces.py found_read()): a rewrite that changes only the header's time must leave
     the bake fresh. A file that is no JSON is summed as bytes."""
-    from bake.spaces import found_read
+    from bake.inputs.spaces import found_read
     try:
         with open(path) as handle:
             found = json.load(handle)
@@ -159,7 +160,7 @@ def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
     import glob
-    from bake.readings_sides import hand_sides
+    from bake.inputs.readings_sides import hand_sides
     folder = os.path.join(project, "data", "overlays")
     paths = [p for p in sorted(glob.glob(os.path.join(folder, "*.json")))
              if os.path.relpath(p, project).replace(os.sep, "/") != "data/overlays/readings_sides.json"]

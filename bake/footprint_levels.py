@@ -3,7 +3,7 @@ on the mean of the land under its cells (SpaceGround.unbaked(), deleted): across
 over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives every world space a level, heights.json `spaces`
 {space id: {"level"}}, which LayoutLand.space_level() reads, the one reader:
 
-  a miniature: its level of FIX.366 (bake/miniature_levels.py);
+  a miniature: its level of FIX.366 (bake/inputs/miniature_levels.py);
   "room": the floor of its front room;
   "cells", read where rooms meet its footprint, never a mean of the land across a face, the first of:
     1. the front room meets it openly (a room of storey 0 in a cell beside it whose side letter toward it is neither C nor L): its floor;
@@ -31,7 +31,8 @@ from __future__ import annotations
 import math
 import statistics
 
-from bake import closed_sides, miniature_levels
+from bake import closed_sides
+from bake.inputs import miniature_levels
 from bake import side_record as sr
 from bake.shared.grid import STEP_MAX as LAND_STEP
 

@@ -237,7 +237,7 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 4. Generated layers are only written by their tools. `readings_places.py --check` sees that the file is what would be
    written.
 5. found.json is written only by the found tool. The bake refuses its `bake` section when stamped for other layers
-   (`bake/spaces.py found_bake()`); `found_fresh_smoke` fails when it is stale for the code or layers, or holds a land
+   (`bake/inputs/spaces.py found_bake()`); `found_fresh_smoke` fails when it is stale for the code or layers, or holds a land
    stamp or an answer; found_land.json, where the bake folder has one, was searched on that folder's land.
 6. A Pandora area is matched before it seeds positions. A draft area is never baked into `data/world` (`world_bake.py`).
 7. `terrain_facts_hand.json` and `relief_hand.json` are read, never written, by the tools.

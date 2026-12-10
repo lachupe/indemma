@@ -370,7 +370,7 @@ def group(reasons):
 
 def context(map_path, readings_dir):
     import gzip
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     import terrain_facts as tf
     mm = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mm)
@@ -381,7 +381,7 @@ def context(map_path, readings_dir):
     heights = json.load(open(os.path.join(ROOT, "data", "world", "heights.json")))["rooms"]
     floors = {int(k): v["floor"] for k, v in heights.items()}
     sides = {int(k): v.get("sides", "") for k, v in heights.items()}
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     rmm = rr.load(map_path)
     z = {}
     by_area = collections.defaultdict(list)

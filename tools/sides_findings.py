@@ -44,7 +44,7 @@ FLAT = {"open", "gentle_slope"}
 
 
 def main(argv=None):
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     import reading_targets as rt
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())

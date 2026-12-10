@@ -121,7 +121,7 @@ def rect_overlaps(a, b):
 
 def rects_overlap(a, b, touch=1e-6):
     """Whether two rects share area: more than `touch` along each axis (an overlap under it is an edge or a corner they only touch; the
-    layout's float32 edges need a wider one, bake/core_claims.py TOUCH)."""
+    layout's float32 edges need a wider one, bake/inputs/core_claims.py TOUCH)."""
     ox, oy = rect_overlaps(a, b)
     return ox > touch and oy > touch
 

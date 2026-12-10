@@ -15,7 +15,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import transform, transform_layout_rooms as T
+from bake import transform_layout_rooms as T
+from bake.inputs import transform
 from bake.shared import godot_variant  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests import step_codes  # noqa: E402
@@ -135,7 +136,7 @@ class Runs(unittest.TestCase):
         self.assertTrue(godot_variant.twin_holds(out))
 
     def keys(self):
-        from bake import room_reading
+        from bake.inputs import room_reading
         from bake.shared import keys as keys_mod
         return keys_mod.overlay_keys(room_reading.load(T.RUN["map"]))
 

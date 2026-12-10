@@ -135,7 +135,7 @@ def map_view(path):
 
 
 def space_ways(space, path=FOUND):
-    """The keys of the ways into a space, its footprint cells and its front's key, from found.json (`bake.spaces[space].portals`, `footprint`,
+    """The keys of the ways into a space, its footprint cells and its front's key, from found.json (`bake.inputs.spaces[space].portals`, `footprint`,
     `front`)."""
     with open(path, encoding="utf-8") as handle:
         entry = (json.load(handle).get("bake") or {}).get("spaces", {}).get(space)

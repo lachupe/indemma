@@ -1,4 +1,4 @@
-"""One answer to "where is this room drawn" (FIX.798 step 4, FIX.800 step 8): bake/rect_points.py rect_of() and drawn_cell(). A room the hand
+"""One answer to "where is this room drawn" (FIX.798 step 4, FIX.800 step 8): bake/inputs/rect_points.py rect_of() and drawn_cell(). A room the hand
 moved (apply_positions(): its x, y) or drew over another rectangle (apply_rects(): its rect) is read where it stands, by the heights' prior and
 cell index (bake/room_heights.py) and the water's banks (bake/water_rules.py), never at the cell it was authored on. Rules over records.
 
@@ -9,7 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import rect_points  # noqa: E402
+from bake.inputs import rect_points  # noqa: E402
 
 
 class DrawnCell(unittest.TestCase):

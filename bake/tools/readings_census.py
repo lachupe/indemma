@@ -15,7 +15,7 @@ import os
 import re
 import sys
 
-from bake import room_reading as rr
+from bake.inputs import room_reading as rr
 from bake.shared.paths import ROOT
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))

@@ -42,7 +42,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr
+from bake.inputs import room_reading as rr
 from bake.shared import paths as store_paths  # noqa: E402
 
 COMPASS = ('north', 'east', 'south', 'west')

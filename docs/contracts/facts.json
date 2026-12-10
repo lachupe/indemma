@@ -251,9 +251,9 @@
    "record": "data/overlays/found.json#skies",
    "readers": [
     "bake/coarse_bodies.py",
-    "bake/readings_sides.py",
+    "bake/inputs/readings_sides.py",
     "bake/side_bodies.py",
-    "bake/sky.py",
+    "bake/inputs/sky.py",
     "bake/steps/found_tool.gd",
     "src/runtime/rooms/cave_mouth.gd",
     "src/runtime/world/kit_warmer.gd",
@@ -274,7 +274,7 @@
    ],
    "mirrors": [
     {
-     "file": "bake/sky.py",
+     "file": "bake/inputs/sky.py",
      "of": "bake/rooms/sky_rule.gd",
      "parity": "tests/test_sky_parity.py"
     }
@@ -289,7 +289,7 @@
       "bake/cave_shell/rooms.py",
       "bake/closed_sides.py",
       "bake/cover_stage.py",
-      "bake/readings_sides.py",
+      "bake/inputs/readings_sides.py",
       "bake/settle.py",
       "bake/side_checks.py",
       "bake/side_compose.py",
@@ -323,7 +323,7 @@
     "tests/test_sky_parity.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
+   "ticket": "FIX.800 step 5 (5a: bake/inputs/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
    "state": "open"
   },
   {
@@ -349,17 +349,17 @@
    "readers": [],
    "mirrors": [
     {
-     "file": "bake/hand_layers.py:gem_fault",
+     "file": "bake/inputs/hand_layers.py:gem_fault",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_gems.py"
     },
     {
-     "file": "bake/hand_layers.py:hedge_open_ok",
+     "file": "bake/inputs/hand_layers.py:hedge_open_ok",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
-     "file": "bake/hand_layers.py:part_ok",
+     "file": "bake/inputs/hand_layers.py:part_ok",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
@@ -397,7 +397,7 @@
    "id": "hand.read",
    "sees": "what the hand's files say, read anywhere in the bake and tools",
    "stage": "1 hand",
-   "owner": "bake/hand_layers.py:read",
+   "owner": "bake/inputs/hand_layers.py:read",
    "record": "",
    "readers": [],
    "mirrors": [],
@@ -413,7 +413,7 @@
    "id": "hand.receipt",
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
    "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides, written again after it)",
-   "owner": "bake/hand_receipts.py:note",
+   "owner": "bake/inputs/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
     "bake/side_frames.py",
@@ -432,7 +432,7 @@
       "tools/*.py"
      ],
      "allow": [
-      "bake/hand_receipts.py",
+      "bake/inputs/hand_receipts.py",
       "bake/shared/manifest.py"
      ],
      "known": [],
@@ -611,7 +611,7 @@
    "owner": "tools/hand_move.py:act",
    "record": "data/overlays/rivers_hand.json#courses",
    "readers": [
-    "bake/hand_layers.py:read"
+    "bake/inputs/hand_layers.py:read"
    ],
    "mirrors": [],
    "forbid": [],
@@ -748,8 +748,8 @@
     "bake/doorways.py",
     "bake/settle.py",
     "bake/shared/keys.py",
-    "bake/pandora_match.py",
-    "bake/room_reading.py"
+    "bake/inputs/pandora_match.py",
+    "bake/inputs/room_reading.py"
    ],
    "mirrors": [
     {
@@ -1624,7 +1624,7 @@
    "readers": [
     "bake/side_frames.py",
     "bake/frame_land.py",
-    "bake/spaces.py",
+    "bake/inputs/spaces.py",
     "bake/mouth_choice.py",
     "bake/side_bodies.py"
    ],
@@ -2183,7 +2183,7 @@
    "id": "room.stand_points",
    "sees": "which room holds a point of the land two rooms' stands cover, and so how much flat floor (its plate) each keeps: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; rooms on one rectangle (a building's storeys) stand on one land and never peel each other's plate; a room under two fine points a side is widened to two round its centre (stand_block()), and neighbours whose widened cores share points both stand on them, neither's plate peeled by them (widened_mates(), FIX.890); other overlaps keep the raster's partition",
    "stage": "3 bake Python",
-   "owner": "bake/core_claims.py",
+   "owner": "bake/inputs/core_claims.py",
    "record": "surface.json plates (rim, c), the planes stage's owner grid",
    "readers": [
     "bake/fine.py",
@@ -2446,7 +2446,7 @@
    "owner": "data/folk_sizes.json",
    "record": "data/folk_sizes.json",
    "readers": [
-    "bake/folk.py",
+    "bake/inputs/folk.py",
     "src/runtime/rooms/folk_size.gd",
     "bake/cave_shell/rooms.py",
     "bake/side_small.py",
@@ -2471,7 +2471,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "bake/folk.py",
+      "bake/inputs/folk.py",
       "src/runtime/rooms/folk_size.gd",
       "src/shared/core/grid.gd",
       "bake/shared/grid.py",
@@ -2678,9 +2678,9 @@
    "sees": "how high a space or a lifted room stands",
    "stage": "2-4",
    "owner": "bake/layout/space_elevation.gd",
-   "record": "found.json bake.levels `lift` and bake.spaces `relief_at` (FIX.914: no relief of the last baked world)",
+   "record": "found.json bake.levels `lift` and bake.inputs.spaces `relief_at` (FIX.914: no relief of the last baked world)",
    "readers": [
-    "bake/spaces.py",
+    "bake/inputs/spaces.py",
     "bake/steps/bake_answer.gd"
    ],
    "mirrors": [],
@@ -2696,13 +2696,13 @@
      "known": [
       "bake/layout/layout_seat.gd"
      ],
-     "removed_by": "FIX.914 (the bake answer wrote the layout's relief, read off the previous bake's land, into levels `offset`: an echo that never settled; the bake reads the relief off its own planes, bake/miniature_levels.py relief_of())"
+     "removed_by": "FIX.914 (the bake answer wrote the layout's relief, read off the previous bake's land, into levels `offset`: an echo that never settled; the bake reads the relief off its own planes, bake/inputs/miniature_levels.py relief_of())"
     },
     {
      "pattern": "\\[\\s*[\"']offset[\"']\\s*\\]|get\\(\\s*[\"']offset[\"']",
      "paths": [
-      "bake/miniature_levels.py",
-      "bake/spaces.py",
+      "bake/inputs/miniature_levels.py",
+      "bake/inputs/spaces.py",
       "bake/surface_io.py",
       "bake/fall_beds.py",
       "bake/fine.py",
@@ -2721,7 +2721,7 @@
     "tests/test_bake_spaces.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.792 (bake/miniature_levels.py is a copy); FIX.914 (the relief inside the front room is the bake's own, relief_of())",
+   "ticket": "FIX.792 (bake/inputs/miniature_levels.py is a copy); FIX.914 (the relief inside the front room is the bake's own, relief_of())",
    "state": "open"
   },
   {
@@ -2817,12 +2817,12 @@
     "src/shared/map/height/ground_height.gd",
     "src/runtime/rooms/lid_placement.gd",
     "bake/steps/bake_answer.gd",
-    "bake/spaces.py",
+    "bake/inputs/spaces.py",
     "bake/fine.py"
    ],
    "mirrors": [
     {
-     "file": "bake/miniature_levels.py",
+     "file": "bake/inputs/miniature_levels.py",
      "of": "src/shared/map/map_layout.gd",
      "parity": "tests/test_world_bake.py"
     }
@@ -2847,7 +2847,7 @@
    "id": "room.rect_python",
    "sees": "a room's rectangle and cell, as the bake's Python reads them (rect_of(), and drawn_cell(): its middle, where the room is drawn)",
    "stage": "3 bake Python",
-   "owner": "bake/rect_points.py:rect_of",
+   "owner": "bake/inputs/rect_points.py:rect_of",
    "record": "",
    "readers": [
     "bake/room_heights.py",
@@ -2864,7 +2864,7 @@
       "tools/*.py"
      ],
      "allow": [
-      "bake/rect_points.py"
+      "bake/inputs/rect_points.py"
      ],
      "known": [
       "bake/city_ring.py",
@@ -2997,7 +2997,7 @@
    "record": "data/world/ways.json.gz#sides (a door's window)",
    "readers": [
     "bake/edges/way_sides.py:door_window",
-    "bake/folk.py",
+    "bake/inputs/folk.py",
     "src/runtime/rooms/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
     "src/runtime/rooms/portal_icon.gd"
@@ -3115,7 +3115,7 @@
       "bake/coarse_bodies.py",
       "bake/cover_stage.py",
       "bake/instance_rules.py",
-      "bake/readings_sides.py",
+      "bake/inputs/readings_sides.py",
       "bake/room_floors.py",
       "src/runtime/rooms/prop_land.gd",
       "src/runtime/rooms/prop_slots.gd",
@@ -5392,7 +5392,7 @@
    "id": "place.people",
    "sees": "which people built a room: one row word of data/folk_sizes.json (its house, hut, kit, door and storey follow it)",
    "stage": "3 bake Python (the release's people step, before the Godot steps; its one writer the piece store's export, bake/transform_people.py, ADR 0256)",
-   "owner": "bake/folk.py:build_people",
+   "owner": "bake/inputs/folk.py:build_people",
    "record": "data/world/people.json",
    "readers": [
     "bake/building_fronts.py",
@@ -5428,12 +5428,12 @@
       "bake/side_houses.py",
       "tools/readings_materials.py"
      ],
-     "removed_by": "O1 (ADR 0231): bake/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
+     "removed_by": "O1 (ADR 0231): bake/inputs/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
     },
     {
      "pattern": "\\bgather\\(|load_edges\\(|rule_row\\(|edges\\.json|sites\\.json|sites(_mod)?\\.(build|write|decide|load_edges)\\(",
      "paths": [
-      "bake/folk.py"
+      "bake/inputs/folk.py"
      ],
      "allow": [],
      "known": [],
@@ -5478,13 +5478,13 @@
       "tools/*.py"
      ],
      "allow": [
-      "bake/folk.py"
+      "bake/inputs/folk.py"
      ],
      "known": [
       "bake/road_surfaces.py",
       "tools/readings_places.py"
      ],
-     "removed_by": "O1 follow-up: a reading's `materials.culture` is an input of the owner (bake/folk.py reads it); a city street's people's stone (road_surfaces.street_surface) and the place readings' masonry check (readings_places.materials_masonry) read it directly still and move onto folk.people_of next"
+     "removed_by": "O1 follow-up: a reading's `materials.culture` is an input of the owner (bake/inputs/folk.py reads it); a city street's people's stone (road_surfaces.street_surface) and the place readings' masonry check (readings_places.materials_masonry) read it directly still and move onto folk.people_of next"
     }
    ],
    "guards": [
@@ -7717,7 +7717,7 @@
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
    "readers": [
     "tools/world_bake.py",
-    "bake/hand_layers.py",
+    "bake/inputs/hand_layers.py",
     "bake/story.py",
     "bake/water_falls.py",
     "bake/side_hand.py"

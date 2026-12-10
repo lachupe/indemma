@@ -24,7 +24,7 @@ def sides_read_ids(mm, map_path):
 
 def catalogue(map_path, side_facts, features_path=None, canyons=None):
     """bake.land_features.build() with the map's sides readings (what the stage asks)."""
-    from bake import pandora_match
+    from bake.inputs import pandora_match
     mm = pandora_match.load_mmapper(map_path)
     return build(map_path, features_path, side_facts, mm=mm, read=sides_read_ids(mm, map_path), canyons=canyons)
 
@@ -53,7 +53,7 @@ def main(argv=None):
     if not a.no_side_facts:
         from bake import side_facts
         have, _c = side_facts.facts_for_map(a.map)
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     mm = pm.load_mmapper(a.map)
     lf = build(a.map, a.features, have, mm=mm, read=sides_read_ids(mm, a.map), use_candidates=not a.sure_only)
     rep = lf["report"]

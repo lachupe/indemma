@@ -180,7 +180,7 @@ def map_zones(map_path):
     mapped): where a mob is met, as FEAT.8 found it."""
     if not map_path or not os.path.exists(map_path):
         return {}
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     mm = rr.load(map_path)
     seen = collections.defaultdict(collections.Counter)
     for i, room in mm.items():

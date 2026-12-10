@@ -120,7 +120,7 @@ class Room:
         self.name = name or ""
 
 
-# A cell of a hand's summit with no room in it (bake/hand.py read_hand_summits(): land_hand.json, mountain land raised where no room is):
+# A cell of a hand's summit with no room in it (bake/inputs/hand_readers.py read_hand_summits(): land_hand.json, mountain land raised where no room is):
 # its faces are the mountains' (rule 2), never the earth of the foothill room at its foot (MAPEDIT.162/330: the Blue Mountains behind the
 # Dwarven Halls' gate drew the Lhun Valley foothills' brown clay up their flank, "one rock tone should cover the whole mountain").
 SUMMIT = Room("", "MOUNTAINS", name="a hand's summit")
@@ -212,7 +212,7 @@ def edge_kind(a, b, side, drop=0.0, water=NO_WATER, abrupt=None):
 def sea_cliff_words(room):
     """Whether a room's name or words make it a cliff top over the sea (tools/readings_sides.py's sea_cliff(): the rule that gives
     the client its sea cliff, SeaCliffs): its face onto the sea is chalk even where the land's own drop is low."""
-    from bake import readings_sides
+    from bake.inputs import readings_sides
     return bool(readings_sides.sea_cliff({"name": room.name, "desc": room.desc}))
 
 
@@ -225,8 +225,8 @@ def variant_of(code):
 def load_rooms(world, map_path, side_table=None):
     """{room id (str): Room} of the rooms heights.json lays on the land, and {cell (cx, cy) of the fine grid: room id}. A room's `rock`
     is its compiled room_land row's (the world folder's room_land.json.gz, bake/landform_field.py)."""
-    from bake import room_reading as rr
-    from bake import drawn_rooms as rd
+    from bake.inputs import room_reading as rr
+    from bake.inputs import drawn_rooms as rd
     from bake.shared.world_io import as_folder
     world = as_folder(world)
     heights = world.load("heights.json")["rooms"]
@@ -240,7 +240,7 @@ def load_rooms(world, map_path, side_table=None):
     massif_rooms = set()
     if world.exists("massifs.json"):
         massif_rooms = {str(r) for r in (world.load("massifs.json").get("rooms") or {})}
-    from bake import regions as regions_  # the one place an area is turned into its region (FEAT.91 package 14)
+    from bake.inputs import regions as regions_  # the one place an area is turned into its region (FEAT.91 package 14)
     region_of = regions_.region_of_areas()
     from bake import landform_field
     land_rows = landform_field.load(world.folder).rows       # the compiled room_land rows: each room's read rock (FEAT.289)
@@ -587,7 +587,7 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     rooms, cells = load_rooms(world, map_path)
     water, sea = load_water(world, fine.shape)
     box = world.load("world.json")["box"]
-    from bake.hand import read_hand_summits
+    from bake.inputs.hand_readers import read_hand_summits
     summits = summit_cells(read_hand_summits(), (box["west"], box["north"]))
     if abrupt is None:
         from bake import landform_field

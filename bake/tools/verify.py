@@ -24,7 +24,7 @@ from bake import landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import FINE
-from bake.hand import planned_ledges, read_hand_summits, read_land_extras
+from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.mouth_faults import mouth_faults
 from bake.story import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, ground_at

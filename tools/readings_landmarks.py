@@ -25,7 +25,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 
 LANDMARKS = os.path.join(rr.ROOT, 'data', 'landmarks.json')
 from bake.shared import paths as store_paths  # noqa: E402

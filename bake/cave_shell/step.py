@@ -265,7 +265,7 @@ def _call(task):
 # edge table and the way records, so it always runs; with a store every frame is split (a whole_task() takes paths, not what they hold).
 KEPT_TASKS = (plan_part, tiles_task, rooms_task, secret_task)
 IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json",
-                # read once a process, on first use (bake/folk.py table(), lru_cache): only the first task of a process that needs it opens it
+                # read once a process, on first use (bake/inputs/folk.py table(), lru_cache): only the first task of a process that needs it opens it
                 "data/folk_sizes.json")       # tests/test_cave_shell_store.py: the step's imports open no other data file
 
 

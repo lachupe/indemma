@@ -13,7 +13,7 @@ import types
 import numpy as np
 
 from bake import fall_beds, fine
-from bake import miniature_levels as ml
+from bake.inputs import miniature_levels as ml
 from bake import water_verdict
 
 

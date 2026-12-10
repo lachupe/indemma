@@ -144,7 +144,7 @@ def main(argv=None):
     ap.add_argument('--again', action='store_true', help='rewrite even where this export is already recorded as done')
     ap.add_argument('--root', default=ROOT)
     a = ap.parse_args(argv)
-    from bake.pandora_survey import load_mmapper
+    from bake.inputs.pandora_survey import load_mmapper
     old_mm, new_mm = load_mmapper(a.old), load_mmapper(a.new)
     differ = same_rooms(old_mm, new_mm)
     if differ:

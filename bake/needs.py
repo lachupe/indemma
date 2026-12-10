@@ -46,7 +46,7 @@ def readers(name):
     """The steps that read input `name`."""
     if name == "arg:map":
         return ["every step"]
-    from bake import folk
+    from bake.inputs import folk
     steps = ["world"]
     if name in folk.INPUTS:
         steps.insert(0, "people")

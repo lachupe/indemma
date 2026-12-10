@@ -11,7 +11,7 @@ description: >-
 
 Runs: a fresh Sonnet worker for a briefed placement; Opus for an entrance or a mechanism fault ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
-Owners this touches (ADR 0212, `tools/facts.py who`): `wayin.model` (bake/entrance_fronts.py; the game picks nothing), `hand.valid` (GemSchema; its Python mirror in bake/hand_layers.py is held by tests/test_gems.py), `building.size` (open: FIX.797). A new placement rule is a new fact: its row first.
+Owners this touches (ADR 0212, `tools/facts.py who`): `wayin.model` (bake/entrance_fronts.py; the game picks nothing), `hand.valid` (GemSchema; its Python mirror in bake/inputs/hand_layers.py is held by tests/test_gems.py), `building.size` (open: FIX.797). A new placement rule is a new fact: its row first.
 
 Request row: the piece's row in docs/model-requests.md goes `placed` once a rule or hand line names it, in the same branch; the coordinator sets `landed` after the user saw the look. A row with a ticket is placed in that ticket's room (a hand row naming the ticket); the ticket's `Waits on model` line is closed and it moves to `gate` with the branch.
 

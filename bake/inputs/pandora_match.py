@@ -69,7 +69,7 @@ import statistics
 import sys
 
 from bake.shared import exit_rule  # noqa: E402
-from bake.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
+from bake.inputs.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 
 from bake.shared import paths as store_paths  # noqa: E402

@@ -1,6 +1,6 @@
 """The transformer driver (option A, ADR 0256; FABLE-per-room-bake.md B.3): one run of one step on the piece store (bake/shared/store.py).
 
-In ONE transaction (D4): the ingest (bake/ingest.py); the calls to make (every call where the step's code key differs from the one it last
+In ONE transaction (D4): the ingest (bake/inputs/ingest.py); the calls to make (every call where the step's code key differs from the one it last
 ran with, or where its declared reach is the whole map; else the calls its reach wakes for the pieces changed since its cursor); the
 step's compute of those calls only; its outputs put read-on-write, the woken calls' old outputs not made again removed; the outputs index
 and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
@@ -29,7 +29,7 @@ import os
 import sys
 import time
 
-from bake import ingest as ingest_mod
+from bake.inputs import ingest as ingest_mod
 from bake.shared import piece_runner
 from bake.shared.store import Store, store_path
 

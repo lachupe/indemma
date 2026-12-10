@@ -1,4 +1,4 @@
-"""Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/hand_layers.py) measured on a
+"""Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/inputs/hand_layers.py) measured on a
 baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
 
   summit    the crown (the fine grid at the anchor) against the ring of points 0.75 < d <= radius cells round it
@@ -269,7 +269,8 @@ class World:
 
 def world_verdicts(folder, registry=None):
     """The report (module docstring of the spec): one row per landmark of the registry, each fact measured on `folder`."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
     entries = hand_layers.landmarks(registry)
     ctx = World(folder)
     rows = []
@@ -279,7 +280,7 @@ def world_verdicts(folder, registry=None):
             one = measure(fact, ctx)
             facts.append(dict(one, kind=fact["kind"]))
         rows.append({"id": entry["id"], "status": entry["status"], "verdict": landmark_verdict(facts), "facts": facts})
-    return {"schema": 1, "world": folder, "registry": registry or hand_layers.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
+    return {"schema": 1, "world": folder, "registry": registry or hand_layer_files.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
 
 
 def line(row):

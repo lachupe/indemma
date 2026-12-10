@@ -154,7 +154,7 @@ def recorded_streets(path=FOUND):
     (bake/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
     yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them)."""
     try:
-        from bake.spaces import found_part
+        from bake.inputs.spaces import found_part
         streets = found_part(path)["bake"].get("streets") or {}
     except (OSError, ValueError):
         return {}
@@ -331,14 +331,14 @@ def load_materials(path=MATERIALS):
 
 def load_stored(path=STORED):
     """{reading key: stored reading} of data/world/readings (the newest prompt's)."""
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     return rr.stored_readings([path]) if os.path.isdir(path) else {}
 
 
 def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, found_path=None, desolation=None):
     """Every road room's (surface, condition, basis) of the map `mm` (room_reading.load()), `keys` {id: reading key}, `heights` heights.json's
     rooms, `readings` the lc-3 entries, `area_of(id)` its area. Returns ({id: (surface, condition, basis)}, census)."""
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     words = load_words(words_path)
     builders = load_builders(words_path)
     materials = load_materials(materials_path)

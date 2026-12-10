@@ -279,7 +279,7 @@ def land_off(rows):
     """The rooms of heights.json's `rows` side_compose.land_world() leaves off the land (spaces.off_land() but rooms up a tree): split()'s `off`
     for side_pieces, whose world holds every room, so it splits the ways side_compose split and lays no face alone the plan keys by the pair."""
     from bake import side_canopy
-    from bake.spaces import off_land
+    from bake.inputs.spaces import off_land
     return off_land(rows) - side_canopy.aloft_rooms()
 
 

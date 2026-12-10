@@ -15,7 +15,7 @@ from bake.shared import exit_rule
 from bake.shared.common import WATER_TERRAINS
 from bake.fine import stamped_rooms
 from bake.shared.grid import STEP_MAX
-from bake.rect_points import rect_of
+from bake.inputs.rect_points import rect_of
 
 
 # --- settle_surface() (height-field SPEC section 2, step 2a) --------------------------------------------

@@ -159,7 +159,7 @@ class Declaration(unittest.TestCase):
 
     def test_the_sites_hand_is_an_input_of_the_read_stage(self):
         # FEAT.224 package 5: the hand's sites are read by bake/sites.py, which writes sites.json; since O1 at the start of the read stage,
-        # with the people of every room (bake/folk.py), so the land's fronts read this bake's sites and people
+        # with the people of every room (bake/inputs/folk.py), so the land's fronts read this bake's sites and people
         self.assertEqual(bake_inputs.INPUTS.get("data/overlays/instances_hand.json"), "read")
         self.assertEqual(manifest.OUTPUTS["sites.json"], ("git", False))
 
@@ -276,7 +276,7 @@ class Declaration(unittest.TestCase):
         time and the facts the bake does not read (spaces.FOUND_FACTS) may change under a fresh bake; a change of the `bake` section, of
         `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json
-        from bake.spaces import found_read, found_bake
+        from bake.inputs.spaces import found_read, found_bake
         found = {"found": {"made": "2026-10-29T01:19:36", "map": {"sha256": "m"}, "rules": "r",
                            "layers": {"layout_inputs": "L", "placements": "P", "bake": "L"}},
                  "bake": {"layers": "L", "spaces": {"s": 1}}, "spaces": {"a": {"name": 1}}, "facts": {"sky": {"k": "OPEN"}, "unread": 1}}

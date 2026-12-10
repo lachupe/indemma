@@ -14,7 +14,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import hand, hand_layers, story  # noqa: E402
+from bake import hand, story
+from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import hand_layer_files  # noqa: E402
 
 
 def said(**fields):
@@ -80,7 +82,7 @@ class Asks(unittest.TestCase):
 
 class ShippedStatements(unittest.TestCase):
     def test_every_shipped_level_names_its_anchor(self):
-        with open(hand_layers.path_of("heights"), encoding="utf-8") as handle:
+        with open(hand_layer_files.path_of("heights"), encoding="utf-8") as handle:
             rows = json.load(handle)["statements"]
         self.assertEqual([r["id"] for r in rows if r.get("kind") == "level" and r.get("anchor") not in r.get("rooms", [])], [])
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from bake import hand_layers, model_pool
+from bake import model_pool
+from bake.inputs import hand_layers
 from bake.shared import vocab
 from bake.shared.common import PROJECT
 from bake.edges import door_look, doors

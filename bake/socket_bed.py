@@ -37,7 +37,7 @@ import numpy as np
 from bake.shared import exit_rule
 from bake import bed_outline
 from bake import curtain_walls, gem_layout
-from bake import hand_layers
+from bake.inputs import ditch_spec, hand_layers
 from bake.shared.common import PROJECT
 from bake.shared.surface_recipe import CLASS_OF
 
@@ -193,7 +193,7 @@ def solve_turn(s):
     if s.get("enclosure") or s.get("gate") or not doors:
         return 0.0
     bearings = [door_bearing(d) for d in doors]
-    sides = [(socket_fit.BEARING[SIDE_NAME[e["side"]]], bool(e.get("main"))) for e in s.get("exits") or () if e.get("side") in SIDE_NAME]
+    sides = [(ditch_spec.BEARING[SIDE_NAME[e["side"]]], bool(e.get("main"))) for e in s.get("exits") or () if e.get("side") in SIDE_NAME]
     front = min(bearings, key=lambda b: socket_fit.apart(b, FRONT))
     main = next((b for b, m in sides if m), sides[0][0] if sides else FRONT)
 
@@ -471,7 +471,7 @@ def floor_row(row, id_of, pieces, map_rooms):
         return out
     room = next(iter(out["rooms"]))
     m = map_rooms[room]
-    walked = [(d, flags) for d, targets, flags in m["exits"] if d in socket_fit.BEARING and targets and exit_rule.is_exit(flags)]
+    walked = [(d, flags) for d, targets, flags in m["exits"] if d in ditch_spec.BEARING and targets and exit_rule.is_exit(flags)]
     told = row.get("told") if row.get("told") is not None else (gem or {}).get("told")
     k = float(row["scale"]) if _number(row.get("scale")) else (float(told) / max(size) if told else 1.0)
     turn = floor_turn(gem or {}, [d for d, _f in walked]) if row.get("turn") == "auto" else float(row.get("turn", 0.0))
@@ -488,7 +488,7 @@ def floor_row(row, id_of, pieces, map_rooms):
     for direction, _flags in walked:
         if socket_fit.stays_wall([[room, d] for d in m.get("hidden", ())], room, direction):
             continue
-        if any(socket_fit.apart(socket_fit.BEARING[direction], d) <= socket_fit.DOOR_SPREAD for d in doors):
+        if any(socket_fit.apart(ditch_spec.BEARING[direction], d) <= socket_fit.DOOR_SPREAD for d in doors):
             continue
         along, across = (0, 1) if direction in ("east", "west") else (1, 0)
         sign = 1.0 if direction in ("east", "north") else -1.0
@@ -558,7 +558,7 @@ def entered_sides(sockets, rooms, rivers=()):
         put = placement(s, rooms, rooms) if s.get("exits") and not socket_fit.unplated(s, rooms) else None
         if put is None or socket_fit.pre(s, rooms, put[2], put[4], put[5], rivers):
             continue
-        out |= {(str(e["room"]), e["direction"][0]) for e in s["exits"] if e["direction"] in socket_fit.BEARING}
+        out |= {(str(e["room"]), e["direction"][0]) for e in s["exits"] if e["direction"] in ditch_spec.BEARING}
     return out
 
 
@@ -584,7 +584,7 @@ def measured_at(s, side):
     widest when several; None where the block names no door there or gives only bearings. The way in then ends where the model's opening
     really is, not at the side's middle (the user, 2026-11-22: the exits "a bit off" at the gem places)."""
     from bake import socket_fit
-    bearing = socket_fit.BEARING[side]
+    bearing = ditch_spec.BEARING[side]
     found = [d for d in s.get("doors") or () if isinstance(d, dict) and isinstance(d.get("at"), (int, float))
              and socket_fit.apart(float(d["bearing"]), bearing) <= socket_fit.DOOR_SPREAD]
     if not found:
@@ -612,8 +612,8 @@ def approaches(s, rooms, away, centre, half, gates):
         if gate is not None:
             side, offset = gate["side"], gate["offset"] * s.get("scale", 1.0)
         else:
-            own = (socket_fit.BEARING[world] - s["turn"]) % 360.0
-            side = min(socket_fit.BEARING, key=lambda k: socket_fit.apart(socket_fit.BEARING[k], own))
+            own = (ditch_spec.BEARING[world] - s["turn"]) % 360.0
+            side = min(ditch_spec.BEARING, key=lambda k: socket_fit.apart(ditch_spec.BEARING[k], own))
             at = entry.get("at") if entry is not None else None
             if not isinstance(at, (int, float)) or isinstance(at, bool):
                 at = measured_at(s, side)       # the model's own door on that side (its gem block's `doors`, measured), else the middle
@@ -758,7 +758,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             def climbed(t, u):
                 return any(u in ts and "CLIMB" in flags for _d, ts, flags in rooms[t]["exits"]) or \
                     any(t in ts and "CLIMB" in flags for _d, ts, flags in rooms[u]["exits"])
-            row["ways_in"] = [list(p) for p in sorted({(w[1], w[2]) for w in ways if w[3] in socket_fit.BEARING and not climbed(w[1], w[2])},
+            row["ways_in"] = [list(p) for p in sorted({(w[1], w[2]) for w in ways if w[3] in ditch_spec.BEARING and not climbed(w[1], w[2])},
                                                       key=lambda p: (int(p[0]), int(p[1])))]
         else:
             row["ways_in"] = [[w[1], w[2]] for w in sorted(ways, key=lambda w: int(w[1])) if not w[4]]

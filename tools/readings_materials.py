@@ -54,9 +54,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_materials.json')
@@ -995,7 +995,7 @@ def places_of(mm, index, rooms):
 # change to any of them (a reading, the map, this tool or its words) is caught until the tool is run again. On 2026-11-26 it was run on
 # a machine whose world pack still held the old readings of 420 rooms read again for the new map, and four tool changes landed after
 # it without a run: 848 rooms drifted unseen.
-INPUT_FILES = ('tools/readings_materials.py', 'bake/room_reading.py', 'bake/sky.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
+INPUT_FILES = ('tools/readings_materials.py', 'bake/inputs/room_reading.py', 'bake/inputs/sky.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
                'data/overlays/regions.json', 'data/overlays/readings_places.json')
 
 

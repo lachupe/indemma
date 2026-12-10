@@ -60,7 +60,8 @@ class HandUnlaid(unittest.TestCase):
 
     @staticmethod
     def book(verdict, why=""):
-        from bake import hand_receipts, side_hand
+        from bake import side_hand
+        from bake.inputs import hand_receipts
         book = hand_receipts.new_book()
         hand_receipts.note(book, side_hand.FILE, "mapedit-test 1619 east", side_hand.FIELD, verdict, why)
         return book

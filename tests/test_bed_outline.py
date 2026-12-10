@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bed_outline as outline  # noqa: E402
-from bake import hand_layers  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
 from bake import socket_fit as fit  # noqa: E402
 from tests.test_socket_fit import lay, room, socket  # noqa: E402
 

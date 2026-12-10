@@ -82,7 +82,7 @@ def front_stairs_file(work):
 def inputs(map, work, facts_out=None):
     """The steps that make the bake's inputs, in order: [(name, argv)]. The readings' facts (into `facts_out`; its default,
     data/world/reading_facts.json, when None; tools/transform_facts.py on the piece store, ADR 0256), the people of every room
-    (bake/transform_people.py on the piece store, the rules bake/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
+    (bake/transform_people.py on the piece store, the rules bake/inputs/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
     BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
     the settle input and the rect census (`work`/settle_input.json, `work`/census_storyoff.json; BakeFacts) beside the bake's own list
     (`work`/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
@@ -99,7 +99,7 @@ def inputs(map, work, facts_out=None):
     layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
                     "--front-stairs=%s" % front_stairs_file(work)]
     rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
-    return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
+    return [("reading facts", facts), ("people: who built each room (bake/inputs/folk.py)", people),
             ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms), ("edges: every side one edge with its kind", edges),
             ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
             ("bake facts: settle input and census (story off)", godot)]

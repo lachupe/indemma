@@ -18,6 +18,7 @@
     "bake.shared.godot_bytes",
     "bake.shared.godot_variant",
     "bake.shared.grid",
+    "bake.shared.hand_layer_files",
     "bake.shared.keys",
     "bake.shared.land_codecs",
     "bake.shared.lexicon",
@@ -55,19 +56,34 @@
   {
    "name": "inputs",
    "modules": [
-    "bake.core_claims",
-    "bake.drawn_rooms",
-    "bake.folk",
-    "bake.hand_layers",
-    "bake.hand_receipts",
-    "bake.ingest",
-    "bake.overlay_layer",
-    "bake.pandora_match",
-    "bake.readings_sides",
-    "bake.regions",
-    "bake.room_reading",
-    "bake.spaces",
-    "bake.transform"
+    "bake.inputs",
+    "bake.inputs.bed_cells_fault",
+    "bake.inputs.core_claims",
+    "bake.inputs.curtain_spec",
+    "bake.inputs.ditch_spec",
+    "bake.inputs.drawn_rooms",
+    "bake.inputs.folk",
+    "bake.inputs.hand_layers",
+    "bake.inputs.hand_readers",
+    "bake.inputs.hand_receipts",
+    "bake.inputs.ingest",
+    "bake.inputs.instance_types",
+    "bake.inputs.landform_facts",
+    "bake.inputs.miniature_levels",
+    "bake.inputs.overlay_defaults",
+    "bake.inputs.overlay_layer",
+    "bake.inputs.pandora_match",
+    "bake.inputs.pandora_survey",
+    "bake.inputs.reading_rows",
+    "bake.inputs.reading_store",
+    "bake.inputs.readings_sides",
+    "bake.inputs.rect_points",
+    "bake.inputs.regions",
+    "bake.inputs.room_reading",
+    "bake.inputs.sky",
+    "bake.inputs.space_records",
+    "bake.inputs.spaces",
+    "bake.inputs.transform"
    ]
   },
   {
@@ -122,16 +138,6 @@
     "bake.socket_bed",
     "bake.socket_fit"
    ]
-  },
-  {
-   "name": "rules",
-   "modules": [
-    "bake.desolation",
-    "bake.instance_rules",
-    "bake.play_zones",
-    "bake.sites",
-    "bake.trail_rooms"
-   ]
   }
  ],
  "steps": {
@@ -154,6 +160,7 @@
     "bake.floor_cuts",
     "bake.room_floors",
     "bake.room_graph",
+    "bake.trail_rooms",
     "bake.transform_rooms"
    ],
    "imports": {}
@@ -220,12 +227,9 @@
     "bake.land_blend",
     "bake.land_lay",
     "bake.land_pieces",
-    "bake.landform_facts",
     "bake.landform_field",
-    "bake.miniature_levels",
     "bake.pits",
     "bake.readings",
-    "bake.rect_points",
     "bake.relief_land",
     "bake.room_heights",
     "bake.sea",
@@ -245,7 +249,9 @@
    "modules": [
     "bake.coarse_bodies"
    ],
-   "imports": {}
+   "imports": {
+    "bake.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule"
+   }
   },
   "surface": {
    "modules": [
@@ -253,8 +259,8 @@
     "bake.constraint_pieces",
     "bake.constraints_cache",
     "bake.cover_stage",
+    "bake.desolation",
     "bake.road_surfaces",
-    "bake.sky",
     "bake.surface_bake",
     "bake.surface_blades",
     "bake.surface_borders",
@@ -270,7 +276,9 @@
     "bake.surface_window",
     "land_compile"
    ],
-   "imports": {}
+   "imports": {
+    "bake.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule"
+   }
   },
   "water": {
    "modules": [
@@ -313,6 +321,7 @@
     "bake.face_kinds",
     "bake.footprint_levels",
     "bake.house_faults",
+    "bake.instance_rules",
     "bake.join_pieces",
     "bake.land_features",
     "bake.mouth_body",
@@ -333,9 +342,12 @@
     "bake.planes_keep",
     "bake.planes_region",
     "bake.ridge_lips",
-    "bake.side_angle"
+    "bake.side_angle",
+    "bake.sites"
    ],
-   "imports": {}
+   "imports": {
+    "bake.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule"
+   }
   },
   "ways": {
    "modules": [
@@ -361,7 +373,8 @@
     "bake.cave_shell.surface",
     "bake.cave_shell.tone",
     "bake.cave_shell.ways",
-    "bake.cave_shell.zones"
+    "bake.cave_shell.zones",
+    "bake.play_zones"
    ],
    "imports": {}
   },
@@ -403,7 +416,10 @@
     "bake.support",
     "bake.town_houses"
    ],
-    "imports": {"bake.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)"}
+   "imports": {
+    "bake.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
+    "bake.desolation": "the sides of desolate places are laid by the surface step's one desolation rule"
+   }
   },
   "paint": {
    "modules": [
@@ -411,7 +427,9 @@
     "bake.paint_tiles",
     "bake.surface_paint"
    ],
-   "imports": {}
+   "imports": {
+    "bake.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule"
+   }
   },
   "land_inputs": {
    "modules": [
@@ -465,7 +483,6 @@
   "bake.land_fixture",
   "bake.needles",
   "bake.needs",
-  "bake.pandora_survey",
   "bake.place",
   "bake.recipe",
   "bake.room_facts.fixture",

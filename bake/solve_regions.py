@@ -23,7 +23,7 @@ import pickle
 
 from bake import land_pieces
 from bake.shared import reads, story_cache
-from bake.rect_points import drawn_cell
+from bake.inputs.rect_points import drawn_cell
 
 REGION_CELLS = 128
 HALO_CELLS = 64

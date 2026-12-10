@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 ## The form knobs where no region says (mountain.py as it was).
 FORM_DEFAULT = {"ridge": 1.0, "spires": 1.0, "knolls": 1.0, "terrace": 0.0, "relief": 1.0}

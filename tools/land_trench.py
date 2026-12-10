@@ -38,7 +38,7 @@ import re
 from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
 from bake import canyon_gorge
 from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared.grid import STEEP_MIN  # noqa: E402
 
 CANYON_FORMS = lexicon.CANYON_FORMS
@@ -228,7 +228,7 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
     cave behind a ravine's mouth read outdoors: no plate, so no bed; None: every room). A fall in no chain, and a chain of deathtraps
     alone, is no body (FIX.493: the step into it is a drop at the room's edge, bake/side_facts.py death_facts()). `open_sides` ({room
     id: [side names]}, bake/open_sides.py hand_open_sides(); an empty list: every side): a member's open-water side is "water", never a
-    wall. `not_canyon` (room ids, land_hand.json's `not_canyon`, bake/hand.py read_land_extras(); MAPEDIT.1146): rooms the hand says are
+    wall. `not_canyon` (room ids, land_hand.json's `not_canyon`, bake/inputs/hand_readers.py read_land_extras(); MAPEDIT.1146): rooms the hand says are
     never a member or a fall cell, whatever their words or reading (15267, a cleft on the Redhorn ledge road): out of every body, so the
     sink, the census and the room_land edges never see them as canyon."""
     bridges = {str(b) for b in bridges or ()}

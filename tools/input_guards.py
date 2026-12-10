@@ -1,8 +1,8 @@
 """The bake's input guards, callable without baking (Fable's exits3 review R4 (a), 2026-12-04).
 
 A bake stage that cannot trust an input stops with a refusal (a SystemExit naming the file and what to run): found.json without its
-`bake` section (bake/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/masonry.py NoRecord), a
-broken hand layer (bake/hand_layers.py HandLayerError, bake/play_zones.py). Inside the bake such a refusal came minutes in (exits3 attempt
+`bake` section (bake/inputs/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/masonry.py NoRecord), a
+broken hand layer (bake/inputs/hand_layers.py HandLayerError, bake/play_zones.py). Inside the bake such a refusal came minutes in (exits3 attempt
 2, 2026-12-03: found.json held no facts.masonry; bake/masonry.py said so after the edges and most of stage 1, 13 minutes in). Here every
 guard runs at once, in a second: tools/preflight.sh runs this right after the package's found refresh, so the same refusal stops the
 package before its bake.
@@ -22,6 +22,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths  # noqa: E402  (the repo root and the store's map)
+from bake.shared.common import PROJECT  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 
 ROOT = paths.ROOT
@@ -32,7 +33,7 @@ def _found(root):
 
 
 def _spaces(map_path, root):
-    from bake import spaces
+    from bake.inputs import spaces
     spaces.found_bake(map_path, _found(root))
 
 
@@ -47,24 +48,27 @@ def _chambers(map_path, root):
 
 
 def _hand_layers(map_path, root):
-    """Every hand layer the bake reads (hand_layers.LAYERS), each through hand_layers.read(), its one reader."""
-    from bake import hand_layers
-    for layer in hand_layers.LAYERS:
-        hand_layers.read(os.path.join(root, os.path.relpath(hand_layers.path_of(layer), hand_layers.PROJECT)))
+    """Every hand layer the bake reads (hand_layer_files.LAYERS), each through hand_layers.read(), its one reader."""
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
+    for layer in hand_layer_files.LAYERS:
+        hand_layers.read(os.path.join(root, os.path.relpath(hand_layer_files.path_of(layer), PROJECT)))
 
 
 def _play_zones(map_path, root):
-    from bake import hand_layers, play_zones
-    path = os.path.join(root, os.path.relpath(hand_layers.path_of("play_zones"), hand_layers.PROJECT))
+    from bake import play_zones
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
+    path = os.path.join(root, os.path.relpath(hand_layer_files.path_of("play_zones"), PROJECT))
     play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
 
 
 # (name, the stage that first reads it, the module whose guard it calls, the call)
 GUARDS = (
-    ("found bake section", "read", "bake.spaces", _spaces),
+    ("found bake section", "read", "bake.inputs.spaces", _spaces),
     ("found facts.masonry", "read", "bake.masonry", _masonry),
     ("found facts.chamber", "read", "bake.masonry", _chambers),
-    ("hand layers", "read", "bake.hand_layers", _hand_layers),
+    ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
     ("play zones", "write", "bake.play_zones", _play_zones),
 )
 

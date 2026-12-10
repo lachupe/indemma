@@ -18,7 +18,7 @@ import sys
 
 from bake.shared import godot_variant
 from bake.shared.common import PROJECT
-from bake.transform import WHOLE_MAP
+from bake.inputs.transform import WHOLE_MAP
 
 NAME = "layout_rooms"
 REACH = WHOLE_MAP
@@ -143,7 +143,7 @@ def export(tx, got, out, say=print):
 
 
 def words(argv=None):
-    from bake import transform
+    from bake.inputs import transform
     parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
     parser.add_argument("--overlay", default=None)
     parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
@@ -152,7 +152,7 @@ def words(argv=None):
 
 
 def main(argv=None):
-    from bake import transform
+    from bake.inputs import transform
     from bake.shared import paths
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":

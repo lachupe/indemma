@@ -40,7 +40,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -835,7 +835,7 @@ def main(argv=None):
                 fh.write(json.dumps(row, ensure_ascii=False) + '\n')
         print('special_places: %d rooms to read in %s' % (len(rows), a.batch_out))
         return 0
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     homes = sorted((keys[i], i, r['name'], rr.area_of(mm, i)) for i, r in mm.items()
                    if not rr.blank(r) and legend_home(r))
     meta = {'map': {'file': map_seed.file_name(a.map), 'sha1': pm.file_hash(a.map, 'sha1')}, 'legend_homes': homes}

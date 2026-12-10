@@ -95,7 +95,7 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
     `climb` (the climb word, "" for none) and `built`; a way the words call sheer or blocked is exempt ("blocked by words"). `stairs`: the
     pairs (a, b) a socket's fit check laid a stair on (surface.json `sockets`, bake/socket_fit.py stairs(); the user, 2026-11-15, Weathertop's
     north path: "a stair cut into the hill"): a made way whose climb is that stair, its steps built (hewn), whatever its words say. `walks`: the
-    hand's walks (bake/hand.py walk_grades(): {frozenset({a, b}): grade}): such a way's `grade`, which grade_way() lays it at (rise over run)."""
+    hand's walks (bake/inputs/hand_readers.py walk_grades(): {frozenset({a, b}): grade}): such a way's `grade`, which grade_way() lays it at (rise over run)."""
     names = names or {}
     walks = walks or {}
     stairs = {frozenset((str(a), str(b))) for a, b in stairs}
@@ -640,7 +640,7 @@ def ways_of_folder(world, map_path=None):
         from bake.shared import mapxml
         names = {m.id: (m.name, m.terrain, m.desc) for m in mapxml.rooms_of(map_path)}
     stairs = [p for row in (surface.get("sockets") or {}).get("list") or [] for p in row.get("stairs") or ()]
-    from bake.hand import read_land_extras, walk_grades
+    from bake.inputs.hand_readers import read_land_extras, walk_grades
     return walked_ways(edges, sides, surface["plates"], names, stairs, walk_grades(read_land_extras()["walks"]))
 
 

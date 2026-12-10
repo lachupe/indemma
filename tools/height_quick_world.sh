@@ -50,7 +50,7 @@ began=$(date +%s)
 echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # The bake's inputs (recipe.py inputs, BAKE.7): the readings' facts map-wide, made anew into the work folder with every rebake (the
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
-# stale), the people of every room (bake/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
+# stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
 logs=(reading_facts people bake_facts edges)
 number=0

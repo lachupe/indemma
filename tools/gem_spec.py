@@ -81,7 +81,8 @@ def spec_of(row, piece_entry=None, hidden=()):
     """The spec (see the module) a gems_hand.json row's model must meet: its exit table's ways, each on the wall its side falls on when the
     front faces the `main` way, the rest of the walls solid; the footprint the row's (or its piece's) size; the height class. A way of
     `hidden` (map_hidden(), the fit check's rule socket_fit.stays_wall()) is marked `hidden`: the model may keep plain wall there."""
-    from bake import hand_layers, socket_fit
+    from bake import socket_fit
+    from bake.inputs import hand_layers
     exits = [e for e in row.get("exits") or () if e.get("side") in WORLD]
     main = next((e for e in exits if e.get("main")), exits[0] if exits else None)
     walls = {w: [] for w in WALLS}
@@ -428,7 +429,7 @@ def table(rows):
 
 
 def gems_rows(path=None):
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     return hand_layers.gems(path)
 
 

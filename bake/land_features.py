@@ -113,7 +113,7 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
     (tools/side_facts.py): its sides are left alone. `canyons`: the canyon members (None: the world's land objects,
     landform_field.canyon_rooms()), whose clefts are their body's walls (bake/canyon_planes.py, FEAT.227 R2), never a catalogue cleft. A wall fact has side_facts.py's fields (way, height, angle, kind, source, basis,
     quote, sentence, height_why; walked for an order down a walked side) and `land_feature`, `trust`."""
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     from bake import side_facts as sf
     features_path = features_path or os.path.join(ROOT, "data", "world", "features.json.gz")
     side_facts = side_facts or {}

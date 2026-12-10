@@ -19,7 +19,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from bake import gem_layout as gl  # noqa: E402
-from bake import hand_layers  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
 from bake import socket_bed as sbed  # noqa: E402
 
 RECORDS = {"tent": {"width": 3.6, "depth": 3.6}, "fire": {"width": 1.0, "depth": 1.0, "fire": {"kind": "campfire"}},

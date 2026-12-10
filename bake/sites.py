@@ -4,7 +4,7 @@ site(s): what the place is (type, variant, culture, state), how the bake lays it
 entrances [{room, side, kind, set_into, facing, group, ...}]. Written by the bake as sites.json beside the edge table it read
 (one writer: this module, called at the start of world_bake.py's planes stage, so the land and side steps after it can read it).
 
-Precedence, per space: the hand (data/overlays/instances_hand.json, read through bake/hand_layers.py) > the instances group
+Precedence, per space: the hand (data/overlays/instances_hand.json, read through bake/inputs/hand_layers.py) > the instances group
 reading (data/overlays/readings_instances.json, written by tools/readings_instances_group.py merge) > the rule pass
 (bake/instance_rules.py rule_row()) > nothing here: the edge step's own portal fields (DoorLook's mouth rule) stay what the game
 draws. A rule row with doubts and no hand row or reading is NOT a site: it is listed under `undecided` with the rule's guess (and
@@ -35,19 +35,21 @@ import json
 import os
 import sys
 
-from bake import hand_layers
+from bake.inputs import hand_layers
+from bake.shared import hand_layer_files
 from bake import instance_rules as ir
+from bake.inputs.instance_types import TYPES
+from bake.inputs.reading_rows import READING_CONF, reading_refused, snap
 
 FILE = "sites.json"
 READING = os.path.join("data", "overlays", "readings_instances.json")    # under the project: tools/readings_instances_group.py merge
-READING_CONF = 0.4                          # below it a reading's type or way is not taken (the scale 0.9, 0.7, 0.4, 0.2)
 CRAWL = ("culvert", "burrow")               # crawl-sized kinds: a reading's is taken only at CRAWL_CONF (gri-3c pilot, 4979 W)
 CRAWL_CONF = 0.7                            # below it the way keeps the rule's kind (a laid cave mouth is never shrunk on a guess)
 LAND_OF_BEHIND = {"rock_face": "rock", "hillside": "hillside", "mound": "mound", "bank": "bank"}   # site_land.behind -> `land`
 WAY_FIELDS = ("kind", "set_into", "door", "leaf", "frame", "size", "closed_side")
 LOOK_FIELDS = ("words", "seen")             # the reader's words of a place and of a way (what it looks like): the bake's look steps read them
                                             # (bake/mouth_frames.py: a dwarven gate, a carved door), never a rule's or a hand's
-LAYER = "instances"                         # hand_layers.LAYERS: data/overlays/instances_hand.json
+LAYER = "instances"                         # hand_layer_files.LAYERS: data/overlays/instances_hand.json
 PAINT = ("track", "water", "ent_place")    # E10: a worn path into a wood or a dark eddy; `lays: paint`, never a red
 SIDES = ("n", "e", "s", "w", "u", "d")
 LANDS = ("hillside", "plinth", "knoll", "bank", "mound", "rock")     # the land step's stamp values a hand may ask for
@@ -56,7 +58,7 @@ SITE_FIELDS = ("name", "type", "variant", "culture", "state", "recipe", "icon", 
 ENTRANCE_FIELDS = ("room", "side", "kind", "set_into", "facing", "door", "leaf", "frame", "size", "closed_side", "group", "inner",
                    "mouth", "lintel", "land", "why")
 ROW_FIELDS = ("why", "source", "by", "date", "rest", "sites") + SITE_FIELDS
-CLOSED = {"type": ir.TYPES, "culture": ir.CULTURES, "state": ir.STATES, "recipe": tuple(ir.RECIPES), "show": ir.SHOW,
+CLOSED = {"type": TYPES, "culture": ir.CULTURES, "state": ir.STATES, "recipe": tuple(ir.RECIPES), "show": ir.SHOW,
           "land": LANDS, "kind": ir.SITE_KINDS, "set_into": ir.SITE_SET_INTO, "door": ir.DOORS, "leaf": ir.LEAVES,
           "frame": ir.FRAMES, "size": ir.SIZES, "side": SIDES, "mouth": MOUTHS, "rest": ("rule", "none")}
 
@@ -187,26 +189,6 @@ def read_reading(path=None):
         return json.load(handle).get("rows") or {}
 
 
-def snap(conf):
-    return conf if isinstance(conf, (int, float)) and not isinstance(conf, bool) else 0.0
-
-
-def reading_refused(row):
-    """Why a reading row is not taken ([] when it is): a type off the list or below READING_CONF, a doubt on its type or sites."""
-    out = []
-    if row.get("type") not in ir.TYPES or row.get("type") == "ruin":
-        out.append("type %r" % (row.get("type"),))
-    if snap(row.get("conf")) < READING_CONF:
-        out.append("type conf %s" % row.get("conf"))
-    on = row.get("doubt_on")
-    if on is None:      # a table of the checker before gri-3c: its doubt lines start with the question id
-        on = [str(d).split(":", 1)[0] for d in row.get("doubt") or []]
-    out += [d for d in row.get("doubt") or [] if str(d).split(":", 1)[0] in ("type", "sites")]
-    if not out and any(q in ("type", "sites") for q in on):
-        out.append("a doubt on its type or sites")
-    return out
-
-
 def way_taken(x):
     return bool(x) and x.get("answered", True) and snap(x.get("conf")) >= READING_CONF and not x.get("doubt") and not x.get("unknown")
 
@@ -239,7 +221,7 @@ def reading_sites(rec, rule, row):
         entrances = groups[d.get("site")]
         if not entrances:
             continue        # a site the reader saw with no way in of the place: nothing to lay it by (kept in the reading)
-        typ = d.get("type") if d.get("type") in ir.TYPES else row["type"]
+        typ = d.get("type") if d.get("type") in TYPES else row["type"]
         fields = {"type": typ, "recipe": d.get("recipe") or "", "variant": row.get("variant", "") if typ == row["type"] else "",
                   "culture": row.get("culture", ""), "state": row.get("state", "") if typ == row["type"] else ""}
         land = LAND_OF_BEHIND.get((lands.get(d.get("site")) or {}).get("behind"), "")

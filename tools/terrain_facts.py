@@ -40,11 +40,11 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
 from bake.shared import exit_rule  # noqa: E402
-from bake import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
+from bake.inputs import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 from bake.shared import vocab  # noqa: E402
-from bake import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
+from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
 
 ROOT = pm.ROOT
 SCHEMA = 1
@@ -343,7 +343,7 @@ def with_compared(mm, readings):
     return out, info
 
 
-from bake.readings import load_readings  # noqa: E402,F401  (moved to bake/)
+from bake.inputs.reading_store import load_readings  # noqa: E402,F401
 
 
 def reading_verdict(reading, name):
@@ -390,7 +390,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
             cellar: kept out of the terrain, as the zone pass halves it. Also `height.drop_below` (small 1 storey,
             high 2, very high 3) on a room with one way down.
             Also a relief cliff or drop row on that way, and where the way's rows are of a worse basis the rooms'
-            landform ring, with an order of its size (bake/landform_facts.py).
+            landform ring, with an order of its size (bake/inputs/landform_facts.py).
     peak, valley   from `elevation`: peak and high a peak (0.5 over its neighbours), low, sunken and pit a valley
             (for the area solves; the first solve takes the elevation's ring above).
     """
@@ -1079,7 +1079,7 @@ def main(argv=None):
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
     ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
     ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json')
-    ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.hand_layers)')
+    ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.inputs.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
     ap.add_argument('--elevation', default='run')
     ap.add_argument('--readings', default=os.path.join(ROOT, 'data/world/readings'),
@@ -1108,7 +1108,7 @@ def main(argv=None):
             return 2
     with open(a.match, encoding='utf-8') as handle:
         match = json.load(handle)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     hand = hand_layers.read(a.hand or "facts")
     mm = pm.load_mmapper(a.map)
     rev_map = pm.file_hash(a.map, 'sha1')

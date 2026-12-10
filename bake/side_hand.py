@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import os
 
+from bake.inputs import hand_receipts
+
 MOUND_KINDS = ("bank", "ditch", "gully")
 BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
 LANDFORM_DROP = 0.5         # the step from which a room's landform speaks (a slope, a shelf, a crown's crest)
@@ -111,11 +113,11 @@ def faces_across(lines, rooms, ids):
 UNLAID = "unlaid: nothing of its family fits"      # a hand line's side its family cannot stand on (side_compose.HAND_UNLAID): a `waiting` receipt's why
 TAKEN, MOVED = "taken", "moved"      # the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
 FILE = "sides_hand.json"
-FIELD = "side_line"          # the receipts' field of a hand line's side (bake/hand_receipts.py, FIX.832 slice c)
+FIELD = "side_line"          # the receipts' field of a hand line's side (bake/inputs/hand_receipts.py, FIX.832 slice c)
 
 
 def fate_of(rid, side, kind, keys, sides, pieces, held, city):
-    """(verdict, why) of one hand line's side (bake/hand_receipts.py VERDICTS): `taken` where the record is the hand's and stands (its pieces, or
+    """(verdict, why) of one hand line's side (bake/inputs/hand_receipts.py VERDICTS): `taken` where the record is the hand's and stands (its pieces, or
     another drawer shows the line, `held`), `moved` where its family's kind stands in its stead (why: that kind and the reason), else `waiting`
     with why: UNLAID (FIX.843), "city" (a town draws it), "<by>: <kind>" (another rule decided: a way's side), "laid nothing (<kind>)", "held
     <reason>" or "no record"."""
@@ -142,10 +144,9 @@ def fate_of(rid, side, kind, keys, sides, pieces, held, city):
 
 
 def note_fates(book, hand, sides, pieces, held, city=()):
-    """Notes into the bake's receipt book (bake/hand_receipts.py note(), the one record) what the side stage made of every side of every hand
+    """Notes into the bake's receipt book (bake/inputs/hand_receipts.py note(), the one record) what the side stage made of every side of every hand
     line (hand_sides()): row "<line> <room> <side>" of sides_hand.json, field FIELD, never nothing. `sides` {edge key: composed record} (every
     storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town draws."""
-    from bake import hand_receipts
     by_face = {}
     for key in set(sides) | set(pieces) | set(held) | set(city):
         for half in key.split("|"):
@@ -189,8 +190,9 @@ SEA_LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")     # 
 def sea_cliffs(map_path, overlays_dir=None):
     """{(room id, side name)} of the cliff tops' sides onto the sea (the layers' side_kinds sea_edge with `cliff`: MapPresentation.sea_cliff()),
     the client's own SeaCliffs face: no course is composed there. Read here, not through closed_sides (a later bake stage's module)."""
-    from bake import hand_layers, room_reading as rr
-    overlays_dir = overlays_dir or hand_layers.OVERLAYS
+    from bake.inputs import hand_layers, room_reading as rr
+    from bake.shared import hand_layer_files
+    overlays_dir = overlays_dir or hand_layer_files.OVERLAYS
     entries = {}
     for name in SEA_LAYERS:
         for key, row in hand_layers.solve_rows(os.path.join(overlays_dir, name)).items():
@@ -202,3 +204,27 @@ def sea_cliffs(map_path, overlays_dir=None):
         return set()
     _, ids = rr.by_key(rr.load(map_path))
     return {(str(ids[key]), side) for key, side in cliffs if key in ids}
+
+
+def face_line_receipts(book, file, lines, refused, rooms, floors):
+    """The receipts of the hand's face lines (sides_hand.json, face_lines(): FIX.798 call C, a face line is a height
+    statement across its side), one a side (row "<line> <room> <side>", field `face_line`). Where a room stands across on the land
+    (faces_across()), the line is taken where the floors stand its step and moved (by how much they do) where they do not; with no
+    room across, or a way across that wins, it waits for the land beyond (bake/side_facts.py, frame_land.lay_faces()), which bake/tools/verify.py
+    reads back; a line refused (no way, no height) waits for its fix. `rooms` {id: {x, y, z, exits}}, `floors` {room: floor}."""
+    for name, why in refused or ():
+        hand_receipts.note(book, file, name, "face_line", "waiting", "refused: %s" % why)
+    for line in lines or ():
+        rid, side, way, by, name = line
+        row = "%s %s %s" % (name, rid, side)
+        bound = faces_across([line], rooms, set(floors))
+        if not bound:
+            hand_receipts.note(book, file, row, "face_line", "waiting",
+                 "no room across on the land, or a way across wins: the land beyond carries the step (bake/side_facts.py, frame_land.lay_faces())")
+            continue
+        upper, lower, need = bound[0]
+        got = floors[upper] - floors[lower]
+        if got >= need - hand_receipts.TOLERANCE:
+            hand_receipts.note(book, file, row, "face_line", "taken")
+        else:
+            hand_receipts.note(book, file, row, "face_line", "moved", "%s stands %.2f over %s, the line asks %.2f (the story's solve could not hold it)" % (upper, got, lower, need))

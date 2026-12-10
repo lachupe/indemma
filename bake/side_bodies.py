@@ -21,7 +21,7 @@ import re
 
 from bake import course_heights
 from bake import coarse_bodies as cb
-from bake import sky as room_sky
+from bake.inputs import sky as room_sky
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
@@ -30,7 +30,7 @@ WALL_BAND = 1.0             # a built run's band: half a width each way
 TOWER_ONE_IN = 3            # of the corners a wall or ruin edge starts at, one in this many carries a tower or stump
 TREE_AREA = 8.0             # a forest's standing trees: one per this many square units of band behind the edge
 LOG_EVERY = 14.0            # a forest's deadfall: one log per this many units of edge
-UNDER_WATER = ("UNDERWATER",)     # a plate room under the ground (its sky, bake/sky.py) or under the water has no surface side to draw; the water half is room.water's, later
+UNDER_WATER = ("UNDERWATER",)     # a plate room under the ground (its sky, bake/inputs/sky.py) or under the water has no surface side to draw; the water half is room.water's, later
 MAIN = {"ridge": "crag", "escarpment": "boulder_field", "forest": "forest_edge", "marsh": "reed_bed", "town_wall": "town_wall", "ruin": "ruined_wall"}
 WALL_MATERIALS = ("palisade", "hedge", "stone")       # the order that breaks a tie: the user prefers wood unless stone is said
 WALL_MAIN = {"stone": "town_wall", "palisade": "palisade", "hedge": "hedgerow"}     # the piece kind a material's gaps are filled with (T0)
@@ -384,14 +384,14 @@ MODEL_SIDES = {}       # path -> {"room:dir"}, read once
 
 
 def model_sides(path=None):
-    """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.spaces[*].portals` with look "model", the list the
+    """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.inputs.spaces[*].portals` with look "model", the list the
     client's MapLayout.portals_from() draws the models from (openings: CaveMouth, HillDoor). The bake lays no mouth, frame or lintel there."""
     import os
     from bake.shared.common import PROJECT
     path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
     if path not in MODEL_SIDES:
         try:
-            from bake.spaces import found_part
+            from bake.inputs.spaces import found_part
             spaces = found_part(path)["bake"].get("spaces") or {}
         except (OSError, ValueError):
             spaces = {}

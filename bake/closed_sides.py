@@ -498,7 +498,7 @@ def stage(rooms, world, map_path, canyons=None):
     Returns the census {reason: sides}. The environment variable SIDE_CLOSURE_LIST names a file the changed letters are written to
     (room, side, old, new, reason a line: the review list of a trial). `canyons`: landform_field.canyon_rooms() (canyon_wall_sides())."""
     from bake.shared import mapxml
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     box = world.load("world.json")["box"]
     fine = shape_checks.load_fine(world)
     cuts = shape_checks.load_cuts(world)

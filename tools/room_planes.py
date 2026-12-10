@@ -276,9 +276,9 @@ def story_orders(map_path, reading_path=None):
     the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
     the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
     or the readings' file; a fact naming a room not on the map is skipped."""
-    from bake import hand_layers
+    from bake.shared import hand_layer_files
     from bake.readings import exit_orders
-    reading = reading_path or os.path.join(hand_layers.WORLD, "reading_facts.json")
+    reading = reading_path or os.path.join(hand_layer_files.WORLD, "reading_facts.json")
     if not map_path or not os.path.exists(map_path) or not os.path.exists(reading):
         return []
     return exit_orders(map_path, reading)
@@ -829,9 +829,9 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     planes, stepped = finish(x)
     rep["rivers_stepped"] = len(stepped)
     rep["rivers_stepped_most"] = round(max((held[i][0] - v for i, v in stepped.items()), default=0.0), 2)
-    # FIX.366: every room of a miniature at its space's level, built and held alike (bake/miniature_levels.py), after the planes of the rooms
+    # FIX.366: every room of a miniature at its space's level, built and held alike (bake/inputs/miniature_levels.py), after the planes of the rooms
     # round it, its front room's first; a land room and a room of water on its ground (fine.water_of_the_land()) keep their own floors
-    from bake import miniature_levels
+    from bake.inputs import miniature_levels
     clock.lap("solve")
     floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes,
                                                                      set(inputs.get("land_rooms") or ()) | set(inputs.get("water_of_the_land") or ()),
@@ -840,7 +840,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     clock.lap("miniature_levels")
     # the land outside slopes down to a space levelled away from it like any other join: a second solve, warm from the first, with every free
     # room of a space on its ground held at its level (flat, a heavy row each), so the free rooms beside re-solve around it. Held (built,
-    # water) rooms keep the plane the first solve gave; a room lifted off its ground floats and is not pinned (bake/miniature_levels.py)
+    # water) rooms keep the plane the first solve gave; a room lifted off its ground floats and is not pinned (bake/inputs/miniature_levels.py)
     pins = [i for i in floors if i in col and abs(floors[i] - planes[i][0]) > 1e-3]
     rep["level_pins"] = len(pins)
     if pins:

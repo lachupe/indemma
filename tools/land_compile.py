@@ -41,7 +41,7 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     `decks`, the client's MapLayout.is_bridge()): a deck spans a canyon, never sinks in it (land_trench). `surface`: the settle's
     surface_ids (None without a settle): only a room on the land is a canyon's bed. A fall in no canyon is no body (FIX.493:
     the room stepping into it owns the drop, bake/side_facts.py death_facts()). `not_canyon`: the hand's rooms that are never a canyon
-    member (land_hand.json, bake/hand.py read_land_extras()). `not_crest`: the hand's rooms that are never a crest room (the same file).
+    member (land_hand.json, bake/inputs/hand_readers.py read_land_extras()). `not_crest`: the hand's rooms that are never a crest room (the same file).
     `layout`: the drawn layout (land_world.read_drawn(): where the client draws the rooms); every reading that asks where a room stands
     or who stands beside it reads it, never MMapper's cells (route A, 2026-11-29). None: the rooms' own cells (a test's rooms)."""
     rooms, layout = land_world.on_layout(rooms, layout)
@@ -89,9 +89,9 @@ def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow
     """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
     OUT/room_land.json.gz, which bake/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
     settle's bridges among them (`settle_path`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
-    --found, bake/spaces.py client_spaces())."""
+    --found, bake/inputs/spaces.py client_spaces())."""
     from bake import landform_field
-    from bake.hand import read_land_extras
+    from bake.inputs.hand_readers import read_land_extras
     from bake.open_sides import hand_open_sides
     rooms = land_world.load(map_path)
     layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
@@ -116,7 +116,7 @@ def main(argv=None):
     ap.add_argument('--settle', default=None, help="a settle file (the bake's): its bridges and decks span canyons")
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
-    from bake.hand import read_land_extras
+    from bake.inputs.hand_readers import read_land_extras
     from bake.open_sides import hand_open_sides
     rooms = land_world.load(a.map)
     layout = land_world.read_drawn(a.map, a.spaces)

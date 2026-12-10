@@ -17,7 +17,7 @@ from bake import side_compose as sc
 from bake import side_frames as sf
 from bake import side_kits as sk
 from bake import side_pieces as sp
-from bake import spaces
+from bake.inputs import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 

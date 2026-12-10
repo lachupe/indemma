@@ -232,7 +232,8 @@ _MEMO = {}
 
 
 def record(map_path=None, say=None):
-    from bake import cover_stage, road_surfaces, room_reading as rr
+    from bake import cover_stage, road_surfaces
+    from bake.inputs import room_reading as rr
     files = input_files(map_path)
     key = os.path.realpath(files[0])
     if key not in _MEMO:

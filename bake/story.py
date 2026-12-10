@@ -14,15 +14,17 @@ import sys
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs
+from bake import area_solve, gem_nodes, landform_field, sea_cliffs, side_hand
+from bake.inputs import hand_layers, hand_receipts
+from bake.shared import hand_layer_files
 from bake.shared import solver, vocab
 from bake.shared import paths as store_paths
 from bake.shared.common import TOOLS, WATERY
 from bake.shared.grid import FINE, rects_overlap, rects_touch
 from bake.room_heights import flat_clusters
 from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
-from bake.rect_points import rect_of
-from bake.spaces import cut_off_ways
+from bake.inputs.rect_points import rect_of
+from bake.inputs.spaces import cut_off_ways
 from bake.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
@@ -104,7 +106,7 @@ def story_step(room_a, room_b):
 def story_links(rooms, world, way_in=None):
     """The ways up and down between rooms of the world frame, one for each (upper, lower) pair: [{"upper", "lower", "exit"
     (the first exit that says it), "from", "to"}], sorted by the ids. A one-way exit counts as the pair as much as a pair of exits.
-    A room the spaces cut off from the world frame takes its ways up and down to the spaces' front rooms (bake/spaces.py cut_off_ways(),
+    A room the spaces cut off from the world frame takes its ways up and down to the spaces' front rooms (bake/inputs/spaces.py cut_off_ways(),
     `way_in`: way_in_of()), as the height solve does."""
     seen = {}
     for i in sorted(world, key=int):
@@ -230,7 +232,7 @@ def read_elevation_entries(folder):
     """The `elevation` of every room entry of the hand's and the readings' overlays (never pandora_seed.json): [(file,
     overlay key, value)], sorted. Zero (keep it on its level) is kept: it is counted, not a step."""
     entries = []
-    for name in (hand_layers.LAYERS[layer][0] for layer in ("layout", "readings")):
+    for name in (hand_layer_files.LAYERS[layer][0] for layer in ("layout", "readings")):
         for key, row in hand_layers.solve_rows(os.path.join(folder, name)).items():
             if isinstance(row.get("elevation"), (int, float)) and not isinstance(row.get("elevation"), bool):
                 entries.append((name, key, float(row["elevation"])))
@@ -242,7 +244,7 @@ def story_clues(entries, id_of_key, land, links, outcomes=None):
     has a way down to by e (e > 0), a room sunk by e is under a room it has a way up to by |e|. Returns (clues
     [{"upper", "lower", "need", "origin"}], unpaired [{"room", "file", "key", "elevation", "why"}], zero count). An entry it
     cannot pair (no way up or down in the right direction to a room on the land) is unpaired. `outcomes`, a list: each entry's
-    outcome is appended (FIX.832, bake/hand_receipts.py elevation_receipts()): {file, key, value, room, outcome, why, pairs}, the outcome
+    outcome is appended (FIX.832, bake/inputs/hand_receipts.py elevation_receipts()): {file, key, value, room, outcome, why, pairs}, the outcome
     "clue" (its pairs go to the solve), "taken" (zero: kept on its level), "moved" (unpaired: kept on the land's level) or "waiting"
     (no room of the map, or a room off the land: the layout's frame lifts it)."""
     outcomes = [] if outcomes is None else outcomes
@@ -552,7 +554,7 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 
 def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
-    from bake import pandora_match
+    from bake.inputs import pandora_match
     from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
@@ -1080,15 +1082,15 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
                "elevation_unpaired": len(story["unpaired"]), "elevation_zero": story["elevation_zero"],
                "storey_ways_moved": len(storey_moved), "guarantees": story.get("guarantees") or []}
     shifts = {r: round(floors[r] - story["solved"][r], 3) for r in story.get("solved", {}) if r in floors and abs(floors[r] - story["solved"][r]) > 0.01}
-    # FIX.832: each `elevation` line and each `set_in` statement answered (bake/hand_receipts.py, the one writer of the receipts)
+    # FIX.832: each `elevation` line and each `set_in` statement answered (bake/inputs/hand_receipts.py, the one writer of the receipts)
     book = hand_receipts.new_book()
     hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
     if story.get("hand_path"):
         hand_receipts.set_in_receipts(book, os.path.basename(story["hand_path"]), hand_layers.statements(story["hand_path"]), statements)
     # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)
     from bake import side_hand
-    lines, refused = side_hand.face_lines(hand_layers.OVERLAYS)          # (where room_heights() reads them for the bound)
-    hand_receipts.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
+    lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)          # (where room_heights() reads them for the bound)
+    side_hand.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
     summary["hand_receipts"] = hand_receipts.counts(book)
     return {"shifts": shifts, "floors": floors, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
             "summary": summary, "receipts": book}

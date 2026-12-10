@@ -23,10 +23,11 @@ import shutil
 import sys
 import time
 
-from bake import folk, ingest, pandora_match as pm, room_reading, transform, transform_people
+from bake import transform_people
+from bake.inputs import folk, ingest, pandora_match as pm, room_reading, transform
 from bake.shared import paths
 from bake.shared.common import PROJECT
-from bake.readings import load_readings
+from bake.inputs.reading_store import load_readings
 from bake.shared.store import Store
 
 sys.path.insert(0, os.path.join(PROJECT, "tools"))

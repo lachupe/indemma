@@ -36,8 +36,8 @@ class Size:
 
 
 def folk_size(folk):
-    """The Size of a hollow dug for `folk` ("troll" or ""): data/folk_sizes.json's `cave` columns (bake/folk.py cave_of(), the one home)."""
-    from bake import folk as folks
+    """The Size of a hollow dug for `folk` ("troll" or ""): data/folk_sizes.json's `cave` columns (bake/inputs/folk.py cave_of(), the one home)."""
+    from bake.inputs import folk as folks
     return Size(**folks.cave_of(folk))
 # A troll hold: its area's name or its own names trolls (the Troll Warrens; Troll Lair, Troll Burrow, Lair of the Hill Trolls...).
 TROLL_WORDS = re.compile(r"\btrolls?\b|\btroll(?:-|'s\b)|\btrollish\b", re.I)
@@ -213,7 +213,7 @@ class Room:
 
     @property
     def covered(self):
-        from bake import sky
+        from bake.inputs import sky
         return sky.covered(self.sky or sky.terrain_sky(self.terrain))
 
 
@@ -297,7 +297,7 @@ def across(place, k, other, step):
 def outside_of(room: Room, side) -> Room:
     """The outside cell past side `side` of shell room `room` (frame_land.outside_box()): a cell deep, the side wide, on the room's storey
     and floor, under the open sky whatever the room beyond it, as the game's surround lays it (InstanceSurround.way_tiles())."""
-    from bake import sky
+    from bake.inputs import sky
     dx, dy = STEP[side]
     west = room.west + (room.width if dx > 0 else -1.0 if dx < 0 else 0.0)
     south = room.south + (room.height if dy > 0 else -1.0 if dy < 0 else 0.0)
@@ -512,7 +512,7 @@ def open_shafts():
     """The spaces that show what lies below (the layout's space entry `below: shown`, Storeys.below_shown(): the chasm of Unqalome).
     Only there is a fall an open shaft one looks down; in any other cave the shell keeps a fall's cells rock, as nothing draws a wall
     round the hole (a platform over a pit stood in the air with loose slabs about it)."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     spaces = hand_layers.read("layout").get("spaces") or {}
     return {k for k, v in spaces.items() if isinstance(v, dict) and str(v.get("below", "")) == "shown"}
 

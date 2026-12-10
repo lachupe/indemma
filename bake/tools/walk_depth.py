@@ -26,7 +26,8 @@ WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.
 def deep_rooms(world=None, map_path=None):
     """[(deepest water over the drawn land at the room's spots, room id, terrain, name)] of every walked room the land holds whose deepest
     spot is over WADE_MOST, deepest first."""
-    from bake import closed_sides, pandora_match
+    from bake import closed_sides
+    from bake.inputs import pandora_match
     from bake.shared import paths
     from bake import water_verdict as wv
     world = world or os.path.join(ROOT, 'data', 'world')

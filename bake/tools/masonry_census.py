@@ -19,7 +19,8 @@ def main():
     parser.add_argument("--owner", required=True)
     parser.add_argument("--out", default="")
     args = parser.parse_args()
-    from bake import room_floors, room_reading as rr
+    from bake import room_floors
+    from bake.inputs import room_reading as rr
     from bake.shared import keys, paths as store_paths
     from bake.cave_shell import rooms as R
     map_path = store_paths.map_path()

@@ -24,14 +24,15 @@ from bake.fine import fine_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine, write_fine
 from bake.shared.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
-from bake.hand import course_texels, keep_statements, level_hand_rivers, planned_ledges, read_ledges, stamp_hand_summits
+from bake.hand import course_texels, keep_statements, level_hand_rivers, stamp_hand_summits
+from bake.inputs.hand_readers import planned_ledges, read_ledges
 from bake.knowledge import LAYER_DEFAULTS, SOURCE_RANK
 from bake.readings import readings_settings
 from bake.relief_land import exit_verdict
 from bake.room_heights import COMPASS_STEP, room_heights
 from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
-from bake.rect_points import rect_of
-from bake.spaces import placed_cell
+from bake.inputs.rect_points import rect_of
+from bake.inputs.spaces import placed_cell
 from bake.story import (STORY_CAP, STORY_STEP_DEFAULT, STORY_TOLERANCE, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles,
                         story_links, story_reaches, story_solve, story_step, unstacked_pairs)
 from bake.tools.verify import ledge_faults

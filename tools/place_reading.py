@@ -64,8 +64,8 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
-from bake import overlay_layer  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 import space_ids  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 from bake.shared import vocab  # noqa: E402

@@ -152,7 +152,7 @@ def crests(rooms, hills, h_rel, not_crest=(), layout=None):
     """[{"body", "line", "axis", "rooms", "walked", "lone"}] for the hill bodies that say a crest (see the module text). `rooms` stand
     on their drawn cells and `layout` is the drawn layout (land_world.drawn(), read_drawn(); by default the rooms' own cells): a member's
     `at` and the rooms across its sides are where the client draws them, never MMapper's cells (route A, 2026-11-29). `not_crest`
-    (room ids, land_hand.json's `not_crest`, bake/hand.py read_land_extras(); MAPEDIT.1307): rooms the hand says are no crest room,
+    (room ids, land_hand.json's `not_crest`, bake/inputs/hand_readers.py read_land_extras(); MAPEDIT.1307): rooms the hand says are no crest room,
     whatever their words: no line room, no lone crest, so no knife faces."""
     never = {str(i) for i in not_crest or ()}
     out = []

@@ -153,7 +153,7 @@ class TrailMapContract(unittest.TestCase):
         path = store_paths.map_path()
         if not path or not os.path.exists(path):
             self.skipTest("no map on this machine")
-        from bake import room_reading as rr
+        from bake.inputs import room_reading as rr
         mm = rr.load(path)
         rooms = {}
         for i, m in mm.items():

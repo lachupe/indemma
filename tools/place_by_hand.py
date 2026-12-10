@@ -96,7 +96,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
-from bake import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
+from bake.inputs import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
 from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 
 ROOT = store_paths.ROOT

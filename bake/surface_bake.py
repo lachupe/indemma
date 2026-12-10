@@ -363,7 +363,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     laps.lap("features")
     t = time.time()
     pairs = walked_pairs(rooms, {**bridges, **C.beds})
-    from bake.hand import read_land_extras, walk_grades
+    from bake.inputs.hand_readers import read_land_extras, walk_grades
     from bake.surface_corridors import apply_walks
     apply_walks(pairs, walk_grades(read_land_extras()["walks"]))
     for row in C.sockets:

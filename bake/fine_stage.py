@@ -14,7 +14,7 @@ from bake.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.settle import HORIZONTAL, deck_held, settle_surface, settling_of
-from bake import hand_layers
+from bake.shared import hand_layer_files
 from bake.shared import vocab
 from bake.surface_io import surface_stage
 
@@ -117,7 +117,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     # river room a statement takes down; not in the trial passes of --story-passes (as the `at` floors below)
     kept_rows = []
     if (solved or {}).get("hand", True) and ((solved or {}).get("statement_edges") or (solved or {}).get("unions")):
-        at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layers.path_of("heights"), rooms)
+        at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
         lakes = ((solved or {}).get("land_extras") or {}).get("lakes") or []
         pinned = {r for row in at_rows for r in row["rooms"]} | {r for lake in lakes for r in list(lake.get("rooms") or []) + list(lake.get("shore") or [])}
         # an `at` floor stands before the statements are kept, so that one against it is kept against it (HS.129: 16293 kept 0.5 over Mirrormere's
@@ -127,7 +127,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         clock.lap("settle_bridges_and_reads")
         # FIX.798 step 5: the rooms a `level` names to stay, and each `above`'s bound from over (story_hand(): the statements as the story took them)
         from bake.story import story_hand
-        taken, _ = story_hand((solved or {}).get("statements") or hand_layers.path_of("heights"), rooms)
+        taken, _ = story_hand((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
         anchors = {e["anchor"] for e in taken if e["kind"] == "level" and e.get("anchor")}
         caps = {e["id"]: e["by_at_most"] for e in taken if e.get("by_at_most") is not None}
         kept_rows = keep_statements(specs, extra["fixed"], solved.get("statement_edges") or [], solved.get("unions") or [], pinned,
@@ -140,7 +140,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         settled["flow_floors_lowered"] = flows_let_down(specs, flows)
     clock.lap("flows_let_down")
     # not in the trial passes of --story-passes (they only write the floor shifts: the hand's floors would count as the land's doing there)
-    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layers.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
+    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
     hand_rows = hand_rows + kept_rows
     clock.lap("hand_floors")
     # Every room of water no higher than its reach's level (water_bake.water_levels(), the rule the water stage reads too: a lake one flat body at
@@ -171,7 +171,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         from bake.bridges_under import rim_decks
         spec_of = {spec["id"]: spec for spec in specs}
         # the land rooms under a deck (their rect under the bridge's, a storey below it on the map: a ravine's floor)
-        from bake.rect_points import rect_of as _rect_of
+        from bake.inputs.rect_points import rect_of as _rect_of
         under_of = {}
         for bid, entry in extra["fixed"].items():
             if entry.get("kind") != "bridge" or bid not in rooms:
@@ -225,7 +225,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     extra["doors"] = doors_.doors_of((solved or {}).get("entrances"), rects)
     kept, fronts = doors_.clearance((solved or {}).get("entrances"), rects)
     # the regions' mountains (FEAT.91 package 14): each room's area's form knobs, read in the one place an area becomes a region
-    from bake.regions import form_of_room
+    from bake.inputs.regions import form_of_room
     forms = [form_of_room(rooms[spec["id"]]) for spec in specs]
     clock.lap("walks_doors_forms")
     mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
@@ -261,7 +261,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if resume:
         # the key: everything fine_stamp() reads (its arguments, what of `solved` it reads, STAMP_READS, the settle and statements files,
         # the code), not the surface's own settings nor the ledges, which count only in the surface's notch
-        files = [settling_file, (solved or {}).get("statements") or hand_layers.path_of("heights")]
+        files = [settling_file, (solved or {}).get("statements") or hand_layer_files.path_of("heights")]
         parts = surface_resume.key_parts("fine stamp", {
             "rooms": rooms, "height": height, "rooms_height": rooms_height, "surface": surface, "water": water, "in_spaces": in_spaces,
             "realised": realised, "box": box, "grid": (texels, width, rows, detail), "flows": flows,

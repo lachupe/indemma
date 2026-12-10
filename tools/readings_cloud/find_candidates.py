@@ -38,8 +38,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 DATA = os.path.join(ROOT, 'data', 'world', 'readings', 'cloud', 'room-heights')

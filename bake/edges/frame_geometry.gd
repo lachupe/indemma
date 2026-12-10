@@ -92,7 +92,7 @@ static func models_of(layout: MapLayout, ids: Array) -> Array[String]:
 ## room realised into the world): {room id: [west, south, width, height, storey, scale]} in cells as of() writes a frame's room (FIX.411; scale
 ## MapLayout.scale_of(), what the room's contents are drawn at: FEAT.210, the bake lays a smaller room's sides at it). With of(),
 ## the one answer to where a room is drawn: bake/coarse_bodies.load_world() lays a world room's sides there, and a room no frame of of() holds
-## stands on the world's land (bake/spaces.py land_floors()).
+## stands on the world's land (bake/inputs/spaces.py land_floors()).
 static func world_moved(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var out: Dictionary = {}

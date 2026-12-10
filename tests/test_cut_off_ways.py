@@ -1,4 +1,4 @@
-"""A room the spaces cut off from the land (bake/spaces.py cut_off_ways()): every exit of it leads into a space the land leaves out, so the
+"""A room the spaces cut off from the land (bake/inputs/spaces.py cut_off_ways()): every exit of it leads into a space the land leaves out, so the
 height solve and the story heard no room for it and it stood on the bare prior (The Rock Top 14719 over the Crevice in the Rock 14720, a cave
 instance since FEAT.212 step 2: a ringed stand 8.9 deep at package s1126a's verify, 2026-11-26). Its ways are heard through each space's
 front room. Rules on made-up rooms, no map, through the bake's own solve (story_begin(), room_heights(), story_enforce()):
@@ -18,7 +18,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import spaces as spaces_mod, story  # noqa: E402
+from bake import story
+from bake.inputs import spaces as spaces_mod  # noqa: E402
 from bake.room_heights import room_heights  # noqa: E402
 
 

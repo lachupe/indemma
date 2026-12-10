@@ -553,7 +553,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
     """The map's rooms as the rules take them: (open rooms {id: {"terrain", "area", "exits", "name"}}, own covers {id: own_cover()},
     placed [(id, cell, priority)], bloom room ids, census). `shores_out` (a dict) takes the water rooms (SHORES) soft_edges() looks
     into: {id: {"terrain", "exits", "cell"}}."""
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     census = collections.Counter()
     rooms, own, placed, bloom = {}, {}, [], []
     for rid, row in heights.items():
@@ -586,7 +586,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
 def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None, field_step=None, workers=None):
     """The cover map of the world folder `world` (a path or a WorldFolder): cover.bin, cover.json and world.json `surface.cover` written where
     `write`. Returns the census."""
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     from bake.shared.world_io import as_folder
     world = as_folder(world)
     meta = world.load("world.json")

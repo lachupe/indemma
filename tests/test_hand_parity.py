@@ -1,5 +1,5 @@
 """FIX.800 step 6 (ADR 0212): a hand row's validity is one rule on both sides. The bake's and the tools' Python copies of
-GemSchema and OverlaySchema (bake/hand_layers.py, bake/curtain_walls.py, bake/socket_fit.py, tools/place_envelopes.py)
+GemSchema and OverlaySchema (bake/inputs/hand_layers.py, bake/curtain_walls.py, bake/socket_fit.py, tools/place_envelopes.py)
 answer the shared rows of tests/fixtures/parity/hand_rows.json as the game does; tests/hand_parity_smoke.gd holds the game
 to the same rows. An answer that differs is red here or there, never a row the tool accepts and the game drops."""
 import json
@@ -10,7 +10,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import curtain_walls, hand_layers, socket_fit  # noqa: E402
+from bake.inputs import curtain_spec, ditch_spec
+from bake.inputs import hand_layers  # noqa: E402
 import place_envelopes  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "hand_rows.json")
@@ -19,8 +20,8 @@ FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "hand_rows.json")
 COPIES = {
     "hedge_open_ok": (hand_layers.hedge_open_ok, False),
     "part_ok": (hand_layers.part_ok, False),
-    "curtain_fault": (curtain_walls.fault, True),
-    "ditch_fault": (socket_fit.ditch_fault, True),
+    "curtain_fault": (curtain_spec.fault, True),
+    "ditch_fault": (ditch_spec.ditch_fault, True),
     "envelope": (lambda value: place_envelopes.valid_envelope(value) == "", False),
     "envelope_side": (lambda value: place_envelopes.valid_side("east", value) == "", False),
 }

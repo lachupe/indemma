@@ -1,4 +1,4 @@
-"""A storey's and a door's height by people: one file, data/folk_sizes.json (bake/folk.py, ADR 0215). Rules, not map state."""
+"""A storey's and a door's height by people: one file, data/folk_sizes.json (bake/inputs/folk.py, ADR 0215). Rules, not map state."""
 import os
 import sys
 import unittest
@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import building_fronts as bf  # noqa: E402
-from bake import folk  # noqa: E402
+from bake.inputs import folk  # noqa: E402
 from bake.cave_shell import rooms  # noqa: E402
 
 

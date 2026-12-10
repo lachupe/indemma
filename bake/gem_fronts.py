@@ -20,7 +20,8 @@ from __future__ import annotations
 import json
 import os
 
-from bake import hand_layers, socket_bed, socket_fit
+from bake import socket_bed, socket_fit
+from bake.inputs import hand_layers
 
 FRONTING = ("instance_front", "miniature")      # the gem kinds that are a space's outside (GemSchema: their row names the `space`)
 

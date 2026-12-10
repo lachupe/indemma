@@ -1112,13 +1112,13 @@ def report_text(result, edges=None):
 # =================================================================================================================================
 def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
-    stand on the world's land: bake/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
+    stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
     cell); such a room stands where it is drawn (drawn_at())."""
     from bake.shared import mapxml
-    from bake import room_reading as rr
-    from bake import sky as room_sky
-    skies = room_sky.stamp(rr.load(map_path))       # each room's sky (bake/sky.py), as the rooms below carry it
+    from bake.inputs import room_reading as rr
+    from bake.inputs import sky as room_sky
+    skies = room_sky.stamp(rr.load(map_path))       # each room's sky (bake/inputs/sky.py), as the rooms below carry it
     floors = {str(rid): float(f) for rid, f in floors.items()}
     with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
         regions = json.load(handle)
@@ -1135,7 +1135,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
         if rid in rooms:
             drawn_at(rooms[rid], row)
 
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     hand = set()
     for ridge in hand_layers.read("land").get("ridges") or []:
         hand.update(str(r) for r in ridge.get("rooms", ()))
@@ -1185,10 +1185,10 @@ def massif_rooms(overlays_dir):
 def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     """The bake's call (world_bake.fine_field_stage): the pass over the edges table at `edges_path` on the solve's floors. Writes masses.json and the
     table with its `coarse` marks (edges.json.gz) into `out_dir`; returns (ridge records for land_extras, the report text). FIX.397: an edge with a
-    face off the world's land (bake/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
+    face off the world's land (bake/inputs/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
-    from bake.spaces import land_floors
+    from bake.inputs.spaces import land_floors
     world = load_world(map_path, floors, overlays_dir, land_dir=out_dir)
     table = read_edges(edges_path)
     from bake import gem_fronts
@@ -1299,7 +1299,7 @@ def main(argv=None):
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field", "bake.desolation"), [floors],
+    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.inputs.spaces", "bake.landform_field", "bake.desolation"), [floors],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),

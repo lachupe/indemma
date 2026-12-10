@@ -81,7 +81,7 @@ class RoomKeys(unittest.TestCase):
                          keys.fingerprint_text(self.mm, 5))
 
     def test_pandora_match_still_names_them(self):
-        from bake import pandora_match
+        from bake.inputs import pandora_match
         self.assertIs(keys.overlay_keys, pandora_match.overlay_keys)
         self.assertIs(keys.fingerprint_text, pandora_match.fingerprint_text)
         self.assertIs(keys.file_hash, pandora_match.file_hash)

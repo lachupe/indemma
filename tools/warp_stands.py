@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from bake.shared.common import PROJECT  # noqa: E402
 from bake.shared.mapxml import default_map, read_map  # noqa: E402
-from bake.spaces import FOUND_PATH, apply_positions, client_spaces, mmapper_cells  # noqa: E402
+from bake.inputs.spaces import FOUND_PATH, apply_positions, client_spaces, mmapper_cells  # noqa: E402
 from bake.warp import stand_anchors  # noqa: E402
 
 

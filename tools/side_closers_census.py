@@ -522,7 +522,7 @@ def context(world, map_path=""):
         with open(path, encoding="utf-8") as handle:
             return json.load(handle)
     heights_doc = read("heights.json", {})
-    from bake.spaces import drawn_floors
+    from bake.inputs.spaces import drawn_floors
     drawn = drawn_floors(heights_doc.get("rooms", {}), fixed=heights_doc.get("fixed"))      # the floor the stage lays a room's sides at (a realised room's `stand`, not its `floor`)
     heights = {r: dict(row, floor=drawn.get(r, row.get("floor", 0.0))) for r, row in heights_doc.get("rooms", {}).items()}
     plates = read("surface.json", {}).get("plates", {})

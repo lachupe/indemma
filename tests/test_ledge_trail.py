@@ -82,7 +82,7 @@ class LedgeFacts(unittest.TestCase):
 
 class Shipped(unittest.TestCase):
     def test_hs40_on_closed_sides(self):
-        from bake import pandora_match as pm
+        from bake.inputs import pandora_match as pm
         from bake.shared import paths as store_paths
         path = store_paths.map_path()
         if not os.path.exists(path):

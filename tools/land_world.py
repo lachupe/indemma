@@ -24,7 +24,7 @@ from typing import NamedTuple
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared import words  # noqa: E402
 import land_fields  # noqa: E402
 
@@ -52,7 +52,7 @@ class Room(NamedTuple):
     y: int | None = None
     desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/canyon_gorge.py)
     land: dict | None = None       # the land reading's (lc-3) entry, None for a room it never read
-    sky: str = ''                  # the sky over the room (bake/sky.py: open, roofed, underground); '' for a room a test builds by hand
+    sky: str = ''                  # the sky over the room (bake/inputs/sky.py: open, roofed, underground); '' for a room a test builds by hand
 
 
 def verdict(room, field, default=None):
@@ -163,7 +163,7 @@ def load_land(path=LAND):
 
 def load(map_path=None, readings_dir=READINGS):
     """{id: Room} for the map with readings, sides, ceilings and the land reading joined; an absent file is an absent input."""
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     mm = room_sky.stamp(pm.load_mmapper(map_path or store_paths.map_path()))
     keys = pm.overlay_keys(mm)
     readings = _read_jsonl(os.path.join(readings_dir, '*.jsonl.gz'))

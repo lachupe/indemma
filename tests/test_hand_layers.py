@@ -1,4 +1,4 @@
-"""The hand's layers through one reader (BAKE.8, bake/hand_layers.py):
+"""The hand's layers through one reader (BAKE.8, bake/inputs/hand_layers.py):
   - a hand layer that is not JSON stops the bake with the file and the error named (it baked as if the user had said nothing before);
   - an id twice in one file (across kinds: `at` and `above`), an entry without an id, a statement of no known kind or a key twice in
     one object stops it too; a missing file is quiet;
@@ -24,7 +24,10 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(TOOLS))  # the project, for the package bake
 from bake import side_facts as sf  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
-from bake import hand, hand_layers, story  # noqa: E402
+from bake import hand, story
+from bake.inputs import hand_readers
+from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import hand_layer_files  # noqa: E402
 
 PROVENANCE = {"reason": "the user asked", "author": "the user", "made": "2026-10-28"}
 ABOVE = dict(PROVENANCE, id="HS.1", kind="above", rooms=["1", "2"])
@@ -32,7 +35,7 @@ AT = dict(PROVENANCE, id="HS.2", kind="at", rooms=["1"], height=12.0)
 SET_IN = dict(PROVENANCE, id="HS.3", kind="set_in", rooms=["1"], sides=["north"], by_at_least=4.0)
 ROOMS = {"1": {}, "2": {}}
 # the files of the layers the lint holds to the one reader (layout_hand.json and readings.json have writers of their own)
-GUARDED = [hand_layers.LAYERS[name][0] for name in ("heights", "land", "rivers", "sea_sides", "facts", "landmarks", "instances", "gems")]
+GUARDED = [hand_layer_files.LAYERS[name][0] for name in ("heights", "land", "rivers", "sea_sides", "facts", "landmarks", "instances", "gems")]
 
 
 class Layer(unittest.TestCase):
@@ -85,20 +88,20 @@ class BadFiles(Layer):
     def test_land_and_rivers_ids(self):
         land = self.file({"summits": [dict(PROVENANCE, id="LH.1", at=[0, 0], height=9)], "lakes": [dict(PROVENANCE, id="LH.1")]},
                          "land_hand.json")
-        for reader in (hand.read_hand_summits, hand.read_land_extras):
+        for reader in (hand_readers.read_hand_summits, hand_readers.read_land_extras):
             with self.assertRaises(SystemExit) as caught:
                 reader(land)
             self.assertIn("LH.1 twice", str(caught.exception))
         rivers = self.file("{", "rivers_hand.json")
         with self.assertRaises(SystemExit):
-            hand.read_hand_rivers(rivers)
+            hand_readers.read_hand_rivers(rivers)
 
     def test_missing_file_is_quiet(self):
         path = os.path.join(tempfile.gettempdir(), "no-such-folder-bake8", "heights_hand.json")
         self.assertEqual(story.story_hand(path, ROOMS), ([], []))
         self.assertEqual(hand.read_at_statements(path, ROOMS), ([], []))
         self.assertEqual(sf.set_in_facts(path), [])
-        self.assertEqual(hand.read_hand_summits(path), [])
+        self.assertEqual(hand_readers.read_hand_summits(path), [])
 
 
 class Landmarks(Layer):
@@ -162,7 +165,7 @@ class GoodFiles(Layer):
         self.assertEqual(story.story_hand(path, ROOMS), ([], []))
 
     def test_shipped_layers_pass(self):
-        for layer in hand_layers.LAYERS:
+        for layer in hand_layer_files.LAYERS:
             self.assertIsInstance(hand_layers.read(layer), dict, layer)
 
 
@@ -210,12 +213,12 @@ def code_strings(tree):
 
 class OneReader(unittest.TestCase):
     def test_no_second_reader(self):
-        # a path to a hand layer's file (a string ending in its name, no spaces: not a log line) only in bake/hand_layers.py
+        # a path to a hand layer's file (a string ending in its name, no spaces: not a log line) only in bake/shared/hand_layer_files.py
         found = []
         for folder, _dirs, files in (w for top in (TOOLS, os.path.join(ROOT, "bake")) for w in os.walk(top)):
             for name in files:
                 path = os.path.join(folder, name)
-                if not name.endswith(".py") or path == hand_layers.__file__:
+                if not name.endswith(".py") or path == hand_layer_files.__file__:
                     continue
                 with open(path, encoding="utf-8") as handle:
                     tree = ast.parse(handle.read(), path)
@@ -223,7 +226,7 @@ class OneReader(unittest.TestCase):
                     text = node.value.strip()
                     if not any(c.isspace() for c in text) and any(text.endswith(layer) for layer in GUARDED):
                         found.append("%s:%d %r" % (os.path.relpath(path, ROOT), node.lineno, text))
-        self.assertEqual(found, [], "read the hand layers through bake/hand_layers.py (BAKE.8)")
+        self.assertEqual(found, [], "read the hand layers through bake/inputs/hand_layers.py (BAKE.8); their names stand only in bake/shared/hand_layer_files.py")
 
     def test_no_swallowed_errors(self):
         for module in ("hand.py", "story.py"):

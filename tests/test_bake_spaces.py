@@ -1,4 +1,4 @@
-"""The bake answer's contract (BAKE.19): every key bake/spaces.py reads of found.json's `bake` section is in
+"""The bake answer's contract (BAKE.19): every key bake/inputs/spaces.py reads of found.json's `bake` section is in
 data/schemas/bake_answer.json, the shape BakeAnswer.of() (bake/steps/bake_answer.gd) writes and tests/found_fresh_smoke.gd
 holds it to. A fixture made from the schema alone is read through spaces_of() and bake_paths(); the keys asked for are
 recorded and compared with the schema's.
@@ -101,7 +101,7 @@ class BakeAnswerContract(unittest.TestCase):
     def test_a_cellars_storey_reaches_the_bake(self):
         """FIX.716 (b): the answer's `storey` is carried into the bake's levels, so miniature_levels() digs the cellar under its land (s1130k's
         bake dropped it here: 9175 A Hidden Cellar stood on 9174 Flimsy Hut's floor, the way down climbed nothing)."""
-        from bake import miniature_levels
+        from bake.inputs import miniature_levels
         answer = {"realised": {"1": [0, 0, 1, 1, 0], "2": [0, 0, 1, 1, -1]},
                   "levels": {"1": {"space": "s", "lift": 0.0, "storey": 0}, "2": {"space": "s", "lift": -4.6, "storey": -1}},
                   "spaces": {"s": {"floor_by": "room", "front_room": "1"}}}

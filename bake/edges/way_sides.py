@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import folk, wall_kits
+from bake import wall_kits
+from bake.inputs import folk
 from bake.edges import door_look, kit_face, portal_look, way_opening
 from bake.room_facts.catalogue import SIDES
 from bake.room_facts.layout import WORLD

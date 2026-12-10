@@ -43,7 +43,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared.common import PROJECT as ROOT  # noqa: E402
-from bake import gem_nodes, hand_layers, socket_bed, socket_fit
+from bake import gem_nodes, socket_bed, socket_fit
+from bake.inputs import hand_layers
 from bake.shared import mapxml  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.surface_recipe import CLASS_OF  # noqa: E402
@@ -98,7 +99,7 @@ def map_rooms(map_path=None):
 
 
 def found_spaces(path=FOUND):
-    """{space id: {"rooms", "portals"}} of found.json's bake spaces (bake/spaces.py spaces_of()'s shape for the nodes)."""
+    """{space id: {"rooms", "portals"}} of found.json's bake spaces (bake/inputs/spaces.py spaces_of()'s shape for the nodes)."""
     spaces = (_json(path).get("bake") or {}).get("spaces") or {}
     return {k: {"rooms": {str(r) for r in v.get("rooms") or ()}, "portals": [{"room": str(p["room"]), "dir": p["dir"], "to": str(p.get("to", ""))}
                                                                             for p in v.get("portals") or () if "room" in p and "dir" in p]}

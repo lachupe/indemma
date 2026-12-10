@@ -60,7 +60,7 @@ def walked_pairs(rooms, bridges):
 
 
 def apply_walks(pairs, grades):
-    """The hand's walks (bake/hand.py walk_grades(): {frozenset({a, b}): grade}) on walked_pairs()'s `pairs` (changed in place): each named pair's
+    """The hand's walks (bake/inputs/hand_readers.py walk_grades(): {frozenset({a, b}): grade}) on walked_pairs()'s `pairs` (changed in place): each named pair's
     info gets its `grade`, which corridor() walks at where it is gentler than the rooms' class; a climbed pair keeps its climb. Returns the
     pairs given a grade."""
     done = 0

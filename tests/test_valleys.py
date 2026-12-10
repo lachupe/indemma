@@ -148,7 +148,7 @@ class OpenEnds(unittest.TestCase):
 
 class CourseCurve(unittest.TestCase):
     def test_a_course_is_a_curve_through_its_points(self):
-        from bake.hand import smooth_line
+        from bake.inputs.hand_readers import smooth_line
         hand = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (4.0, 2.5), (4.5, 5.0)]       # a router's cell-by-cell zigzag
         curve = np.array(smooth_line(hand))
         for x, y in hand:

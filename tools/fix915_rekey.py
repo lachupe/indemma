@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import map_rekey  # noqa: E402
 from bake.shared import keys, paths  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
-from bake.pandora_survey import load_mmapper  # noqa: E402
+from bake.inputs.pandora_survey import load_mmapper  # noqa: E402
 
 # The old forms: `local:` then a 64-hex export hash or a lower-case salt, then the map id; and `fp:` and a fingerprint. Not part
 # of a longer token.

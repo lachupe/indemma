@@ -27,7 +27,9 @@ import collections
 import json
 import os
 import re
-from bake import hand_layers, side_hand
+from bake import side_hand
+from bake.inputs import hand_layers
+from bake.shared import hand_layer_files
 from bake.shared import words  # noqa: E402  (the hand's layers, BAKE.8)
 
 from bake.shared import paths as store_paths  # noqa: E402
@@ -237,7 +239,7 @@ SET_IN_ANGLE = 84.0                                # a set-in room's sides are f
 def set_in_facts(path):
     """The hand's `set_in` statements (heights_hand.json, SPEC section 5; tools/world_bake.py story_set_in() makes their orders): on each
     named side of each named room the land goes up by `by_at_least` as a face, a hand fact. [(room, letter, fact)]; a statement missing
-    its rooms, sides, height or provenance gives none (the bake lists it refused). `path`: the bake's --statements (bake.hand_layers)."""
+    its rooms, sides, height or provenance gives none (the bake lists it refused). `path`: the bake's --statements (bake.inputs.hand_layers)."""
     out = []
     for raw in hand_layers.statements(path):
         if not isinstance(raw, dict) or raw.get("kind") != "set_in":
@@ -290,16 +292,16 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     """{room id (str): {letter: fact}} and the counts. `statements`: the hand's height statements (the bake's --statements; None: the
     shipped layer). A fact: {"way": "up"|"down", "height", "angle", "kind", "source", "basis",
     "quote", "sentence", "height_why"}; one per side, the strongest source winning, then the higher height."""
-    from bake import pandora_match as pm
-    from bake import readings as room_readings
+    from bake.inputs import pandora_match as pm
+    from bake.inputs import reading_store
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     mm = pm.load_mmapper(map_path)
-    readings = room_readings.load_readings(mm, readings_dir)
+    readings = reading_store.load_readings(mm, readings_dir)
     keys = pm.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
-    from bake import sky as room_sky
+    from bake.inputs import sky as room_sky
     skies = room_sky.Skies(keys, {i: r.get("terrain", "") for i, r in mm.items()}, room_sky.recorded())   # room.sky's record (found.json)
     counts = collections.Counter()
     facts = collections.defaultdict(dict)
@@ -337,7 +339,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                 continue
             offer(i, letter, fact)
             counts["hand cliff"] += 1
-    statements = statements or hand_layers.path_of("heights")
+    statements = statements or hand_layer_files.path_of("heights")
     for room, letter, fact in set_in_facts(statements):
         i = next((k for k in (room, int(room) if room.isdigit() else None) if k is not None and k in mm), None)
         if i is None:
@@ -482,9 +484,9 @@ def terrain_facts(map_path, have, table_path, mm=None, by_key=None):
     the counts. Read from the side table (`table_path`: the bake folder's side_kinds.json); a side with a room across (any room in the cell beyond, same level) or a way through it
     gets none. `mm` and `by_key` (overlay key -> room) the map's where given (a test's made-up map)."""
     import zlib
-    from bake import readings_sides as rs
-    from bake import room_reading as rr
-    from bake import drawn_rooms as rd
+    from bake.inputs import readings_sides as rs
+    from bake.inputs import room_reading as rr
+    from bake.inputs import drawn_rooms as rd
     counts = collections.Counter()
     if not os.path.exists(table_path):
         counts["no side table"] += 1
