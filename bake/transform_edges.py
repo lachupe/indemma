@@ -36,7 +36,6 @@ LAYOUT, LAYOUT_SPACE, META = "layout_room", "layout_space", "meta"
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
-RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")

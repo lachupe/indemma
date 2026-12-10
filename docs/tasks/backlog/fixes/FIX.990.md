@@ -37,9 +37,17 @@ Its numbered ID was reserved through origin.
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: ticket only
-Implemented: nothing; P3 intake only
-Validation: duplicate search only; no tests, bake or store mutation
-Next action: leave queued at P3
-Blockers / unverified: no orphan count or runtime reproduction supplied
+Updated: 2026-12-10 (bug fixes session, review of Codex's slice)
+Commit: WIP on `fix/990-orphan-kinds` (not for landing)
+Implemented (Codex): per-step `pieces` / `piece_families` in bake/manifest.py STEP_CODE, manifest.piece_owner(), Tx.prune_orphan_kinds()
+at bake begin; transform_edges.RETIRED and its test removed.
+Validation: tests.test_piece_store green (10). Review, read-only against the local stores: piece_owner() names no owner for
+`room_fact_reads`, a live kind (transform_rooms.READS, 30035 pieces in the landing store), so the prune would delete it at every bake
+begin. Every other kind it finds orphaned is retired for real (edge_named/edge_rank/edge_view/front_stair, the land.land.*.inputs/result
+pieces last written at seq ~400, solve_regions.window).
+Next action: before landing, the table must not be able to drift. A hand list of kinds that deletes whatever it misses turns a forgotten
+entry into silent data loss. Make the declared owner the guard: Tx._guard() takes the owner from manifest.piece_owner() (not from
+the first row written), and a put of a kind no step declares raises. Then the prune and the guard read one table, and a new kind fails
+its first bake instead of being dropped at the next. That changes the store's guard for every writer (and the tests' made-up kinds), and
+it touches bake/ files PERF.91's folder move shifts: agree it with Bake reshaping first. Add `room_fact_reads` to the rooms row.
+Blockers / unverified: PERF.91's bake folder move (ask Bake reshaping before touching bake/store.py, bake/manifest.py).

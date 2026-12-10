@@ -185,43 +185,90 @@ BAKE_TOOLS = "bake/tools/"
 
 class StepCode(NamedTuple):
     """One step's code: `python` entry modules (their import graph, `stop` not entered), `godot` scripts (godot_sums()), `data` files
-    by their bytes, `skip_ingested`: the Godot reach less the files the ingest holds as pieces (an input of the step, not its code)."""
+    by their bytes, `skip_ingested`: the Godot reach less the files the ingest holds as pieces (an input of the step, not its code).
+    `pieces` names its output kinds. A `piece_families` pattern captures the concrete owner of a parameterized kind."""
     python: tuple = ()
     stop: tuple = STOP
     godot: tuple = ()
     data: tuple = ()
     skip_ingested: bool = False
+    pieces: tuple = ()
+    piece_families: tuple = ()
 
 
-_SIDES = StepCode(("bake.side_pieces",))
+_SIDES = ("bake.side_pieces",)
 STEP_CODE = {
-    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
-    "people": StepCode(CODE["people"], CODE_STOP["people"]),
+    "facts": StepCode(CODE["facts"], CODE_STOP["facts"],
+                      data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json"), pieces=("fact",)),
+    "people": StepCode(CODE["people"], CODE_STOP["people"], pieces=("people",)),
     "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
         "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
         "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
-        "data/model_doors.json")),
-    "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
-    "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
-    "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd")),
+        "data/model_doors.json"), pieces=("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model",
+                                         "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact")),
+    "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",), pieces=("land_asked", "land_answer")),
+    "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"],
+                             pieces=("layout_room", "layout_space", "layout_stair")),
+    "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd"),
+                       pieces=("baked_layout", "baked_room", "baked_space", "baked_ground", "baked_export")),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
         "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
-        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
-    "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
-    "paint": StepCode(("bake.paint_stage",)),
-    "land": StepCode(CODE["world"], CODE_STOP["world"]),
-    "surface": StepCode(CODE["world"], CODE_STOP["world"]),
-    "mountain": StepCode(("bake.mountain",)),
-    "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
-    "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
-    "side_census": _SIDES, "side_census_view": _SIDES,
+        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json"),
+                      pieces=("room_fact",)),
+    "planes": StepCode(CODE["planes"], CODE_STOP["planes"], piece_families=(
+        r"(planes\..+)\.(?:room|ledge|ctx|tile|tile_in|order|plane)",
+        r"(planes\..+\.(?:room_planes\.solve|join\.(?:banks|ways|mouths|decks_banks)))",
+        r"(planes\..+\.join_sheet)\.sheet",
+        r"(planes\..+\.join_window)\.window",
+    )),
+    "paint": StepCode(("bake.paint_stage",), piece_families=(r"(paint\..+)\.(?:ctx|tile|tile_in)",)),
+    "land": StepCode(CODE["world"], CODE_STOP["world"], piece_families=(r"(land\..+\.(?:real|trial-a|trial-b))\.area",)),
+    "surface": StepCode(CODE["world"], CODE_STOP["world"], pieces=(
+        "surface_tile", "surface_border", "surface_crag_band", "surface_blade_band", "surface_river", "surface_drain",
+        "land_block", "land_block_stamp", "surface_plate", "surface_room_cuts", "surface_corridor", "surface_lip_line",
+        "surface_fill_hole", "water_reach", "water_window", "water_lines", "water_sheet",
+    )),
+    "mountain": StepCode(("bake.mountain",), pieces=("mountain_block",)),
+    "side_view": StepCode(_SIDES, pieces=("side_view:key", "side_view:land", "side_view:world", "side_view:global")),
+    "side_first": StepCode(_SIDES, pieces=("side_first:cand",)),
+    "side_plan": StepCode(_SIDES, pieces=("side_plan:given",)),
+    "side_laid": StepCode(_SIDES, pieces=("side_laid:cand",)),
+    "side_models": StepCode(_SIDES, pieces=("side_models:size",)),
+    "frame_land": StepCode(_SIDES, pieces=("frame_land:out",)),
+    "frame_land_view": StepCode(_SIDES, pieces=("frame_land_view:in", "frame_land_view:common")),
+    "frame_storeys": StepCode(_SIDES, pieces=("frame_storeys:out",)),
+    "frame_storeys_view": StepCode(_SIDES, pieces=("frame_storeys_view:in", "frame_storeys_view:common")),
+    "side_census": StepCode(_SIDES, pieces=("side_census:out",)),
+    "side_census_view": StepCode(_SIDES, pieces=("side_census_view:in", "side_census_view:common")),
     "ground_owners": StepCode(CODE["ground_owners"], CODE_STOP["ground_owners"]),
 }
 
 
 TOOL_CODE = {
-    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.manifest")),
+    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.manifest"), pieces=("verify_verdict",),
+                       piece_families=(r"(verify\.sheet)\.window",)),
 }
+
+
+_STORE_WRITERS = {
+    "ingest": StepCode(pieces=("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry")),
+    "solve_regions": StepCode(piece_families=(r"(solve_regions\..+\.(?:real|trial-a|trial-b))\.window",)),
+}
+
+_PIECE_OWNERS = {kind: step for table in (STEP_CODE, TOOL_CODE, _STORE_WRITERS)
+                 for step, row in table.items() for kind in row.pieces}
+_PIECE_FAMILIES = tuple(re.compile(pattern) for table in (STEP_CODE, TOOL_CODE, _STORE_WRITERS)
+                        for row in table.values() for pattern in row.piece_families)
+
+
+def piece_owner(kind):
+    if kind in _PIECE_OWNERS:
+        return _PIECE_OWNERS[kind]
+    for family in _PIECE_FAMILIES:
+        match = family.fullmatch(kind)
+        if match:
+            return match[1]
+    return None
 
 
 class UnknownStep(KeyError):

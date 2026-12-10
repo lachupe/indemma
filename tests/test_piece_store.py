@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import store as store_mod  # noqa: E402
+from bake import manifest, store as store_mod  # noqa: E402
 
 
 class Store(unittest.TestCase):
@@ -44,6 +44,30 @@ class Store(unittest.TestCase):
             self.assertIsNone(tx.get("land", "r2"), "rolled back")
             with self.assertRaises(store_mod.WrongOwner):
                 tx.remove("land", "r1", "stage2")
+
+    def test_pruning_drops_only_kinds_with_no_current_owner(self):
+        owned, orphan = "people", "test_retired_kind"
+        owner = manifest.piece_owner(owned)
+        with self.store.tx() as tx:
+            tx.put(owned, "a", {"count": 1}, owner)
+            tx.put(owned, "b", {"count": 2}, owner)
+            tx.put(orphan, "a", {"count": 3}, owner)
+            outputs = [(owned, "a"), (owned, "b")]
+            tx.set_made(owner, "call", [*outputs, (orphan, "a")])
+            original_seq = tx.seq
+
+        with self.store.tx() as tx:
+            tx.prune_orphan_kinds(manifest.piece_owner)
+            self.assertEqual(tx.changed([orphan], 0), [])
+            self.assertEqual(tx.all(owned), {"a": {"count": 1}, "b": {"count": 2}})
+            self.assertEqual(tx.changed([owned], original_seq), [])
+            self.assertEqual(tx.made(owner, "call"), outputs)
+            self.assertEqual(tx.puts["removed"], 1)
+
+        with self.store.tx() as tx:
+            before = tx.db.total_changes
+            tx.prune_orphan_kinds(manifest.piece_owner)
+            self.assertEqual(tx.db.total_changes, before)
 
     def test_a_second_write_in_one_transaction(self):
         with self.assertRaises(store_mod.SecondWrite) as caught:

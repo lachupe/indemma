@@ -167,6 +167,19 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def prune_orphan_kinds(self, piece_owner):
+        kinds = self.db.execute("SELECT kind FROM piece UNION SELECT kind FROM made").fetchall()
+        for (kind,) in kinds:
+            if piece_owner(kind) is not None:
+                continue
+            deleted = self.db.execute(
+                "INSERT INTO journal SELECT ?, kind, key, by, hash, NULL FROM piece "
+                "WHERE kind=? AND hash IS NOT NULL", (self.seq, kind))
+            self.puts["removed"] += deleted.rowcount
+            self.db.execute("DELETE FROM made WHERE kind=?", (kind,))
+            self.db.execute("DELETE FROM piece WHERE kind=?", (kind,))
+            self.owners.pop(kind, None)
+
     def get(self, kind, key):
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return load(row[0]) if row is not None and row[0] is not None else None

@@ -74,10 +74,11 @@ def first_difference(name, a, b):
 
 
 def begin(map_path, work, out, readings=None):
-    from bake import ingest
+    from bake import ingest, manifest
     store = _store()
     try:
         with store.tx() as tx:
+            tx.prune_orphan_kinds(manifest.piece_owner)
             ingest.ingest(tx, map_path, readings)
             tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('bake_begin', ?)", (tx.seq,))
             seq = tx.seq
