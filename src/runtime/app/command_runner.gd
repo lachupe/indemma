@@ -50,9 +50,8 @@ var _target_pick: int = -1
 var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
-## The rules files as last read or written, path -> "modified:size" ("" for none): a file changed on disk since (by
-## hand, while the game runs) is read again within a second (poll_rules()).
 var _stamps: Dictionary[String, String] = {}
+var _mirrored: bool = false
 var _poll := Timer.new()
 const POLL_S: float = 1.0
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
@@ -162,8 +161,8 @@ func _init(explorer_ports: Contexts) -> void:
 		room_menu.show_room_context(point), "Windows", "Room menu")
 	add("reload", "#reload: read the rules files again", func(_a: String, _c: Dictionary) -> void: reload(true), "Rules", "Reload the rules")
 	add("import", "#import [FILE]: take in the #alias, #bind, #var, #action and #gag lines"
-		+ " of a file (import.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
-	add("export", "#export [FILE]: write every rule to one file (export.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
+		+ " of a file (import.txt in the config folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
+	add("export", "#export [FILE]: write every rule to one file (export.txt in the config folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
 	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
@@ -181,6 +180,8 @@ func _init(explorer_ports: Contexts) -> void:
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
 	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; the cell's picker does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
+	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
+	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
@@ -188,6 +189,10 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+
+func quick_reply(reply: QuickButtons.Reply) -> void:
+	if not reply.text.is_empty():
+		engine.said.emit(reply.text, reply.bad)
 
 ## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
@@ -321,6 +326,7 @@ func setup() -> void:
 		cells.run_cell = run_cell
 		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
 	ports.ui.hud.action_bar.engine = engine
+	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
 	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	# The command line reads Escape before the explorer does (its own _input): it asks the contexts here.
@@ -934,72 +940,69 @@ static func over_gui(viewport: Viewport) -> bool:
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
-## Reads the Core profile and the Character profile of `character` ("" for none) from the rules' folder; the
-## session's variables start from them. What could not be read is said in the Info tab and kept for the window.
 func load_rules(character: String) -> void:
 	var switched: bool = character != character_name
 	character_name = character
 	for line: String in RulesMigration.run(root):
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
-	var core := InputProfile.new()
-	var mine := InputProfile.new(character)
-	problems = core.load_from(root)
-	if not character.is_empty():
-		problems.append_array(mine.load_from(root))
+	if not _mirrored:
+		ConfigTree.mirror(root)
+		_mirrored = true
+	engine.tree.root = root
+	engine.tree.notices = []
+	var core: InputProfile = engine.tree.read_core()
+	var mine: InputProfile = engine.tree.read_character(character)
+	problems = engine.tree.notices.duplicate()
 	engine.core = core
 	engine.character = mine
-	# What the Core and the Character include (FEAT.394), laid under each; a cycle or a missing file is a notice.
-	engine.includes.root = root
 	problems.append_array(engine.restack())
 	engine.start_vars(switched)
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 
-## Every Binding laid into the resolver: the shipped layers of `preset`, Core, Character (the combos among them: KeyPresses
-## asks the resolver). Returns what the resolver refused, one line each.
-func lay_bindings(preset: String) -> PackedStringArray:
+func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
 	resolver.group_of = engine.group_of
-	engine.shipped = resolver.shipped(preset)
+	engine.shipped = ConfigTree.system()
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
-	return resolver.lay(engine.own_layers(), preset)
+	return resolver.lay(engine.own_layers())
 
-## The rules changed by a Client command or the window: saved, and the keys laid again.
+func take_preset(preset: String) -> void:
+	var named: String = "keys-" + preset
+	if preset.is_empty() or engine.tree.include_path(named).is_empty() or engine.core.includes.has(named):
+		return
+	engine.run_client("include", named)
+
 func on_changed(_kind: String, layer: InputProfile) -> void:
 	save(layer)
 	if _kind in ["bindings", "includes"]:
 		main_menu.load_key_layers()
 
 func save(layer: InputProfile) -> void:
-	for line: String in layer.save_to(root):
+	for line: String in engine.tree.save(layer):
 		engine.said.emit("Rules: " + line, true)
 	_stamps = rules_stamps()
 
-## The rules files of the Core profile and of the character's, each with its stamp ("" where there is none).
 func rules_stamps() -> Dictionary[String, String]:
 	var stamps: Dictionary[String, String] = {}
-	for layer: InputProfile in [InputProfile.new(), InputProfile.new(character_name)] if not character_name.is_empty() else [InputProfile.new()]:
-		for kind: String in InputProfile.KINDS:
-			var path: String = layer.path_of(kind, root)
-			var stamp: String = ""
-			if FileAccess.file_exists(path):
-				var file := FileAccess.open(path, FileAccess.READ)
-				stamp = "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
-			stamps[path] = stamp
-	# The player's own include files too (FEAT.394), as last laid.
+	var paths: PackedStringArray = [ConfigTree.core_path(root)]
+	if not character_name.is_empty():
+		paths.append(ConfigTree.character_path(root, character_name))
 	for layer: InputProfile in engine.own_layers():
-		if not layer.path.is_empty() and layer.path.begins_with(root):
-			var file := FileAccess.open(layer.path, FileAccess.READ)
-			stamps[layer.path] = "%d:%d" % [FileAccess.get_modified_time(layer.path), file.get_length() if file != null else -1]
+		if layer.path.begins_with(root) and layer.path not in paths:
+			paths.append(layer.path)
+	for path: String in paths:
+		var stamp: String = ""
+		if FileAccess.file_exists(path):
+			var file := FileAccess.open(path, FileAccess.READ)
+			stamp = "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
+		stamps[path] = stamp
 	return stamps
 
-## Once a second: the rules files changed on disk since they were last read or written (an editor's save while the
-## game runs) are read again, and the keys laid again, as #reload does; Info says which. True where they were.
 func poll_rules() -> bool:
 	var now: Dictionary[String, String] = rules_stamps()
-	# Nothing read yet: what stands now is the start, not a change.
 	if _stamps.is_empty():
 		_stamps = now
 		return false
@@ -1015,7 +1018,6 @@ func poll_rules() -> bool:
 		": " + "; ".join(problems) if not problems.is_empty() else ""])
 	return true
 
-## #reload, Game › Rules › Reload: the rules' files read again (actions and Gags among them), the keys laid again.
 func reload(say: bool = false) -> void:
 	main_menu.load_key_layers()
 	if say:
@@ -1025,7 +1027,7 @@ func file_in_folder(args: String, fallback: String) -> String:
 	var name: String = args.strip_edges()
 	if name.is_empty():
 		name = fallback
-	return name if name.is_absolute_path() or name.begins_with("user://") else root.path_join(name)
+	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
 
 ## #import [FILE]: the #alias, #bind, #var, #action and #gag lines of a file into the Core profile (-char: the Character's).
 func import_file(args: String) -> void:
@@ -1058,6 +1060,7 @@ func import_file(args: String) -> void:
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
 	var path: String = file_in_folder(args, "export.txt")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var written: Error = AtomicFile.write_text(path, engine.core.all_text() + ("\n" + engine.character.all_text() if not engine.character.character.is_empty() else ""))
 	if written != OK:
 		engine.said.emit("#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)], true)
@@ -1076,9 +1079,9 @@ func load_map(path: String) -> void:
 	else:
 		map_picker.file_selected.emit(path.strip_edges())
 
-## #rules and the Keys and aliases window's footer: the rules folder in the system's file manager (the player's own click asks for it).
 func open_folder() -> void:
-	OS.shell_open(ProjectSettings.globalize_path(root))
+	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
+	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
 
 ## The Keys and aliases editor (also the Locked fallback: the menu's entry, #window keys and Ctrl+Shift+Esc): the Settings
 ## window's tab where MainMenu set `open_keys` (FIX.458), else a window of its own.
@@ -1109,7 +1112,6 @@ func on_dialog_asked(what: String) -> void:
 		"reload": reload(true)
 		"reset": reset_bindings()
 
-## Every Binding of the Core and the Character profile taken away: the keys as shipped (the preset stays).
 func reset_bindings() -> void:
 	engine.core.bindings.clear()
 	save(engine.core)

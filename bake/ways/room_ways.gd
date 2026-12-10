@@ -451,11 +451,13 @@ static func seams(depths: Array[float]) -> Array[Rect2]:
 			result.append(Rect2(middle - extent, extent * 2.0))
 	return result
 
-static func fits(rect: Rect2, depths: Array[float]) -> bool:
+static func inner(depths: Array[float]) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
-	var inner := Rect2(-half + depths[0], -half + depths[1], Grid.SIZE - depths[0] - depths[2],
-		Grid.SIZE - depths[1] - depths[3])
-	if not inner.grow(0.05).encloses(rect):
+	return Rect2(-half + depths[0], -half + depths[1], Grid.SIZE - depths[0] - depths[2], Grid.SIZE - depths[1] - depths[3])
+
+static func fits(rect: Rect2, depths: Array[float]) -> bool:
+	var room: Rect2 = inner(depths)
+	if room.size.x <= 0.0 or room.size.y <= 0.0 or not room.grow(0.05).encloses(rect):
 		return false
 	for spot: Vector2 in PEOPLE:
 		if rect.intersects(Rect2(Vector2(spot.x, -spot.y) - Vector2(PERSON, PERSON), Vector2(PERSON, PERSON) * 2.0)):

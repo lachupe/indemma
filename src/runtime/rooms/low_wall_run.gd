@@ -81,7 +81,7 @@ static func timber_rail() -> Mesh:
 				WallPieces.toned(WallPieces.WOOD_DARK, 0.95))
 		WallPieces.box(st, Vector3(0.0, 0.45, 0.11), Vector3(2.0 * half - post * 2.0, 0.16, 0.1), WallPieces.toned(WallPieces.WOOD_DARK, 0.95))
 		WallPieces.box(st, Vector3(0.0, RAIL_HEIGHT - 0.07, 0.0), Vector3(2.0 * half, 0.14, 0.36), WallPieces.toned(WallPieces.WOOD_DARK, 0.92))
-		var made: ArrayMesh = st.commit()
+		var made: ArrayMesh = GpuReadback.made(st)
 		made.surface_set_material(0, MaterialLibrary.standard(Color.WHITE))
 		made.resource_name = "low_wall_run_timber_rail"
 		return made)

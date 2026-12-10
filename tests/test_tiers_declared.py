@@ -48,6 +48,14 @@ class Checker(unittest.TestCase):
         (self.tests / "c_smoke.gd").write_text("extends X\n# tier: fast\n")
         self.assertTrue(any("c_smoke.gd has no" in p for p in tiers.check(self.tests)))
 
+    def test_world_header_is_readonly_on_the_second_line(self):
+        (self.tests / "a_smoke.gd").write_text("# tier: fast own\n# world: readonly\nextends X\n")
+        self.assertEqual(tiers.check(self.tests), [])
+        (self.tests / "a_smoke.gd").write_text("# tier: fast own\n# world: shared\nextends X\n")
+        self.assertTrue(any("is not `# world: readonly`" in p for p in tiers.check(self.tests)))
+        (self.tests / "a_smoke.gd").write_text("# tier: fast own\nextends X\n# world: readonly\n")
+        self.assertTrue(any("not the second line" in p for p in tiers.check(self.tests)))
+
     def test_disagreement_fails(self):
         (self.tests / "a_smoke.gd").write_text("# tier: fast\nextends X\n")
         self.assertTrue(any(p.startswith("a_smoke: header says") for p in tiers.check(self.tests)))

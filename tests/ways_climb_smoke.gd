@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # A way up climbs (FIX.716, FEAT.272): wherever a room has an exit up to a room drawn in the same frame, the room it goes up to
 # stands over it on the floors the game draws (GroundHeight.room_floor()), never under it, and by more than a token step. The rule
@@ -26,12 +28,11 @@ static func least_rise(layout: MapLayout, low: String, high: String) -> float:
 	return LEAST_RISE * minf(layout.scale_of(low), layout.scale_of(high))
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(result)
 	var layout: MapLayout = result.layout
 	var catalogue: MapCatalogue = result.catalogue
 	var pairs: int = 0

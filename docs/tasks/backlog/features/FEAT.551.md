@@ -58,3 +58,35 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.532's blows
 Blockers / unverified: FEAT.532 (ShotVoices); typed kinds for special attacks in mumetext
+
+## Built, slice 1 (2026-12-09, branch feat/mob-voices-551)
+
+The user, 2026-12-09 (verbatim): "Undead sounds". Built as the first slice of the whole mechanism, undead first.
+
+- Moments: attack (on the mob's swing), hurt (a blow lands on it), death (new signal CombatDirector.slain, emitted
+  where the death is staged). Not yet: notice, idle, heavy hurt, special attacks (need typed kinds).
+- Voice: data/audio/mob_cries.json maps the mob database's race to a kind or kind.voice; MobVoices.voice_of (fact
+  sound.mob_voice); the event is mob.<moment>.<voice> and the catalogue's longest prefix gives the kind's cry where
+  a voice has none (a bear's death is the beast's).
+- Voices with files (assets/sounds/mob, 47 takes of 1 s at most): undead (also spirits), beast (plain), wolf (warg,
+  dog, fox), bear, boar, rat, bat, bird, insect (spiders too), orc, troll (giants, dragons), person (men, elves,
+  dwarves, hobbits: one man's voice).
+- Played by FightSounds at the mob; a mob rests between cries (attack 4 s, hurt 1.5 s); in a busy fight the cries
+  of fights that are not yours or your group's are dropped.
+- Fable's decisions (the user away): races with no fitting file are silent, not growling (plants, statues, fish,
+  deer, horses, cattle, sheep, snakes, frogs, ents); a name the mob database lacks (other players) is silent, so
+  the acceptance line "never silent" is not met for those and stays open; women among person mobs use the man's
+  voice until MUME's gender is read.
+- Files chosen by their authors' names and by measurement, not heard by Fable. Listen:
+  https://claude.ai/artifact/VyGLHuhUg5A9SpWTRD6krd
+- The user's listen, 2026-12-09 (verbatim): "person attack two sounds like "feuer", not the best". Swapped for a
+  short grunt (attack4, 0.3 s: too short to be a word).
+- The user, 2026-12-09 (verbatim): "person death "game over" also". Swapped for the pack's wordless death cry (death0).
+
+### The user's listening, third round (2026-12-09)
+
+The user: "undead death and hurt feel like swapped places." "beast hurt 2 - silly, remove" "wolf death 1 has some
+interference noises over it."
+
+Done: the undead hurt and death takes changed places; the beast keeps one hurt take; the wolf's death is one take, the
+howl of the creature pack, the noisy one is gone.

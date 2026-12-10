@@ -74,7 +74,7 @@ static func make(look: String, vertical: int = 0) -> ArrayMesh:
 		var at: float = tail + LENGTH * 0.24
 		# The stroke across the tail.
 		_strip(surface, colour, vertical, lift, Vector2(-HEAD * 0.4 - grow, at), Vector2(HEAD * 0.4 + grow, at), STROKE + 2.0 * grow)
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 ## A point of the mark's plane: `p.x` across, `p.y` along the arrow (tip positive); `lift` out of the plane.
 static func _point(vertical: int, p: Vector2, lift: float) -> Vector3:

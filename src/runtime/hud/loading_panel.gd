@@ -25,6 +25,7 @@ const LINGER: float = 4.0
 const LINGER_FAILED: float = 10.0
 ## The space between the line and the screen's edges, and between it and the action block in play.
 const MARGIN: float = 12.0
+const DETAILS_Z: int = 2
 ## The line's height (guide 8.7).
 const LINE: float = 28.0
 ## The most the line is wide in play, over the action block (Q6).
@@ -38,9 +39,6 @@ const TITLES: PackedStringArray = ["Starting Indemma · 100 %", "Loading the map
 	"The map did not load"]
 ## Where the steps are read from (bind()).
 var monitor: StartupMonitor
-## The window the line keeps clear of while it is up: the profile screen (set by MapExplorer; windows stand above the
-## band by themselves now).
-var beside_of: Control
 ## What the line stands above in play: the action bar's row, Target and Door lines included (set by MapExplorer). While
 ## it shows, a character is in and the line stands over it; while not, the line runs along the bottom edge.
 var above_of: Control:
@@ -122,6 +120,7 @@ func build_details() -> void:
 	details.name = "StartupDetails"
 	details.visible = false
 	details.top_level = true
+	details.z_index = DETAILS_Z
 	HudStyle.window_ground(details, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(details, &"compact")
 	var column := VBoxContainer.new()
@@ -355,13 +354,33 @@ func place() -> void:
 			board.windows.place_all.call_deferred()
 			board.place_sheet.call_deferred()
 	if details.visible:
-		# The user, 2026-12-04: "Start-up details window is jerkin and changing the sizee every time it's strings
-		# change": while open it only grows (a step's words come and go every tick), so it stands still.
 		details.reset_size()
 		_details_size = _details_size.max(details.get_combined_minimum_size())
 		var room := Vector2(screen.x, screen.y - WindowPlace.bottom_band())
 		details.size = _details_size
-		details.position = ((room - _details_size) * 0.5).max(Vector2.ZERO).round()
+		details.position = details_corner(room)
+
+func details_corner(room: Vector2) -> Vector2:
+	var middle: Vector2 = ((room - _details_size) * 0.5).max(Vector2.ZERO).round()
+	var taken: Rect2 = windows_under(Rect2(middle, _details_size))
+	if not taken.has_area():
+		return middle
+	if room.x - taken.end.x >= _details_size.x + 2.0 * MARGIN:
+		return Vector2(roundf(taken.end.x + MARGIN), middle.y)
+	if taken.position.x >= _details_size.x + 2.0 * MARGIN:
+		return Vector2(roundf(taken.position.x - MARGIN - _details_size.x), middle.y)
+	return middle
+
+func windows_under(spot: Rect2) -> Rect2:
+	var taken := Rect2()
+	for node: Node in get_tree().get_nodes_in_group(HudStyle.WINDOW_GROUP):
+		var window := node as Control
+		if window == null or window == details or not window.is_visible_in_tree():
+			continue
+		var rect: Rect2 = window.get_global_rect()
+		if rect.intersects(spot):
+			taken = rect if not taken.has_area() else taken.merge(rect)
+	return taken
 
 ## The title's width, fixed at its widest words (TITLES) so that the bar does not move as the percent grows (before
 ## play; place()).

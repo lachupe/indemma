@@ -3,7 +3,7 @@ extends Node
 
 # The fight's cells (TODO 8.7, 8.11): which skill or spell stands in which slot, a bare `#slot N` pressing cell N
 # (press_slot(); the shipped F1-F12 and 1-4 bind it, FEAT.365), and the ring on a slot whose cast is under way. The
-# keys themselves are bindings (InputBindings, data/profiles/default/bindings.txt) that InputController runs; the
+# keys themselves are bindings (InputBindings, data/config/system/keys.txt) that InputController runs; the
 # guards a key had here stay as helpers it asks: nothing out of the game, under a window that shades the world
 # (modal_open()), or for a key that would type a character while a line is being typed (line_busy()).
 #

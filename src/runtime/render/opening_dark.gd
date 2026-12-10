@@ -77,7 +77,7 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> A
 	arrays[Mesh.ARRAY_COLOR] = rim
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 static func snapped_vector(v: Vector3) -> Vector3:

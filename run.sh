@@ -183,11 +183,6 @@ if (( supply_map )); then
   (( separator )) || set -- "$@" --
   set -- "$@" "--map=$MUME_MAP"
 fi
-# The game (not a script, a headless run, an import or the editor) may quit asking to be started again with the
-# renderer it has just written to user://renderer.cfg (src/runtime/render/renderer_choice.gd, docs/renderer-choice.md): exit
-# code 75 means start once more, with the same arguments, marked as restarted so that it cannot ask again. A start
-# again that dies of a signal within 10 s (Mobile crashing at boot) takes renderer.cfg away, so that the next
-# start is the project's own Forward+.
 game=1
 for argument in "$@"; do
   case "$argument" in
@@ -270,9 +265,9 @@ if (( code > 128 && code != 130 && code != 143 && SECONDS - started < 10 )); the
   name="$(grep -oP '^config/name="\K[^"]+' project.godot)"
   cfg="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/$name/renderer.cfg"
   if [[ -f "$cfg" ]]; then
-    mv -f "$cfg" "$cfg.failed"
-    echo "run.sh: the game died at once with the renderer it chose; $cfg moved to renderer.cfg.failed," \
-      "so the next start is Forward+ (Game > Renderer > Forward+ keeps it)" >&2
+    sed -i '/^renderer\/rendering_method=/d' "$cfg"
+    echo "run.sh: the game died at once with the renderer it chose; its line is out of $cfg," \
+      "so the next start comes up on Forward+ and takes the start ladder's next renderer" >&2
   fi
 fi
 exit "$code"

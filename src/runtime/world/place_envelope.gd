@@ -1046,7 +1046,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		arrays[Mesh.ARRAY_COLOR] = mist["colours"]
 		arrays[Mesh.ARRAY_INDEX] = mist["indices"]
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var veils := MeshInstance3D.new()
 		veils.name = "Mist"
 		veils.mesh = mesh
@@ -1061,7 +1061,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = canopy["points"]
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var dark := MeshInstance3D.new()
 		dark.name = "Canopy"
 		dark.mesh = mesh
@@ -1096,7 +1096,7 @@ static func mesh_node(label: String, points: PackedVector3Array, normals: Packed
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var node := MeshInstance3D.new()
 	node.name = label
 	node.mesh = mesh
