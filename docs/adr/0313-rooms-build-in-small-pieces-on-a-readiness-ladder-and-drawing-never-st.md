@@ -1,5 +1,5 @@
 # 0313 — Rooms build in small pieces on a readiness ladder, and drawing never stops the game's input and output
-Status: accepted
+Status: accepted; its queue order (decision 1) superseded by 0317
 Date: 2026-12-10   Decided by: the user
 Tags: perf, streaming, rooms, link, architecture   Tickets: PERF.88, PERF.89, PERF.90, FIX.993
 

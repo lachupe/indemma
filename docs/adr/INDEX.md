@@ -142,6 +142,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
 - [0313 — Rooms build in small pieces on a readiness ladder, and drawing never stops the game's input and output](0313-rooms-build-in-small-pieces-on-a-readiness-ladder-and-drawing-never-st.md) · accepted · perf, streaming, rooms, link, architecture
 - [0314 — Each bake step owns a code folder, and each kept piece is keyed by the code it ran](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md) · accepted · bake, store, perf, architecture
+- [0317 — The room you stand in is built whole first, then rooms by distance](0317-the-room-you-stand-in-is-built-whole-first-then-rooms-by-distance.md) · accepted · perf, streaming, rooms
 
 ## Land, layout and sides
 
@@ -416,7 +417,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0317
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -435,7 +436,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259
-- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313
+- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297
 - **security**: 0207
@@ -452,7 +453,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314
-- **streaming**: 0244, 0313
+- **streaming**: 0244, 0313, 0317
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
