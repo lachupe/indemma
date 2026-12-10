@@ -27,11 +27,18 @@ Fact and owner: input bindings -> InputBindings (FEAT.575 resolver); focus/edit 
 
 input_routing_smoke; quick_gate.
 
+## Decisions and evidence
+
+Cause of the four focus reds: FIX.1017 (2026-12-10) bound R to reply and F to flee in the shipped keys; retired_keys()
+still pressed F and R as keys bound to nothing, so R opened the reply prompt and its Whom field took Tab and Enter.
+The test now asks the resolver which of F, R, H, C and Tab are unbound in play and presses only those, so a later
+binding cannot make it stale. The stale lay([], "classic") lays shipped_include("keys-classic").
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing
-Validation: red on main: <storage>/tmp/hunt/main1/input_routing_smoke.log
-Next action: read the four focus failures first (they come before the stale call).
+Commit: fix/map-reds-1210
+Implemented: retired_keys asks the resolver; classic keys as an include
+Validation: input_routing_smoke green alone (2026-12-10)
+Next action: hand over with the batch.
 Blockers / unverified: none
