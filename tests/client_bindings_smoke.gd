@@ -42,8 +42,8 @@ func pure() -> void:
 	resolver.group_of = groups_of
 	var refused: PackedStringArray = resolver.lay([])
 	check(refused.is_empty(), "the shipped files lay with nothing refused: %s" % [refused])
-	var shipped: Array[InputProfile] = resolver.shipped()
-	check(shipped.size() == 2 and not shipped[0].bindings.is_empty(), "the default file and the preset are read")
+	var shipped: Array[InputProfile] = ConfigTree.system()
+	check(not shipped.is_empty() and not shipped[0].bindings.is_empty(), "the system files are read")
 	# A pad key and the navigation key it means with Num Lock off are two keys (the user, 2026-11-29: "Page_Up is a
 	# different key depending on numpad"): Keypad 9 by position whatever Num Lock says, PageUp only from its own key.
 	var pad_nine: InputBindings.Chord = InputBindings.parse_chord("Keypad 9")
@@ -150,7 +150,7 @@ func language() -> void:
 	engine.groups["slot"] = "Slots"
 	engine.help["window"] = "#window WHICH"
 	engine.help["slot"] = "#slot N"
-	engine.shipped = resolver.shipped()
+	engine.shipped = ConfigTree.system()
 	engine.check_bind = resolver.refusal
 	var said: Array[String] = []
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
@@ -174,13 +174,12 @@ func migration() -> void:
 	AtomicFile.write_text(folder.path_join("bindings.txt"), "#bind F5=#do large_map\n#bind F6=#do slot.3\n#bind F7=#close\n#bind F8=#do smart.do\n")
 	AtomicFile.write_text(folder.path_join("aliases-bob.txt"), "#alias kk=#keys;#do move.north\n")
 	var said: PackedStringArray = RulesMigration.run(folder)
-	var bound: String = FileAccess.get_file_as_string(folder.path_join("bindings.txt"))
-	# FEAT.394's pass adds `#include aza` to such a folder too (config_include_smoke checks it): not counted here.
-	var rewritten: int = Array(said).filter(func(line: String) -> bool: return not line.contains("#include")).size()
+	var bound: String = FileAccess.get_file_as_string(ConfigTree.core_path(folder))
+	var rewritten: int = Array(said).filter(func(line: String) -> bool: return line.contains("rewritten")).size()
 	check(rewritten == 2 and bound.contains("#bind F5=#window map") and bound.contains("#bind F6=#slot 3") and bound.contains("#bind F7=#dismiss"),
 		"#do, #close rewritten: %s" % bound)
 	check(bound.contains("F8=#print smart.do"), "an id with no command says so: %s" % bound)
-	check(FileAccess.get_file_as_string(folder.path_join("aliases-bob.txt")).contains("kk=#window keys;north"), "a character's aliases too")
+	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("kk=#window keys;north"), "a character's aliases too")
 	check(FileAccess.file_exists(folder.path_join("bindings.txt.bak")), "the file before is kept")
 	# FEAT.479 (the user, 2026-12-04: "Ctrl+P does not work"): a key's `#stat` peeks, held; an alias's stays.
 	check(RulesMigration.stat_line_of("#bind Ctrl+P=#stat") == "#bind Ctrl+P=#peek stat"

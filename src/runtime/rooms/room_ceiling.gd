@@ -217,7 +217,7 @@ static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale
 			var at: Vector3 = basis * points[i]
 			points[i].y += GroundHeight.room_lift_at(relief, Vector2(at.x, at.z)) / scale
 		arrays[Mesh.ARRAY_VERTEX] = points
-		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
 const LIFT_SPAN: float = 4.0
@@ -453,7 +453,7 @@ static func dark_veil(plan: Dictionary) -> ArrayMesh:
 			var a: Vector3 = normal * half + tangent * (-half + Grid.SIZE * k / steps) + Vector3.UP * level
 			var b: Vector3 = normal * half + tangent * (-half + Grid.SIZE * (k + 1) / steps) + Vector3.UP * level
 			toned_quad(surface, a, b, inner[k + 1], inner[k], Color(1.0, 1.0, 1.0, APRON_TAKES), Color(1.0, 1.0, 1.0, 0.0), Vector2.ZERO)
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 	if layout.frames.frame_of.is_empty() and layout.places.local.is_empty():
@@ -809,8 +809,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 				stone.begin(Mesh.PRIMITIVE_TRIANGLES)
 				build_vault(surface, plan, uv, stone)
 				add_skirts(stone, plan, uv)
-				var painted: ArrayMesh = surface.commit()
-				stone.commit(painted)
+				var painted: ArrayMesh = GpuReadback.made(surface)
+				GpuReadback.made(stone, painted)
 				if not hole.has_area():
 					_meshes[key] = painted
 				return painted
@@ -818,7 +818,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		_:
 			build_timber(surface, plan)
 	add_skirts(surface, plan, uv)
-	var mesh: ArrayMesh = surface.commit()
+	var mesh: ArrayMesh = GpuReadback.made(surface)
 	if not hole.has_area():
 		_meshes[key] = mesh
 	return mesh

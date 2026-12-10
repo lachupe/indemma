@@ -1,6 +1,6 @@
 """No key table: every key and menu entry is a binding to a command (FEAT.365; docs/tasks/client-language/spec.md, rule 1;
 the user, 2026-11-27: "Why do we need this?" of `#do` and ids like `door.open.west`). The bindings live only in the bind
-files (data/profiles/default/bindings.txt, data/profiles/presets/, the player's profiles) and InputBindings resolves them.
+files (data/config/system/keys.txt, the include files, the player's config files) and InputBindings resolves them.
 This lint keeps the old way from coming back in the game, its tools and its shipped files: no `KeyMap`, no `#do`
 handler or line, no `add_action`, no key-table presets in code, no `KeyMigration`. A ratchet at 0.
 `data/ui/action_rules.json` keeps its own rule ids (`move.*`, `slot.*`): they name the action model's rules, not keys.
@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = ("src", "tools", "scenes")
-SHIPPED = (os.path.join("data", "profiles"),)
+SHIPPED = (os.path.join("data", "config"),)
 
 # names of the key table; none may appear in code (a comment included, so the old way is not described as live)
 GONE = (r"\bKeyMap\b", r"\bKeyMigration\b", r"\bOrderKeys\b", r"\badd_action\(", r"\bapply_layers\(", r"\bpad_action\(",
@@ -46,7 +46,7 @@ class NoKeyTable(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_the_shipped_bindings_are_bind_lines(self):
-        with open(os.path.join(ROOT, "data", "profiles", "default", "bindings.txt"), encoding="utf-8") as handle:
+        with open(os.path.join(ROOT, "data", "config", "system", "keys.txt"), encoding="utf-8") as handle:
             lines = [line.strip() for line in handle if line.strip() and not line.startswith("# ") and line.strip() != "#"]
         self.assertTrue(lines)
         # `#list` lines are the bindings language too (FEAT.478: the options a `#cycle` key steps through).

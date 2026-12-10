@@ -20,3 +20,7 @@ game around it must be shared alike as well; the user accepted that risk for now
 ## Consequences
 - The release pack `zones` and data/release/zones.txt hold the tracks; tools/asset_census.py knows their use.
 - A release step that widens the audience checks this ADR first (the user's call, not the release session's).
+
+## Note, 2026-12-09
+The user: "Freyja approved in discord. Just note it and keep using". The approval was given in a Discord conversation;
+no link is kept. The decision above stands as it is.

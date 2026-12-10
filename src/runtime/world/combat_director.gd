@@ -37,6 +37,7 @@ signal quake(strength: float)
 ## player down (on_bash()), or the player died (on_death()): the combat camera gives the view a slight,
 ## short jolt (CombatCamera.jolt()), well under an earthquake's shake.
 signal jolt(strength: float)
+signal slain(event: Dictionary, fallen: EntityView)
 signal blow_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool)
 signal blow_contact(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool)
 

@@ -118,3 +118,19 @@ class PerfTourHeld(unittest.TestCase):
             with open(table) as file:
                 self.assertEqual(file.read().count("| date |"), 1)
             self.assertIn("held_over100 |", open(table).read().splitlines()[len(perf_tour.HEADER.splitlines())])
+
+
+class PerfTourDelay(unittest.TestCase):
+    def test_a_run_s_delay_columns_reach_the_table(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            table = os.path.join(folder, "results.md")
+            run = os.path.join(folder, "after.txt")
+            with open(run, "w") as file:
+                file.write("TOUR after leg=total start=- rooms=10 stay_median=9 send_n=4 send_median=0.2 send_p95=0.9 "
+                           "send_worst=1.5 send_late=0 show_n=30 show_median=6.0 show_p95=14.0 show_worst=41.0 owners=-\n")
+            args = SimpleNamespace(run=run, table=table, commit="bbb", machine="m", mode="gpu", preset="full",
+                                   caches="warm", method="forward_plus", display="cage")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(perf_tour.add(args), 0)
+            read = perf_tour.rows(perf_tour.Path(table))
+            self.assertEqual((read[0]["send_p95"], read[0]["show_p95"], read[0]["send_late"]), ("0.9", "14.0", "0"))

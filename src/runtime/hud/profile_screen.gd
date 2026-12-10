@@ -112,8 +112,7 @@ var _slugs: Array[String] = []
 var creation := VBoxContainer.new()
 var name_field := LineEdit.new()
 ## The MUME character the profile plays, where it is not called by the profile's name. Left empty,
-## the profile's name is taken to be the character's (see map_explorer.check_observed()).
-var character_field := LineEdit.new()
+## the profile's name is taken to be the character's (ProfilesController.check_observed()).
 var sex := OptionButton.new()
 var side := OptionButton.new()
 var race := OptionButton.new()
@@ -272,13 +271,6 @@ func build_creation() -> void:
 	name_field.text_changed.connect(func(_text: String) -> void: validate())
 	name_field.text_submitted.connect(func(_text: String) -> void: create_profile())
 	add_field(grid, "Name", name_field)
-	character_field.placeholder_text = "Only if MUME knows it by another name"
-	character_field.max_length = ProfileStoreScript.NAME_MAX
-	character_field.keep_editing_on_text_submit = true
-	character_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	character_field.text_changed.connect(func(_text: String) -> void: validate())
-	character_field.text_submitted.connect(func(_text: String) -> void: create_profile())
-	add_field(grid, "Character", character_field)
 	# FEAT.436 (the dialogs review): identity first; Discovery and what is copied under it, beside the stage (FIX.857); an existing
 	# profile's race, sex and side are words, not pickers (FIXED_WORDS).
 	identity_line.name = "Identity"
@@ -461,7 +453,6 @@ func close() -> void:
 	visible = false
 	confirm_row.visible = false
 	name_field.release_focus()
-	character_field.release_focus()
 	clear_preview()
 
 func cancel() -> void:
@@ -472,7 +463,7 @@ func cancel() -> void:
 
 ## Whether the name is being typed into, so that no hotkey acts on what is typed.
 func typing() -> bool:
-	return visible and (name_field.is_editing() or character_field.is_editing())
+	return visible and name_field.is_editing()
 
 func show_picker() -> void:
 	editing_slug = ""
@@ -540,7 +531,6 @@ func show_creation() -> void:
 	back_button.visible = store != null and not store.list().is_empty()
 	back_button.text = "Back"
 	name_field.text = ""
-	character_field.text = ""
 	# An unreadable race table leaves the side and class lists empty, with nothing to select.
 	for dropdown: OptionButton in [sex, side, klass]:
 		if dropdown.item_count > 0:
@@ -659,8 +649,8 @@ func update_start(refill: bool = false) -> void:
 			start_note.text = "As shipped: nothing is copied."
 		ProfileStoreScript.START_MINE:
 			var mine: Dictionary = store.row(record_source()) if store != null else {}
-			start_note.text = "Your Core aliases, bindings, variables and buttons; other settings from %s." % str(mine.get("name", "")) \
-				if not mine.is_empty() else "Your Core aliases, bindings, variables and buttons."
+			start_note.text = "Your core.txt is shared by every character; other settings from %s." % str(mine.get("name", "")) \
+				if not mine.is_empty() else "Your core.txt is shared by every character."
 		_:
 			start_note.text = ""
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
@@ -673,29 +663,6 @@ func fill_discovery() -> void:
 	var copied: Dictionary = store.load_profile(source) if store != null and not source.is_empty() \
 		and start_choice() != ProfileStoreScript.START_DEFAULTS and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
 	discovery.show_profile(copied)
-
-## Copies the user folder's rules files of the ticked groups (ProfileStore.GROUPS: aliases, bindings, variables, the
-## action bar's buttons) from the Character profile of `from_character` ("" for the Core profile) to `to_character`'s,
-## under `root`. A file the new character has already is kept, never overwritten, and the Core is never written. The
-## files copied.
-static func copy_rules(root: String, from_character: String, to_character: String, groups: PackedStringArray) -> PackedStringArray:
-	var kinds: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
-		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
-	var copied: PackedStringArray = []
-	if to_character.is_empty():
-		return copied
-	var source := InputProfile.new(from_character)
-	var target := InputProfile.new(to_character)
-	for group: String in groups:
-		if not kinds.has(group):
-			continue
-		var from: String = source.path_of(kinds[group], root)
-		var into: String = target.path_of(kinds[group], root)
-		if from == into or not FileAccess.file_exists(from) or FileAccess.file_exists(into):
-			continue
-		if DirAccess.copy_absolute(from, into) == OK:
-			copied.append(into)
-	return copied
 
 ## A row of the picker: the name, the race and class, and when it was last played.
 func describe(entry: Dictionary) -> String:
@@ -751,8 +718,7 @@ func edit_selected() -> void:
 	back_button.text = "Cancel"
 	name_field.text = str(profile.get("name", ""))
 	name_field.editable = false
-	name_field.tooltip_text = "The profile name stays fixed. Change Character to link a different MUME name."
-	character_field.text = str(profile.get("character", ""))
+	name_field.tooltip_text = "The character's name in MUME"
 	pick("sex", str(profile.get("sex", "male")))
 	pick("side", str(profile.get("side", "free")))
 	pick("race", str(profile.get("race", "")))
@@ -770,7 +736,6 @@ func edit_selected() -> void:
 	identity_line.text = identity_words()
 	avatar_picker.configure(values(), str(profile.get("avatar_id", "")))
 	validate()
-	character_field.grab_focus()
 
 ## The edited profile's race (and subrace), sex and side as one line: "Orc · Male · Shadow".
 func identity_words() -> String:
@@ -936,7 +901,6 @@ static func pick_in(dropdown: OptionButton, ids: Array[String], id: String, then
 func values() -> Dictionary:
 	return {
 		"name": name_field.text,
-		"character": character_field.text.strip_edges(),
 		"sex": "female" if sex.selected == 1 else "male",
 		"side": current(side, side_ids),
 		"race": current(race, race_ids),
@@ -957,8 +921,6 @@ func validate() -> bool:
 		reason = NAME_PROMPT
 	elif reason.is_empty() and chosen_body().is_empty():
 		reason = "This race has no body installed."
-	elif reason.is_empty():
-		reason = ProfileStoreScript.character_problem(character_field.text)
 	problem.text = reason
 	problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim") if reason == NAME_PROMPT else HudStyle.ink(null, &"warning"))
 	var fine: bool = reason.is_empty()
@@ -988,15 +950,8 @@ func create_profile() -> void:
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()
-	match start_choice():
-		ProfileStoreScript.START_MINE:
-			if store.persist:
-				copy_rules(rules_root, "", ProfileStoreScript.plays_of(profile), groups)
-		ProfileStoreScript.START_OTHER:
-			if store.persist and not source.is_empty():
-				copy_rules(rules_root, ProfileStoreScript.plays_of(store.load_profile(source)), ProfileStoreScript.plays_of(profile), groups)
 	if store.persist:
-		seed_class_files(profile, groups)
+		start_config(profile, groups, source)
 	if not source.is_empty() and (not groups.is_empty() or copy_knowledge.button_pressed):
 		store.copy_groups(profile, source, groups, copy_knowledge.button_pressed and start_choice() == ProfileStoreScript.START_OTHER)
 	for_character = ""
@@ -1004,16 +959,15 @@ func create_profile() -> void:
 	close()
 	chosen.emit(profile)
 
-## The class's starter files (InputProfile.seed_class) for the rules the new character has none of yet: all kinds when
-## it starts from Defaults, else only those whose group is ticked (an unticked group stays empty, as the player chose).
-func seed_class_files(profile: Dictionary, groups: PackedStringArray) -> void:
+func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
 	var kinds: Array[String] = []
 	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
 		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
 	for group: String in by_group:
 		if start_choice() == ProfileStoreScript.START_DEFAULTS or group in groups:
 			kinds.append(by_group[group])
-	InputProfile.seed_class(str(profile.get("class", "")), ProfileStoreScript.plays_of(profile), rules_root, kinds)
+	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""
+	return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), str(profile.get("class", "")), kinds, from)
 
 # -- The preview ----------------------------------------------------------------------------
 

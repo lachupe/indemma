@@ -1300,4 +1300,4 @@ static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, pos
 			var turned := Basis(Vector3.BACK, atan2(span.y, span.x))
 			GpuReadback.append(tool, bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)

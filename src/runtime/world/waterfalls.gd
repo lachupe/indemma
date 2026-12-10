@@ -629,7 +629,7 @@ func face_mesh(fall: Dictionary) -> ArrayMesh:
 			tool.add_index(b + 1)
 			tool.add_index(b)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.shown(tool)
 
 static func hashed(point: Vector3, salt: int) -> float:
 	var x: int = int(roundf(point.x * 4.0))
@@ -690,7 +690,7 @@ func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 func path_of(fall: Dictionary) -> PackedVector3Array:
@@ -741,7 +741,7 @@ func crash_of(fall: Dictionary) -> MeshInstance3D:
 	WaterCrash.add(tool, foot, out, float(fall["width"]), float(fall["drop"]), int(hashed(foot, 31) * 1000000.0))
 	var crash := MeshInstance3D.new()
 	crash.name = "Spray"
-	crash.mesh = tool.commit()
+	crash.mesh = GpuReadback.shown(tool)
 	crash.material_override = MaterialLibrary.shaded(CRASH_SHADER)
 	DrawReach.none(crash)
 	crash.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

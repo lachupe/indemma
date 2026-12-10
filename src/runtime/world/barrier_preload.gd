@@ -109,7 +109,7 @@ func _run(jobs: Array, have: Dictionary, crowns_have: Dictionary, clumps: Array[
 	for job: Array in jobs:
 		if _cancel:
 			return
-		var mesh: Mesh = NatureKit.from_scene(job[1], job[2])
+		var mesh: Mesh = ModelMeshes.leveled(NatureKit.from_scene(job[1], job[2]))
 		if mesh != null:
 			meshes[job[0]] = mesh
 	var all: Dictionary = have.merged(meshes)
@@ -117,7 +117,7 @@ func _run(jobs: Array, have: Dictionary, crowns_have: Dictionary, clumps: Array[
 	for piece: String in NatureKit.HEDGE_CROWNS:
 		var source: String = ModelSet.crown_source(piece)   # the model set's leaf crown where installed (PERF.35)
 		if not crowns_have.has(piece) and all.get(source) != null:
-			var leaves: Mesh = ModelSet.crown_of(all[source], piece)
+			var leaves: Mesh = ModelMeshes.leveled(ModelSet.crown_of(all[source], piece))
 			if leaves != null:
 				crowns[piece] = leaves
 	var every_crown: Dictionary = crowns_have.merged(crowns)
@@ -129,7 +129,7 @@ func _run(jobs: Array, have: Dictionary, crowns_have: Dictionary, clumps: Array[
 		for part: Array in NatureKit.HEDGE_MASSES[name]:
 			var piece: String = part[0]
 			leaves_of[piece] = every_crown.get(piece) if piece in NatureKit.HEDGE_CROWNS else all.get(piece)
-		var mass: Mesh = NatureKit.clump_of(name, leaves_of)
+		var mass: Mesh = ModelMeshes.leveled(NatureKit.clump_of(name, leaves_of))
 		if mass != null:
 			masses[name] = mass
 	var generated: Dictionary = {}

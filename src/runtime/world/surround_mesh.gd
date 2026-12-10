@@ -25,7 +25,7 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	if arrays.is_empty():
 		return null
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
 static func earthworks_of(catalogue: MapCatalogue, space: StringName, storey: int, origin: Vector3i) -> Dictionary:

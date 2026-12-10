@@ -9,7 +9,8 @@ const DODGE: String = "blow.dodge"
 const HURT: String = "you.hurt"
 const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
-const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM]
+const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, MobVoices.ATTACK, MobVoices.HURT,
+	MobVoices.DEATH]
 const WOMAN: String = "woman"
 const MAN: String = "man"
 const CRY_REST: float = 2.5
@@ -43,6 +44,7 @@ var hurt_due: float = INF
 var hurt_kind: Hurt = Hurt.NONE
 var profile: Callable = func() -> Dictionary: return {}
 var cried: float = -INF
+var mobs: MobVoices = null
 
 func now() -> float:
 	return TypedRead.num_of(clock.call())
@@ -57,6 +59,7 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 		director = combat
 		director.blow_swung.connect(on_swung)
 		director.blow_contact.connect(on_contact)
+		director.slain.connect(on_slain)
 	if char_vitals != null and char_vitals != vitals:
 		vitals = char_vitals
 		vitals.vitals_changed.connect(on_vitals)
@@ -89,6 +92,8 @@ func on_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	var shot: ShotVoices.Shot = swing_shot(event, attacker, defender, lands, catching_up, shots.sounding())
 	if shot != null:
 		shots.play(shot)
+	if not catching_up:
+		speak(MobVoices.ATTACK, TypedRead.text(event, "actor"), attacker, involvement(event, attacker, defender))
 
 func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool,
 		sounding: int) -> ShotVoices.Shot:
@@ -97,7 +102,7 @@ func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, l
 	var involved: int = involvement(event, attacker, defender)
 	if involved == OTHERS and sounding > BUSY:
 		return null
-	var shot: ShotVoices.Shot = shot_on(SWING, involved)
+	var shot: ShotVoices.Shot = shot_on(SWING + SoundCatalogue.PART + EntityView.WeaponKinds.class_of_verb(TypedRead.text(event, "verb")), involved)
 	if shot == null:
 		return null
 	shot.span = maxf(0.0, lands - SWING_EARLY)
@@ -126,10 +131,30 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 		return
 	for shot: ShotVoices.Shot in made:
 		shots.play(shot)
-	if on_you(event, defender) and TypedRead.text(event, "outcome") == "hit":
+	if TypedRead.text(event, "outcome") != "hit":
+		return
+	if on_you(event, defender):
 		cry(CombatBlows.hard_blow(event))
+	else:
+		speak(MobVoices.HURT, TypedRead.text(event, "target"), defender, involvement(event, attacker, defender))
 
-static func voice_of(played: Dictionary) -> String:
+func on_slain(event: Dictionary, fallen: EntityView) -> void:
+	speak(MobVoices.DEATH, TypedRead.text(event, "actor"), fallen, GROUPS)
+
+func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int) -> ShotVoices.Shot:
+	if mobs == null or (involved == OTHERS and sounding > BUSY):
+		return null
+	var shot: ShotVoices.Shot = shot_on(mobs.said(moment, mob, now()), involved)
+	if shot != null:
+		shot.place = SoundPlace.figure(figure)
+	return shot
+
+func speak(moment: String, mob: String, figure: EntityView, involved: int) -> void:
+	var shot: ShotVoices.Shot = voice_shot(moment, mob, figure, involved, shots.sounding())
+	if shot != null and shots.play(shot):
+		mobs.spoken(mob, now())
+
+static func own_voice(played: Dictionary) -> String:
 	var sex: String = WOMAN if TypedRead.text(played, "sex") == "female" else MAN
 	var side: String = TypedRead.text(played, "side")
 	return sex if side.is_empty() else sex + SoundCatalogue.PART + side
@@ -139,7 +164,7 @@ static func cry_due(hard: bool, since_cry: float) -> bool:
 
 func cry_shot(hard: bool) -> ShotVoices.Shot:
 	var played: Dictionary = profile.call()
-	return shot_on((SCREAM if hard else CRY) + SoundCatalogue.PART + voice_of(played), YOURS)
+	return shot_on((SCREAM if hard else CRY) + SoundCatalogue.PART + own_voice(played), YOURS)
 
 func cry(hard: bool) -> void:
 	if not cry_due(hard, now() - cried):
@@ -253,3 +278,5 @@ func forget() -> void:
 	hurt_due = INF
 	blow_on_you = -INF
 	cried = -INF
+	if mobs != null:
+		mobs.forget()

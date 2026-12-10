@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # A building drawn inside a town's frame (an instance such as Bree) stands on the floors the town gives it, whatever the room's id
 # (a server id or an fp: key): a room with a hand `elevation` stands on that floor, and a room of the building's ground storey with
@@ -16,12 +18,11 @@ const TOLERANCE: float = 0.01
 var failed: bool = false
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(result)
 	var layout: MapLayout = result.layout
 	var hand_rooms: int = 0
 	var street_rooms: int = 0

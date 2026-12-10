@@ -136,8 +136,6 @@ func sheet_by_task() -> void:
 	check_eq(sheet.lead.text, Sheet.NONE, "nothing known: the lead is a dash")
 	sheet.show_sheet(null, null, {"name": "Tester", "class": "warrior"})
 	check_eq(sheet.lead.text, "Tester", "MUME has not named the character: the profile's name, not a dash (FIX.857)")
-	sheet.show_sheet(null, null, {"name": "Tester", "character": "Idwar"})
-	check_eq(sheet.lead.text, "Idwar", "the character MUME knows comes before the profile's own name")
 	sheet.show_sheet(null, null, {})
 	check(not sheet.freshness_line.visible, "nothing out of date: no freshness line (a part never said shows dashes)")
 	check_eq(Sheet.lead_words(30, "ranger", "Man", "Eriadoran"), "Level 30 Ranger · Man (Eriadoran)",
