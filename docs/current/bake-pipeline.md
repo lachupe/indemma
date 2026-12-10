@@ -291,8 +291,9 @@ push); `--no-found` and `--no-push` leave steps out.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
-   `bake/transform_edge_land.py` (release step 6, `bake/steps/edge_land.gd`) asks stage 1's land the questions with the same LandAsk code
-   and writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
+   `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
+   stage 1 (`bake/side_banks.py` puts the first, step 6s; the planes stage puts the second), the rock face by Godot (`bake/steps/edge_land.gd`);
+   it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
    `bake/steps/ledge_input.gd` plans the ledges' zigzags on that land; stage 2 bakes the same inputs again with `--ledges` (a notch under each
