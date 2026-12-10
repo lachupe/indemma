@@ -63,10 +63,15 @@ data/mapedit_requests/
 /data/world/cuts.bin
 /data/world/edges.var
 /data/world/faces.bin
+/data/world/far_levels.0.bin
+/data/world/far_levels.1.bin
+/data/world/far_levels.2.bin
+/data/world/far_levels.3.bin
 /data/world/found_land.json
 /data/world/frame_land.bin
 /data/world/front_stairs.var
 /data/world/ground.bin
+/data/world/ground_field.bin
 /data/world/ground_owners.json.gz
 /data/world/height.bin
 /data/world/height_fine.bin
@@ -145,8 +150,6 @@ data/mapedit_requests/
 /assets/ground/ground_albedo_height.webp.import
 /assets/ground/ground_normals.webp
 /assets/ground/ground_normals.webp.import
-*.before-pull
-# STORE-PACKS end
 *.before-pull
 # STORE-PACKS end
 docs/current/code-map.md

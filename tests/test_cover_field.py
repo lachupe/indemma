@@ -1,6 +1,8 @@
 import os
 import sys
 import unittest
+import struct
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -42,6 +44,19 @@ def uniform(kind, cols=8, rows=8, patch="whole"):
     base = cc.pack_base(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.zeros(shape, int))
     region = cc.pack_region(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.full(shape, cc.PATCHES.index(patch)))
     return cf.Window(base, np.zeros(shape + (4,), np.uint8), region, 0, 0)
+
+
+
+def unpack_file(data):
+    magic, version, side, width, count = struct.unpack_from(cf.HEAD, data, 0)
+    if magic != cf.MAGIC or version != cf.VERSION:
+        raise ValueError("not a ground field of version %d" % cf.VERSION)
+    tiles = {}
+    for n in range(count):
+        x, s, at_byte, length = struct.unpack_from(cf.ENTRY, data, struct.calcsize(cf.HEAD) + n * struct.calcsize(cf.ENTRY))
+        layers = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(width // 4, side, side, 4)
+        tiles[(x, s)] = np.ascontiguousarray(layers.transpose(1, 2, 0, 3)).reshape(side, side, width)
+    return tiles
 
 
 class WhatAPointHolds(unittest.TestCase):
@@ -169,7 +184,7 @@ class TheFile(unittest.TestCase):
     def test_what_is_written_is_what_is_read_and_bare_tiles_take_no_room(self):
         window = made_up(9, 40, 40, -4, -4)
         tiles = {(0, 0): cf.tile(window, 0, 0, NEAR), (1, 0): cf.tile(window, 1, 0, NEAR), (-3, 7): np.zeros((cf.TILE, cf.TILE, cf.BYTES), np.uint8)}
-        read = cf.unpack_file(cf.pack_file(tiles))
+        read = unpack_file(cf.pack_file(tiles))
         self.assertEqual(sorted(read), [(0, 0), (1, 0)])
         for at in read:
             self.assertTrue(np.array_equal(read[at], tiles[at]))
@@ -227,7 +242,7 @@ class TilesInTheStore(unittest.TestCase):
     def test_the_file_holds_every_point_of_the_tiles_made_whole(self):
         cf.tile = self.real_tile
         window = made_up(32, 6, 5, 13, -19)
-        tiles = cf.unpack_file(cf.build(window))
+        tiles = unpack_file(cf.build(window))
         self.assertGreater(len(cf.tiles_of(window)), 1)
         for at in cf.tiles_of(window):
             whole = cf.tile(window, at[0], at[1], NEAR)
@@ -260,4 +275,4 @@ class TilesInTheStore(unittest.TestCase):
         self.build(self.window)
         less = self.window.cut(self.window.left, self.window.top, 20, 20)
         self.assertEqual(self.build(less), cf.build(less))
-        self.assertEqual(set(cf.unpack_file(self.build(less))), set(cf.unpack_file(cf.build(less))))
+        self.assertEqual(set(unpack_file(self.build(less))), set(unpack_file(cf.build(less))))
