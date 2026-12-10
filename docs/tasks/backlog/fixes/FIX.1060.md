@@ -1,11 +1,13 @@
 ---
 id: "FIX.1060"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "58d7667f66b3 2026-12-10"
+proven: "58d7667f66b3 2026-12-10 land_bake_alpha_smoke"
 ---
 
 # FIX.1060 — Mobile: the land's near bake passes land up to 4 off a byte and alpha 2-bit (A2B10G10R10 3D buffer)
