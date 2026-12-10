@@ -1,6 +1,6 @@
 """A marsh's sides (FIX.547; the user, 2026-11-16: "rocks in the marshes"): reeds and pools close and edge a marsh, not rock.
 
-The marshes are world["marsh"] (bake/coarse_bodies.load_world(): bake/water/marsh.py marsh_rooms(), the one marsh rule). bake/side_compose.py asks
+The marshes are world["marsh"] (bake/coarse_bodies.load_world(): bake/water/marsh.py marsh_rooms(), the one marsh rule). bake/side_pieces/side_compose.py asks
 here, with the faces of an edge (side_compose.faces_of()):
   adjust()     a closed side's candidate kinds: rock and stone walls give way unless a marsh room's own words say rock (`rock_words`,
                side_compose.ROCK_WORDS) or the drop asks for them; reeds and pools join

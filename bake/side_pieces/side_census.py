@@ -4,7 +4,7 @@ FIX.496b: a side is closed where its closing pieces make one barrier from end to
 the side's line (side_pieces.blocking_spans()) passed a scatter of rocks staggered across the band, which the user walked between in play (MAPEDIT.624,
 117226: "north is still traversible", two boulders two units apart in depth with 1.2 units of grass between them).
 
-bake/side_pieces/side_pieces.py run() calls open_gaps() on what it laid; its header carries the sides with a gap (bake/side_frames.py, `open_sides`), and
+bake/side_pieces/side_pieces.py run() calls open_gaps() on what it laid; its header carries the sides with a gap (bake/side_pieces/side_frames.py, `open_sides`), and
 tests/test_side_listing.py holds their count to tests/open_sides_ratchet.json. The user, 2026-11-13 (MAPEDIT.622-703): "north is fully open,
 though there is no exit at all" -- exits decide passage, so a side with none is closed along its whole length, by the land or by what stands.
 """
@@ -142,7 +142,7 @@ def with_ways(g, cols, ways):
 def with_water(g, cols, ground):
     """The closing columns with the band's deep water (side_water.in_water(), where no piece may stand) as discs on a 0.5 grid: water closes,
     as a side wholly wet does (side_water.wet_spans()), so a barrier may end at its edge."""
-    from bake import side_water as sw
+    from bake.side_pieces import side_water as sw
     U, V = np.meshgrid(np.arange(0.25, g.L, 0.5), np.arange(g.lo + 0.25, g.hi, 0.5), indexing="ij")
     X, Y = g.xy(U.ravel(), V.ravel())
     wet = sw.in_water(ground, X, Y) if X.size else np.zeros(0, bool)

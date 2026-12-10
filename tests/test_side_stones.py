@@ -1,11 +1,11 @@
-"""FIX.439: the height rules of the stone wall runs (bake/side_stones.py), on made-up runs. A ruin's standing stretch is a man's height or more and one
+"""FIX.439: the height rules of the stone wall runs (bake/side_pieces/side_stones.py), on made-up runs. A ruin's standing stretch is a man's height or more and one
 of them covers a good share of the run; a heap only stands beside a standing stretch; a dry-stone wall tops out inside WALL_TALL."""
 import random
 import types
 import unittest
 
 from bake.side_pieces import side_pieces as sp
-from bake import side_stones as ss
+from bake.side_pieces import side_stones as ss
 
 STAND = 1.8        # a man's height: the least a ruin's standing stretch tops at
 SHARE = 0.4

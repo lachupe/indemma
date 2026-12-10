@@ -1,4 +1,4 @@
-"""Battlements (FEAT.322; bake/battlements.py, side_kits.parapet()/run()): a wall walk's or a tower top's closed sides, on synthetic frames. Rules any
+"""Battlements (FEAT.322; bake/side_pieces/battlements.py, side_kits.parapet()/run()): a wall walk's or a tower top's closed sides, on synthetic frames. Rules any
 correct map satisfies: a battlement room's sides are never room high, its outer side is a merlon run that covers the side, its inner side over the
 yard a knee-high kerb, a face the edge bake left without facts is closed all the same, and a room the rule does not name is left as it was.
 
@@ -9,10 +9,11 @@ import unittest
 import numpy as np
 
 from bake.room_rules import wall_kits  # noqa: E402
-from bake import battlements as bl
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_kits as sk
+from bake.side_pieces import battlements as bl
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from tests.test_side_kits import closed, covered, ground_of, stone
 
@@ -29,7 +30,7 @@ def fort(name="Southern Battlements", storey=2, sky="open", yard="Old Courtyard"
     rooms = {"w": {"x": 0, "y": 0, "z": 0, "terrain": "ROAD", "region": "r", "floor": 10.0, "text": "", "name": name}}
     walk = stone(kit="mannish_ruined", roofed=sky != "open") if facts else None
     edges = [closed(r, s, **({"kit_a": walk} if walk else {})) for r, s in (("w", "north"), ("w", "south"))]
-    world = dict(cb.make_world(rooms), plates={}, frame_rows=rows, frame_facts={k: {"name": v} for k, v in facts_of.items()})
+    world = dict(pw.make_world(rooms), plates={}, frame_rows=rows, frame_facts={k: {"name": v} for k, v in facts_of.items()})
     return world, edges
 
 
@@ -64,7 +65,7 @@ class Laid(unittest.TestCase):
             self.assertLessEqual(p.h, bl.MOST + sk.PARAPET_SINK, p.mesh)          # never room high
         self.assertTrue(all(p.h <= bl.KERB_LOW + sk.PARAPET_SINK + 1e-6 for p in north))       # the kerb over the yard
         self.assertTrue(all(p.role == sk.KIT and p.mesh.startswith("kit:") for p in south))      # the merlon run outside
-        self.assertLess(covered(south, cb.CELL), 0.05)                                    # corner to corner
+        self.assertLess(covered(south, CELL), 0.05)                                    # corner to corner
         for rule in ("T0", "T1", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 

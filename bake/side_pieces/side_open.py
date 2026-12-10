@@ -2,7 +2,7 @@
 
 E2: KitFace.of() calls a side a building's only where a roofed room faces it (`built` in the edge bake's kit facts); E1: a side with no way
 out under the open sky is closed only where something states it (MapPresentation.local_boundary()'s closure, else "none"). A street, a
-bridge, a gate square or a tunnel the game draws open is therefore no plate (bake/side_compose.py: the kit's walls, nothing laid): a stated
+bridge, a gate square or a tunnel the game draws open is therefore no plate (bake/side_pieces/side_compose.py: the kit's walls, nothing laid): a stated
 closure there is the land's course, and one nothing states is unstated(): nothing laid, a header row of its own, no closed side of T0's
 listing (side_frames.listing_of()).
 """
@@ -31,7 +31,7 @@ def open_sky(e, rid):
 def plate_rooms(world, e):
     """Whether every face of edge `e` is a room of a PLATE_TERRAINS terrain the edge bake does not call outdoors (KitFace.annotate()'s `outdoors_a`/
     `outdoors_b`, S4 B4: a room MMapper calls INDOORS under the open sky, a deathtrap's fall, a room the overlay gives the sky)."""
-    from bake import side_compose as sc
+    from bake.side_pieces import side_compose as sc
     fs = sc.faces_of(world, e)
     return bool(fs) and all(room.get("terrain", "") in sc.PLATE_TERRAINS and not e.get("outdoors_" + face_letter(e, rid)) for rid, room, _ in fs)
 
@@ -41,7 +41,7 @@ def plate_pair(world, e):
     S4 B4: not where a face's room is under the open sky though MMapper calls it INDOORS (plate_rooms()), which no kit walls and whose side is
     the land's course. E2: on a side with no way out, not where a face is under the open sky (open_sky()): its stated closure (a town's
     natural rock, a stone side's field wall, the words' wall) is the land's course, not a plate's nothing; a side nothing states is unstated()'s."""
-    from bake import side_compose as sc
+    from bake.side_pieces import side_compose as sc
     if not plate_rooms(world, e):
         return False
     return not (no_exit(e) and any(open_sky(e, rid) for rid, _, _ in sc.faces_of(world, e)))
@@ -55,7 +55,7 @@ def unstated(world, e, named=()):
     FIX.530 (decided by Fable, 2026-11-15; the user, 2026-11-13: "north is fully open, though there is no exit at all"): only where the edge
     bake says WHY the side is open (a face's closure `open_by`, Settlements.town_open(): a waterfront's room, a bridge's deck, a hand's
     none). A built place closes its own sides; one the table leaves bare with no reason is never held open here: it gets its course."""
-    from bake import side_compose as sc
+    from bake.side_pieces import side_compose as sc
     fs = sc.faces_of(world, e)
     return bool(fs) and plate_rooms(world, e) and no_exit(e) and not named and stated_open(e) \
         and all(open_sky(e, rid) and (e.get("closure_" + face_letter(e, rid)) or {}).get("kind") == "none" for rid, _, _ in fs)

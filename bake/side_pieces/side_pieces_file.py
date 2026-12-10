@@ -1,6 +1,6 @@
 """side_pieces.bin's format and its one reader in Python (FIX.800, facts.json row side_pieces.read).
 
-The file (written by bake/side_frames.py encode()): 'Z' + zstd (or 'D' + deflate) of 'SIDP', a u32 header length, the header
+The file (written by bake/side_pieces/side_frames.py encode()): 'Z' + zstd (or 'D' + deflate) of 'SIDP', a u32 header length, the header
 JSON, then `count` records of RECORD, 21 bytes each, sorted by frame, storey and tile. x and y are u16 within a tile of the
 header's `tile` units, z int16 / 100, yaw u16 / 65536 turns, w the footprint's diameter and h the height u16 / 100, rgb, and
 the edge's index into the header's `edges`. The game reads it in SidePieces (src/runtime/rooms/side_pieces.gd).

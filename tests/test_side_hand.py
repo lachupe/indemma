@@ -12,7 +12,7 @@ import unittest
 import unittest.mock
 
 from bake.side_plan import side_hand as sh
-from bake import side_compose as sc
+from bake.side_pieces import side_compose as sc
 
 
 def overlay(lines):

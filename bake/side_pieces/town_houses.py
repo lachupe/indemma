@@ -5,7 +5,7 @@ we need houses, or more house models, we need extra models, sized and rendered f
 
 One rule, read by every builder that stands a house model by a town's room:
   - tools/props_bake.py (the frontage: a house, hut, barn or stable a room's words see beside it),
-  - bake/side_houses.py (a settlement's own side on the open land: a row of houses),
+  - bake/side_pieces/side_houses.py (a settlement's own side on the open land: a row of houses),
   - tools/house_waves.py (a building drawn where it stands, by a town's street).
 
 A CITY is a settlement of at least CITY_MIN street rooms: the CITY rooms joined by their exits (city_of()). A room of a city is one of those rooms,

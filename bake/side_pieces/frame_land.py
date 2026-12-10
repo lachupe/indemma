@@ -65,7 +65,7 @@ frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land
   body's id), storey i8 (storey_plane(): the storey of the room the point took its height from; the client cuts the land at the storey
   shown).
 
-    python3 -m bake.frame_land --map MAP [--world DIR] [--edges FILE] [--out FILE]    a census of the frames' land (and with --out, the file)
+    python3 -m bake.side_pieces.frame_land --map MAP [--world DIR] [--edges FILE] [--out FILE]    a census of the frames' land (and with --out, the file)
 """
 from __future__ import annotations
 
@@ -1078,7 +1078,7 @@ def said_of(fact):
 def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
-    (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
+    (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_pieces.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
     here when None."""
     from bake.cave_shell import masonry
@@ -1106,7 +1106,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         rows, shell = args[fid][0], args[fid][4]
         return make(*args[fid]), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
     if memo is not None:
-        from bake import side_keys
+        from bake.side_pieces import side_keys
 
         def view(fid):
             rows, _, _, fronts, shell, mouths_here, faces = args[fid]
@@ -1148,7 +1148,7 @@ def encode(lands, shells=None, ways=None):
         planes[fid] = {"west": plane.west, "north": plane.north, "wide": plane.wide, "deep": plane.deep, "offset": at, "count": int(plane.plane.size)}
         blobs.append(bits)
         at += len(bits)
-    head = json.dumps({"schema": SCHEMA, "what": "each local frame's own land and water (bake/frame_land.py, FEAT.231)", "per": PER,
+    head = json.dumps({"schema": SCHEMA, "what": "each local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231)", "per": PER,
                        "ways_out": {fid: [list(w) for w in found] for fid, found in sorted((ways or {}).items())},
                        "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(fk.KINDS),
                        "record": "a frame's points (wide*per columns, deep*per rows, row 0 the north) from offset, planes: height i16 (/100, the frame's "
@@ -1212,8 +1212,8 @@ def census(lands):
 
 def main(argv=None):
     import argparse
-    from bake.coarse_plan import coarse_bodies as cb
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    from bake.coarse_plan import plan_world as pw
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     wd = os.path.join(here, "data", "world")
     parser = argparse.ArgumentParser(description="each local frame's land and water: a census (and with --out, frame_land.bin)")
     parser.add_argument("--map", required=True)
@@ -1222,12 +1222,12 @@ def main(argv=None):
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="a folder to write frame_land.bin into")
     args = parser.parse_args(argv)
-    table = cb.read_edges(args.edges or os.path.join(args.world, "edges.json.gz"))
-    from bake import side_kits
+    table = pw.read_edges(args.edges or os.path.join(args.world, "edges.json.gz"))
+    from bake.side_pieces import side_kits
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = cb.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out)))
     return 0
 

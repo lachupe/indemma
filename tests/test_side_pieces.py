@@ -11,15 +11,16 @@ from unittest import mock
 
 import numpy as np
 
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
 from bake import side_checks as chk
-from bake import side_compose as sc
-from bake import side_frame as sf
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
-from bake import side_water as sw
-from bake import side_small as sm
-from bake import side_kits as sk
-from bake import side_stones as ss
+from bake.side_pieces import side_water as sw
+from bake.side_pieces import side_small as sm
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_stones as ss
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -68,7 +69,7 @@ def opening(a, side, b, dir_b, way="gap"):
 
 
 def pieces_of(rooms, edges, ground, bridges=()):
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"] = {}
     composed = sc.compose(world, edges)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -88,7 +89,7 @@ class Candidates(unittest.TestCase):
 
     def test_a_keys_candidates_twice_are_the_same_and_write_nothing(self):
         rooms, edges = border("FIELD", "", 4)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -108,7 +109,7 @@ class Lip(unittest.TestCase):
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
 
     def lay(self, ground, lips=None):
-        world = cb.make_world({"a": room(0, 0)})
+        world = pw.make_world({"a": room(0, 0)})
         world["plates"] = {}
         doc = {"sides": {}, "runs": {}}
         return sp.verify(sp.run(world, [], doc, ground, (), (), lips or [self.LIP]), world, [], doc, ground)
@@ -150,7 +151,7 @@ class CanyonDress(unittest.TestCase):
     def lay(self, text, walls="n", ground=None):
         rooms = {"g%d" % x: room(x, 0, "FIELD", text) for x in range(3)}
         edges = [closed(r, "north") for r in rooms]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["canyon_walls"] = {r: walls for r in rooms} if walls else {}
         ground = ground or self.canyon()
@@ -253,7 +254,7 @@ class Closed(unittest.TestCase):
         """A heap of scree closes over its crest only (side_checks.HEAP_CREST): its pieces overlap so no gap a body could pass lies between
         their crests, not just between their feet (the user, five times: ridge sides of scree read walkable)."""
         rooms, edges = border("HILLS", "", 4)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": {k: dict(r, blocker="scree") for k, r in composed["sides"].items()}, "runs": composed["runs"]}
@@ -269,7 +270,7 @@ class Closed(unittest.TestCase):
 
     def test_t0_a_gap_in_the_course_gets_a_filler_cluster(self):
         rooms, edges = border()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         key = edges[0]["key"]
@@ -308,7 +309,7 @@ class Closed(unittest.TestCase):
 
     def test_an_open_side_is_not_filled_where_the_land_closes_it(self):
         rooms, edges = border()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         g = sp.geo_of(world, edges[0], composed["sides"][edges[0]["key"]], composed["runs"])
@@ -351,7 +352,7 @@ class Opened(unittest.TestCase):
         """S4 B1: a composed side the final land shows no face under (closed_sides opened it, no exit crosses it) is never dropped: it is
         re-composed with no face kind and laid, closed (T0), like any other."""
         rooms, edges = border(text="A sheer cliff rises to the north.")
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -420,7 +421,7 @@ class Footing(unittest.TestCase):
 
 
     def test_t1_reads_the_support_surface_a_piece_at_a_floor_number_over_the_land_hangs(self):
-        # FIX.792: T1 reads the support surface (bake/support.py: the drawn land), never a level the laying chose: a piece on the land stands; the
+        # FIX.792: T1 reads the support surface (bake/side_pieces/support.py: the drawn land), never a level the laying chose: a piece on the land stands; the
         # same piece at a floor's number 3 over the land hangs, and the check says so.
         g = flat_ground(1.0)
         args = (np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
@@ -432,7 +433,7 @@ class Canopy(unittest.TestCase):
     def test_s31_a_canopy_is_leaves_and_a_limb_lifted_to_the_platform(self):
         rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
         edges = [closed("t", "north"), closed("t", "east", "g", "west")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -448,7 +449,7 @@ class Canopy(unittest.TestCase):
         rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
         for ground in (sloped(0.9), flat_ground(30.0)):                  # steep land, and ground above the platform: the leaves hang, nothing stands on it
             for edges in ([closed("t", "north")], [opening("t", "east", "g", "west")]):
-                world = cb.make_world(rooms)
+                world = pw.make_world(rooms)
                 world["plates"], world["aloft"] = {}, {"t"}
                 composed = sc.compose(world, edges)
                 doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -463,10 +464,10 @@ class Canopy(unittest.TestCase):
 
 class CanopyTones(unittest.TestCase):
     def test_fix395_clumps_vary_in_tone_but_stay_muted(self):
-        from bake import side_canopy as canopy
+        from bake.side_pieces import side_canopy as canopy
         rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
         edges = [closed("t", "north"), closed("t", "east", "g", "west")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -520,7 +521,7 @@ class Exits(unittest.TestCase):
 
     def test_fix381_a_way_in_model_is_the_frame_the_course_runs_either_side(self):
         from unittest import mock
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         with mock.patch.object(sb, "model_sides", return_value={"a:east"}):
             world, doc, result = self.setup("arch")
         roles = {p.role for p in result["pieces"]["a:east|b:west"]}
@@ -537,7 +538,7 @@ class Exits(unittest.TestCase):
         import struct
         import zlib
         from unittest import mock
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
 
         def header(result):
             data = sp.encode(result)
@@ -560,7 +561,7 @@ class Exits(unittest.TestCase):
         import json
         import os
         import tempfile
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "found.json")
             with open(path, "w", encoding="utf-8") as handle:
@@ -600,7 +601,7 @@ class Exits(unittest.TestCase):
     def test_t7_catches_an_opening_without_an_entrance(self):
         rooms = {"a": room(0, 0), "b": room(1, 0)}
         edges = [opening("a", "east", "b", "west")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         doc = {"sides": {}, "runs": {}}
         result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
@@ -843,7 +844,7 @@ class UserRemarks(unittest.TestCase):
         edges = [{"a": "g%d" % y, "b": "g%d" % (y + 1), "dir_a": "north", "dir_b": "south", "kind": "open", "key": "g%d:north|g%d:south" % (y, y + 1)}
                  for y in range(4)]
         edges.append({"a": "w", "b": "g2", "dir_a": "east", "dir_b": "west", "kind": "open", "key": "w:east|g2:west"})
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         ways = sp.bridges_of(world, edges, {"g2": {"kind": "bridge"}})
         self.assertEqual(len(ways), 2)
@@ -851,7 +852,7 @@ class UserRemarks(unittest.TestCase):
         self.assertEqual((deck["ax"], deck["ay"]), (0.0, 1.0))
         self.assertEqual((west["ax"], west["ay"], west["approach"]), (1.0, 0.0, "west"))
         self.assertLess(west["cx"], deck["cx"], "the approach lies toward the way, west")
-        self.assertLessEqual(west["cx"] - west["hl"], deck["cx"] - cb.CELL / 2.0, "it reaches the deck room's west line")
+        self.assertLessEqual(west["cx"] - west["hl"], deck["cx"] - CELL / 2.0, "it reaches the deck room's west line")
         self.assertEqual(sm.deck_sides(ways, edges), sm.deck_sides([deck], edges), "an approach has no deck sides of its own")
 
     def test_t9_a_bridge_end_is_never_blocked(self):
@@ -859,7 +860,7 @@ class UserRemarks(unittest.TestCase):
         edges = [closed(r, "north") for r in rooms] + [closed(r, "south") for r in rooms]
         edges += [{"a": "g%d" % x, "b": "g%d" % (x + 1), "dir_a": "east", "dir_b": "west", "kind": "open", "key": "g%d:east|g%d:west" % (x, x + 1)}
                   for x in range(5)]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         ways = sp.bridges_of(world, edges, {"g2": {"kind": "bridge"}})
         self.assertEqual(len(ways), 1)
@@ -921,7 +922,7 @@ class HandPalisade(unittest.TestCase):
         rooms = {"o": room(0, 0, "ROAD", "A tall hedge runs north and south."), "i": room(1, 0, "CITY")}
         gate = dict(opening("o", "east", "i", "west", "gate"), closure_a={"kind": "hedge", "door": True}, closure_b={"kind": "hedge", "door": True})
         edges = [closed("o", "north"), closed("o", "south"), gate]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["hand_sides"] = {("o", d): ("palisade", "test-palisade") for d in ("north", "south", "east")}
         composed = sc.compose(world, edges)
@@ -945,7 +946,7 @@ class HandRapids(unittest.TestCase):
         water and over its sheet; nothing the bake chooses itself does (T9)."""
         rooms, edges = border("FIELD", "", 4)
         ground = wet_land(wet_from_east=-200.0)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["hand_sides"] = {("g1", "north"): ("rapids", "test-rapids")}
         composed = sc.compose(world, edges)
@@ -973,7 +974,7 @@ class HandRapids(unittest.TestCase):
         rooms, edges = border("FIELD", "", 4)
         ground = land(lambda X, Y: 10.0 + 0.25 * X + 0.15 * Y)
         ground.sheet = np.full(ground.fine.shape, 14.0, np.float16)     # deep water over a bed that slopes both ways
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["hand_sides"] = {(r, "north"): ("rapids", "test-rapids") for r in rooms}
         composed = sc.compose(world, edges)
@@ -985,7 +986,7 @@ class HandRapids(unittest.TestCase):
     def test_a_thicket_lies_long_along_its_side(self):
         """MAPEDIT.407: a thicket's model is long; laid across the side it left see-through gaps its footprint said were closed."""
         rooms, edges = border("FIELD", "", 1)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         g = sp.geo_of(world, edges[0], composed["sides"][edges[0]["key"]], composed["runs"])
@@ -1002,7 +1003,7 @@ class SecondLook(unittest.TestCase):
     def test_no_side_piece_near_a_city(self):
         # FIX.437: the interface is the sides running ALONG the city's outline (parallel to a footprint square's side, within MARGIN); a side that
         # meets the city only at a corner (11214's west side at Tharbad) or runs away from it is the bake's own course
-        from bake import side_city
+        from bake.side_pieces import side_city
         rooms = {"c": room(0, 0, "CITY"), "n": room(0, 1)}
         rooms.update({"f%d" % x: room(x, 0) for x in range(1, 7)})
         edges = [closed(r, side) for r in rooms for side in ("north", "south", "east", "west")]
@@ -1042,7 +1043,7 @@ class SecondLook(unittest.TestCase):
         wall = dict(closed("f", "north"), coarse="town_wall:1.0.0")
         edges = [closed("s", "east", "t", "west"), closed("s", "north", "h", "south"), closed("s", "west", "f", "east"), closed("t", "east"),
                  gate, door, void, wall]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -1062,7 +1063,7 @@ class SecondLook(unittest.TestCase):
             rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
             edges = [dict(closed("c%d" % x, "north"), kit_a=sky, closure_a={"kind": closing}) for x in range(4)]
             edges += [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
-            world = cb.make_world(rooms)
+            world = pw.make_world(rooms)
             world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": stated}))
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -1090,7 +1091,7 @@ class SecondLook(unittest.TestCase):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}
         edges = [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
-        world = cb.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}])
+        world = pw.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}])
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -1102,10 +1103,10 @@ class SecondLook(unittest.TestCase):
             self.assertEqual(result["failures"][rule], [], rule)
 
     def test_a_town_miniature_on_the_land_is_a_footprint_too(self):
-        from bake import side_city
+        from bake.side_pieces import side_city
         rooms = {"f%d" % x: room(x, 0) for x in range(8)}
         edges = [closed(r, side) for r in rooms for side in ("north", "south")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         self.assertEqual(side_city.near_keys(world, edges), set())
         world["town_cells"] = {(0, 0)}
@@ -1240,7 +1241,7 @@ class SecondLook(unittest.TestCase):
 
 
 class CoarseBodies(unittest.TestCase):
-    """The coarse bodies no land change draws (bake/side_bodies.py): a town wall, a ruin, a forest and a marsh along a chain of closed sides."""
+    """The coarse bodies no land change draws (bake/side_pieces/side_bodies.py): a town wall, a ruin, a forest and a marsh along a chain of closed sides."""
 
     def chain(self, body, gate=False, ground=None, n=6, text="", terrain="FIELD"):
         rooms = {"g%d" % x: room(x, 0, terrain, text) for x in range(n)}
@@ -1278,7 +1279,7 @@ class CoarseBodies(unittest.TestCase):
         import json
         import struct
         import zlib
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         ground = land(lambda X, Y: 10.0 + 2.0 * np.clip(Y - 8.0, 0.0, None))
         for body in ("ridge", "escarpment"):
             (world, doc, result), edges = self.chain(body, ground=ground)
@@ -1352,7 +1353,7 @@ class CoarseBodies(unittest.TestCase):
         self.assertNotIn("g2:north|up:south", result["bodies"])                     # the gate's side keeps its own gate composition
 
     def test_the_town_wall_material_is_read_from_the_words(self):
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         cases = [
             ([("sides", ""), ("rooms", ""), ("zone", "")], "palisade", "default"),
             ([("sides", "a tall palisade of sharpened logs."), ("rooms", "masonry"), ("zone", "")], "palisade", "sides"),
@@ -1392,8 +1393,8 @@ class CoarseBodies(unittest.TestCase):
             e = closed(r, "north")
             e["coarse"] = "town_wall:1.1.0"
             edges.append(e)
-        world = cb.make_world(rooms)
-        from bake import side_city
+        world = pw.make_world(rooms)
+        from bake.side_pieces import side_city
         self.assertEqual(side_city.city_keys(world, edges), {e["key"] for e in edges})
 
     def test_a_forest_is_a_band_several_units_deep_on_the_closed_side(self):
@@ -1560,7 +1561,7 @@ class Listed(unittest.TestCase):
     def test_k2_a_closed_kit_wall_that_cannot_stand_clear_of_a_way_is_its_course(self):
         """FIX.799 E4 (the coordinator, 2026-12-03, 11314 N / 11315 S): a closed side with no exit gets a wall; no hold the room keeps."""
         rooms, edges = border("FIELD", "", 1)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": {k: dict(r, blocker=sp.sk.KIT, family="worked") for k, r in composed["sides"].items() if "entrance" not in r}, "runs": composed["runs"]}
@@ -1633,11 +1634,11 @@ class LowTops(unittest.TestCase):
         face = dict(tk.stone("stone", "dwarven"), low=low)
         edge = closed("r0", "north")
         edge["kit_a"] = face
-        world = cb.make_world({"r%d" % i: r for i, r in enumerate(rooms)})
+        world = pw.make_world({"r%d" % i: r for i, r in enumerate(rooms)})
         world["plates"] = {}
         composed = sc.compose(world, [edge])
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
-        from bake import side_kits as sk
+        from bake.side_pieces import side_kits as sk
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
         self.addCleanup(sk.use, {"edges": []})
         result = sp.verify(sp.run(world, [edge], doc, flat_ground()), world, [edge], doc, flat_ground())

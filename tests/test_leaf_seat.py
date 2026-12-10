@@ -13,20 +13,20 @@ import unittest
 
 import numpy as np
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_frame as fr
-from bake import side_kits as sk
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frame as fr
+from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
-from bake import side_stretches as st
+from bake.side_pieces import side_stretches as st
 from bake.ways import way_records
 from tools import door_fit
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 from tests import test_side_frames as tf
 from tests import test_side_portals as tp
-from bake import side_frames as sf
-from bake import side_portals as portals
+from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_portals as portals
 
 KEY = "a:east|b:west"
 
@@ -88,7 +88,7 @@ class OpenLand(unittest.TestCase):
 
     def test_a_door_between_two_fields_hangs_in_its_course(self):
         rooms = {"a": room(0, 0), "b": room(1, 0)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         way = door_way()
         composed = sc.compose(world, [way])
@@ -280,9 +280,9 @@ class InstanceBorder(unittest.TestCase):
         row = leaf_row(self.PAIR)
         row["faces"]["a"].update(room="w", dir="west")
         row["faces"]["b"].update(room="h0r0", dir="east", frame=tf.HOUSE)
-        base = cb.make_world(facts)
+        base = pw.make_world(facts)
         base["way_sides"] = {self.PAIR: row}
-        world = cb.make_world({"w": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)})
+        world = pw.make_world({"w": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)})
         world["plates"] = {"h0r0": dict(facts["h0r0"])}
         edges = portals.split(world, table)
         face = portals.face_key("h0r0", "east")
@@ -341,7 +341,7 @@ class TakenOffModel(unittest.TestCase):
 
     def test_the_way_lays_inside_and_the_yard_face_keeps_the_model(self):
         rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["over"] = {}, {"a": "building"}
         way = dict(door_way(), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", doorway={"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"})
         composed = sc.compose(world, [way])
@@ -364,7 +364,7 @@ class TakenOffModel(unittest.TestCase):
 
     def test_a_way_the_edge_bake_gave_no_kit_face_stays_the_models_and_the_proof_names_it(self):
         rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["over"] = {}, {"a": "building"}
         way = door_way()
         composed = sc.compose(world, [way])
@@ -377,7 +377,7 @@ class TakenOffModel(unittest.TestCase):
 
     def test_record_refuses_an_edge_with_no_kit_facts(self):
         with self.assertRaises(ValueError):
-            sk.record(cb.make_world({"a": room(0, 0), "b": room(1, 0)}), door_way())
+            sk.record(pw.make_world({"a": room(0, 0), "b": room(1, 0)}), door_way())
 
 
 class Ratchet(unittest.TestCase):

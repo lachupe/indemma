@@ -77,7 +77,7 @@ const LINEAR: PackedStringArray = ["wall", "fence", "log", "limb", "wall_broken"
 ## A doorway's frame parts drawn as a thin box (FEAT.67 P2.2 S2): their footprint diameter is their length along the yaw (the side's
 ## line), this their depth across it in units: a lintel is a beam over the gap, a mouth's recess a dark sheet behind it, not a block.
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "recess": 0.08, "limb": 0.38}
-## The pieces of a tree room's canopy (bake/side_canopy.py): its leaf clumps and the limb along each side. Drawn as one, through the leaves'
+## The pieces of a tree room's canopy (bake/side_pieces/side_canopy.py): its leaf clumps and the limb along each side. Drawn as one, through the leaves'
 ## material (canopy_material()): left out together where they stand between the camera and the figure's room. A limb drawn in the plain
 ## material stayed where its crowns were left out, and floated across the room as a bare brown bar (MAPEDIT.881: 2734 and 2735, stacked up
 ## the tree over 2733, beside 2736).
@@ -93,7 +93,7 @@ const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.
 const LOW_SATURATION: float = 0.65
 ## Small pieces: drawn only as far as their size allows (DrawReach.decor(); design section 8), but those the bake keeps far (SidePieces.CLOSES_BIT: a piece that closes its
 ## side, and every piece of a side with no exit) show at every distance a tile is built at, so a closed side looks the same at every zoom
-## (FIX.505, the user at 116931, 117223 and 5806, 2026-11-14; decided by Fable, 2026-11-14). Trees, reeds and tufts close nothing (bake/side_sparse.py MESHES, FIX.496b): they keep their ranges.
+## (FIX.505, the user at 116931, 117223 and 5806, 2026-11-14; decided by Fable, 2026-11-14). Trees, reeds and tufts close nothing (bake/side_pieces/side_sparse.py MESHES, FIX.496b): they keep their ranges.
 const SMALL: PackedStringArray = ["stone", "tuft", "rubble", "step", "cobble", "scree"]
 ## A tile's pieces are drawn in PARTS x PARTS parts, PART units square (build_tile()): what Godot culls and takes a far level by.
 const PARTS: int = 4

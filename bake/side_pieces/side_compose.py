@@ -18,7 +18,7 @@ The pass, in the design's order, on the edge table (data/world/edges.json.gz, ba
 Everything is a function of its inputs and the edge key; no room, count or id is named. Deterministic: crc32 of the key, never random.
 A closed edge with no composition carries a reason code (REASONS); T5 of the design.
 
-    python3 -m bake.side_compose --map MAP [--out sides.json]       the report (and the file) over data/world/edges.json.gz
+    python3 -m bake.side_pieces.side_compose --map MAP [--out sides.json]       the report (and the file) over data/world/edges.json.gz
 """
 from __future__ import annotations
 
@@ -34,19 +34,19 @@ from collections import Counter, defaultdict
 from bake.ways import way_records
 from bake.surface import desolation
 from bake.land import landform_field
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.planes import building_fronts as bf
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
-from bake import side_houses as sh, side_miniature
+from bake.side_pieces import side_houses as sh, side_miniature
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
-from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
+from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
 
-CELL = cb.CELL
-SIDES = cb.SIDES
+SIDES = pw.SIDES
 SCHEMA = 1
 
 # --- the rules' numbers ----------------------------------------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ SWELL = 40.0
 ENTRANCE_RUN_LEAST = 3.0      # T8: the enclosure runs at least this far each side of the entrance, or to the corner
 JOIN_UNITS = 6.0              # D6: an enclosure runs on into the closed course beside it by this many units
 PLATE_TERRAINS = ("CITY", "BUILDING", "INDOORS", "TUNNEL", "CAVERN")
-WATER = cb.WET_TERRAINS
+WATER = pw.WET_TERRAINS
 SEED_NAMES = {"gate": 3.0, "gateway": 3.2}
 
 REASONS = {
@@ -103,7 +103,7 @@ CATALOGUE = {
     "snow":           ("bank",  2.0, True,  "the drift ridge"),
     "ice":            ("rock",  3.0, True,  "the crevasse and the blocks"),
     "dune":           ("bank",  3.0, True,  "the dune"),
-    "canopy":         ("wood",  0.0, False, "the tree's leaves and limb at the platform (bake/side_canopy.py)"),
+    "canopy":         ("wood",  0.0, False, "the tree's leaves and limb at the platform (bake/side_pieces/side_canopy.py)"),
     "rapids":         ("water", 1.0, True,  "rocks across the river (a hand line's only, side_water.HAND_WET_KINDS)")}
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")           # only where the words name them (D4, R1); field_fence is the fields' own (§4)
 FIELD_WALL = "drystone_wall"                                              # a kit's stone side between rooms of the open land (S3.3 Q2)
@@ -319,7 +319,7 @@ def sentences_for(room, side):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind)."""
-    return cb.side_sentences(room.get("text"), side, ENCLOSING)
+    return pw.side_sentences(room.get("text"), side, ENCLOSING)
 
 
 def opposite(side):
@@ -405,7 +405,7 @@ def room_for(world, e):
     """The depth available for the kind in units: the gap between two plates, else the most a band may be."""
     fs = faces_of(world, e)
     if len(fs) == 2:
-        return max(0.0, CELL - cb.plate_half(fs[0][1]) - cb.plate_half(fs[1][1]))
+        return max(0.0, CELL - pw.plate_half(fs[0][1]) - pw.plate_half(fs[1][1]))
     return DEPTH[1]
 
 
@@ -439,7 +439,7 @@ def town_courses(world, edges):
     one the statement restyles (TOWN_EDGE_KINDS, as MapPresentation.side_style(): Bree's hedge, the Shire's fences on a hedge, Rivendell's and
     Valinor's low walls on stone; a stone wall a hand or the words keep stays the kit's), else, in an area that states none, the hedge or fence
     the edge bake closes the side with (TOWN_CLOSURE_KINDS); only a room under the
-    open sky (a roofed room's side is its kit wall, side_kits, as the room drew it). A stated town wall is the town's ring (bake/city_ring.py);
+    open sky (a roofed room's side is its kit wall, side_kits, as the room drew it). A stated town wall is the town's ring (bake/side_pieces/city_ring.py);
     any other outer side is composed as anywhere."""
     if not world.get("town_edge"):
         return {}
@@ -477,7 +477,7 @@ def forest_contact(world, e, touch=()):
         return False
     _, room, side = fs[0]
     z = room.get("z", 0)
-    return any((c, z) in touch for c in cb.corners_of(room, side))
+    return any((c, z) in touch for c in pw.corners_of(room, side))
 
 
 def landform_pair(world, e):
@@ -517,7 +517,7 @@ def candidates(world, e, touch=(), drop=None):
     for kind, weight in words.items():
         w[kind] += weight
         why[kind] = "words"
-    if cb.both_say_hedge(world["rooms"], e.get("a"), e.get("b"), e.get("dir_a"),
+    if pw.both_say_hedge(world["rooms"], e.get("a"), e.get("b"), e.get("dir_a"),
                          tuple((e.get(c) or {}).get("kind", "") for c in ("closure_a", "closure_b"))):
         w["hedgerow"] += 12.0                                              # both faces say hedge: it is a hedge (the user, 2026-11-11, Tharbad 11214 west)
         why["hedgerow"] = "words"
@@ -536,7 +536,7 @@ def candidates(world, e, touch=(), drop=None):
             for kind, weight in LANDFORM_KINDS[form].items():
                 w[kind] += weight * 0.5
                 why.setdefault(kind, "landform")
-        if drop >= cb.DROP_CLOSES:                                         # the drop closes the side: hill land with no mountain and no rock in
+        if drop >= pw.DROP_CLOSES:                                         # the drop closes the side: hill land with no mountain and no rock in
             face = "earth_bank" if hilly and "MOUNTAINS" not in terr and not ROCK_WORDS.search(" ".join(  # its words is an earthen face (the
                 (world["rooms"][r].get("name") or "") + " " + (world["rooms"][r].get("text") or "") for r, _, _ in faces_of(world, e)).lower()) else "cliff_face"
             w[face] += 8.0                                                   # user, 2026-11-07: "In the hill area without mountains around i would prefer earth wall")
@@ -553,7 +553,7 @@ def candidates(world, e, touch=(), drop=None):
             for kind, weight in table.items():
                 w[kind] += weight * 0.5
                 why.setdefault(kind, "terrain")
-        if drop >= cb.DROP_CLOSES:
+        if drop >= pw.DROP_CLOSES:
             w["cliff_face"] += 8.0
             why.setdefault("cliff_face", "drop")
         elif drop >= BANK_STEP:
@@ -582,7 +582,7 @@ def fits(kind, avail, drop, plate):
     if plate:
         return True
     least = CATALOGUE[kind][1]
-    if kind in ("cliff_face", "earth_bank") and drop >= cb.DROP_CLOSES:
+    if kind in ("cliff_face", "earth_bank") and drop >= pw.DROP_CLOSES:
         return True                                                         # the drop closes the side by itself (D15 3D)
     return avail >= least
 
@@ -659,7 +659,7 @@ def forest_touch(world, edges):
             fs = faces_of(world, e)
             if fs and fs[0][2] in SIDES:
                 room = fs[0][1]
-                touch.update((c, room.get("z", 0)) for c in cb.corners_of(room, fs[0][2]))
+                touch.update((c, room.get("z", 0)) for c in pw.corners_of(room, fs[0][2]))
     return touch
 
 
@@ -736,7 +736,7 @@ edge_cands = candidates
 
 def canopy_twin(world, e, twin):
     """The canopy of a tree room's side that shares its line with another edge (`same_as`): the twin's course is not the leaves of the room up the tree
-    (the one canopy rule, RoomFacts.canopy_of(): bake/side_canopy.py), so the side is laid as its own canopy over the twin's line, never its twin's pieces.
+    (the one canopy rule, RoomFacts.canopy_of(): bake/side_pieces/side_canopy.py), so the side is laid as its own canopy over the twin's line, never its twin's pieces.
     A twin's kit wall too (FEAT.210: a tree house drawn on the rectangle of the room at the tree's foot, 9212 over 9211): the kit stands at the room
     below's floor, the leaves at the platform. None where no face of `e` is up a tree or the twin is no composed course (a reason)."""
     aloft = cn.platform_of(world, faces_of(world, e))
@@ -749,7 +749,7 @@ def canopy_twin(world, e, twin):
 
 def canopy_way(world, e):
     """Whether a way out of a room up a tree (an open, opening or drawn edge on the land whose tree face has the exit) is the canopy's gap: the one canopy
-    rule (RoomFacts.canopy_of(), bake/side_canopy.py) lays the tree room's leaves and limb at the platform, with a gap at the way."""
+    rule (RoomFacts.canopy_of(), bake/side_pieces/side_canopy.py) lays the tree room's leaves and limb at the platform, with a gap at the way."""
     faces = faces_of(world, e)
     aloft = cn.platform_of(world, faces) if faces and faces[0][2] in SIDES else None
     if not aloft or faces[0][0] not in world["rooms"] or faces[aloft[0]][0] not in world["rooms"]:
@@ -851,12 +851,12 @@ def twin_of(rooms, e, segs):
     none or a room the world does not hold."""
     if e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
         return None, False
-    (p, q), z = cb.stretch_of(rooms, e), rooms[e["a"]]["z"]
+    (p, q), z = pw.stretch_of(rooms, e), rooms[e["a"]]["z"]
     mine = small.rooms_of(e)
     here = [s for s in segs if (s["p"], s["q"], s["z"]) == (p, q, z) and s["key"] != e["key"]]
     for s in here:
         theirs = small.rooms_of(s) - mine
-        if not (mine - small.rooms_of(s)) or not theirs or not all(cb.apart(rooms.get(m), rooms.get(t)) for m in mine - small.rooms_of(s) for t in theirs):
+        if not (mine - small.rooms_of(s)) or not theirs or not all(pw.apart(rooms.get(m), rooms.get(t)) for m in mine - small.rooms_of(s) for t in theirs):
             return s["key"], False
     return (here[0]["key"], True) if here else (None, False)
 
@@ -901,7 +901,7 @@ def compose(world, edges):
                 coarse[e["key"]] = e["coarse"]
             else:
                 fine.append(e)
-    segs = cb.segments(world, fine)
+    segs = pw.segments(world, fine)
     by_key = {e["key"]: e for e in fine}
     seg_of = {}
     for s in segs:
@@ -924,7 +924,7 @@ def compose(world, edges):
     placed = {}
     places = place_courses(rooms)
     town = town_courses(world, edges)
-    chains = cb.chains_of(segs)
+    chains = pw.chains_of(segs)
     for chain in chains:
         order, ring = order_chain(chain)
         rid = run_id(order)
@@ -1130,7 +1130,7 @@ def along_of(room, side, at):
     """The entrance at plan point `at` from the middle of `room`'s side `side`, in units, east along a north or south side and north along a west or
     east one (the `entrances` row's `along`, SidePieces.entrance_of()): each face's own, as a room wider than a cell has its doorway on the stretch
     it shares with the room across, off its side's middle (FIX.417)."""
-    p, q = cb.corners_of(room, side)
+    p, q = pw.corners_of(room, side)
     k = 0 if side in ("north", "south") else 1
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
@@ -1158,7 +1158,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             continue
         rid, room, side = faces[0]
         frame = "land" if rid in rooms else "plate"
-        p, q = cb.stretch_of({r: v for r, v, _ in faces}, e)
+        p, q = pw.stretch_of({r: v for r, v, _ in faces}, e)
         length = math.hypot(q[0] - p[0], q[1] - p[1]) * CELL                     # the stretch the two rooms share (FIX.417), a cell on the land
         z = (room.get("z", 0), max(r.get("deck", 0) for _, r, _ in faces))      # the storey and deck of the courses it joins (cb.decks_of())
         neighbours = []
@@ -1294,7 +1294,7 @@ def report_text(result, edges):
 
 
 def write_sides(result, path):
-    doc = {"schema": SCHEMA, "what": "the fine pass's plan per edge key (bake/side_compose.py); pieces on heights are P1.5's",
+    doc = {"schema": SCHEMA, "what": "the fine pass's plan per edge key (bake/side_pieces/side_compose.py); pieces on heights are P1.5's",
            "counts": result["counts"], "runs": result["runs"], "sides": result["sides"]}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
@@ -1312,7 +1312,7 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.inputs.spaces import land_floors
-    world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
     world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
@@ -1322,7 +1322,7 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     side_miniature.load(world, table, overlays_dir)         # FEAT.216: the miniatures' footprints and in-place rooms (their own sides; the land's held)     # the hand's lines decide their sides (side_hand); the client's sea cliffs; the rooms no town row stands in
     for rid, row in (table.get("world") or {}).items():         # a room of the world's frame off the land stands where the game draws it, too
         if rid in world["plates"]:
-            cb.drawn_at(world["plates"][rid], row)
+            pw.drawn_at(world["plates"][rid], row)
     return world
 
 
@@ -1330,7 +1330,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
     """The bake's call (world_bake.fine_field_stage, after the fine grid: the floors of every room it stamps, heights.json's): the edge table at
     `edges_path` (with the coarse marks), the floors and the rooms' landforms (room id -> crown / flank / foot / hollow, P1.8); writes sides.json
     into `out_dir` and returns the report text."""
-    table = cb.read_edges(edges_path)
+    table = pw.read_edges(edges_path)
     sk.use(table)
     world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
@@ -1342,7 +1342,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
 def main(argv=None):
     import argparse
     argv = sys.argv[1:] if argv is None else argv
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the fine side composition over data/world/edges.json.gz: a report (and, with --out, sides.json)")
     parser.add_argument("--map", required=True)
     parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))
@@ -1354,7 +1354,7 @@ def main(argv=None):
     with open(args.heights, encoding="utf-8") as handle:
         heights = json.load(handle)
     rooms = heights["rooms"]
-    table = cb.read_edges(args.edges)
+    table = pw.read_edges(args.edges)
     sk.use(table)
     world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms))       # the bake's own world (extras())
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
@@ -1367,7 +1367,7 @@ def main(argv=None):
 
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", ("bake.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.surface.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+    return call_cache.kept("side_compose", ("bake.side_pieces.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.surface.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
                            call_cache.roots(map_path, edges_path, overlays_dir, out_dir))

@@ -21,7 +21,7 @@ import numpy as np
 from bake.edges import edge_pieces
 from bake.shared import common
 from bake.planes.building_size import HOUSE_TALLEST, MODEL_BUILT, WALL_OUT, model_size
-from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
+from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
@@ -101,7 +101,7 @@ def model_boxes(world, over, edges):
     """{room: (west, south, east, north) world units of the side pass (a lattice corner c at c * GRID - GRID / 2)} of every room a building model
     stands over (`over` "building"), in the rooms of `world`: the model is drawn over its building's rooms (those of one model path a way joins,
     MapBuildings.key_of(): MapRoof's lid) at its fit scale (drawn_footprint()). A side is the model's over the spans that box stands on
-    (model_spans(), bake/side_takers.py: within ACROSS of the line); the rest is laid from its words (decision 9, batch D4b, decided by Fable
+    (model_spans(), bake/side_pieces/side_takers.py: within ACROSS of the line); the rest is laid from its words (decision 9, batch D4b, decided by Fable
     2026-11-26, its REACH replaced by ACROSS and spans: Fable's houses review, 2026-12-02). A room whose model or rectangle is unknown is
     left out (held as before). Cached on `world`."""
     if "_model_boxes" in world:
@@ -138,7 +138,7 @@ def model_boxes(world, over, edges):
 def model_spans(boxes, e, g):
     """The spans (u0, u1) of side Geo `g` (edge `e`) the drawn models of its faces' rooms (`boxes`, model_boxes()) stand on
     (side_takers.spans_on()); [] where none does."""
-    from bake import side_takers
+    from bake.side_pieces import side_takers
     return side_takers.spans_on(g, [(boxes[r], "model " + r) for r in rooms_of(e) if r in boxes])
 
 
@@ -190,7 +190,7 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
     rooms = [r for r in (e.get("a"), e.get("b")) if r]
     kinds = {over.get(r) for r in rooms}
     if kinds & {"building", "storey", "inside"}:
-        from bake import side_compose as sc
+        from bake.side_pieces import side_compose as sc
         if "inside" in kinds:     # the model is the room's inside too (ADR 0093): every side its, no kit wall seen from inside
             return True
         if inside_kit(rec):
@@ -483,9 +483,10 @@ def off_rows(pieces, rows, ground, counts=None):
 
 def mouth_ends(world, e):
     """The two ends of edge `e`'s line in world units (coarse_bodies.stretch_of(), plan to world as side_pieces.plan_to_world()), None for none."""
-    from bake.coarse_plan import coarse_bodies as cb
-    pq = cb.stretch_of(world["rooms"], e)
-    return None if pq is None else tuple((p[0] * cb.CELL - cb.CELL / 2.0, p[1] * cb.CELL - cb.CELL / 2.0) for p in pq)
+    from bake.coarse_plan import plan_world as pw
+    from bake.shared.grid import CELL_UNITS as CELL
+    pq = pw.stretch_of(world["rooms"], e)
+    return None if pq is None else tuple((p[0] * CELL - CELL / 2.0, p[1] * CELL - CELL / 2.0) for p in pq)
 
 
 def mouth_laid_of(folder):
@@ -525,7 +526,7 @@ def twin_unseen(storeys, e, twin):
     """The rooms of edge `e` with which no room of its twin edge `twin` is drawn (side_miniature.drawn_with(), `storeys` its recorded_storeys()):
     a cellar drawn on its house's rectangle (6169 A Storage Cellar under 6168 A Cozy Bedroom) sees none of the house's walls on its line, and
     the house none of the cellar's."""
-    from bake import side_miniature
+    from bake.side_pieces import side_miniature
     theirs = [r for r in rooms_of(twin) if r not in rooms_of(e)]
     return [r for r in rooms_of(e) if theirs and not any(side_miniature.drawn_with(storeys or {}, t, r) for t in theirs)]
 
@@ -537,7 +538,7 @@ def way_unseen(world, e, way):
     6166, 9174's out to the land) are never walked through the cellar's wall: that wall stands whole, with no door-wide gap, as any closed side
     with no exit (B5 gaps, 2026-11-28). The one rule of side_kits.lay()'s twin gap (same_place()), a course's cleared ways (side_pieces.run()),
     a small room's ways and T3 (in_way()); bake/tools/closed_opened_census.py counts the gaps it leaves (gap_unseen_way)."""
-    from bake import side_miniature
+    from bake.side_pieces import side_miniature
     storeys, mine = world.get("mini_storeys"), rooms_of(e)
     return bool(storeys) and any(not any(side_miniature.drawn_with(storeys, t, r) for r in mine) for t in rooms_of(way) - mine)
 
@@ -566,8 +567,8 @@ def aired(rooms, e):
 def scale_of(world, e):
     """The scale edge `e` is laid at: the smallest of its faces' rooms drawn smaller than their cell in the world (world["scales"]), 1.0 for none
     and for a land body's edge (coarse_bodies.LINE_BODIES: on the cell's line at full size, coarse_bodies.on_line())."""
-    from bake.coarse_plan import coarse_bodies as cb
-    if str(e.get("coarse") or "").split(":")[0] in cb.LINE_BODIES:
+    from bake.coarse_plan import plan_world as pw
+    if str(e.get("coarse") or "").split(":")[0] in pw.LINE_BODIES:
         return 1.0
     scales = world.get("scales") or {}
     return min([scales[r] for r in rooms_of(e) if r in scales] or [1.0])
@@ -629,7 +630,7 @@ class Scaled:
     """The land under side `g` as seen from its room-unit side `gv` (virtual()): a point of `gv`'s frame reads the land at the point of `g` it shrinks
     onto, and its height over `z0` (the land at the side's middle) over the scale `s`, so the room-unit side is the real one grown by 1 / `s` about
     its middle in all three directions: what stands there, shrunk back (shrink()), stands on the real land. `ground` is the support surface
-    (bake/support.py, FIX.792): the drawn land, which the planes hold at a drawn floor's level over its outline, so a room drawn on its
+    (bake/side_pieces/support.py, FIX.792): the drawn land, which the planes hold at a drawn floor's level over its outline, so a room drawn on its
     plate stands level on it with no level of its own here; a floor NUMBER as the ground (B5's `floor`) hung the side over fallen land."""
 
     def __init__(self, ground, g, gv, s):
@@ -679,11 +680,11 @@ def storey_apart(world, e, way):
     from every room of `e` (coarse_bodies.way_apart(), the one rule), so the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
     way only on the way's own storey; 101441 west, the Tower Workshop a storey up over the Dusty Hall's way, the user's own miniature; 102847
     east, Angmar's keep balcony over the Burning Stakes). False where a floor is unknown."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
     mine = [every.get(r) for r in rooms_of(e)]
     theirs = [every.get(r) for r in rooms_of(way) - rooms_of(e)]
-    return bool(mine) and bool(theirs) and all(cb.way_apart(a, b) for a in mine for b in theirs)
+    return bool(mine) and bool(theirs) and all(pw.way_apart(a, b) for a in mine for b in theirs)
 
 
 def stand_of(world, rid):
@@ -701,11 +702,11 @@ def same_place(world, e, way):
     place: a twin, FIX.532): that way is a real exit of the place the wall stands in, so the wall opens for it (side_kits.lay()). A room
     beside it, a way's storey apart (coarse_bodies.way_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
     world is another place."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     if way_unseen(world, e, way):
         return False
     every = dict(world.get("plates") or {}, **world["rooms"])
-    return any(cb.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not cb.way_apart(every.get(mine), every.get(other))
+    return any(pw.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not pw.way_apart(every.get(mine), every.get(other))
                for mine in rooms_of(e) for other in rooms_of(way) - rooms_of(e))
 
 
@@ -789,7 +790,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (side_pieces.exit_way()), kept clear after; T0 and T8's gap along
     the room-unit side go into `failures`; `left`, a list, gets the spans a kit wall leaves clear for other rooms' ways (side_kits.lay()); `gaps`, a
     dict, the widest gap left on the room-unit side by its key."""
-    from bake import side_bodies as sb
+    from bake.side_pieces import side_bodies as sb
     s = scale_of(world, e)
     if s >= FULL or sb.body_of(rec) or rec.get("blocker") == cn.CANOPY:
         return None
@@ -879,15 +880,15 @@ def bridge_box(room, along_x):
     smaller than its cell, FEAT.210: 116924's deck in half a cell): the approach as wide across the deck, in proportion to the room's half
     extent across it, as a full room's (BRIDGE_HALF_W of a cell's half), so the room's own sides beside the deck stay out of it as a full room's;
     as long as the room's half extent along and the near half of each bank."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.shared.grid import CELL_UNITS as CELL
     from bake import side_checks as chk
     if "rect" not in room:
-        return room["x"] * cb.CELL, room["y"] * cb.CELL, chk.BRIDGE_HALF_W, chk.BRIDGE_HALF_LEN
+        return room["x"] * CELL, room["y"] * CELL, chk.BRIDGE_HALF_W, chk.BRIDGE_HALF_LEN
     x0, y0, x1, y1 = room["rect"]
-    cx, cy = (x0 + x1) / 2.0 * cb.CELL - cb.CELL / 2.0, (y0 + y1) / 2.0 * cb.CELL - cb.CELL / 2.0
-    half_x, half_y = (x1 - x0) * cb.CELL / 2.0, (y1 - y0) * cb.CELL / 2.0
+    cx, cy = (x0 + x1) / 2.0 * CELL - CELL / 2.0, (y0 + y1) / 2.0 * CELL - CELL / 2.0
+    half_x, half_y = (x1 - x0) * CELL / 2.0, (y1 - y0) * CELL / 2.0
     across, along = (half_y, half_x) if along_x else (half_x, half_y)
-    return cx, cy, chk.BRIDGE_HALF_W * across / (cb.CELL / 2.0), along + chk.BRIDGE_HALF_LEN - cb.CELL / 2.0
+    return cx, cy, chk.BRIDGE_HALF_W * across / (CELL / 2.0), along + chk.BRIDGE_HALF_LEN - CELL / 2.0
 
 
 def deck_along_x(dirs):
@@ -985,6 +986,6 @@ def below(rooms, e, twin):
     """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room, not at one floor (coarse_bodies.above(): more than FLOOR_AGREE; B5
     step 5, side_stand.py's one rule: a wall at another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small
     room's floor to hold the side, the census saw the room open): a side along a lower room's lone wall is the room's own."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     others = [rooms.get(r) for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
-    return bool(others) and all(cb.above(rooms.get(e["a"]), o) for o in others)
+    return bool(others) and all(pw.above(rooms.get(e["a"]), o) for o in others)

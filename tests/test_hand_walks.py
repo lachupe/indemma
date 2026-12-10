@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_land  # noqa: E402
+from bake.side_pieces import side_land  # noqa: E402
 from bake.inputs import hand_readers  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 from bake.sockets.socket_fit import GRADE_TOL  # noqa: E402

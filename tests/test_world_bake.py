@@ -1077,7 +1077,7 @@ class BakeConstantsOnce(unittest.TestCase):
         # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)
         self.assertEqual(constant("src/shared/core/grid.gd", "SIZE"), grid.CELL_UNITS)
-        # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/city_ring.py
+        # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/side_pieces/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
         # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number

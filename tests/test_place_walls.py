@@ -206,7 +206,7 @@ class Miniatures(unittest.TestCase):
         self.assertEqual(got[0]["room"], "L")
 
     def test_a_land_side_meeting_the_footprint_at_a_corner_is_not_along_it(self):
-        # FEAT.216 (bake/side_miniature.py on_footprint(), the side pass's rule): L's east side runs north from the footprint's corner (168, 168)
+        # FEAT.216 (bake/side_pieces/side_miniature.py on_footprint(), the side pass's rule): L's east side runs north from the footprint's corner (168, 168)
         mini = self.mini({"h": [9.5, 9.5, 1.0, 1.0]}, [(10, 10)])
         run = [self.piece(168, 168 + y, "L:east|") for y in range(1, 16, 2)]
         self.assertEqual(census.land_sides(mini, census.Pieces(run)), [])
@@ -234,7 +234,7 @@ class Miniatures(unittest.TestCase):
         self.assertEqual([r["class"] for r in census.land_sides(mini, census.Pieces(side), others={"X": "space:m"})], ["land_sides"])      # its own miniature's room: no overlap
 
     def test_a_course_gate_and_a_tree_rooms_canopy_are_the_lands_by_design(self):
-        # bake/side_miniature.py course_gate() (Birch Gate 10332 east) and kept() (a canopy): laid on a held side on purpose, no land side
+        # bake/side_pieces/side_miniature.py course_gate() (Birch Gate 10332 east) and kept() (a canopy): laid on a held side on purpose, no land side
         mini = self.mini({"h": [9.5, 9.5, 1.0, 1.0]}, [(10, 10)])
         fence = [self.piece(160 + i, 168, "G:south|", mesh="fence") for i in range(3)]
         crown = [self.P(0, 160 + i, 152, 4.0, 1.0, True, False, False, "cover", "crown", "T:north|") for i in range(3)]

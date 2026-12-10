@@ -45,7 +45,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 import barrier_words as bw  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.inputs import readings_sides as rs  # noqa: E402
-from bake import side_small as sm
+from bake.side_pieces import side_small as sm
 from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
@@ -570,7 +570,7 @@ def bridge_rooms(world_dir=WORLD):
 
 
 def parapet_lines(mm, hand, bridges):
-    """[(line name, 'room side')]: the hand's sides that lie along a bridge's deck, which its parapet holds (bake/side_small.py
+    """[(line name, 'room side')]: the hand's sides that lie along a bridge's deck, which its parapet holds (bake/side_pieces/side_small.py
     deck_sides(), held "bridge" by side_pieces.run(): no piece is ever laid there, whatever the line says). MAPEDIT.1305's cliff east of A
     Creaking Bridge 8537 drew nothing for this reason: such a side is closed by raising the land beside the deck, not by a line."""
     out = []

@@ -1,4 +1,4 @@
-"""A hold is the spans its taker stands on (bake/side_takers.py, side_checks.holds_cover(); FEAT.271 plot, FIX.793 T4).
+"""A hold is the spans its taker stands on (bake/side_pieces/side_takers.py, side_checks.holds_cover(); FEAT.271 plot, FIX.793 T4).
 
 Rules, not map state: a model on the land closes the stretch of a line its wall stands on (within ACROSS), the rest of the line is the side
 pass's course, and a line is held whole only where the spans leave no open stretch over GAP_MOST."""
@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import side_checks as chk  # noqa: E402
-from bake import side_takers as st  # noqa: E402
+from bake.side_pieces import side_takers as st  # noqa: E402
 from bake.side_pieces.side_pieces import Geo  # noqa: E402
 
 COURSE = {"wave": 10.0, "swell": 20.0, "phase": 0.0, "amp": 0.0}
@@ -123,9 +123,9 @@ class TestKitWall(unittest.TestCase):
     the wall a body inside the room sees."""
 
     def test_a_kit_wall_on_a_plot_line_is_laid_though_a_model_covers_the_line(self):
-        from bake.coarse_plan import coarse_bodies as cb
-        from bake import side_compose as sc
-        from bake import side_kits as sk
+        from bake.coarse_plan import plan_world as pw
+        from bake.side_pieces import side_compose as sc
+        from bake.side_pieces import side_kits as sk
         from bake.side_pieces import side_pieces as sp
         from tests import test_side_kits as tk
         import numpy as np
@@ -133,7 +133,7 @@ class TestKitWall(unittest.TestCase):
         covering = [((8.0, 8.0, 24.0, 20.0), "front icon")]
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
         try:
-            world = cb.make_world(rooms)
+            world = pw.make_world(rooms)
             world.update(plates={}, mini_cells={(1, 1): "space:icon"}, mini_framed={"space:icon"}, mini_rooms={}, takers=covering)
             composed = sc.compose(world, edges)
             self.assertEqual(composed["sides"]["h:north|"].get("blocker"), sk.KIT)

@@ -6,10 +6,10 @@ same_place(), below()) answering as the rule does. Rules any correct map satisfi
 """
 import unittest
 
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
-from bake import side_small as sm
-from bake import side_stretches as st
+from bake.side_pieces import side_small as sm
+from bake.side_pieces import side_stretches as st
 
 STOREY = grid.LEVEL_HEIGHT
 
@@ -38,24 +38,24 @@ class TheRule(unittest.TestCase):
     def test_cases(self):
         for name, (low, high, stacked, apart) in CASES.items():
             for r, q in ((low, high), (high, low)):          # either order
-                self.assertEqual(cb.stacked(r, q), stacked, name)
-                self.assertEqual(cb.drawn_apart(r, q), apart, name)
+                self.assertEqual(pw.stacked(r, q), stacked, name)
+                self.assertEqual(pw.drawn_apart(r, q), apart, name)
 
     def test_a_storey_is_a_wall_of_the_lower_room(self):
-        self.assertTrue(cb.storey_apart({"floor": 0.0}, {"floor": cb.DECK_APART}))
-        self.assertFalse(cb.storey_apart({"floor": 0.0}, {"floor": cb.DECK_APART - 0.1}))
-        self.assertTrue(cb.storey_apart({"floor": 0.0, "scale": 0.5}, {"floor": cb.DECK_APART / 2}))   # the lower room's scale
+        self.assertTrue(pw.storey_apart({"floor": 0.0}, {"floor": pw.DECK_APART}))
+        self.assertFalse(pw.storey_apart({"floor": 0.0}, {"floor": pw.DECK_APART - 0.1}))
+        self.assertTrue(pw.storey_apart({"floor": 0.0, "scale": 0.5}, {"floor": pw.DECK_APART / 2}))   # the lower room's scale
 
     def test_a_way_storey(self):
-        self.assertTrue(cb.way_apart({"floor": 0.0}, {"floor": cb.WAY_APART}))
-        self.assertTrue(cb.way_apart({"floor": cb.WAY_APART}, {"floor": 0.0}))
-        self.assertFalse(cb.way_apart({"floor": 0.0}, {"floor": cb.WAY_APART - 0.1}))
-        self.assertFalse(cb.way_apart({"floor": None}, {"floor": 9.0}))
+        self.assertTrue(pw.way_apart({"floor": 0.0}, {"floor": pw.WAY_APART}))
+        self.assertTrue(pw.way_apart({"floor": pw.WAY_APART}, {"floor": 0.0}))
+        self.assertFalse(pw.way_apart({"floor": 0.0}, {"floor": pw.WAY_APART - 0.1}))
+        self.assertFalse(pw.way_apart({"floor": None}, {"floor": 9.0}))
 
     def test_a_cell_is_the_rectangle_of_a_room_without_one(self):
-        self.assertEqual(cb.drawn_rect({"x": 3, "y": 4}), (3, 4, 4, 5))
-        self.assertIsNone(cb.drawn_rect(None))
-        self.assertTrue(cb.stacked({"x": 3, "y": 4, "floor": 0.0}, {"rect": (3.2, 4.2, 3.8, 4.8), "floor": STOREY}))
+        self.assertEqual(pw.drawn_rect({"x": 3, "y": 4}), (3, 4, 4, 5))
+        self.assertIsNone(pw.drawn_rect(None))
+        self.assertTrue(pw.stacked({"x": 3, "y": 4, "floor": 0.0}, {"rect": (3.2, 4.2, 3.8, 4.8), "floor": STOREY}))
 
 
 class EveryPassAsksIt(unittest.TestCase):
@@ -64,8 +64,8 @@ class EveryPassAsksIt(unittest.TestCase):
             if low["floor"] is None:
                 continue
             rooms = {"1": dict(low, x=0, y=0), "2": dict(high, x=0, y=0)}
-            cb.decks_of(rooms)
-            self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked or cb.storey_apart(low, high, full=True)), name)   # one cell
+            pw.decks_of(rooms)
+            self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked or pw.storey_apart(low, high, full=True)), name)   # one cell
 
     def test_drawn_together(self):
         for name, (low, high, _stacked, apart) in CASES.items():
@@ -76,18 +76,18 @@ class EveryPassAsksIt(unittest.TestCase):
     def test_a_way_on_another_storey(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
             world = {"rooms": {"1": low, "2": high}}
-            self.assertEqual(sm.storey_apart(world, lone("1", "north"), lone("2", "south")), cb.way_apart(low, high), name)
+            self.assertEqual(sm.storey_apart(world, lone("1", "north"), lone("2", "south")), pw.way_apart(low, high), name)
 
     def test_one_place(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
             world = {"rooms": {"1": low, "2": high}, "stands": {}}
-            share = cb.rects_share(sm.stand_of(world, "1"), sm.stand_of(world, "2"), sm.STAND_TOUCH)
-            self.assertEqual(sm.same_place(world, lone("1", "north"), lone("2", "south")), share and not cb.way_apart(low, high), name)
+            share = pw.rects_share(sm.stand_of(world, "1"), sm.stand_of(world, "2"), sm.STAND_TOUCH)
+            self.assertEqual(sm.same_place(world, lone("1", "north"), lone("2", "south")), share and not pw.way_apart(low, high), name)
 
     def test_below(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
             rooms = {"1": low, "2": high}
-            self.assertEqual(sm.below(rooms, lone("2", "north"), lone("1", "north")), cb.above(high, low), name)
+            self.assertEqual(sm.below(rooms, lone("2", "north"), lone("1", "north")), pw.above(high, low), name)
             self.assertFalse(sm.below(rooms, lone("1", "north"), lone("2", "north")), name)
 
 
@@ -99,25 +99,25 @@ class TwinsByTheRule(unittest.TestCase):
         rooms = {"L": dict(at((0, 0, 0.5, 1), 0.0, scale=0.5), terrain="CAVERN"),
                  "H": dict(at((0.5, 0, 1, 1), high_floor, scale=0.5), terrain="FIELD"),
                  "N": dict(at((1, 0, 2, 1), 0.0), x=1, terrain="FIELD")}
-        cb.decks_of(rooms)
+        pw.decks_of(rooms)
         edges = [dict(lone("N", "west"), kind="closed"), dict(lone("H", "east"), kind="closed")]
         return rooms, edges
 
     def test_a_storey_apart_keeps_its_own_side(self):
-        from bake import side_compose
+        from bake.side_pieces import side_compose
         rooms, edges = self.world(STOREY)
         self.assertEqual((rooms["L"]["deck"], rooms["H"]["deck"]), (0, 1))     # one cell a storey apart: two decks, touching or not
-        segs = cb.segments({"rooms": rooms}, edges)
+        segs = pw.segments({"rooms": rooms}, edges)
         self.assertEqual({s["key"] for s in segs}, {"N:west|", "H:east|"})          # H's side is a segment of its own deck, composed as its own
         self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))    # and were it on N's segment, the rule frees it
         rooms["H"]["deck"] = 0                                                       # one deck (as rooms of two cells would be): the same answer
-        segs = cb.segments({"rooms": rooms}, edges)
+        segs = pw.segments({"rooms": rooms}, edges)
         self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))
 
     def test_at_one_floor_it_is_a_twin(self):
-        from bake import side_compose
+        from bake.side_pieces import side_compose
         rooms, edges = self.world(0.2)
-        segs = cb.segments({"rooms": rooms}, edges)
+        segs = pw.segments({"rooms": rooms}, edges)
         self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", False))
         self.assertTrue(st.drawn_together({"rooms": rooms})(edges[0], edges[1]))
 

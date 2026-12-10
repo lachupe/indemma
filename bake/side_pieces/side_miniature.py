@@ -6,9 +6,9 @@ rooms stand in the frame; on the land it is the model or icon on its found footp
 takes on the land, storey 0), the one footprint the client's ground (LayoutLand.ground_cells(), FIX.662), the bake's land cells
 (spaces.land_cells()) and the walls census (bake/tools/place_walls_census.py --miniatures) read.
 
-The rules, one function each, read by the side pass (bake/side_compose.py compose(), bake/side_pieces.run()) and the census alike:
+The rules, one function each, read by the side pass (bake/side_pieces/side_compose.py compose(), bake/side_pieces.run()) and the census alike:
   own_side()   an edge with a face that is a room of an in-place miniature is the miniature's own side: laid at the room's scale on its own
-               rectangle (bake/side_small.py), never as a land body's mass on the cell's line (unbodied() drops a LINE_BODIES mark of such
+               rectangle (bake/side_pieces/side_small.py), never as a land body's mass on the cell's line (unbodied() drops a LINE_BODIES mark of such
                an edge): the band of rock spikes across Fornost (3952 north, MAPEDIT.615; 3973, FIX.370) was the ridge and escarpment
                bodies' sides of its rooms, laid at full size on the cell lines through its footprint. Its words, closure and a hand's line
                (bake/side_plan/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
@@ -186,7 +186,7 @@ def held_keys(world, edges):
 
 def icon_keys(world, edges):
     """{edge key: space id} of the land's sides along a FRAME miniature's footprint (touches()): the plot round an instance's icon or model. The
-    side pass holds such a line only over the spans its model stands on (bake/side_takers.py) and lays its course on the rest."""
+    side pass holds such a line only over the spans its model stands on (bake/side_pieces/side_takers.py) and lays its course on the rest."""
     framed = world.get("mini_framed") or set()
     return {k: sid for k, sid in touching(world, edges).items() if sid in framed}
 
@@ -194,18 +194,18 @@ def icon_keys(world, edges):
 def touching(world, edges):
     """{edge key: space id} of every land side (no face a miniature's room, no course gate) whose line touches a miniature's footprint
     (touches()), named for the footprint nearest its middle (owner_of())."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     cells = world.get("mini_cells") or {}
     if not cells:
         return {}
     rooms, out = world["rooms"], {}
     grown = {(i + di, j + dj) for i, j in cells for di in (-1, 0, 1) for dj in (-1, 0, 1)}
     for e in edges:
-        if e.get("kind") not in HELD_KINDS or e.get("dir_a") not in cb.SIDES or own_side(world, e) or course_gate(e):
+        if e.get("kind") not in HELD_KINDS or e.get("dir_a") not in pw.SIDES or own_side(world, e) or course_gate(e):
             continue
         if any(r not in rooms for r in faces(e)):
             continue
-        st = cb.stretch_of(rooms, e)
+        st = pw.stretch_of(rooms, e)
         if st is None:
             continue
         pts = line_points(*st)
@@ -235,7 +235,7 @@ def course_gate(e):
 def kept(rec):
     """Whether a held side's composed record `rec` stands all the same: a building's own kit wall (side_kits.KIT) or a tree room's canopy, never the
     land's (as the interface beside a city keeps them, side_pieces.run())."""
-    from bake import side_canopy as cn, side_kits as sk
+    from bake.side_pieces import side_canopy as cn, side_kits as sk
     return rec.get("blocker") in (sk.KIT, cn.CANOPY)
 
 

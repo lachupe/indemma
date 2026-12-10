@@ -288,15 +288,15 @@ OUTPUTS = {
     "landform_groups.json": ("world", True),    # land_compile's objects (FEAT.226), compiled at the bake's start (world_bake.py land_objects()):
     "room_land.json.gz": ("world", True),       # bake/land/landform_field.py reads them (the solve's hills, the sides' hill land); in the world pack, read by the room record and card
     "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_plan/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
-    "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
-    "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_land.py, P1.8): their treads' stones go into side_pieces.bin
+    "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_pieces/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
+    "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_pieces/side_land.py, P1.8): their treads' stones go into side_pieces.bin
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
-    "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
+    "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_pieces/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
     "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
-    "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
+    "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
     "manifest.json": ("git", False),

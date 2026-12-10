@@ -83,7 +83,7 @@ class Frame(unittest.TestCase):
             "2": [11.5, 10.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FIELD", "", ""]}
 
     def land(self, faces):
-        from bake import frame_land as fl
+        from bake.side_pieces import frame_land as fl
         return fl, fl.make(self.ROWS, faces=faces)
 
     def test_a_face_line_gives_a_one_storey_frame_land(self):

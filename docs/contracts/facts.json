@@ -252,7 +252,7 @@
    "readers": [
     "bake/coarse_plan/coarse_bodies.py",
     "bake/inputs/readings_sides.py",
-    "bake/side_bodies.py",
+    "bake/side_pieces/side_bodies.py",
     "bake/inputs/sky.py",
     "bake/steps/found_tool.gd",
     "src/runtime/rooms/cave_mouth.gd",
@@ -291,7 +291,7 @@
       "bake/surface/cover_stage.py",
       "bake/inputs/readings_sides.py",
       "bake/side_checks.py",
-      "bake/side_compose.py",
+      "bake/side_pieces/side_compose.py",
       "bake/side_plan/side_facts.py",
       "bake/land/story.py",
       "bake/surface/surface_io.py",
@@ -415,7 +415,7 @@
    "owner": "bake/inputs/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
-    "bake/side_frames.py",
+    "bake/side_pieces/side_frames.py",
     "bake/side_plan/side_hand.py",
     "bake/side_pieces/side_pieces.py",
     "bake/land/story.py",
@@ -463,7 +463,7 @@
    "id": "side_pieces.read",
    "sees": "what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it",
    "stage": "5 world files",
-   "owner": "bake/side_pieces_file.py:read",
+   "owner": "bake/side_pieces/side_pieces_file.py:read",
    "record": "data/world/side_pieces.bin",
    "readers": [
     "bake/tools/place_walls_census.py",
@@ -476,7 +476,7 @@
     {
      "pattern": "\\(\"mesh\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
      "allow": [
-      "bake/side_pieces_file.py"
+      "bake/side_pieces/side_pieces_file.py"
      ],
      "known": [],
      "removed_by": "FIX.800 (2026-12-02: the four parsers folded into the one reader)"
@@ -645,7 +645,7 @@
     "bake/land/fine_stage.py",
     "bake/land/hand.py",
     "bake/water/water_bake.py",
-    "bake/frame_land.py",
+    "bake/side_pieces/frame_land.py",
     "bake/surface/surface_io.py",
     "tools/room_planes.py"
    ],
@@ -689,8 +689,8 @@
     "bake/land/room_heights.py",
     "bake/land/story.py",
     "bake/side_plan/side_facts.py",
-    "bake/frame_land.py",
-    "bake/side_compose.py"
+    "bake/side_pieces/frame_land.py",
+    "bake/side_pieces/side_compose.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -721,7 +721,7 @@
    "id": "side.what_stands",
    "sees": "what stands on each side of a room (ADR 0041)",
    "stage": "3 bake Python",
-   "owner": "bake/side_compose.py",
+   "owner": "bake/side_pieces/side_compose.py",
    "record": "data/world/sides.json",
    "readers": [],
    "mirrors": [],
@@ -875,7 +875,7 @@
    "readers": [
     "bake/edges/edge_table.gd",
     "bake/side_pieces/side_pieces.py",
-    "bake/side_stretches.py",
+    "bake/side_pieces/side_stretches.py",
     "bake/planes/instance_rules.py"
    ],
    "mirrors": [
@@ -913,10 +913,10 @@
    "id": "side.stretch_owner",
    "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; a drawer outside the pass (a way-in or building model, an instance's icon, a gem: its held key, plan()'s `outside`) owns its stretch the same way; nothing laid is taken away",
    "stage": "3 bake Python",
-   "owner": "bake/side_stretches.py:plan",
+   "owner": "bake/side_pieces/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",
    "readers": [
-    "bake/city_ring.py",
+    "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_pieces.py",
     "bake/tools/place_walls_census.py"
    ],
@@ -957,17 +957,17 @@
   },
   {
    "id": "room.stacked",
-   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (coarse_bodies.apart())",
+   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (plan_world.apart())",
    "stage": "3 bake Python",
-   "owner": "bake/coarse_plan/coarse_bodies.py:stacked",
+   "owner": "bake/coarse_plan/plan_world.py:stacked",
    "record": "",
    "readers": [
-    "bake/side_stretches.py",
-    "bake/side_small.py",
-    "bake/side_frames.py",
-    "bake/side_kits.py",
+    "bake/side_pieces/side_stretches.py",
+    "bake/side_pieces/side_small.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_kits.py",
     "bake/side_pieces/side_pieces.py",
-    "bake/side_compose.py",
+    "bake/side_pieces/side_compose.py",
     "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
@@ -981,7 +981,7 @@
     {
      "pattern": "^def rect\\(room\\)|^    def over\\(r, q\\)",
      "paths": [
-      "bake/side_stretches.py"
+      "bake/side_pieces/side_stretches.py"
      ],
      "allow": [],
      "known": [],
@@ -997,8 +997,8 @@
      "pattern": "min\\(p\\[2\\], s\\[2\\]\\) - max\\(p\\[0\\], s\\[0\\]\\)|min\\(a\\[2\\], b\\[2\\]\\) - max\\(a\\[0\\], b\\[0\\]\\)",
      "paths": [
       "bake/coarse_plan/coarse_bodies.py",
-      "bake/side_stretches.py",
-      "bake/side_small.py"
+      "bake/side_pieces/side_stretches.py",
+      "bake/side_pieces/side_small.py"
      ],
      "allow": [],
      "known": [],
@@ -1007,7 +1007,7 @@
     {
      "pattern": "s\\[\"z\"\\], s\\[\"deck\"\\]\\) ==",
      "paths": [
-      "bake/side_compose.py"
+      "bake/side_pieces/side_compose.py"
      ],
      "allow": [],
      "known": [],
@@ -1029,10 +1029,10 @@
    "owner": "bake/side_checks.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
    "readers": [
-    "bake/side_frames.py",
+    "bake/side_pieces/side_frames.py",
     "bake/side_plan/side_hand.py",
     "bake/side_pieces/side_pieces.py",
-    "bake/side_small.py",
+    "bake/side_pieces/side_small.py",
     "src/runtime/rooms/side_pieces.gd",
     "tools/side_closers_census.py"
    ],
@@ -1057,11 +1057,11 @@
    "id": "side.taker_spans",
    "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
    "stage": "3 bake Python",
-   "owner": "bake/side_takers.py:spans_on",
+   "owner": "bake/side_pieces/side_takers.py:spans_on",
    "record": "data/world/side_pieces.bin#held",
    "readers": [
     "bake/side_pieces/side_pieces.py",
-    "bake/side_small.py",
+    "bake/side_pieces/side_small.py",
     "bake/side_checks.py"
    ],
    "mirrors": [],
@@ -1093,7 +1093,7 @@
    "owner": "bake/room_rules/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
    "readers": [
-    "bake/side_kits.py",
+    "bake/side_pieces/side_kits.py",
     "src/runtime/rooms/cave_kit.gd",
     "src/runtime/rooms/legend_house.gd",
     "src/runtime/rooms/map_room_view.gd",
@@ -1183,9 +1183,9 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/frame_land.py",
-      "bake/side_compose.py",
-      "bake/side_frames.py",
+      "bake/side_pieces/frame_land.py",
+      "bake/side_pieces/side_compose.py",
+      "bake/side_pieces/side_frames.py",
       "bake/side_pieces/side_pieces.py",
       "bake/tools/place_walls_census.py"
      ],
@@ -1202,7 +1202,7 @@
     "tests/test_edges_doorways.py",
     "tests/test_wall_wear.py"
    ],
-   "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
+   "drawn_check": "bake/side_pieces/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",
    "state": "settled"
   },
@@ -1213,8 +1213,8 @@
    "owner": "bake/edges/kit_face.py:one_wall",
    "record": "data/world/edges.json.gz (owned_by, kit_a, kit_b)",
    "readers": [
-    "bake/side_kits.py",
-    "bake/side_one_wall.py"
+    "bake/side_pieces/side_kits.py",
+    "bake/side_pieces/side_one_wall.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -1222,7 +1222,7 @@
     "tests/test_edges_kits.py",
     "tests/test_one_wall_a_side.py"
    ],
-   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T11, the side stage stops on any side whose kit pieces are not one wear's (bake/side_one_wall.py failing())",
+   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T11, the side stage stops on any side whose kit pieces are not one wear's (bake/side_pieces/side_one_wall.py failing())",
    "ticket": "MAPEDIT.1393",
    "state": "settled"
   },
@@ -1250,7 +1250,7 @@
    "record": "data/world/mouth_seats.json#buildings",
    "readers": [
     "bake/planes/building_fronts.py",
-    "bake/side_takers.py",
+    "bake/side_pieces/side_takers.py",
     "src/runtime/world/building_front.gd",
     "src/runtime/rooms/portal_icon.gd"
    ],
@@ -1625,11 +1625,11 @@
    "owner": "bake/edges/frames.py:frames",
    "record": "data/world/edges.json.gz#frames ({frame: {kind, vessel, rooms {room: [west, south, width, height, storey, floor, scale, walls, sky, terrain, water, opens]}, models, rings, front {room, dir, in}}})",
    "readers": [
-    "bake/side_frames.py",
-    "bake/frame_land.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/frame_land.py",
     "bake/inputs/spaces.py",
     "bake/planes/mouth_choice.py",
-    "bake/side_bodies.py"
+    "bake/side_pieces/side_bodies.py"
    ],
    "mirrors": [
     {
@@ -1655,12 +1655,12 @@
    "record": "data/world/edges.json.gz#world ({room: [west, south, width, height, storey, scale]})",
    "readers": [
     "bake/coarse_plan/coarse_bodies.py",
-    "bake/side_compose.py",
-    "bake/side_frames.py",
-    "bake/side_portals.py",
-    "bake/side_city.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_portals.py",
+    "bake/side_pieces/side_city.py",
     "bake/side_pieces/side_pieces.py",
-    "bake/city_ring.py"
+    "bake/side_pieces/city_ring.py"
    ],
    "mirrors": [
     {
@@ -1705,7 +1705,7 @@
   },
   {
    "id": "land.cell",
-   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/land/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/land/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes/planes_faces.py sea_at and bake/side_pieces/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
    "stage": "5 land",
    "owner": "bake/edge_land/land_cells.py:LandCells",
    "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/edge_land/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
@@ -1799,8 +1799,8 @@
    "record": "data/world/edges.json.gz#frames[f].rings ([{storey, rect, gate, at, key, floor, gate_model {path, width, height, depth}}])",
    "readers": [
     "bake/edges/frame_geometry.gd",
-    "bake/city_ring.py",
-    "bake/side_frames.py"
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/side_frames.py"
    ],
    "mirrors": [
     {
@@ -2030,7 +2030,7 @@
    "readers": [
     "bake/planes/entrance_fronts.py:drawn_word",
     "src/runtime/rooms/cave_mouth.gd:look_of",
-    "bake/side_small.py:mouth_knobs_of",
+    "bake/side_pieces/side_small.py:mouth_knobs_of",
     "tools/entrance_position_census.gd"
    ],
    "mirrors": [],
@@ -2101,12 +2101,12 @@
    "id": "ground.under_point",
    "sees": "the ground under a point: what a figure, prop or way stands on",
    "stage": "3-4 bake",
-   "owner": "bake/support.py:of_folder",
+   "owner": "bake/side_pieces/support.py:of_folder",
    "record": "data/world/height_fine.bin (with cuts.bin and water_sheet.bin: the drawn land)",
    "readers": [
     "bake/side_pieces/side_pieces.py",
     "bake/side_checks.py",
-    "bake/side_small.py",
+    "bake/side_pieces/side_small.py",
     "tools/pieces_hang.py",
     "tools/world_bake.py"
    ],
@@ -2452,7 +2452,7 @@
     "bake/inputs/folk.py",
     "src/runtime/rooms/folk_size.gd",
     "bake/cave_shell/rooms.py",
-    "bake/side_small.py",
+    "bake/side_pieces/side_small.py",
     "src/runtime/rooms/smial_model.gd"
    ],
    "mirrors": [],
@@ -2482,7 +2482,7 @@
      ],
      "known": [
       "bake/coarse_plan/coarse_bodies.py",
-      "bake/side_kits.py",
+      "bake/side_pieces/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
       "src/runtime/rooms/prop_wall_art.gd",
@@ -2512,7 +2512,7 @@
     "bake/land/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
-    "bake/side_bodies.py",
+    "bake/side_pieces/side_bodies.py",
     "src/runtime/rooms/room_borders.gd"
    ],
    "mirrors": [],
@@ -2538,7 +2538,7 @@
    "owner": "bake/steps/bake_answer.gd",
    "record": "data/overlays/found.json#bake",
    "readers": [
-    "bake/side_miniature.py:recorded_storeys"
+    "bake/side_pieces/side_miniature.py:recorded_storeys"
    ],
    "mirrors": [],
    "forbid": [
@@ -2642,7 +2642,7 @@
    "owner": "src/runtime/rooms/map_roof.gd",
    "record": "",
    "readers": [
-    "bake/city_ring.py",
+    "bake/side_pieces/city_ring.py",
     "bake/shared/grid.py",
     "src/runtime/rooms/palisade_ring.gd",
     "src/runtime/rooms/room_ceiling.gd"
@@ -2662,7 +2662,7 @@
     {
      "pattern": "^SINK\\s*=\\s*[0-9]",
      "paths": [
-      "bake/city_ring.py"
+      "bake/side_pieces/city_ring.py"
      ],
      "allow": [],
      "known": [],
@@ -2870,8 +2870,8 @@
       "bake/inputs/rect_points.py"
      ],
      "known": [
-      "bake/city_ring.py",
-      "bake/side_frames.py"
+      "bake/side_pieces/city_ring.py",
+      "bake/side_pieces/side_frames.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
@@ -3011,7 +3011,7 @@
      "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
      "allow": [],
      "known": [
-      "bake/side_frame.py",
+      "bake/side_pieces/side_frame.py",
       "bake/side_pieces/leaf_frame.py",
       "src/runtime/rooms/cave_kit.gd",
       "src/runtime/rooms/map_room_view.gd",
@@ -3115,7 +3115,7 @@
      ],
      "known": [
       "bake/cave_shell/rooms.py",
-      "bake/city_ring.py",
+      "bake/side_pieces/city_ring.py",
       "bake/coarse_plan/coarse_bodies.py",
       "bake/surface/cover_stage.py",
       "bake/planes/instance_rules.py",
@@ -3674,12 +3674,12 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
+   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
    "readers": [
     "bake/water/water_verdict.py",
     "bake/water/water_bake.py",
     "bake/water/dock_water.py",
-    "bake/frame_land.py",
+    "bake/side_pieces/frame_land.py",
     "bake/tools/two_surfaces_census.py"
    ],
    "mirrors": [],
@@ -3737,7 +3737,7 @@
      "allow": [],
      "known": [
       "bake/planes/canyon_dress.py",
-      "bake/side_compose.py",
+      "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_pieces.py",
       "src/runtime/rooms/band_growth.gd",
       "src/runtime/rooms/canopy_wood.gd",
@@ -3790,7 +3790,7 @@
      "pattern": "\\b(owner_of|carved_finish|cave_words_owner|cave_place|CAVE_PLACE_SHARE|OWNED_KITS|CAVE_WORDS|BUILDER_WORDS|HAND_CUT_WORDS|DUG_WORDS|CAVE_NAME|CAVE_WATER|ROAD_WORDS|INDOOR_CAVE|is_chamber|WORD_CHAMBER|WORD_PASSAGE)\\b",
      "paths": [
       "bake/cave_shell/*.py",
-      "bake/frame_land.py",
+      "bake/side_pieces/frame_land.py",
       "bake/rooms/room_floors.py",
       "bake/cave_shell/masonry.py"
      ],
@@ -4275,7 +4275,7 @@
    "readers": [
     "bake/planes/building_fronts.py:pick",
     "bake/planes/entrance_fronts.py:piece_of_way",
-    "bake/side_houses.py:record",
+    "bake/side_pieces/side_houses.py:record",
     "tools/props_bake.py:frontage_look"
    ],
    "mirrors": [
@@ -4291,8 +4291,8 @@
      "paths": [
       "bake/building_*.py",
       "bake/planes/entrance_fronts.py",
-      "bake/side_houses.py",
-      "bake/town_houses.py",
+      "bake/side_pieces/side_houses.py",
+      "bake/side_pieces/town_houses.py",
       "tools/props_bake.py",
       "tools/house_*.py"
      ],
@@ -4316,8 +4316,8 @@
      "paths": [
       "bake/building_*.py",
       "bake/planes/entrance_fronts.py",
-      "bake/side_houses.py",
-      "bake/town_houses.py",
+      "bake/side_pieces/side_houses.py",
+      "bake/side_pieces/town_houses.py",
       "tools/props_bake.py"
      ],
      "allow": [],
@@ -5429,7 +5429,7 @@
      "pattern": "\\b(REGION_CULTURE|PEOPLE_OF_AREA|BUILDER_CULTURE)\\b|^\\s*CULTURE_OF\\s*=",
      "allow": [],
      "known": [
-      "bake/side_houses.py",
+      "bake/side_pieces/side_houses.py",
       "tools/readings_materials.py"
      ],
      "removed_by": "O1 (ADR 0231): bake/inputs/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
@@ -5812,12 +5812,12 @@
    "id": "frame.water_body",
    "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river or lake has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908)",
    "stage": "3 bake Python",
-   "owner": "bake/frame_land.py:water_members",
+   "owner": "bake/side_pieces/frame_land.py:water_members",
    "record": "data/world/frame_land.bin#frames.bodies",
    "readers": [
-    "bake/frame_land.py:bodies_of",
-    "bake/frame_land.py:make",
-    "bake/side_frames.py:flat_ground",
+    "bake/side_pieces/frame_land.py:bodies_of",
+    "bake/side_pieces/frame_land.py:make",
+    "bake/side_pieces/side_frames.py:flat_ground",
     "src/runtime/rooms/frame_land_file.gd:body_at",
     "src/runtime/world/frame_land.gd"
    ],
@@ -5845,10 +5845,10 @@
    "id": "frame.land_height",
    "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it",
    "stage": "3 bake Python",
-   "owner": "bake/frame_land.py:make",
+   "owner": "bake/side_pieces/frame_land.py:make",
    "record": "data/world/frame_land.bin#frames (height plane)",
    "readers": [
-    "bake/side_frames.py:flat_ground",
+    "bake/side_pieces/side_frames.py:flat_ground",
     "src/runtime/rooms/frame_land_file.gd",
     "src/runtime/world/frame_land.gd"
    ],
@@ -5926,7 +5926,7 @@
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/rooms/map_buildings.gd:stands",
-   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/room_rules/model_doors.py Faces) and bake/surface/house_pads.py",
+   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_pieces/side_small.py model_rooms(), bake/room_rules/model_doors.py Faces) and bake/surface/house_pads.py",
    "readers": [
     "bake/edges/edge_table.gd",
     "src/runtime/world/window_roofs.gd",
@@ -5972,16 +5972,16 @@
    "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/surface/house_pads.py). The model that stands is the one chooser's (bake/room_rules/side_records/door_models.py standing(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else none and the house is built of its kit walls; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/edges/houses.py:record_of",
-   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/ways/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/surface/house_pads.py lay() (surface.json house_pads)",
+   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/ways/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_pieces/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/surface/house_pads.py lay() (surface.json house_pads)",
    "readers": [
     "bake/rooms/map_buildings.gd",
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
     "bake/room_rules/model_doors.py",
-    "bake/side_small.py",
+    "bake/side_pieces/side_small.py",
     "bake/side_pieces/side_pieces.py",
-    "bake/side_frames.py",
-    "bake/side_compose.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_compose.py",
     "src/runtime/rooms/side_pieces.gd",
     "src/runtime/rooms/inside_only.gd",
     "bake/surface/house_pads.py",
@@ -6084,11 +6084,11 @@
    "id": "building.drawn_together",
    "sees": "which rooms' kit walls show and which building models come off together while the body stands in a house: one model's rooms, and every two models whose rooms share a side drawn together, so a house's shell never stands beside its own or its neighbour's standing model (FIX.768: 110566 and 110630)",
    "stage": "5 bake Python stages",
-   "owner": "bake/side_small.py:drawn_together",
+   "owner": "bake/side_pieces/side_small.py:drawn_together",
    "record": "data/world/side_pieces.bin header inside_only (each list its group's rooms; the game's SidePieces.together, MapRoof.holds())",
    "readers": [
-    "bake/side_compose.py",
-    "bake/side_frames.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_frames.py",
     "bake/side_pieces/side_pieces.py",
     "src/runtime/rooms/side_pieces.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -6146,11 +6146,11 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
-    "bake/city_ring.py",
-    "bake/side_city.py",
-    "bake/side_kits.py",
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/side_city.py",
+    "bake/side_pieces/side_kits.py",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "src/runtime/rooms/cave_kit.gd",
@@ -6212,7 +6212,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.922: bake/side_kits.py sized a kit leaf from its own copy of CaveKit's clear numbers; it reads the edge's doorway.opening"
+     "removed_by": "FIX.922: bake/side_pieces/side_kits.py sized a kit leaf from its own copy of CaveKit's clear numbers; it reads the edge's doorway.opening"
     },
     {
      "pattern": "^[^#]*\\bdoor_window\\(",
@@ -6266,7 +6266,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.922 slice 5 (F4): bake/side_kits.py door_mesh() picked a ruin's doorway variant by seed after KitFace.doorway() wrote the opening of the base file (a slit round the leaf); doorway() chooses the variant (WallKitRule.variant() by the edge) and the file it writes is the one drawn"
+     "removed_by": "FIX.922 slice 5 (F4): bake/side_pieces/side_kits.py door_mesh() picked a ruin's doorway variant by seed after KitFace.doorway() wrote the opening of the base file (a slit round the leaf); doorway() chooses the variant (WallKitRule.variant() by the edge) and the file it writes is the one drawn"
     },
     {
      "pattern": "^[^#]*WallKitRule\\.variant\\([^)]*\"gate",
@@ -6298,7 +6298,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.922 slice 5 (F1b): bake/side_kits.py kept its own table of the looks' doorway sizes keyed by the modelled look (a copy of WayOpening.LOOK_MODELS); the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file()) and the stage measures that"
+     "removed_by": "FIX.922 slice 5 (F1b): bake/side_pieces/side_kits.py kept its own table of the looks' doorway sizes keyed by the modelled look (a copy of WayOpening.LOOK_MODELS); the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file()) and the stage measures that"
     },
     {
      "pattern": "^[^#]*\\[\\s*[\"']drawer[\"']\\s*\\]\\s*=",
@@ -6559,12 +6559,12 @@
    "id": "frame.way_out",
    "sees": "where a frame's way out opens: every level way (an exit, not closed, not up or down) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only)",
    "stage": "3 bake Python",
-   "owner": "bake/frame_land.py:frame_ways_out",
+   "owner": "bake/side_pieces/frame_land.py:frame_ways_out",
    "record": "data/world/frame_land.bin#ways_out",
    "readers": [
     "bake/cave_shell/rooms.py:stand_outside",
-    "bake/frame_land.py:shell_plane",
-    "bake/frame_land.py:make",
+    "bake/side_pieces/frame_land.py:shell_plane",
+    "bake/side_pieces/frame_land.py:make",
     "src/runtime/rooms/frame_land_file.gd:way_out_cells",
     "src/runtime/world/instance_surround.gd:way_tiles",
     "bake/tools/cave_shell_census.py:ways_out_rock"
@@ -7598,7 +7598,7 @@
    "id": "side.inside_wall",
    "sees": "inside a building whose model the client takes off with the body inside (side_checks.TAKEN_OFF), what stands on every side and every way of its rooms that the model held: the room's own kit wall of the edge's kit facts (every face of such a room is a built kit face, bake/edges/kit_face.py), a way's with its doorway, shown from inside only; the face outside keeps the model (face.wall \"model:\"). A side whose faces the edge bake gave no kit facts stays the model's and T0 names it. FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside",
    "stage": "bake: side pieces",
-   "owner": "bake/side_kits.py:inside_record",
+   "owner": "bake/side_pieces/side_kits.py:inside_record",
    "record": "data/world/side_pieces.bin (the side's kit pieces, header inside_only)",
    "readers": [
     "bake/side_pieces/side_pieces.py"
@@ -8113,7 +8113,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "the edges port, slice 6: which pack a family of walls is laid of was a GDScript constant (WallKits.FAMILIES, forwarded as CaveKit.FAMILIES) with a Python copy (bake/side_kits.py PACKS); both sides read data/props/wall_kits.json `packs` (WallKits.packs(), bake/room_rules/wall_kits.py packs())"
+     "removed_by": "the edges port, slice 6: which pack a family of walls is laid of was a GDScript constant (WallKits.FAMILIES, forwarded as CaveKit.FAMILIES) with a Python copy (bake/side_pieces/side_kits.py PACKS); both sides read data/props/wall_kits.json `packs` (WallKits.packs(), bake/room_rules/wall_kits.py packs())"
     },
     {
      "pattern": "^\\s*(const|static\\s+var)\\s+(LOOK_CLEAR_HALF|LOOK_CLEAR_TOP|LOOK_DEPTH|LOOK_MODELS)\\b|^(LOOK_CLEAR_HALF|LOOK_CLEAR_TOP|LOOK_DEPTH|LOOK_MODELS)\\s*=",

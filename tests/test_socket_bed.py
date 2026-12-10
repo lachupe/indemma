@@ -176,7 +176,7 @@ class Enclosure(unittest.TestCase):
         self.assertEqual(turned[0]["side"], "east", "in the gem's own frame: a gem turned a quarter has the north room on its east side")
 
     def test_gem_owns_its_sides_only_when_drawn(self):
-        from bake import side_city
+        from bake.side_pieces import side_city
         world = {"rooms": {"12": {"x": 1, "y": 2}, "20": {"x": 5, "y": 5}, "21": {"x": 6, "y": 5}, "30": {"x": 8, "y": 8}},
                  "gem_sides": [({(1, 1)}, set()), (set(), {"20"})]}
         edges = [{"key": "k12s", "a": "12", "dir_a": "south"}, {"key": "k12n", "a": "12", "dir_a": "north"},
@@ -185,7 +185,7 @@ class Enclosure(unittest.TestCase):
         self.assertEqual(side_city.gem_keys(dict(world, gem_sides=[]), edges), set())
 
     def test_a_buildings_room_on_the_outline_keeps_its_wall(self):
-        from bake import side_city
+        from bake.side_pieces import side_city
         world = {"rooms": {"12": {"x": 1, "y": 2}, "13": {"x": 2, "y": 2}}, "gem_sides": [({(1, 1), (2, 1)}, set())]}
         edges = [{"key": "k12s", "a": "12", "dir_a": "south", "kit_a": {"built": True, "cause": "building"}},
                  {"key": "k13s", "a": "13", "dir_a": "south"}]
@@ -194,20 +194,20 @@ class Enclosure(unittest.TestCase):
     def test_a_gems_closed_side_is_held_by_the_gem_only_over_its_spans(self):
         # FIX.775 (117986 north by gem.bree): a side the gem draws gets no piece, so the header holds it "gem"; left out of every list, the
         # client found no record for it. FEAT.271 plot (Fable's houses review, 2026-12-02): the gem holds the line only where it stands
-        # something on it (bake/side_takers.py gem_boxes(): its model, ring or parts, never its socket's rectangle); a line it covers is held
+        # something on it (bake/side_pieces/side_takers.py gem_boxes(): its model, ring or parts, never its socket's rectangle); a line it covers is held
         # "gem" with no piece, one it does not cover is the land's course. The class, not the room: never a line held for a gem that stands
         # on part of it or on none (MAPEDIT.1322).
         import numpy as np
-        from bake.coarse_plan import coarse_bodies as cb
-        from bake import side_compose as sc
-        from bake import side_kits as sk
+        from bake.coarse_plan import plan_world as pw
+        from bake.side_pieces import side_compose as sc
+        from bake.side_pieces import side_kits as sk
         from bake.side_pieces import side_pieces as sp
         from tests import test_side_kits as tk
         results = {}
         for name, takers in (("covered", [((-8.0, 8.0, 8.0, 14.0), "gem.test")]), ("bare", [])):
             sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
             try:
-                world = cb.make_world({"g": tk.room(0, 0), "f": tk.room(1, 0)})
+                world = pw.make_world({"g": tk.room(0, 0), "f": tk.room(1, 0)})
                 world["plates"], world["gem_sides"], world["takers"] = {}, [(set(), {"g"})], takers
                 edges = [tk.closed("g", "north", closure_a={"kind": "none"}), tk.closed("f", "north", closure_a={"kind": "none"})]
                 composed = sc.compose(world, edges)
@@ -225,7 +225,7 @@ class Enclosure(unittest.TestCase):
     def test_gem_sides_read_only_drawn_rows(self):
         import json
         import tempfile
-        from bake import side_city
+        from bake.side_pieces import side_city
         rows = [{"laid": True, "drawn": True, "replaces": ["sides"], "cells": [[1, 1]], "rooms": {"6": "away"}},
                 {"laid": True, "drawn": False, "replaces": ["sides"], "rooms": {"9": "atop"}},
                 {"laid": True, "drawn": True, "replaces": ["props"], "rooms": {"7": "on"}}]

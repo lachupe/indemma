@@ -1,10 +1,10 @@
 """FIX.396: the stones of dry-stone and ruin wall runs. A run is its base course of stones (lay_stone_wall: they stand, shut the line and go through the
 pass as the old wall boxes did), then, once the side is closed and its base stones kept, the courses over them (stack_walls). The functions take the
-`side_pieces` module as `sp` (as bake/side_bodies.py does)."""
+`side_pieces` module as `sp` (as bake/side_pieces/side_bodies.py does)."""
 import math
 import random
 
-from bake import side_frame as fr
+from bake.side_pieces import side_frame as fr
 
 STONE_BASE_H = (0.54, 0.64)  # FIX.396: a wall's base stones stand this tall (they shut the line: T0), the courses over them are stacked by stack_walls()
 STONE_BASE_W = (0.5, 0.85)   # a base stone's length along the line
@@ -219,9 +219,9 @@ def stack_walls(sp, g, ps):
 def unrested(ps):
     """FIX.792: the stacked stones of `ps` (stack_walls()'s upper courses: a block lifted off the ground) that rest on no stone left under them, after
     a pass dropped what held them (clear_ways() keeps a lifted piece and drops the base it stood on; out_of_water() a middle course). A stone
-    rests on a kept piece whose footprint overlaps its own and whose top is within support.STACK_GAP of its base (bake/support.py's rule), bottom
+    rests on a kept piece whose footprint overlaps its own and whose top is within support.STACK_GAP of its base (bake/side_pieces/support.py's rule), bottom
     up. Returns (kept, dropped)."""
-    from bake import support
+    from bake.side_pieces import support
     upper = sorted((p for p in ps if p.mesh == "block" and p.lift > 0), key=lambda p: p.z)
     if not upper:
         return ps, 0

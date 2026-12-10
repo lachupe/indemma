@@ -13,8 +13,8 @@ import os
 import struct
 import unittest
 
-from bake import side_compose as sc
-from bake import side_kits as sk
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
 from tests.test_side_kits import closed, face, room, stone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,7 +77,7 @@ def kit_sides(folder):
     size = struct.unpack_from("<I", raw, 4)[0]
     header, body = json.loads(raw[8:8 + size]), np.frombuffer(raw[8 + size:], dtype=RECORD)
     if header.get("open_world_kits") != "model_inside":
-        return None         # baked before the rule (bake/side_frames.py encode()): the next bake is held to it
+        return None         # baked before the rule (bake/side_pieces/side_frames.py encode()): the next bake is held to it
     world = np.zeros(len(body), bool)
     for _, _, first, count, frame, _ in header.get("tiles") or ():
         world[first:first + count] = frame == 0

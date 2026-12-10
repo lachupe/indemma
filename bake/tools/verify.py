@@ -1157,7 +1157,7 @@ def verify_mouth_land(folder, fine, world, expect):
 
 def pieces_on_support(folder):
     """The pack check of FIX.792 (release step 10 and the Python gate's tests/test_pieces_on_support.py): nothing in DIR/side_pieces.bin
-    hangs, every piece of the world's storey 0 stands on the support surface (bake/support.py: the drawn land) or on a piece of its side that does
+    hangs, every piece of the world's storey 0 stands on the support surface (bake/side_pieces/support.py: the drawn land) or on a piece of its side that does
     (tools/pieces_hang.py, the one rule read from the files alone). A rule, zero failures, no band: on 2026-12-02 45,000 pieces hung while every
     land.log said "T1 failures: 0". A folder with no side pieces (a lean land stage) is noted, not failed. Returns verify_fine()'s record."""
     if not os.path.exists(os.path.join(folder, "side_pieces.bin")):

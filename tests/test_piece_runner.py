@@ -127,7 +127,7 @@ class LaidAlone(unittest.TestCase):
     """side_keys.isolated(): a key's bytes do not depend on what the same process laid before it."""
 
     def test_props_and_models_by_what_was_written_and_read(self):
-        from bake import side_keys, side_kits as sk
+        from bake.side_pieces import side_keys, side_kits as sk
 
         def lay(name):
             def fn():

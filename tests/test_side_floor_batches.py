@@ -11,7 +11,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_checks as chk, side_city, side_small as sm
+from bake import side_checks as chk
+from bake.side_pieces import side_city, side_small as sm
 from bake.side_pieces import side_pieces as sp  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
 
@@ -57,14 +58,14 @@ class Batches(unittest.TestCase):
         edges[5]["kit_b"] = {"built": True}
         gems = [({(2, 2), (2, 3), (3, 3)}, {"r2_2"}), ({(8, 8)}, set()), (set(), {"r10_1"})]
         world = {"rooms": rooms, "gem_sides": gems}
-        from bake.coarse_plan import coarse_bodies as cb
+        from bake.coarse_plan import plan_world as pw
         want = set()
         for cells, members in gems:
             want |= {e["key"] for e in edges if e.get("a") in members or e.get("b") in members}
             for e in edges if cells else ():
                 if any((e.get("kit_" + k) or {}).get("built") for k in ("a", "b") if e.get(k) and e.get(k) not in members):
                     continue
-                p, q = cb.corners_of(rooms[e["a"]], e["dir_a"])
+                p, q = pw.corners_of(rooms[e["a"]], e["dir_a"])
                 c = CELL_UNITS
                 if side_city.along_dist(cells, p[0] * c - c / 2, p[1] * c - c / 2, q[0] * c - c / 2, q[1] * c - c / 2, side_city.GEM_MARGIN) <= side_city.GEM_MARGIN:
                     want.add(e["key"])

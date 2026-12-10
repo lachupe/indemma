@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import frame_land
+from bake.side_pieces import frame_land
 from bake.water import water_verdict
 from bake.land import fine  # noqa: E402
 

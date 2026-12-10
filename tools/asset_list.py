@@ -75,9 +75,9 @@ def model_of(source):
 
 
 def side_records(path):
-    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import side_pieces_file  # noqa: PLC0415
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     head, rec = side_pieces_file.read(path)
     return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist()))
 

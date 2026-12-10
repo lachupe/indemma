@@ -85,7 +85,7 @@ def lay(sp, world, edges, ground, index, counts, pieces, geos, by_kind, by_role)
     if not world.get("canyon_walls"):
         return
     for e in edges:
-        if e.get("kind") not in ("closed", "void") or e.get("dir_a") not in sp.cb.SIDES or not walled(sp, world, e):
+        if e.get("kind") not in ("closed", "void") or e.get("dir_a") not in sp.sc.SIDES or not walled(sp, world, e):
             continue
         kinds = named_kinds(sp, world, e)
         if not kinds:

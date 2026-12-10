@@ -1,4 +1,4 @@
-"""After the bake, every frame's water in data/world/frame_land.bin keeps the instance study's river rules (bake/frame_land.py
+"""After the bake, every frame's water in data/world/frame_land.bin keeps the instance study's river rules (bake/side_pieces/frame_land.py
 water_faults(): one body through water gates, every open room of water on its body, a body the world's water runs through not still, a
 bank past a river that opens on the world, no course on a cell line). The drawn check of the fact `frame.water_body`. Skipped where the
 file was made before the rules (its header has no `water_rules`: NEEDS BAKE); a rule, not map state: no room or count is held."""
@@ -6,8 +6,8 @@ file was made before the rules (its header has no `water_rules`: NEEDS BAKE); a 
 import os
 import unittest
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import frame_land as fl
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import frame_land as fl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
@@ -23,7 +23,7 @@ class FrameWaterBaked(unittest.TestCase):
             head, lands = fl.decode(handle.read())
         if int(head.get("water_rules", 0)) < fl.WATER_RULES:
             self.skipTest("frame_land.bin was made before the bodies' rules (water_rules %s; NEEDS BAKE)" % head.get("water_rules"))
-        frames = cb.read_edges(edges).get("frames") or {}
+        frames = pw.read_edges(edges).get("frames") or {}
         bad = {}
         for fid, land in sorted(lands.items()):
             if fid not in frames:

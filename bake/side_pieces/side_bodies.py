@@ -20,7 +20,8 @@ import random
 import re
 
 from bake.land import course_heights
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
@@ -63,17 +64,17 @@ def geo_of(sp, world, e, body):
     """The frame of a coarse edge: a built run on the side's line, a mass on the closed side (out of face a). The wander is keyed by the body id
     and the world position along the line, so neighbouring edges of a chain carry one curve."""
     a = world["rooms"].get(e["a"]) or (world.get("plates") or {}).get(e["a"])         # a town wall runs round CITY plate rooms the land does not hold
-    if a is None or (room_sky.covered(room_sky.of_room(a)) or a.get("terrain") in UNDER_WATER) and not e.get("outdoors_a") or e.get("dir_a") not in cb.SIDES:
+    if a is None or (room_sky.covered(room_sky.of_room(a)) or a.get("terrain") in UNDER_WATER) and not e.get("outdoors_a") or e.get("dir_a") not in pw.SIDES:
         return None         # a room under the ground or a roof draws its own walls; one the edge bake calls outdoors (S4 B4) is the land's
-    p, q = cb.stretch_of(dict(world["rooms"], **{e["a"]: a}), e)
-    n = cb.SIDES[e["dir_a"]]
-    along = p[0] * cb.CELL if p[0] != q[0] else p[1] * cb.CELL
+    p, q = pw.stretch_of(dict(world["rooms"], **{e["a"]: a}), e)
+    n = pw.SIDES[e["dir_a"]]
+    along = p[0] * CELL if p[0] != q[0] else p[1] * CELL
     course = sp.sc.run_course(str(e.get("coarse")), 1, BAND_DEPTH)
     if body in ("forest", "marsh") + LAND:
         lo, hi = -0.5, BAND_DEPTH
     else:
         lo, hi = -WALL_BAND, WALL_BAND
-    return sp.Geo(e["key"], sp.plan_to_world(p), sp.plan_to_world(q), n, lo, hi, course, along, along + cb.CELL, True)
+    return sp.Geo(e["key"], sp.plan_to_world(p), sp.plan_to_world(q), n, lo, hi, course, along, along + CELL, True)
 
 
 def fine_geo(sp, world, e, g):
@@ -409,7 +410,7 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
     (side_kits.door_mesh(), S3.3 C: the room hangs the leaf in it), "" for the land's frame; `look` the entrance's {frame, leaf, material,
     opening} (FEAT.217, side_frame.header_look(); the opening is the way's, side_pieces.face_walls(), FIX.922). `courses`: the keys
     of a gate of the land's course (side_miniature.course_gate(), FIX.569): its place's hut stands behind it, so the side hangs the gate, never "model"."""
-    from bake import side_frame as fr, side_kits as sk
+    from bake.side_pieces import side_frame as fr, side_kits as sk
     out = {}
     for key in pieces:
         rec = sides.get(key) or {}
@@ -452,7 +453,7 @@ def lips_of(folder):
 
 
 def steps_of(folder):
-    """side_land.json's `flights` (bake/side_land.py: the flights down the high banks and the made ways' drops, and the notches cut into the stands)
+    """side_land.json's `flights` (bake/side_pieces/side_land.py: the flights down the high banks and the made ways' drops, and the notches cut into the stands)
     of a bake folder, [] when it has none."""
     import json
     import os
@@ -474,7 +475,7 @@ def off_bridges(sp, ps, bridges, counts):
 
 
 def lay_steps(sp, flights, ground, counts, pieces, geos, by_kind, by_role, bridges=None):
-    """The treads of each flight (bake/side_land.py: a high bank's, the user's "Open it up, show steps" at 7200; a made way's high drop), the
+    """The treads of each flight (bake/side_pieces/side_land.py: a high bank's, the user's "Open it up, show steps" at 7200; a made way's high drop), the
     pseudo side "steps:<edge key>" (u down the flight from its top, v across): on a made way one dressed slab a tread across the way, even and
     square to it, of modules side by side about a tread's run deep (STEP_MODULE); on a wild bank (Q1: no built steps out in the wild) two or three broad flat rough stones, uneven in size, turn and place, big
     enough to read as steps from the camera (the user, 2026-11-06). Stood on the final land (T1), out of the water, never taller than STEP_TOP so

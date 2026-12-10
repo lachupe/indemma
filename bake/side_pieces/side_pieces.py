@@ -1,6 +1,6 @@
 """Pieces on the final land for every composed side (borders design §4, §5, §7, §9, slice P1.5, FEAT.67).
 
-Input: the plan (data/world/sides.json from bake/side_compose.py), the edge table, and the FINAL land (height_fine.bin after the planes stage,
+Input: the plan (data/world/sides.json from bake/side_pieces/side_compose.py), the edge table, and the FINAL land (height_fine.bin after the planes stage,
 read the way GroundHeight reads it: the grid's triangles, cut by parity). Output: data/world/side_pieces.bin, one record per piece, sorted by tile.
 
 Per composed edge (a CLOSED or VOID course, an OPENING or DRAWN enclosure):
@@ -12,8 +12,8 @@ Per composed edge (a CLOSED or VOID course, an OPENING or DRAWN enclosure):
            not allow shrinks, then is dropped (T1)
   close    T0: the widest walkable gap along a closed side stays under 0.9 through every layer; a filler cluster goes into any gap left
   frame    an entrance gets its frame (posts, lintel, cleft flanks, ford stones, mouth), at the plan point, in the world frame (T7, T8)
-Coarse sides under a town wall, ruin, forest or marsh body get theirs from bake/side_bodies.py (ridge, escarpment and hand sides are land: no
-pieces); cave kit walls theirs from bake/side_kits.py. Plate sides and sides with a reason carry no pieces. The checks stop the bake on a failure.
+Coarse sides under a town wall, ruin, forest or marsh body get theirs from bake/side_pieces/side_bodies.py (ridge, escarpment and hand sides are land: no
+pieces); cave kit walls theirs from bake/side_pieces/side_kits.py. Plate sides and sides with a reason carry no pieces. The checks stop the bake on a failure.
 World frame: east x, north y, units (cell (X, Y)'s middle at (16 X, 16 Y)); the plan frame of sides.json has its lattice corner (cx, cy) at
 (16 cx, 16 cy) so the plan is shifted by half a cell (PLAN_SHIFT).
 
@@ -37,25 +37,26 @@ from bake.land import course_heights
 from bake.inputs import hand_receipts
 from bake.ways import way_records
 from bake.room_rules import model_doors
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake import side_checks as chk, support
-from bake import side_census as census
-from bake.side_census import exempt_spans
-from bake import side_bodies as sb
-from bake import side_city as sc_city, city_ring
-from bake import side_compose as sc
+from bake import side_checks as chk
+from bake.side_pieces import support
+from bake.side_pieces import side_census as census
+from bake.side_pieces.side_census import exempt_spans
+from bake.side_pieces import side_bodies as sb
+from bake.side_pieces import side_city as sc_city, city_ring
+from bake.side_pieces import side_compose as sc
 from bake.side_plan import side_record as sr
-from bake import side_land, side_canopy as cn, side_frame as fr, side_kits as sk, side_houses as sh
+from bake.side_pieces import side_land, side_canopy as cn, side_frame as fr, side_kits as sk, side_houses as sh
 from bake.planes import canyon_dress as cd
-from bake import side_fallen as fallen, side_water as sw, side_stones as ss, side_portals as portals, side_small as sm, side_sparse as sparse, side_scree as scree
-from bake import side_miniature
-from bake import side_takers as st
-from bake import side_stretches as stretches
-from bake import side_one_wall as one_wall
+from bake.side_pieces import side_fallen as fallen, side_water as sw, side_stones as ss, side_portals as portals, side_small as sm, side_sparse as sparse, side_scree as scree
+from bake.side_pieces import side_miniature
+from bake.side_pieces import side_takers as st
+from bake.side_pieces import side_stretches as stretches
+from bake.side_pieces import side_one_wall as one_wall
 from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
-CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
 OVER_WALL = "over_wall"
 FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
@@ -283,10 +284,10 @@ def geo_of(world, e, rec, runs):
     """The Geo of an edge record, or None where the edge has no frame on the land."""
     rooms = world["rooms"]
     a = rooms.get(e["a"])
-    if a is None or e.get("dir_a") not in cb.SIDES:
+    if a is None or e.get("dir_a") not in pw.SIDES:
         return None
-    p, q = cb.stretch_of(rooms, e)
-    n = cb.SIDES[e["dir_a"]]
+    p, q = pw.stretch_of(rooms, e)
+    n = pw.SIDES[e["dir_a"]]
     key = e["key"]
     if "blocker" in rec:
         d = rec["depth"]
@@ -356,18 +357,18 @@ def dress(g, rng, kind, core, role="small"):
 
 
 def lay_stone_wall(g, rng, kind, u0, u1, role="core"):
-    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_stones.py)."""
+    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py)."""
     return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role)
 
 
 def stack_walls(g, ps):
-    """The courses over a side's standing wall stones (FIX.396: bake/side_stones.py)."""
+    """The courses over a side's standing wall stones (FIX.396: bake/side_pieces/side_stones.py)."""
     return ss.stack_walls(sys.modules[__name__], g, ps)
 
 
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
     """Clusters along [u0, u1] of the side, then a cover row behind every gap. Returns the pieces (core, cover, dressing). A see-through kind is
-    closed by scrub with its growth as dressing (bake/side_sparse.py, FIX.496b) unless `raw` (a marsh's pools behind its closing line)."""
+    closed by scrub with its growth as dressing (bake/side_pieces/side_sparse.py, FIX.496b) unless `raw` (a marsh's pools behind its closing line)."""
     if kind in sparse.KINDS and not raw:
         return sparse.lay(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if kind in WALL_BOX_KINDS:
@@ -539,7 +540,7 @@ def flagged_ways(world, edges, ways, skip=()):
     out = {}
     for e in edges:
         key = e["key"]
-        if key in ways or key in skip or key in out or e.get("dir_a") not in cb.SIDES or not (e.get("exit_a") or e.get("exit_b")):
+        if key in ways or key in skip or key in out or e.get("dir_a") not in pw.SIDES or not (e.get("exit_a") or e.get("exit_b")):
             continue
         w = way_on(world["rooms"], e, window_width(world.get("way_sides") or {}, e), sm.scale_of(world, e))
         if w is not None:
@@ -679,9 +680,9 @@ def wall_lines(world, edges, sides):
         city = rec.get("kit") == "building_wall" and any((allr.get(e.get(k)) or {}).get("terrain") == "CITY" for k in ("a", "b"))
         if not (str(e.get("coarse") or "").startswith("town_wall") or city):
             continue
-        if room is None or e.get("dir_a") not in cb.SIDES:
+        if room is None or e.get("dir_a") not in pw.SIDES:
             continue
-        p, q = cb.corners_of(room, e["dir_a"])
+        p, q = pw.corners_of(room, e["dir_a"])
         out.append((plan_to_world(p), plan_to_world(q)))
     return out
 
@@ -1170,7 +1171,7 @@ def candidates(c, key, given=()):
                 out["rec"] = dict(rec, stands_back=True)
                 counts["emptied_made_fine"] += 1
                 continue
-            if not land_closed and not beside and not retried and faces_vacated(world, by_key[key], cb.SIDES):
+            if not land_closed and not beside and not retried and faces_vacated(world, by_key[key], pw.SIDES):
                 retried = True; counts["vacated_relaid"] += 1; out["g"] = sb.sub(sys.modules[__name__], g, VACATED_IN, VACATED_IN + g.span())
                 continue
             if not land_closed:
@@ -1293,7 +1294,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     stone written), the rings' too (city_ring.plan_ring(): its gate towers' footprints known before, tower_spans()); then where each ring
     stands (city_ring.place_rings()) and the owner of every stretch (owners_before(): side_stretches.plan() on the candidates' cover); then each
     owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
-    `memo`: a bake.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once)."""
+    `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once)."""
     c = prepare(world, edges, doc, ground, flat, bridges)
     P = sys.modules[__name__]
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
@@ -1360,7 +1361,7 @@ def open_gaps(c, ground, memo=None):
 def census_view(c, key, g, ground, land_sign):
     """What side_census.open_gaps() reads of side `key` (bytes): its edge's kind, its record's entrance and canopy, its hold and small gap, its
     scale, frame, pieces (every field), the ways near its line, its extra spans and the digests of the land tiles under its band."""
-    from bake import side_keys
+    from bake.side_pieces import side_keys
     e, rec = c.by_key.get(key) or {}, c.sides.get(key) or {}
     box = box_of(g)
     reach = max(abs(g.lo), abs(g.hi)) + 1.0
@@ -1616,14 +1617,14 @@ def stands_at_room(ps, rooms, e):
                                      for p in ps or ())
 
 
-from bake.side_pieces_file import RECORD  # noqa: E402
+from bake.side_pieces.side_pieces_file import RECORD  # noqa: E402
 
 
 def encode(result, framed=()):
     """The file's bytes: 'Z' + zstd (or 'D' + deflate) of  'SIDP' u32 header length, header JSON, records sorted by frame, storey and tile (x, y within a
     tile as u16 of TILE units; z int16 / 100; yaw u16 / 65536 turns; w the footprint diameter and h the height, u16 / 100; rgb). `framed`: the local
-    frames' storeys (bake/side_frames.py lay(), which writes the file)."""
-    from bake import side_frames as sf
+    frames' storeys (bake/side_pieces/side_frames.py lay(), which writes the file)."""
+    from bake.side_pieces import side_frames as sf
     return sf.encode(result, framed)
 
 
@@ -1856,16 +1857,16 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
     failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
-    `memo`: a bake.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
+    `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     fixed = heights.get("fixed") or {}
-    table = cb.read_edges(os.path.join(out_dir, "edges.json.gz"))
+    table = pw.read_edges(os.path.join(out_dir, "edges.json.gz"))
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))
-    world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
     world["plates"] = sc.load_plates(map_path, world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
@@ -1880,7 +1881,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     world["takers"] = st.boxes_of(out_dir, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
     flat = flat_of(out_dir, edges)
-    from bake import side_frames as sf
+    from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
@@ -1901,8 +1902,8 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
 def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
     the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
-    `memo`: a bake.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
-    from bake import side_frames as sf
+    `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
+    from bake.side_pieces import side_frames as sf
     result, framed, text = stage(map_path, out_dir, overlays_dir, book=book, memo=memo)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
@@ -1943,7 +1944,7 @@ def hand_lines(result, framed, overlays_dir, book):
 
 def whole_report(result, framed, table):
     """The stage's report, the one assembly (extras() and main()): the land's pass, the frames', the holds with no proof (FIX.799 E4), the hand lines."""
-    from bake import side_frames as sf
+    from bake.side_pieces import side_frames as sf
     return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
 
 
@@ -1965,7 +1966,7 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
         return
     memo = None
     if pieces:
-        from bake import side_keys
+        from bake.side_pieces import side_keys
         from bake.shared.store import Store, store_path
         memo = side_keys.Memo(Store(store_path()))
     try:
@@ -1988,17 +1989,17 @@ def main(argv=None):
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
     parser.add_argument("--store", default=None, help="a piece store (SQLite file): the land pass's keys from it where nothing they read "
-                        "changed, and put back (bake/side_keys.py); without it every key is computed")
+                        "changed, and put back (bake/side_pieces/side_keys.py); without it every key is computed")
     parser.add_argument("--stamp", action="store_true", help="and stamp the world folder's way rows as the bake does (way_records.stamp_walls(): "
                         "face walls, seats, cuts), on a clean run; never data/world")
     args = parser.parse_args(argv)
     if args.stamp and os.path.abspath(args.world) == os.path.join(here, "data", "world"):
         parser.error("--stamp writes the world folder's ways.json.gz: a copy only, never data/world")
     t0 = time.time()
-    from bake import side_frames as sf
+    from bake.side_pieces import side_frames as sf
     memo = None
     if args.store:
-        from bake import side_keys
+        from bake.side_pieces import side_keys
         from bake.shared.store import Store
         memo = side_keys.Memo(Store(args.store))
     result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)

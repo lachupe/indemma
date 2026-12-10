@@ -616,7 +616,7 @@ class Band(unittest.TestCase):
         """mouth_seats.json `laid` (write_seats) read back (laid_of), and the side bake's hold (side_small.under_mouth())."""
         import json
         import tempfile
-        from bake import side_small
+        from bake.side_pieces import side_small
         _b, _land, row, _m, _plates, _cores = self.lay_all("rock_face")
         with tempfile.TemporaryDirectory() as tmp:
             class World:

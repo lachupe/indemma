@@ -31,9 +31,9 @@ from __future__ import annotations
 
 import math
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_city
-from bake import side_wall_openings
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_city
+from bake.side_pieces import side_wall_openings
 
 WAY_KINDS = ("opening", "drawn", "open")      # side_kits.WAY_KINDS: the ways through a side
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")     # the edge's fields kept per face ("<field>_a", "<field>_b")
@@ -47,7 +47,7 @@ def face_key(room, side):
 
 def between(e, frame_of):
     """Whether edge `e` is a way between two frames (`frame_of`: side_city.frames_of(), the world's rooms "")."""
-    return bool(e.get("b")) and e.get("kind") in WAY_KINDS and e.get("dir_a") in cb.SIDES \
+    return bool(e.get("b")) and e.get("kind") in WAY_KINDS and e.get("dir_a") in pw.SIDES \
         and frame_of.get(e["a"], "") != frame_of.get(e["b"], "")
 
 
@@ -75,7 +75,7 @@ def long_lone(e, world, rows, off=frozenset()):
     cell or more apart, or with no stretch along the side), each face laid on its own room's side with its own wall course and doorway; rooms
     sharing a line keep one shared face (B6 step 2b). `world` the land pass's rooms, `rows` the frames'. A room of `off` (drawn a storey over or
     under the land, split()) is not the land's: no geometry, so its way keeps the pair's key."""
-    from bake import side_frames, side_kits, side_compose
+    from bake.side_pieces import side_frames, side_kits, side_compose
 
     def geo(rid):
         if rid in rows:
@@ -92,7 +92,7 @@ def far_jump(e, world, rows, off=frozenset()):
     `rows`, `off` as long_lone()."""
     if not e.get("one_way") or e.get("exit_a") == e.get("exit_b") or e.get("kind") != "drawn" or e.get("through"):
         return False        # only a Portal's way in (drawn): an open or opening one-way way keeps the pair's key (its faces' own rules)
-    from bake import side_frames, side_kits, side_compose
+    from bake.side_pieces import side_frames, side_kits, side_compose
 
     def geo(rid):
         if rid in rows:
@@ -105,7 +105,7 @@ def far_jump(e, world, rows, off=frozenset()):
 def apart(e, frame_of, rows, world, off=frozenset()):
     """Whether way `e`'s two faces are laid apart (split() makes it two ways of one face): between two frames (between()), two storeys of one
     frame (two_storeys()), or a long way between rooms off each other's line (long_lone()). `off`: long_lone()'s."""
-    if not (e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in cb.SIDES):
+    if not (e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in pw.SIDES):
         return False
     return between(e, frame_of) or two_storeys(e, frame_of, rows) or world_storeys_apart(e, frame_of, off) or long_lone(e, world, rows, off) \
         or far_jump(e, world, rows, off)
@@ -121,7 +121,7 @@ def inside(world, table, frame_of, room, across):
     row = (table.get("world") or {}).get(across)
     here = (world.get("rooms") or {}).get(room)
     if row is None or here is None or "scale" in here or frame_of.get(room, "") != "" or \
-            min(float(row[2]), float(row[3]), float(row[5]) if len(row) > 5 else 1.0) >= cb.FULL:
+            min(float(row[2]), float(row[3]), float(row[5]) if len(row) > 5 else 1.0) >= pw.FULL:
         return False
     x, y = (float(row[0]) + 0.5 + float(row[2]) / 2.0), (float(row[1]) + 0.5 + float(row[3]) / 2.0)
     return (int(math.floor(x)), int(math.floor(y))) == (here["x"], here["y"])
@@ -129,7 +129,7 @@ def inside(world, table, frame_of, room, across):
 
 def faces(e):
     """The (room, side) of each face of edge `e`."""
-    from bake import side_compose
+    from bake.side_pieces import side_compose
     return ((e["a"], e["dir_a"]), (e["b"], e.get("dir_b") or side_compose.opposite(e["dir_a"])))
 
 
@@ -138,7 +138,7 @@ def ways_on(edges):
     the room across: 2094's west from 2091 and 2093)."""
     out = {}
     for e in edges:
-        if e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in cb.SIDES:
+        if e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in pw.SIDES:
             for f in faces(e):
                 out.setdefault(f, []).append(e)
     return out
@@ -166,7 +166,7 @@ def one_face(e, k, doors=None, landing=False):
         if (p + "_" + k) in e:
             out[p + "_a"] = e[p + "_" + k]
     if k == "b" and "dir_b" not in e:
-        from bake import side_compose
+        from bake.side_pieces import side_compose
         out["dir_a"] = side_compose.opposite(e["dir_a"])
     out.update(a=e[k], key=face_key(e[k], out["dir_a"]), edge=e["key"], across=e[o])
     disc = e.get("discovery") or {}
@@ -192,7 +192,7 @@ def one_hidden(e):
     """Whether way `e`, laid by its pair's key, has its door hidden from one face only (FIX.434: the edge bake's `discovery.secret_a` and
     `secret_b` differ, EdgeWays.face_secret())."""
     disc = e.get("discovery") or {}
-    return bool(e.get("b")) and e.get("dir_a") in cb.SIDES and "secret_a" in disc and bool(disc["secret_a"]) != bool(disc.get("secret_b"))
+    return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and "secret_a" in disc and bool(disc["secret_a"]) != bool(disc.get("secret_b"))
 
 
 def described(e, doors=None):
@@ -278,7 +278,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
 def land_off(rows):
     """The rooms of heights.json's `rows` side_compose.land_world() leaves off the land (spaces.off_land() but rooms up a tree): split()'s `off`
     for side_pieces, whose world holds every room, so it splits the ways side_compose split and lays no face alone the plan keys by the pair."""
-    from bake import side_canopy
+    from bake.side_pieces import side_canopy
     from bake.inputs.spaces import off_land
     return off_land(rows) - side_canopy.aloft_rooms()
 

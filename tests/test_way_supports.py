@@ -146,7 +146,7 @@ class ClimbedWaysLean(unittest.TestCase):
             self.skipTest("no bridge ladders in the records")
         if not os.path.exists(os.path.join(WORLD, "height_fine.bin")):
             self.skipTest("no drawn land in data/world")
-        from bake import support as ground_support
+        from bake.side_pieces import support as ground_support
         ground = ground_support.of_folder(WORLD)
         bad = []
         for k, d, support in lines:

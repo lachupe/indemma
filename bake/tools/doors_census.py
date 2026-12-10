@@ -24,10 +24,10 @@ Classes (a way counted once per face, a room and a direction):
   a_not_a_way      a DOOR exit to the room across whose edge the table does not hold as a way (closed, open floor, void) or holds no edge for
                    (a door whose way leads elsewhere, drawn as a far way, is the arrows census's: tools/arrow_census.py)
   c_exit_closed    an exit (no door) to the room across whose edge the table holds closed
-  d_open_no_exit   a side with no exit drawn walkable (side_pieces.bin's header `open_sides`, bake/side_census.py: FIX.496)
+  d_open_no_exit   a side with no exit drawn walkable (side_pieces.bin's header `open_sides`, bake/side_pieces/side_census.py: FIX.496)
   d_soft_closed    a closed world side with no exit (edge kind closed) where, along some span of GAP_MOST or more, nothing but soft heaps stands --
                    mounds (a bank, a gully, a ditch), scree, small stones, tufts -- and no hard piece CLOSE_H tall or wall courses stacked that high:
-                   the bake's own census (bake/side_census.py closing()) counts such heaps closed by their height, the user walks over them
+                   the bake's own census (bake/side_pieces/side_census.py closing()) counts such heaps closed by their height, the user walks over them
                    ("still open": MAPEDIT.624, 630, 636, 641, 677, 690). An upper bound: a side the land's own steep face closes is in it too
   e_way_in_bare    a way into a space (a Portal's way in) whose face neither draws an entrance model nor hangs a door
   b_sunk           doors and arches sunk into or floating over the ground: measured on built rooms, not here (tests/entrances_smoke.gd,
@@ -81,8 +81,8 @@ def world_dir(given: str) -> str:
 
 
 def side_header(path: str) -> dict:
-    """side_pieces.bin's header, through its one reader (bake/side_pieces_file.py)."""
-    from bake import side_pieces_file  # noqa: PLC0415
+    """side_pieces.bin's header, through its one reader (bake/side_pieces/side_pieces_file.py)."""
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     return side_pieces_file.read_header(path)
 
 
@@ -121,8 +121,8 @@ def walled_doors(pieces_path: str, table: dict) -> dict:
 
 
 def records(pieces_path: str):
-    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
-    from bake import side_pieces_file  # noqa: PLC0415
+    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     return side_pieces_file.read(pieces_path)
 
 

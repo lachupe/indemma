@@ -47,12 +47,12 @@ import struct
 
 import numpy as np
 
-from bake import battlements as bl
-from bake.coarse_plan import coarse_bodies as cb
+from bake.side_pieces import battlements as bl
+from bake.coarse_plan import plan_world as pw
 from bake.surface import desolation as dz
-from bake import side_compose as sc
-from bake import side_frame as fr
-from bake import side_one_wall as one_wall
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frame as fr
+from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
@@ -64,7 +64,7 @@ ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
 BOX = "box"                     # the mesh name's suffix of a kit file drawn as a plain box in its stone (SideKitDraw: a unit box, foot at 0)
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}       # the piece in a way through (KitFace.doorway())
 ROOT = "res://assets/%s.glb"                                 # a module's file under assets/ (CaveRule.ROOT, WallKitRule.ROOT)
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # The modules a cave wall is laid of, by file: (width along the side, height), in the module's own units. tests/side_draw_smoke.gd holds these to
 # the meshes' bounds, so a module changed in the pack and not here goes red. A wall kit's file is measured from its model (bounds()).
 MODULES = {
@@ -182,7 +182,7 @@ def decide(world, e):
     model's inside, or a way with a leaf (side_pieces.leaf_way()) between rooms of this world whose kit no pass has modules for (a face with no
     facts, a family with no pack): the seat's side always closes (FIX.907), so it is the room's way through its course, composed as any way
     (FIX.793 r8b: the answer the passes lay by, never undone after by stripping its facts). A battlement room's face is read through
-    bake/battlements.py (with_facts(): its `low` run or kerb, FEAT.322)."""
+    bake/side_pieces/battlements.py (with_facts(): its `low` run or kerb, FEAT.322)."""
     e = bl.with_facts(world, e)
     rooms = world["rooms"]
     faces = [e.get("kit_a")] + ([e.get("kit_b")] if e.get("b") else [])
@@ -220,7 +220,7 @@ def across_of(world, e):
     drew it: a room-high wall would stand alone in the field), under a way-in model (the model is the front) and for any other edge."""
     if e.get("b") or not e.get("kit_across") or not world.get("framed"):
         return None
-    from bake import side_bodies as sb
+    from bake.side_pieces import side_bodies as sb
     return None if sb.model_of(e["key"], world.get("models") or frozenset()) else e["kit_across"]
 
 
@@ -234,7 +234,7 @@ def way_in(world, e):
         return False
     if (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret") or (e.get("portal") or {}).get("look") == "model":
         return False
-    from bake import side_bodies as sb
+    from bake.side_pieces import side_bodies as sb
     return not sb.model_of(e["key"], world.get("models") or frozenset())
 
 
@@ -259,7 +259,7 @@ def lone_face(world, e, way=False):
     room's face alone ("room:dir|", side_frames.face_key()): the room across is drawn smaller than its cell (FEAT.210) or stands in another
     storey or frame, and keeps its own side there. `way`: a way through such a wall too (S4b B11: a house's or a cave's door onto an open room,
     side_compose.plan_openings()), its doorway kept, only where the room across is a full room of `world` (a way to another frame is split into
-    its faces first, bake/side_portals.py, S4c C1)."""
+    its faces first, bake/side_pieces/side_portals.py, S4c C1)."""
     crossing_way = way and e.get("kind") in WAY_KINDS and e.get("doorway") and (e.get("doorway") or {}).get("piece") != "client"
     if e.get("kind") not in ("closed", "void") and not crossing_way or not e.get("b") or e.get("through") and not crossing_way or e.get("dir_a") not in sc.SIDES:
         return None
@@ -280,7 +280,7 @@ def lone_face(world, e, way=False):
     key = e["key"] if full[o] else "%s:%s|" % (here, side)
     one = {n: v for n, v in e.items() if n not in ("b", "dir_b", "kit_b", "closure_b") + (() if crossing_way else ("doorway", "door"))}
     one.update(key=key, a=here, dir_a=side, kit_a=f, closure_a=e.get("closure_" + k), edge=e["key"])
-    st = cb.stretch_of(rooms, e)
+    st = pw.stretch_of(rooms, e)
     if st is not None:
         one["stretch"] = [list(st[0]), list(st[1])]        # the stretch the pair shares (FIX.417), not the faced room's whole side
     return one
@@ -288,7 +288,7 @@ def lone_face(world, e, way=False):
 
 def shared(room, side, other, other_side):
     """Whether `room`'s side `side` and `other`'s side `other_side` lie on one line and overlap along it (coarse_bodies.corners_of())."""
-    (p, q), (r, t) = cb.corners_of(room, side), cb.corners_of(other, other_side)
+    (p, q), (r, t) = pw.corners_of(room, side), pw.corners_of(other, other_side)
     axis = 1 if side in ("north", "south") else 0
     if max(p[axis], q[axis], r[axis], t[axis]) - min(p[axis], q[axis], r[axis], t[axis]) > 0.05:
         return False
@@ -358,7 +358,7 @@ def way_through(world, e, opening):
     if (e.get("doorway") or {}).get("piece") == "client":
         return None
     rec = record(world, e)
-    from bake import side_bodies as sb
+    from bake.side_pieces import side_bodies as sb
     rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
@@ -390,7 +390,7 @@ def ground_sides(g, ground, u, half):
 
 def seat(pieces, ground):
     """FIX.792, the one seat of every kit piece (a wall's module, a post, a doorway, a parapet, a seam; a full room's side or a small room's, shrunk
-    into the world): its base never over the support (bake/support.py) under its own length, read along its yaw at the footing ring's points as
+    into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
     slopes under a lifted wall). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake import side_checks as chk
@@ -460,7 +460,7 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
     (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
     if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
-        from bake import side_houses
+        from bake.side_pieces import side_houses
         return side_houses.lay(P, g, rec, ground, index)
     plan = layout(P, g, rec, ground, index, shared, apart)
     if plan is None:
@@ -715,7 +715,7 @@ def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
     """FIX.441: a wall top's parapet / an earth crest (`low` over the floor, KitFace.PARAPET_LOW / CREST_LOW): ONE plain course of the family's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/battlements.py) is its merlon run instead: run()."""
+    bake/side_pieces/battlements.py) is its merlon run instead: run()."""
     if faces["a"].get("battlement") == bl.RUN:
         return run(P, g, faces["a"], look, yaw, ground, gaps)
     mesh = mesh_name(file_of(fam, WALL, faces["a"], g.key, "a", 0)) + ":box"
@@ -739,7 +739,7 @@ def spans_of(g, gaps):
 
 
 def run(P, g, face, look, yaw, ground, gaps=()):
-    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/battlements.py piece_of(): an installed model, drawn in its own
+    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of(): an installed model, drawn in its own
     colours at its own size, PROPS) laid corner to corner in modules of about the model's length, each stretch the ways leave filled whole,
     standing on the walk's floor (the higher floor over a drop), never over battlements.MOST."""
     file, high, _ = bl.piece_of(face.get("kit"), False)
@@ -772,7 +772,7 @@ def door_mesh(rec, key):
     KitFace.way_piece()'s), a look's doorway too, whose face's look way_piece() chose (r8a: this chose the face again, cave and building first,
     where way_piece() took face a first). "" under a way-in model too (FIX.381:
     the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
-    from bake import side_bodies as sb
+    from bake.side_pieces import side_bodies as sb
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
@@ -846,7 +846,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
     Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
     kit's variant of it (a ruin's broken pier) by the corner. Appended to that side's pieces; none where it would stand in an exit's way.
     `scales` {key: scale} (side_small.scale_of()): a corner of a room drawn smaller than its cell has its post at the smallest scale of the sides
-    meeting there, as their walls (FEAT.210). On the support surface as every piece (bake/support.py, FIX.792). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
+    meeting there, as their walls (FEAT.210). On the support surface as every piece (bake/side_pieces/support.py, FIX.792). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
     scales = scales or {}
     corners = {}
     for key, ps in pieces.items():
@@ -854,7 +854,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         row = TABLE.get(rec.get("post") or "") or {}
         if rec.get("blocker") != KIT or rec.get("low") or rec.get("row") or not ps or "corner" not in (row.get("files") or {}) or row.get("base") != rec["family"]:
             continue
-        from bake import city_ring
+        from bake.side_pieces import city_ring
         if all(city_ring.is_ring_piece(p) for p in ps):
             continue        # a street's side the town's ring took (city_ring: the ring in place of its wall): no post of the room's kit stands alone at its corners (MAPEDIT.602)
         g = geos[key]
@@ -918,7 +918,7 @@ def table(kit_meshes):
     for name in kit_meshes:
         file, _, mirror = name[4:].partition(":")
         if mirror == BOX:       # a unit box in the file's stone: w and h are the box's own length and height, its depth the plank wall's
-            from bake import side_frames as sf
+            from bake.side_pieces import side_frames as sf
             meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": 1.0, "height": 1.0, "depth": sf.PLANK_WALL[0], "mirror": False,
                             BOX: True}
             if file.startswith(LOOK):       # a wall look's parapet (parapet()): its piece's stone, no file (FIX.554: look/timber/wall.glb is none)

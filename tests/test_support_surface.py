@@ -1,4 +1,4 @@
-# guards: bake/support.py, bake/side_plan/side_stand.py, bake/side_checks.py, bake/side_pieces/side_pieces.py, bake/tools/verify.py
+# guards: bake/side_pieces/support.py, bake/side_plan/side_stand.py, bake/side_checks.py, bake/side_pieces/side_pieces.py, bake/tools/verify.py
 """One support surface (FIX.792, contract test 3 and step 5): nothing in bake/ stands a piece on a level as a free number, and the release verify
 (bake/tools/verify.py) holds every bake folder to "nothing hangs". A check that FORBIDS the old way across the tree (AGENTS.md principle 2),
 ratchet at 0: Stood, stand(), lifted() and high_over() laid a course at the higher room's floor NUMBER and T1 checked it against that same

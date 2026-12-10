@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import side_one_wall as one_wall  # noqa: E402
+from bake.side_pieces import side_one_wall as one_wall  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces.ruined_kits import RUINED_KITS  # noqa: E402
 

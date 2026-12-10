@@ -2,7 +2,7 @@
 (FEAT.223 J0, bake/shared/common.py Clock, one "clock join" line)."""
 import collections
 
-from bake import side_land
+from bake.side_pieces import side_land
 from bake.water import water_model
 from bake.shared.common import is_deck
 from bake.shared.world_io import as_folder, read_raster, read_runs, runs_labels

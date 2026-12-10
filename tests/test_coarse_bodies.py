@@ -7,6 +7,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):
@@ -26,7 +27,7 @@ def closed(rooms, side, b=None):
 
 
 def run(rooms, edges, **world_kw):
-    world = cb.make_world(rooms, **world_kw)
+    world = pw.make_world(rooms, **world_kw)
     return world, cb.plan(world, edges)
 
 
@@ -75,7 +76,7 @@ class Coarse(unittest.TestCase):
 
     def test_a_short_chain_in_hill_country_is_the_fine_pass(self):
         rooms = row(2)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["hill"] = set(rooms)
         result = cb.plan(world, closed(rooms, "north"))
         self.assertFalse(result["coarse"])          # a coarse hill there lifted the land, the mountain relief grew crags on it, rooms stood ringed (pkg9)
@@ -83,8 +84,8 @@ class Coarse(unittest.TestCase):
     def test_t_junction_splits(self):
         rooms = row(6)
         edges = closed(rooms, "north") + [{"a": "r3_0", "dir_a": "east", "kind": "closed", "key": "r3_0:east|r4_0:west", "b": "r4_0"}]
-        world = cb.make_world(rooms)
-        chains = cb.chains_of(cb.segments(world, edges))
+        world = pw.make_world(rooms)
+        chains = pw.chains_of(pw.segments(world, edges))
         self.assertGreaterEqual(len(chains), 2)
 
     def test_c2_off_the_ways(self):
@@ -128,7 +129,7 @@ class Coarse(unittest.TestCase):
 
     def test_d15_three_d_gap(self):
         """Between two mapped rooms at very different heights the drop closes the side: no body, whatever the gap; level rooms with a gap get one."""
-        for drop, expect_body in ((0.0, True), (cb.DROP_CLOSES + 4, False)):
+        for drop, expect_body in ((0.0, True), (pw.DROP_CLOSES + 4, False)):
             rooms = {}
             edges = []
             for i in range(6):
@@ -149,19 +150,19 @@ class Coarse(unittest.TestCase):
             rooms["a%d" % i] = room(i, 0, terrain="HILLS", floor=1.0, **{})
             rooms["b%d" % i] = room(i, 1, terrain="HILLS", floor=1.0)
             edges.append({"a": "a%d" % i, "b": "b%d" % i, "dir_a": "north", "kind": "closed", "key": "a%d:north|b%d:south" % (i, i)})
-        saved = dict(cb.PLATE_HALF)
-        cb.PLATE_HALF["HILLS"] = 7.0
+        saved = dict(pw.PLATE_HALF)
+        pw.PLATE_HALF["HILLS"] = 7.0
         try:
             world, result = run(rooms, edges)
         finally:
-            cb.PLATE_HALF.clear()
-            cb.PLATE_HALF.update(saved)
+            pw.PLATE_HALF.clear()
+            pw.PLATE_HALF.update(saved)
         self.assertFalse(result["coarse"])
 
     def test_band_vote(self):
         """ForestBand's rule: no band cell on a room, none past the block's reach, none with a voting room nearer than its seed."""
         rooms = {"f": room(0, 0, terrain="FOREST", region="w"), "fld": room(3, 0, terrain="FIELD", region="w")}
-        world = cb.make_world(rooms, filler={"w": {"band": 5, "seeds": ["FOREST", "BRUSH"]}})
+        world = pw.make_world(rooms, filler={"w": {"band": 5, "seeds": ["FOREST", "BRUSH"]}})
         cells = cb.band_cells(world)
         self.assertNotIn((0, 0), cells)
         self.assertTrue(all(c["d"] <= 5 for c in cells.values()))
@@ -227,7 +228,7 @@ class Faults(unittest.TestCase):
         """A ravine-worded chain in rock is no coarse body: it is the canyon body's (FEAT.227)."""
         rooms = row(8, terrain="MOUNTAINS", floor=30.0, text="A deep ravine lies to the north.")
         edges = closed(rooms, "north")
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         result = cb.plan(world, edges)
         self.assertNotIn("ravine", {r["kind"] for r in result["chains"]})
         self.assertFalse([b for b in result["bodies"] if b["kind"] == "ravine"])
@@ -245,8 +246,8 @@ class BothHedge(unittest.TestCase):
         rooms = {"a": room(0, 0, terrain="ROAD", text=text_a), "b": room(-1, 0, terrain="FOREST", text=text_b)}
         edge = {"a": "a", "b": "b", "dir_a": "west", "dir_b": "east", "kind": "closed", "key": "a:west|b:east",
                 "closure_a": {"kind": closures[0]}, "closure_b": {"kind": closures[1]}}
-        world = cb.make_world(rooms)
-        seg = cb.segments(world, [edge])[0]
+        world = pw.make_world(rooms)
+        seg = pw.segments(world, [edge])[0]
         return world, seg, cb.read_behind(world, [seg])
 
     def fit(self, *args, **kw):
@@ -337,10 +338,10 @@ class Words(unittest.TestCase):
     def test_a_sentence_about_every_side_reaches_each_side(self):
         text = "The river meanders. You see huge cliff walls on either side of you. The river leaves east."
         for side in ("north", "south", "west"):
-            self.assertIn("cliff walls", cb.side_sentences(text, side))
-            self.assertNotIn("leaves", cb.side_sentences(text, side))
-        self.assertIn("hills", cb.side_sentences("Low hills rise all around.", "north"))
-        self.assertEqual(cb.side_sentences("A path runs on.", "north"), "")
+            self.assertIn("cliff walls", pw.side_sentences(text, side))
+            self.assertNotIn("leaves", pw.side_sentences(text, side))
+        self.assertIn("hills", pw.side_sentences("Low hills rise all around.", "north"))
+        self.assertEqual(pw.side_sentences("A path runs on.", "north"), "")
 
     def test_cliff_words_choose_an_escarpment_over_the_trees(self):
         rooms = row(4, terrain="FOREST", text="Huge cliff walls on either side of you lead up to the mass of trees above.")
@@ -544,7 +545,7 @@ class ValleyRing(unittest.TestCase):
             rooms["e%d" % j] = room(4, j, floor=self.HIGH)
             edges.append({"a": "e%d" % j, "dir_a": "west", "kind": "closed", "key": "e%d:west|" % j})
         # the exit's own neighbour west of the valley and the chains' ends
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         result = cb.plan(world, edges)
         self.assertTrue(result["ridges"], "the ring has bodies")
         plates = {rid: {"ci": self.ORIGIN + 8.0 * r["x"], "cj": self.ORIGIN - 8.0 * r["y"], "f": r["floor"]} for rid, r in rooms.items()}
@@ -604,7 +605,7 @@ class RuinBody(unittest.TestCase):
     def kinds(self, states, text="A crumbling stone wall runs along the north side."):
         rooms = row(6, terrain="FIELD", floor=10.0, text=text)
         edges = closed(rooms, "north")
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["desolation"] = {rid: (st, ()) for rid, st in zip(rooms, states)}
         return {c["kind"] for c in cb.plan(world, edges)["chains"]}
 

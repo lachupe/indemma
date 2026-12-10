@@ -165,14 +165,14 @@ class ShireWave(unittest.TestCase):
         self.assertEqual(w.type_of(row(names=["A Barn"]), "", "", shire=True)[0], "Barn")
 
     def test_a_course_goes_on_as_itself_to_an_openings_corner(self):
-        from bake import side_small as small
+        from bake.side_pieces import side_small as small
         built = ("fence", "drystone_wall", "building_back")
         self.assertEqual(small.join_kind("fence", "building_back", built), "fence")
         self.assertEqual(small.join_kind("fence", "shore", built), "shore")
         self.assertEqual(small.join_kind("bramble", "drystone_wall", built), "drystone_wall")
 
     def test_a_built_run_takes_no_other_built_kind_unless_words_name_it(self):
-        from bake import side_small as small
+        from bake.side_pieces import side_small as small
         built = ("fence", "drystone_wall")
         total = {"fence": 3.0, "drystone_wall": 1.0, "bramble": 1.0}
         self.assertEqual(set(small.course_pool("fence", total, [{"fence": "words"}], built)), {"fence", "bramble"})

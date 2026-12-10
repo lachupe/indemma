@@ -30,7 +30,7 @@ sys.path[:0] = [ROOT, HERE]
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
-from bake import town_houses
+from bake.side_pieces import town_houses
 from bake.inputs import folk  # noqa: E402
 from bake.room_rules.side_records import door_models  # noqa: E402
 
@@ -533,7 +533,7 @@ def run(world, shire=False):
                 row.update(status="refused", why="; ".join(part for part in (reason, stood["by"]) if part))
         city = next((in_city[m] for m in members if m in in_city), None)
         if city and not shire:      # FEAT.116, ADR 0128: no cottage model in a city; its building stays its own roofed rooms
-            row.update(status="refused", why="a building of the city of %s: no cottage in a city (bake/town_houses.py); its town house is %s" % (
+            row.update(status="refused", why="a building of the city of %s: no cottage in a city (bake/side_pieces/town_houses.py); its town house is %s" % (
                 city[0], "installed: " + town_houses.town_house(city[1])["piece"] if town_houses.town_house(city[1]) else
                 "a model request (%s)" % town_houses.MODEL_GAPS.get(city[1], city[1])))
             continue

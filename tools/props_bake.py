@@ -61,7 +61,7 @@ from props_files import load_dump, write_gz  # noqa: E402,F401
 from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: E402,F401
 from props_looks import corpse_look, y13_look  # noqa: E402,F401
 from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
-from bake import town_houses
+from bake.side_pieces import town_houses
 from bake.tools import count_bands
 from bake.room_rules import model_pool
 from bake.shared import paths as store_paths, vocab  # noqa: E402
@@ -373,7 +373,7 @@ HOUSE_TIMBER = ('timber', 'timber_cozy')
 # of the two holes by the same hash, or the Shire's low stone house under turf where the words say stone or brick; never
 # the small whitewashed cottage that read as a Man's cottage in the Shire's fields (the user, 2026-11-01).
 HOUSE_SHIRE = ('shire', 'shire_hole')
-# A frontage in a city (bake/town_houses.py, FEAT.116, ADR 0128): every kind (a house, a hut, a barn, a stable) is the city's town house at the
+# A frontage in a city (bake/side_pieces/town_houses.py, FEAT.116, ADR 0128): every kind (a house, a hut, a barn, a stable) is the city's town house at the
 # town's scale (data/props/rules.json `town_<people>` looks: town_houses.TOWN_HOUSES), never a cottage.
 TOWN_LOOK = 'town_%s'
 

@@ -1,5 +1,5 @@
 """The city ring (FIX.535; the user, 2026-11-15: "Each building must have walls. City walls are additional, around the whole city.
-Higher, different. Not in every room - piers, sea, may be ruined walls ..."): bake/city_ring.py's rules on made towns, and the contract
+Higher, different. Not in every room - piers, sea, may be ruined walls ..."): bake/side_pieces/city_ring.py's rules on made towns, and the contract
 that the ring has ONE owner: no other file of the bake or the game lays a town's wall, and the old ways stay deleted.
 
     python3 -m unittest tests.test_city_ring
@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from bake import city_ring as ring
+from bake.side_pieces import city_ring as ring
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -207,7 +207,7 @@ class Corners(unittest.TestCase):
 
 
 class OneOwner(unittest.TestCase):
-    """The contract: the ring's models and its rules live in bake/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
+    """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
     MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|Palisade_Run_Village|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
@@ -220,7 +220,7 @@ class OneOwner(unittest.TestCase):
     def test_only_the_ring_lays_a_towns_wall_in_the_bake(self):
         named = [os.path.relpath(p, ROOT) for p in self.files("bake", ".py")
                  if not os.path.relpath(p, ROOT).startswith("bake/tools/") and self.MODELS.search(text(p))]
-        self.assertEqual(named, ["bake/city_ring.py"])
+        self.assertEqual(named, ["bake/side_pieces/city_ring.py"])
 
     def test_the_old_ways_stay_deleted(self):
         hits = [os.path.relpath(p, ROOT) for folder, ends in (("bake", ".py"), ("src", ".gd")) for p in self.files(folder, ends)

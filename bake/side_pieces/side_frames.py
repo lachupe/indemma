@@ -17,14 +17,14 @@ east door, 117467) in a way out of the frame, plank_pieces(): the plain wall of 
 alone (face_key()), as the way's other face stands in another frame. Step D2b: a room up a tree's closed sides
 (the letter ALOFT: its canopy, side_canopy.lay(), at its floor) and a palisaded settlement's ring (`frames[f].rings`, city_ring.plan_ring(): PalisadeRing
 .inside()'s run, corners and gate, keyed ring_key()). Step S4c C1: a way out of the frame (its other face in another frame or the world) is laid on this
-face alone (bake/side_portals.py, keyed face_key()), as a way of one face. FIX.417: each edge stands on the stretch its two rooms share (coarse_bodies.stretch_of()); the rest of a wider room's side
-is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
+face alone (bake/side_pieces/side_portals.py, keyed face_key()), as a way of one face. FIX.417: each edge stands on the stretch its two rooms share (coarse_bodies.stretch_of()); the rest of a wider room's side
+is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_pieces/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
 its storey's level (floor - storey * LEVEL_HEIGHT), its tile row [tx, ty, first, count, frame, storey] (encode()).
 FIX.418: the flat ground knows the frame's water rooms and deathtraps (flat_ground(): never drawn, a hole), so no piece stands in the water or over
 the drop (T9, the footing), and a side with no floor either side (over_drop()) is the drop's (DROP, the header's `held`): nothing is kept
 on it, whatever the seeded laying did (drop_keys(), FIX.439).
 
-    python3 -m bake.side_frames --map MAP [--edges FILE] [--out FILE]     the report over data/world (with --out, side_pieces.bin with frames)
+    python3 -m bake.side_pieces.side_frames --map MAP [--edges FILE] [--out FILE]     the report over data/world (with --out, side_pieces.bin with frames)
 """
 from __future__ import annotations
 
@@ -38,17 +38,17 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.ways import way_records
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
-from bake import side_city
-from bake import city_ring
+from bake.side_pieces import side_city
+from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
-from bake import side_compose as sc
-from bake import side_kits as sk
-from bake import side_small
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_small
 from bake.planes import building_size
 from bake import side_checks
-from bake import side_bodies as sb
+from bake.side_pieces import side_bodies as sb
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
@@ -81,19 +81,19 @@ def rect_of(row):
     return (w, s, w + float(row[2]), s + float(row[3]))
 
 
-SURFACE_WATER = tuple(t for t in cb.WET_TERRAINS if t not in sb.UNDER_WATER)     # FIX.793 r8b: a room whose water is drawn at its floor (room_floors: "UNDERWATER keeps its bottom"): T9 keeps a frame's pieces out of it; an underwater room's walls stand on its bottom, under the water as the room is (a sunken wreck's hold, 116554 S)
+SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)     # FIX.793 r8b: a room whose water is drawn at its floor (room_floors: "UNDERWATER keeps its bottom"): T9 keeps a frame's pieces out of it; an underwater room's walls stand on its bottom, under the water as the room is (a sunken wreck's hold, 116554 S)
 
 
 def flat_ground(rooms, deck=0, land=None, storey=0):
     """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
-    two reach), beyond that the frame's own land (`land`, bake/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
+    two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
     level), the lowest floor where the frame has none. Rooms stacked in one cell (coarse_bodies.decks_of()): the floor of deck `deck`'s room wins under its
     rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
     keep a frame's pieces dry and off the drop."""
     from bake.side_pieces import side_pieces as sp
-    from bake import side_water as sw
+    from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
     ys = [r["rect"][1] for r in rooms.values()] + [r["rect"][3] for r in rooms.values()]
     west, east = int(math.floor(min(xs))) - MARGIN, int(math.ceil(max(xs))) + MARGIN       # ground cells (centres), lattice corner c - 0.5
@@ -148,7 +148,7 @@ def row_sky(frame_rooms, rid):
 def course_edge(e, frame_rooms, here):
     """Whether closed or void edge `e` is a course of this storey's rooms: every face is a room of `here` and its side's letter is COURSE or ALOFT
     (a room up a tree: side_compose makes the side its canopy, side_canopy.lay() at the platform, the room's floor in the frame)."""
-    if e.get("kind") not in COURSE_KINDS or e.get("dir_a") not in cb.SIDES or e.get("through"):
+    if e.get("kind") not in COURSE_KINDS or e.get("dir_a") not in pw.SIDES or e.get("through"):
         return False
     for room, side in faces(e):
         if not room:
@@ -179,7 +179,7 @@ def kit_edge(world, e):
     """How kit edge `e` of a storey world is laid (side_kits.decide(), the land's rule, S3.4 C1): 'lay' the kit's walls (a closed side, or a way
     through one: its doorway, gap or mouth), 'field' a stone side between open rooms (the low field wall: a course), 'client' a face its room's
     builders keep (a face with no facts, a room of another storey or smaller than its cell), None where no face has kit facts."""
-    if e.get("dir_a") not in cb.SIDES or e.get("through") and e.get("kind") in COURSE_KINDS:
+    if e.get("dir_a") not in pw.SIDES or e.get("through") and e.get("kind") in COURSE_KINDS:
         return None         # a way through open ground (EdgeWays R2: a road, water) in a kit wall is laid as the land lays it, its doorway or gap (S4b B11)
     if e.get("kind") in COURSE_KINDS or e.get("doorway") and e.get("kind") in KIT_WAY_KINDS:
         return sk.decide(world, e)
@@ -199,7 +199,7 @@ def course_way(e, frame_rooms, here):
     (one face, side_portals.py) is framed through open ground too, as the land frames its own face (S4c C1). A through-way (EdgeWays R2) is
     framed where a face's closure is a course (sc.coursed(): a named door, gap or ford through a hedge or a rock line keeps that course with its gap,
     as on the land, S4c C3); one through open ground on both faces stays open floor."""
-    if not way_edge(e, here) or e.get("dir_a") not in cb.SIDES or e.get("through") and not e.get("across") and not sc.open_framed(e) and not sc.coursed(e):
+    if not way_edge(e, here) or e.get("dir_a") not in pw.SIDES or e.get("through") and not e.get("across") and not sc.open_framed(e) and not sc.coursed(e):
         return False
     return all(not room or (side in SIDES and letters(frame_rooms, room)[SIDES.index(side)] == COURSE) for room, side in faces(e))
 
@@ -208,7 +208,7 @@ def field_way(e, here):
     """Whether way `e` (an opening or a drawn way) crosses a stone side between two open rooms of this storey (side_kits.decide() 'field': the low
     field wall, a course here as on the land, Q2): framed by the land's code as any way through a course, its gate in the course (S4b B11); a way
     out of the frame on its one face too (side_portals.py, S4c C1)."""
-    return way_edge(e, here, "field") and bool(e.get("b") or e.get("across")) and e.get("dir_a") in cb.SIDES \
+    return way_edge(e, here, "field") and bool(e.get("b") or e.get("across")) and e.get("dir_a") in pw.SIDES \
         and not (e.get("through") and not e.get("across") and e.get("kind") != "open" and not sc.coursed(e))
 
 
@@ -247,9 +247,9 @@ def plank_pieces(world, room, side, facts, key):
     no kit module, so the room's door path is the plain wall's, not a kit arch's."""
     from bake.side_pieces import side_pieces as sp
     r = world["rooms"][room]
-    p, q = cb.corners_of(r, side)
+    p, q = pw.corners_of(r, side)
     p, q = min(p, q), max(p, q)
-    g = sp.Geo(key, sp.plan_to_world(p), sp.plan_to_world(q), cb.SIDES[side], -PLANK_WALL[0] / 2.0, PLANK_WALL[0] / 2.0, sc.run_course(key, 1, 1.0))
+    g = sp.Geo(key, sp.plan_to_world(p), sp.plan_to_world(q), pw.SIDES[side], -PLANK_WALL[0] / 2.0, PLANK_WALL[0] / 2.0, sc.run_course(key, 1, 1.0))
     rec = sk.record(world, {"key": key, "a": room, "kit_a": facts})       # FIX.793 T2: the face's kit through the one resolver (file_of(), as parapet()); a face with none stops the bake (NoKit), never a default pack
     mesh = sk.mesh_name(sk.file_of(rec["family"], sk.WALL, rec["faces"]["a"], key, "a", 0)) + ":box"
     look = sk.look_of([str(facts.get("palette") or ""), facts.get("saturation", -1.0), "", list(facts.get("tint") or [1.0, 1.0, 1.0])])
@@ -263,16 +263,16 @@ def plank_pieces(world, room, side, facts, key):
 
 def storey_decks(base, frame_rooms, rids):
     """The decks of one storey of a frame (coarse_bodies.decks_of(): rooms stacked in one cell a wall's height apart), lowest first."""
-    return sorted({r["deck"] for r in cb.decks_of(storey_rooms(base, frame_rooms, rids)).values()}) or [0]
+    return sorted({r["deck"] for r in pw.decks_of(storey_rooms(base, frame_rooms, rids)).values()}) or [0]
 
 
 def storey_world(base, frame_rooms, rids, models=()):
     """The world of one storey of a frame: its rooms with their rectangle, floor and the map's facts (terrain, words, region), a room drawn smaller
-    than its cell with its `scale` (world["scales"]: its sides on its own rectangle at its scale, bake/side_small.py, FEAT.210 step 2); `models`
+    than its cell with its `scale` (world["scales"]: its sides on its own rectangle at its scale, bake/side_pieces/side_small.py, FEAT.210 step 2); `models`
     the faces ("room:dir") the frame's way-in models stand on (side_bodies.model_of()); `aloft` its rooms up a tree (the export's letter ALOFT, the one
     canopy rule RoomFacts.canopy_of(): side_canopy.platform_of())."""
     rooms = storey_rooms(base, frame_rooms, rids)
-    world = cb.make_world(rooms, filler=base["filler"], regions=base["biomes"])
+    world = pw.make_world(rooms, filler=base["filler"], regions=base["biomes"])
     world.update(hill=set(base.get("hill") or ()) & set(rooms), plates={}, landforms={}, town_cells=set(),
                  scales={rid: r["scale"] for rid, r in rooms.items() if "scale" in r},      # FEAT.210 step 2: drawn smaller than their cell, laid at their scale
                  aloft={rid for rid in rooms if ALOFT in letters(frame_rooms, rid)}, models=frozenset(models), framed=True,
@@ -287,7 +287,7 @@ def storey_world(base, frame_rooms, rids, models=()):
     world["city_rooms"] = base["city_rooms"]      # its settlements' rooms too (the base's landmarks): a side touching one is a city's (S4c C5)
     world["hand_sides"] = base.get("hand_sides") or {}    # the hand's lines (side_hand.hand_sides()): side_compose and the ring read them in a frame too
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
-    world["frame_rows"], world["frame_facts"] = frame_rooms, base["rooms"]    # every storey's rows and the map's facts: a battlement room's storey, sky and what lies beyond its sides (bake/battlements.py)
+    world["frame_rows"], world["frame_facts"] = frame_rooms, base["rooms"]    # every storey's rows and the map's facts: a battlement room's storey, sky and what lies beyond its sides (bake/side_pieces/battlements.py)
     return world
 
 
@@ -326,14 +326,14 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
     geo = {rid: dict({"rect": r}, **({"scale": here[rid]["scale"]} if "scale" in here[rid] else {})) for rid, r in rects.items() if rid in here}  # as the laying reads a stretch
     lines, mine = defaultdict(list), defaultdict(list)    # (fixed coordinate index, value) -> [(lo, hi, deck)]; (room, side) -> [(lo, hi, edge)]
     for e in edges:
-        st = cb.stretch_of(geo, e) if e.get("dir_a") in cb.SIDES else None
+        st = pw.stretch_of(geo, e) if e.get("dir_a") in pw.SIDES else None
         if st is None:
             continue
         (p, q), k = st, 1 if e["dir_a"] in ("north", "south") else 0
         lines[(k, round(p[k], 4))].append((p[1 - k], q[1 - k], edge_deck(here, e), e))
         for room, side in faces(e):
-            if room in geo and side in cb.SIDES:
-                r, t = sorted(cb.corners_of(geo[room], side))
+            if room in geo and side in pw.SIDES:
+                r, t = sorted(pw.corners_of(geo[room], side))
                 on = abs(r[k] - p[k]) < 1e-6 and side in (("north", "south") if k == 1 else ("east", "west")) \
                     and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > 1e-6
                 mine[(room, side)].append((p[1 - k], q[1 - k], e) if on else (r[1 - k], t[1 - k], e))     # a long way: the face's whole side
@@ -342,7 +342,7 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
         if here[rid].get("deck", 0) != deck or rid not in geo:
             continue
         for side in SIDES:
-            p, q = sorted(cb.corners_of(geo[rid], side))
+            p, q = sorted(pw.corners_of(geo[rid], side))
             k = 1 if side in ("north", "south") else 0
             own = mine.get((rid, side)) or []
             if not own or any(x[2]["key"] in city for x in own):
@@ -557,12 +557,12 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
     between two frames as its two faces, each laid in its own frame, S4c C1), the table's when None. `land`: (the folder whose world water
     names a body's kind, the folder frame_land.bin is written into or None, the land pass's world rooms): the frames' own land is made first
-    (bake/frame_land.py, FEAT.231 B), and a storey's ground past its rooms is that land."""
+    (bake/side_pieces/frame_land.py, FEAT.231 B), and a storey's ground past its rooms is that land."""
     frames = table.get("frames") or {}
     if not frames:
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base = cb.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
+    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)      # their buildings, of the whole table (FIX.768: a storey's stair may lie in another part)
@@ -572,7 +572,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None
     if land is not None:
-        from bake import frame_land
+        from bake.side_pieces import frame_land
         lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo)      # `memo`: side_keys.Memo (make_all())
     return lay_frames(base, table, city, edges, lands, memo)
 
@@ -650,7 +650,7 @@ def lay_storeys(base, common, jobs, memo=None):
     own world): they run in the bake's one fork pool (bake/shared/piece_runner.py: `base`, `common` and the jobs inherited by the fork, nothing
     pickled in), the same results as one after another. Each storey is laid against a look list of its own (side_kits.LOOKS) and renumbered in
     job order, its prop depths (side_kits.PROPS) and the model sizes it read registered here, pooled or not (storey_alone()). `memo`: a
-    bake.side_keys.Memo: a storey from the piece store where its view (storey_view()) is the same."""
+    bake.side_pieces.side_keys.Memo: a storey from the piece store where its view (storey_view()) is the same."""
     if base.get("city_rooms") is None:          # storey_world()'s one lazy fact of the base, made once before any fork
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
     shared = dict(common, base=base)
@@ -661,7 +661,7 @@ def lay_storeys(base, common, jobs, memo=None):
     if memo is None:
         packed = compute(jobs)
     else:
-        from bake import side_keys
+        from bake.side_pieces import side_keys
         keyed = {job_key(job): job for job in jobs}
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})       # a model's size: memo.models_changed()
         frames = {}      # a frame's part of its storeys' views, made once a frame (a city's hundreds of rooms in each of its storeys)
@@ -686,7 +686,7 @@ def storey_view(shared, job, frames=None):
     """What lay_storey() reads of one job beyond the base (lay_storeys()' common view): its frame's rows, the edges of the frame's rooms, the
     frame's models and land and the land pass's city keys naming one of the frame's rooms (the frame's part, made once a frame in `frames`),
     and the job's rooms, storey and deck."""
-    from bake import side_keys
+    from bake.side_pieces import side_keys
     fid, storey, deck, rids = job
     if frames is None or fid not in frames:
         rows = shared["rooms"][fid]
@@ -708,7 +708,7 @@ def _storey_job(shared, job):
 def storey_alone(shared, job):
     """One storey laid against a look list of its own: (result, its looks in order of first use, the prop depths it registered, the model sizes
     it read {"boxes", "sizes"}); the process's LOOKS and PROPS as they were before (lay_storeys() registers them in job order)."""
-    from bake import side_keys
+    from bake.side_pieces import side_keys
     result, looks, added, models = side_keys.isolated(lambda: _storey_job(shared, job))
     return result, looks, added, models, kit_pieces(result)
 
@@ -785,7 +785,7 @@ def table_rooms(world, table, map_path, overlays_dir):
     world["ring"] = city_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])      # FIX.535
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:
-            cb.drawn_at(world["plates"][rid], table["world"][rid])
+            pw.drawn_at(world["plates"][rid], table["world"][rid])
 
 
 def unframed_rooms(table, world_rooms):
@@ -1001,7 +1001,7 @@ def ways_doc(result, framed=()):
     for near, far in (result.get("way_through") or {}).items():       # side_portals.split()'s `through`: a yard's face walked through the house's side
         to.setdefault(far, []).append(near)
     ways += [[near] + w[1:] for w in ways if w[0] in to for near in to[w[0]]]
-    return {"what": "the corridors the side stage held (T3), by frame, storey and deck (bake/side_frames.py ways_doc())", "version": WAYS_VERSION, "frames": names,
+    return {"what": "the corridors the side stage held (T3), by frame, storey and deck (bake/side_pieces/side_frames.py ways_doc())", "version": WAYS_VERSION, "frames": names,
             "ways": sorted(ways),
             "decks": dict(sorted((k, deck) for _, _, deck, r in parts if deck for k, ps in r["pieces"].items() if ps))}
 
@@ -1073,7 +1073,7 @@ def encode(result, framed=()):
             end += 1
         tiles.append([tk[start][2], tk[start][3], start, end - start, tk[start][0], tk[start][1]])
         start = end
-    head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_frames.py)", "tile": sp.TILE,
+    head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
                        "edges": keys + interface + land + list(held), "interface": interface, "land": land, "held": held, "room_drawn": list(sp.chk.ROOM_DRAWN), "listing": result.get("listing") or {},      # FIX.799 E4: the held reasons the room's own builder draws (the client's one list)
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),      # FIX.535: the towns' outline: [kind, why no ring, gate, laid]
@@ -1104,14 +1104,14 @@ def encode(result, framed=()):
 def main(argv=None):
     import argparse
     import time
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the sides of local frames over an edge table with `frames`: the report")
     parser.add_argument("--map", required=True)
     parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     args = parser.parse_args(argv)
     t0 = time.time()
-    table = cb.read_edges(args.edges)
+    table = pw.read_edges(args.edges)
     sk.use(table)
     framed = lay(args.map, table, args.overlays)
     print(report_text(framed, table))

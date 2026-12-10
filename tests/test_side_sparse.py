@@ -1,14 +1,14 @@
-"""FIX.496b: see-through growth never closes a side (bake/side_sparse.py; decided by Fable, 2026-11-14). The user, 2026-11-14 (MAPEDIT.622):
+"""FIX.496b: see-through growth never closes a side (bake/side_pieces/side_sparse.py; decided by Fable, 2026-11-14). The user, 2026-11-14 (MAPEDIT.622):
 "It seems REEDS were added as a side, which is supposed to block the way. The reeds are way too sparse for that. Just use the wall"."""
 from __future__ import annotations
 
 import random
 import unittest
 
-from bake import side_census as census
+from bake.side_pieces import side_census as census
 from bake import side_checks as chk
 from bake.side_pieces import side_pieces as sp
-from bake import side_sparse as sparse
+from bake.side_pieces import side_sparse as sparse
 from tests.test_side_pieces import closed, flat_ground, pieces_of, room, side_geo
 
 

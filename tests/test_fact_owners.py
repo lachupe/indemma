@@ -86,8 +86,8 @@ class Fixture(unittest.TestCase):
         self.assertIn("names key_for, which the file no longer has", found[0])
 
     def test_a_planned_owner_only_on_an_open_row(self):
-        self.assertEqual(len(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py")))), 1)
-        self.assertEqual(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py", state="open"))), [])
+        self.assertEqual(len(facts.problems(self.root, self.registry(row(owner="planned: bake/side_pieces/support.py")))), 1)
+        self.assertEqual(facts.problems(self.root, self.registry(row(owner="planned: bake/side_pieces/support.py", state="open"))), [])
 
     def test_a_file_that_says_it_copies_a_rule_is_registered_or_red(self):
         self.put("bake/street.py", "# the same rule as MaterialRule.street_floor()\n")

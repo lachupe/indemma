@@ -22,26 +22,27 @@ room's side.
 """
 from __future__ import annotations
 
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
 
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))      # a way's own furniture (place_walls_census.OPENING_ROLES)
 KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
 SHARE_SLACK = 0.05         # covered(): the share the other keys' courses may fall short of COVER_MOST (a stone's half length at an end)
 HELD = "stretch"           # the header's `held` reason of a key whose whole line another key lays (side_pieces.run())
-LEAST = 1.0 / cb.CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
+LEAST = 1.0 / CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
 HOLE = 0.5                 # bare(): a hole between a key's stones shorter than this (lattice units, half a cell) is its own course's: T10 reads a key's
                            # stones by islands() too, so a key laid in such holes is no double there
 LINE_DIGITS = 2           # line_of(): a line's fixed coordinate to a hundredth of a cell (a frame row's third, 120171's -105.499 + 0.5, and its
                           # neighbour's whole cell, 117700's -105, are one line: to the thousandth they were two, and both laid it, Bree)
-SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
+SHIFT = CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
 
 
 def line_of(rooms, e, joined=None):
     """((axis, fixed, storey), lo, hi): edge `e`'s stretch on its line in lattice units (axis "x": a west-east line at y = fixed; "y": a
     south-north line at x = fixed); None where it has none or it is not a straight lattice side. `joined` {key: line} (one_lines()): a key
     whose course stands on one line with another's reads that one line (FIX.934 slice 1d)."""
-    pq = cb.stretch_of(rooms, e)
+    pq = pw.stretch_of(rooms, e)
     if pq is None:
         return None
     (x0, y0), (x1, y1) = pq
@@ -57,20 +58,20 @@ def line_of(rooms, e, joined=None):
 
 def across(axis, p):
     """Piece `p`'s place across a line of `axis` (its fixed coordinate's direction), in lattice units."""
-    return ((p.y if axis == "x" else p.x) + SHIFT) / cb.CELL
+    return ((p.y if axis == "x" else p.x) + SHIFT) / CELL
 
 
 def depth(line, ps):
     """How far across its line `line` (line_of()'s first part) a key's course `ps` stands, in lattice units: its stones' farthest reach from
     the line (their place across it and their visible radius), its way's furniture left out; 0 for none."""
-    return max([abs(across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / cb.CELL for p in ps if p.role not in WAY_ROLES] or [0.0])
+    return max([abs(across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL for p in ps if p.role not in WAY_ROLES] or [0.0])
 
 
 def footprint(rooms, e):
     """The cells (x, y) edge `e`'s rooms are drawn on (coarse_bodies.drawn_rect(): a small room's own cell, a frame room's rectangle's)."""
     out = set()
     for r in (e.get("a"), e.get("b")):
-        rect = cb.drawn_rect(rooms.get(r or ""))
+        rect = pw.drawn_rect(rooms.get(r or ""))
         if rect is not None:
             x0, y0, x1, y1 = rect
             out.update((x, y) for x in range(int(x0 // 1), max(int(x0 // 1) + 1, -int(-x1 // 1))) for y in range(int(y0 // 1), max(int(y0 // 1) + 1, -int(-y1 // 1))))
@@ -141,7 +142,7 @@ def one_lines(rooms, by_key, pieces):
 
 def along(axis, p):
     """Piece `p`'s place along a line of `axis`, in lattice units."""
-    return ((p.x if axis == "x" else p.y) + SHIFT) / cb.CELL
+    return ((p.x if axis == "x" else p.y) + SHIFT) / CELL
 
 
 def heights(ps):
@@ -219,7 +220,7 @@ def cover(axis, ps, lo, hi, furniture=False):
     """The spans [(lo, hi)] of a line (lattice units) that a key's pieces `ps` stand on (each its half length `ar` along it), its way's furniture
     left out (kept with `furniture`: bare(), a way's door is its doorway's stretch), inside the key's own stretch [lo, hi]."""
     return merged([(max(lo, t - r), min(hi, t + r)) for p in ps if furniture or p.role not in WAY_ROLES
-                   for t, r in ((along(axis, p), getattr(p, "ar", 0.0) / cb.CELL),) if min(hi, t + r) > max(lo, t - r)])
+                   for t, r in ((along(axis, p), getattr(p, "ar", 0.0) / CELL),) if min(hi, t + r) > max(lo, t - r)])
 
 
 def merged(spans):
@@ -332,7 +333,7 @@ def plan_rank(e, rooms, rec, built):
     """The owner order of a key before laying (higher first), rank()'s with no piece in it: a kit wall (its record), a room drawn smaller than
     its cell, a built line before a heap course (`built(rec)`: a kit or a course kind laid as a line, side_pieces.built()), a two-face edge,
     then the lower key."""
-    from bake import side_kits as sk
+    from bake.side_pieces import side_kits as sk
     shared = bool(e.get("a")) and bool(e.get("b"))
     scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
     return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, tuple(-ord(c) for c in e["key"]))
@@ -378,7 +379,7 @@ def way_spans(rooms, by_key, ways, line, joined=None, lines=None):
     for k in lines_of(rooms, by_key, lines, joined).on(line):
         w = ways.get(k)
         if w is not None:
-            t, r = along(line[0], _Pt(w["cx"], w["cy"])), w["hw"] / cb.CELL
+            t, r = along(line[0], _Pt(w["cx"], w["cy"])), w["hw"] / CELL
             out.append((t - r, t + r))
     return merged(out)
 
@@ -446,7 +447,7 @@ def drawn_together(world, inside=None):
     one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()),
     the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
-    from bake import side_small as sm
+    from bake.side_pieces import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
     every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle
 
@@ -455,7 +456,7 @@ def drawn_together(world, inside=None):
 
     def stacked(a, b):      # the same side of two rooms one over the other (coarse_bodies.drawn_apart()), not two rooms side by side on one ground:
         same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
-        return same and any(r != q and cb.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
+        return same and any(r != q and pw.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
         # (two rooms a storey apart side by side, back to back on one line, lay their courses on one ground: drawn together, one owner;
         # kept apart they doubled the line, census one_floor 9 -> 60, FIX.793 r8c)
 
@@ -478,7 +479,7 @@ def on_side(g, rooms, e, spans):
     for a, b in spans:
         ends = []
         for t in (a, b):
-            w = t * cb.CELL - SHIFT
+            w = t * CELL - SHIFT
             x, y = (w, g.py) if axis == "x" else (g.px, w)
             ends.append(g.uv(x, y)[0])
         out.append((max(0.0, min(ends)), min(g.L, max(ends))))
@@ -509,7 +510,7 @@ def faces_of(key):
     read against their own canyon dress and bank steps)."""
     parts = [f for f in key.split("|") if f]
     faces = [f.split(":") for f in parts]
-    if not faces or len(faces) > 2 or any(len(f) != 2 or not f[0] or f[1] not in cb.SIDES for f in faces):
+    if not faces or len(faces) > 2 or any(len(f) != 2 or not f[0] or f[1] not in pw.SIDES for f in faces):
         return None
     return faces
 
@@ -536,7 +537,7 @@ def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=(
         if not pieces.get(k) and (held.get(twin) == HELD or twin in ceded or k in ceded):
             out[k] = HELD
         elif k in by_key and k not in city and (pieces.get(twin) or twin in walls):
-            from bake import side_small as sm
+            from bake.side_pieces import side_small as sm
             if not sm.up_tree(world, by_key[k]):
                 out[k] = TWIN
     return out
@@ -591,7 +592,7 @@ def wall_over(world, lines, e):
     the miniature's or the instance's: the owner rule, "the miniature or instance should always take ownership"). side_pieces.prepare() asks it
     with the closed faces for every bent way and with the framed ways for a bent way that frames nothing; the way is drawn as the face's
     marker (`over_wall`)."""
-    from bake import side_small as sm
+    from bake.side_pieces import side_small as sm
     ln = line_of(world["rooms"], e)
     if ln is None:
         return ""

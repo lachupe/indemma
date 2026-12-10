@@ -1,7 +1,7 @@
-"""No small cottages in cities (FEAT.116, ADR 0128; bake/town_houses.py) on synthetic maps: rules any correct map satisfies.
+"""No small cottages in cities (FEAT.116, ADR 0128; bake/side_pieces/town_houses.py) on synthetic maps: rules any correct map satisfies.
 
 The contract: a city is a settlement of at least CITY_MIN street rooms joined by exits (and the rooms of its area off those streets); in a city no
-builder stands a cottage: the frontage (tools/props_bake.py) stands its people's town house or nothing, a settlement's row (bake/side_houses.py)
+builder stands a cottage: the frontage (tools/props_bake.py) stands its people's town house or nothing, a settlement's row (bake/side_pieces/side_houses.py)
 is never laid there, and a people with no town house has a row in docs/model-requests.md.
 
     python3 -m unittest tests.test_town_houses
@@ -16,8 +16,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-from bake import side_houses as sh  # noqa: E402
-from bake import town_houses as th  # noqa: E402
+from bake.side_pieces import side_houses as sh  # noqa: E402
+from bake.side_pieces import town_houses as th  # noqa: E402
 
 FRONTAGE_KINDS = ("hut", "barn", "stable", "house")
 

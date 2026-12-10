@@ -2,7 +2,7 @@
 import random
 import unittest
 
-from bake import side_frame as fr
+from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_pieces as sp
 
 

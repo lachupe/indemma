@@ -81,7 +81,7 @@ static func unplaced(catalogue: MapCatalogue) -> Array:
 
 ## An edge as the file holds it (compact()) with the bake's looks (FEAT.217): the edge's own (EdgeWays.lay_looks(): arch, home, the
 ## portal's DoorLook.PORTAL_KEYS) and, on a side's door, the look of the face the door is read from (its `face`, look_of_face()), so the
-## side bake (bake/side_compose.py) and the census read the door's look off the edge.
+## side bake (bake/side_pieces/side_compose.py) and the census read the door's look off the edge.
 static func record_of(owner: EdgeWays, edge: EdgeWay) -> Dictionary:
 	owner.lay_looks(edge)
 	edge.runs_a = owner.segments(edge.a, EdgeWays.SIDE_DIRS.find(edge.dir_a))

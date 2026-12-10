@@ -101,7 +101,7 @@ class GateNotTowers(unittest.TestCase):
         nothing drawn, no gate at all, no model for the village"): a way whose piece is a gate of the land's course (DoorLook.PIECE_COURSE)
         never takes the city's gate model; its place stands as a hut set back past the side (COURSE_GAP), never inside the room, and its side
         keeps its course either side (beyond() None), which the miniature behind does not hold; the fort's gate piece is still a gate front."""
-        from bake import side_miniature as sm
+        from bake.side_pieces import side_miniature as sm
         from bake.planes import building_fronts as bf
 
         def edge(piece):
@@ -120,7 +120,7 @@ class GateNotTowers(unittest.TestCase):
     def test_course_gate_row_hangs_its_gate(self):
         """FIX.569 (round 2): a course gate's entrance row is the side's own (its type, the gate hung in it), never "model": the place's hut
         stands behind the course and holds no door; a way-in model's row stays "model"."""
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         rec = {"entrance": {"type": "gap", "width": 2.4, "along": 0.0, "faces": {}, "frame": "posts", "leaf": "field_gate"}}
         sides = {"1:east|2:west": rec, "3:east|4:west": rec}
         rows = sb.entrances_of(sides, list(sides), models={"1:east", "3:east"}, courses={"1:east|2:west"})
@@ -130,7 +130,7 @@ class GateNotTowers(unittest.TestCase):
     def test_described_secret_is_laid_as_its_door(self):
         """ADR 0145: the shared side of a secret is laid as the door it is only where every face that hides it is described openly
         (DoorLook.described_openly(), the faces' records); a door seen from inside stays concealed outside (0039)."""
-        from bake import side_portals as sp
+        from bake.side_pieces import side_portals as sp
         e = {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": {"secret": True},
              "discovery": {"secret": True, "secret_a": True, "secret_b": True}}
         both = {"1:east": {"described": True}, "2:west": {"described": True}}

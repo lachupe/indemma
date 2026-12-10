@@ -1,4 +1,4 @@
-"""What may close a side beside the land's own pieces: the hand's lines and the green mound's rule (FIX.546, MAPEDIT.902). Read by bake/side_compose.py.
+"""What may close a side beside the land's own pieces: the hand's lines and the green mound's rule (FIX.546, MAPEDIT.902). Read by bake/side_pieces/side_compose.py.
 
 The green mound (bank, ditch, gully: side_pieces "mound", drawn by src/runtime/world/bank_mesh.gd) stands only where the words or a hand line
 name one, or where the floors step BANK_STEP or more across the side (from coarse_bodies.DROP_CLOSES the land's own face closes it). A hill's

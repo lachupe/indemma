@@ -18,7 +18,7 @@ import os
 
 from bake.side_pieces import side_pieces
 from bake.ways import way_records
-from bake.coarse_plan import coarse_bodies
+from bake.coarse_plan import plan_world as pw
 from bake.edges import step as edges
 from bake.edges import transform_edges
 from bake.edges import edge_pieces
@@ -79,7 +79,7 @@ def write_edges(given, folder):
 def finish_ways(folder):
     way_records.take_in(folder, say=lambda _m: None)
     doc = way_records.read(way_records.path_in(folder))
-    table = coarse_bodies.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
+    table = pw.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
     answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(doc), {e["key"]: e for e in table["edges"]})
     way_records.stamp_walls(folder, answers, say=lambda _m: None)
     return godot_variant.write_twin(way_records.path_in(folder))

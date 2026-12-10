@@ -1,6 +1,6 @@
 class_name FrameLand
 extends RefCounted
-## The land and water the bake made for each local frame of two storeys or more (data/world/frame_land.bin, bake/frame_land.py, FEAT.231):
+## The land and water the bake made for each local frame of two storeys or more (data/world/frame_land.bin, bake/side_pieces/frame_land.py, FEAT.231):
 ## the drawer (the reader is FrameLandFile, in the rooms layer, which MapTerrain asks). A frame that has a land is drawn on it: its
 ## terraced ground, the earth or rock faces at the drops, and a water sheet at each body's level in the water's look (a river's, a lake's, the sea's). InstanceSurround makes no ground and no sea
 ## of its own for such a frame; a frame with no land (one storey, or no file) draws its surround as before. The client decides nothing:

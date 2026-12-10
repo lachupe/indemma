@@ -4,7 +4,7 @@ extracted from the room description. When looking at miniature from the outside,
 and, of the village palisade: "Base it on it, if it fits, or replace with new solution everywhere. This should be a system").
 
 Walls have two layers, one owner each:
-  1. a BUILDING's wall: a room's own side with no exit, its kit's wall from corner to corner (bake/side_kits.py; FIX.530, FIX.532). Not here.
+  1. a BUILDING's wall: a room's own side with no exit, its kit's wall from corner to corner (bake/side_pieces/side_kits.py; FIX.530, FIX.532). Not here.
   2. the RING: the outline of a town's footprint, one wall of one kind per town, standing OUT of the outline (a building's own wall stays
      inside it), higher than a building's wall and of another look, a gate where a way of the town leaves, a tower where it turns outwards.
      This module is its only owner: towns() names the towns and their ring's kind, plan() the outline's sides, lay() the pieces.
@@ -49,8 +49,9 @@ import sys
 import zlib
 from collections import Counter
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_kits as sk
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_kits as sk
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
 LAID = (STONE, RUINED, PALISADE)                    # the kinds laid as modules
@@ -109,7 +110,7 @@ RUIN_DENIED = re.compile(r"\b(?:in (?:good|fine|sound) (?:condition|repair|shape
                                                     # at the top of the wall crumble, but overall it is in good condition": a sound wall (MAPEDIT.485 shots)
 WATERFRONT = re.compile(r"\b(?:coves?|beach(?:es)?|piers?|quays?|docks?|wharf|wharves|jetty|jetties|harbou?rs?|landing|ferry|ferries|ship|deck|gangway)\b", re.I)
 OPENING_SAID = re.compile(r"\b(?:openings?|gaps?|breach\w*|way out|ways out|exit|exits|leads? out|open to the)\b", re.I)      # a side's own sentence that states a way out
-WET = tuple(cb.WET_TERRAINS) + ("SHALLOW", "WATER", "RAPIDS", "UNDERWATER")
+WET = tuple(pw.WET_TERRAINS) + ("SHALLOW", "WATER", "RAPIDS", "UNDERWATER")
 WAY_KINDS = ("opening", "drawn", "open")
 OUTSIDE_GATE = re.compile(r"\b(?:outside|before|approaching)\b[^.]*\bgates?\b", re.I)      # a room before a town's gate, outside its wall
 GATE_NAMED = re.compile(r"\b(?:inside|outside|under|within)\b[^.]*\bgates?\b", re.I)      # FIX.540: a room the gate itself is (its name)
@@ -312,7 +313,7 @@ def exception(e, here, there, side, closure, fact, across):
         return str(closure["open_by"])
     if WATERFRONT.search(fact.get("name") or ""):
         return "waterfront"
-    if e.get("kind") in NO_EXIT and OPENING_SAID.search(cb.side_sentences(fact.get("text"), side)):
+    if e.get("kind") in NO_EXIT and OPENING_SAID.search(pw.side_sentences(fact.get("text"), side)):
         return "opening"
     return ""
 
@@ -363,11 +364,11 @@ def plan(world, edges):
     out = {}
     for e in edges:
         da = e.get("dir_a")
-        if da not in cb.SIDES:
+        if da not in pw.SIDES:
             continue
         faces = [(e.get("a"), e.get("b") or e.get("across"), da, e.get("closure_a"), e.get("kit_a"), 1)]      # a way laid by one face (side_portals.one_face()) names its room across
         if e.get("b"):
-            faces.append((e["b"], e.get("a"), e.get("dir_b") or cb.OPPOSITE[da], e.get("closure_b"), e.get("kit_b"), -1))
+            faces.append((e["b"], e.get("a"), e.get("dir_b") or pw.OPPOSITE[da], e.get("closure_b"), e.get("kit_b"), -1))
         for here, there, side, closure, kit, sign in faces:
             if here not in kinds or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()):
                 continue                                          # (a room up a tree: its side is its canopy, no ring in the air)
@@ -376,7 +377,7 @@ def plan(world, edges):
                 if tag not in lettered and not (e.get("kind") in WAY_KINDS and (ring.get("gates") or {}).get(here, ("",))[0] == side):
                     continue                                      # a palisaded settlement: the lettered sides and its one front way
             elif there and town.get(there) == town.get(here) or tag in stacked and not (e.get("kind") in WAY_KINDS and there) \
-                    or not outside[town[here]].beyond(cb.stretch_of(world["rooms"], e), cb.SIDES[side]):
+                    or not outside[town[here]].beyond(pw.stretch_of(world["rooms"], e), pw.SIDES[side]):
                 continue                                          # no outline: the town's own rooms, or a yard they enclose, lie beyond (a way out
                                                                   # under a room of another storey is still the gate: FIX.540, Fornost)
             fact = every[here]
@@ -413,8 +414,8 @@ def front_of(e, room):
 
 def rect_of(room):
     """(west, south, east, north) of a world's room on the lattice coarse_bodies.corners_of() reads."""
-    (x0, y1), (x1, _) = cb.corners_of(room, "north")
-    (_, y0), _ = cb.corners_of(room, "south")
+    (x0, y1), (x1, _) = pw.corners_of(room, "north")
+    (_, y0), _ = pw.corners_of(room, "south")
     return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
 
 
@@ -465,7 +466,7 @@ def unit(*parts):
 
 def segment(P, world, e):
     """(p, q) in world units of edge `e`'s stretch (side_pieces.geo_of()'s line), or None."""
-    st = cb.stretch_of(world["rooms"], e) if e.get("a") in world["rooms"] or e.get("b") in world["rooms"] else None
+    st = pw.stretch_of(world["rooms"], e) if e.get("a") in world["rooms"] or e.get("b") in world["rooms"] else None
     if st is None:
         return None
     return P.plan_to_world(st[0]), P.plan_to_world(st[1])
@@ -587,12 +588,12 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         room = not gate_model and kind in (STONE, RUINED) and not row["ruined"] and not row.get("into") and not row.get("no_tower") \
             and bool(GATEHOUSE_KEPT & ({row["room"]} | set(chain)))       # FIX.540, the user 2026-11-17: the gatehouse only where it works (Tharbad north)      # a way into a place entered apart: the gap alone, no gatehouse (FIX.541)
-        if room and g.L > GATE_ROOM[0] * cb.CELL * k + 1e-6:     # the outer gate room is a street along the wall, wider than the gatehouse (Tharbad's
+        if room and g.L > GATE_ROOM[0] * CELL * k + 1e-6:     # the outer gate room is a street along the wall, wider than the gatehouse (Tharbad's
             gate_rooms = 1                                        # Outside the South Gate 11602, 3 cells): the tower stands in the wall line over it, not a
                                                                   # room in, behind a tower-wide hole (m1115aw's shots, 2026-11-16); a passage (11215) keeps it
         if room:                                                  # FIX.540 (the user, 2026-11-14: "The gate is the whole room"): the gatehouse is
             eave = [EAVE * k if ends[i] == 0 else 0.0 for i in (0, 1)]       # the gate room's front, as wide as the room's side, clear of a roofed
-            wide = max(wide, min(hi - lo - eave[0] - eave[1], GATE_ROOM[0] * cb.CELL * k))      # neighbour's eaves where the line runs on (Fornost)
+            wide = max(wide, min(hi - lo - eave[0] - eave[1], GATE_ROOM[0] * CELL * k))      # neighbour's eaves where the line runs on (Fornost)
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         tuck = TUCK * wide if room else 0.0                       # the flanks run into the gatehouse's sides, narrower at the foot than its battlements
         row["cut"] = gate_cut(row, kind, wide, k) if not gate_model and not room else None      # FIX.922 slice 5: the gap this ring cuts is the way's opening
@@ -606,7 +607,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
         elif room:                                                # a room deep, in the middle of the gate's rooms (the user, 2026-11-16: "It shall
             trim = EAVE * k if len(chain) > gate_rooms and chain[gate_rooms] in roofs else 0.0      # a roofed room behind: the tower a roof's eave
             deep -= trim                                          # shallower, its front on the same line (Fornost 3855: the roof north of the gate cut into it)
-            X, Y = g.xy(at, -row["out"] * (cb.CELL * k * 1.5 - trim / 2.0) if gate_rooms > 1 else off - row["out"] * (deep - MODULE[STONE][3]) / 2.0)      # one room:
+            X, Y = g.xy(at, -row["out"] * (CELL * k * 1.5 - trim / 2.0) if gate_rooms > 1 else off - row["out"] * (deep - MODULE[STONE][3]) / 2.0)      # one room:
                                                                   # its front on the ring's line, flush with the flanks (m1115bb's shots: half a cell in, open in front)      # a one-room gate: over the room (Fornost 3855's inner door went)      # on the inner gate room ("the gate should sit closer to the south")
             pieces.append(place(P, g, GATEHOUSE[0], "kit_door", X, Y, out, (wide, wide * GATEHOUSE[2] / GATEHOUSE[1], deep), foot))      # The gate should be right below the gate")
             row["tower"] = (X, Y, g.dx, g.dy, g.nx, g.ny, wide, deep, pieces[-1], gate_rooms)      # on Inside the Gate where the gate is two rooms (the
@@ -649,7 +650,7 @@ def gate_rooms(world, row, across):
     every = dict(world.get("plates") or {}, **world["rooms"])
     n, here = 1, row["room"]
     while n < GATE_ROOM[2]:
-        there = across.get((here, cb.OPPOSITE[row["side"]]))
+        there = across.get((here, pw.OPPOSITE[row["side"]]))
         if not there or there not in kinds or not GATE_NAMED.search(str((every.get(there) or {}).get("name") or "")):
             break
         n, here = n + 1, there
@@ -698,7 +699,7 @@ def shared_ways(world, row, edges):
     for e in list(world.get("storey_edges") or ()) + list(edges):
         if e.get("kind") not in WAY_KINDS or e["key"] in out:
             continue
-        for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or cb.OPPOSITE.get(e.get("dir_a"), ""))):
+        for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a"), ""))):
             if room and room != row["room"] and side == row["side"] and room in rooms \
                     and all(abs(u - v) < 1e-3 for u, v in zip(rect_of(rooms[room]), rect)):
                 out.append(e["key"])
@@ -758,7 +759,7 @@ def open_shore(P, world, e, row, seg, out, ground):
     if row["gate"] or not harbour(world, ((world.get("ring") or {}).get("town") or {}).get(row["room"])):
         return False
     fact = dict(world.get("plates") or {}, **world["rooms"]).get(row["room"]) or {}
-    if WALL_NAMED.search(cb.side_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
+    if WALL_NAMED.search(pw.side_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
         return False
     k = P.sm.scale_of(world, e)
     far = (OUT + SHORE_BEYOND) * k
@@ -810,7 +811,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         if held.get(key) in ("bridge", "mouth") or seg is None:
             row["why"] = held.get(key) or "no line"              # a bridge's deck or a cave's mouth is that side (another drawer's); a side with no line in this world
             continue
-        n = cb.SIDES[by_key[key]["dir_a"]]
+        n = pw.SIDES[by_key[key]["dir_a"]]
         if open_shore(P, world, by_key[key], row, seg, (n[0] * row["out"], n[1] * row["out"]), ground):
             row["why"] = "shore"                                  # a harbour town's side on the water: open, the ring ends at the shore (FIX.545)
             continue
@@ -845,9 +846,9 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     roofs = {e.get(f) for e in edges for f, kf in (("a", "kit_a"), ("b", "kit_b")) if e.get(f) and (e.get(kf) or {}).get("roofed")}
     across = {}
     for e in edges:
-        if e.get("a") and e.get("b") and e.get("dir_a") in cb.SIDES:
+        if e.get("a") and e.get("b") and e.get("dir_a") in pw.SIDES:
             across[(e["a"], e["dir_a"])] = e["b"]
-            across[(e["b"], e.get("dir_b") or cb.OPPOSITE[e["dir_a"]])] = e["a"]
+            across[(e["b"], e.get("dir_b") or pw.OPPOSITE[e["dir_a"]])] = e["a"]
     R["shown_with"], R["ends"] = shown_with, ends
     towers = {}
     for pt, sides in sorted(corners.items()):                    # a stone ring's tower where it turns outwards: the corner's first side lays it
@@ -868,7 +869,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         g = geos.get(key)
         if g is None:
             p, q, _ = segs[key]
-            g = P.Geo(key, p, q, cb.SIDES[e["dir_a"]], -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+            g = P.Geo(key, p, q, pw.SIDES[e["dir_a"]], -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
         ways = P.corridors_near(index, *P.box_of(g))
         if row["gate"] and row.get("into") and not any(w.get("key") in (key, "%s:%s|" % (row["room"], row["side"])) for w in ways):
             ways = ways + [way_apart(P, g, key)]     # batch D4 (decision 2): the way's corridor, where its face drew none (the client's kit door, 11492 east)
@@ -877,8 +878,8 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
                 ways = ways + [way_apart(P, g, other)]
         model = gates.get(row["room"], ("", None))
         chain = [row["room"]]
-        while row["gate"] and len(chain) < 4 and across.get((chain[-1], cb.OPPOSITE[row["side"]])):
-            chain.append(across[(chain[-1], cb.OPPOSITE[row["side"]])])
+        while row["gate"] and len(chain) < 4 and across.get((chain[-1], pw.OPPOSITE[row["side"]])):
+            chain.append(across[(chain[-1], pw.OPPOSITE[row["side"]])])
         ps = lay_side(P, world, e, row, g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None,
                       gate_rooms(world, row, across) if row["gate"] else 1, chain, roofs)
         tw = []
@@ -905,7 +906,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         if r.get("tower"):
             rooms, here = {r["room"]}, r["room"]
             for _ in range(r["tower"][9] - 1):                  # the gate's rooms inward along the way (gate_rooms())
-                here = across.get((here, cb.OPPOSITE[r["side"]]))
+                here = across.get((here, pw.OPPOSITE[r["side"]]))
                 rooms.add(here)
             R["towers"].append((r["tower"][:9], rooms, {key_of[id(r)]} | {e["key"] for e in edges if (e.get("a"), e.get("dir_a")) == (r["room"], r["side"]) or (e.get("b"), e.get("dir_b")) == (r["room"], r["side"])}, key_of[id(r)]))
     result["tower_ways"] = sorted({e["key"] for t in R["towers"] for e in edges if e.get("kind") in WAY_KINDS and (e.get("a") in t[1] and e.get("b") in t[1]
@@ -977,7 +978,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
     hold)."""
     result, rows, by_key = R["result"], R["rows"], R["by_key"]
     out = {"pieces": dict(R["gem_pieces"]), "geos": dict(R["gem_geos"]), "owned": set()}
-    from bake import side_houses
+    from bake.side_pieces import side_houses
 
     def shown_with(room):
         return R["shown_with"](room)
@@ -1069,7 +1070,7 @@ def gem_frame(row):
     a = math.radians(float(row.get("turn", 0.0)))
     c, s = math.cos(a), math.sin(a)
     k = float(row.get("scale", 1.0))
-    cx, cy = float(row["centre"][0]) * cb.CELL, float(row["centre"][1]) * cb.CELL
+    cx, cy = float(row["centre"][0]) * CELL, float(row["centre"][1]) * CELL
     return (lambda x, y: (cx + k * (c * x - s * y), cy + k * (s * x + c * y))), (lambda x, y: (c * x - s * y, s * x + c * y))
 
 
@@ -1119,7 +1120,7 @@ def outline(ring):
 def lettered(e, tags, here):
     """Whether closed edge `e` of a storey's rooms `here` is a lettered ring side (outline()): composed and laid with the storey's courses."""
     return bool(tags) and e.get("a") in here and (not e.get("b") or e["b"] in here) and \
-        any("%s:%s" % (room, side) in tags for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or cb.OPPOSITE.get(e.get("dir_a") or ""))) if room)
+        any("%s:%s" % (room, side) in tags for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a") or ""))) if room)
 
 
 def header(result):

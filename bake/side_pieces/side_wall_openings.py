@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 from bake.rooms import drawn_sides
 from bake.shared import vocab
 
@@ -21,7 +21,7 @@ RUINED = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|tumbled)\b"
 ARCHES = ("opening", "openings", "arch", "arches", "archway")
 LAND = ("CITY", "FIELD", "FOREST", "HILLS", "BRUSH", "ROAD")
 WAYS = ("open", "opening", "drawn")
-NAMED = {word: side for side, words in cb.DIRECTION_WORDS.items() for word in words}
+NAMED = {word: side for side, words in pw.DIRECTION_WORDS.items() for word in words}
 OPPOSITE = vocab.opposite(4)
 ORDER = vocab.directions(4)
 
@@ -31,7 +31,7 @@ def faces(world, e):
     out = []
     for rid, side in ((e.get("a") or "", e.get("dir_a")), (drawn_sides.across(e), e.get("dir_b") or OPPOSITE.get(e.get("dir_a") or "", ""))):
         room = world["rooms"].get(rid) or plates.get(rid)
-        if rid and room and side in cb.SIDES:
+        if rid and room and side in pw.SIDES:
             out.append((rid, room, side))
     return out
 

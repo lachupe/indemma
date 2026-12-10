@@ -26,7 +26,7 @@ import json
 import os
 import sys
 
-from bake import side_miniature as smi
+from bake.side_pieces import side_miniature as smi
 from bake.tools import place_walls_census as pw
 
 GAP = pw.GAP                    # units at full size: a stretch this wide with nothing on it reads as a way through

@@ -103,11 +103,11 @@ rule, where the land's course closes the side. An archway or portcullis the prop
 opening with its wall run (`EdgeRules.arch_named()`, the bake's R2), never an arch on open floor.
 
 **Beside a town, and a wall under another room's way** (FIX.532, decided by Fable 2026-11-15). Exits decide passage beside a
-town as anywhere else: the interface (`bake/side_city.py interface_keys()`, the sides along a town's footprint where nothing
+town as anywhere else: the interface (`bake/side_pieces/side_city.py interface_keys()`, the sides along a town's footprint where nothing
 is laid) is only a WAY's side inside a place (a frame's storey; the world's land is held back, `LAND_HELD`, until the
 `d_soft_closed` ceiling of `tests/doors_census_ratchet.json` moves by the user's word). A side with no exit there gets what closes it (its stated closure, a building's wall, the
 land's course); the town's model stands inside its own cells and closes none of its neighbours' sides. A kit wall of a side
-with no exit stands whole from corner to corner (`bake/side_kits.py lay()`): it is opened only for the way of a room drawn on
+with no exit stands whole from corner to corner (`bake/side_pieces/side_kits.py lay()`): it is opened only for the way of a room drawn on
 its own rectangle on its floor (`side_small.same_place()`, two rooms the layout draws as one place; the header's `twin_ways`).
 Any other way across its line (a one-face way of the room beside it that leads elsewhere, a way a storey below, a room the
 layout drew on another's way) is the layout's fault, listed in the header's `over_ways`, never a hole in the wall; T3 does
@@ -120,7 +120,7 @@ have walls. City walls are additional, around the whole city. Higher, different.
 stuff like that needs to be extracted from the room description. When looking at miniature from the outside, this are the walls that
 define it's exits outside too"; and of the village palisade: "Base it on it, if it fits, or replace with new solution everywhere. This
 should be a system"). Layer 1 is a room's own wall: a side with no exit of a building's room, or a street's side inside the town, is its
-kit's wall from corner to corner (`bake/side_kits.py`; FIX.530, FIX.532). Layer 2 is the ring, owned by `bake/city_ring.py` alone:
+kit's wall from corner to corner (`bake/side_pieces/side_kits.py`; FIX.530, FIX.532). Layer 2 is the ring, owned by `bake/side_pieces/city_ring.py` alone:
 `towns()` names the towns (a frame or an area of the land with 4 or more CITY rooms under the sky, or a palisaded settlement) and each
 ring's one kind (a hand's word, the edge table's palisade ring, the area's stated `town_edge`, then a wall or a palisade named in the
 rooms' words; a town whose words name none has no ring); `plan()` finds the outline, the sides past which the ground is outside the

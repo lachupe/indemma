@@ -44,7 +44,7 @@ class PreviewBake(unittest.TestCase):
         out = self.tmp / "out"
         code, said = self.run_tool("--steps=edges,sides", "--then=side_draw", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("tools/edges_bake.sh", f"{out}/edges.json.gz", "bake.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
+        for part in ("tools/edges_bake.sh", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
                      "tests/side_draw_smoke.gd", f"MUME_WORLD_FINE={out}", "preview.stamp", "DRY RUN"):
             self.assertIn(part, said)
         self.assertFalse(out.exists(), "a dry run writes nothing")

@@ -57,7 +57,7 @@ func run() -> void:
 	check_shell_surrounds(catalogue, overlay, layout)
 	end_test(1 if failed else 0)
 
-## FIX.652 option C: in a frame the cave shell draws, the bake decides once per point who owns the rock (bake/frame_land.py SHELL,
+## FIX.652 option C: in a frame the cave shell draws, the bake decides once per point who owns the rock (bake/side_pieces/frame_land.py SHELL,
 ## FrameLandFile.shell_plane()), and the surround draws no face on the shell's rock (the brown shards east of the Last Bridge Fortress:
 ## loose triangles straddling the old runtime partition over the void). Census over every shell frame that keeps rooms of its own (a land, or a
 ## plane with points not the shell's), every storey: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the

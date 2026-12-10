@@ -119,7 +119,7 @@ class KnobSide(unittest.TestCase):
     def test_a_closed_rocks_own_face_lays_no_side_pieces(self):
         import json
         import tempfile
-        from bake import side_small
+        from bake.side_pieces import side_small
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(tmp, ml.SEATS), "w") as handle:
                 json.dump({"drawn": {"100:north": {"drawn": "knob"}, "101:west": {"drawn": "free_rock"}, "102:east": {"drawn": "water_rock"},

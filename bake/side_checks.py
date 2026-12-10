@@ -128,7 +128,7 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
 
 def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     """T1 over placed columns. Returns the indices that fail: (off the ground band, hero under-buried, hanging). `ground`: the support surface
-    (bake/support.py: the drawn land), built from the folder's files, never a level the laying chose: a
+    (bake/side_pieces/support.py: the drawn land), built from the folder's files, never a level the laying chose: a
     check handed the laying's own level passed every piece laid on a wrong one (FIX.792: 45,000 hung while every land.log said "T1 failures: 0").
     `ALONG` (with `YAW`): the pieces that are a thin wall module facing YAW (side_kits.lay(): its length across the facing), whose foot is the line
     along its length, not a disc: a disc of half its length reached both rooms' ground across a step it stands on (FIX.792, 4782|18047)."""
@@ -175,7 +175,7 @@ def way_land_bad(ground, cx, cy, ax, ay, half_len):
     X, Y = cx + ax * t, cy + ay * t
     H = ground.at(X, Y)
     if getattr(ground, "sheet", None) is not None:
-        from bake import side_land
+        from bake.side_pieces import side_land
         H = np.fmax(H, side_land.Fine(ground.fine, ground.west, ground.north, ground.per, sheet=ground.sheet).level(X, Y))
     return bool((np.abs(np.diff(H)) > WALK_STEP).any())
 
@@ -199,15 +199,15 @@ def entrance_off(uc, width, length, ent, rooms, cell):
     the stretch the two rooms share, never a wider room's whole side), and each face's `along` (side_compose.along_of(), the leaf's place in that
     room) is the entrance's plan point from the middle of that room's own side. `rooms` {id: room} (a cell's x, y or a frame's `rect`), `cell` the
     units of a cell. Returns the reasons it fails, [] where it stands right."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     out = []
     if uc - width / 2 < -1e-6 or uc + width / 2 > length + 1e-6:
         out.append("entrance off the stretch")
     for face in (ent.get("faces") or {}).values():
         room = rooms.get(face.get("room"))
-        if room is None or "along" not in face or face.get("side") not in cb.SIDES:
+        if room is None or "along" not in face or face.get("side") not in pw.SIDES:
             continue
-        p, q = cb.corners_of(room, face["side"])
+        p, q = pw.corners_of(room, face["side"])
         k = 0 if face["side"] in ("north", "south") else 1
         if abs(ent["at"][k] - (p[k] + q[k]) / 2.0 * cell - face["along"]) > 0.01:
             out.append("along off its room's side")
@@ -221,7 +221,7 @@ def entrance_off(uc, width, length, ent, rooms, cell):
 # its line, in the room's frame and storey, at the room's floor, and is shown to a body in that room; an unproven hold is laid instead.
 
 HOLDERS = ("model", "twin")     # the held reasons that name another drawer of the side (all other reasons state why nothing stands: a fall, open)
-SPAN_HOLDERS = ("icon", "gem", "mouth")  # T4: the held reasons whose drawer is a model or a cave mouth's land, proven by the spans it stands on (holds_cover(); bake/side_takers.py; FIX.799 side_small.mouth_hold())
+SPAN_HOLDERS = ("icon", "gem", "mouth")  # T4: the held reasons whose drawer is a model or a cave mouth's land, proven by the spans it stands on (holds_cover(); bake/side_pieces/side_takers.py; FIX.799 side_small.mouth_hold())
 TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds whose model the client takes off with the body inside (MapRoof.take_off())
 # FIX.799 E4 (night plan 2026-12-03, Fable): every held reason has its proof, or it is no hold. The proof kinds:
 #   SPANS a model, a cave mouth's land or a bridge's deck on the line, by the spans it stands on (holds_cover(); side_pieces.run()); MODEL/TWIN the drawer seen by the body
@@ -346,7 +346,7 @@ def on_line(cols, idx, line, floor, scale=1.0, open_air=False, level=True):
 
 def stands_at(z, h, floor, scale=1.0):
     """Whether a piece standing at height `z`, `h` tall (numbers or numpy columns) closes a room at `floor`: it stands at most BELOW over that floor
-    and its top is at least OVER above it, times the room's `scale` (a room drawn small has its walls laid at its scale, bake/side_small.py). The
+    and its top is at least OVER above it, times the room's `scale` (a room drawn small has its walls laid at its scale, bake/side_pieces/side_small.py). The
     one band of B5's "at the room's floor": on_line() (the census, the share a side's closers cover) and T0's twin (side_pieces.unproven_holds())."""
     k = min(1.0, max(scale, 0.05))
     return (z <= floor + BELOW * k) & (z + h >= floor + OVER * k)
@@ -355,7 +355,7 @@ def stands_at(z, h, floor, scale=1.0):
 def holds_cover(spans, length, ways=()):
     """T4 (FIX.793, "a hold names its taker"; Fable's houses review, 2026-12-02): whether the spans (u0, u1) its taker stands on along a held
     line of `length` units, with its `ways` (u0, u1: the corridors that cross it), leave no open stretch longer than GAP_MOST: the line reads
-    closed where no way passes. The one check of a hold that names a drawer: a frame's icon and a gem (bake/side_takers.py) now, the mouths'
+    closed where no way passes. The one check of a hold that names a drawer: a frame's icon and a gem (bake/side_pieces/side_takers.py) now, the mouths'
     and the bridge's deck. Open air proves nothing here: a model on a field covers what it covers. Pure."""
     if length <= 0.0:
         return True

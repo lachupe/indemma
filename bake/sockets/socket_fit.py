@@ -14,7 +14,7 @@ and the numbers in a report line (surface.json `sockets.fails`, the bake's log),
   R6 ways walkable      every compass way in from outside reaches the bed within the walk limit. A corridor too steep for the walk limit gets a
                         STAIR on that way (the user, 2026-11-15: Weathertop's north path "a stair cut into the hill"): the surface's corridor
                         is laid again at the stair's grade (surface_corridors.corridor(), `stair`), and the side land lays its built steps on it
-                        (bake/side_land.py, a made climbing way). A way too steep even for the stair's 45 degrees is a CLIMBED way, the kind
+                        (bake/side_pieces/side_land.py, a made climbing way). A way too steep even for the stair's 45 degrees is a CLIMBED way, the kind
                         the map already has for a way up a face (surface_recipe.G_CLIMB, as a CLIMB exit or an up/down pair across a side): its
                         stair stays laid, the row lists it in `climbs`, and the final land's walk rule does not hold it (Weathertop's north way,
                         4950 at 7.2 under the crown at 17: the hand summit LH.18 is steep toward the north, HS.121 keeps the crown 9 over
@@ -691,7 +691,7 @@ def set_in_land(rows, fine, west, north, per, wet=None):
 def post(rows, land_at, steep_pairs, steep_walks):
     """R6 and the bed on the final land, at the end of the planes' join: for each drawn socket row (surface.json `sockets.list`, edited:
     `drawn`, `fails`), the land at its bed's middle and across its inner part meets its level within FLOOR_TOL, and none of its ways in is
-    left over the walk rule by the side land (`steep_pairs` [[a, b]], bake/side_land.py) or by the surface (`steep_walks` [{a, b, ...}]).
+    left over the walk rule by the side land (`steep_pairs` [[a, b]], bake/side_pieces/side_land.py) or by the surface (`steep_walks` [{a, b, ...}]).
     `land_at(x, y)` the final land at (units east, north). Returns the faults found, [(gem id, fault)]."""
     steep = {tuple(sorted((str(a), str(b)), key=int)) for a, b in steep_pairs}
     steep |= {tuple(sorted((str(w["a"]), str(w["b"])), key=int)) for w in steep_walks if w["grade"] > w["limit"] + GRADE_TOL}

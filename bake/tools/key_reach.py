@@ -29,7 +29,7 @@ DOTTED = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(:\w+)?$")
 STRICT_ONLY = frozenset(("global_write",))
 KEYS = ("file", "A", "A_module", "B", "B_module")
 ENTRY_ALIASES = {"bake.tools.verify": "bake.verify"}
-_SIDE_MEMO = (("bake.side_keys", "Memo"), ("bake.side_pieces.side_pieces", "candidates"))
+_SIDE_MEMO = (("bake.side_pieces.side_keys", "Memo"), ("bake.side_pieces.side_pieces", "candidates"))
 _SIDE_CENSUS = (("bake.side_pieces.side_pieces", "open_gaps"), ("bake.side_pieces.side_pieces", "census_view"))
 ENTRY_FUNCTIONS = {
     "facts": (("bake.facts.transform_facts", MAIN),),
@@ -43,8 +43,8 @@ ENTRY_FUNCTIONS = {
     "surface": (("world_bake", "fine_field_stage"),),
     "mountain": (("bake.mountain.field", "MountainField"),),
     "side_view": _SIDE_MEMO, "side_first": _SIDE_MEMO, "side_plan": _SIDE_MEMO, "side_laid": _SIDE_MEMO, "side_models": _SIDE_MEMO,
-    "frame_land": (("bake.frame_land", "make_all"),), "frame_land_view": (("bake.frame_land", "make_all"),),
-    "frame_storeys": (("bake.side_frames", "lay_storeys"),), "frame_storeys_view": (("bake.side_frames", "lay_storeys"),),
+    "frame_land": (("bake.side_pieces.frame_land", "make_all"),), "frame_land_view": (("bake.side_pieces.frame_land", "make_all"),),
+    "frame_storeys": (("bake.side_pieces.side_frames", "lay_storeys"),), "frame_storeys_view": (("bake.side_pieces.side_frames", "lay_storeys"),),
     "side_census": _SIDE_CENSUS, "side_census_view": _SIDE_CENSUS,
     "verify": (("bake.tools.verify", MAIN),),
 }

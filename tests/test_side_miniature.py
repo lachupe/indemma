@@ -1,14 +1,14 @@
-"""A miniature is seated, not fenced (FEAT.216 points 3-5, bake/side_miniature.py): the land lays only terrain along or inside a miniature's
+"""A miniature is seated, not fenced (FEAT.216 points 3-5, bake/side_pieces/side_miniature.py): the land lays only terrain along or inside a miniature's
 footprint, the miniature's own sides are its rooms' (at their scale, a hand's line decides them), on made maps; no map pins.
 
     python3 -m unittest tests.test_side_miniature
 """
 import unittest
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_miniature as smi
-from bake import side_small as sm
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_miniature as smi
+from bake.side_pieces import side_small as sm
 
 
 def room(x, y, terrain="FIELD", text=""):
@@ -28,11 +28,11 @@ def seated(extra=None):
     rooms = {"w": room(0, 1), "n": room(1, 2), "ne": room(2, 2), "s": room(1, 0)}
     rooms.update(extra or {})
     for rid, row in SMALL.items():
-        rooms[rid] = cb.drawn_at(room(1, 1), row)
+        rooms[rid] = pw.drawn_at(room(1, 1), row)
     table = {"frames": {}, "world": dict(SMALL)}
     found = {"bake": {"spaces": {"space:m": {"display": "miniature", "family": "patch", "rooms": list(SMALL), "footprint": [[1, 1, 0]]}},
                       "realised": dict(SMALL)}}
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"] = {}
     smi.load(world, table, "", found)
     world["scales"] = sm.scales_of(table)
@@ -67,7 +67,7 @@ class Held(unittest.TestCase):
         # holds nothing there and no second owner takes the line
         world = seated()
         world["mini_cells"][(5, 5)] = "space:other"
-        world["rooms"]["x"] = cb.drawn_at(room(5, 5), [4.7, 4.7, 0.3, 0.3, 0, 0.3])
+        world["rooms"]["x"] = pw.drawn_at(room(5, 5), [4.7, 4.7, 0.3, 0.3, 0, 0.3])
         world["mini_rooms"]["x"] = "space:x"
         edge = closed("x", "south")
         self.assertEqual(smi.own_side(world, edge), "space:x")
@@ -81,10 +81,10 @@ class Held(unittest.TestCase):
         for rid, r in world["rooms"].items():
             if rid in world["mini_rooms"]:
                 continue
-            edges += [closed(rid, side) for side in cb.SIDES]
+            edges += [closed(rid, side) for side in pw.SIDES]
         held = smi.held_keys(world, edges)
         for e in edges:
-            st = cb.stretch_of(world["rooms"], e)
+            st = pw.stretch_of(world["rooms"], e)
             touching = smi.touches(world["mini_cells"], smi.line_points(*st))
             self.assertEqual(e["key"] in held, touching, e["key"])
         self.assertTrue(held)
@@ -118,12 +118,12 @@ class OwnSides(unittest.TestCase):
         self.assertEqual(out[1]["coarse"], "ridge:x")
         self.assertEqual(sm.scale_of(world, out[0]), 0.3)
         self.assertEqual(sm.scale_of(world, own), 1.0)       # with the mark it stood on the cell's line at full size
-        (px, py), (qx, qy) = cb.stretch_of(world["rooms"], out[0])
+        (px, py), (qx, qy) = pw.stretch_of(world["rooms"], out[0])
         self.assertEqual([round(v, 6) for v in (px, py, qx, qy)], [1.1, 1.1, 1.1, 1.4])     # on the room's own rectangle
 
     def test_a_hand_side_on_a_miniature_room_changes_that_side(self):
         """FEAT.216 point 5: the hand's line (sides_hand.json, bake/side_plan/side_hand.py) decides a miniature room's side as any room's, through the
-        land pass's own compose(); the frames' storeys read the same lines (bake/side_frames.py)."""
+        land pass's own compose(); the frames' storeys read the same lines (bake/side_pieces/side_frames.py)."""
         world = seated()
         edges = [closed("m0", "west", coarse="ridge:x"), closed("m0", "north"), closed("m1", "north"), closed("m1", "east")]
         before = sc.compose(world, [dict(e) for e in edges])["sides"]["m0:west|"]

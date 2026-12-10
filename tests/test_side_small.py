@@ -1,4 +1,4 @@
-"""bake/side_small.py (FEAT.210): a room of the world drawn smaller than its cell has its sides on its own rectangle, laid at its scale."""
+"""bake/side_pieces/side_small.py (FEAT.210): a room of the world drawn smaller than its cell has its sides on its own rectangle, laid at its scale."""
 # reads: world
 import random
 import types
@@ -6,14 +6,14 @@ import unittest
 
 import numpy as np
 
-from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_pieces as sp
 from bake import side_checks as chk
-from bake import side_compose as sc
-from bake import side_kits as sk
-from bake import side_small as sm
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_small as sm
 from bake.planes import building_size
-from bake import side_water as sw
+from bake.side_pieces import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -51,22 +51,22 @@ class Below(unittest.TestCase):
 
 class Rect(unittest.TestCase):
     def test_a_small_room_stands_on_its_own_rectangle_and_the_room_across_on_the_cell_line_gives_way(self):
-        hut = cb.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])      # a hut in the middle of its cell
+        hut = pw.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])      # a hut in the middle of its cell
         field = {"x": 0, "y": 1, "z": 0}
         self.assertEqual(hut["rect"], (0.25, 0.25, 0.75, 0.75))
         e = {"a": "field", "b": "hut", "dir_a": "south", "dir_b": "north"}
-        p, q = cb.stretch_of({"field": field, "hut": hut}, e)
+        p, q = pw.stretch_of({"field": field, "hut": hut}, e)
         self.assertEqual((p, q), ((0.25, 0.75), (0.75, 0.75)))       # the hut's own side, not the cell's edge: the strip between is open ground
 
     def test_a_land_body_facing_a_small_room_stays_on_the_cell_line_at_full_size_and_a_built_course_does_not(self):
-        hut = cb.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])
+        hut = pw.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])
         rooms = {"wood": {"x": 0, "y": 1, "z": 0}, "hut": hut}
-        for body in cb.LINE_BODIES:          # the user, 2026-11-11: a forest, a ridge... is the land's, on the cell's line
+        for body in pw.LINE_BODIES:          # the user, 2026-11-11: a forest, a ridge... is the land's, on the cell's line
             e = {"a": "wood", "b": "hut", "dir_a": "south", "dir_b": "north", "coarse": body + ":0.1.0"}
-            self.assertEqual(cb.stretch_of(rooms, e), ((0, 1), (1, 1)), body)
+            self.assertEqual(pw.stretch_of(rooms, e), ((0, 1), (1, 1)), body)
             self.assertEqual(sm.scale_of({"scales": {"hut": 0.5}}, e), 1.0, body)
         built = {"a": "wood", "b": "hut", "dir_a": "south", "dir_b": "north", "coarse": "ruin:0.1.0"}
-        self.assertEqual(cb.stretch_of(rooms, built), ((0.25, 0.75), (0.75, 0.75)))     # a built run stands on the hut's own side
+        self.assertEqual(pw.stretch_of(rooms, built), ((0.25, 0.75), (0.75, 0.75)))     # a built run stands on the hut's own side
         self.assertEqual(sm.scale_of({"scales": {"hut": 0.5}}, built), 0.5)
 
     def test_a_table_without_the_scale_column_takes_the_square_root_of_the_area(self):
@@ -93,7 +93,7 @@ class Scaled(unittest.TestCase):
 
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
-        # 3.45): the planes hold the land at that floor, and the support surface (bake/support.py) is the land
+        # 3.45): the planes hold the land at that floor, and the support surface (bake/side_pieces/support.py) is the land
         g, s = side(), 0.25
         ground = Flat(z=6.0, k=0.05)
         gv = sm.virtual(sp, g, s)
@@ -218,7 +218,7 @@ def twin_map(terrain, kit):
     drawing): `a` with a way north into n, its twin `b` closed there (a house's kit wall, or the land's course)."""
     rooms = {"f": tk.room(0, 0), "n": tk.room(0, 1), "a": tk.room(0, 0, terrain), "b": tk.room(0, 0, terrain)}
     for r in ("a", "b"):
-        cb.drawn_at(rooms[r], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
+        pw.drawn_at(rooms[r], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
     way = {"a": "a", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "a:north|n:south", "exit_a": True, "exit_b": True,
            "closure_a": {"kind": "none"}, "discovery": {"secret": False}}
     edges = [tk.closed("f", "north", "n", "south")]
@@ -228,7 +228,7 @@ def twin_map(terrain, kit):
         edges.append(tk.closed("b", "north", kit_a=house, side_kit="dwarven", outside_kit="dwarven"))
     else:
         edges.append(tk.closed("b", "north", closure_a={"kind": "none"}))
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"], world["scales"] = {}, {"a": 0.5, "b": 0.5}
     return world, [way] + edges
 
@@ -305,7 +305,7 @@ class LegendHouse(unittest.TestCase):
             "home": {"face": "b", "doorway": False, "house": "model"}}
 
     def face(self, k, home=None):
-        from bake import side_portals as spo
+        from bake.side_pieces import side_portals as spo
         e = dict(self.EDGE, home=home if home is not None else self.EDGE["home"])
         return spo.one_face(e, k)
 
@@ -544,7 +544,7 @@ class InsideOnly(unittest.TestCase):
         self.assertEqual(head["model_unreached"], ["b:north|"])
 
     def test_inside_only_lists_only_sides_with_pieces(self):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]
         self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})
 
@@ -643,9 +643,9 @@ class Front(unittest.TestCase):
     def test_nothing_closes_the_fronts_opening(self):
         def laid(look):
             rooms = {"f": tk.room(0, 0, "CITY"), "n": tk.room(0, 1, "CITY"), "m": tk.room(0, 0, "CITY")}
-            cb.drawn_at(rooms["m"], [-0.5, -0.5, 1.0, 1.0, 0, 1 / 3])
+            pw.drawn_at(rooms["m"], [-0.5, -0.5, 1.0, 1.0, 0, 1 / 3])
             edges = [self.edge(look), tk.closed("f", "north", "n", "south")]
-            world = cb.make_world(rooms)
+            world = pw.make_world(rooms)
             world["plates"], world["scales"] = {}, {"m": 1 / 3}
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}

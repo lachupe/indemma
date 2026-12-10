@@ -235,13 +235,13 @@ class NoLeafInNothing(unittest.TestCase):
             self.h = h
 
     def test_a_course_rings_gate_cuts_the_gap_as_tall_as_its_course(self):
-        from bake import city_ring
+        from bake.side_pieces import city_ring
         self.assertEqual(city_ring.course_cut([self.P(1.1), self.P(1.6)], 2.6), {"width": 2.6, "height": 1.6, "shape": "open"})
         self.assertIsNone(city_ring.course_cut([], 2.6), "nothing stood: no seat, no opening (the way stays unowned, never a leaf in nothing)")
 
     def test_a_doors_way_is_never_the_interfaces(self):
         from unittest import mock
-        from bake import side_city
+        from bake.side_pieces import side_city
         edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
         with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
                 mock.patch.object(side_city, "city_keys", return_value=set()):
@@ -279,7 +279,7 @@ class Cut(unittest.TestCase):
     def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
         """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
         flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
-        from bake import city_ring
+        from bake.side_pieces import city_ring
         from bake.side_pieces import side_pieces as sp
         cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
         self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
@@ -323,7 +323,7 @@ class Ratchet(unittest.TestCase):
 class Opening(unittest.TestCase):
     def made(self, x, y, role=0x80 | 1, edge=0):
         import numpy as np
-        from bake import side_pieces_file
+        from bake.side_pieces import side_pieces_file
         rec = np.zeros(1, side_pieces_file.RECORD)
         rec["x"], rec["y"], rec["role"], rec["edge"] = int(x / 64.0 * 65535), int(y / 64.0 * 65535), role, edge
         head = {"tile": 64.0, "tiles": [[0, 0, 0, 1, 0, 0]], "edges": ["k", "other"]}
@@ -345,7 +345,7 @@ class Opening(unittest.TestCase):
         self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset({"other"}))]}, head, rec), {})
 
     def test_the_shipped_openings_stay_under_the_ceiling(self):
-        from bake import side_pieces_file
+        from bake.side_pieces import side_pieces_file
         from bake.tools import place_walls_census
         world = os.path.join(ROOT, "data", "world")
         paths = [os.path.join(world, n) for n in ("ways.json.gz", "side_pieces.bin", "side_ways.json.gz")]

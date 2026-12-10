@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import side_land as sl  # noqa: E402
+from bake.side_pieces import side_land as sl  # noqa: E402
 from bake.sockets import socket_bed as sbed  # noqa: E402
 from bake.sockets import socket_fit as fit  # noqa: E402
 
@@ -619,7 +619,7 @@ class SillAndSetIn(unittest.TestCase):
         fit.hold_beds([row], fine, west, north, per)
         at = lambda x, y: float(fine[int((north + 0.5 - y / 16.0) * per), int((x / 16.0 - (west - 0.5)) * per)])
         self.assertGreaterEqual(at(-5.0, 0.0), row["level"] + row["set_in"]["top"], "behind the door the land stands over the model's top")
-        from bake import side_land
+        from bake.side_pieces import side_land
         land = side_land.Fine(fine, west, north, per)
         for x in np.arange(0.0, row["half"][0] - 1.0, 0.25):       # the land as the game draws it (its triangles), from the door's plane out
             for y in (-1.0, 0.0, 1.0):

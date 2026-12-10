@@ -1,4 +1,4 @@
-"""bake/side_keys.py (the land pass's keys in the piece store) and side_stretches.Lines: rules over synthetic inputs.
+"""bake/side_pieces/side_keys.py (the land pass's keys in the piece store) and side_stretches.Lines: rules over synthetic inputs.
 
 A key is computed again exactly where what it reads changed (its own view, a land or world tile within MARGIN of its line); every
 other key comes from the store with the same output, its kit looks numbered as a computed key's would be. Lines answers what the
@@ -17,7 +17,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.coarse_plan import coarse_bodies as cb  # noqa: E402
-from bake import side_keys, side_kits as sk, side_stretches as st
+from bake.side_pieces import side_keys, side_kits as sk, side_stretches as st
 from bake.side_pieces import side_pieces as sp  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 

@@ -1,21 +1,21 @@
 """FIX.793 S4a: one course a stretch. Two keys on one line (twins on one rectangle, two lone faces back to back, a room drawn inside another's
-rectangle) lay ONE course there: bake/side_stretches.py names its one owner BEFORE laying (plan(), FIX.793 S4b), on the keys' records; the
+rectangle) lay ONE course there: bake/side_pieces/side_stretches.py names its one owner BEFORE laying (plan(), FIX.793 S4b), on the keys' records; the
 laid pieces are only checked (owners(): T10), never taken away. Rules over synthetic rooms, records and pieces.
 
     python3 -m unittest tests.test_side_stretches
 """
 import unittest
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_stretches as st
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_stretches as st
 
 
 class P:
     """A piece as side_pieces.Piece: its place (world units) and role."""
     def __init__(self, t, fixed, axis="x", role="core", ar=0.125):
-        w, f = t * cb.CELL - st.SHIFT, fixed * cb.CELL - st.SHIFT
+        w, f = t * CELL - st.SHIFT, fixed * CELL - st.SHIFT
         self.x, self.y = (w, f) if axis == "x" else (f, w)
-        self.role, self.ar, self.z, self.h = role, ar * cb.CELL, 0.0, 1.0
+        self.role, self.ar, self.z, self.h = role, ar * CELL, 0.0, 1.0
 
 
 def row(t0, t1, fixed, axis="x", role="core", step=0.25):
@@ -237,7 +237,7 @@ class Assert(unittest.TestCase):
         rs = rooms(**{"80": (0, 0, 2, 1), "81": (0, 0, 2, 1), "82": (0, 0, 2, 1)})
         e1, e2, way = lone("80", "north"), lone("81", "north"), lone("82", "north")
         by = {e["key"]: e for e in (e1, e2, way)}
-        ways = {way["key"]: {"cx": 1.5 * cb.CELL - st.SHIFT, "cy": 0.0, "hw": 0.5 * cb.CELL}}       # its corridor over the second unit
+        ways = {way["key"]: {"cx": 1.5 * CELL - st.SHIFT, "cy": 0.0, "hw": 0.5 * CELL}}       # its corridor over the second unit
         ps = {e1["key"]: row(0, 1, 1), e2["key"]: []}
         self.assertFalse(st.covered(rs, by, ps, e2["key"], 0.8))
         self.assertTrue(st.covered(rs, by, ps, e2["key"], 0.8, ways))
@@ -280,7 +280,7 @@ def heap(t0, t1, fixed, spread, axis="x", step=0.1):
     out, t, side = [], t0 + step / 2.0, 1
     while t < t1:
         p = P(t, fixed + side * spread, axis)
-        p.wr = 0.05 * cb.CELL
+        p.wr = 0.05 * CELL
         out.append(p)
         t, side = t + step, -side
     return out

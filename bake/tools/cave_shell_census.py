@@ -50,7 +50,7 @@
               (rooms.side_point()) and FRAME_BACK inside the room (the rock closing a way out's side stands inside it, field.necks()),
               along the side at EYE over the ground, the hollow runs on more than FRAME_GAP past the window's edge on either side
               before a wall meets it, at both (not a way into a built room);
-  way_out_rock a way out of the frame (bake/frame_land.py frame_ways_out(): a level way into a room the frame does not hold, with an
+  way_out_rock a way out of the frame (bake/side_pieces/frame_land.py frame_ways_out(): a level way into a room the frame does not hold, with an
               outside cell past its side) whose walking line from the room's middle to OUT_PAST past the side (onto the outside cell, where
               the game's surround lays its ground: InstanceSurround.way_tiles()) meets the shell's wall (MAPEDIT.1417, A Damp Cave 986:
               "exit out of the cave is full solid, there should be opening out": the way ended in a flat rock face past the side);

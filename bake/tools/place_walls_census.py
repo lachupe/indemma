@@ -24,7 +24,7 @@ Groups: towns (a space with a town or village way in, or mostly CITY rooms; a to
 
 The city ring (FIX.535; the user, 2026-11-15: "Each building must have walls. City walls are additional, around the whole city ... Not in
 every room - piers, sea, may be ruined walls ... When looking at miniature from the outside, this are the walls that define it's exits
-outside too"): ring_census() holds the header's `ring` rows (bake/city_ring.py: the outline's sides of every town, [kind, why no ring
+outside too"): ring_census() holds the header's `ring` rows (bake/side_pieces/city_ring.py: the outline's sides of every town, [kind, why no ring
 stands, a gate, laid]) against the pieces:
   ring_missing       a side of the outline with no exit, no stated exception, and no ring on it (no ring piece; a hedge, fence or low
                      wall town's side left bare or on the interface): WRONG
@@ -57,7 +57,7 @@ import os
 import struct
 import sys
 
-from bake import side_miniature as smi
+from bake.side_pieces import side_miniature as smi
 
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
@@ -85,8 +85,8 @@ def world_dir(given):
 
 
 def read_pieces(path):
-    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
-    from bake import side_pieces_file  # noqa: PLC0415
+    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     return side_pieces_file.read(path)
 
 
@@ -376,7 +376,7 @@ def building_report(brows, examples):
     return lines
 
 
-RING_LAID = ("stone", "ruined", "palisade")     # bake/city_ring.py LAID: the kinds with pieces of their own
+RING_LAID = ("stone", "ruined", "palisade")     # bake/side_pieces/city_ring.py LAID: the kinds with pieces of their own
 RING_MESHES = ("Town_Wall_", "Town_Gatehouse", "Tharbad_Gate_Tower", "Palisade_Run_Village", "Ruin_Wall_Run", "Palisade_Gate", "Dunland_Bronze_Gate")
 RING_WRONG = ("ring_missing", "ring_inner", "ring_on_exception", "gate_missing", "exit_bare", "town_no_ring")
 
@@ -458,7 +458,7 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
 # in the frame at the frame's rects; its found footprint, a portal's model, is the cell it stands on the land).
 #   land_sides            a land room's side pieces (frame 0, not a kit's, not a ring's, not a door's) lying along a miniature's footprint
 #                         or inside it: the land lays only terrain there (FEAT.216 point 3, batch D3). A key counts where its pieces stand on
-#                         the footprint grown by OFF_LINE for ALONG_SHARE of them or more (bake/side_miniature.py on_footprint(), the rule the
+#                         the footprint grown by OFF_LINE for ALONG_SHARE of them or more (bake/side_pieces/side_miniature.py on_footprint(), the rule the
 #                         side pass holds a side by: a side meeting the footprint at a corner is not along it), and an in-place miniature's
 #                         own side counts where a piece of it stands taller than TALLEST times its room's scale (laid at the land's scale,
 #                         a land body's mass on the cell's line: the rock band across Fornost, MAPEDIT.615, FIX.370)
@@ -539,7 +539,7 @@ def miniatures_of(table, found):
     """[{"id", "kind" (the frame's kind, or `land` for an in-place miniature), "display", "family", "frame" (the table's frame name, '' in place),
     "rooms" {room: (rect, scale)}, "footprint" [(x, y)], "plate" [(x, y)] (its own ground's cells: plate_cells()), "storeys" {room: storey} (a
     frame miniature's: the side pieces of its other storeys stand on the same lines)}]: the miniatures of the shipped
-    world, as the side pass reads them (bake/side_miniature.py miniatures_of())."""
+    world, as the side pass reads them (bake/side_pieces/side_miniature.py miniatures_of())."""
     frames = table.get("frames") or {}
     return [dict({k: v for k, v in m.items() if k != "space"}, plate=plate_cells(m["space"], m["footprint"]) if m["kind"] == "land" else [],
                  storeys={r: int(row[4]) for r, row in ((frames.get(m["frame"]) or {}).get("rooms") or {}).items() if len(row) > 4})
@@ -561,13 +561,13 @@ def cell_rect_units(cell, grow=0.0):
 
 def land_piece(p):
     """Whether piece `p` is a land side's that closes (frame 0, not a kit's, a ring's, a tree room's canopy or a way's own furniture: the side pass
-    keeps a kit wall and a canopy on a held side, bake/side_miniature.py kept())."""
+    keeps a kit wall and a canopy on a held side, bake/side_pieces/side_miniature.py kept())."""
     return (p.frame == 0 and p.closes and not p.kit and not p.ring and p.mesh not in CANOPY_MESHES and not is_opening(p)
             and not p.key.startswith("ring:"))
 
 
 def course_gate_keys(edges):
-    """{key}: the edge keys and face keys ('a:east|', a way laid on its face alone) of the land course's gates (bake/side_miniature.py course_gate():
+    """{key}: the edge keys and face keys ('a:east|', a way laid on its face alone) of the land course's gates (bake/side_pieces/side_miniature.py course_gate():
     the hedge or fence with the gate in it is the land's side, laid by the side pass, never held for the miniature behind: Birch Gate 10332 east)."""
     out = set()
     for e in edges:
@@ -580,8 +580,8 @@ def course_gate_keys(edges):
 
 
 def line_on_footprint(cells, rect, side):
-    """Whether a side's line (side_line() of `rect`, SAMPLES points) touches the footprint `cells` (bake/side_miniature.py touches()): the side pass's own test of a
-    land side (bake/side_miniature.py held_keys(): the line's points, not its pieces, so a side meeting the footprint at a corner whose band's
+    """Whether a side's line (side_line() of `rect`, SAMPLES points) touches the footprint `cells` (bake/side_pieces/side_miniature.py touches()): the side pass's own test of a
+    land side (bake/side_pieces/side_miniature.py held_keys(): the line's points, not its pieces, so a side meeting the footprint at a corner whose band's
     pieces crowd that corner is not along it)."""
     (x0, y0), (x1, y1) = side_line(rect, side)
     n = smi.SAMPLES
@@ -726,7 +726,7 @@ def subtract(gaps, cuts):
 #   natural    (door_bare_side) a place's front from the open land whose side is the land's own growth, no wall course by nature (natural_front())
 #   apart      (door_bare_side, B6 step 2) the rooms either side of the way do not meet on one line in the miniature's layout (the room across stands
 #              more than OFF_LINE from this side's line: a cell or more off, a way laid between rooms placed apart, Moria's halls, Savage Garden): the
-#              pair's key laid its wall and doorway on ONE face's line (before B6 step 2b bake/side_portals.py long_lone() split only a way with one kit
+#              pair's key laid its wall and doorway on ONE face's line (before B6 step 2b bake/side_pieces/side_portals.py long_lone() split only a way with one kit
 #              face); now each such way is two faces, so a row left here is a face the split did not reach. Counted, named so it is not read as the door's gap
 #   tiny       a room drawn under TINY (the Fields of Combe at about 0.17): the pieces are the room's or its neighbours' other sides, none of them the
 #              way's own, crowding a window a few units wide (decision 11, batch D4b, decided by Fable 2026-11-26: an accepted remainder)
@@ -852,8 +852,8 @@ class WayIndex(collections.defaultdict):
 
 
 def read_ways(world):
-    """The corridors file beside side_pieces.bin in `world` (bake/side_frames.py WAYS_FILE, ways_doc()), None where the bake wrote none."""
-    from bake import side_frames as sf
+    """The corridors file beside side_pieces.bin in `world` (bake/side_pieces/side_frames.py WAYS_FILE, ways_doc()), None where the bake wrote none."""
+    from bake.side_pieces import side_frames as sf
     path = os.path.join(world, sf.WAYS_FILE)
     if not os.path.exists(path):
         return None
@@ -863,7 +863,7 @@ def read_ways(world):
 
 def stage_ways(doc, head=None):
     """{way key: [(frame, (storey, deck), corridor, lets)]}: the corridors the side stage cleared and T3 held, as it wrote them beside
-    side_pieces.bin (`doc`, read_ways(): bake/side_frames.py ways_doc(), FIX.833 hole 2c; the deck of rooms stacked in one storey,
+    side_pieces.bin (`doc`, read_ways(): bake/side_pieces/side_frames.py ways_doc(), FIX.833 hole 2c; the deck of rooms stacked in one storey,
     side_frames.storey_decks(), whose pass T3 asks over its own pieces only: its `decks`), side_pieces.exit_way()'s rectangle (cx, cy, ax, ay,
     hw, hl, h) in its frame's units, and `lets`, the keys whose pieces T3 lets stand in it (over the way's head room, another storey's, a way the
     layout draws over a wall, a small room's beside the way). The frame is the index into side_pieces.bin's header `frames` (`head`: mapped by
@@ -1182,7 +1182,7 @@ AXIS = {"north": "x", "south": "x", "east": "y", "west": "y"}
 
 def key_faces(key):
     """[(room, side)] of a side's key, None for a key that names no room's face (bake/side_stretches.faces_of())."""
-    from bake import side_stretches  # noqa: PLC0415
+    from bake.side_pieces import side_stretches  # noqa: PLC0415
     return side_stretches.faces_of(key)
 
 
@@ -1193,7 +1193,7 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
     """The class (TWO_KEY_CLASSES) of a position two keys' pieces share (two_key_census()). `reach(key, axis)`: (lo, hi) of the key's piece
     centres along a line of `axis` (world units) in the position's frame and storey; `world`: the bake's world (load_census_world()) whose
     rooms give each key its stretch (side_stretches.line_of()); `together`: side_stretches.drawn_together(world)."""
-    from bake import side_stretches as ss  # noqa: PLC0415
+    from bake.side_pieces import side_stretches as ss  # noqa: PLC0415
     f1, f2 = key_faces(k1), key_faces(k2)
     if not f1 or not f2:
         return "pseudo"
@@ -1212,9 +1212,9 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
     elif reach is not None:
         axis = next(iter(a1 & a2))
         (lo1, hi1), (lo2, hi2) = reach(k1, axis), reach(k2, axis)
-        if min(hi1, hi2) - max(lo1, lo2) <= ss.LEAST * ss.cb.CELL:
+        if min(hi1, hi2) - max(lo1, lo2) <= ss.LEAST * CELL:
             return "end_meet"
-    from bake import side_small as sm  # noqa: PLC0415
+    from bake.side_pieces import side_small as sm  # noqa: PLC0415
     storeys = (world or {}).get("mini_storeys")
     if sm.twin_unseen(storeys, e1, e2) or sm.twin_unseen(storeys, e2, e1):
         return "apart"          # two storeys of one miniature, drawn one at a time
@@ -1230,16 +1230,16 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
 def load_census_world(world_dir_, map_path, overlays_dir):
     """The bake's world for the census (bake/side_pieces.stage()'s first steps): the rooms where the game draws them, their floors and the
     miniatures' storeys, so the census reads a key's stretch and "drawn together" by the bake's own rules."""
-    from bake import side_miniature as smi_
+    from bake.side_pieces import side_miniature as smi_
     from bake.side_pieces import side_pieces as sp
-    from bake.coarse_plan import coarse_bodies as cb  # noqa: PLC0415
+    from bake.coarse_plan import plan_world as pw
     with open(os.path.join(world_dir_, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = sp.drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
-    table = cb.read_edges(os.path.join(world_dir_, "edges.json.gz"))
-    from bake import side_kits
+    table = pw.read_edges(os.path.join(world_dir_, "edges.json.gz"))
+    from bake.side_pieces import side_kits
     side_kits.use(table)
-    world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), world_dir_)
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), world_dir_)
     smi_.load(world, table, overlays_dir)
     world["census_edges"] = {e["key"]: e for e in table["edges"]}
     world["frame_worlds"] = {fid: frame_world(world, frame) for fid, frame in (table.get("frames") or {}).items()}
@@ -1249,7 +1249,7 @@ def load_census_world(world_dir_, map_path, overlays_dir):
 def frame_world(world, frame):
     """The census world of a local frame: its rooms where its rows draw them (bake/side_frames.storey_rooms()'s rule: the row's rectangle,
     floor and scale), the miniatures' storeys of the whole world."""
-    from bake import side_frames as sf  # noqa: PLC0415
+    from bake.side_pieces import side_frames as sf  # noqa: PLC0415
     rooms = {}
     for rid, row in (frame.get("rooms") or {}).items():
         rect = sf.rect_of(row)
@@ -1257,8 +1257,8 @@ def frame_world(world, frame):
                       "floor": float(row[5]), "rect": rect}
         if min(float(row[2]), float(row[3]), float(row[6])) < sf.FULL:
             rooms[rid]["scale"] = min(float(row[6]), 1.0)
-    from bake.coarse_plan import coarse_bodies as cb  # noqa: PLC0415
-    cb.decks_of(rooms)
+    from bake.coarse_plan import plan_world as pw
+    pw.decks_of(rooms)
     return {"rooms": rooms, "mini_storeys": world.get("mini_storeys"), "plates": {}, "census_edges": world.get("census_edges")}
 
 
@@ -1266,7 +1266,7 @@ def two_key_census(path, examples=12, world=None):
     """{"counts": {class: positions}, "examples": {class: [(key, key, frame, storey, x, y)]}} of side_pieces.bin at `path`: every position
     where closing pieces of two keys stand (TWO_KEY_CLASSES). A way's furniture (OPENING_ROLES) is its door's, never a course. `world`:
     load_census_world()'s, for the bake's own stretches and drawn-together rule (without it, every pair on one line drawn together)."""
-    from bake import side_stretches as ss  # noqa: PLC0415
+    from bake.side_pieces import side_stretches as ss  # noqa: PLC0415
     import numpy as np
     head, rec = read_pieces(path)
     frames = head["frames"]
@@ -1338,7 +1338,7 @@ def held_shared(path, world, examples=12):
     """FIX.793 (the owner rule, ADR 0234): shared_holds() on side_pieces.bin at `path`, the land frame's closing pieces, `world`
     load_census_world()'s. A miniature's land side (held "miniature") is left out: its taker, the miniature's own sides, lays in the pass, and
     two keys of the pass on one stretch are two_key_census()'s."""
-    from bake import side_stretches as ss  # noqa: PLC0415
+    from bake.side_pieces import side_stretches as ss  # noqa: PLC0415
     import numpy as np
     head, rec = read_pieces(path)
     tile = float(head["tile"])
@@ -1364,7 +1364,7 @@ def shared_holds(rooms, edges, held, stones, together, examples=12):
     side_stretches.LEAST: the outside drawer and that course both close one stretch, a double the two-key census (one frame at a time) cannot
     see. {"counts": {reason: keys}, "examples": [(held key, reason, laying key, lattice length)]}. The owner rule's number is 0
     (side_stretches.plan()'s `outside`)."""
-    from bake import side_stretches as ss
+    from bake.side_pieces import side_stretches as ss
     from bake.side_pieces import side_pieces as sp  # noqa: PLC0415
     held = {k: r for k, r in held.items() if r in sp.OUTSIDE_HELD}
     eo = ss.edges_of(edges, dict(stones, **{k: () for k in held}))

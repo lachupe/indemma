@@ -7,10 +7,10 @@ tools/side_closers_census.py). Rules on made-up rooms, never the map's numbers.
 import unittest
 
 from bake import side_checks as chk
-from bake import side_kits as sk
-from bake import side_miniature as smi
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_miniature as smi
 from bake.side_pieces import side_pieces as sp
-from bake import side_small as sm
+from bake.side_pieces import side_small as sm
 from tests import test_side_kits as tk
 
 
@@ -67,7 +67,7 @@ class HandUnlaid(unittest.TestCase):
         return book
 
     def unproven(self, fate):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         key = "1618:west|1619:east"
         result = {"held": {key: "hand_unlaid"}, "receipts": self.book(*fate)}
         return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])

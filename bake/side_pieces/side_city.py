@@ -20,7 +20,7 @@ MARGIN = 17.0                             # units: a side within this of the foo
 
 def city_rooms(world):
     """The ids of the rooms a city holds: CITY sector rooms (land and plates) and the rooms of settlement and fortress landmarks. A frame's storey
-    world (bake/side_frames.py storey_world()) has no landmarks: it carries the frames' answer as world["city_rooms"] (S4c C5)."""
+    world (bake/side_pieces/side_frames.py storey_world()) has no landmarks: it carries the frames' answer as world["city_rooms"] (S4c C5)."""
     if world.get("city_rooms") is not None:
         return set(world["city_rooms"])
     rooms = {rid for rid, r in dict(world.get("plates") or {}, **world["rooms"]).items() if r.get("terrain") == CITY_TERRAIN}
@@ -200,7 +200,7 @@ def gem_sides(surface_json_path):
 
 def gem_rings(surface_json_path):
     """The drawn gems whose ring the side pass lays (city_ring.gem_rings(): a course kind, Bree's hedge; FIX.773), surface.json `sockets` rows."""
-    from bake import city_ring
+    from bake.side_pieces import city_ring
     try:
         with open(surface_json_path, encoding="utf-8") as handle:
             return city_ring.gem_rings((json.load(handle).get("sockets") or {}).get("list"))
@@ -218,7 +218,7 @@ def gem_keys(world, edges):
     A building's room off the gem (the edge's `kit_<face>` facts say `built`: its kit wall) keeps its own wall on the outline: the gem stands
     outside it, and from inside nothing else closes it (93651, Tharbad's sentry box, south onto the Swanfleet cabin's gem: open to the land,
     2026-11-30)."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     out = set()
     gems = world.get("gem_sides") or ()
     if not gems:
@@ -229,9 +229,9 @@ def gem_keys(world, edges):
             if e.get(k):
                 by_room.setdefault(e.get(k), []).append(e)
         room = world["rooms"].get(e.get("a"))
-        if room is None or e.get("dir_a") not in cb.SIDES:
+        if room is None or e.get("dir_a") not in pw.SIDES:
             continue
-        p, q = cb.corners_of(room, e["dir_a"])
+        p, q = pw.corners_of(room, e["dir_a"])
         lines.append((e, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2))
     for cells, members in gems:
         out |= {e["key"] for r in members for e in by_room.get(r, ())}
@@ -293,16 +293,16 @@ def near_keys(world, edges, margin=MARGIN):
     """The keys of the land edges whose side runs ALONG the footprint's outline (along_dist(): parallel to a footprint square's side, within
     `margin` of it, FIX.437): the sides along a city's walls. A side meeting the city only at a corner (11214's west side at Tharbad's
     (247,-173)), or running away from it, is not listed: it gets the bake's own course."""
-    from bake.coarse_plan import coarse_bodies as cb
+    from bake.coarse_plan import plan_world as pw
     cells = footprint(world)
     if not cells:
         return set()
     rooms, out = world["rooms"], set()
     for e in edges:
         room = rooms.get(e.get("a"))
-        if room is None or e.get("dir_a") not in cb.SIDES:
+        if room is None or e.get("dir_a") not in pw.SIDES:
             continue
-        p, q = cb.corners_of(room, e["dir_a"])
+        p, q = pw.corners_of(room, e["dir_a"])
         if along_dist(cells, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2, margin) <= margin:
             out.add(e["key"])
     return out

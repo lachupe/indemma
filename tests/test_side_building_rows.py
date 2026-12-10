@@ -1,9 +1,9 @@
-"""bake/side_small.py off_rows() (FIX.539): nothing a side lays -- a forest's tree beyond the line, an entrance's thicket -- stands on the footprint
+"""bake/side_pieces/side_small.py off_rows() (FIX.539): nothing a side lays -- a forest's tree beyond the line, an entrance's thicket -- stands on the footprint
 of a building the bake stood at a way (mouth_seats.json `buildings` with its `laid` points); a piece off it, or lifted off the land, stays."""
 import types
 import unittest
 
-from bake import side_small as sm
+from bake.side_pieces import side_small as sm
 from bake.shared.grid import CELL_UNITS, FINE
 
 

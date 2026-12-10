@@ -128,7 +128,8 @@ from bake.land.solve_stage import solve_stage
 from bake.land.land_stage import land_stage
 from bake.land.room_land import room_land
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
-from bake import cave_shell, side_compose
+from bake import cave_shell
+from bake.side_pieces import side_compose
 from bake.side_pieces import side_pieces
 from bake.coarse_plan import coarse_bodies
 from bake.land import horns

@@ -377,7 +377,7 @@ code counts from `read`.
 The tiles (FEAT.517, the reshaping's final merge; FEAT.163's keep folders, touched area and heights seal are deleted). The store is
 always on (both release stages pass world_bake `--tile-pieces land|world`, `bake/recipe.py`, `bake/shared/tile_keep.py`): every tiled step is pieces of the bake store: the surface's
 tiles, borders, bands, courses, networks and land blocks (`bake/shared/surface_pieces.py`), the planes and paint tiles (`bake/shared/tile_pieces.py`), the
-side pieces' keys (`bake/side_keys.py`). A part is read back where the hash of what it reads is unchanged and computed again where it
+side pieces' keys (`bake/side_pieces/side_keys.py`). A part is read back where the hash of what it reads is unchanged and computed again where it
 changed: never by a tolerance, a touched area or a file's hash. Every global solve starts clean (the user, 2026-12-05: "we always start
 clean, from clean inputs"), so an incremental release is byte-equal to a cold one; no solve state is stored.
 
@@ -399,7 +399,7 @@ What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 |---|---|---|
 | land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`, placed into OUT | **By the store.** Every stage runs; the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
 | edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the Python step on the piece store, ADR 0257 and 0295), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_plan.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the step reads the `layout_room` and `layout_space` pieces the rooms layout wrote and decides again only the records an edit reaches (the room, the cells around it, its exits' targets and sources, the rooms sharing a record; `bake/edges/per_room.py`). Each record keeps the reads it made, so a changed input wakes the records that read it and no others. A new store, a code key change or a change to a layer section that no room owns runs the whole map. The store's journal names the pieces that changed. |
-| sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
+| sides (side rules, `bake/side_*`) | `python3 -m bake.side_pieces.side_compose` and `bake.side_pieces.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 
 `--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that

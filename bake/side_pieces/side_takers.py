@@ -131,7 +131,7 @@ def boxes_of(world_dir, rooms):
     """[(box, taker)] of every laid building front and drawn gem of the bake folder `world_dir` (mouth_seats.json, surface.json), `rooms` the
     side pass's world rooms (a front's room rectangle). A front the game stands no model at (`unlaid`, `no_ground`, `with` another) is none;
     a gem gives what it stands (gem_boxes())."""
-    from bake import side_small as sm
+    from bake.side_pieces import side_small as sm
     out = []
     path = os.path.join(world_dir, "mouth_seats.json")
     if os.path.exists(path):

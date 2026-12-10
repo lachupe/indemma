@@ -1,4 +1,4 @@
-"""The rules of a local frame's own land and water (bake/frame_land.py, FEAT.231), on small synthetic frames: every room stands on the land or on a
+"""The rules of a local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231), on small synthetic frames: every room stands on the land or on a
 lower room (footing), the land never rises over a lower room's floor (nothing covered), a drop of FACE_DROP or more has a face, and a body of
 water lies at its rooms' floor with the world water's kind (the words' only where it opens on none). Rules any correct frame satisfies, no
 map state."""
@@ -11,9 +11,9 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import frame_land as fl
+from bake.side_pieces import frame_land as fl
 from bake.cave_shell import shell_rock  # noqa: E402
-from bake import side_frames as sf  # noqa: E402
+from bake.side_pieces import side_frames as sf  # noqa: E402
 
 LH = fl.LEVEL_HEIGHT
 
@@ -266,7 +266,7 @@ class Terraces(Rules, unittest.TestCase):
 
 
 class WallTops(Rules, unittest.TestCase):
-    """A wall top (a rampart, a wall walk: bake/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
+    """A wall top (a rampart, a wall walk: bake/side_pieces/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
     next to it is a storey under it at the most, while any other raised room keeps its flat spread; a name beside or in the wall is no wall top."""
 
     def setUp(self):

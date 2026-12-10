@@ -20,7 +20,7 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
                 drawn with the body: a cellar drawn on its house's rectangle sees none of the house's walls, side_miniature.drawn_with());
   model         a `model` hold the body sees: the model is the room's inside (ADR 0093), or the room is across from it (a street before the
                 house, its wall the model's inside); a model taken off with the body inside its building closes nothing;
-  canopy        a tree room's leaves and limb on the side (bake/side_canopy.py, drawer "bake" for a room aloft);
+  canopy        a tree room's leaves and limb on the side (bake/side_pieces/side_canopy.py, drawer "bake" for a room aloft);
   pieces_other  closing pieces of another edge of the same place on its line (a twin's wall, a room's rest, a ring): drawn with the room;
   shell         the room is a cave shell's: its rock closes every side;
   city          the city's own rooms draw the side (the header's `city`); `interface` (the city's icon beside it) likewise;
@@ -29,7 +29,7 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
   flush         a room of the same frame and storey across the line with its floor within FACE_STEP: the floor goes on (no void);
   open_floor    the edge table's kind is `open` (a passage the bake keeps open, drawer "open"): nothing should stand there;
   stated_open   a side the bake holds `unstated` WITH a reason the edge table states (a face's closure `open_by`: a waterfront's quay, a ferry's
-                or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_open.py stated_open(), the stage's own rule);
+                or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_pieces/side_open.py stated_open(), the stage's own rule);
   bridge        a side the bake holds `bridge`: the bridge's deck draws its own parapet there (side_small.deck_sides());
   mouth         a side the bake holds `mouth` where a laid cave mouth's footprint covers its line (side_small.under_mouth(), the stage's own test,
                 read on mouth_seats.json): the mouth's rock is that side's;
@@ -74,14 +74,14 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import side_checks as chk  # noqa: E402
-from bake import side_open  # noqa: E402
-from bake import side_miniature  # noqa: E402
-from bake import side_small  # noqa: E402
+from bake.side_pieces import side_open  # noqa: E402
+from bake.side_pieces import side_miniature  # noqa: E402
+from bake.side_pieces import side_small  # noqa: E402
 from bake.side_plan.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
 from bake.shared.paths import ROOT  # noqa: E402
 
 CLASSES = ("closed_no_closer", "partly_closed", "flush_only", "open_air", "fall_open", "rect_mismatch", "stacked", "no_record")
-FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_compose.py): a fall room is left undrawn on purpose
+FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_pieces/side_compose.py): a fall room is left undrawn on purpose
 CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city", "interface", "land", "face", "flush", "open_floor", "stated_open",
            "bridge", "mouth", "water")
 SIDES = ("west", "north", "east", "south")
@@ -94,7 +94,7 @@ STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one fl
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line
 PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's centre
 LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
-CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_canopy.py)
+CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_pieces/side_canopy.py)
 BUILT_TERRAIN = set(chk.BUILT_TERRAIN)
 
 
@@ -111,7 +111,7 @@ def world_dir(given=""):
 def read_pieces(path):
     """(header, columns) of side_pieces.bin: columns {frame, storey, x, y, z, w, h, closes, edge} per piece, x and y in units of the frame
     (SidePieces.piece()), frame an index into the header's `frames` (0 the world)."""
-    from bake import side_pieces_file  # noqa: PLC0415  (the file's one reader)
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415  (the file's one reader)
     head, rec = side_pieces_file.read(path)
     n = len(rec)
     where = side_pieces_file.placed(head, rec)
@@ -334,7 +334,7 @@ def frame_water(ctx, room, side):
     land = (ctx.get("lands") or {}).get(room.frame)
     if land is None or not room.frame:
         return False
-    from bake import frame_land
+    from bake.side_pieces import frame_land
     per = float(frame_land.PER)
     axis, at, lo, hi = room.line(side)
     out = 1.0 if side in ("north", "east") else -1.0
@@ -543,7 +543,7 @@ def context(world, map_path=""):
     rooms = load_rooms(table, heights, places, terrains, names, cells)
     lands = {}
     if os.path.exists(os.path.join(world, "frame_land.bin")):
-        from bake import frame_land
+        from bake.side_pieces import frame_land
         with open(os.path.join(world, "frame_land.bin"), "rb") as handle:
             lands = frame_land.decode(handle.read())[1]
     box = read("world.json", {}).get("box")

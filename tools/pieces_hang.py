@@ -1,4 +1,4 @@
-"""Nothing hangs (FIX.792): count the side pieces of a bake folder that stand neither on the support surface (bake/support.py: the drawn land)
+"""Nothing hangs (FIX.792): count the side pieces of a bake folder that stand neither on the support surface (bake/side_pieces/support.py: the drawn land)
 nor on a piece of their side that does. Read from the files alone, so it holds any bake (tests/test_pieces_on_support.py).
 
   python3 -m tools.pieces_hang --world=DIR [--over=0.05]     the pieces of DIR/side_pieces.bin that hang (frame 0, storey 0, no canopy)
@@ -13,8 +13,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 
 from bake import side_checks as chk  # noqa: E402
-from bake import support  # noqa: E402
-from bake.support import SLACK, STACK_GAP  # noqa: E402
+from bake.side_pieces import support  # noqa: E402
+from bake.side_pieces.support import SLACK, STACK_GAP  # noqa: E402
 from tools import side_closers_census as census  # noqa: E402
 
 

@@ -17,7 +17,7 @@ depth mode is the BAND: whatever the value, its body is a thin lip ON the side l
 BAND_DEPTH past the side, the length of the side), raised only where the neighbour's land does not already stand RISE over the cave room's
 floor, never on another room's stand area or a walk; the terrace before it as for any mouth, the opening facing the cave's room. A rock
 value's lip is cut rock, a hump's or a bank's earth. The side bake holds that closure side under `mouth` (the footprint, mouth_seats.json
-`laid`; bake/side_small.py under_mouth()): one stage draws that rock.
+`laid`; bake/side_pieces/side_small.py under_mouth()): one stage draws that rock.
 
 Raised (land = max(land, stamp)), then a terrace before the face (terrace(), the general cut and fill a building's plinth reuses): from
 the room's edge to the face's foot the land is set to the floor, cut into a slope where it stood higher, filled where lower, inside an

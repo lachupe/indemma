@@ -261,7 +261,7 @@ def isolated(fn):
     depths it set {model: depth}, the model sizes it asked for {"boxes", "sizes"}, cached or not). The process's LOOKS and PROPS are left as
     they were (register() and renumber_looks() put a value's in, in key order): so the bytes of a key's piece do not depend on which keys the
     same process laid before it, and a pool's worker (bake/shared/piece_runner.py) gives the bytes one process gives."""
-    from bake import side_kits as sk
+    from bake.side_pieces import side_kits as sk
     from bake.planes import building_size as bs
     saved, props, outer = list(sk.LOOKS), sk.PROPS, sk.READ
     sk.LOOKS[:] = []
@@ -284,7 +284,7 @@ def isolated(fn):
 
 def register(props, models):
     """A laid-alone value's prop depths and model sizes into this process (side_kits.PROPS, the caches finish() puts)."""
-    from bake import side_kits as sk
+    from bake.side_pieces import side_kits as sk
     from bake.planes import building_size as bs
     sk.PROPS.update(props)
     sk._BOXES.update(models.get("boxes") or {})
@@ -307,9 +307,9 @@ class Memo:
     # .......................................................................................................... side_view
     def view(self, c, sp):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
-        from bake import side_bodies as sb, side_canopy as cn
+        from bake.side_pieces import side_bodies as sb, side_canopy as cn
         world, ground = c.world, c.ground
-        from bake import side_kits as sk
+        from bake.side_pieces import side_kits as sk
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
@@ -373,7 +373,7 @@ class Memo:
     def _use(data):
         """A stored output, its kit looks renumbered into the process's list (side_frames.renumber_looks()), its prop depths and model sizes
         registered (what finish() puts)."""
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         out, looks, props, models = pickle.loads(unpack(data))
         register(props, models)
         return sf.renumber_looks(out, looks)
@@ -493,7 +493,7 @@ class Memo:
         of kind side_models:size, one a file): then every key, frame land and storey is computed again (who read which model is not kept).
         A file first read by this run is no change: it is put at finish()."""
         if self._models is None:
-            from bake import side_kits as sk
+            from bake.side_pieces import side_kits as sk
             from bake.planes import building_size as bs
             changed = []
             for name, data in sorted(self.store_rows(K_MODELS).items()):
@@ -510,7 +510,7 @@ class Memo:
 
     def finish(self):
         """Puts the size of every model file this process read (step side_models, one piece a file): what models_changed() compares next run."""
-        from bake import side_kits as sk
+        from bake.side_pieces import side_kits as sk
         from bake.planes import building_size as bs
         d = Dirty(MODELS, [], store=self.store)
         try:

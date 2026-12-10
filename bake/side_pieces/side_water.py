@@ -19,7 +19,7 @@ import zlib
 
 import numpy as np
 
-from bake.coarse_plan.coarse_bodies import CELL
+from bake.shared.grid import CELL_UNITS as CELL
 
 WATER_DEEP = 0.05            # a piece stands in water where the water's sheet is this far over the land at its middle (T9)
 WATER_OK_MESHES = ("reed",)   # reeds grow in the shallows; a ford's own stones (role ford) stand in the water by their job
@@ -67,7 +67,7 @@ def over_pit(ground, X, Y):
 
 def wets(ps):
     """The pieces `in_water` may not hold: not a ford's stones, not a reed, not a cave's wall (a kit module stands on its side's line as the room's
-    own walls did, water or not: bake/side_kits.py), not a tree room's canopy (it hangs at the platform over whatever lies below)."""
+    own walls did, water or not: bake/side_pieces/side_kits.py), not a tree room's canopy (it hangs at the platform over whatever lies below)."""
     return [p.role != "ford" and p.mesh not in WATER_OK_MESHES and not p.role.startswith("kit_") and p.kind not in ("canopy",) + HAND_WET_KINDS for p in ps]
 
 

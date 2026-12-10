@@ -1,4 +1,4 @@
-"""bake/side_land.py (borders design P1.8): every walked way across a side meets the walk rule, on synthetic land; rules any correct map satisfies.
+"""bake/side_pieces/side_land.py (borders design P1.8): every walked way across a side meets the walk rule, on synthetic land; rules any correct map satisfies.
 
     python3 -m unittest tests.test_side_land
 """
@@ -10,7 +10,7 @@ import unittest
 
 import numpy as np
 
-from bake import side_land as sl
+from bake.side_pieces import side_land as sl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -257,7 +257,7 @@ class Flights(unittest.TestCase):
         self.assertTrue(all(b > a for a, b in zip(f["treads"], f["treads"][1:])))
 
     def test_the_treads_are_low_stones_on_the_land(self):
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         from bake.side_pieces import side_pieces as sp
         g = sp.Ground(np.full((40, 40), 5.0, np.float32), -2, 2, 5, 5)
         flight = {"key": "a:east|b:west", "x": 4.0, "y": 0.0, "dx": 1.0, "dy": 0.0, "treads": [1.0, 2.5, 4.0], "width": 3.4, "rises": [0.2, 0.3, 0.45]}
@@ -276,7 +276,7 @@ class Flights(unittest.TestCase):
 
 
     def test_a_made_flight_on_a_slope_is_a_tread_every_riser_on_the_surface(self):
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         from bake.side_pieces import side_pieces as sp
         ramp = np.fromfunction(lambda j, i: 10.0 - 0.95 * ((i + 0.5) * 2.0 - 8.0), (40, 40)).astype(np.float32)   # 0.95 down a unit along x, as at 14977
         g = sp.Ground(ramp, 0, 4, 9, 9)
@@ -292,7 +292,7 @@ class Flights(unittest.TestCase):
             self.assertLess(p.z, ground)                                                          # its foot in it: no floating slab
 
     def test_a_notch_lays_no_piece(self):
-        from bake import side_bodies as sb
+        from bake.side_pieces import side_bodies as sb
         from bake.side_pieces import side_pieces as sp
         g = sp.Ground(np.full((40, 40), 5.0, np.float32), -2, 2, 5, 5)
         pieces, geos, counts = {}, {}, __import__("collections").Counter()
@@ -301,7 +301,8 @@ class Flights(unittest.TestCase):
         self.assertEqual(pieces, {})                                        # the cut is the notch (a lip model floated over the way, trial 8)
 
     def test_no_tread_or_lip_in_a_bridge_way(self):
-        from bake import side_bodies as sb, side_checks as chk
+        from bake import side_checks as chk
+        from bake.side_pieces import side_bodies as sb
         from bake.side_pieces import side_pieces as sp
         g = sp.Ground(np.full((40, 40), 5.0, np.float32), -2, 2, 5, 5)
         bridge = {"key": "bridge:9", "cx": 6.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,

@@ -1,4 +1,4 @@
-"""Ways between two frames (bake/side_portals.py, FEAT.67 S4c C1) over a synthetic house entered from the world: rules any correct map satisfies.
+"""Ways between two frames (bake/side_pieces/side_portals.py, FEAT.67 S4c C1) over a synthetic house entered from the world: rules any correct map satisfies.
 Each face of such a way stands in its own frame, so each is laid there, keyed by that face alone, and nothing is keyed by the pair. So is a way
 between two storeys of one frame and a long way through one kit face (S4c C2); an open way through a field wall or across a face's course is
 framed as any way (side_compose.open_framed()).
@@ -9,13 +9,14 @@ import unittest
 
 import numpy as np
 
-from bake.coarse_plan import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_frames as sf
-from bake import side_kits as sk
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
-from bake import side_frame as sfr
-from bake import side_portals as portals
+from bake.side_pieces import side_frame as sfr
+from bake.side_pieces import side_portals as portals
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_frames as tf
 from tests import test_side_kits as tk
@@ -44,7 +45,7 @@ def entered(secret=False, models=(), world_terrain="FIELD", scale=1.0, hidden_fr
                            "door": {"family": "", "flags": [], "secret": secret, "size": 1.0, "names": ["", ""], "leaf": leaf},
                            "doorway": {"family": "worked", "file": "wallkits/dwarven/gate", "kit": "dwarven", "piece": "gate"}})
     table["frames"][tf.HOUSE]["models"] = list(models)
-    world = cb.make_world({"w": dict(tf.fact(world_terrain), x=0, y=0, floor=10.0)})
+    world = pw.make_world({"w": dict(tf.fact(world_terrain), x=0, y=0, floor=10.0)})
     world["plates"] = {"h0r0": dict(facts["h0r0"])}
     return table, facts, world
 
@@ -83,8 +84,8 @@ class Split(unittest.TestCase):
 
     def test_a_way_into_a_small_room_drawn_inside_this_rooms_cell_lays_only_the_small_rooms_face(self):
         def split(row):
-            world = cb.make_world({"yard": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0), "inn": dict(tf.fact("INDOORS"), x=0, y=0, floor=10.0)})
-            cb.drawn_at(world["rooms"]["inn"], row)
+            world = pw.make_world({"yard": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0), "inn": dict(tf.fact("INDOORS"), x=0, y=0, floor=10.0)})
+            pw.drawn_at(world["rooms"]["inn"], row)
             e = {"a": "yard", "b": "inn", "dir_a": "south", "dir_b": "north", "kind": "drawn", "key": "yard:south|inn:north", "way_kind": "portal",
                  "exit_a": True, "exit_b": True, "kit_b": tk.stone("building", "worked", roofed=True)}
             return {x["key"] for x in portals.split(world, {"edges": [e], "world": {"inn": row}})}
@@ -106,7 +107,7 @@ class EachFaceInItsFrame(unittest.TestCase):
         table, facts, world = entered(**kw)
         edges = portals.split(world, table)
         land = land_pass(world, edges)
-        framed = sf.lay_frames(cb.make_world(facts), table, edges=edges)
+        framed = sf.lay_frames(pw.make_world(facts), table, edges=edges)
         return land, framed
 
     def test_each_face_is_laid_once_in_its_own_frame_and_nothing_by_the_pair(self):
@@ -131,7 +132,7 @@ class EachFaceInItsFrame(unittest.TestCase):
         self.assertTrue(all(p.role in sk.ROLES for p in ps))
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
         self.assertIn(key, r["entrances"])
-        line = (200 + 0.5) * cb.CELL
+        line = (200 + 0.5) * CELL
         self.assertTrue(all(abs(p.x - line) < 1.0 for p in ps if p.role == "kit_wall"))     # on the house room's own side line, in its frame
 
     def test_the_fields_face_is_its_hedge_with_the_doors_gap_on_field_gate_posts(self):
@@ -189,7 +190,7 @@ class EachFaceInItsFrame(unittest.TestCase):
             table["doors"] = looks
             e = next(x for x in table["edges"] if x["key"] == key)
             e.update(discovery={"secret": True, "hidden": True, "secret_a": hidden[0], "secret_b": hidden[1]}, door=dict(looks["h0r0:east"]))
-            world = cb.make_world(facts)
+            world = pw.make_world(facts)
             framed = sf.lay_frames(world, table, edges=portals.split(world, table))
             r = framed[0]["result"]
             one = hidden == (True, False)
@@ -221,7 +222,7 @@ class EachFaceInItsFrame(unittest.TestCase):
         pair = next(e for e in table["edges"] if e["key"] == PAIR)
         pair["kit_a"], pair["kit_b"] = tk.stone("building", "dwarven", roofed=True), tk.stone()     # the house's face now the open room's
         edges = portals.split(world, table)
-        ps = sf.lay_frames(cb.make_world(facts), table, edges=edges)[0]["result"]["pieces"][portals.face_key("h0r0", "east")]
+        ps = sf.lay_frames(pw.make_world(facts), table, edges=edges)[0]["result"]["pieces"][portals.face_key("h0r0", "east")]
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
         self.assertTrue(all(p.role in sk.ROLES for p in ps))
         one = {"a": "w", "key": "w:west|", "kit_across": tk.stone("building")}
@@ -273,7 +274,7 @@ class PortalFaceOfOneFace(unittest.TestCase):
         # the plan of the inside face: its enclosure runs to the corners (no `free` arch), the land face's front stands free
         e = self.way("a")
         inner = portals.one_face(e, "b")
-        world = cb.make_world({"inner": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)})
+        world = pw.make_world({"inner": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)})
         inner.update(closure_a={"kind": "fence", "opening": True, "door": True}, door={"family": "", "flags": [], "secret": False, "size": 1.0,
                                                                                     "names": ["", ""], "leaf": "field_gate"})
         rec = sc.compose(world, [inner])["sides"][inner["key"]]
@@ -300,9 +301,9 @@ class ApartInOneFrame(unittest.TestCase):
 
     def test_a_way_between_two_storeys_of_a_frame_is_each_faces_wall_and_doorway_on_its_own_floor(self):
         table, facts, e = storeyed()
-        edges = portals.split(cb.make_world({}), table)
+        edges = portals.split(pw.make_world({}), table)
         self.assertNotIn(e["key"], {x["key"] for x in edges})
-        framed = sf.lay_frames(cb.make_world(facts), table, edges=edges)
+        framed = sf.lay_frames(pw.make_world(facts), table, edges=edges)
         self.assertEqual(sf.failures(framed), [])
         where = self.where(framed)
         self.assertNotIn(e["key"], where)
@@ -316,16 +317,16 @@ class ApartInOneFrame(unittest.TestCase):
         table, facts = tf.house_frame(n=2, faceless=("h0r1",))
         table["frames"][tf.HOUSE]["rooms"]["h0r1"][0] += 1          # the room across a cell further east: the faces meet on no line
         key = "h0r0:east|h0r1:west"
-        edges = portals.split(cb.make_world({}), table)
+        edges = portals.split(pw.make_world({}), table)
         self.assertNotIn(key, {x["key"] for x in edges})
-        framed = sf.lay_frames(cb.make_world(facts), table, edges=edges)
+        framed = sf.lay_frames(pw.make_world(facts), table, edges=edges)
         self.assertEqual(sf.failures(framed), [])
         face = portals.face_key("h0r0", "east")
         ps = tf.kit_pieces(framed)[face]
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
-        self.assertTrue(all(abs(p.x - (200 + 0.5) * cb.CELL) < 1.0 for p in ps if p.role == "kit_wall"))     # on the house room's own line
+        self.assertTrue(all(abs(p.x - (200 + 0.5) * CELL) < 1.0 for p in ps if p.role == "kit_wall"))     # on the house room's own line
         whole, _ = tf.house_frame(n=2, faceless=("h0r1",))
-        self.assertIn(key, {x["key"] for x in portals.split(cb.make_world({}), whole)})      # on one line: the pair (side_kits.lone_face())
+        self.assertIn(key, {x["key"] for x in portals.split(pw.make_world({}), whole)})      # on one line: the pair (side_kits.lone_face())
 
     def test_a_one_way_far_jump_lands_on_a_closed_side_of_its_own_rooms_line(self):
         """B5 step 5 (113239 south): a Portal's way in that only one face has an exit for, to a room whose side is not the line of the other (a jump three
@@ -336,7 +337,7 @@ class ApartInOneFrame(unittest.TestCase):
         e = next(x for x in table["edges"] if x["key"] == key)
         e.update(kind="drawn", one_way=True, one_way_kind="far-jump", exit_a=True, portal={"face": "a", "piece": "door"}, class_pair="indoors>indoors/into-space")
         e.pop("exit_b", None)
-        out = {x["key"]: x for x in portals.split(cb.make_world({}), table)}
+        out = {x["key"]: x for x in portals.split(pw.make_world({}), table)}
         self.assertNotIn(key, out)
         way, landing = out[portals.face_key("h0r0", "east")], out[portals.face_key("h0r1", "west")]
         self.assertEqual(way["kind"], "drawn")
@@ -344,7 +345,7 @@ class ApartInOneFrame(unittest.TestCase):
         self.assertFalse({"portal", "doorway", "one_way", "exit_a"} & set(landing))
         both = dict(e, exit_b=True)          # a way with an exit each side is no landing: the pair's own rules
         table["edges"] = [both if x["key"] == key else x for x in table["edges"]]
-        self.assertTrue(all(x["kind"] != "closed" for x in portals.split(cb.make_world({}), table) if x["key"].startswith("h0r1:west|")))
+        self.assertTrue(all(x["kind"] != "closed" for x in portals.split(pw.make_world({}), table) if x["key"].startswith("h0r1:west|")))
 
     def test_a_way_between_two_rooms_apart_is_two_faces_whatever_their_kit_facts_and_on_one_line_one(self):
         # B6 step 2b: both rooms have kit facts (or neither), a cell off each other's line: each face its own wall and doorway on its own room
@@ -352,19 +353,19 @@ class ApartInOneFrame(unittest.TestCase):
             table, facts = tf.house_frame(n=2, faceless=faceless)
             table["frames"][tf.HOUSE]["rooms"]["h0r1"][0] += 1
             key = "h0r0:east|h0r1:west"
-            edges = portals.split(cb.make_world({}), table)
+            edges = portals.split(pw.make_world({}), table)
             self.assertNotIn(key, {x["key"] for x in edges})
             self.assertEqual({portals.face_key("h0r0", "east"), portals.face_key("h0r1", "west")} - {x["key"] for x in edges}, set())
-            framed = sf.lay_frames(cb.make_world(facts), table, edges=edges)
+            framed = sf.lay_frames(pw.make_world(facts), table, edges=edges)
             self.assertEqual(sf.failures(framed), [])
             if not faceless:
                 kp = tf.kit_pieces(framed)
                 for face, x in ((portals.face_key("h0r0", "east"), 200.5), (portals.face_key("h0r1", "west"), 201.5)):
                     ps = kp[face]
                     self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
-                    self.assertTrue(all(abs(p.x - x * cb.CELL) < 1.0 for p in ps if p.role == "kit_wall"))
+                    self.assertTrue(all(abs(p.x - x * CELL) < 1.0 for p in ps if p.role == "kit_wall"))
             whole, _ = tf.house_frame(n=2, faceless=faceless)
-            self.assertIn(key, {x["key"] for x in portals.split(cb.make_world({}), whole)})      # sharing a line: one face by the pair
+            self.assertIn(key, {x["key"] for x in portals.split(pw.make_world({}), whole)})      # sharing a line: one face by the pair
 
     def test_a_long_way_to_a_room_off_the_land_is_split_alike_by_the_plan_and_the_pieces(self):
         """The release bake's T7 "no record" (95761:north|, 115166:south|...): a ruined hall's way north to the river room drawn a storey under it,
@@ -375,8 +376,8 @@ class ApartInOneFrame(unittest.TestCase):
              "kit_a": tk.stone("building", "dwarven"), "closure_a": {"kind": "stone"}, "closure_b": {"kind": "none", "opening": True}}
         table = {"edges": [e], "frames": {}}
         hall = dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)
-        land = cb.make_world({"hall": hall})
-        every = cb.make_world({"hall": hall, "river": dict(tf.fact("FIELD"), x=0, y=0, floor=4.0)})
+        land = pw.make_world({"hall": hall})
+        every = pw.make_world({"hall": hall, "river": dict(tf.fact("FIELD"), x=0, y=0, floor=4.0)})
         planned = {x["key"] for x in portals.split(land, table, off={"river"})}
         self.assertEqual(planned, {portals.face_key("hall", "north"), portals.face_key("river", "south")})
         self.assertIn(portals.face_key("hall", "north"), {x["key"] for x in portals.split(every, table)})     # a long way: the faces meet on no line
@@ -389,11 +390,11 @@ class ApartInOneFrame(unittest.TestCase):
         table, facts, e = storeyed()
         table["edges"] = [x for x in table["edges"] if x["key"] not in ("h1r0:east|h1r1:west", "h1r1:west|")]
         table["edges"].append(dict(e, b="h1r1", key="h0r1:east|h1r1:west", exit_a=False))
-        edges = portals.split(cb.make_world({}), table)
+        edges = portals.split(pw.make_world({}), table)
         keys = [x["key"] for x in edges]
         self.assertEqual(keys.count(portals.face_key("h0r1", "east")), 1)
         self.assertIn(portals.face_key("h1r1", "west"), keys)
-        framed = sf.lay_frames(cb.make_world(facts), table, edges=edges)
+        framed = sf.lay_frames(pw.make_world(facts), table, edges=edges)
         self.assertEqual(sf.failures(framed), [])
         drawn = [k for f in framed for k, ps in f["result"]["pieces"].items() if ps and k.startswith("h0r1:east")]
         self.assertEqual(drawn, [portals.face_key("h0r1", "east")])
@@ -406,7 +407,7 @@ class ApartInOneFrame(unittest.TestCase):
              "exit_a": True, "discovery": {}, "kit_a": tk.stone("building", "dwarven", roofed=True), "kit_b": tk.stone("building", "dwarven", roofed=True),
              "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven"}, "side_kit": "dwarven"}
         table["edges"].append(e)
-        keys = [x["key"] for x in portals.split(cb.make_world({}), table)]
+        keys = [x["key"] for x in portals.split(pw.make_world({}), table)]
         self.assertNotIn(e["key"], keys)
         self.assertIn(portals.face_key("h1r1", "east"), keys)
         self.assertNotIn(portals.face_key("h0r1", "west"), keys)
@@ -417,7 +418,7 @@ class OpenFramed(unittest.TestCase):
     """S4c C2: side_compose.open_framed(): an open way (nothing of its own on the line) is framed where it crosses a wall or a course."""
 
     def test_a_through_way_across_a_faces_rock_is_its_course_with_the_gap_and_one_across_nothing_stays_open(self):
-        world = cb.make_world({"w": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0), "v": dict(tf.fact("FIELD"), x=1, y=0, floor=10.0)})
+        world = pw.make_world({"w": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0), "v": dict(tf.fact("FIELD"), x=1, y=0, floor=10.0)})
         world["plates"] = {}
         e = {"a": "w", "b": "v", "dir_a": "east", "dir_b": "west", "kind": "open", "key": "w:east|v:west", "through": True, "way_kind": "cleft",
              "exit_b": True, "discovery": {}, "closure_a": {"kind": "rock", "opening": False}, "closure_b": {"kind": "none", "opening": True}}

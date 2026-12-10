@@ -206,7 +206,7 @@ static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transfo
 
 ## Stands the window on its room's floor at window.at, read from the game's one ground (`ground`: Placement.view_ground() of the face's
 ## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
-## the bake stands the opening (bake/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
+## the bake stands the opening (bake/side_pieces/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
 ## each face's cover on its own room's floor; so each face reads its own room. Where the reader has no height (NAN), the view's floor, 0.
 ## (A frame WayObject draws, a palisade gate's towers, stands each tower on the hinge face's room ground: frame_node().)
 func stand_on(ground: Callable) -> void:
