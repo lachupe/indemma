@@ -273,6 +273,18 @@ take the storey, recorded `reach_by: "storey"`. Deleted: the game's sink (RoomWa
 readers), the LEVEL_HEIGHT fallbacks (far_ways.gd, walker.gd), WayRules' own reach writers. Step 1 (probe of FIX.1047's reds through
 the transforms) first.
 
+Slice "one height per pair", built (2026-12-10, fix/795-way-records): bake/ways/way_heights.gd (WayHeights.row_of) is the one writer
+of a drawn way end's `floor_rise` (foot over its room's floor plane: the shell's for a seated cave way, the land's lowest point under
+its opening for a surfaced world room, its spot's own height, else 0; `foot_by` names which) and `reach` (foot to the far end's foot,
+both measured in the near room's frame through RectIndex.frame_in, so a scaled miniature keeps its own units; `reach_by` pair, or
+storey when the frames are unrelated or the gap is outside 0.3..2 storeys, or hand). Written by bake_ways.gd file_of() (stage-1
+land) and again by --seat=ground on the final land (release.sh step 8, merged by way_records.put_heights()); the rules path
+(RoomLayout.placed_ways, made-up maps) runs the same row_of(). Deleted: RoomWaysBuilder.sunk/way_floor/SUNK_*, WAY_SINK and its
+three readers, the reach writers in WayRules, reach_of()'s defaults. Probe of FIX.1047's reds on main's bake through the pass:
+1055 up 6.56 (pair, was 4.50), 101440 up 2.30 (pair, a miniature), 100525 4.57 (pair), 2735 4.60 (pair); the rest are world rooms
+over a space set a fixed storey below zero (10 to 18 m under the land), which take the storey from their own foot. Not done: a cave
+way down's foot from the shell's floor (floor_rises() writes ways up only), FIX.1042's south half.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
