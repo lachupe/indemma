@@ -40,7 +40,7 @@ def fronts_of(rows):
 def hand_fronts(map_path, gems_path=None, pieces=None):
     """fronts_of() the hand's rows as the surface stage resolves them (surface_io: hand_layers.gems(), socket_bed.resolve() with the
     map's `mume:<server>` keys): rows resolve() refuses are not in it."""
-    from bake import mapxml
+    from bake.shared import mapxml
     id_of = {"mume:%s" % m.server: m.id for m in mapxml.rooms_of(map_path or mapxml.default_map()) if m.server}
     rows, _refused = socket_bed.resolve(hand_layers.gems(gems_path), id_of, socket_bed.gem_pieces() if pieces is None else pieces)
     return fronts_of(rows)

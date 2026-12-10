@@ -13,16 +13,16 @@ import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from bake import cover_codecs as cc
+from bake.shared import cover_codecs as cc
 from bake import cover_field
 from bake import far_levels_file as flf
 from bake import far_packed
 from bake import land_table
 from bake import room_rows
-from bake import tile_pieces
-from bake import world_io
-from bake.common import UnionFind
-from bake.tile_pieces import digest_of
+from bake.shared import tile_pieces
+from bake.shared import world_io
+from bake.shared.common import UnionFind
+from bake.shared.tile_pieces import digest_of
 
 STEP = "far_levels"
 DRAWN_BY = "far_levels.drawn_by"
@@ -298,7 +298,7 @@ def export(world, blobs, say=print):
 
 
 def machine_allows():
-    from bake import paths
+    from bake.shared import paths
     return paths.machine(MACHINE_KEY, "off") == "on"
 
 
@@ -311,8 +311,9 @@ def machine_refusal(todo=None):
 
 class Pieces:
     def __init__(self, release, store, map_path=None):
-        from bake import land_inputs, paths
-        from bake.store import Store, store_path
+        from bake import land_inputs
+        from bake.shared import paths
+        from bake.shared.store import Store, store_path
         store = store or Store(store_path())
         with store.tx() as tx:
             state = room_rows.read(tx)
@@ -351,7 +352,7 @@ def godot_draw(release, inputs, say=print):
         refusal = machine_refusal(len(todo))
         if refusal:
             raise SystemExit(refusal)
-        from bake import paths
+        from bake.shared import paths
         with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
             link_handed(release, jobs)
             for name, data in inputs.items():
@@ -400,9 +401,9 @@ FILE_READS = {
     "cover.bin": "bake/cover_stage.py",
     "surface_mask.bin": "bake/surface_io.py",
     "height_fine.bin": "the height step (tools/world_bake.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
-    "world.var": "world.json's twin (bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
-    "sea_mask.var": "sea_mask.json's twin (bake/sea.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
-    "water.var": "water.json's twin (bake/water_model.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
+    "world.var": "world.json's twin (bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
+    "sea_mask.var": "sea_mask.json's twin (bake/sea.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
+    "water.var": "water.json's twin (bake/water_model.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
     "water.json": "bake/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
 }
 

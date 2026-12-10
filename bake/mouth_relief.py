@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import lexicon
+from bake.shared import lexicon
 
 FLAT_LAND = (1.5, 3.0)                              # units: the land round stands under these over the floor (median, 75th percentile) ...
 FLAT_REACH = 20.0                                   # ... over this many units past the side and either side of its middle
@@ -95,7 +95,7 @@ def alone_on_flat(m, plate, over, out, along, rise=None):
 def alone_at(m, plate, land, win, box, rise=None):
     """alone_on_flat() of the mouth `m` on the window `win` of the land (`land`: that window of the fine grid), as lay_all() asks it."""
     from bake import mouth_land as ml
-    from bake.grid import east_cells, north_cells
+    from bake.shared.grid import east_cells, north_cells
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[j0:j1, i0:i1]
     out, along, _run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
@@ -114,7 +114,7 @@ def low_for_bare(over, out, along, mine=None):
 def low_at(m, plate, land, win, box):
     """low_for_bare() of the mouth `m` on the window `win` of the land (`land`: that window of the fine grid, before it is laid)."""
     from bake import mouth_land as ml
-    from bake.grid import east_cells, north_cells
+    from bake.shared.grid import east_cells, north_cells
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[j0:j1, i0:i1]
     out, along, _run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
@@ -144,7 +144,7 @@ def hillside(m):
 def as_laid(mouths, doc):
     """The mouths (mouths_of()) as mouth_seats.json `doc` laid them: a way laid into a small hill (`hill`) as the hump it is, for the
     checks (bake/mouth_faults.py, mouth_rims(): its pocket earth, its E21 range rim_most("hump"))."""
-    from bake import vocab
+    from bake.shared import vocab
     names, hill = vocab.names(4), set(doc.get("hill") or ())
     return [dict(m, value="hump") if "%s:%s" % (m["room"], names[m["side"]]) in hill else m for m in mouths]
 

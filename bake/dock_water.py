@@ -81,8 +81,8 @@ def pier_decks(C, final, levels, reach_of, docks, over):
     its rect, its own reach's or another's drawn into it (FIX.481: The Natural Pier on Celebrant 17143 and A Ruined Log Dock in the River
     Anduin 105885 stood at their own reach's level, their planks at it or 1.2 under the Anduin drawn over the room). The game stands the room
     there (GroundHeight.baked_floor()); its plate stays its water's level."""
-    from bake.common import f16_up
-    from bake.ctx import pt_of
+    from bake.shared.common import f16_up
+    from bake.shared.ctx import pt_of
     from bake.water_verdict import is_deck_room
     out = {}
     for rid in reach_of:
@@ -105,7 +105,7 @@ def join(land, final, box, keep, plate, water_plate, reach, bed):
     other than the dock's own cell. Before it the two rooms' facing edges stayed a ridge of land and the dock's water a pool alone in it
     (17243 A Landing, the verifier: "the dock deck lies on dry grass", FIX.596). Returns the points made wet (water_verdict.dock_decks())."""
     import numpy as np
-    from bake.common import f16_down
+    from bake.shared.common import f16_down
     from bake.deck_plates import _points_of, _rect
     strip = water_reach(_rect(plate), _rect(water_plate)) if water_plate is not None else None
     if strip is None:

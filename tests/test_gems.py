@@ -19,7 +19,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import hand_layers, socket_bed  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "gems_rows.json")
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")

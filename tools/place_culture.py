@@ -39,9 +39,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
 import readings_materials as rm  # noqa: E402

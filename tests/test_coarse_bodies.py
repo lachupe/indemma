@@ -576,7 +576,7 @@ class ValleyRing(unittest.TestCase):
 
     def test_walls_lean_back(self):
         from bake.surface_window import LIFT_LEAST, SLOPE
-        from bake.surface_recipe import UNIT
+        from bake.shared.surface_recipe import UNIT
         field, _, _ = self.land()
         step = max(float(abs(field[:, 1:] - field[:, :-1]).max()), float(abs(field[1:, :] - field[:-1, :]).max()))
         self.assertLessEqual(step, SLOPE * UNIT + LIFT_LEAST + 1e-6)

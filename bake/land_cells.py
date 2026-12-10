@@ -15,8 +15,9 @@ import zlib
 
 import numpy as np
 
-from bake import land_codecs, shape_checks
-from bake.world_io import as_folder, read_raster
+from bake import shape_checks
+from bake.shared import land_codecs
+from bake.shared.world_io import as_folder, read_raster
 
 LAND_OVER = 0.5
 SEA, LAND = 1, 2

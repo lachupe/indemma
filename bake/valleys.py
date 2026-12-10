@@ -21,7 +21,7 @@ import math
 
 import numpy as np
 
-from bake.grid import FINE, UNIT, east_cells, north_cells
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 
 ## The slope (rise over run) the land beside the water keeps at the most, how far out (units); the run (units) past it over which the slope
 ## steepens to 45 degrees, and the farthest (units) any cut reaches.
@@ -152,7 +152,7 @@ def cut(land, final, sheet, held, courses, boxes):
     """The last cut beside the hand courses' water (after banks.settle()): every dry point within LIMIT of a course's water (`courses`, its
     reach ids; `boxes`, their water.json `bbox` [i0, j0, i1, j1]), not `held`, let down to the gentle bank over that water's sheet. In place
     on `land` (float16 or float32, rows north to south); returns the number of points let down."""
-    from bake.common import f16_down
+    from bake.shared.common import f16_down
     rows, columns = land.shape
     pad = int(math.ceil(LIMIT / UNIT)) + 2
     course = np.zeros(int(final.max()) + 1, bool)

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import land_codecs, water_model
-from bake.world_io import read_raster
+from bake import water_model
+from bake.shared import land_codecs
+from bake.shared.world_io import read_raster
 
 
 def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, held=None, map_path=None, pieces=None, sheets=None):
@@ -21,7 +22,7 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     floors = {rid: r["floor"] for rid, r in world.load("heights.json")["rooms"].items() if "floor" in r}
     exits = {}
     if map_path:
-        from bake import mapxml
+        from bake.shared import mapxml
         exits = {str(m.id): [(e.dir, [str(t) for t in e.to]) for e in m.exits] for m in mapxml.rooms_of(map_path)}
     opened = open_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], floors, exits, per_cell, doors=doors)
     print("planes and faces: ways under the decks opened: %s" % (opened or "none"), flush=True)

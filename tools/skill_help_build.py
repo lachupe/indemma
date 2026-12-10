@@ -23,7 +23,7 @@ import re
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 FIELDS = ["Type", "Accumulative", "Duration", "Casting", "Position", "Level", "Class", "Min. Mana", "Essence"]
 FIELD_RE = re.compile(r"^(%s)\s*:\s*(.*)$" % "|".join(re.escape(f) for f in FIELDS + ["Syntax"]))

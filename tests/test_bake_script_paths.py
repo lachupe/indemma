@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 SCRIPT = (".py", ".sh", ".gd")
 PATH_IN_TEXT = re.compile(r"(?<![\w/.\-])((?:tools|bake|src|tests)/[\w/.\-]*\.(?:py|sh|gd))\b")
-RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
+RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/shared/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
 SHELLS = ("bake/release.sh", "bake/baseline.sh", "tools/props_bake.sh", "tools/found_refresh.sh", "tools/height_quick_world.sh")
 NOT_FILES = ("X.py", "NAME.", "X_smoke")   # placeholders in usage lines
 
@@ -89,7 +89,7 @@ class BakeScriptPaths(unittest.TestCase):
         self.assertEqual(missing, [], "script paths in the bake's runners that name no file")
 
     def test_manifest_steps_exist(self):
-        from bake import manifest
+        from bake.shared import manifest
         missing = [s for scripts in manifest.GODOT_CODE.values() for s in scripts if not os.path.exists(os.path.join(ROOT, s))]
         for step, modules in manifest.CODE.items():
             for module in modules:

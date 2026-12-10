@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite the repository's room keys for a new export of the same map (taking in a new MMapper map).
 
-Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/keys.py): `mume:<server id>`, else
+Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/shared/keys.py): `mume:<server id>`, else
 `mm:<map id>` (FIX.915, ADR 0255). A new export of the same rooms can change a room's key: a room MUME gave an id since
 is `mume:` now (its `mm:` key still names its room, MapCatalogue.room_of_key(), but is rewritten to the room's key here). This works out each room's key in both exports with the bake's own
 rules and rewrites every stored key that changed, in the git-tracked text files of data/, src/, tests/ and tools/.
@@ -28,7 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from bake import keys  # noqa: E402
+from bake.shared import keys  # noqa: E402
 
 # A stored key: a server id or an MMapper id within the lineage (`mm:`), not part of a
 # longer token. Only keys in the table change, so a `mume:` key is rewritten only where the new export moved that id

@@ -34,10 +34,10 @@ from collections import Counter
 import numpy as np
 
 from bake import side_checks as chk
-from bake.common import is_deck
-from bake.grid import CELL_UNITS, FINE
+from bake.shared.common import is_deck
+from bake.shared.grid import CELL_UNITS, FINE
 
-CELL, PER = CELL_UNITS, FINE   # world units across a cell, fine points to a cell (bake/grid.py owns them)
+CELL, PER = CELL_UNITS, FINE   # world units across a cell, fine points to a cell (bake/shared/grid.py owns them)
 STEP = 0.5               # the walk rule's spacing along a way
 WALK = chk.WALK_STEP     # the walk rule: no step over this between two points STEP apart
 GRADE = 0.5              # the grade this pass lays: under WALK with a margin, so the triangles between the fine points still read under it
@@ -637,7 +637,7 @@ def ways_of_folder(world, map_path=None):
     surface = world.load("surface.json")
     names = {}
     if map_path:
-        from bake import mapxml
+        from bake.shared import mapxml
         names = {m.id: (m.name, m.terrain, m.desc) for m in mapxml.rooms_of(map_path)}
     stairs = [p for row in (surface.get("sockets") or {}).get("list") or [] for p in row.get("stairs") or ()]
     from bake.hand import read_land_extras, walk_grades

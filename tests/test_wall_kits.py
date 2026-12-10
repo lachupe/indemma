@@ -5,7 +5,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import manifest, transform_rooms, wall_kits  # noqa: E402
+from bake import transform_rooms, wall_kits
+from bake.shared import manifest  # noqa: E402
 
 RULE_DATA = re.compile(r'"(data/(?:props|vocab)/[A-Za-z0-9_./]+\.json)"')
 

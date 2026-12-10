@@ -8,14 +8,14 @@ import math
 
 import numpy as np
 
-from bake import ctx
-from bake.ctx import point_cell
-from bake.grid import FINE
-from bake.noise import smoothstep, value_noise
+from bake.shared import ctx
+from bake.shared.ctx import point_cell
+from bake.shared.grid import FINE
+from bake.shared.noise import smoothstep, value_noise
 from bake.surface_cuts import DOOR_LEAN, DOOR_WANDER, clearance, make_cut
-from bake.surface_math import bilinear, blur, max_filter, circle_extreme, detail_of, east_units, north_units
+from bake.shared.surface_math import bilinear, blur, max_filter, circle_extreme, detail_of, east_units, north_units
 from bake.surface_plates import centre_points, plate_plane, plate_sd
-from bake.surface_recipe import BLEND_WANDER, BLEND_WAVE, PLATE_CLEAR, SUMMIT_TOP, UNIT
+from bake.shared.surface_recipe import BLEND_WANDER, BLEND_WAVE, PLATE_CLEAR, SUMMIT_TOP, UNIT
 
 
 # =============================================================================================================================

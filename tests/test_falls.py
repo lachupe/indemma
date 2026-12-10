@@ -97,7 +97,7 @@ class RaiseStopsAtFall(unittest.TestCase):
 
     def test_wall_stops_at_the_fall(self):
         from bake.area_solve import raise_land
-        from bake.grid import cell_texels
+        from bake.shared.grid import cell_texels
         box = {"west": 0, "east": 3, "south": 0, "north": 0}
         texels = 4
         width, rows = 4 * texels, texels

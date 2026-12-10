@@ -1,6 +1,6 @@
 """Survey: which found.json spaces would one-place merging join (S-18 draft), from adra.xml and found.json only."""
 import mapdata, collections, json, sys, os
-from bake import exit_rule  # mapdata put the project on the path
+from bake.shared import exit_rule  # mapdata put the project on the path
 
 CUT = 10            # S-2's long exit
 POCKET_MAX = 40     # a free part of a frame no larger than this, reached only through the group, joins it

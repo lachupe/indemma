@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 import feature_catalogue  # noqa: E402
 from bake import surface_bake as sb  # noqa: E402
 from bake.land_features import build  # noqa: E402

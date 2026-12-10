@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
+"""Writes the client's copies of the cover codecs from bake/shared/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
 src/runtime/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
 regenerates both and compares them with the files in the tree.
 
@@ -13,7 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import cover_codecs as cc  # noqa: E402
+from bake.shared import cover_codecs as cc  # noqa: E402
 from bake import cover_field as cf  # noqa: E402
 from bake import land_table as lt  # noqa: E402
 
@@ -52,7 +52,7 @@ def tables():
 
 
 def float_consts():
-    """The look's numbers (bake/cover_codecs.py): how the cells meet, how far accents and char move a colour, the ground's light range."""
+    """The look's numbers (bake/shared/cover_codecs.py): how the cells meet, how far accents and char move a colour, the ground's light range."""
     lo, hi = cc.light_range()
     return [("RADIAL_CORE", cc.RADIAL_CORE), ("RADIAL_REACH", cc.RADIAL_REACH), ("RADIAL_KINDS", cc.RADIAL_KINDS), ("FIELD_MARGIN", cc.FIELD_MARGIN), ("FIELD_EDGE_BAND", cc.FIELD_EDGE_BAND), ("CHAR_DARK", cc.CHAR_DARK), ("ACCENT_GAIN", cc.ACCENT_GAIN), ("ACCENT_MOST", cc.ACCENT_MOST),
             ("ACCENT_GRAIN", cc.ACCENT_GRAIN), ("LIGHT_MIN", round(lo, 5)), ("LIGHT_MAX", round(hi, 5)), ("LAND_DETAIL_SCALE", cc.LAND_DETAIL_SCALE),

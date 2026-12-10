@@ -1,4 +1,4 @@
-"""The land codecs named once (BAKE.20, bake/land_codecs.py): the generated client files are what the module makes, a cuts byte
+"""The land codecs named once (BAKE.20, bake/shared/land_codecs.py): the generated client files are what the module makes, a cuts byte
 packs and splits back, the cut rule of see_through.py gives the fixture's heights (tests/land_codecs_smoke.gd holds GroundHeight to the
 same fixture), and no source but the codec modules writes the literals out.
 
@@ -17,7 +17,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import numpy as np  # noqa: E402
-from bake import face_kinds, land_codecs as lc, sea  # noqa: E402
+from bake import face_kinds, sea
+from bake.shared import land_codecs as lc  # noqa: E402
 import gen_land_codecs  # noqa: E402
 import see_through  # noqa: E402
 
@@ -124,7 +125,7 @@ class Codecs(unittest.TestCase):
         self.assertGreater(sum(1 for c in fixture["cases"] for v in c["h"] if v is not None), 300)
 
     def test_literals_are_written_once(self):
-        owners = {"bake/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/runtime/world/shaders/land_codecs.gdshaderinc",
+        owners = {"bake/shared/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/runtime/world/shaders/land_codecs.gdshaderinc",
                   "src/shared/map/baked_file.gd"}
         pattern = re.compile(r"200\.0 / 255|>> 2\) & 7|>> 5\) & 7|FAMILY_STEP\s*=\s*\d|VARIANT_STEP\s*=\s*\d")
         found = []

@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import side_checks as chk, side_city, side_pieces as sp, side_small as sm  # noqa: E402
-from bake.grid import CELL_UNITS, FINE  # noqa: E402
+from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
 
 
 class Batches(unittest.TestCase):

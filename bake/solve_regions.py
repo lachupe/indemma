@@ -2,7 +2,7 @@
 stage over the rooms of its window (the block grown by HALO_CELLS), so an edit moves only the blocks whose windows hold the edited room.
 
 A window's stored solve is reused when its key (the values it is handed, per room for the rooms and landform objects in the window) is
-equal and every file the solve read (bake/reads.py: the parent's reads before the fork and the worker's own) holds what it held.
+equal and every file the solve read (bake/shared/reads.py: the parent's reads before the fork and the worker's own) holds what it held.
 
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
@@ -21,7 +21,8 @@ import math
 import os
 import pickle
 
-from bake import land_pieces, reads, story_cache
+from bake import land_pieces
+from bake.shared import reads, story_cache
 from bake.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -103,7 +104,7 @@ def window_keys(blocks_, rooms, body, land, shared, hand=None):
     window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
     whether the pass was handed shifts at all is shared) and what it takes from the hand's readings (hand_of(); `hand`: {room id:
     hand_layers.solve_rows() row}), the libraries' versions (land_pieces.libraries()), plus the landform objects naming one of those rooms.
-    The files the solve reads are not here: Regions keeps them (bake/reads.py)."""
+    The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
     shifts, hand = shared.get("story_shifts") or {}, hand or {}
     common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
     body = set(body)
@@ -130,12 +131,12 @@ def _solve_block(solve_one, ctx, block):
 class Regions:
     """The windows' solves, started in forked workers before the stage changes anything, collected with take(). With `step` (step_of():
     this pass's), `keys` ({block: key}) and `store`, a window whose piece of that step has the same key and whose recorded reads are
-    unchanged is read back, not solved; without a step nothing is kept. `before` (a bake/reads.py Recording running since the process
+    unchanged is read back, not solved; without a step nothing is kept. `before` (a bake/shared/reads.py Recording running since the process
     began): the reads the forked solve inherits. `leave`: the paths whose content reaches the solve as keyed values only (the map, the
     landform rows). `names` ({path: name}): the files the run was handed by path."""
 
     def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None):
-        from bake import piece_runner
+        from bake.shared import piece_runner
         self.blocks = blocks(rooms, body)
         self.step, self.keys, self.store, self.reused = step, keys, store, {}
         self.before = dict(before.reads) if before is not None else {}

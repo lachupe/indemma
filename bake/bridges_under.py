@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import east_cells, north_cells
+from bake.shared.grid import east_cells, north_cells
 
 ## The land under a deck's middle stands at least this far under it (units), else the bridge is a dam.
 CLEAR_LEAST = 1.0
@@ -126,7 +126,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
     (q of 2026-11-03: 13 points at bridges 238 and 902). Given `held` (bool, the points the bank rule leaves: plates, cores, decks, doors) and
     `sheet_of` (final -> the sheet grid, water_verdict.sheet_grid()), the bank rule's settle() raises that land to the new sheet as it does for
     every water: the decks, which are `held`, stay as they are."""
-    from bake.common import f16_down
+    from bake.shared.common import f16_down
     from bake.water_verdict import SHEET_BED, step_of
     out = {}
     for bid, b in sorted(plates.items(), key=lambda kv: int(kv[0])):
@@ -252,7 +252,7 @@ def deck_floor(deck, text, ends, under):
     lower of `ends` (its end rooms' floors where they meet it), never down in the cut (the user at 115363 Stone Bridge, 2026-10-25: "The
     bridge does not touch the canyon border ... And the bridge should be higher"); any bridge stands UNDER_CLEAR over the land rooms under
     it (`under`, their floors: 113774 over Sloping Ravine 113179). Raises only: returns max(deck, those)."""
-    from bake.surface_recipe import BRIDGE_CUT_WORDS
+    from bake.shared.surface_recipe import BRIDGE_CUT_WORDS
     least = [float(deck)]
     if ends and BRIDGE_CUT_WORDS.search(text or ""):
         least.append(min(float(e) for e in ends))

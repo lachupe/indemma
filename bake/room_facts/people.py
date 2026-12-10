@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import os
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 PATH = "data/world/people.json"
 KIT_CULTURES = {"mannish": "mannish", "dunland": "dunlending", "hobbit": "hobbit", "dwarven": "dwarven", "orc": "orcish", "elven": "elven",

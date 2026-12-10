@@ -604,7 +604,7 @@ for round in 1 2 3; do
       disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
       made_by="Release bake for the landing of $branch (world, store push)"
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      mapfile -t baked < <(python3 bake/shared/manifest.py commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }

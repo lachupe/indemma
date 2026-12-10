@@ -1,6 +1,6 @@
 """BAKE.16 / BAKE.12: no committed bake input is derived from a bake output (data/overlays, data/sides).
 
-A bake output is a file the manifest's OUTPUTS names (bake/manifest.py). A committed input that holds a path, a sha or an md5
+A bake output is a file the manifest's OUTPUTS names (bake/shared/manifest.py). A committed input that holds a path, a sha or an md5
 of one, or that a hand-run tool makes from the shipped land, makes bake N+1 depend on bake N. The offenders of today are listed
 below with the ticket that removes each; the test fails on a NEW offender and on an exception that no longer applies, so the list
 only shrinks."""
@@ -16,7 +16,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import manifest  # noqa: E402
+from bake.shared import manifest  # noqa: E402
 
 FOLDERS = ("data/overlays", "data/sides")
 

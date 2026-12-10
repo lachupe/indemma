@@ -10,7 +10,7 @@
     paints_room(room, box, core)              whether a tile names a room's reach in water.json `rooms`: the room's middle in its own cells
     join_level(final, doc)                    reaches side by side at one level that no step joins: a step of no drop between them (FIX.372)
 
-`world` is a WorldFolder (bake/world_io.py), on the disk or held. Every maker of a step's kind (bake/water_bake.py's reaches, the planes
+`world` is a WorldFolder (bake/shared/world_io.py), on the disk or held. Every maker of a step's kind (bake/water_bake.py's reaches, the planes
 stage's join) and every reader of a step (bake/tools/water_spikes.py, bake/held_over_drops.py) takes it from here; the shipped water.json is held
 to it by tests/test_water_model.py."""
 import numpy as np

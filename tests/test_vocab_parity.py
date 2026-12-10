@@ -13,7 +13,8 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import common, story, vocab  # noqa: E402
+from bake import story
+from bake.shared import common, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 
@@ -55,7 +56,7 @@ class TerrainKinds(unittest.TestCase):
         self.assertEqual(updown_steps.WATER, vocab.terrain("water_and_under"))
 
     def test_no_local_copy_left(self):
-        for path in ("bake/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "tools/terrain_facts.py"):
+        for path in ("bake/shared/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "tools/terrain_facts.py"):
             self.assertIsNone(re.search(r"['\"]INDOORS['\"], ['\"]TUNNEL['\"]", source(path)), path + " copies ENCLOSED")
 
 
@@ -162,7 +163,7 @@ class StepWords(unittest.TestCase):
                         self.assertIsNone(inline.search(line), "bake/%s:%d writes a set of water terrains inline: %s" % (name, number, line.strip()))
 
     def test_bake_holds_no_direction_table_of_its_own(self):
-        # the six ways' letters, opposites and names are directions.json's (bake/vocab.py)
+        # the six ways' letters, opposites and names are directions.json's (bake/shared/vocab.py)
         table = re.compile(r"^[A-Z_]+ = \{[\"'](?:n|e|s|w|north|east|south|west)[\"']: [\"']\w+[\"']")
         folder = os.path.join(ROOT, "bake")
         for name in sorted(os.listdir(folder)):
@@ -172,7 +173,7 @@ class StepWords(unittest.TestCase):
                         self.assertIsNone(table.search(line), "bake/%s:%d is a direction table: %s" % (name, number, line.strip()))
 
 class HashNoise(unittest.TestCase):
-    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript), terrain.cpp and bake/noise.py each keep one definition."""
+    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript), terrain.cpp and bake/shared/noise.py each keep one definition."""
 
     def spec(self):
         return raw("hash_noise")
@@ -203,7 +204,7 @@ class HashNoise(unittest.TestCase):
 
     def test_bake_noise_is_the_lattice(self):
         import numpy as np
-        from bake import noise
+        from bake.shared import noise
         spec = self.spec()["lattice"]
         for i, j, offset, want in spec["vectors"]:
             if offset == 0:
@@ -229,7 +230,7 @@ class HashNoise(unittest.TestCase):
     def test_one_definition_per_language(self):
         # no other source of the client or the bake writes a hash this spec holds
         pairs = (("1597334677", "3812015801"), ("374761393", "668265263"))
-        allowed = {"src/shared/core/value_hash.gd", "bake/noise.py", "bake/land_blend.py"}
+        allowed = {"src/shared/core/value_hash.gd", "bake/shared/noise.py", "bake/land_blend.py"}
         for folder in ("src", "bake", "tools"):
             for base, _dirs, files in os.walk(os.path.join(ROOT, folder)):
                 for name in files:

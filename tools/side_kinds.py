@@ -43,11 +43,11 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 import barrier_words as bw  # noqa: E402
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import readings_sides as rs  # noqa: E402
 from bake import drawn_rooms as rd, room_reading as rr, side_small as sm  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/words.py; the marsh words and reeds)
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
 
 TABLE_NAME = 'side_kinds.json'     # in the bake's out folder (an output)
 SIDES_HAND = os.path.join(rr.ROOT, 'data', 'overlays', 'sides_hand.json')
@@ -411,7 +411,7 @@ def read_water(world_dir):
     sea = None
     meta_path = os.path.join(world_dir, 'sea_mask.json')
     if os.path.exists(meta_path):
-        from bake.world_io import read_raster
+        from bake.shared.world_io import read_raster
         with open(meta_path, encoding='utf-8') as f:
             meta = json.load(f)
         with open(os.path.join(world_dir, 'world.json'), encoding='utf-8') as f:
@@ -763,8 +763,8 @@ def land_key(world_dir=WORLD):
             digest.update(b'missing')
         elif name == 'world.json':
             # the land world.json describes, not the run that wrote it: its timings and the folder's own path are not the land
-            # (bake/volatile.py normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
-            from bake.volatile import canonical, normalise
+            # (bake/shared/volatile.py normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
+            from bake.shared.volatile import canonical, normalise
             with open(path, 'rb') as f:
                 raw = f.read()
             try:
@@ -803,8 +803,8 @@ def dumps(data):
 
 
 def load_world(world_dir=WORLD):
-    """The shipped land (bake.world_io.cell_heights()) and water (None and empty when the world is not pulled)."""
-    from bake.world_io import cell_heights
+    """The shipped land (bake.shared.world_io.cell_heights()) and water (None and empty when the world is not pulled)."""
+    from bake.shared.world_io import cell_heights
     return (cell_heights(world_dir) if os.path.exists(os.path.join(world_dir, 'height.bin')) else None), read_water(world_dir)
 
 

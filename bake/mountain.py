@@ -39,11 +39,11 @@ import time
 
 import numpy as np
 
-from bake.grid import FINE, east_cells, extreme_filter, north_cells, shift
-from bake.noise import smoothstep
-from bake.noise import value_noise as value_noise_py
-from bake.common import env
-from bake import native
+from bake.shared.grid import FINE, east_cells, extreme_filter, north_cells, shift
+from bake.shared.noise import smoothstep
+from bake.shared.noise import value_noise as value_noise_py
+from bake.shared.common import env
+from bake.shared import native
 
 
 
@@ -158,7 +158,7 @@ def _resample(arr, factor):
 
 
 def _blur(a, r, passes=2):
-    from bake.surface_math import box_blur
+    from bake.shared.surface_math import box_blur
     out = a.astype(np.float64)
     for _ in range(passes):
         out = box_blur(out, r)
@@ -550,7 +550,7 @@ def erode(h, share, spacing, report, threads=None, core=None):
 
 def stand_radius(rect, terrain):
     """Cells: the stand area of a room (surface_recipe R0 by its class, the plate's radius) and STAND_MARGIN, within its rect."""
-    from bake.surface_recipe import CLASS_OF, R0
+    from bake.shared.surface_recipe import CLASS_OF, R0
     return min((R0[CLASS_OF.get(terrain, "field")] + STAND_MARGIN) / 16.0, 0.5 * min(rect[2], rect[3]))
 
 
@@ -763,7 +763,7 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     parts["fall_points"] = int((fall[cs] > 2.0).sum())
     parts["fall_deepest"] = float(fall[cs].max())
     cm = np.maximum(cm, smoothstep(0.0, 0.3, fall_w).astype(np.float32))
-    from bake.common import WATERY
+    from bake.shared.common import WATERY
     lakes = lake_reach(box, A + w0, C + v0, hm + relief_w, [(rect, floor) for rect, terrain, floor in rooms if terrain in WATERY])
     bank = extreme_filter(((wm > 0.05) | lakes).astype(np.float32), WATER_BANK, True) > 0.5
     opened = np.where(bank, 1.0, gap_open(d_room, wander))
@@ -925,7 +925,7 @@ class _Items:
 
 def _digest(code, box, M, win, core, halo, near):
     """The hash of everything a block's window reads: the code, the box and the window, the mid inputs there, the near items."""
-    from bake.surface_pieces import Hasher
+    from bake.shared.surface_pieces import Hasher
     hx = Hasher("mountain block", code, sorted((k, v) for k, v in box.items() if not k.startswith("_")), M["window"], M["f"], win, core,
                 halo, M["terraced"])
     W = (slice(win[0], win[1]), slice(win[2], win[3]))
@@ -960,7 +960,7 @@ class MountainField:
         self.run = dict(run or {})
         self.relief = relief.astype(np.float32)
         self.share = share.astype(np.float32)
-        from bake.surface_math import Upsampler
+        from bake.shared.surface_math import Upsampler
         self.up = Upsampler(box, self.relief, MID)
 
     def state(self):
@@ -1001,7 +1001,7 @@ class MountainField:
         come in `walks`); rivers: [(rect in cells, level, room id)] the rooms of a river, whose banks the land rises from (bank_floor());
         forms: parallel to `rooms`, each room's region's form knobs (bake/regions.py form_of_area(): ridge, spires, knolls, terrace),
         or () for the defaults everywhere (FEAT.91 package 14).
-        pieces: {"store": a bake store or None for the checkout's} (bake/tile_keep.py): the mid grid by block (BLOCK), each block a piece of
+        pieces: {"store": a bake store or None for the checkout's} (bake/shared/tile_keep.py): the mid grid by block (BLOCK), each block a piece of
         the store read back where the hash of what its window reads is its piece's; block: the blocks' size without a store (a test, the
         proof). Neither: the whole window at once. The three give the same bytes.
         Returns the field and a report: the report holds what any run on these inputs gives, the field's `run` what this one did."""
@@ -1015,7 +1015,7 @@ class MountainField:
         M = _mid_inputs(S)
         d = None
         if pieces is not None:
-            from bake.dirty import Dirty
+            from bake.shared.dirty import Dirty
             d = Dirty(STEP, [], store=pieces.get("store"))
         kept_pieces = d.all_bytes(KIND) if d is not None else {}
         live = set()
@@ -1029,7 +1029,7 @@ class MountainField:
                 noise = noises(box, R_m, C_m, a * f, c * f)
                 placed.append((whole, _window(M, box, list(rooms), list(walks), list(kept), list(rivers), any_rivers, whole, whole, None, noise)))
             else:
-                from bake.surface_pieces import code_of, unwrap, wrap
+                from bake.shared.surface_pieces import code_of, unwrap, wrap
                 code = code_of("bake.mountain") if d is not None else ""
                 items = _Items(box, M, rooms, walks, kept, rivers)
                 todo, read = [], 0
@@ -1063,7 +1063,7 @@ class MountainField:
                             break
                     piece = _MAGIC + b"%d\0" % halo + wrap(_digest(code, box, M, win, core, halo, near), _pack(parts, halo)) if d is not None else None
                     return parts, piece
-                from bake import piece_runner
+                from bake.shared import piece_runner
                 made = piece_runner.compute(STEP, todo, make)
                 for key, core in todo:
                     parts, piece = made[(key, core)]

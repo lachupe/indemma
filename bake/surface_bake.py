@@ -30,28 +30,28 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np  # noqa: E402
 
-from bake.common import CpuLaps, log, durations_line  # noqa: E402,F401
-from bake.common import env  # noqa: E402
-from bake.grid import FINE  # noqa: E402,F401
-# the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/noise.py)
-from bake.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
-from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
+from bake.shared.common import CpuLaps, log, durations_line  # noqa: E402,F401
+from bake.shared.common import env  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402,F401
+# the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/shared/noise.py)
+from bake.shared.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
+from bake.shared.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
                                  FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, G, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS,
                                  G_CLIMB, G_WALK, HALF, MARSH_WORDS, MOB_RING, OVERLAP_CELLS, PLATE_CLEAR,
                                  PORTAL_ROOM, R0, ROCK_NAMES, ROCK_STAND, R_MIN, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W,
                                  SEED, SOR_OMEGA, SOR_SWEEPS, SQUEEZE_SHARE, STAIR_RECT, STEEP_CUT, SUMMIT_TOP, TILE_CELLS,
                                  TILT_MAX, T_OF, UNIT, WATERY_WORDS, WIDTH)
-from bake.surface_math import (Upsampler, _shift2, ang_dir, bilinear, blur, box_blur, circle_extreme, detail_of, east_units,  # noqa: E402,F401
+from bake.shared.surface_math import (Upsampler, _shift2, ang_dir, bilinear, blur, box_blur, circle_extreme, detail_of, east_units,  # noqa: E402,F401
                                inpaint, nearest_value, north_units)
-from bake.grid import rects_meet, rects_overlap  # noqa: E402,F401
-from bake import ctx  # noqa: E402
+from bake.shared.grid import rects_meet, rects_overlap  # noqa: E402,F401
+from bake.shared import ctx  # noqa: E402
 from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
-from bake import reads, surface_resume  # noqa: E402
-from bake import piece_runner  # noqa: E402
+from bake.shared import reads, surface_resume  # noqa: E402
+from bake.shared import piece_runner  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake import open_sides as OS  # noqa: E402
-from bake.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
+from bake.shared.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
 from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,
                                  radius_at, rim_of, wet_at)
@@ -74,9 +74,9 @@ from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT
                                  NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
                                  unblade_all)
 from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
-from bake import surface_pieces  # noqa: E402
+from bake.shared import surface_pieces  # noqa: E402
 from bake import constraint_pieces  # noqa: E402
-from bake.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
+from bake.shared.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -288,7 +288,7 @@ def t_cells(C, rooms):
 
 
 def tile_lists():
-    """A tile's empty index (C.reg's default; a function, not a lambda, so that the context pickles: bake/surface_resume.py)."""
+    """A tile's empty index (C.reg's default; a function, not a lambda, so that the context pickles: bake/shared/surface_resume.py)."""
     return {"plates": [], "corridors": [], "cuts": [], "areas": [], "summits": [], "covers": []}
 
 
@@ -623,7 +623,7 @@ def blend_blocks(C, results, old, pieces, say):
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/tile_keep.py): each tile, border, band, course, network and
+    # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/shared/tile_keep.py): each tile, border, band, course, network and
     # land block a piece of the store, computed again where its inputs hash changed; without it every part is computed (a test names its store)
     pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
     C = constraints(inputs, workers, say, "surface", pieces)
@@ -680,8 +680,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
 def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/surface_resume.py
-    bake/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
+    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/shared/surface_resume.py
+    bake/shared/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
     C = ctx.fork_context()                  # build_constraints() fills it, the forked workers inherit it
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")

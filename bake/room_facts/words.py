@@ -7,7 +7,7 @@ import json
 import os
 import re
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 ROOM_WORDS = "data/vocab/room_words.json"
 RULE_SETTINGS = "data/world/rule_settings.json"

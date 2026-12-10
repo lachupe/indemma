@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake import surface_cuts  # noqa: E402
 
-FINE_STEP = 2.0          # units between two fine points (bake.grid.FINE 8 a cell of 16)
+FINE_STEP = 2.0          # units between two fine points (bake.shared.grid.FINE 8 a cell of 16)
 RUN_FAIL = 8             # fine points: a cell's whole side on its line fails (bake/straight_faces.py)
 
 

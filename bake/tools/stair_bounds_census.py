@@ -24,7 +24,7 @@ from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region  # noqa: E402
 from bake import shape_checks as sc  # noqa: E402
 from bake import way_records  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 
 BOUNDS = ("block", "face", "core", "land")
 TERRAINS = ("field", "forest", "hills", "mountains", "rock", "city")

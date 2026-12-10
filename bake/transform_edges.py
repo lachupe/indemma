@@ -20,8 +20,9 @@ from __future__ import annotations
 import os
 import sys
 
-from bake import edge_pieces, edges, game_rows, transform
-from bake.common import PROJECT
+from bake import edge_pieces, edges, transform
+from bake.shared import game_rows
+from bake.shared.common import PROJECT
 from bake.edges import checks, per_room
 from bake.room_facts import reads
 from bake.room_facts.catalogue import Catalogue
@@ -104,7 +105,7 @@ def held(tx):
 
 
 def changed_since(tx, catalogue):
-    from bake import manifest
+    from bake.shared import manifest
     state = tx.step(NAME)
     if state["code"] != manifest.step_code(NAME):
         return per_room.ALL
@@ -171,8 +172,8 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake import paths
-    from bake.store import Store, store_path
+    from bake.shared import paths
+    from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", OUT)

@@ -44,13 +44,13 @@ needed: the installed models are registered again, and a line says how many sour
 import argparse, atexit, hashlib, json, os, pathlib, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.paths import ROOT, machine  # noqa: E402
+from bake.shared.paths import ROOT, machine  # noqa: E402
 BLENDER = os.environ.get('BLENDER') or machine('BLENDER_BIN')   # machine.conf BLENDER_BIN (tools/machine.sh)
 PIECES_FILE = os.path.join(ROOT, 'data/props/imported_pieces.json')
 RULES_FILE = os.path.join(ROOT, 'data/props/rules.json')
 PROVENANCE_FILE = os.path.join(ROOT, 'data/asset-provenance.json')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 from props_fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 

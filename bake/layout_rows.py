@@ -3,7 +3,7 @@ from __future__ import annotations
 import array
 import struct
 
-from bake import game_file
+from bake.shared import game_file
 
 FIELDS, GROUNDS, OBJECTS = "fields", "grounds", "objects"
 REFERENCE = "@"

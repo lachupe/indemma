@@ -68,7 +68,7 @@ def _course_leaves(rect, side, hand):
 def open_end_facts(rooms, traps, bridges, inputs):
     """`ends` of closed_sides() for the bake (water_bake.closed_side_banks()): the enclosed terrains, every room's rect (traps and bridges too),
     the hand's courses (inputs["rivers"] points)."""
-    from bake.common import ENCLOSED, ENCLOSED_TERRAIN
+    from bake.shared.common import ENCLOSED, ENCLOSED_TERRAIN
     return {"enclosed": set(ENCLOSED) | set(ENCLOSED_TERRAIN) | {"UNDERWATER"},
             "rects": [tuple(r["rect"]) for r in list(rooms.values()) + list(traps.values()) + list(bridges.values())],
             "hand": [rv["points"] for rv in inputs.get("rivers") or [] if rv.get("points")]}

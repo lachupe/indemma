@@ -26,8 +26,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import mapxml  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 from bake import gem_layout  # noqa: E402
 from bake.socket_fit import arriving_side  # noqa: E402
 

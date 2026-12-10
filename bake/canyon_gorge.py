@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 import re
 
-from bake.surface_recipe import BRIDGE_CUT_WORDS, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS, MARSH_WORDS, WATERY_WORDS  # noqa: F401
+from bake.shared.surface_recipe import BRIDGE_CUT_WORDS, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS, MARSH_WORDS, WATERY_WORDS  # noqa: F401
 
 ## A river's gorge under a deck: how far under the deck its bed lies, the water's half width in it (units).
 RIVER_GORGE_DEPTH = 6.5
@@ -112,7 +112,7 @@ def gorge_words(name, desc, letters, feet=None):
 def water_beside(C, b):
     """Whether a room of water of the grid lies beside the bridge `b` (within BRIDGE_WATER_GAP of its rect, facing a side): the water stage
     runs that water under the deck (water_bake.water_links()), so the bridge spans water, not a gorge."""
-    from bake.common import WATERY
+    from bake.shared.common import WATERY
     rb = b["rect"]
     for j in C.index.near(b["cx"], b["cy"], 1):
         r = C.rooms.get(j)
@@ -171,7 +171,7 @@ def place(C, b, record):
     """The gorge body `record` (its `gorge`) on the land under bridge `b` (the surface's bridge: rect, cx, cy, along, f), or None where a
     room of water lies beside the deck (the water stage runs it under). {"deck", "c0", "c1" (its axis's ends, cells), "p0", "p1" (points),
     "half" (the bed's half width, units), "level" (the bed), "depth", "river", "water_half"}."""
-    from bake.ctx import pt_of
+    from bake.shared.ctx import pt_of
     g = record["gorge"]
     if water_beside(C, b):
         return None

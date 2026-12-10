@@ -15,13 +15,14 @@ import time
 
 import numpy as np
 
-from bake import exit_rule
+from bake.shared import exit_rule
 from bake import planes_faces as pf
 from bake import abrupt_face, canyon_planes, core_claims, crest_planes, doorways, face_line, side_angle
 from bake import shape_checks as sc
-from bake import noise, rect_points, surface_math, surface_plates, surface_recipe, surface_window
-from bake.common import env
-from bake.ctx import point_cell, pt_of
+from bake import rect_points, surface_plates, surface_window
+from bake.shared import noise, surface_math, surface_recipe
+from bake.shared.common import env
+from bake.shared.ctx import point_cell, pt_of
 from bake.spaces import cells_mask
 
 

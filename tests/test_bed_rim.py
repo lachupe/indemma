@@ -24,7 +24,7 @@ from bake import abrupt_face as af  # noqa: E402
 from bake import face_kinds as fk  # noqa: E402
 from bake import socket_fit as sf  # noqa: E402
 from bake.tools import verify  # noqa: E402
-from bake.surface_recipe import CUT_GRADE, STEEP_CUT  # noqa: E402
+from bake.shared.surface_recipe import CUT_GRADE, STEEP_CUT  # noqa: E402
 
 CELL = 16.0
 

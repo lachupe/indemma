@@ -1,4 +1,4 @@
-"""bake/call_cache.py: a kept call writes the same bytes and returns the same value; a changed input file, argument or a call that rewrites
+"""bake/shared/call_cache.py: a kept call writes the same bytes and returns the same value; a changed input file, argument or a call that rewrites
 what it reads makes it run again."""
 import os
 import sys
@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import call_cache  # noqa: E402
+from bake.shared import call_cache  # noqa: E402
 
 
 class CallCacheTest(unittest.TestCase):
@@ -35,7 +35,7 @@ class CallCacheTest(unittest.TestCase):
         return {"n": len(text)}
 
     def kept(self, args=(1,)):
-        return call_cache.kept("test", ("bake.call_cache",), list(args), [], [self.out], self.call)
+        return call_cache.kept("test", ("bake.shared.call_cache",), list(args), [], [self.out], self.call)
 
     def test_hit_writes_the_same_bytes(self):
         self.assertEqual(self.kept(), {"n": 3})
@@ -71,8 +71,8 @@ class CallCacheTest(unittest.TestCase):
             with open(self.out, "w") as handle:
                 handle.write(text.upper())
             return {"n": len(text)}
-        self.assertEqual(call_cache.kept("test", ("bake.call_cache",), [1], [self.src], [self.out], lambda: call(self.src)), {"n": 3})
-        self.assertEqual(call_cache.kept("test", ("bake.call_cache",), [1], [other], [self.out], lambda: call(other)), {"n": 4})
+        self.assertEqual(call_cache.kept("test", ("bake.shared.call_cache",), [1], [self.src], [self.out], lambda: call(self.src)), {"n": 3})
+        self.assertEqual(call_cache.kept("test", ("bake.shared.call_cache",), [1], [other], [self.out], lambda: call(other)), {"n": 4})
         self.assertEqual(self.calls, 2)
         with open(self.out) as handle:
             self.assertEqual(handle.read(), "FOUR")
@@ -101,7 +101,7 @@ class CallCacheTest(unittest.TestCase):
             return {"n": len(text)}
 
         def kept(edges, out):
-            return call_cache.kept("test", ("bake.call_cache",), [1], [edges], [os.path.join(out, "plan.txt")], lambda: plan(edges, out),
+            return call_cache.kept("test", ("bake.shared.call_cache",), [1], [edges], [os.path.join(out, "plan.txt")], lambda: plan(edges, out),
                                    {"edges": edges, "out": out})
 
         first = release("release-bake.A")
@@ -126,7 +126,7 @@ class CallCacheTest(unittest.TestCase):
 
     def test_a_named_file_that_appears_runs_again(self):
         named = os.path.join(self.dir, "a", "named.json")
-        kept = lambda: call_cache.kept("test", ("bake.call_cache",), [1], [named], [self.out], self.call)  # noqa: E731
+        kept = lambda: call_cache.kept("test", ("bake.shared.call_cache",), [1], [named], [self.out], self.call)  # noqa: E731
         kept()
         kept()
         self.assertEqual(self.calls, 1)
@@ -140,7 +140,7 @@ class CallCacheTest(unittest.TestCase):
         """TaskStore: an entry is a task's name, its arguments and the store's named files; it hits only while the files the task read still read
         the same; prune() never removes what the run used."""
         folder = os.path.join(self.dir, "tasks")
-        store = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        store = call_cache.TaskStore(folder, ("bake.shared.call_cache",), [self.src])
         key = store.key("task", [b"one", b"two"])
         self.assertNotEqual(key, store.key("task", [b"onet", b"wo"]))
         self.assertNotEqual(key, store.key("other", [b"one", b"two"]))
@@ -148,14 +148,14 @@ class CallCacheTest(unittest.TestCase):
         value, files = call_cache.recorded(self.call)
         self.assertEqual([p for p, _ in files], [os.path.abspath(self.src)])
         store.save(key, value, files)
-        again = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        again = call_cache.TaskStore(folder, ("bake.shared.call_cache",), [self.src])
         self.assertEqual(again.key("task", [b"one", b"two"]), key)
         self.assertEqual(again.load(key), {"n": 3})
         self.assertEqual(again.prune(keep_bytes=0), 0)
         with open(self.src, "w") as handle:
             handle.write("changed")
         self.assertIs(again.load(key), call_cache.MISS)          # the file the task read
-        moved = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        moved = call_cache.TaskStore(folder, ("bake.shared.call_cache",), [self.src])
         self.assertNotEqual(moved.key("task", [b"one", b"two"]), key)      # ... which is a named file of the store too
         self.assertEqual(moved.prune(keep_bytes=0), 1)
 

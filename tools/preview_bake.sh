@@ -129,7 +129,7 @@ done
 [[ -f "$map/map.txt" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
 
 if [[ -n "$area" ]]; then
-  # the area's rooms (bake/mapxml.py, the one reader of the map)
+  # the area's rooms (bake/shared/mapxml.py, the one reader of the map)
   rooms="$(python3 -c '
 import sys
 from bake import mapxml
@@ -332,7 +332,7 @@ else
   link_world
 fi
 
-python3 -m bake.game_rows twin --all "$out" > /dev/null || fail "the files the game reads of $out (python3 -m bake.game_rows twin --all)"
+python3 -m bake.shared.game_rows twin --all "$out" > /dev/null || fail "the files the game reads of $out (python3 -m bake.shared.game_rows twin --all)"
 
 # --- one look --------------------------------------------------------------------------------------------------------------
 verdict="baked"

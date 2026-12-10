@@ -44,7 +44,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import grid
+from bake.shared import grid
 
 
 def box_mask(shape, origin, box):
@@ -114,7 +114,7 @@ TOUCH = 1e-3            # cells: rectangles overlapping less than this only touc
 
 
 def share_land(a, b):
-    """Whether two rectangles share land (more than an edge or a corner, TOUCH): bake/grid.py rects_overlap() at the layout's float32 width."""
+    """Whether two rectangles share land (more than an edge or a corner, TOUCH): bake/shared/grid.py rects_overlap() at the layout's float32 width."""
     a, b = _rect(a), _rect(b)
     return a is not None and b is not None and grid.rects_overlap(a, b, TOUCH)
 
@@ -151,7 +151,7 @@ def stand_block(points, rect, box, columns, rows):
     """(i0, i1, j0, j1), half open: the fine points a room's block covers (bake/fine.py fine_field()): `points` the points its
     rectangle holds (grid.fine_points()), widened to MIN_SIDE round the rectangle's centre on an axis where it holds fewer. The
     widened block may share points with a neighbour's: both stand on them (widened_mates()), neither's plate is peeled by them."""
-    from bake.grid import FINE
+    from bake.shared.grid import FINE
     i0, i1, j0, j1 = points
     west, south, width, height = rect
     if i1 - i0 < MIN_SIDE:

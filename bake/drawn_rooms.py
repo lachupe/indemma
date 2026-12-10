@@ -14,7 +14,8 @@ def load_drawn(path, found_path=None):
     moved (layout_hand.json) was measured at its MMapper cell, so its sides took the kinds of a place it is not drawn in
     (Edge of the Valley 2736, moved seven cells, got a bank strip from its old neighbour along its new cliff).
     A room in a local space keeps its MMapper cell, as the land stages keep it."""
-    from bake import mapxml, spaces
+    from bake import spaces
+    from bake.shared import mapxml
     rooms = room_reading.load(path)
     _spaces, positions, _rects = spaces.client_spaces(path, None, mapxml.read_map(path), found_path or spaces.FOUND_PATH,
                                                        True, {})

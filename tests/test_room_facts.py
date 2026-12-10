@@ -22,7 +22,7 @@ from bake.room_facts.layout import Layout  # noqa: E402
 from bake.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.room_facts.world import World  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests import way_kinds  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -351,7 +351,7 @@ class Step(unittest.TestCase):
         project = os.path.join(self.tmp, "project")
         made = []
         for n in ("1", "12"):
-            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.piece_runner.MIN_KEYS", 1):
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.shared.piece_runner.MIN_KEYS", 1):
                 out = os.path.join(self.tmp, n, "rooms.json.gz")
                 run_rooms(os.path.join(self.tmp, n + ".sqlite"), base, project, out)
                 made.append(self.bytes_of(out))

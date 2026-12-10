@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import os
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 OVERLAYS = os.path.join(PROJECT, "data", "overlays")
 WORLD = os.path.join(PROJECT, "data", "world")

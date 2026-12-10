@@ -21,8 +21,8 @@ from bake import abrupt_face as af  # noqa: E402
 from bake import mouth_body  # noqa: E402
 from bake import mouth_frames  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
-from bake import vocab  # noqa: E402
-from bake.grid import FINE, east_cells, north_cells  # noqa: E402
+from bake.shared import vocab  # noqa: E402
+from bake.shared.grid import FINE, east_cells, north_cells  # noqa: E402
 from bake.mouth_choice import HAND_DEEPEST  # noqa: E402
 from bake.mouth_faults import mouth_faults  # noqa: E402
 
@@ -1057,7 +1057,7 @@ class HillBehindThePlate(unittest.TestCase):
                 ("open", {"value": "hump", "look": {}}, flat_then, 2.4, 2.5)]
 
     def test_the_hill_behind_the_plate_is_whole(self):
-        from bake import land_codecs as lc
+        from bake.shared import land_codecs as lc
         from bake import mouth_sunk as ms
         for name, extra, land_at, top, half in self.kinds():
             m = dict({"key": "1:n|2:x", "room": "100", "side": "n"}, **extra)

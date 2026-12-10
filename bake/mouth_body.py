@@ -10,7 +10,7 @@ import math
 import numpy as np
 
 from bake import abrupt_face as af
-from bake.grid import FINE
+from bake.shared.grid import FINE
 
 HOLLOW_DEEPER = 1.0                 # units: a point the mouth left this much deeper under its spill level than before is in a hollow it made ...
 HOLLOW_KEEP = 1.0                   # ... filled to this under its spill level at most (the land's own grain stays; bake/pits.py PIT_KEEP)

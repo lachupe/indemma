@@ -1,5 +1,5 @@
 """The landform field (FEAT.226): the bake's one reader of land_compile's objects (tools/land_compile.py writes
-data/world/landform_groups.json and room_land.json; bake/manifest.py lists both as inputs, so bake/needs.py sees them change).
+data/world/landform_groups.json and room_land.json; bake/shared/manifest.py lists both as inputs, so bake/needs.py sees them change).
 
 The user's rule 1 (2026-11-12): the land's shape follows passability; height is only a means. Per hill (one body of connected hill
 rooms, land_compile's `hill` object):
@@ -57,8 +57,8 @@ import json
 import os
 from typing import NamedTuple
 
-from bake import solver
-from bake.grid import STEEP_MIN, STEP_MAX
+from bake.shared import solver
+from bake.shared.grid import STEEP_MIN, STEP_MAX
 
 WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")
 GROUPS = "landform_groups.json"
@@ -474,3 +474,8 @@ def canyon_census(state, height, land, ids, channel):
                   "in_the_channel": sum(1 for i in inside if i in channel), "by_water": len(least), "walls_short": len(short),
                   "short": short[:200], "exit_steps": len(steps), "steps": steps[:200]})
     return state
+
+
+def land_files(out_dir):
+    """The land objects the bake compiled into `out_dir` (the sides' hill land reads them), part of a key."""
+    return [os.path.join(out_dir, GROUPS), os.path.join(out_dir, ROOMS)]

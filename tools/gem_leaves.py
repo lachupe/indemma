@@ -30,7 +30,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
-from bake import hand_layers, paths, socket_bed, socket_fit  # noqa: E402
+from bake import hand_layers, socket_bed, socket_fit
+from bake.shared import paths  # noqa: E402
 import gem_spec  # noqa: E402
 
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")

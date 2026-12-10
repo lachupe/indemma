@@ -14,8 +14,8 @@ Two writes, one rule (a walked spot is never deeper than wading depth under the 
 bake/tools/walk_depth.py measures it on the shipped world; tests/test_walk_depth_ratchet.py holds the count."""
 import numpy as np
 
-from bake.common import f16_up
-from bake.grid import FINE, UNIT
+from bake.shared.common import f16_up
+from bake.shared.grid import FINE, UNIT
 
 PLAYER_INSET = 3.0          # src/runtime/app/walker.gd PLAYER_INSET: units from the middle a figure arriving by a side stands (room's scale)
 WALK_MARGIN = 1.0           # points past the arrival spots (a spot is read at the point nearest it)

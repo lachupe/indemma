@@ -224,7 +224,7 @@ def states(records):
 
 def input_files(map_path=None):
     from bake import cover_stage, road_surfaces
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return [map_path or store_paths.map_path(), cover_stage.READINGS, road_surfaces.MATERIALS, WORDS]
 
 

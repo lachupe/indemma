@@ -38,18 +38,19 @@ import time
 
 import numpy as np
 
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
-from bake.surface_recipe import UNIT  # noqa: E402
-from bake.ctx import pt_of  # noqa: E402
-from bake.noise import smoothstep  # noqa: E402
+from bake.shared.surface_recipe import UNIT  # noqa: E402
+from bake.shared.ctx import pt_of  # noqa: E402
+from bake.shared.noise import smoothstep  # noqa: E402
 from bake import wade, water_joins, water_verdict  # noqa: E402
 from bake import side_record  # noqa: E402
 from bake import shape_checks as sc  # noqa: E402
-from bake import arda_rivers, land_codecs, lexicon, vocab, water_model, words  # noqa: E402
-from bake.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
-from bake.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
-from bake.common import env  # noqa: E402
+from bake import arda_rivers, water_model
+from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
+from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
+from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
+from bake.shared.common import env  # noqa: E402
 
 
 MARGIN = 3                     # cells round the region solved with it, held at the window's outer edge by today's grid
@@ -66,7 +67,7 @@ W_EQ = 200.0                   # a number from the words (the words win over tod
 # round 3: the study's caps for a room people stand in (round 2 had the walk grades 0.4/0.5/0.7/1.0)
 TILT_BOUND = {"city": 0.0, "field": 0.25, "forest": 0.3, "hills": 0.4, "mountains": 0.5, "water": 0.0, "rock": 0.5}
 TILT_CULTIVATED = 0.15         # a road's, a bridge's or a tower's room: the made thing stays gently graded
-from bake.steps import STEP_WORDS, STEP_DEFAULT, STEP_WORDS_NEIGHBOUR, STEP_DEFAULT_NEIGHBOUR  # noqa: E402,F401  (bake/steps.py)
+from bake.shared.steps import STEP_WORDS, STEP_DEFAULT, STEP_WORDS_NEIGHBOUR, STEP_DEFAULT_NEIGHBOUR  # noqa: E402,F401  (bake/shared/steps.py)
 
 # --- side kinds and faces --------------------------------------------------------------------------------------------------------
 FACE_DROP = STEP_MAX            # bake.json heights.step_max: a drop under this across an unwalked side is no feature
@@ -275,7 +276,7 @@ def say(msg):
 # Inputs
 # =================================================================================================================================
 def load_descs(map_path):
-    from bake import mapxml
+    from bake.shared import mapxml
     return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
 
 
@@ -372,7 +373,7 @@ def _put_raw(keep, folder, name, raw, codec):
         keep.written.add(name)
         return
     import zlib
-    from bake.fineio import compress_fine
+    from bake.shared.fineio import compress_fine
     with open(os.path.join(folder, name), "wb") as handle:
         handle.write(zlib.compress(raw, 6) if codec == "zlib" else compress_fine(raw))
 
@@ -687,7 +688,7 @@ def read_words(rid, name, desc, nb_names=None):
     return faces, rel, prim, notes, extra
 
 
-from bake.steps import step_of  # noqa: E402,F401  (moved to bake/steps.py)
+from bake.shared.steps import step_of  # noqa: E402,F401  (moved to bake/shared/steps.py)
 
 
 # =================================================================================================================================
@@ -912,7 +913,7 @@ def bend_sides(segs, seg_at, best_d, half, i0, j0):
 def channel_half(half, bank, j0, i0):
     """The channels' half widths (units, an array over the window whose first point is row j0, column i0 of the world's grid) wandering by
     the world's points (CHANNEL_WANDER_*), a canyon's (bank rise 2 and more) as they are."""
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     H, W = half.shape
     Y, X = np.mgrid[j0:j0 + H, i0:i0 + W].astype(np.float64)
     wob = CHANNEL_WANDER_LEAST + CHANNEL_WANDER * value_noise(X / CHANNEL_WANDER_SCALE + 11.3, Y / CHANNEL_WANDER_SCALE + 57.1)
@@ -1134,7 +1135,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     bars = bankzone & inner & (out <= lev + BAR_OVER)
     cuts_bank = bankzone & outer
     # the fill (5.1 step 5): within the banks every point whose bed lies under the line's level is water
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     Yf, Xf = np.mgrid[j0:j0 + H, i0:i0 + W].astype(np.float64)
     fill_reach = FILL_REACH + FILL_WANDER * value_noise(Xf / CHANNEL_WANDER_SCALE + 73.1, Yf / CHANNEL_WANDER_SCALE + 19.7)
     # what the fill never takes: a dry room's held core (and its berth), a built room's or a bridge's stand (FIX.295)
@@ -1502,7 +1503,7 @@ def write_json(path, value, **options):
 
 def load_sea(keep):
     """The bake's sea mask (texels of classes.bin, 4 x 4 points each), read once by the stage (PlanesContext.sea); (1, 1) when there is none."""
-    from bake.world_io import read_raster
+    from bake.shared.world_io import read_raster
     path = os.path.join(keep.folder, "sea_mask.bin")
     meta = world_json(keep, "world.json")
     if os.path.exists(path):

@@ -8,7 +8,7 @@ them in each of its three story passes, and every bake makes them again: about 8
 - in this process (the story passes of one bake: world_bake.main() runs them in process), and
 - on disk under store_paths.cache("bake-arda") (MUME_CACHE moves it; MUME_BAKE_ARDA_CACHE=off keeps nothing, made every time),
   the KEEP entries of each level made last. An entry is written once, when it is made, and never touched after: a read of it
-  (bake/reads.py) sees the same file for as long as it is kept.
+  (bake/shared/reads.py) sees the same file for as long as it is kept.
 
 Two levels, each keyed by what it reads and nothing more:
 
@@ -19,7 +19,7 @@ Two levels, each keyed by what it reads and nothing more:
   it pulls onto a river or a road, the rooms of the coast). A tuning of `heights.*` or `facts.*`, or a hand move of a room the fit does not
   read, leaves both keys alone; a moved named place or river room makes the warp again from the kept pictures.
 
-Each key also names the sha256 of the import graph of the code that makes the level (bake/manifest.py code_key(): arda, warp, shapefile,
+Each key also names the sha256 of the import graph of the code that makes the level (bake/shared/manifest.py code_key(): arda, warp, shapefile,
 grid, common, ...), and the Python, Pillow and numpy versions. The bytes a bake writes are the same with the cache and without it: every
 entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks)."""
 from __future__ import annotations
@@ -37,12 +37,12 @@ from PIL import Image, ImageFilter
 
 from bake.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
 from bake.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
-from bake.common import log
-from bake.common import env
+from bake.shared.common import log
+from bake.shared.common import env
 from bake.warp import WarpGrid, fit_reads, fit_warp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# the entry modules whose import graphs are the code each level is made by (bake/manifest.py, BAKE.2)
+# the entry modules whose import graphs are the code each level is made by (bake/shared/manifest.py, BAKE.2)
 PICTURES_CODE = ("bake.arda",)
 CACHE_CODE = ("bake.arda_cache",)
 KEEP = {"pictures": 2, "warp": 8}
@@ -56,7 +56,7 @@ def cache_dir():
     """The disk cache's folder, or None when MUME_BAKE_ARDA_CACHE=off."""
     if env("MUME_BAKE_ARDA_CACHE", "on") == "off":
         return None
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return store_paths.cache("bake-arda")
 
 
@@ -67,7 +67,7 @@ def _digest(version, code_entries):
         digest.update(b"\0" + label.encode() + b"\0" + str(len(data)).encode() + b"\0")
         digest.update(data)
 
-    from bake import manifest
+    from bake.shared import manifest
     add("code", manifest.code_key(*code_entries, stop=manifest.NO_BYTES).encode())
     add("versions", ("%s %s %s" % (sys.version, PIL.__version__, np.__version__)).encode())
     return digest, add

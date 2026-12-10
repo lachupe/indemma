@@ -57,7 +57,7 @@ class KeptWorld(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "out", "sides.json")))
 
     def test_a_verified_release_saves_its_bake_only_files_and_two_keys_stay(self):
-        from bake import manifest
+        from bake.shared import manifest
         self.assertEqual(manifest.OUTPUTS["sides.json"][0], "bake")
         self.put(self.world, "sides.json", self.plan)
         self.put(self.world, "rock.bin", self.check)

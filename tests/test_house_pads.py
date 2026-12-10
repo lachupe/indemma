@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 
 from bake import house_pads, side_small  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 
 CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 SIZE = (7.2, 5.52, 5.64)            # a small cabin (x, y, z), about Small_Cabin's

@@ -16,7 +16,7 @@ import sys
 import zlib
 
 from bake import far_levels_file as flf
-from bake.store import Store, store_path
+from bake.shared.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
 SKIP_SUFFIX = (".log", ".part", ".before", ".running")
@@ -123,11 +123,11 @@ HEIGHT_FIELDS = ("floor", "level")
 
 def heights_hold(rel, da, db):
     """(holds, line) of two heights.json: every field but the rooms' solved heights (HEIGHT_FIELDS) equal, and those holding by
-    bake/solver.py same_holding() (the user: "same holding given threshold and deviations margin": no room's height differs by more than
+    bake/shared/solver.py same_holding() (the user: "same holding given threshold and deviations margin": no room's height differs by more than
     DEVIATION_MARGIN, the same rooms). None for a file this rule does not judge."""
     if os.path.basename(rel) != "heights.json":
         return None
-    from bake import solver
+    from bake.shared import solver
     try:
         a, b = json.loads(da), json.loads(db)
     except ValueError:

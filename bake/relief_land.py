@@ -5,7 +5,7 @@ from __future__ import annotations
 import collections
 import math
 
-from bake.grid import cell_texels_of, chamfer, gauss_blur, smooth_step, window_extreme
+from bake.shared.grid import cell_texels_of, chamfer, gauss_blur, smooth_step, window_extreme
 from bake.knowledge import sign_of
 
 
@@ -650,7 +650,7 @@ def relief_land_kept(pieces, key, old, prior, fixed, seeds, width, rows, texels,
         return relief_land(old, prior, fixed, seeds, width, rows, texels, options, frame, cues, box, water_cells)
     import pickle
     import numpy as np
-    from bake.surface_pieces import Hasher
+    from bake.shared.surface_pieces import Hasher
     reach = int(options["relief_reach"] * texels)
     pad = int(round(options["frame_radius"] * texels)) + int(math.ceil(3 * 1.5 * texels)) + 1
     xs = [index % width for index in seeds]
@@ -658,7 +658,7 @@ def relief_land_kept(pieces, key, old, prior, fixed, seeds, width, rows, texels,
     x0, x1 = max(0, min(xs) - reach - pad), min(width - 1, max(xs) + reach + pad)
     y0, y1 = max(0, min(ys) - reach - pad), min(rows - 1, max(ys) + reach + pad)
     window = (slice(y0, y1 + 1), slice(x0, x1 + 1))
-    from bake.surface_pieces import code_of
+    from bake.shared.surface_pieces import code_of
     d = Hasher("land-relief-1", code_of("bake.relief_land"), key, width, rows, texels, (x0, x1, y0, y1))
     d.array(np.asarray(old, np.float64).reshape(rows, width)[window])
     d.array(np.asarray(prior, np.float64).reshape(rows, width)[window])

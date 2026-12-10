@@ -6,7 +6,7 @@ The water bodies are filled once over the whole map, in the map's order (prepare
 chunk and every edit."""
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.room_facts import reads, words
 
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"

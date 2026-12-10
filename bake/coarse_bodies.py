@@ -32,10 +32,11 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from bake import desolation, drawn_sides, grid, landform_field, side_stand as sstand
-from bake import vocab
+from bake import desolation, drawn_sides, landform_field, side_stand as sstand
+from bake.shared import call_cache, grid
+from bake.shared import vocab
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 # compass: side name -> (dx, dy) of the cell across, y north; toward = the angle ridge_areas() takes (0 east, 90 north)
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
@@ -1114,7 +1115,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     stand on the world's land: bake/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
     cell); such a room stands where it is drawn (drawn_at())."""
-    from bake import mapxml
+    from bake.shared import mapxml
     from bake import room_reading as rr
     from bake import sky as room_sky
     skies = room_sky.stamp(rr.load(map_path))       # each room's sky (bake/sky.py), as the rooms below carry it
@@ -1293,6 +1294,16 @@ def main(argv=None):
             json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle,
                       separators=(",", ":"))
     return 0
+
+
+def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
+    """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
+    records, report) returned. Stage 2 plans on stage 1's floors: read back."""
+    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field", "bake.desolation"), [floors],
+                           [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
+                           [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
+                           lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),
+                           call_cache.roots(map_path, edges_path, overlays_dir, out_dir))
 
 
 if __name__ == "__main__":

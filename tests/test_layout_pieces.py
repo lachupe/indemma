@@ -15,8 +15,9 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import godot_variant, transform, transform_layout_rooms as T  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake import transform, transform_layout_rooms as T
+from bake.shared import godot_variant  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests import step_codes  # noqa: E402
 from tests.test_room_facts import BASE, QUIET, write_map, write_project  # noqa: E402
 
@@ -134,7 +135,8 @@ class Runs(unittest.TestCase):
         self.assertTrue(godot_variant.twin_holds(out))
 
     def keys(self):
-        from bake import keys as keys_mod, room_reading
+        from bake import room_reading
+        from bake.shared import keys as keys_mod
         return keys_mod.overlay_keys(room_reading.load(T.RUN["map"]))
 
     def test_a_run_with_no_file_named_writes_none(self):

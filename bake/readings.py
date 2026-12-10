@@ -8,9 +8,9 @@ import math
 import os
 import sys
 
-from bake import solver
-from bake.grid import CLIMB_MAX
-from bake.common import TOOLS as HERE, WATERY
+from bake.shared import solver
+from bake.shared.grid import CLIMB_MAX
+from bake.shared.common import TOOLS as HERE, WATERY
 from bake.knowledge import SOURCE_RANK, sign_of
 from bake.relief_land import exit_verdict
 
@@ -59,7 +59,7 @@ def read_reading_facts(map_path, path, hand_path=None):
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
     from bake import pandora_match
-    from bake import keys as room_keys
+    from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return data, hand, veto, {key: str(i) for i, key in keys.items()}
 

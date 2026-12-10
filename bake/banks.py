@@ -17,8 +17,8 @@ import math
 import numpy as np
 
 from bake import valleys, water_verdict as V
-from bake.common import f16_up
-from bake.grid import FINE
+from bake.shared.common import f16_up
+from bake.shared.grid import FINE
 
 MARGIN = 12          # points about a band: the reach, the cone and the bend disc
 

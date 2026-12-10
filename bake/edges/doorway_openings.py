@@ -7,7 +7,7 @@ import os
 import posixpath
 
 from bake import wall_kits
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 TABLE = "data/doorway_openings.json"
 SQUARE = "square"

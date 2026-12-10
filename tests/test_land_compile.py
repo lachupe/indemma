@@ -14,7 +14,7 @@ import land_falls  # noqa: E402
 import land_heights  # noqa: E402
 import land_hills  # noqa: E402
 import land_names  # noqa: E402
-from bake import lexicon  # noqa: E402
+from bake.shared import lexicon  # noqa: E402
 import land_patch  # noqa: E402
 import land_report  # noqa: E402
 import land_sides  # noqa: E402

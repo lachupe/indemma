@@ -1,10 +1,10 @@
 """The planes stage's join (moved from tools/planes_faces_stage.py): the tiles' water joined and the land's last passes, one lap per step
-(FEAT.223 J0, bake/common.py Clock, one "clock join" line)."""
+(FEAT.223 J0, bake/shared/common.py Clock, one "clock join" line)."""
 import collections
 
 from bake import side_land, water_model
-from bake.common import is_deck
-from bake.world_io import as_folder, read_raster, read_runs, runs_labels
+from bake.shared.common import is_deck
+from bake.shared.world_io import as_folder, read_raster, read_runs, runs_labels
 
 
 def canyon_beds_to_raise(faces, final):
@@ -12,7 +12,7 @@ def canyon_beds_to_raise(faces, final):
     height (cut under the water), so after the join they stood under it: the bank pass raises them to the water's edge once let go."""
     import numpy as np
     from bake import abrupt_face, water_verdict
-    from bake import surface_math
+    from bake.shared import surface_math
     bed = faces.mask & (faces.part == abrupt_face.BED)
     if not bed.any():
         return bed
@@ -40,7 +40,7 @@ def no_lone_tops(fine, box, inputs, rows, massif_rooms, held, relief=2.0):
     water, rooms). Returns the points lowered."""
     import numpy as np
     from bake import face_line, fall_cliff as fc
-    from bake.grid import FINE, east_cells, north_cells
+    from bake.shared.grid import FINE, east_cells, north_cells
     out = np.zeros(fine.shape, bool)
     falls, mp = fc.falls_of(inputs or {}), (inputs or {}).get("map") or {}
     rects = {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}
@@ -107,7 +107,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     import numpy as np
     from bake import abrupt_face
     from bake import water_bake as wbk
-    from bake.common import Clock
+    from bake.shared.common import Clock
     from bake.water_model import step_kind
     from bake import house_solve, mouth_land
     clock = Clock()                 # one lap per step of the join (FEAT.223 J0), one summary line at the end
@@ -245,7 +245,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     surface_doc = world.load("surface.json")
     pit_plates = {k: p for k, p in surface_doc["plates"].items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
     pit_facts = world.load("side_probes.json").get("facts", []) if world.exists("side_probes.json") else []
-    from bake import snapshots
+    from bake.shared import snapshots
     snapshots.probe("planes.beds", fine, "the join's steps and sheet beds, before the pits are filled")
     sheets = water_verdict.WindowSheets(land_pieces.StepPieces(store + ".join_window") if store else None)
     sheet = water_verdict.sheet_grid(final, doc, sheets)

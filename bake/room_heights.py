@@ -7,14 +7,15 @@ import hashlib
 import heapq
 import math
 
-from bake import hand_layers, landform_field, side_hand, solver, water_rules
+from bake import hand_layers, landform_field, side_hand, water_rules
+from bake.shared import solver
 from bake.area_solve import drops_across, solve_area
-from bake.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
+from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
 from bake.room_graph import RoomGraph
 from bake.spaces import cut_off_ways
 from bake.rect_points import drawn_at, drawn_cell
-from bake.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
+from bake.shared.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
 
 
 # --- Room heights ------------------------------------------------------------------------------
@@ -451,7 +452,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
     last from the rooms round it (listen()). `stand_in` (bake/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
     `way_in` (bake/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
-    The returned solve holds "first_solve" (on the grid). `clock` (bake/common.py Clock, or None): each part lapped on it (print only)."""
+    The returned solve holds "first_solve" (on the grid). `clock` (bake/shared/common.py Clock, or None): each part lapped on it (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)

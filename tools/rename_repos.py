@@ -17,7 +17,7 @@ What it rewrites (NAME_MAP below):
   old repository has it.
 - In the current files (code, the current docs, the skills, data/store.json): the bare folder names mume3d-store,
   mume3d-libs and mume3d-knowledge; then CODE_PATCHES add the fallback to the old folder name, so a machine keeps
-  working until it re-clones (bake/paths.py sibling_checkout()).
+  working until it re-clones (bake/shared/paths.py sibling_checkout()).
 
 What it leaves alone:
 - the records of the past: docs/history/, CHANGELOG.md, docs/adr/ (ADRs are superseded, never rewritten), finished task
@@ -47,7 +47,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 KEEP = 'rename_repos: keep'
@@ -79,7 +79,7 @@ OPEN_STATUSES_NOT = ('"done"', '"superseded"')  # tools/task_index.py FINAL
 # --- Code patches: added after the names are rewritten (so they are written against the new text). Each is
 # (file, old text, new text); a patch whose new text is there already is skipped, one whose old text is missing in an
 # existing file stops --apply (the file changed since: fit the patch by hand). ----------------------------------------
-# The fallbacks to the old folder names are in the code already (bake/paths.py sibling_checkout() and OLD_NAMES,
+# The fallbacks to the old folder names are in the code already (bake/shared/paths.py sibling_checkout() and OLD_NAMES,
 # tools/store.sh, tools/native_libs.py, tools/preview_bake.sh, tools/agent_cost.py, the readings tools; FEAT.441), so
 # no file needs a patch on the day. A patch is (file, old text, new text), written against the rewritten text.
 CODE_PATCHES = []
@@ -403,7 +403,7 @@ def skills_write(repo, result):
 # becomes indemma: the product name players see (Indemma, capitalised in prose and the UI), user folders and settings
 # sections, release file names, identifiers, environment variables (MUME3D_X -> INDEMMA_X), the checkout and worktree
 # folder names, file names (git mv). The fallbacks that let a machine keep working under the old names are already in
-# the code (bake/paths.py OLD_NAMES, tools/env_names.sh, UserDataMigration) and marked `rename_repos: keep`.
+# the code (bake/shared/paths.py OLD_NAMES, tools/env_names.sh, UserDataMigration) and marked `rename_repos: keep`.
 # What stays, and why, is NAMES_KEPT (printed with every run). ---------------------------------------------------------
 NAMES_HISTORY = SKILL_HISTORY + ('docs/tasks/indemma-repos/', 'docs/reviews/', 'docs/perf/measurements/')
 KEEP_FILE = 'rename_repos: keep-file'
@@ -417,7 +417,7 @@ NAMES_KEPT = [
     ("MMapper's branch `mume3d` (MMAPPER_BRANCH's default, `mume3d` alone in backticks, origin/mume3d, lachupe mume3d)",
      'a branch on GitHub; renaming it is a GitHub step of its own (push indemma, keep mume3d until every machine moved)'),
     ('lines marked `rename_repos: keep` and files marked `rename_repos: keep-file`',
-     'the fallbacks to the old names (bake/paths.py OLD_NAMES, tools/env_names.sh, UserDataMigration, the old folder '
+     'the fallbacks to the old names (bake/shared/paths.py OLD_NAMES, tools/env_names.sh, UserDataMigration, the old folder '
      'probes in channel.sh, gem_shots.py, mapedit_batch.py, agent_cost.py, preview_bake.sh)'),
     ('history: CHANGELOG.md, docs/history/, docs/adr/, docs/archive/, docs/tasks/archive/, docs/reviews/, '
      'docs/perf/measurements/, closed task records, dated lines of task records, dated folders of the knowledge '
@@ -425,7 +425,7 @@ NAMES_KEPT = [
     ("the names of files kept (ADR 0170's and 0188's files, the dialogs UX review PDF in docs/reviews/) and the links "
      'to them', 'history files keep their names'),
     ('docs/tasks/indemma-repos/ (the runbook) and this tool with its test', 'they name the old names on purpose'),
-    ("the bake's data inputs (bake/manifest.py INPUTS and the data the Godot steps read: layout_hand.json's evidence, "
+    ("the bake's data inputs (bake/shared/manifest.py INPUTS and the data the Godot steps read: layout_hand.json's evidence, "
      "gems_hand.json, landmarks_hand.json, data/world/readings/ notes)", 'provenance text whose bytes are the bake key: '
      'renaming it would stale the bake for no change of the world; rename it in a landing that bakes anyway'),
 ]
@@ -486,9 +486,9 @@ def _prose(line, start, end):
 
 
 def bake_data():
-    """The bake's data inputs and the data files the Godot steps read (bake/manifest.py INPUTS, godot_reach()): their
+    """The bake's data inputs and the data files the Godot steps read (bake/shared/manifest.py INPUTS, godot_reach()): their
     text is hashed by bytes, so a rename there would stale the bake for no change of the world. Folders end in `/`."""
-    from bake import manifest  # noqa: PLC0415 (the bake's own lists; numpy-free)
+    from bake.shared import manifest  # noqa: PLC0415 (the bake's own lists; numpy-free)
     names = [p for p in manifest.INPUTS if not p.endswith(('.gd', '.py'))]
     names += [p for p in manifest.godot_reach() if p.startswith('data/')]
     return tuple(sorted(set(names)))

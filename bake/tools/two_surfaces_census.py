@@ -35,9 +35,9 @@ from collections import defaultdict
 import numpy as np
 
 from bake import frame_land as fl
-from bake.land_codecs import DECK_THICKNESS
-from bake.paths import ROOT
-from bake.world_io import WorldFolder, runs_labels
+from bake.shared.land_codecs import DECK_THICKNESS
+from bake.shared.paths import ROOT
+from bake.shared.world_io import WorldFolder, runs_labels
 
 CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "plate_vs_plate", "plate_vs_land", "plate_vs_water",
            "pad_vs_plate", "water_vs_land", "frame_water_vs_land", "frame_room_vs_water", "frame_deck_vs_water", "frame_room_vs_room")
@@ -47,8 +47,8 @@ MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sl
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
 LAND_UNDER = 0.3           # TerrainFacts.LAND_UNDER: the world's land lies this far under every plate
 UNDER_ROOM = 0.03          # FrameLand.UNDER_ROOM: a frame's land lies this far under a room's floor
-from bake.grid import CELL_UNITS as GRID
-BRIDGE_HALF = 3.5          # bake/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
+from bake.shared.grid import CELL_UNITS as GRID
+BRIDGE_HALF = 3.5          # bake/shared/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")
 DECK_KINDS = ("deck", "bridge")
 BRIDGE_WORDS = re.compile(r"\bbridge\b", re.I)
@@ -343,7 +343,7 @@ def room_cells(map_path):
     """({(x, y): room id} of the map's storey 0 rooms, {room id: name}); both empty without a map."""
     if not map_path or not os.path.exists(map_path):
         return {}, {}
-    from bake import mapxml
+    from bake.shared import mapxml
     cells, names = {}, {}
     for r in mapxml.rooms_of(map_path):
         names[r.id] = r.name
@@ -449,7 +449,7 @@ def main(argv=None):
     map_path = args.map
     if map_path is None:
         try:
-            from bake import mapxml
+            from bake.shared import mapxml
             map_path = mapxml.default_map()
         except Exception:   # noqa: BLE001  (no store here: no names, no cells)
             map_path = None

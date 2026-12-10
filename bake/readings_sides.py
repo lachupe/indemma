@@ -70,14 +70,14 @@ import os
 import re
 import sys
 
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
 from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
-from bake import vocab  # noqa: E402
-from bake import words as word_lists  # noqa: E402
+from bake.shared import vocab  # noqa: E402
+from bake.shared import words as word_lists  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_sides.json')
 SIDES = vocab.letters(4)

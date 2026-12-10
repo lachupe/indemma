@@ -16,7 +16,8 @@ import argparse
 import json
 import os
 
-from bake import coarse_bodies, edge_pieces, edges, exit_rule, game_rows, godot_variant, side_pieces, transform_edges, transform_rooms, way_records
+from bake import coarse_bodies, edge_pieces, edges, side_pieces, transform_edges, transform_rooms, way_records
+from bake.shared import exit_rule, game_rows, godot_variant
 from bake.edges import per_room
 from bake.room_facts import overlay as overlay_mod
 from bake.room_facts.catalogue import Catalogue

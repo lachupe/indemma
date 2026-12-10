@@ -17,12 +17,12 @@ import subprocess
 import sys
 
 from bake import edge_pieces, land_cells_step, side_banks
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
 from bake.land_cells import NoLand
 from bake.side_banks import NoBanks
-from bake.world_io import as_folder
+from bake.shared.world_io import as_folder
 
 NAME = "edge_land"
 ANSWER = "land_answer"
@@ -131,7 +131,7 @@ def land_sums(land):
     outputs' sums and every step's code key) and planes_faces.json taken without its clocks (unclocked()). A file a load of the land
     may read is never left out: a mistake asks the land again."""
     import hashlib
-    from bake import manifest
+    from bake.shared import manifest
     sums = {}
     for name, sha in manifest._tree(land).items():
         if name in RUN_RECORDS:
@@ -146,7 +146,7 @@ def land_sums(land):
 def faces_key(code, map_path, land, questions):
     """What the face answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
     (land_sums()), and the face questions."""
-    from bake import manifest
+    from bake.shared import manifest
     return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
 
 
@@ -154,9 +154,10 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
     back when faces_key() is the kept one and every face question is held, else asked of Godot by `ask` (faces_of()); the answers and
     the key put as pieces with the cursor in one transaction, the answered table written to `out`. Returns its counts."""
-    from bake import keys as keys_mod, paths, room_reading
-    from bake.dirty import Dirty
-    from bake.store import canon, load
+    from bake import room_reading
+    from bake.shared import keys as keys_mod, paths
+    from bake.shared.dirty import Dirty
+    from bake.shared.store import canon, load
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     d = Dirty(NAME, INPUTS, store=store)
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
@@ -219,7 +220,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
-    from bake.store import Store, store_path
+    from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out, a.stage)

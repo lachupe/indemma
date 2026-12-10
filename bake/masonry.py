@@ -15,7 +15,7 @@ where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wal
 import functools
 import os
 
-from bake import keys
+from bake.shared import keys
 from bake.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +98,7 @@ def for_path(map_path, found_path=FOUND):
 def of_map(map_path=None, found_path=FOUND):
     """Masonries of the store map unless `map_path`."""
     if map_path is None:
-        from bake import paths
+        from bake.shared import paths
         map_path = paths.map_path()
     return for_path(map_path, found_path)
 

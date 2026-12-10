@@ -1,7 +1,7 @@
 """tools/rename_repos.py on a scratch tree: what it rewrites (URLs, slugs, the sibling folders' names in current files),
 what it leaves (history, closed records, dated lines, provenance's bare names, the internal name, the submodule path,
 commit links), the skills' rename (--skills, FEAT.452), that a dry run writes nothing, that a second run finds nothing,
-that a code patch that no longer fits stops --apply, that bake/paths.py falls back to the old folder name, and the names
+that a code patch that no longer fits stops --apply, that bake/shared/paths.py falls back to the old folder name, and the names
 pass (--names, FEAT.441): every spelling, the moves (a submodule's too) and what it keeps."""
 import contextlib
 import importlib.util
@@ -154,7 +154,7 @@ class RenameRepos(unittest.TestCase):
         os.makedirs(os.path.join(beside, 'indemma-store'))
         self.assertEqual(paths.sibling_checkout('indemma-store', beside), os.path.join(beside, 'indemma-store'))
         self.assertEqual(paths.sibling_checkout('indemma-libs', beside), os.path.join(beside, 'indemma-libs'))
-        self.assertIn("sibling_checkout('indemma-store')", self.read('bake/paths.py'))
+        self.assertIn("sibling_checkout('indemma-store')", self.read('bake/shared/paths.py'))
 
     def test_skills_move_with_their_links_names_and_mentions(self):
         self.write('.claude/skills/mume3d-goals/SKILL.md', '---\nname: mume3d-goals\ndescription: x\n---\n'

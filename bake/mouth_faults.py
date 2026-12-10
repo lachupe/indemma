@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import east_cells, north_cells
+from bake.shared.grid import east_cells, north_cells
 
 
 def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=None, crawl=None, frames=None):
@@ -18,7 +18,7 @@ def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=N
     the land before a framed mouth level over its frame's width. Returns (checked, [(key, why)]). Pure."""
     from bake import mouth_frames as mf
     from bake import mouth_land as ml
-    from bake import vocab
+    from bake.shared import vocab
     names = vocab.names(4)
     faults, checked = [], 0
     roof = ml.deck_roof(plates, box, fine.shape)        # a bridge's deck roofs a mouth under it (116953 W): a wall meeting it stands to it

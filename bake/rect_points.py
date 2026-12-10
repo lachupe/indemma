@@ -2,7 +2,7 @@
 points whose centres it happens to hold.
 
 A room between cells (a house miniature of 0.438 of a cell, 7 units, standing inside its front room's cell; a hand's half-cell
-layout) has edges that fall between the fine grid's points (bake/grid.py FINE, 2 units apart). grid.fine_points() keeps the
+layout) has edges that fall between the fine grid's points (bake/shared/grid.py FINE, 2 units apart). grid.fine_points() keeps the
 points whose centres the rectangle holds, so a strip up to a point wide along each side was land the solve raised freely, and
 the land drawn between the room's last point and the next rose through its floor inside its walls (13982 Inside a Farm House: a
 heap of earth in the barn's corner; 97493 Outpost: a mound in the hall). A built room's floor is level to its walls, so its core
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from bake.grid import FINE, fine_points
+from bake.shared.grid import FINE, fine_points
 
 EPS = 1e-6
 

@@ -202,7 +202,7 @@ def check_courses(map_path, arda, world):
 def rise_of(course, land, box, level):
     """How far the land along `course` (cells) stands over the water level `level` at its highest, sampled every half cell (land: the bake's fine grid): a course through a ridge is
     a gorge, not low ground (a trench of 7 units broke R2 at the Brandywine's 3058)."""
-    from bake.grid import FINE
+    from bake.shared.grid import FINE
     best = 0.0
     for a, b in zip(course, course[1:]):
         n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5))
@@ -216,7 +216,7 @@ def rise_of(course, land, box, level):
 
 def listing(world, map_path, arda, only=None):
     from bake import warp
-    from bake.world_io import WorldFolder
+    from bake.shared.world_io import WorldFolder
     folder = WorldFolder(world)
     recipe, rooms, grid, gis = frame(map_path, arda)
     with open(os.path.join(world, "water.json")) as handle:

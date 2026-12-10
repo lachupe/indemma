@@ -11,7 +11,8 @@ import unittest
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake import code_stages, manifest  # noqa: E402
+from bake import code_stages
+from bake.shared import manifest  # noqa: E402
 
 
 def named_paths(statements):

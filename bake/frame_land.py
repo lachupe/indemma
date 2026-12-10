@@ -79,15 +79,15 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from bake import common
+from bake.shared import common
 from bake import face_kinds as fk
-from bake import grid
+from bake.shared import grid
 from bake.water_verdict import is_deck_room
 from bake.water_bake import SHAPE_OVER
 
 WATER_RULES = 1               # the bodies' rules the file was made by (1: the instance study's R1-R5, water_members(); tests/test_frame_water_baked.py)
 SCHEMA = 4
-from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 PER = grid.FINE              # points a cell, as side_frames.flat_ground() and height_fine
 SPREAD = 2 * PER             # points a room's floor reaches past its rectangle (side_frames.SPREAD)
 TERRACE = PER // 2           # points of land a storey's drop takes past the spread
@@ -201,7 +201,8 @@ def lay_faces(faces, rows, rects, tops, kind, height, px, py):
     the room's floor (`up`) or under it (`down`), from the natural face line (bake/face_line.py toward(): the lip wanders, never on the cell
     line) out FACE_HOLD units, then eases back at FACE_BACK; a room's own points and water are never moved, and the land is only raised
     (up) or only let down (down). In place."""
-    from bake import face_line, vocab
+    from bake import face_line
+    from bake.shared import vocab
     letter_of = vocab.letters(4)
     gx, gy = np.meshgrid(px, py)
     for rid, lines in sorted(faces.items()):
@@ -1001,7 +1002,7 @@ def sea_fronts(table, fid, facts=None, folder=None, ends=None):
 
 def sea_mask(folder):
     """(sea mask bool array, world.json box, texels a room) of the bake's world in `folder`, None where it has none."""
-    from bake.world_io import read_raster
+    from bake.shared.world_io import read_raster
     meta_path = os.path.join(folder, "world.json")
     if not (os.path.exists(os.path.join(folder, "sea_mask.bin")) and os.path.exists(meta_path)):
         return None

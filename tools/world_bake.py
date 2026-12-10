@@ -66,33 +66,36 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-from bake import reads  # noqa: E402
+from bake.shared import reads  # noqa: E402
 PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
-from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
-from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
+from bake import house_solve
+from bake.shared import map_seed, paths as store_paths, surface_resume  # noqa: E402
+from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
-from bake.fineio import read_fine, write_fine  # noqa: E402,F401
+from bake.shared.fineio import read_fine, write_fine  # noqa: E402,F401
 from bake.doors import hold as doors_hold  # noqa: E402
-from bake.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB_MAX, FINE, FLAT_UNDER, SIDE_DIRS,  # noqa: E402,F401
+from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB_MAX, FINE, FLAT_UNDER, SIDE_DIRS,  # noqa: E402,F401
                        SIDE_LETTERS, STEEP_MIN, STEP_MAX, _axis, cell_texels, cell_texels_of, fine_dims, fine_points,
                        rect_texels, rects_overlap, rects_touch)
-from bake.mapxml import default_map, read_map  # noqa: E402,F401
-from bake.noise import _lattice, _smoothstep, value_noise  # noqa: E402,F401
-from bake.shapefile import layer, read_dbf, read_shp  # noqa: E402,F401
+from bake.shared.mapxml import default_map, read_map  # noqa: E402,F401
+from bake.shared.noise import _lattice, _smoothstep, value_noise  # noqa: E402,F401
+from bake.shared.shapefile import layer, read_dbf, read_shp  # noqa: E402,F401
 from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_SCALE, Lines, Points, SEA_STEPS,  # noqa: E402,F401
                        ThinPlate, WarpGrid, crossing, fit_warp, kernel, mume_point, mume_rooms, named_lines, with_stand_cells, with_summit_cells,
                        solve_dense)
 from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
-from bake import arda_cache, arda_rivers, land_codecs, land_lay, miniature_levels  # noqa: E402
-from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
+from bake import arda_cache, arda_rivers, land_lay, miniature_levels
+from bake.shared import land_codecs  # noqa: E402
+from bake import course_joins, gem_fronts, gem_nodes, land_pieces, valleys, water_falls
+from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
-from bake import game_rows, godot_variant, stage_clocks  # noqa: E402
-from bake.common import flow_order  # noqa: E402,F401
-from bake.ctx import configured_workers  # noqa: E402
-from bake.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
+from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
+from bake.shared.common import flow_order  # noqa: E402,F401
+from bake.shared.ctx import configured_workers  # noqa: E402
+from bake.shared.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
 from bake.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
                                SEEN, UP_WORDS, channel_flows, corridor_cells, exit_edges, flat_clusters,
                                main_body, profile, river_fall, river_joins, river_profile, river_spread,
@@ -104,12 +107,14 @@ from bake.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_fa
                            reading_pass, readings_settings)
 from bake.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
                              solve_area, texel_runs, tie_rooms)
-from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, derived_coarse, fine_field,  # noqa: E402,F401
+from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
 from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver  # noqa: E402
+from bake.shared.world_io import derived_coarse  # noqa: E402,F401
+from bake import cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_compose, side_hand, side_pieces
+from bake.shared import snapshots, solver  # noqa: E402
 from bake import sea_cliffs, solve_regions  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
@@ -281,10 +286,10 @@ def argument_parser():
     parser.add_argument("--surface-workers", type=int, default=None, metavar="N", help="processes for the surface's tiles (default: BAKE_WORKERS in machine.conf, else all cores)")
     parser.add_argument("--story-passes", type=int, default=1, metavar="N", help="bake N times, each allowing for the floor shifts of the one before (the rivers' carving moves a floor after the solve): N-1 trial passes that write nothing but the shifts, then the bake")
     parser.add_argument("--story-cache", default=None, metavar="DIR|off", help="--story-passes: keep the passes' floor shifts in DIR (default store_paths.cache(\"bake-story\")) by "
-                        "what they read and the code they run, and skip the passes when the key matches (bake/story_cache.py); off: run them every time")
+                        "what they read and the code they run, and skip the passes when the key matches (bake/shared/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
+                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
@@ -381,10 +386,10 @@ def hold_front_stairs(args):
 
 
 def write_twins(out):
-    """The binary twins of OUT's JSON files the game reads (bake/godot_variant.py TWINNED, FEAT.519), written before each manifest so
+    """The binary twins of OUT's JSON files the game reads (bake/shared/godot_variant.py TWINNED, FEAT.519), written before each manifest so
     that the manifest names them: here every such file is final."""
     written = game_rows.write_all(out)
-    log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
+    log("  twins: %d binary twins of the game's JSON files (bake/shared/godot_variant.py)" % len(written))
 
 
 def shipped_edges(args):
@@ -398,7 +403,7 @@ def manifest_arguments(args):
 
 
 def run_stages(ctx, stages, run):
-    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/snapshots.py)."""
+    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
     snapshots.ACTIVE = run
     try:
         for stage in stages:
@@ -415,7 +420,7 @@ def run_stages(ctx, stages, run):
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
-        log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
+        log("  manifest: %d inputs, %d outputs, key %s (bake/shared/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
 
 
@@ -577,7 +582,7 @@ def window_regions(ctx, rooms, body):
     args, kept = ctx.args, {}
     step = solve_regions.step_of(args)
     if step:
-        from bake.store import Store, store_path
+        from bake.shared.store import Store, store_path
         kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
             solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
             hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
@@ -1032,7 +1037,7 @@ def fine_field_stage(ctx):
     if floors_only:
         pass
     elif os.path.exists(shipped_edges(args)):
-        coarse_ridges, _ = call_cache.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out)
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
@@ -1055,8 +1060,8 @@ def fine_field_stage(ctx):
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
     finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
-    if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/call_cache.py)
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
+    if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/shared/call_cache.py)
+        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
     if finished:
         height_report["story"]["checked"] = finished["summary"]
         log("  the story: %s" % json.dumps(finished["summary"]))
@@ -1310,7 +1315,8 @@ def planes_stage(ctx):
         log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
-    cover = lambda: stage_clocks.cover_map(args.out, args.map, log, "cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
+    from bake import cover_stage
+    cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
     book = (ctx.finished or {}).get("receipts")      # FIX.832: the story's receipt book; the side stage answers the hand lines' sides in it
     ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layers.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None))), cave_shell.in_bake(args.out, args.map, log)), cover,
                                     lambda: vertical_ways_after_planes(args.out, rooms, args.ways))

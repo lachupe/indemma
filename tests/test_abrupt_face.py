@@ -21,7 +21,7 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 from bake import abrupt_face as af  # noqa: E402
 from bake import face_kinds as fk  # noqa: E402
-from bake import land_codecs  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 from bake import planes_faces as pf  # noqa: E402
 
 SOFT = (fk.CLAY, fk.BANK)

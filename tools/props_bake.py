@@ -45,7 +45,7 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import folk  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
@@ -61,7 +61,8 @@ from props_files import load_dump, write_gz  # noqa: E402,F401
 from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: E402,F401
 from props_looks import corpse_look, y13_look  # noqa: E402,F401
 from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
-from bake import count_bands, model_pool, paths as store_paths, town_houses, vocab  # noqa: E402
+from bake import count_bands, model_pool, town_houses
+from bake.shared import paths as store_paths, vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'props.json.gz')   # gzipped: 12 MB as text, 1.8 MB packed (the stage-3 client reads gz)
 RULES = pr.RULES
@@ -556,7 +557,7 @@ def inputs_digest(map_path, readings_dir=None, root=None):
     for rel in code_files(root):
         add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
-        from bake import map_seed
+        from bake.shared import map_seed
         files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
     total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {'digest': total, 'files': files}

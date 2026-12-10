@@ -11,15 +11,16 @@ import zlib
 
 import numpy as np
 
-from bake import house_pads, land_codecs, marsh, socket_bed, socket_fit, steps, water_model
-from bake.common import WATER_TERRAINS, UnionFind, log, write_deflated
+from bake import house_pads, marsh, socket_bed, socket_fit, water_model
+from bake.shared import land_codecs, steps
+from bake.shared.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
-from bake.grid import sides_touch
+from bake.shared.grid import sides_touch
 from bake.miniature_levels import on_ground
 from bake.rect_points import rect_of
 from bake.surface_paint import PAINT_MARGIN
-from bake.surface_recipe import CARVED_ROCK
-from bake.world_io import WorldFolder, as_folder
+from bake.shared.surface_recipe import CARVED_ROCK
+from bake.shared.world_io import WorldFolder, as_folder
 
 
 

@@ -27,7 +27,7 @@ import os
 import sys
 import zlib
 
-from bake import paths
+from bake.shared import paths
 
 WORLD = ""
 SCHEMA = 1
@@ -428,7 +428,7 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
-    from bake.store import NoStore, Store, store_path
+    from bake.shared.store import NoStore, Store, store_path
     try:
         store = Store(args.store or store_path(), create=False)
     except NoStore as error:

@@ -19,8 +19,8 @@ from __future__ import annotations
 import os
 import time
 
-from bake import ctx, reads, surface_resume
-from bake.common import log
+from bake.shared import ctx, reads, surface_resume
+from bake.shared.common import log
 
 ENV = "MUME_CONSTRAINTS_DIR"
 NOT_READ = ("ledges",)

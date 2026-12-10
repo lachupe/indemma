@@ -314,8 +314,8 @@ import os
 import re
 import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 import vocab_directions as ways  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

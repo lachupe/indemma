@@ -45,18 +45,18 @@ from __future__ import annotations
 
 import math
 
-from bake import exit_rule
+from bake.shared import exit_rule
 from bake import bed_outline
 from bake import surface_plates
-from bake import grid
-from bake import vocab
+from bake.shared import grid
+from bake.shared import vocab
 
 STEP1_PLACES = ("on", "atop", "away")
 BEARING = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}      # degrees counter clockwise from east (the gem's own frame, `turn`)
 DOOR_SPREAD = 30.0      # degrees: a door meets a way leaving within this of its bearing
 FLOOR_TOL = 0.05        # units: the bed on the final land meets its level within this (the gem's floor meets its bed)
 GRADE_TOL = 0.01        # a corridor bent to its need ends at its grade: steep only past the grade and this (surface_corridors.corridor())
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 NEAR = 1e-6
 FAILED_KEEPS_OLD = True  # a gem that fails the fit check leaves the place's old drawing (see above); False: draws nothing of it
 
@@ -303,7 +303,7 @@ def stairs(rows, pairs, recs, lay_corridor):
     fails the socket. `rows` socket_bed.lay()'s (edited: `stairs` and `climbs` [[outside, member]], `fails`, `drawn`), `pairs`
     walked_pairs()'s (edited), `recs` the corridors (returned, replaced where a stair is laid), `lay_corridor(key, info)` the corridor's own
     call."""
-    from bake.surface_recipe import G_CLIMB
+    from bake.shared.surface_recipe import G_CLIMB
     by_key = {}
     for row in rows:
         if row["laid"]:
@@ -640,7 +640,7 @@ def set_in_land(rows, fine, west, north, per, wet=None):
     the crest over the model itself, behind the door's plane. `wet` (bool over `fine`): the water and SET_IN_SHORE points beside it are never
     raised, the rock ends at the bank with no easing (a river in a free cell beside the Wolf's Gate). Returns {gem id: points raised}."""
     import numpy as np
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     out = {}
     for row in rows:
         plan = row.get("set_in")
@@ -790,7 +790,7 @@ def rim_sides(row, rows, plates, floors=None):
     Returns [{rule, side, drop, gap, across, along: [from, to]}] (`along` units along the side, east or north of the gem's frame, where the
     side does not fit; `drop` and `gap` at the worst station), [] for a bed whose every side fits."""
     import numpy as np
-    from bake.surface_recipe import CUT_GRADE, STEEP_CUT
+    from bake.shared.surface_recipe import CUT_GRADE, STEEP_CUT
     floors = floors or {}
     cx, cy, c, s, hx, hy = _bed_frame(row)
     level = float(row["level"])

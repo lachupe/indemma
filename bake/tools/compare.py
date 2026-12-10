@@ -5,7 +5,7 @@
 
 Every *.bin (height_fine.bin too) is compared by sha256. Every *.json and *.json.gz is loaded and normalised before
 it is compared: the keys that change from run to run are dropped wherever they stand (timings, timing, seconds,
-tile_seconds_sum, made, cg_*, *_seconds, and the run's own paths: bake/volatile.py), and every string that names either dir
+tile_seconds_sum, made, cg_*, *_seconds, and the run's own paths: bake/shared/volatile.py), and every string that names either dir
 reads `<OUT>`; what is left is dumped canonically (sorted keys) and hashed. Any other file (but *.log, *.pkl, *.stamp)
 is compared by sha256. A file in one dir only is a difference.
 
@@ -23,7 +23,7 @@ import sys
 
 from bake import far_levels_file as flf
 from bake import needs
-from bake.volatile import canonical, normalise
+from bake.shared.volatile import canonical, normalise
 
 SKIP_SUFFIXES = (".log", ".pkl", ".stamp")
 

@@ -6,8 +6,9 @@ import os
 import subprocess
 import sys
 
-from bake import baked_layout, game_file, layout_rows, room_rows
-from bake.common import PROJECT
+from bake import baked_layout, layout_rows, room_rows
+from bake.shared import game_file
+from bake.shared.common import PROJECT
 
 NAME = "layout"
 KINDS = baked_layout.KINDS
@@ -29,7 +30,7 @@ def producer(map_path, world, emit, verb):
 
 
 def produce(map_path, world, verb="land", scratch=None, project=PROJECT):
-    from bake import paths
+    from bake.shared import paths
     folder = os.path.join(scratch or paths.scratch(), "layout")
     os.makedirs(folder, exist_ok=True)
     emit = os.path.join(folder, "%d.emit" % os.getpid())
@@ -98,7 +99,7 @@ def _exported(tx, world, name):
 
 
 def pack(emit, out):
-    from bake.store import canon, load
+    from bake.shared.store import canon, load
     pieces = baked_layout.split(game_file.read_file(emit))
     state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
     room_rows.write(state, os.path.dirname(os.path.abspath(out)))
@@ -125,8 +126,8 @@ def main(argv=None):
     if a.what == "pack":
         pack(a.emit, a.out)
         return 0
-    from bake import paths
-    from bake.store import Store, store_path
+    from bake.shared import paths
+    from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
         if a.what == "step":

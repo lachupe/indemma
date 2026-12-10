@@ -179,7 +179,7 @@ def hand_sites(rec, rule, row):
 def read_reading(path=None):
     """{space: the checked reading row} of data/overlays/readings_instances.json; {} where there is none."""
     if path is None:
-        from bake import paths
+        from bake.shared import paths
         path = os.path.join(paths.ROOT, READING)
     if not os.path.exists(path):
         return {}
@@ -340,7 +340,7 @@ def write(map_path, edges_path, out, say=print):
 
 
 def main(argv=None):
-    from bake import paths
+    from bake.shared import paths
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--map", default=paths.map_path())
     p.add_argument("--edges", default=os.path.join(paths.ROOT, "data", "world", "edges.json.gz"))

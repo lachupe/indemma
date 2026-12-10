@@ -17,17 +17,18 @@ import zlib
 
 import numpy as np
 
-from bake import count_bands, reads
-from bake.common import PROJECT, is_deck, log
+from bake import count_bands
+from bake.shared import reads
+from bake.shared.common import PROJECT, is_deck, log
 from bake import landform_field
-from bake.fine import derived_coarse
-from bake.fineio import read_fine
-from bake.grid import FINE
+from bake.shared.world_io import derived_coarse
+from bake.shared.fineio import read_fine
+from bake.shared.grid import FINE
 from bake.hand import planned_ledges, read_hand_summits, read_land_extras
-from bake.manifest import outputs_off
+from bake.shared.manifest import outputs_off
 from bake.mouth_faults import mouth_faults
 from bake.story import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, ground_at
-from bake.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
+from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
 def ledge_faults(entry, shipped, planned_in_file=None):
@@ -119,13 +120,13 @@ def _plain(value):
 
 
 class Verdicts:
-    """The checks' verdicts in the store (bake/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
+    """The checks' verdicts in the store (bake/shared/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
     done(). `reused` / `ran` name the checks each way."""
 
     def __init__(self, store=None, quiet=False):
-        from bake import manifest
-        from bake.dirty import Dirty
-        from bake.store import load
+        from bake.shared import manifest
+        from bake.shared.dirty import Dirty
+        from bake.shared.store import load
         self.d = Dirty(STEP, [], store=store)
         self.kept = {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
         self.code = manifest.tool_code(STEP)
@@ -631,7 +632,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
             ok = got["summit"] >= float(row["height"]) - tolerance and not got["extra_tops"]
             (held if ok else faults).append("%s horn: summit %.2f (wants %.2f), %d other tops %s, aretes sharp %d of %d" % (
                 row["id"], got["summit"], float(row["height"]), got["extra_tops"], got["extra_at"][:3], got["sharp"], got["samples"]))
-            from bake.grid import limits
+            from bake.shared.grid import limits
             places = {k: (float(p["c"][0]), float(p["c"][1])) for k, p in plates.items() if "c" in p}
             for ok, text in horns_.shape_checks(row, fine, world["box"], FINE, floors, places, limits()["climb_max"], land_.saddles):
                 (held if ok else faults).append(text)
@@ -688,8 +689,9 @@ def verify_planes_tiles(folder, expect):
 
 def verify_far_levels(folder, expect, store_file=None):
     from bake import far_levels_file as flf
-    from bake import far_packed, tile_pieces
-    from bake.store import store_path
+    from bake import far_packed
+    from bake.shared import tile_pieces
+    from bake.shared.store import store_path
     present = os.path.exists(os.path.join(folder, flf.PART_NAME % 0))
     expect(present, "far levels: no %s: the game draws open sea past the near levels (python3 -m bake.far_levels RELEASE)" % (flf.PART_NAME % 0), "far_levels")
     if not present:
@@ -806,7 +808,7 @@ def verify_held(folder, fine, expect, sheets=None):
 
 def verify_ground_ways(folder, fine, world, expect):
     from bake import shape_checks, way_records
-    from bake.grid import CELL_UNITS
+    from bake.shared.grid import CELL_UNITS
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
@@ -899,7 +901,7 @@ def verify_seats(folder, expect):
     """--verify's seat census (bake/tools/seat_census.py, B3 + B11): every model standing on the land at a way (cave mouth frame, building front)
     measured for its sill, size, footing and door. Counting rows whose ceilings only fall (data/count_bands.json seat_*)."""
     from bake.tools import seat_census as sc
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     if not as_folder(folder).exists("mouth_seats.json"):
         say("      seats: no mouth_seats.json in this world (not measured)")
         return
@@ -1049,7 +1051,7 @@ def mouth_rims(mouths, doc, fine, plates=None):
     (mouth_land.mouth_rim(), rim_most(): E21 rule 1; a canyon's held points beside it, `canyon`, are its own cliff, and the land that
     stood as the face, `stood`, its own), as ["room:side up/down"]. Pure."""
     from bake import mouth_land as ml
-    from bake import vocab
+    from bake.shared import vocab
     names = vocab.names(4)
     values = {"%s:%s" % (m["room"], names[m["side"]]): m["value"] for m in mouths}
     by_name = {"%s:%s" % (m["room"], names[m["side"]]): m for m in mouths}

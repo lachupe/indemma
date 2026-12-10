@@ -5,7 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import edges  # noqa: E402
-from bake.grid import LEVEL_HEIGHT  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.room_facts import overlay as overlay_mod, presentation as p  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402

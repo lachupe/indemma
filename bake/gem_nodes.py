@@ -20,8 +20,9 @@ does a row whose `level` is "way": its pad stands at the floor of its main way i
 round it, whose floors stay what they are with no gem there (the tower mill in 117336's own cell pulled that room's floor down by 0.32)."""
 from __future__ import annotations
 
-from bake import socket_bed, vocab
-from bake.common import WATERY
+from bake import socket_bed
+from bake.shared import vocab
+from bake.shared.common import WATERY
 
 REVERSE = vocab.opposite(6)     # directions.json: a way into the space, reversed, is the node's exit back
 

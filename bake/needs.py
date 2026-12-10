@@ -3,7 +3,7 @@
 
     python3 -m bake.needs [DIR] [--map M] [--json]      exit 0 fresh, 1 a bake is needed, 2 no manifest.json
 
-The folder's manifest.json (bake/manifest.py write()) records the code key of every step, the inputs' sums and the knobs; the tree's
+The folder's manifest.json (bake/shared/manifest.py write()) records the code key of every step, the inputs' sums and the knobs; the tree's
 are computed the same way and every difference names the steps it wakes. Every step runs in every release and replays what did not
 move from the piece store, so the answer is a list of (step, why), never a stage to start from.
 """
@@ -14,7 +14,7 @@ import json
 import os
 import sys
 
-from bake import manifest
+from bake.shared import manifest
 
 PROJECT = manifest.PROJECT
 
@@ -31,7 +31,7 @@ def record(world):
 
 
 def now(map_path=None, project=PROJECT):
-    from bake import paths
+    from bake.shared import paths
     arguments = {"map": map_path or paths.map_path()}
     return {"inputs": manifest.input_sums(arguments, project), "code": manifest.code_keys(), "code_files": manifest.code_file_sums(),
             "knobs": manifest.knobs()}

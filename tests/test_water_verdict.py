@@ -300,7 +300,8 @@ class Docks(unittest.TestCase):
 
     def test_a_dock_deck_stands_its_planks_clear_of_its_water(self):
         # FIX.481 (709 "the pier is still under water"): the deck's top DOCK_OVER over the water, the planks (DECK_THICKNESS) all above it
-        from bake import land_codecs, water_bake
+        from bake import water_bake
+        from bake.shared import land_codecs
         self.assertGreater(water_bake.DOCK_OVER, land_codecs.DECK_THICKNESS)
         self.assertEqual(water_bake.DOCK_OVER, land_codecs.DECK_OVER_WATER)
 
@@ -321,7 +322,7 @@ class Docks(unittest.TestCase):
         self.assertLess(float(land[j0:j1, i0 - 2:i0].min()), 14.0, "the root still lets the land down")
 
     def test_clearance_is_the_clients_slab_and_a_margin(self):
-        from bake import land_codecs
+        from bake.shared import land_codecs
         self.assertGreaterEqual(V.DECK_CLEAR, land_codecs.DECK_THICKNESS + V.DECK_MARGIN - 1e-9)
         with open(os.path.join(os.path.dirname(__file__), "..", "src", "shared", "map", "land_codecs.gd")) as handle:
             gd = handle.read()

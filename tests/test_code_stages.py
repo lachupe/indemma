@@ -13,7 +13,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import code_stages, manifest  # noqa: E402
+from bake import code_stages
+from bake.shared import manifest  # noqa: E402
 
 ENTRY = '''from __future__ import annotations
 import os

@@ -15,7 +15,8 @@ import json
 import os
 import sys
 
-from bake import folk, godot_variant
+from bake import folk
+from bake.shared import godot_variant
 from bake.transform import PER_CALL
 
 NAME = "people"

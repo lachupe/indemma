@@ -11,7 +11,7 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
   a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
-  bake writes (bake/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS, props.json.gz) and runs none of the gate or
+  bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS, props.json.gz) and runs none of the gate or
   landing scripts (those test the machinery that is running, and the branch's own gate ran them). A module with a check of the baked world
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
@@ -36,8 +36,8 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths  # noqa: E402  (the repo root and the store's map)
-from bake import map_seed  # noqa: E402
+from bake.shared import paths  # noqa: E402  (the repo root and the store's map)
+from bake.shared import map_seed  # noqa: E402
 
 ROOT = paths.ROOT
 TESTS = os.path.join(ROOT, "tests")
@@ -59,7 +59,7 @@ COVERED = (("the place readings' restamp", "test_place_reading.py"), ("the props
 
 def baked_names():
     """The base names of every file the bake (or a release) writes: what a preflight module may not name."""
-    from bake import manifest
+    from bake.shared import manifest
     names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if "found.json" not in p}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
     names.add("props.json.gz")
@@ -100,9 +100,9 @@ def field(data, path):
 
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
-    from bake import keys as room_keys
+    from bake.shared import keys as room_keys
     from bake import knowledge, pandora_match
-    from bake.common import sha1_of
+    from bake.shared.common import sha1_of
     problems = []
     sha1 = sha1_of(map_path)
 
@@ -164,14 +164,14 @@ SIDES_KEYS = 2   # the bake keys whose bake-only files the probe keeps (<storage
 def sides_store():
     """The probe's own copies of the bake-only files, by manifest key: <storage>/preflight-sides/ (release.sh writes the newest after its
     verify, `preflight.py sides-save`; a release keep is a folder the next bake rewrites, so the probe cannot rely on it)."""
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.storage(), "preflight-sides")
 
 
 def bake_only(record):
     """The outputs of manifest `record` that are in neither the store's world pack nor git (manifest.OUTPUTS "bake"), but the check-only
     ones (rock.bin, corridors.bin, far_rivers.bin: no input of the side stage): sides.json, side_land.json, side_kinds.json, masses.json, ..."""
-    from bake import manifest
+    from bake.shared import manifest
     return sorted(n for n in (record.get("outputs") or {}) if manifest.OUTPUTS.get(n, ("", False))[0] == "bake"
                   and n not in manifest.CHECK_ONLY)
 
@@ -231,7 +231,7 @@ def kept_world(world, out, store=None):
 def world_named(folder, record):
     """What the probe ran on: "the release KEY" when `folder` holds every output the side stage reads as the manifest records it, else
     "data/world as the failed bake left it (N files not the manifest's)" (a resume after a late failure: no bake's world)."""
-    from bake import manifest
+    from bake.shared import manifest
     outputs = {n: e for n, e in (record.get("outputs") or {}).items() if n not in manifest.CHECK_ONLY}
     off = manifest.outputs_off(folder, outputs)
     if not off:
@@ -259,7 +259,8 @@ def sides_probe(map_path, world, scratch):
     began = time.time()
     copy = os.path.join(scratch, "world")
     left = kept_world(world, copy)
-    from bake import manifest, needs
+    from bake import needs
+    from bake.shared import manifest
     needed = sorted(set(left) - manifest.CHECK_ONLY)      # the check-only files (rock.bin, corridors.bin) are no input of the side stage
     if needed:
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))

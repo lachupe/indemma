@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import hand, side_land  # noqa: E402
-from bake.grid import UNIT  # noqa: E402
+from bake.shared.grid import UNIT  # noqa: E402
 from bake.socket_fit import GRADE_TOL  # noqa: E402
 from bake.surface_corridors import NEED_PAD, apply_walks, corridor  # noqa: E402
 

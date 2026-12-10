@@ -25,9 +25,9 @@ import numpy as np
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT not in sys.path:      # run as a script: the project on the path for `from bake import ...`
     sys.path.insert(0, PROJECT)
-from bake.world_io import read_runs, runs_mask  # noqa: E402
-from bake.common import is_deck  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.shared.world_io import read_runs, runs_mask  # noqa: E402
+from bake.shared.common import is_deck  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 PIT_DEPTH = 2.5             # units under the spill level (or over what a room asks): a hollow
 PIT_REACH = 1.5             # cells round a point within which water would have to fill it (larger hollows are the land's own basins)

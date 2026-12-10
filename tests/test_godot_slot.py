@@ -915,7 +915,7 @@ class MachineLib(unittest.TestCase):
 
     def test_store_paths_and_machine_show_agree_with_the_export(self):
         sys.path.insert(0, str(ROOT))
-        from bake import paths as store_paths
+        from bake.shared import paths as store_paths
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         old = dict(os.environ)
         try:

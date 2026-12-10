@@ -5,7 +5,7 @@ material its words state for rock, ground and water against the material the bak
 and the proof rooms are not special cased.
 
 What a room STATES (never decided here a second time; the project's readers):
-  ice          bake/words.py ICE_FACE (the land face's own words) and, wider, ICE_ROOM here: ice, icy, frozen, glacier, icicles, frost;
+  ice          bake/shared/words.py ICE_FACE (the land face's own words) and, wider, ICE_ROOM here: ice, icy, frozen, glacier, icicles, frost;
   frozen_pool  FROZEN_WATER here: a frozen pool, pond, lake, stream, or water iced over (the surface of the water, not the rock);
   hewn_stone   HAND_CUT_WORDS reduced to its stone-finish words (hewn, carved, chiselled; not mines: a place) and
                the readings' walls `hewn_rock` (data/overlays/readings_materials.json, tools/readings_materials.py);
@@ -44,8 +44,8 @@ import re
 import sys
 import time
 
-from bake.paths import ROOT
-from bake import words as W
+from bake.shared.paths import ROOT
+from bake.shared import words as W
 from bake.cave_shell import rooms as R
 from bake.cave_shell import tone as T
 from bake import room_floors as RF

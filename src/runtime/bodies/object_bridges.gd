@@ -8,7 +8,7 @@ extends RefCounted
 ## The deck of a bridge, running through the room it is in: sixteen units along the prop's X, from one way in to the one
 ## opposite, and DECK_WIDTH across, a strip down the middle of the room's 16 that whoever stands in the room stands on
 ## (Walker.floor_rect()); 7 since 2026-10-27 ("I'd make it 7"), the width the bake holds the banks at under a deck's end
-## (bake/surface_recipe.py BRIDGE_HALF). Its top is the floor's own level, at zero, and what it crosses lies below. It is the
+## (bake/shared/surface_recipe.py BRIDGE_HALF). Its top is the floor's own level, at zero, and what it crosses lies below. It is the
 ## one walking surface (FIX.525, 1196 "flickering ALL THE TIME": two faces at one height fight): no other face of it, nor the
 ## land (bake/water_verdict.py), within WALK_CLEAR under it; its other pieces' tops UNDER_WALK under it (deck_one_walk_smoke).
 ## The words pick the build: planks, stone or marble slabs with a parapet, planks slung between ropes, or felled

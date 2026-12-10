@@ -18,9 +18,10 @@ import json
 import os
 import re
 
-from bake import model_pool, vocab
+from bake import model_pool
+from bake.shared import vocab
 from bake.model_pool import installed, pieces_of, records  # noqa: F401  (the one pool: FIX.797 step 3c)
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 TOWER_LOOKS = ("tower", "ruined_tower", "white_tower")       # EntranceModels.TOWER_LOOKS
 TALLEST = 8.0                                                # EntranceModels.TALLEST: how tall a piece stands where it names nothing
@@ -36,7 +37,7 @@ SEAT_DEEPEST = 2.1       # units: a model shallower than this (a doorway 1.97 de
 
 
 TOWER_STOREY, TOWER_LOWEST, TOWER_TALLEST, TOWER_SHARE, TOWER_WIDEST, TOWER_SLENDER = 1.8, 7.0, 11.0, 0.86, 7.0, 1.2   # PortalIcon's
-from bake.grid import LEVEL_HEIGHT, CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; was Grid.LEVEL_HEIGHT, Grid.SIZE)
+from bake.shared.grid import LEVEL_HEIGHT, CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; was Grid.LEVEL_HEIGHT, Grid.SIZE)
 
 
 def tower_size(across, deep, levels, inside=False):

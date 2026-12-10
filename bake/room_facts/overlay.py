@@ -6,8 +6,8 @@ from __future__ import annotations
 import copy
 import os
 
-from bake import paths
-from bake.common import PROJECT
+from bake.shared import paths
+from bake.shared.common import PROJECT
 from bake.spaces import found_read
 
 FOUND = "data/overlays/found.json"

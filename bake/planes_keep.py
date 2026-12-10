@@ -6,7 +6,7 @@ A release's planes stage (tools/planes_faces_stage.py) solves its tiles in order
 commits each outcome (planes_region.run()'s report and result) into the world. An outcome names its reaches and steps by its
 own numbers; the commit gives them their ids in water.json (planes_faces._write_world(): `base + n`), so an outcome committed again
 on a world whose earlier tiles added more or fewer reaches is numbered as it would be there. PieceKeep (under world_bake --tile-pieces)
-replays a tile whose input pieces are unchanged (bake/tile_pieces.py); NoKeep solves every tile. Everything after the tiles (the
+replays a tile whose input pieces are unchanged (bake/shared/tile_pieces.py); NoKeep solves every tile. Everything after the tiles (the
 massifs, the word cliffs, the join, the contract, the face kinds) runs again on the world so made.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ def tile_key(cells):
 
 def fine_window(cells, box, margin):
     """The fine points (j0, j1, i0, i1) of a tile's cells (x0, x1, y0, y1) grown by `margin` cells (planes_faces.window_points())."""
-    from bake.grid import FINE
+    from bake.shared.grid import FINE
     x0, x1, y0, y1 = cells
     return ((box["north"] - y1 - margin) * FINE, (box["north"] - y0 + margin + 1) * FINE,
             (x0 - margin - box["west"]) * FINE, (x1 + margin - box["west"] + 1) * FINE)
@@ -175,7 +175,7 @@ def _cells(name, value):
 
 
 class Inputs:
-    """What the planes tiles read, sorted by TILE_READS into the records bake/tile_pieces.py compares: `fields` {name: {room: value}},
+    """What the planes tiles read, sorted by TILE_READS into the records bake/shared/tile_pieces.py compares: `fields` {name: {room: value}},
     `ctx` {name: digest}, `windows` {name: grid} (windowed per tile), `cells` {name: set of (x, y)} (per tile, the cells in its window)."""
 
     def __init__(self, room_ids, fine_shape):
@@ -183,7 +183,7 @@ class Inputs:
         self.fields, self.ctx, self.windows, self.cells = {}, {}, {}, {}
 
     def add(self, name, value):
-        from bake.tile_pieces import digest_of
+        from bake.shared.tile_pieces import digest_of
         kind = kind_of(name)
         if kind in (NOT_READ, APART):
             raise TileReadError("%s: TILE_READS says %s (%s), it keys no tile" % (name, kind, TILE_READS[name][1]))
@@ -214,7 +214,7 @@ class Inputs:
             self.fields[name] = {r: sorted(v) for r, v in by_room.items()}
 
     def rooms(self):
-        from bake.tile_pieces import record
+        from bake.shared.tile_pieces import record
         out = {}
         for name, by_room in self.fields.items():
             for room, v in by_room.items():
@@ -223,7 +223,7 @@ class Inputs:
 
     def tile_in(self, cells, box, margin=MARGIN_CELLS):
         """The window parts of one tile: each grid under its cells grown by `margin`, each cell set within them."""
-        from bake.tile_pieces import digest_of, window_digest
+        from bake.shared.tile_pieces import digest_of, window_digest
         win = fine_window(cells, box, margin)
         x0, x1, y0, y1 = cells
         out = {"w." + n: window_digest(a, win, self.fine_shape) for n, a in self.windows.items()}
@@ -272,9 +272,9 @@ class PieceKeep:
     def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, store=None):
         import time
         import numpy as np
-        from bake import tile_pieces, touched
+        from bake.shared import tile_pieces, touched
         began = time.time()
-        from bake.tile_pieces import digest_of
+        from bake.shared.tile_pieces import digest_of
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
         self.keys = [tile_key(c) for c in self.cells]
         self.keep = os.path.join(scratch, "tile-pieces")

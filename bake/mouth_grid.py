@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import FINE, UNIT, east_cells, north_cells
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 
 
 def rock_texels(fine, rock, win):

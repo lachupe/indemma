@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from bake.grid import shift
+from bake.shared.grid import shift
 
 
 N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))

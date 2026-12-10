@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from bake import banks, join_pieces  # noqa: E402
 from bake import water_verdict as V  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 

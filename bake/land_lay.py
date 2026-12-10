@@ -5,10 +5,10 @@ import dataclasses
 import math
 from typing import Any
 
-from bake import stage_clocks
+from bake.shared import stage_clocks
 from bake.arda import lift_of
-from bake.common import log
-from bake.grid import cell_texels, rect_texels
+from bake.shared.common import log
+from bake.shared.grid import cell_texels, rect_texels
 from bake.land_blend import blend
 from bake.rect_points import rect_of
 from bake.room_heights import SEAT_LIMIT, corridor_cells, flat_clusters

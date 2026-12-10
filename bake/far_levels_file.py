@@ -8,7 +8,7 @@ import zlib
 
 import numpy as np
 
-from bake import bc3
+from bake.shared import bc3
 
 MAGIC = b"FARL"
 VERSION = 2

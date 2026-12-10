@@ -1,9 +1,9 @@
-"""The ingest (option A, ADR 0256): the bake's text inputs into pieces of the store (bake/store.py), read-on-write, a removal for
+"""The ingest (option A, ADR 0256): the bake's text inputs into pieces of the store (bake/shared/store.py), read-on-write, a removal for
 what is gone. One map edit becomes the few pieces it really changes; a transformer wakes on those (bake/transform.py).
 
-Kinds (keys by bake.keys.overlay_keys() only):
+Kinds (keys by bake.shared.keys.overlay_keys() only):
     room     the room as the MMapper XML writes it: map_id, server_id, name, x, y, z, its text children (area, terrain, description,
-             contents, note ...) and every other child tag and attribute as written. Raw: bake.mapxml.raw_rooms(), no interpretation.
+             contents, note ...) and every other child tag and attribute as written. Raw: bake.shared.mapxml.raw_rooms(), no interpretation.
     exit     `<room key>:<dir>:<n>` (n: the ordinal among that room's exits of that dir): {flags, door_flags, door_name, to}, flags in the
              order written, no synthetic EXIT, `unknown` and NO_EXIT rows kept; `to` the target rooms' keys in order (`map:<id>` for one
              not on the map); anything else the exit holds under `more` (FABLE-REVIEW.md section 3).
@@ -21,9 +21,10 @@ from __future__ import annotations
 import collections
 import os
 
-from bake import folk, paths
+from bake import folk
+from bake.shared import paths
 from bake.room_facts import overlay
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 BY = "ingest"
 FOUND = "data/overlays/found.json"
@@ -98,7 +99,8 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
     """Every input into pieces (the module's kinds), in transaction `tx`. Returns an Ingested; its `changed` [(kind, key)] are the
     pieces whose bytes moved. Prints the counts per kind (pieces, changed). `sync` False (a step under the bake's driver, whose one
     ingest at the bake's start put the pieces, FEAT.517 F3): the inputs are read for the step, no piece is put."""
-    from bake import keys as keys_mod, pandora_match as pm, room_reading
+    from bake import pandora_match as pm, room_reading
+    from bake.shared import keys as keys_mod
     from bake.readings import load_readings
     readings_dir = readings_dir or os.path.join(project, "data", "world", "readings")
     mm_rr = room_reading.load(map_path)
@@ -109,7 +111,7 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
     if not sync:
         say("ingest: read only (the bake's ingest ran at its start)")
         return got
-    from bake import mapxml
+    from bake.shared import mapxml
     raw, raw_exits = mapxml.raw_rooms(map_path)
     rooms, exits, cells = {}, {}, collections.defaultdict(list)
     for i, row in raw.items():

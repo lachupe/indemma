@@ -30,7 +30,7 @@ class AfterPlanes(unittest.TestCase):
                 mock.patch.object(world_bake, "vertical_ways_after_planes"), \
                 mock.patch.object(world_bake.side_pieces, "after_planes", side or mock.Mock()) as sides, \
                 mock.patch.object(world_bake.cave_shell, "in_bake"), \
-                mock.patch.object(world_bake.stage_clocks, "cover_map") as cover, \
+                mock.patch("bake.cover_stage.run") as cover, \
                 mock.patch.object(world_bake, "log"), \
                 mock.patch("bake.sites.write"), \
                 mock.patch("bake.room_floors.write"), \
@@ -70,7 +70,7 @@ class AfterPlanes(unittest.TestCase):
             self.run_stage(False, failing)
         with mock.patch.object(world_bake.os.path, "exists", return_value=True), mock.patch.object(world_bake, "paint_after_planes"), mock.patch.object(world_bake, "vertical_ways_after_planes"), \
                 mock.patch.object(world_bake, "log"), mock.patch.object(world_bake.side_pieces, "extras", side_effect=SystemExit("T7")), \
-                mock.patch.object(world_bake.stage_clocks, "cover_map"), mock.patch.object(world_bake.cave_shell, "in_bake"), \
+                mock.patch("bake.cover_stage.run"), mock.patch.object(world_bake.cave_shell, "in_bake"), \
                 mock.patch("bake.sites.write"), mock.patch("bake.play_zones.write"), mock.patch("bake.room_floors.write"):
             with self.assertRaises(SystemExit):
                 world_bake.planes_stage(context(False))

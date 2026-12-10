@@ -33,7 +33,7 @@ import statistics
 
 from bake import closed_sides, miniature_levels
 from bake import side_record as sr
-from bake.grid import STEP_MAX as LAND_STEP
+from bake.shared.grid import STEP_MAX as LAND_STEP
 
 TOWARD = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 SHUT = (sr.CLIFF_LETTER, sr.CLIMB_LETTER)
@@ -186,7 +186,8 @@ def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_a
 def stage(rooms, answer, miniatures, world, map_path, settle_sides):
     """final() on the final land of the world folder `world` and heights.json `rooms`, with the map's storeys."""
     import numpy as np
-    from bake import mapxml, shape_checks
+    from bake import shape_checks
+    from bake.shared import mapxml
     box = world.load("world.json")["box"]
     fine = np.asarray(shape_checks.load_fine(world))
     cuts = shape_checks.load_cuts(world)

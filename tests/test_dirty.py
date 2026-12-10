@@ -1,4 +1,4 @@
-"""bake/dirty.py: the dirty set of a step (cursor, code key, skip, one transaction, the guard).
+"""bake/shared/dirty.py: the dirty set of a step (cursor, code key, skip, one transaction, the guard).
 
     python3 -m unittest tests.test_dirty
 """
@@ -9,8 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import store as store_mod  # noqa: E402
-from bake.dirty import ALL, Dirty  # noqa: E402
+from bake.shared import store as store_mod  # noqa: E402
+from bake.shared.dirty import ALL, Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 

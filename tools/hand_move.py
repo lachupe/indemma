@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for bake/
 from bake import hand_layers  # noqa: E402  (the one reader of the hand layers, BAKE.8)
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 OVERLAYS = ("data", "overlays")

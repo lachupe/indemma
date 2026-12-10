@@ -123,6 +123,6 @@ def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
         if os.path.exists(os.path.join(root, rel)):
             add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
-        from bake import map_seed
+        from bake.shared import map_seed
         files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
     return {'digest': hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(), 'files': files}

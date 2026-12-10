@@ -35,7 +35,7 @@ PROJECT = os.path.dirname(HERE)
 
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake.grid import FINE, STEP_MAX  # noqa: E402
+from bake.shared.grid import FINE, STEP_MAX  # noqa: E402
 SHEER = STEP_MAX            # units between two points (2 units apart): a face's step at the least (planes_faces.FACE_DROP, grid.STEP_MAX)
 KINK = 1.5                  # units the step stands over the steps across the lines beside it (massifs.CUT_LEAST: a cut)
 HALF = 4                    # points: a run of half a cell's side is listed
@@ -178,7 +178,7 @@ def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None):
 
 def owned_mask(folder, world):
     m = world["surface"]["mask"]
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     raw = zlib.decompress(as_folder(folder).read_bytes(m["file"]))
     bits = np.unpackbits(np.frombuffer(raw, np.uint8), bitorder="little")[:m["width"] * m["height"]]
     return bits.reshape(m["height"], m["width"]).astype(bool)
@@ -226,8 +226,8 @@ def summary(found):
 
 def load(folder):
     """(fine grid, box, plates, owned cells) of a baked world."""
-    from bake import held_over_drops as hod
-    fine, box, plates = hod.load(folder)
+    from bake.shared.world_io import fine_box_plates
+    fine, box, plates = fine_box_plates(folder)
     with open(os.path.join(folder, "world.json")) as handle:
         world = json.load(handle)
     return fine, box, plates, owned_mask(folder, world)

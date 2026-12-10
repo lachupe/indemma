@@ -9,15 +9,16 @@ import time
 
 import numpy as np
 
-from bake import ctx, trail_rooms
-from bake.common import log
-from bake import piece_runner
-from bake.ctx import tiles_of
-from bake.grid import FINE, east_cells, north_cells
-from bake.noise import smoothstep, value_noise
-from bake.surface_math import bilinear, blur
+from bake import trail_rooms
+from bake.shared import ctx
+from bake.shared.common import log
+from bake.shared import piece_runner
+from bake.shared.ctx import tiles_of
+from bake.shared.grid import FINE, east_cells, north_cells
+from bake.shared.noise import smoothstep, value_noise
+from bake.shared.surface_math import bilinear, blur
 from bake.surface_plates import centre_points, plate_sd
-from bake.surface_recipe import MARSH_WORDS, UNIT
+from bake.shared.surface_recipe import MARSH_WORDS, UNIT
 from bake.surface_window import river_distance
 
 
@@ -720,7 +721,7 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
     document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
     (bake/paint_tiles.py PaintPieces, FEAT.517): the tiles as pieces in the store, painted again only where a piece they read changed."""
-    from bake.common import Clock
+    from bake.shared.common import Clock
     clock = Clock()                 # FEAT.223 J0: the parts as durations, one line at the end
     t = time.time()
     area = paint_area(C)

@@ -27,7 +27,7 @@ from bake.face_kinds import BANK, CHALK, CLAY, EARTH, ICE, ROCK, RUNNING, SANDST
 from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region  # noqa: E402
 from bake import abrupt_face  # noqa: E402
-from bake.grid import east_cells, north_cells  # noqa: E402
+from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 
 def side(kind, *reason):
@@ -39,7 +39,8 @@ class OneOwnerEach(unittest.TestCase):
     faces' SHEER and the surface recipe's STEEP_CUT only read; and the relief's AREA_OF is written in mountain.py alone."""
 
     def test_the_face_threshold_is_the_recipe_step_max(self):
-        from bake import grid, straight_faces, surface_recipe
+        from bake import straight_faces
+        from bake.shared import grid, surface_recipe
         with open(grid.RECIPE) as handle:
             step_max = float(json.load(handle)["heights"]["step_max"])
         for name, value in (("grid.STEP_MAX", grid.STEP_MAX), ("planes_faces.FACE_DROP", pf.FACE_DROP),

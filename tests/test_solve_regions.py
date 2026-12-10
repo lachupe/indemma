@@ -8,8 +8,9 @@ import types
 import unittest
 from unittest import mock
 
-from bake import land_pieces, reads, solve_regions as sr, story_cache
-from bake.store import Store
+from bake import land_pieces, solve_regions as sr
+from bake.shared import reads, story_cache
+from bake.shared.store import Store
 from bake.landform_field import Land
 
 

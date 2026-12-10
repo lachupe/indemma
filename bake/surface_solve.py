@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from bake.surface_recipe import CG_ITERATIONS, CG_TOL, EPS, SOR_OMEGA, SOR_SWEEPS
+from bake.shared.surface_recipe import CG_ITERATIONS, CG_TOL, EPS, SOR_OMEGA, SOR_SWEEPS
 
 
 # =============================================================================================================================

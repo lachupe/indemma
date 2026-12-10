@@ -25,7 +25,7 @@ def ring(mask):
 
 
 def stored(land):
-    """`land` as the world stores it (height_fine.bin: half floats, bake/world_io.py), which --verify reads: the mouths' own checks (lay(),
+    """`land` as the world stores it (height_fine.bin: half floats, bake/shared/world_io.py), which --verify reads: the mouths' own checks (lay(),
     laid_check()) read the same, so a wall laid a hair over its need never rounds under it in the file (14934 N: 1.401 laid, 1.399 stored,
     the release verify of 2026-11-18). Pure."""
     return np.asarray(land).astype(np.float16)
@@ -63,7 +63,7 @@ def laid_of(path):
 def laid_mask(world, shape):
     """Bool over the fine grid of `shape`: every laid mouth's footprint (mouth_seats.json `laid` of the world folder, a WorldFolder or its
     path): the land this stage owns, which the later passes that hold land at a floor (bake/doors.py hold()) leave alone."""
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     world = as_folder(world)
     mask = np.zeros(shape, bool)
     if not world.exists(_ml().SEATS):

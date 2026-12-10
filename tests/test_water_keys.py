@@ -114,7 +114,7 @@ class WindowPieces(unittest.TestCase):
         seen = {}
 
         def wrapped(C, h, say=print, pieces=None):
-            from bake.surface_pieces import Pieces
+            from bake.shared.surface_pieces import Pieces
             own = Pieces(store)
             out = orig(C, h, say, pieces=own)
             seen["solved"] = len(C.solved_water)
@@ -141,7 +141,7 @@ class WindowPieces(unittest.TestCase):
 
     def test_read_back_and_incremental_equals_cold(self):
         import tempfile
-        from bake.store import Store
+        from bake.shared.store import Store
 
         def lower(inputs):           # the river's last room lowered: its reach's level moves
             for s in inputs["specs"]:

@@ -14,7 +14,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import abrupt_face, canyon_planes, crest_planes, face_line  # noqa: E402
-from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
 
 BOX = {'west': 0, 'north': 6}
 N = 7 * FINE

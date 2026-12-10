@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import lexicon
+from bake.shared import lexicon
 
 WIDTH = 5.0                         # units: the opening's width (wide and low: a wide opening covers the grid's ramps beside its floor)
 CLEAR = 2.4                         # units: its clear height at most (data/races.json: a troll stands 2.30)
 LEAST = 1.2                         # units: the least clear height a face may leave it (a stooped opening)
 HALF = WIDTH / 2.0
-STEP = 2.0                          # units between the land's points (bake/grid.py FINE: 8 a cell of 16): the floor row's length
+STEP = 2.0                          # units between the land's points (bake/shared/grid.py FINE: 8 a cell of 16): the floor row's length
 COVER = 0.3                         # units of land over it (mouth_frames.BARE_UNDER)
 TOP = CLEAR + COVER                # units the land round the opening stands over the floor at least (its walls, the mound's top)
 CRAG = 0.25                         # units of noise on the mound's top (mouth_land.CRAG["hump"]; its top over the need: 0.2, the half floats' room)

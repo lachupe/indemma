@@ -44,10 +44,11 @@ import numpy as np
 import massifs as ms
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
-from bake.common import env  # noqa: E402
-from bake import land_codecs, side_record  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
+from bake.shared.common import env  # noqa: E402
+from bake import side_record
+from bake.shared import land_codecs  # noqa: E402
 
 KINDS = ("cliff", "cliffs", "wall", "rock_wall", "precipice", "escarpment", "scarp")
 SOURCES = ("hand", "reading")
@@ -469,8 +470,8 @@ def lay_on(st, h, share):
 
 def report_path():
     """Where apply() writes word_cliffs.json (the sides, cut or skipped and why): a report nothing reads back, so not in the world
-    folder (whose files are the world pack's, bake/manifest.py pack_files('world')) but the bake's reports (store_paths.reports())."""
-    from bake import paths as store_paths
+    folder (whose files are the world pack's, bake/shared/manifest.py pack_files('world')) but the bake's reports (store_paths.reports())."""
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.reports("world-bake"), "word_cliffs.json")
 
 
@@ -482,9 +483,9 @@ def write_report(path, rows):
 
 
 def apply(sides, world, say=print):
-    """Every strong side on the world folder's land, in place. `world`: its path or a WorldFolder (bake/world_io.py; the planes stage's,
+    """Every strong side on the world folder's land, in place. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's,
     held)."""
-    from bake.world_io import as_folder, read_raster
+    from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     if world.exists("word_cliffs.json"):                # where the report was written until 2026-10-22
         world.remove("word_cliffs.json")

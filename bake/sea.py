@@ -9,7 +9,7 @@ It is a stage of the bake, never a file a person reruns: the planes stage makes 
 `classes_sha256` (the client checks it at load: WorldSurface.sea_mask_current). A bake reads no sea mask a bake left."""
 import collections
 
-from bake import land_codecs  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 
 WATER = land_codecs.WATER_SEA_READ
 

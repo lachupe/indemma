@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 CROP = 0.07      # of each side: the picture's own painted frame
 HUE = 0.6        # of its own colour kept

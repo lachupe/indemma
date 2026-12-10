@@ -15,7 +15,7 @@
 # Every step writes into one scratch folder: its inputs/ (the reading facts, the people, the edge table, the settle input, the
 # census, the ledges, the ways) and world/, the release folder the world bake fills. Nothing is written under data/world until the
 # release is verified; then bake/place.py copies its outputs into DIR (data/world), manifest.json and verified.json last. Every step
-# runs in every release and replays from the piece store (bake/store.py) what its inputs did not move; a failed release needs no
+# runs in every release and replays from the piece store (bake/shared/store.py) what its inputs did not move; a failed release needs no
 # keep: the next one replays what finished. Whether a release is needed is bake/needs.py's one answer.
 #
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package.
@@ -172,7 +172,7 @@ if (( push )); then step 12 "store push" tools/store.sh push ${RELEASE_PUSH_ARGS
 if (( run )); then
   echo "release bake: every step ran in $(( $(date +%s) - began )) s"
   printf '  %s\n' "${times[@]}"
-  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
+  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/shared/manifest.py commits)"
   python3 -m bake.bake_store_driver end "--work=$work"
 fi
 exit 0

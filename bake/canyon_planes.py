@@ -31,7 +31,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake import abrupt_face, core_claims, rect_points
-from bake.grid import east_cells, north_cells
+from bake.shared.grid import east_cells, north_cells
 
 STEP = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 WALL_LEAST = 0.3            # units: a side whose rim stands less than this over the bed has no wall (the land across is low)

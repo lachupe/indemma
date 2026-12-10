@@ -5,7 +5,7 @@
     join(pieces, keys) -> bytes                     the pieces into the file's JSON text, byte-equal to Godot's EdgeTable.encode() text
     gz(data) -> bytes                               that text as the file (zlib, wbits 31: a gzip member, no name, mtime 0)
 
-Pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
+Pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.shared.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
 never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far, rooms), so the export is byte-equal to today's file.
 
 | kind        | key                                                  | value                                         |

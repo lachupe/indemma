@@ -31,12 +31,14 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
-from bake import exit_rule  # noqa: E402
-from bake.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
-from bake import face_line, land_codecs  # noqa: E402
-from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
-from bake.common import env  # noqa: E402
-from bake import fall_cliff, side_record, vocab  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
+from bake import face_line
+from bake.shared import land_codecs  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
+from bake.shared.common import env  # noqa: E402
+from bake import fall_cliff, side_record
+from bake.shared import vocab  # noqa: E402
 OVERLAY = os.path.join(os.path.dirname(HERE), "data", "overlays", "massifs.json")
 STYLES = ("sheer", "stepped", "spires")
 CUT_LEAST = 1.5            # units: two plateaus nearer than this meet without a cut (the land eases between them)
@@ -835,8 +837,8 @@ def apply_steps(steps, fine, cuts, rock, heights, say=print):
 
 def apply(states, world, say=print, steps=(), steps_report=None):
     """Every up/down step (prepare_steps()) and every massif on the world folder's land, in place: height_fine.bin, cuts.bin,
-    rock.bin, heights.json, massifs.json, steps.json. `world`: its path or a WorldFolder (bake/world_io.py; the planes stage's, held)."""
-    from bake.world_io import as_folder, read_raster
+    rock.bin, heights.json, massifs.json, steps.json. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's, held)."""
+    from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     if not states and not steps:
         for name in ("massifs.json", "steps.json"):

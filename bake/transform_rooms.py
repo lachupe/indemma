@@ -8,7 +8,7 @@ Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `
 (`people` pieces, bake/transform_people.py) and the layout (`layout_room` pieces, bake/transform_layout_rooms.py). Per edit: a room is
 computed again when anything it read changed (its `room_fact_reads` piece lists every room and map cell its rules looked at), when a room
 it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed; the rest keep their pieces.
-The rooms woken run in chunks on the bake's fork pool (bake/piece_runner.py), the parent alone puts.
+The rooms woken run in chunks on the bake's fork pool (bake/shared/piece_runner.py), the parent alone puts.
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ import json
 import os
 import sys
 
-from bake import game_rows
-from bake.common import PROJECT
+from bake.shared import game_rows
+from bake.shared.common import PROJECT
 from bake.room_facts.layout import WORLD
 from bake.transform import PER_CALL
 
@@ -116,7 +116,7 @@ def one(world, rid):
 
 
 def compute(calls, tx, got):
-    from bake import piece_runner
+    from bake.shared import piece_runner
     world = world_of(tx, got)
     ids = world.catalogue.ids
     order = sorted((ids[k] for k in calls if k in ids), key=int)
@@ -156,8 +156,9 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake import paths, transform
-    from bake.store import Store, store_path
+    from bake import transform
+    from bake.shared import paths
+    from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",

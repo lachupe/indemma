@@ -10,7 +10,7 @@ terrain_sky() mirrors SkyRule.terrain_sky() (the found run asks it, found_tool.g
 """
 import os
 
-from bake import keys
+from bake.shared import keys
 from bake.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

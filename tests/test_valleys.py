@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from bake import banks, valleys, water_model  # noqa: E402
 from bake import water_verdict as V  # noqa: E402
-from bake.grid import UNIT  # noqa: E402
+from bake.shared.grid import UNIT  # noqa: E402
 
 
 def channel(rows=40, columns=80, wide=6, land=2.5, level=0.0):

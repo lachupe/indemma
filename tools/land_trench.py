@@ -36,9 +36,10 @@ import collections
 import re
 
 from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
-from bake import canyon_gorge, lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake import canyon_gorge
+from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
 from bake import sky as room_sky  # noqa: E402
-from bake.grid import STEEP_MIN  # noqa: E402
+from bake.shared.grid import STEEP_MIN  # noqa: E402
 
 CANYON_FORMS = lexicon.CANYON_FORMS
 # the room's land shape (land_world.form(): the land reading lc-3, FEAT.289) that makes it a member, a rim, or never a bed

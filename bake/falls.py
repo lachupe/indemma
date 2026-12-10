@@ -19,8 +19,8 @@ import json
 import os
 import re
 
-from bake import exit_rule
-from bake import lexicon, words
+from bake.shared import exit_rule
+from bake.shared import lexicon, words
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]     # a chasm's cells touch at a corner too (the Canyon's)
@@ -44,7 +44,7 @@ def _death_rules():
     """The death words in SpaceRulesMap.death_kind()'s order, from the one list (data/vocab/room_words.json)."""
     global _DEATH_RULES
     if _DEATH_RULES is None:
-        from bake import paths as store_paths
+        from bake.shared import paths as store_paths
         with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
             said = json.load(handle)
         _DEATH_RULES = [(k, re.compile(said["space_rules_map.DEATH_" + k].replace("(?i)", ""), re.I)) for k in ("FIRE", "WATER", "FALL")]

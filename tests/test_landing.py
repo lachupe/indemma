@@ -200,7 +200,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "bake/__init__.py", "bake/paths.py")
+             "tools/facts.py", "bake/__init__.py", "bake/shared/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -437,7 +437,7 @@ class LandShTest(LandBase):
         land one after the other with no manual merge; both rows reach main and the page holds both."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
         page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
 
         def write(wt, rows):
@@ -474,7 +474,7 @@ class LandShTest(LandBase):
             (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
             (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
         base = self.worktree("fc-base")
-        write(base, "bake/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        write(base, "bake/shared/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
         self.assertEqual(self.land(base, "--gate").returncode, 0)
         a, b = self.worktree("fc1"), self.worktree("fc2")
         write(a, "bake/__init__.py"); git(a, "commit", "-qam", "one")
@@ -487,7 +487,7 @@ class LandShTest(LandBase):
         tools/facts.py check runs on the merge result, so the second landing stops and nothing of it is pushed."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
 
         def write(wt, rows):
             data = {"rows": rows, "mirror_phrases": {"pattern": "no file says this", "known": []}, "unchecked_ceiling": 2}

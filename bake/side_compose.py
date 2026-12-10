@@ -31,11 +31,13 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
-from bake import way_records
+from bake import desolation, landform_field, way_records
 from bake import coarse_bodies as cb
-from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
+from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
+from bake.shared import call_cache, lexicon
 from bake.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
-from bake import drawn_sides, fall_cliff as fc, words, side_houses as sh, side_miniature
+from bake import drawn_sides, fall_cliff as fc, side_houses as sh, side_miniature
+from bake.shared import words
 from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
 
 CELL = cb.CELL
@@ -1296,7 +1298,7 @@ def write_sides(result, path):
 
 def load_plates(map_path, world):
     """The map's rooms the world's land does not hold (indoors, tunnels, caves, town buildings, rooms of local spaces): id -> x, y, z, terrain, text."""
-    from bake import mapxml
+    from bake.shared import mapxml
     return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
@@ -1354,6 +1356,14 @@ def main(argv=None):
     if args.out:
         write_sides(result, args.out)
     return 0
+
+
+def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
+    """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
+    return call_cache.kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.shared.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+                           [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
+                           lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
+                           call_cache.roots(map_path, edges_path, overlays_dir, out_dir))
 
 
 if __name__ == "__main__":

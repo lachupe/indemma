@@ -7,7 +7,7 @@ import os
 import posixpath
 import re
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake.model_pool import godot_hash
 from bake.room_facts import reads
 

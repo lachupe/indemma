@@ -8,9 +8,10 @@ import math
 import sys
 from types import SimpleNamespace
 
-from bake import solver, water_rules
-from bake.common import ENCLOSED_TERRAIN, WATERY, flow_order
-from bake.grid import cell_texels
+from bake import water_rules
+from bake.shared import solver
+from bake.shared.common import ENCLOSED_TERRAIN, WATERY, flow_order
+from bake.shared.grid import cell_texels
 from bake.knowledge import RANGE_NOT_A_TOP, SOURCE_RANK, sign_of
 from bake.relief_land import exit_verdict
 

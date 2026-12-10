@@ -20,7 +20,7 @@ sys.path[:0] = [ROOT, HERE]
 
 import gem_spec  # noqa: E402
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 PILOT = {"11344", "11230", "11331", "11360", "11394", "11404"}       # wave 0
 WAVES = ("shire", 1, 2, 3)                                                   # THE SCOPE LINE: the waves written besides the pilot; 3 added 2026-11-28 (the user: "land the pads fixes")
 WAVE_DATA = os.path.join(HERE, "place_by_hand", "house_waves.json")  # each building's place, type and seat (tools/house_waves.py, its dry run)
@@ -206,7 +206,8 @@ def write_in_place():
     a place (`joins`) is added to that place's hand line. A legend home's model goes in the census (write_apart()). Safe to run again."""
     import house_waves
     import place_by_hand as hand
-    from bake import mapxml, paths, story
+    from bake import story
+    from bake.shared import mapxml, paths
     map_path = mapxml.default_map()
     rooms = mapxml.read_map(paths.map_path())
     key_of = {room: key for key, room in story.overlay_ids(rooms, map_path).items()}
@@ -251,7 +252,7 @@ def write_in_place():
 
 
 def spec_of(world):
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     names = {k: v["name"] for k, v in rooms.items()}
     heights = json.load(open(os.path.join(world, "heights.json")))
@@ -278,7 +279,7 @@ def drop_outside_copies(spec):
     """The doorstep room's baked prop that drew this building beside its way (a reading's `watermill@west`) is now the model: a hand's
     `remove` on that room in the hand layer takes the drawing out, and the read row stays in the props layer. Safe to run again."""
     import place_by_hand as hand
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     props = json.load(gzip.open(os.path.join(ROOT, "data", "overlays", "props.json.gz")))["rooms"]
     with open(hand.LAYER, encoding="utf-8") as handle:

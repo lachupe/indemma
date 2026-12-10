@@ -11,10 +11,11 @@ import re
 import numpy as np
 
 from bake.fine import fine_field, stamped_rooms
-from bake.grid import CLIFF_WORDS, cell_texels, rect_texels
+from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.settle import HORIZONTAL, deck_held, settle_surface, settling_of
-from bake import hand_layers, vocab
+from bake import hand_layers
+from bake.shared import vocab
 from bake.surface_io import surface_stage
 
 # terrain_kinds.json: the water a room holds a fixed height of (with UNDERWATER), and the water that keeps its level
@@ -30,10 +31,10 @@ STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions",
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settling_file=None, flows=None, solved=None):
     """fine_stage() up to the surface: the rooms stamped, settled, the hand's floors and the mountains' field (FEAT.107: kept by
-    bake/surface_resume.py for a release's stage 2, whose inputs are the same up to the surface). What the rest of fine_stage() reads,
+    bake/shared/surface_resume.py for a release's stage 2, whose inputs are the same up to the surface). What the rest of fine_stage() reads,
     and under "solved" what it adds to `solved` for the surface (the rooms of the sea's water, the mountains' field): fine_stamp() reads
     `solved` (STAMP_READS) and never writes it, so a state read back hands the surface the same (BAKE.4)."""
-    from bake.common import Clock, log as _log
+    from bake.shared.common import Clock, log as _log
     clock = Clock()
     made = {}
     coarse = np.asarray(surface, np.float32).reshape(rows, width)
@@ -208,7 +209,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "solved": made, "deathtraps": list(settling.deathtraps) if settling_file else [],
                 "waded": sorted(settling.waded, key=int) if settling_file else []}
     # The mountains' shape (bake/mountain.py): one field, made once here, which the fine grid's land and the surface both read.
-    from bake.common import log
+    from bake.shared.common import log
     from bake.fine import natural_places
     from bake import doors as doors_
     from bake.mountain import MountainField
@@ -252,8 +253,8 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     its floor is a `fixed` one of heights.json.
     Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}})."""
     import os
-    from bake import reads, surface_resume
-    from bake.common import Clock, log
+    from bake.shared import reads, surface_resume
+    from bake.shared.common import Clock, log
     clock = Clock()                 # the fine stage's parts with their cores (FEAT.223 measure)
     resume = (solved or {}).get("resume")
     key = None
@@ -286,7 +287,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     deathtraps, waded = set(state["deathtraps"]), state["waded"]
     if fine is None:
         return None, info, overlaps, {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": 0, **settled}, extra
-    from bake import snapshots
+    from bake.shared import snapshots
     snapshots.probe("fine_field.stamped", fine, "the rooms stamped and the mountains' field, before the surface")
     if solved and solved.get("mode") not in (None, "off"):
         # the rooms of open water the game wades (MapTerrain.waded() through bake_facts.gd): their bed carved at wading depth

@@ -49,8 +49,8 @@ import json
 import os
 import sys
 
-from bake import mapxml
-from bake import paths as store_paths
+from bake.shared import mapxml
+from bake.shared import paths as store_paths
 ROOT = store_paths.ROOT
 
 SIDES = ("west", "north", "east", "south")
@@ -229,7 +229,7 @@ def classify(face: str, exit_: dict, edge: dict | None, door: dict | None) -> tu
 
 
 def map_path() -> str:
-    """The MMapper map the release is baked from (bake/paths.py map_path())."""
+    """The MMapper map the release is baked from (bake/shared/paths.py map_path())."""
     return store_paths.map_path()
 
 

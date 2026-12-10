@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 _RECORDS = {}

@@ -8,21 +8,21 @@ import collections
 
 import numpy as np
 
-from bake.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DIRS, SIDE_LETTERS, STEEP_MIN, STEP_MAX, Upsampler, east_cells,
+from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DIRS, SIDE_LETTERS, STEEP_MIN, STEP_MAX, Upsampler, east_cells,
                        fine_dims, fine_points, north_cells)
 from bake import core_claims
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 from bake.rect_points import rect_of
-from bake import vocab
+from bake.shared import vocab
 from bake.miniature_levels import on_ground
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # The fine grid (docs/tasks/archive/height-field/SPEC.md sections 1 and 3, FEAT.55 step 1): its constants and conversions (FINE, fine_dims(),
-# fine_points() ...) are in bake/grid.py.
+# fine_points() ...) are in bake/shared/grid.py.
 class FineLand(Upsampler):
     """The coarse surface upsampled bilinearly to the fine grid (texel centres, clamped at the box's edge), float32 as the land is kept
-    (bake/grid.py Upsampler)."""
+    (bake/shared/grid.py Upsampler)."""
 
     def __init__(self, box, coarse, texels):
         super().__init__(box, coarse, texels, np.float32)
@@ -31,7 +31,7 @@ class FineLand(Upsampler):
 def land_with_detail(land, water, detail, chunk=256, mountain=None):
     """The whole fine grid as float32: the upsample, plus the land's own detail (surface_math.detail_of(): broad swells everywhere,
     the mountains' field `mountain` (bake/mountain.py) or else the old crests, none on water, beside water only upwards)."""
-    from bake.surface_math import detail_of
+    from bake.shared.surface_math import detail_of
     box = land.box
     columns, rows = fine_dims(box)
     out = np.empty((rows, columns), np.float32)
@@ -271,18 +271,6 @@ def fine_field(box, coarse, texels, water, specs, detail=1.0, mountain=None):
 def width_of_b(width_of, letter, shape):
     """The band width at each point of the block, along its side."""
     return np.broadcast_to(width_of[:, None] if letter in "we" else width_of[None, :], shape)
-
-
-def derived_coarse(fine, texels):
-    """height.bin from the fine grid: each texel the mean of the (8 / texels) squared points it covers, as float16."""
-    k = FINE // texels
-    rows, columns = fine.shape
-    out = np.empty((rows // k, columns // k), np.float16)
-    for r0 in range(0, rows // k, 128):
-        r1 = min(rows // k, r0 + 128)
-        part = fine[r0 * k:r1 * k].astype(np.float32).reshape(r1 - r0, k, columns // k, k)
-        out[r0:r1] = part.mean(axis=(1, 3)).astype(np.float16)
-    return out
 
 
 def stamped_rooms(rooms, in_spaces, realised):

@@ -3,7 +3,7 @@
 import collections
 import re
 
-from bake import mapxml, vocab
+from bake.shared import mapxml, vocab
 
 DIRS = vocab.letters()
 

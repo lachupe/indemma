@@ -17,9 +17,9 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import ctx  # noqa: E402
+from bake.shared import ctx  # noqa: E402
 from bake import surface_bake as sb  # noqa: E402
-from bake.solver import GRID, on_grid  # noqa: E402
+from bake.shared.solver import GRID, on_grid  # noqa: E402
 from bake.surface_window import tile_weight, window_of  # noqa: E402
 
 

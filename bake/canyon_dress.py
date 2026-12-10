@@ -17,7 +17,7 @@ import re
 
 import numpy as np
 
-from bake import vocab
+from bake.shared import vocab
 
 LETTER = vocab.letters(4)
 NAMED = (       # the piece kind a named growth or scree is laid as, in the order the words are read

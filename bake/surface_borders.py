@@ -9,15 +9,15 @@ import time
 
 import numpy as np
 
-from bake import exit_rule
-from bake import ctx, surface_pieces, words
-from bake.common import log
-from bake.ctx import point_cell, pmap, pt_of
-from bake.noise import smoothstep, value_noise
+from bake.shared import exit_rule
+from bake.shared import ctx, surface_pieces, words
+from bake.shared.common import log
+from bake.shared.ctx import point_cell, pmap, pt_of
+from bake.shared.noise import smoothstep, value_noise
 from bake.surface_cuts import SIDE_NAME, SIDE_VEC
-from bake.grid import STEP_MAX, rects_meet
+from bake.shared.grid import STEP_MAX, rects_meet
 from bake.surface_plates import plate_sd, wet_at
-from bake.surface_recipe import STEEP_CUT, UNIT
+from bake.shared.surface_recipe import STEEP_CUT, UNIT
 
 
 # =============================================================================================================================

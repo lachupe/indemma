@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, Q_MASK, SOUTH_Q_SHIFT
+from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, Q_MASK, SOUTH_Q_SHIFT
 
 EAST_BITS = CUT_EAST | (Q_MASK << EAST_Q_SHIFT)      # an east edge's cut and where along it the cut crosses
 SOUTH_BITS = CUT_SOUTH | (Q_MASK << SOUTH_Q_SHIFT)
@@ -44,7 +44,7 @@ def clear(cuts, rooms, skip=()):
 
 
 def apply(world, say=print, skip=()):
-    """The rule on a world folder (bake/world_io.py WorldFolder): cuts.bin read, cleared inside the floors, written back (deflated as
+    """The rule on a world folder (bake/shared/world_io.py WorldFolder): cuts.bin read, cleared inside the floors, written back (deflated as
     mouth_land.py writes it) before the stage's contract records the files. Returns clear()'s report."""
     from bake.shape_checks import load_cuts
     cuts = load_cuts(world)

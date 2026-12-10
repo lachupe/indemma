@@ -4,7 +4,7 @@ The land questions (a bank, land or sea across, a raised face) go to `land`; NO_
 edge port passes the land it reads."""
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.room_facts import look, presentation as p, words
 from bake.room_facts.layout import WORLD
 from bake.sides import door_models, geometry

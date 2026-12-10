@@ -27,14 +27,14 @@ import numpy as np
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake import ctx  # noqa: E402
-from bake.common import log  # noqa: E402
-from bake.ctx import tiles_of  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared import ctx  # noqa: E402
+from bake.shared.common import log  # noqa: E402
+from bake.shared.ctx import tiles_of  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 from bake.surface_io import write_paint  # noqa: E402
 from bake.surface_outputs import corridor_rows, owned_cells  # noqa: E402
-from bake.surface_recipe import UNIT  # noqa: E402
-from bake.world_io import WorldFolder, read_mask  # noqa: E402
+from bake.shared.surface_recipe import UNIT  # noqa: E402
+from bake.shared.world_io import WorldFolder, read_mask  # noqa: E402
 
 
 def final_plates(C, plates):
@@ -104,7 +104,7 @@ def final_corridors(C, world, rows):
 def run(folder, inputs_path, say=log, workers=None, store_step=None):
     """The stage on the world folder `folder`; returns its report {plates_moved, corridors_new_ends, paint: stats}."""
     from bake import surface_bake
-    from bake.common import Clock
+    from bake.shared.common import Clock
     clock = Clock()                 # FEAT.223 J0: the stage's parts as durations, one line at the end
     t0 = time.time()
     with open(inputs_path, "rb") as handle:

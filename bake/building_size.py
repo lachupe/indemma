@@ -19,8 +19,8 @@ import json
 import os
 
 from bake import folk
-from bake.grid import CELL_UNITS as CELL
-from bake.paths import ROOT
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.shared.paths import ROOT
 
 NEAR_SHARE = 0.8                       # the user's "about 0.8 of the room in every direction"
 TALLEST = NEAR_SHARE * CELL            # 12.8 units: "in every direction", upward too

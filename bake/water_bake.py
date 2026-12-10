@@ -43,14 +43,15 @@ import re
 
 import numpy as np
 
-from bake import land_codecs, marsh
+from bake import marsh
+from bake.shared import land_codecs
 from bake import surface_bake as S
 from bake.mountain import value_noise as mountain_noise
 from bake import dock_water, fall_beds, sea_cliffs, valleys, water_verdict, water_ends
 from bake import open_sides as OS
-from bake.common import WATER_TERRAINS, UnionFind, f16, f16_down, f16_up  # noqa: F401
+from bake.shared.common import WATER_TERRAINS, UnionFind, f16, f16_down, f16_up  # noqa: F401
 from bake.water_falls import HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels  # noqa: F401  (FEAT.137 P3: the falls' rule)
-from bake.grid import east_cells, north_cells, shift, side_touch
+from bake.shared.grid import east_cells, north_cells, shift, side_touch
 from bake import water_model  # noqa: E402
 from bake.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.water_joins import FALL_NAMES, real_fall, water_links  # noqa: F401
@@ -1156,7 +1157,7 @@ def protected_digest(C, win, rooms, docks, memo=None):
     courses near it (raster_plates()), and per plate and corridor end what decides its part (a room of water, a dock, a bridge, afloat,
     a named fall). `memo` {(kind, index): digest} keeps each object's hash for the run (an object lies in several windows)."""
     import hashlib
-    from bake.surface_pieces import Hasher
+    from bake.shared.surface_pieces import Hasher
     from bake.surface_tile import _value_bytes
     memo = {} if memo is None else memo
     idx = S.objects_for_window(C, win)

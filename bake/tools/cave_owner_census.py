@@ -52,7 +52,7 @@ import os
 import sys
 import time
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 from bake.cave_shell import rooms as R
 
 CLASSES = ("ruined_gaps_void", "ruined_way_gaps", "double_wall", "cave_worded_built", "builder_worded_built", "cave_words_rock",

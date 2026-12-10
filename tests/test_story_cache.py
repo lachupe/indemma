@@ -1,4 +1,4 @@
-"""The story cache (bake/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
+"""The story cache (bake/shared/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
 input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
@@ -18,7 +18,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import story_cache  # noqa: E402
+from bake.shared import story_cache  # noqa: E402
 
 
 def write(path, text):
@@ -120,10 +120,10 @@ class Record(Fixture):
         self.assertIsNone(story_cache.files_now())
 
     def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "shared", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
         names = {story_cache._rel(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
-        self.assertIn("bake/story_cache.py", names)
+        self.assertIn("bake/shared/story_cache.py", names)
         self.assertIn("bake/arda_cache.py", names)
         self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface_bake.py", "bake/water_bake.py", "bake/planes_faces.py"} & names)
 
@@ -135,7 +135,7 @@ class Key(Fixture):
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
 
     def test_a_data_file_the_passes_read_misses_when_it_changes(self):
-        from bake import reads
+        from bake.shared import reads
         data = os.path.join(self.root, "words.json")
         write(data, "{}")
         with tempfile.TemporaryDirectory() as folder:
@@ -149,7 +149,7 @@ class Key(Fixture):
             self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
 
     def test_a_data_file_only_a_forked_worker_read_misses_when_it_changes(self):
-        from bake import reads
+        from bake.shared import reads
         data = os.path.join(self.root, "worker_words.json")
         write(data, "{}")
         with tempfile.TemporaryDirectory() as folder:
@@ -182,7 +182,7 @@ class Key(Fixture):
 
     def test_the_kernels_native_py_compiles_are_code(self):
         """A C++ kernel counts like the C one: the passes' mountain field runs mountain_kernels.cpp."""
-        files = {os.path.basename(f) for f in story_cache.code_of([os.path.join(story_cache.PROJECT, "bake", "native.py")])}
+        files = {os.path.basename(f) for f in story_cache.code_of([os.path.join(story_cache.PROJECT, "bake", "shared", "native.py")])}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= files, files)
 
     def test_code_the_pass_does_not_run_and_docstrings_keep_the_key(self):

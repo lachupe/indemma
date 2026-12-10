@@ -13,7 +13,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import water_model  # noqa: E402
-from bake.world_io import WorldFolder, read_runs  # noqa: E402
+from bake.shared.world_io import WorldFolder, read_runs  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 

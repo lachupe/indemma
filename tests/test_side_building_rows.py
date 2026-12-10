@@ -4,7 +4,7 @@ import types
 import unittest
 
 from bake import side_small as sm
-from bake.grid import CELL_UNITS, FINE
+from bake.shared.grid import CELL_UNITS, FINE
 
 
 def piece(x, y, mesh="thicket", wr=0.5, h=1.0, lift=0.0):

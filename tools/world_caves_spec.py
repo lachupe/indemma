@@ -46,7 +46,7 @@ CAVE_TERRAIN = ("CAVERN", "TUNNEL")
 
 
 def read_map(path):
-    from bake import mapxml
+    from bake.shared import mapxml
     return {r.id: {"name": r.name, "server": r.server, "terrain": r.terrain, "loadflags": r.loadflags,
                    "exits": {e.dir: e.to[0] for e in r.exits if e.to and e.to[0].isdigit()}} for r in mapxml.rooms_of(path)}
 

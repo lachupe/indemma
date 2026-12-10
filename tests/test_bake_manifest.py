@@ -1,4 +1,4 @@
-"""BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/manifest.py), and the quick tile cache
+"""BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/shared/manifest.py), and the quick tile cache
 (world_bake.py --surface-cache) misses when the code or anything a tile reads changes."""
 # reads: world
 import json
@@ -13,7 +13,8 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 
-from bake import manifest, needs  # noqa: E402
+from bake import needs
+from bake.shared import manifest  # noqa: E402
 
 
 def write(path, text):
@@ -59,20 +60,20 @@ class CodeKey(unittest.TestCase):
 
     def test_the_tile_runs_the_recipe_and_not_the_verifier(self):
         names = {manifest.module_name(p) for p in manifest.code_files("bake.surface_tile")}
-        self.assertIn("bake/surface_recipe.py", names)
+        self.assertIn("bake/shared/surface_recipe.py", names)
         self.assertIn("bake/surface_blades.py", names)
         self.assertIn("bake/mountain.py", names)
         self.assertNotIn("bake/tools/verify.py", names)
 
 
 class NoBytes(unittest.TestCase):
-    """C1 (bake speed): bake/manifest.py describes a bake after the fact and shapes no baked byte, so no bake code key and no cache's
+    """C1 (bake speed): bake/shared/manifest.py describes a bake after the fact and shapes no baked byte, so no bake code key and no cache's
     code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
     (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
-                            "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
+                            "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/shared/story_cache.py's key holds
                             "CODE_STOP", "CODE", "step_code", "code_and_kernels"}}
 
     def graphs(self):
@@ -88,13 +89,13 @@ class NoBytes(unittest.TestCase):
             self.assertFalse({"manifest.py", "verify.py", "needs.py"} & held, name)
 
     def test_the_keys_really_leave_them_out(self):
-        from bake import surface_resume
-        self.assertEqual(manifest.NO_BYTES, ("bake.manifest",))
+        from bake.shared import surface_resume
+        self.assertEqual(manifest.NO_BYTES, ("bake.shared.manifest",))
         names = {os.path.basename(f) for f in surface_resume.surface_code()}
         self.assertNotIn("manifest.py", names)
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
-        self.assertIn("bake/manifest.py", manifest.trigger_paths())
+        self.assertIn("bake/shared/manifest.py", manifest.trigger_paths())
         self.assertNotIn("bake/tools/verify.py", manifest.trigger_paths())
 
     def test_the_code_in_the_keys_takes_only_records_from_them(self):
@@ -106,7 +107,7 @@ class NoBytes(unittest.TestCase):
                     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "manifest":
                         if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
                             used.add(("manifest", node.attr, os.path.basename(path)))
-                    elif isinstance(node, ast.ImportFrom) and node.module == "bake.manifest":
+                    elif isinstance(node, ast.ImportFrom) and node.module == "bake.shared.manifest":
                         used.update(("manifest", a.name, os.path.basename(path)) for a in node.names)
         for module, name, path in sorted(used):
             self.assertIn(name, self.ALLOWED[module], "%s takes %s.%s: if it shapes a baked byte it belongs in the keys" % (path, module, name))
@@ -114,7 +115,7 @@ class NoBytes(unittest.TestCase):
     def test_pixels_and_the_restart_count(self):
         world = [os.path.relpath(f, manifest.PROJECT).replace(os.sep, "/")
                  for f in manifest.code_files(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"])]
-        self.assertIn("bake/snapshots.py", world)
+        self.assertIn("bake/shared/snapshots.py", world)
         real = manifest.source_bytes
 
         def key_with(edited):
@@ -127,7 +128,7 @@ class NoBytes(unittest.TestCase):
                 manifest._KEYS.clear()
 
         base = key_with("no-such-file.py")
-        self.assertNotEqual(base, key_with("bake/snapshots.py"), "an edit of Pixels must make the world step stale")
+        self.assertNotEqual(base, key_with("bake/shared/snapshots.py"), "an edit of Pixels must make the world step stale")
 
 
 class Declaration(unittest.TestCase):
@@ -142,7 +143,7 @@ class Declaration(unittest.TestCase):
         triggers = manifest.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water_bake.py",
                      "data/overlays/instances_hand.json", "bake/sites.py", "bake/instance_rules.py",
-                     "bake/planes_faces.py", "bake/story_sweeps.c", "bake/mountain_kernels.cpp", "data/sides/barrier_words.json",
+                     "bake/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(manifest.is_bake(path, triggers), path)
         # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
@@ -164,7 +165,8 @@ class Declaration(unittest.TestCase):
     def test_an_input_is_listed_no_later_than_the_first_stage_whose_code_names_it(self):
         import ast
         import fnmatch
-        from bake import code_stages, snapshots
+        from bake import code_stages
+        from bake.shared import snapshots
         order = snapshots.ORDER
 
         def listed(rel):

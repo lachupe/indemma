@@ -70,7 +70,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/way_records.py", "bake/shared/manifest.py", "bake/shared/godot_variant.py"))
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 
@@ -165,7 +165,7 @@ class Records(unittest.TestCase):
         self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}})
         self.assertEqual(kept(doc), before)
         self.assertEqual(said, ["way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"])
-        from bake import godot_variant
+        from bake.shared import godot_variant
         self.assertTrue(godot_variant.twin_holds(way_records.path_in(folder)))
 
     def test_a_way_over_the_ground_on_one_land_only_is_an_error(self):

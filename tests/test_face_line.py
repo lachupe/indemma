@@ -19,7 +19,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import face_line, straight_faces  # noqa: E402
-from bake.noise import value_noise  # noqa: E402
+from bake.shared.noise import value_noise  # noqa: E402
 
 
 def runs_on_line(offsets):

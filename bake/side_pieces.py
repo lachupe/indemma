@@ -224,7 +224,7 @@ def inside_box(ground, x, y):
 
 def ground_of(world_json_path, fine_path):
     """The Ground of a bake folder: world.json's height_fine block and box, height_fine.bin."""
-    from bake import fineio
+    from bake.shared import fineio
     with open(world_json_path, encoding="utf-8") as handle:
         w = json.load(handle)
     hf = w["height_fine"]
@@ -1981,13 +1981,13 @@ def hand_report(book):
 def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
     `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
-    --tile-pieces, every release stage): each key from the piece store (bake/store.py store_path()) where nothing it reads changed."""
+    --tile-pieces, every release stage): each key from the piece store (bake/shared/store.py store_path()) where nothing it reads changed."""
     if not os.path.exists(os.path.join(out_dir, "sides.json")):
         return
     memo = None
     if pieces:
         from bake import side_keys
-        from bake.store import Store, store_path
+        from bake.shared.store import Store, store_path
         memo = side_keys.Memo(Store(store_path()))
     try:
         text = extras(map_path, out_dir, overlays_dir, book, memo)
@@ -2020,7 +2020,7 @@ def main(argv=None):
     memo = None
     if args.store:
         from bake import side_keys
-        from bake.store import Store
+        from bake.shared.store import Store
         memo = side_keys.Memo(Store(args.store))
     result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
     print(text)

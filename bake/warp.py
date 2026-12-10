@@ -10,8 +10,8 @@ import re
 
 import numpy as np
 
-from bake.common import WATERY, log
-from bake.shapefile import layer
+from bake.shared.common import WATERY, log
+from bake.shared.shapefile import layer
 
 
 # The ME-DEM grid: metres at the top-left corner of the 10k image, and metres per pixel.

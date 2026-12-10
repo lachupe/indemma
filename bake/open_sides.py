@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import CELL_UNITS, north_cells  # noqa: F401
+from bake.shared.grid import CELL_UNITS, north_cells  # noqa: F401
 SIDES = ("north", "east", "south", "west")
 ## The water runs OPEN_REACH units past the side at the least, OPEN_REACH_NOISE more by a noise (no shore on the cell's line).
 OPEN_REACH = 5.0
@@ -116,7 +116,7 @@ def side_bbox(rect, side, box, fine, past, along=0.0):
 def sea_reach_units(I, J):
     """How far past an open side the sea's water runs at fine points (I, J) (columns, rows): SEA_REACH, and up to SEA_REACH_NOISE more by a
     noise SEA_WANDER points across."""
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     I = np.asarray(I, np.float64)
     J = np.asarray(J, np.float64)
     return (SEA_REACH + SEA_REACH_NOISE * value_noise(I / SEA_WANDER + 5.3, J / SEA_WANDER + 47.9)).astype(np.float32)

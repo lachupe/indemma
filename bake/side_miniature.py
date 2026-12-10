@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 import os
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 MINI_KINDS = ("miniature", "portal")             # the table's frame kinds that are miniatures
 NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")     # a portal whose icons are all these is a cave's mouth, no built miniature
 MARGIN = 3.0            # units: a side's line this near the footprint stands on it (the census's OFF_LINE: a side's band reaches about this far)

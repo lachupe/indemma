@@ -10,7 +10,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import manifest
+from bake.shared import manifest
 
 FOLDERS = os.path.join(ROOT, "bake", "folders.json")
 ALLOWLIST = os.path.join(ROOT, "tests", "bake_folders_allowlist.json")

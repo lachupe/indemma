@@ -12,7 +12,7 @@ put. Objects run in today's order, so a changed patch wakes only the later objec
     pieces.done()                       # keys not seen this run removed; puts and cursor in one transaction
 
 The base step (stage 2 reads stage 1's: the same land wherever no notch lies) is read only under an equal code key. A changed code key
-(bake/dirty.py ALL) drops every stored patch: the cold join. Clean start: the patches are outcomes keyed by their whole input, never a
+(bake/shared/dirty.py ALL) drops every stored patch: the cold join. Clean start: the patches are outcomes keyed by their whole input, never a
 solver's state; patched == whole, bytes (tests/test_join_pieces.py)."""
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import zlib
 
 import numpy as np
 
-from bake.store import canon
+from bake.shared.store import canon
 
 DIGEST = 20
 
@@ -90,7 +90,7 @@ class Patches:
         self.d = None
         if step is None:
             return
-        from bake.dirty import Dirty
+        from bake.shared.dirty import Dirty
         self.d = Dirty(self.kind, [self.base] if self.base else [], store=store)
         row = self.d.store.db.execute("SELECT code FROM step WHERE name=?", (self.base,)).fetchone() if self.base else None
         self.base_ok = row is not None and row[0] == self.d.code
@@ -150,7 +150,7 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
     leaves: its planes, its report, and the module's tables (SOLVE_GLOBALS). `keep` None (no store): solved as always."""
     if not (keep or {}).get("store"):
         return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
-    from bake.grid import TUNING
+    from bake.shared.grid import TUNING
     from bake.constraints_cache import NOT_READ
     read = {k: v for k, v in inputs.items() if k not in NOT_READ}
     named = dict({"inputs": read, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)

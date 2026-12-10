@@ -78,17 +78,17 @@ from bake import side_open  # noqa: E402
 from bake import side_miniature  # noqa: E402
 from bake import side_small  # noqa: E402
 from bake.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 
 CLASSES = ("closed_no_closer", "partly_closed", "flush_only", "open_air", "fall_open", "rect_mismatch", "stacked", "no_record")
 FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_compose.py): a fall room is left undrawn on purpose
 CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city", "interface", "land", "face", "flush", "open_floor", "stated_open",
            "bridge", "mouth", "water")
 SIDES = ("west", "north", "east", "south")
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 CLOSES_BIT = 0x80           # SidePieces.CLOSES_BIT: the piece closes its side
 COVER_MOST, ACROSS = chk.COVER_MOST, chk.ACROSS       # the stage's rule (bake/side_checks.py on_line(), holder_stands())
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 STACK_SHARE = 0.8           # share of the smaller rectangle another covers to be drawn on it
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line
@@ -535,7 +535,7 @@ def context(world, map_path=""):
     places = {r: str(v.get("space") or "world") for r, v in levels.items() if isinstance(v, dict)}
     names, terrains, cells = {}, {}, None
     if map_path and os.path.exists(map_path):
-        from bake import mapxml
+        from bake.shared import mapxml
         m = mapxml.read_map(map_path)
         names = {r: v["name"] for r, v in m.items()}
         terrains = {r: v["terrain"] for r, v in m.items()}
@@ -645,7 +645,7 @@ def stand_in_masses(world_rows, cells, floors, land, taken, drawn_elsewhere=lamb
 
 def floating_report(world, ctx, map_path):
     """(pieces {edge: count}, masses [rows a face step or more off]) of the baked world; needs world.json's land and the map's cells."""
-    from bake import mapxml, world_io
+    from bake.shared import mapxml, world_io
     land = world_io.cell_heights(world)
     with open(os.path.join(world, "heights.json"), encoding="utf-8") as handle:
         floors = {r: float(v.get("floor", 0.0)) for r, v in json.load(handle).get("rooms", {}).items()}
@@ -704,7 +704,7 @@ def main(argv=None):
     map_path = args.map
     if not map_path:
         try:
-            from bake import mapxml
+            from bake.shared import mapxml
             map_path = mapxml.default_map() or ""
         except Exception:      # noqa: BLE001 -- no map: the census runs without names and the world's neighbours
             map_path = ""

@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import vocab_directions as ways  # noqa: E402
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from capture_review import user_folder  # noqa: E402
 SCOUT_DIR = os.path.join(user_folder(), 'scout')
 DIRS = ways.directions()
@@ -57,7 +57,7 @@ def load_map(path):
         return room_reading.load(path)
     except ImportError:
         pass
-    from bake import mapxml
+    from bake.shared import mapxml
     rooms = {}
     for r in mapxml.rooms_of(path):
         exs, xf, dflags, door = {}, {}, {}, {}

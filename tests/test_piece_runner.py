@@ -1,4 +1,4 @@
-"""bake/piece_runner.py: the bake's one pool for the per-piece work inside a step. The values (and so the store and its change log, the
+"""bake/shared/piece_runner.py: the bake's one pool for the per-piece work inside a step. The values (and so the store and its change log, the
 parent alone writing) are the same for one worker and for many; the workers read the parent's state by the fork, nothing pickled in.
 
     python3 -m unittest tests.test_piece_runner
@@ -12,8 +12,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import piece_runner, store as store_mod  # noqa: E402
-from bake.dirty import Dirty  # noqa: E402
+from bake.shared import piece_runner, store as store_mod  # noqa: E402
+from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 

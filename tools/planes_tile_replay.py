@@ -34,7 +34,8 @@ def main(argv=None):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ["BAKE_JOBS"] = "1"                   # the tile in this process: the step hook below sees it
     import numpy as np
-    from bake import paths as store_paths, planes_region
+    from bake import planes_region
+    from bake.shared import paths as store_paths
     import planes_faces_stage
     run = json.load(open(os.path.join(args.run, "run.json")))
     world_src = [os.path.join(args.run, s["folder"], "world") for s in run["snapshots"] if s["name"] == "write"]

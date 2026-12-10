@@ -35,13 +35,13 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
-from bake import map_seed  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
 REPO = store_paths.ROOT
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import vocab_directions as ways  # noqa: E402
-from bake import mapxml, vocab  # noqa: E402
+from bake.shared import mapxml, vocab  # noqa: E402
 
 DIRS = list(ways.directions())
 OPP = ways.opposite()

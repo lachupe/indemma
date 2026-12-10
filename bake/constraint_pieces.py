@@ -26,7 +26,7 @@ import pickle
 
 import numpy as np
 
-from bake.surface_pieces import unwrap, wrap
+from bake.shared.surface_pieces import unwrap, wrap
 
 PLATE = "surface_plate"
 CUTS = "surface_room_cuts"
@@ -113,7 +113,7 @@ class Reach:
     # --- the land ---------------------------------------------------------------------------------------------------------------
     def points(self, rect, margin):
         """The fine points (j0, j1, i0, i1) of the rect grown by `margin` cells, clamped to the box."""
-        from bake.ctx import pt_of
+        from bake.shared.ctx import pt_of
         w, s, ww, hh = rect
         i0, j1 = pt_of(w - margin, s - margin)
         i1, j0 = pt_of(w + ww + margin, s + hh + margin)
@@ -163,7 +163,7 @@ class Reach:
 
     def lip_rect(self, ln):
         """The cells (west, south, width, height) of a lip line's strip: its room's middle out to `far` units along `dir`, its sideways spread."""
-        from bake.ctx import point_cell
+        from bake.shared.ctx import point_cell
         x, y = point_cell(float(ln["ci"]), float(ln["cj"]))
         far = (max(float(ln["far"]), float(np.max(ln["d"]))) + 16.0) / 16.0
         return (x - far, y - far, 2 * far, 2 * far)
@@ -182,7 +182,7 @@ def announce(keep):
     """Name the store of the surface's pieces for this bake's processes (surface_io.surface_stage(), beside constraints_cache.announce()):
     `keep` tile_keep.tile_keep_of()'s {"store": path or None (the checkout's)}, or None: no pieces, nothing named."""
     if keep:
-        from bake.store import store_path
+        from bake.shared.store import store_path
         os.environ[ENV] = keep.get("store") or store_path()
     else:
         os.environ.pop(ENV, None)
@@ -194,7 +194,7 @@ class Readback:
     live_key() do nothing: only the owner writes its kinds, and only its own run says which keys are live)."""
 
     def __init__(self, path):
-        from bake.store import Store, Tx
+        from bake.shared.store import Store, Tx
         self.store = Store(path)
         self._read = Tx(self.store.db, 0)
         self.read = {}

@@ -40,14 +40,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
 BRIEFS = os.path.join(ROOT, 'data', 'world', 'special_places_briefs.jsonl')
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'places_envelopes.json')
 MAP = store_paths.map_path()
 NOTE = 'envelope (tools/place_envelopes.py, FEAT.29)'
-from bake.grid import CELL_UNITS as ROOM  # noqa: E402  (FIX.800: the one home; Grid.SIZE: a room's side in world units)
+from bake.shared.grid import CELL_UNITS as ROOM  # noqa: E402  (FIX.800: the one home; Grid.SIZE: a room's side in world units)
 
 # OverlaySchema's vocabulary of the field `envelope` (ENVELOPE_*); kept the same there.
 PRESETS = ('cavern', 'hall', 'chasm')
@@ -152,7 +152,7 @@ def load_map(path, wanted=None):
     """{map id: {"key": overlay key or "", "text": the room's words folded, "cell": (x, y, z), "exits": {direction:
     (to, door)}}} for the rooms wanted (all when None)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mapxml
+    from bake.shared import mapxml
     rooms = {}
     for r in mapxml.rooms_of(path):
         id = int(r.id)

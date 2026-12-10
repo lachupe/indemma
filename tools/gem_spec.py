@@ -70,7 +70,7 @@ def wall_of(world_side, main_side):
 
 def map_hidden():
     """[[room, direction]] of the map's HIDDEN ways (mapxml.hidden_ways()), [] without a map."""
-    from bake import mapxml
+    from bake.shared import mapxml
     try:
         return [list(w) for w in mapxml.hidden_ways(mapxml.rooms_of(mapxml.default_map()))]
     except OSError:

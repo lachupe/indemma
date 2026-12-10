@@ -13,8 +13,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import paint_stage  # noqa: E402
-from bake.grid import FINE  # noqa: E402
-from bake.world_io import WorldFolder, read_raster  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.shared.world_io import WorldFolder, read_raster  # noqa: E402
 
 BOX = {"west": 0, "east": 15, "south": 0, "north": 7}
 

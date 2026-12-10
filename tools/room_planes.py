@@ -35,13 +35,13 @@ import numpy as np
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule
+from bake.shared import exit_rule
 from bake import planes_faces as pf
 from bake import surface_bake as sb
 from bake import landform_field as lf
-from bake import solver
+from bake.shared import solver
 import word_cliffs
-from bake.grid import TUNING
+from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
 W_STEP_STAY = float(TUNING["step_stay"])   # the lower room of an up/down step between neighbours keeps its floor: the
@@ -300,7 +300,7 @@ def wall_freed(ineq, uppers):
 def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
     """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
-    from bake.common import Clock
+    from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
     rep = {}
     C = sb.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
@@ -882,7 +882,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                                  rep["moved"]["p99"], rep["moved"]["max"], rep["seconds"]))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
-    # the planes leave the solve on their grids (ADR 0260, bake/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
+    # the planes leave the solve on their grids (ADR 0260, bake/shared/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
     # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
     keep_own = set(stepped) | set(floors)
     for i, (h, gx, gy) in list(planes.items()):

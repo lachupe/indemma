@@ -22,8 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "bake")]
 import test_transform_edges as edges_test  # noqa: E402
-from bake import manifest, recipe, transform_edges, transform_layout_rooms  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake import recipe, transform_edges, transform_layout_rooms
+from bake.shared import manifest  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 MAP = "/m/map.xml"
 

@@ -18,7 +18,8 @@ from collections import defaultdict
 
 import numpy as np
 
-from bake import common, edge_pieces
+from bake import edge_pieces
+from bake.shared import common
 from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn, side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
@@ -70,7 +71,7 @@ def model_rooms(world, edges):
 
 
 from bake import folk as _folk  # noqa: E402
-from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
+from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
 WALL_OUT = 0.9              # Smial.WALL_OUT: MapRoof grows each room's rectangle by it before it fits the model (build_turf_model())
 HOUSE_TALLEST = _folk.size_of("")["one_storey"]  # FolkSize.one_storey("") (data/folk_sizes.json, the default folk; SmialModel): no house model stands taller
 _BOUNDS = {}
@@ -85,7 +86,7 @@ def model_size(path):
     import json
     import os
     import struct
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     out = None
     try:
         with open(os.path.join(PROJECT, str(path).replace("res://", "")), "rb") as handle:
@@ -374,7 +375,7 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
         return False
     if not ends or e.get("kind") not in ("closed", "void"):
         return False
-    from bake.grid import CELL_UNITS, FINE
+    from bake.shared.grid import CELL_UNITS, FINE
     (x0, y0), (x1, y1) = ends
     marks = []
     for t in (0.25, 0.5, 0.75):
@@ -427,7 +428,7 @@ def mouth_points(e, laid, ends, west, north):
     """The footprint (fine points) of the laid mouth that holds closed side `e` (under_mouth()'s three marks on its line), None for none."""
     if not laid or not ends:
         return None
-    from bake.grid import CELL_UNITS, FINE
+    from bake.shared.grid import CELL_UNITS, FINE
     (x0, y0), (x1, y1) = ends
     marks = [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
              for t in (0.25, 0.5, 0.75)]
@@ -449,7 +450,7 @@ def mouth_face(e, laid):
 def mouth_spans(g, points, west, north, step=0.25):
     """The spans (u0, u1) of side `g`'s line (its own units from its start) that lie in a mouth's footprint `points` ({(j, i)} on the fine
     grid of the land box `west`, `north`): the side's own 3-mark test made along its whole line (E21 rule 2). Pure."""
-    from bake.grid import CELL_UNITS, FINE
+    from bake.shared.grid import CELL_UNITS, FINE
     spans, start = [], None
     us = [k * step for k in range(int(math.floor(g.L / step)) + 1)] + [g.L]
     for u in us:
@@ -512,7 +513,7 @@ def off_rows(pieces, rows, ground, counts=None):
     crown) stays. `counts` gets the dropped under "off_building_rows". Pure but for `counts`."""
     if not pieces or not rows:
         return pieces
-    from bake.grid import CELL_UNITS, FINE
+    from bake.shared.grid import CELL_UNITS, FINE
     held = set().union(*rows.values())
     step = CELL_UNITS / FINE
 

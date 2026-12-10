@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import FINE
+from bake.shared.grid import FINE
 
 
 def deck_roof(plates, box, shape):

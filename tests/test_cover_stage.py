@@ -10,7 +10,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import cover_codecs as cc, cover_stage as cs  # noqa: E402
+from bake import cover_stage as cs
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 
 def reading(base=(), accents=(), state="growing"):

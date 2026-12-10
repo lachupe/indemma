@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
-from bake import game_file, godot_bytes, land_inputs as li  # noqa: E402
+from bake import land_inputs as li
+from bake.shared import game_file, godot_bytes  # noqa: E402
 
 OVERLAY = {
     "terrain": {"FIELD": {"ground_color": "666b5a"}, "SHALLOW": {"ground_color": "56615c"}},
@@ -39,7 +40,7 @@ def made_up(seed=3, wide=150, deep=130):
 
 class LandInputsTest(unittest.TestCase):
     def setUp(self):
-        from bake import store as store_mod
+        from bake.shared import store as store_mod
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.said = []
@@ -103,7 +104,7 @@ class LandInputsTest(unittest.TestCase):
         inputs = made_up()
         images = self.build(inputs)
         with tempfile.TemporaryDirectory() as folder:
-            from bake import world_io
+            from bake.shared import world_io
             world = world_io.WorldFolder(folder)
             li.export(world, inputs, images, self.said.append)
             data = world.read_bytes(li.FILE)

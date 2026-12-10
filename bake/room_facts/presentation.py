@@ -2,8 +2,8 @@
 facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
-from bake import vocab
-from bake.grid import LEVEL_HEIGHT
+from bake.shared import vocab
+from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_facts import look, sky as sky_mod, words
 from bake.room_facts.world import is_span, kind_of
 

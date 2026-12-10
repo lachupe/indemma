@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import floor_cuts as fc  # noqa: E402
-from bake.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, SOUTH_Q_SHIFT  # noqa: E402
+from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, SOUTH_Q_SHIFT  # noqa: E402
 
 
 class Clear(unittest.TestCase):

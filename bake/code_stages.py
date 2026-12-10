@@ -20,7 +20,7 @@ from __future__ import annotations
 import ast
 import os
 
-from bake import manifest
+from bake.shared import manifest
 
 ENTRY = "world_bake"
 FIRST = "read"

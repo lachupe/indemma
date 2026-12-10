@@ -14,14 +14,15 @@ import numpy as np
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from bake.land_fixture import write_land  # noqa: E402
-from bake import land_codecs  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
-from bake import game_file, keys as keys_mod, land_cells, land_cells_step, room_reading, side_banks, tile_keep  # noqa: E402
-from bake.dirty import Dirty  # noqa: E402
-from bake.world_io import as_folder  # noqa: E402
+from bake import land_cells, land_cells_step, room_reading, side_banks
+from bake.shared import game_file, keys as keys_mod, tile_keep  # noqa: E402
+from bake.shared.dirty import Dirty  # noqa: E402
+from bake.shared.world_io import as_folder  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_cells import LandCells, NoLand  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 BOX = (0, 4, -1, 1)
 

@@ -67,9 +67,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake import abrupt_face, face_line, land_codecs, words  # noqa: E402
-from bake.grid import FINE  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake import abrupt_face, face_line
+from bake.shared import land_codecs, words  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 from bake.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
 
 ROOT = PROJECT
@@ -84,7 +85,7 @@ ABRUPT_POINT = 0x40              # the point lies on an abrupt face (bake/abrupt
 VARIANT_SHIFT = 3
 VARIANTS = 4
 SOFT_ORDER = (CLAY, SANDSTONE, ICE, BANK, CHALK)     # faces.bin's family numbers 0..4 (the shader's face_kind_at())
-FAMILY_STEP = land_codecs.FAMILY_STEP        # G = FAMILY_STEP * family + VARIANT_STEP * variant + FACE_BIAS (bake/land_codecs.py)
+FAMILY_STEP = land_codecs.FAMILY_STEP        # G = FAMILY_STEP * family + VARIANT_STEP * variant + FACE_BIAS (bake/shared/land_codecs.py)
 VARIANT_STEP = land_codecs.VARIANT_STEP
 TEXELS_PER_CELL = 2              # faces.bin: 4 x 4 fine points a texel (8 units)
 SPREAD = 2                       # texels a kind runs on into texels with no tagged point
@@ -226,7 +227,7 @@ def load_rooms(world, map_path, side_table=None):
     is its compiled room_land row's (the world folder's room_land.json.gz, bake/landform_field.py)."""
     from bake import room_reading as rr
     from bake import drawn_rooms as rd
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     world = as_folder(world)
     heights = world.load("heights.json")["rooms"]
     mm = rd.load_drawn(map_path)
@@ -543,7 +544,7 @@ def faces_word(by_side):
 def load_water(world, shape):
     """(water, sea) for point_waters(): the fine points' STILL / RUNNING by water.bin's reaches (water.json), and the sea's texels of
     classes.bin (bake/sea.py's rule: the water texels joined to the box's edge through water); None where a file is missing."""
-    from bake.world_io import as_folder, read_runs, runs_labels
+    from bake.shared.world_io import as_folder, read_runs, runs_labels
     world = as_folder(world)
     water = sea = None
     if world.exists("water.json") and world.exists("water.bin"):
@@ -573,10 +574,10 @@ def mouth_sides(world):
 def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     """The faces' families of the world folder `world` (its final land), written as its faces.bin and world.json `surface.faces`, and
     each room's face sides as heights.json `faces`, where `write`. Returns the census; `rooms_out` (a dict) takes each room's face sides
-    with their reasons (the command line's --rooms). `world`: its path or a WorldFolder (bake/world_io.py; the planes stage's, held).
+    with their reasons (the command line's --rooms). `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's, held).
     `abrupt`: the abrupt faces {frozenset({a, b}): owner} (PlanesContext.abrupt_faces); None: the hills' of the world's land objects."""
     from bake import shape_checks as sc
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     world = as_folder(world)
     bits = sc.load_cuts(world)
     if bits is None:
@@ -623,7 +624,7 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
 
 
 def main(argv=None):
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world", nargs="?", default=os.path.join(ROOT, "data", "world"))
     ap.add_argument("--map", default=store_paths.map_path())

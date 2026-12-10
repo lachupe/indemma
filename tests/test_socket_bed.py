@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 
 from bake import socket_bed as sbed  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 from bake.surface_io import land_rooms_of  # noqa: E402
 
 WALK_STEP = 0.6         # side_checks.WALK_STEP: the most a walker steps up at once
@@ -332,8 +332,8 @@ class Approach(unittest.TestCase):
         self.assertEqual(sorted(r["b"] if r["a"] == self.bid else r["a"] for r in self.recs()), ["42", "53", "62"])
 
     def test_corridor_ends_at_the_door_point(self):
-        from bake import ctx
-        from bake.grid import UNIT
+        from bake.shared import ctx
+        from bake.shared.grid import UNIT
         ctx.fork_context().box = camp()["box"]          # (the points of the made-up box: the context the constraints filled)
         doors = {w["room"]: w for w in self.row["approaches"]}
         self.assertEqual({w["side"] for w in doors.values()}, {"west", "east", "north"})

@@ -6,7 +6,7 @@ import functools
 import json
 import os
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
 
 PROP_RULES = "data/props/rules.json"

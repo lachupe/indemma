@@ -15,7 +15,7 @@ import functools
 import json
 import os
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 PATH = os.path.join(PROJECT, "data", "folk_sizes.json")
 CAVE_KEYS = ("height", "plan", "way", "head")
@@ -250,7 +250,8 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
     some of its rooms (room_reading.load()); `docs`: {input path: document} (layers()); `space_rooms`: {space: [overlay key]} of the
     hand's spaces (default hand_space_rooms()); `keys`: {MMapper id: overlay key} of the whole map (default: of `mm`), which the hand's
     spaces and the unseated lines read."""
-    from bake import keys as keys_mod, regions as regions_mod
+    from bake import regions as regions_mod
+    from bake.shared import keys as keys_mod
     docs = layers() if docs is None else docs
     get = lambda rel: docs.get(rel) or {}       # noqa: E731
     rooms_of = lambda rel: get(rel).get("rooms") or {}      # noqa: E731

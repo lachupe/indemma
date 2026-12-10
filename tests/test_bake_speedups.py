@@ -21,7 +21,8 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake import planes_faces as pf  # noqa: E402
-from bake import arda, arda_cache, shapefile, warp  # noqa: E402
+from bake import arda, arda_cache, warp
+from bake.shared import shapefile  # noqa: E402
 
 
 def a_world(folder):
@@ -544,7 +545,7 @@ class OutOfOrderCommit(unittest.TestCase):
     def run_world(self, jobs):
         import numpy as np
         import planes_faces_stage as pfs
-        from bake.tile_order import CommitOrder
+        from bake.shared.tile_order import CommitOrder
         tiles = self.tiles()
         w = self.world()
         seq = []
@@ -575,7 +576,7 @@ class OutOfOrderCommit(unittest.TestCase):
         self.assertEqual(json.dumps(wn), json.dumps(w1))
 
     def test_in_order_leaves_nothing_to_do(self):
-        from bake.tile_order import CommitOrder
+        from bake.shared.tile_order import CommitOrder
         doc = {"reaches": [], "steps": [], "rooms": {}}
         order = CommitOrder(lambda: doc, {})
         for k in range(3):
@@ -591,7 +592,7 @@ class Noise(unittest.TestCase):
 
     @staticmethod
     def int64_noise(px, py):
-        from bake.noise import _lattice
+        from bake.shared.noise import _lattice
         fx, fy = np.floor(px), np.floor(py)
         i, j = fx.astype(np.int64), fy.astype(np.int64)
         tx, ty = px - fx, py - fy
@@ -602,7 +603,7 @@ class Noise(unittest.TestCase):
         return top + ((c + (d - c) * tx) - top) * ty
 
     def test_the_same_floats(self):
-        from bake.noise import value_noise
+        from bake.shared.noise import value_noise
         rng = np.random.default_rng(7)
         for scale in (1.0, 300.0, 1e5, 3e6):
             x, y = rng.uniform(-scale, scale, 20000), rng.uniform(-scale, scale, 20000)
@@ -644,7 +645,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_the_key_does_not_hold_the_worker_count(self):
         import inspect
-        from bake import surface_resume
+        from bake.shared import surface_resume
         self.assertNotIn("workers", inspect.signature(surface_resume.key_of).parameters)
         inputs = self.inputs([])
         self.assertEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(dict(inputs), "quick", None))
@@ -652,7 +653,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_a_reordered_restore_gives_the_same_key(self):
         """FIX.341: the miniatures came in `spaces` order, which a snapshot restore changes; an equal dict in another order missed."""
-        from bake import surface_resume
+        from bake.shared import surface_resume
         spaces = {"7": {"rooms": ["30", "10"]}, "2": {"rooms": ["20", "5"]}}
         restored = {"2": {"rooms": ["5", "20"]}, "7": {"rooms": ["10", "30"]}}
         self.assertEqual(surface_resume.miniatures_of(spaces), {"5": "2", "10": "7", "20": "2", "30": "7"})
@@ -663,7 +664,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_a_miss_names_the_parts(self):
         import tempfile
-        from bake import surface_resume
+        from bake.shared import surface_resume
         inputs = self.inputs([])
         parts = surface_resume.parts_of(inputs, "quick", None)
         said = []
@@ -762,14 +763,14 @@ class StampResume(unittest.TestCase):
 
     def run_stage(self, folder, in_spaces=None):
         from bake import fine_stage as fs
-        from bake import surface_resume
+        from bake.shared import surface_resume
         args, solved = self.inputs()
         if in_spaces is not None:
             args[5] = in_spaces
         solved["resume"] = folder
         handed, said = [], []
         stub = lambda solved_, *rest: handed.append(surface_resume._pickled([dict(solved_), list(rest)])) or {"fine": rest[-2]}
-        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.common.log", said.append):
+        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)
         return handed, surface_resume._pickled([solved, list(out)]), said
 
@@ -784,7 +785,7 @@ class StampResume(unittest.TestCase):
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
         from bake import fine_stage as fs
-        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.common.log", lambda m: None):
+        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.shared.common.log", lambda m: None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 
@@ -820,7 +821,7 @@ class StampResume(unittest.TestCase):
                 return dict.__contains__(self, key)
         solved = Recording(plain)
         before = dict(solved)
-        with mock.patch("bake.common.log", lambda m: None):
+        with mock.patch("bake.shared.common.log", lambda m: None):
             state = fs.fine_stamp(*args, solved)
         self.assertEqual(dict(solved), before)
         self.assertLessEqual(read, set(fs.STAMP_READS))
@@ -847,11 +848,12 @@ class StorySweeps(unittest.TestCase):
 
     def test_the_same_solve(self):
         import pickle
-        from bake import native, story
+        from bake import story
+        from bake.shared import native
         if shutil.which(os.environ.get("CC") or "cc") is None and shutil.which("gcc") is None:
             self.skipTest("no C compiler: the bake runs the Python loop")
         # a compiler exists: a kernel that does not build is a failure (BAKE.22), with the compiler's own words
-        from bake.native_cache import status
+        from bake.shared.native_cache import status
         self.assertIsNotNone(native.story_sweeps(), status("story_sweeps"))
         for seed in range(6):
             base, springs, held, inequalities, unions, shifts, free = self.problem(seed)
@@ -932,7 +934,7 @@ class WorkerCountTest(unittest.TestCase):
 
     def test_pmap_is_the_same_for_every_worker_count(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import ctx
+        from bake.shared import ctx
         items = list(range(257))
         want = [v * v + 1 for v in items]
         for workers in (1, 2, 3, 5, 8):
@@ -940,14 +942,14 @@ class WorkerCountTest(unittest.TestCase):
 
     def test_chunks_keep_the_order(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import ctx
+        from bake.shared import ctx
         items = list(range(101))
         for n in (1, 2, 7, 16):
             self.assertEqual([v for part in ctx.chunks(items, n) for v in part], items)
 
     def test_planes_tuning_is_in_the_recipe(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import grid
+        from bake.shared import grid
         tuning = grid.planes_tuning()
         for key in ("step_stay", "wall_agree", "wall_share", "wall_most", "wall_stay", "wall_walk", "wall_against", "fact_amount"):
             self.assertIn(key, tuning)

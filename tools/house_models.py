@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 
 import gem_spec  # noqa: E402
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 BLENDER = paths.machine("BLENDER_BIN")   # machine.conf BLENDER_BIN (tools/machine.sh)
 KEEP = os.path.join(os.path.dirname(ROOT), "keep", "meshy", "houses-1123")

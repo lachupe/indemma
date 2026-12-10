@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import re
 
-from bake import vocab
+from bake.shared import vocab
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)

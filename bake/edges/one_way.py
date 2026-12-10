@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.room_facts import words
 from bake.room_facts.catalogue import OPPOSITE
 

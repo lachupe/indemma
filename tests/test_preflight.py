@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import preflight  # noqa: E402
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 MAP = paths.map_path()
 
@@ -51,7 +51,7 @@ class Tier(unittest.TestCase):
         self.assertEqual(preflight.classify("def test_sum(self): self.assertEqual(1 + 1, 2)", names), "no data")
 
     def test_the_baked_names_come_from_the_bake_manifest(self):
-        from bake import manifest
+        from bake.shared import manifest
         self.assertLessEqual(set(manifest.OUTPUTS), set(self.names))
         self.assertIn("readings_sides.json", self.names)
         self.assertNotIn("found.json", self.names, "the found layer is refreshed before the preflight: current, not baked")

@@ -46,20 +46,21 @@ import os
 
 import numpy as np
 
-from bake import abrupt_face, building_fronts, face_line, gem_fronts, land_codecs, mouth_frames, mouth_relief, mouth_water, vocab
-from bake.grid import FINE, UNIT, east_cells, north_cells
-from bake.noise import smoothstep, value_noise
+from bake import abrupt_face, building_fronts, face_line, gem_fronts, mouth_frames, mouth_relief, mouth_water
+from bake.shared import land_codecs, vocab
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells
+from bake.shared.noise import smoothstep, value_noise
 
 RAISING = ("rock_face", "outcrop", "fissure", "hump")
 ROCK = ("rock_face", "outcrop", "fissure")          # the values that are rock (cut faces, rock paint); a hump is earth
 BANK = "bank"                                       # an opening in a water room's shore: no stamp, a terrace at the water's level (lay_bank())
 SEATED = RAISING + (BANK,)                          # the values this stage seats (mouth_seats.json; CaveMouth.SEATED)
-from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; src/shared/*/grid.gd LEVEL_HEIGHT)
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; src/shared/*/grid.gd LEVEL_HEIGHT)
 RISE = LEVEL_HEIGHT * 0.66                          # units: the land behind the way stands this far over the floor (CaveMouth.RISE)
 LIP = 1.0                                           # units: the land just past the room's edge stands at most this over its floor
 TOLERANCE = 0.1                                     # units: the land is stored in half floats
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units to a cell)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units to a cell)
 FOOT_MID = 3.4                                      # units past the side where the foot line stands on average ...
 FOOT_SHARE = 0.4                                    # ... wandering by this share of face_line's meander (3.5 units): 2.0 to 4.8 past
 FOOT_LEAST = 1.8                                    # units: nothing is raised nearer the side (the front stays at the floor)
@@ -1287,7 +1288,7 @@ def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof,
 
 
 def report_path():
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.reports("world-bake"), "mouth_land.json")
 
 
@@ -1358,7 +1359,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A)."""
     from bake import planes_faces as pf
-    from bake.world_io import as_folder, read_raster
+    from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     edges = edges_of(world)
     sites = world.load("sites.json") if world.exists("sites.json") else None

@@ -91,7 +91,7 @@ def faces_across(lines, rooms, ids):
     on the same storey (`rooms`: {id: {"x", "y", "z", "exits" [(direction, [targets], flags)]}}): `up`, the room across over the line's room
     by the line's height; `down`, under it. A way between the two (either way, as a `set_in` against an exit) wins: no bound (1197's one-way
     south into the river 1199 across 1199's north face line)."""
-    from bake import vocab
+    from bake.shared import vocab
     from bake.face_line import OUT                       # a side's letter -> its step out of the room (east, north)
     letter_of = vocab.letters(4)
     at = {(rooms[i]["x"], rooms[i]["y"], rooms[i]["z"]): i for i in ids if i in rooms}

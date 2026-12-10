@@ -22,7 +22,7 @@ import os
 
 import numpy as np
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 BANK_STEP = 1.0                                     # units between the seats tried along the side and out from it
 UNDER = "under"                                     # mouth_land.UNLAID's keys of the exclusions
 FALLS = "falls"
@@ -61,7 +61,7 @@ def falls_sides(root=None, rooms=None):
     if not sides:
         return {}
     if rooms is None:
-        from bake import mapxml
+        from bake.shared import mapxml
         rooms = {str(r.id): str(r.server) for r in mapxml.rooms_of(mapxml.default_map())}
     return {rid: sides["mume:%s" % server] for rid, server in rooms.items() if "mume:%s" % server in sides}
 

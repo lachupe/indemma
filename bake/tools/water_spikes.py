@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake.water_spikes import BED_OVER, OVER_LEAST, spikes
 
 

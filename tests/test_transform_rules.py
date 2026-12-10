@@ -28,8 +28,9 @@ from bake.tools import pieces_proof  # noqa: E402
 import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
-from bake import landform_facts, manifest, transform, transform_people  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake import landform_facts, transform, transform_people
+from bake.shared import manifest  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -210,7 +211,7 @@ class Rules(unittest.TestCase):
                    changes=(FILES[1],))
 
     def test_a_changed_step_max_changes_the_facts(self):
-        """data/world/bake.json's heights.step_max (bake.grid.STEP_MAX, as landform_facts took it at import), no piece changed (F2)."""
+        """data/world/bake.json's heights.step_max (bake.shared.grid.STEP_MAX, as landform_facts took it at import), no piece changed (F2)."""
         v = 3.0
         self.check("step-max", data=(
             mock.patch.object(landform_facts, "STEP_MAX", v),
@@ -221,12 +222,12 @@ class Rules(unittest.TestCase):
 
     def test_every_data_file_the_facts_step_opens_is_a_bake_input(self):
         """The facts step computes the whole map every run, so a data table it reads is covered when the bake reruns it: the bake's
-        stale check (bake/manifest.py INPUTS) must name every file under data/ it opens (an open() audit of one run)."""
+        stale check (bake/shared/manifest.py INPUTS) must name every file under data/ it opens (an open() audit of one run)."""
         d = os.path.join(self.tmp.name, "audit")
         os.makedirs(d)
         script = ("import os, sys\nopened = []\n"
                   "sys.addaudithook(lambda ev, a: opened.append(a[0]) if ev == 'open' and isinstance(a[0], str) else None)\n"
-                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake import transform\nfrom bake.store import Store\n"
+                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake import transform\nfrom bake.shared.store import Store\n"
                   "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
                   "print('\\n'.join(sorted(set(os.path.abspath(p) for p in opened))))\n") % (
             ROOT, os.path.join(ROOT, "tools"), os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),

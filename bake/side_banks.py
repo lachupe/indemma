@@ -2,8 +2,8 @@
 row of the first room beside that side), resolved once with the rooms beside each side as the layout holds them (the `layout_room` pieces,
 bake/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
 (the planes stage's own file), and puts one piece of kind `side_bank` a room keyed `<stage>:room` (stage `land`, `world`, or `bake` for the
-tiers with no tile pieces, bake/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece keyed `<stage>` saying the stage was made. The edge step reads those pieces; the world
-folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/game_rows.py), which the game reads, are
+tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece keyed `<stage>` saying the stage was made. The edge step reads those pieces; the world
+folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
 
     python3 -m bake.side_banks --map=M --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 
-from bake.world_io import as_folder
+from bake.shared.world_io import as_folder
 
 NAME = "side_bank"
 KIND = "side_bank"
@@ -76,8 +76,9 @@ def table(banks, beside):
 
 def beside_of(d, map_path):
     """{room id: its beside lists} of the `layout_room` pieces `d` (a Dirty declaring them) reads."""
-    from bake import keys as keys_mod, room_reading
-    from bake.store import load
+    from bake import room_reading
+    from bake.shared import keys as keys_mod
+    from bake.shared.store import load
     ids = {key: str(mm_id) for mm_id, key in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     views = {key: load(data) for key, data in d.all_bytes(LAYOUT).items() if key != META}
     if not views:
@@ -89,7 +90,7 @@ def beside_of(d, map_path):
 
 
 def run(folder, map_path, stage, store=None, say=print, export=True):
-    from bake.dirty import Dirty
+    from bake.shared.dirty import Dirty
     world = as_folder(folder)
     d = Dirty(NAME, INPUTS, store=store)
     try:
@@ -117,7 +118,7 @@ def put(stage, made, d, say):
 
 def rows_of(stage, pieces):
     """{room id: [w, n, e, s]} of the stage's `side_bank` pieces `pieces` {key: bytes}."""
-    from bake.store import load as parse
+    from bake.shared.store import load as parse
     prefix = stage + ":"
     return {key[len(prefix):]: parse(data) for key, data in pieces.items() if key.startswith(prefix)}
 
@@ -130,7 +131,7 @@ def read_rows(stage, pieces):
 
 
 def write(world, made):
-    from bake import game_rows, godot_variant
+    from bake.shared import game_rows, godot_variant
     doc = {"schema": SCHEMA, TABLE: {rid: made[rid] for rid in sorted(made)}}
     world.write_bytes(FILE, (json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"))
     world.write_bytes(godot_variant.twin_name(FILE), game_rows.file_of(FILE, doc))
@@ -143,7 +144,7 @@ def main(argv=None):
     parser.add_argument("--stage", required=True, help="the pieces' stage: land (stage 1) or world (the shipped land)")
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
-    from bake.store import Store, store_path
+    from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
         run(a.land, a.map, a.stage, store, export=False)

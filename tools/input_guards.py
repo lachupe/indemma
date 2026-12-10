@@ -21,8 +21,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths  # noqa: E402  (the repo root and the store's map)
-from bake import map_seed  # noqa: E402
+from bake.shared import paths  # noqa: E402  (the repo root and the store's map)
+from bake.shared import map_seed  # noqa: E402
 
 ROOT = paths.ROOT
 

@@ -15,7 +15,7 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake import mountain, surface_bake, surface_io  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests import test_bake_manifest, test_mountain_blocks  # noqa: E402
 
 

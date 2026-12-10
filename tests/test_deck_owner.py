@@ -72,7 +72,7 @@ class Shipped(unittest.TestCase):
             doc = json.load(handle)
         if "deck_fronts" not in doc:
             self.skipTest("the world was baked before fact room.deck (NEEDS BAKE)")
-        from bake import paths
+        from bake.shared import paths
         from bake import room_reading as rr
         if not os.path.exists(paths.map_path()):
             self.skipTest("no map")

@@ -217,7 +217,7 @@ def open_height(row):
 def frames_of(rows, looks, rows_table=None):
     """Each seated mouth's frame (pick(): the model and its scale by the mouth's kind, its pocket and its style), by "room:side"; and the seated mouths no model fits ("frame: none fits", the game draws the plain frame). `looks`: way key
     -> its reading (mouth_looks())."""
-    from bake import vocab
+    from bake.shared import vocab
     rows_t = table() if rows_table is None else rows_table
     names = vocab.names(4)
     found, none = {}, []

@@ -10,7 +10,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.grid import FINE  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 from bake.surface_paint import PLATE_NOISE, plate_share  # noqa: E402
 from bake.surface_plates import centre_points  # noqa: E402
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 
-from bake import game_defaults
+from bake.shared import game_defaults
 from bake.edges import checks, doors, portals
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES

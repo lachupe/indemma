@@ -68,11 +68,11 @@ import re
 import statistics
 import sys
 
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
-from bake import map_seed  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 SIX = 'nesudw'
 COMPASS = frozenset('nesw')
@@ -84,9 +84,9 @@ BLANK = ('*', '*')
 RANK = {'high': 2, 'medium': 1, 'low': 0}
 
 
-# --- Keys: the overlay's, now bake/keys.py (RoomKey, MapCatalogue.index_fingerprints()) -----------------
+# --- Keys: the overlay's, now bake/shared/keys.py (RoomKey, MapCatalogue.index_fingerprints()) -----------------
 
-from bake.keys import LETTER, file_hash, fingerprint_text, overlay_keys  # noqa: E402,F401  (moved to bake/keys.py)
+from bake.shared.keys import LETTER, file_hash, fingerprint_text, overlay_keys  # noqa: E402,F401  (moved to bake/shared/keys.py)
 
 
 # --- The two maps as the matcher reads them ----------------------------------------------------------------

@@ -320,7 +320,7 @@ class Gate(Scratch):
         self.assertIn("docs: 1 text file(s) only: no test", said)
         self.assertIn("dry run: nothing was run", said)
         (self.repo / "data/overlays").mkdir(parents=True, exist_ok=True)
-        (self.repo / "data/overlays/heights_hand.json").write_text("{}\n")      # a bake input (bake/manifest.py)
+        (self.repo / "data/overlays/heights_hand.json").write_text("{}\n")      # a bake input (bake/shared/manifest.py)
         code, said = self.gate("--dry-run")
         self.assertEqual(code, 0, said)
         self.assertIn("plan = bake", said)

@@ -7,7 +7,7 @@ import json
 import os
 
 from bake import model_doors, wall_kits
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake.model_pool import godot_hash
 from bake.room_facts import overlay, presentation as p, words
 

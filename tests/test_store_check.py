@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import store_check  # noqa: E402
-from bake import map_seed, paths as store_paths  # noqa: E402
+from bake.shared import map_seed, paths as store_paths  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 

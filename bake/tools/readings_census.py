@@ -16,7 +16,7 @@ import re
 import sys
 
 from bake import room_reading as rr
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import props_registry as pr  # noqa: E402

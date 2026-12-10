@@ -210,7 +210,7 @@ LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 def in_room(anchor, frame):
     """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
     read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
-    from bake import grid
+    from bake.shared import grid
     size = anchor.get("size") or (0.0, 0.0)
     margin = frame.shape(min(float(size[0]), float(size[1])) / 2.0) if len(size) >= 2 else 0.0
     half = grid.CELL_UNITS / 2.0
@@ -280,7 +280,7 @@ def opening_field(px, py, box):
     """Units from a way's opening at plan points, negative inside: a rounded box on `box` (x0, y0, x1, y1), its edge wandering by
     OPENING_WOBBLE."""
     from bake.cave_shell.field import rounded_rect
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     x0, y0, x1, y1 = box
     hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
     d = rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * OPENING_ROUND)

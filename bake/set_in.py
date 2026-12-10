@@ -3,9 +3,9 @@ by the statement's height, as `above` rows story_begin() solves and heights.json
 back). The face and the land beyond stay the side facts' (bake/side_facts.py set_in_facts(), tools/room_planes.py)."""
 from __future__ import annotations
 
-from bake import exit_rule
+from bake.shared import exit_rule
 from bake import hand_layers
-from bake.grid import rect_overlaps
+from bake.shared.grid import rect_overlaps
 from bake.rect_points import rect_of
 
 SET_IN_SIDES = ("north", "east", "south", "west")

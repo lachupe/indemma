@@ -12,12 +12,12 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import surface_paint as sp  # noqa: E402
 from bake import trail_rooms as tr  # noqa: E402
 from bake.surface_corridors import walked_pairs  # noqa: E402
 from bake.surface_plates import RectIndex  # noqa: E402
-from bake.surface_recipe import CLASS_OF  # noqa: E402
+from bake.shared.surface_recipe import CLASS_OF  # noqa: E402
 
 TRAIL_KIND = 0.45          # the kind from which the land draws a trail's width (surface_paint.path_half())
 COMPASS = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}

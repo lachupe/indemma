@@ -19,10 +19,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np
 
 from bake.area_solve import area_land, texel_runs
-from bake.common import WATERY
-from bake.fine import derived_coarse, fine_field
-from bake.fineio import read_fine, write_fine
-from bake.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
+from bake.shared.common import WATERY
+from bake.fine import fine_field
+from bake.shared.world_io import derived_coarse
+from bake.shared.fineio import read_fine, write_fine
+from bake.shared.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
 from bake.hand import course_texels, keep_statements, level_hand_rivers, planned_ledges, read_ledges, stamp_hand_summits
 from bake.knowledge import LAYER_DEFAULTS, SOURCE_RANK
 from bake.readings import readings_settings
@@ -596,7 +597,7 @@ def check_surface(expect):
     # (a free end's last unit is round, its offsets radial: up to half a unit at the tip)
     off_line = max((way_distance(float(x), float(y)) for r in routes for x, y in r["line"][2:-2]), default=0.0)
     expect(routes and off_line < 0.3, "paint: every walked route's centre line reads as its centre from the ways (%.2f units at most, %d routes)" % (off_line, len(routes)))
-    saved = (sb.ctx.CORE, sb.ctx.OVERLAP)  # the tile size every module reads (bake/ctx.py)
+    saved = (sb.ctx.CORE, sb.ctx.OVERLAP)  # the tile size every module reads (bake/shared/ctx.py)
     try:
         sb.ctx.CORE, sb.ctx.OVERLAP = 96, 24
         other = sb.build(sb.synthetic(box, rooms, land=51.0, rivers=[river]), "release", 2, lambda m: None)
@@ -867,7 +868,7 @@ def check_pits(expect):
            "pits: unpit() fills a pocket to its spill (%.2f), keeps a draining gully, never rises over the land (%d lifted)" % (out[9, 9], lifted))
     # the water: a lake with a wandering shore in a closed hollow among rooms is no pit; unpit() and fill() leave its bed and its bank as
     # they are (its shore keeps its wander: no lake shows its rooms' cells)
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     yy, xx = np.mgrid[0:40, 0:40].astype(np.float64)
     shore = 9.0 + 3.0 * (value_noise(xx / 6.0 + 1.3, yy / 6.0 + 4.1) - 0.5) * 2.0
     lake = np.hypot(xx - 20.0, yy - 20.0) < shore

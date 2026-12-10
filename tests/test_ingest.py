@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import folk, ingest  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import map_import  # noqa: E402
 
@@ -160,9 +160,9 @@ class Ingest(unittest.TestCase):
                          "found.json: hand_space_rooms() reads its spaces, the rooms step its facts (World.up_a_tree)")
 
     def test_every_layer_the_ingest_holds_is_in_the_bakes_key(self):
-        from bake import manifest
+        from bake.shared import manifest
         unkeyed = [rel for rel in ingest.LAYERS if rel not in manifest.INPUTS]
-        self.assertEqual(unkeyed, [], "a layer a step reads is an input of the bake's key (bake/manifest.py INPUTS)")
+        self.assertEqual(unkeyed, [], "a layer a step reads is an input of the bake's key (bake/shared/manifest.py INPUTS)")
 
 
 if __name__ == "__main__":

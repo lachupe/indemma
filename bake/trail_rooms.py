@@ -16,10 +16,10 @@ import re
 
 import numpy as np
 
-from bake import exit_rule
-from bake import words
+from bake.shared import exit_rule
+from bake.shared import words
 
-# The words (built on bake/words.py's pattern(); kept here, not in words.py, which every stage from `read` imports, so that they bake only the
+# The words (built on bake/shared/words.py's pattern(); kept here, not in words.py, which every stage from `read` imports, so that they bake only the
 # paint). A room whose NAME says it is a trail: "An Overgrown Trail around the Hills", "Farm Track", "Cart Tracks through the Field", and
 # where paths or trails meet ("Joining of Paths", "Meeting of the Trails", "Intersecting Paths": MAPEDIT.802, 593, the plural was not read);
 # not a room beside, off or overlooking one ("Off the Track", "Hills above a Track", "Beside the Intersection of Trails", "Hill Overlooking a

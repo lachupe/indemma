@@ -41,7 +41,7 @@ data/vocab/cover_areas.json (the elf lands). The rules, each a function a test d
      data/vocab/road_words.json, a street's floor, its area's, its terrain's), in the region texel of its cell and the cells round it.
   7. desolation (FEAT.318, bake/desolation.py): each outdoor room's state record (kept .. razed, marks burned / blighted) sets the cover state where lc-3 gave
      none (apply_desolation()) and floors the roads' condition; cover.json rows carry it as `desolation`.
-cover.bin: RGBA8, three texels a cell across (bake/cover_codecs.py: base texel at 3c, accent texel at 3c + 1, region texel at 3c + 2), rows
+cover.bin: RGBA8, three texels a cell across (bake/shared/cover_codecs.py: base texel at 3c, accent texel at 3c + 1, region texel at 3c + 2), rows
 north to south, the world box (faces.bin's cells). cover.json: each room's record and why (basis: reading, neighbours, area, terrain), its road
 ([surface, condition, basis]; `roads` the road rooms the cover holds no record of, a town's streets), the census."""
 from __future__ import annotations
@@ -56,13 +56,13 @@ import zlib
 
 import numpy as np
 
-from bake import cover_codecs as cc
+from bake.shared import cover_codecs as cc
 from bake import cover_field
 from bake import desolation
 from bake import road_surfaces
-from bake.common import log
+from bake.shared.common import log
 from bake.falls import is_fall
-from bake.grid import FINE
+from bake.shared.grid import FINE
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -587,7 +587,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     """The cover map of the world folder `world` (a path or a WorldFolder): cover.bin, cover.json and world.json `surface.cover` written where
     `write`. Returns the census."""
     from bake import room_reading as rr
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     world = as_folder(world)
     meta = world.load("world.json")
     box = meta["box"]
@@ -659,7 +659,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         world.dump("cover.json", doc, separators=(",", ":"))
         meta = world.load("world.json")
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
-                                    "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/cover_codecs.py)",
+                                    "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
         meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
@@ -677,7 +677,7 @@ def field_window(tex, box):
 
 
 def ground_field(world, tex, box, step, workers, say):
-    from bake import ctx
+    from bake.shared import ctx
     data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
     world.write_bytes("ground_field.bin", data)
     return {"file": "ground_field.bin", "tile": cover_field.TILE, "bytes": cover_field.BYTES, "version": cover_field.VERSION,
@@ -686,7 +686,7 @@ def ground_field(world, tex, box, step, workers, say):
 
 
 def main(argv=None):
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world", nargs="?", default=os.path.join(PROJECT, "data", "world"))
     ap.add_argument("--map", default=store_paths.map_path())

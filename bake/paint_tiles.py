@@ -1,5 +1,5 @@
 """The paint tiles (bake/surface_paint.py paint_tile()) as pieces in the store, painted again only where an input piece a tile reads changed
-(FEAT.517 bake reshaping, worker B2; bake/tile_pieces.py is the rule, this file names what a paint tile reads).
+(FEAT.517 bake reshaping, worker B2; bake/shared/tile_pieces.py is the rule, this file names what a paint tile reads).
 
 A paint tile reads: its window; the plates it is handed (each plate's dict), their rooms, and for each room the rooms across its four sides
 (C.index.at(), as plate_share() looks them up); the paths it is handed; the classes' marsh weight under its window (C.paint_class_fine); and,
@@ -13,8 +13,8 @@ import zlib
 
 import numpy as np
 
-from bake import tile_pieces
-from bake.tile_pieces import digest_of
+from bake.shared import tile_pieces
+from bake.shared.tile_pieces import digest_of
 
 
 def _key(win):

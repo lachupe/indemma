@@ -4,8 +4,8 @@ import functools
 import json
 import os
 
-from bake import exit_rule, vocab
-from bake.common import PROJECT
+from bake.shared import exit_rule, vocab
+from bake.shared.common import PROJECT
 from bake.room_facts import presentation as p
 from bake.room_facts import reads, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES

@@ -59,8 +59,8 @@ import sys
 
 from bake import side_miniature as smi
 
-from bake.grid import CELL_UNITS as CELL
-from bake.paths import ROOT
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.shared.paths import ROOT
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
@@ -1084,7 +1084,7 @@ def exit_window_failures(rows):
 
 
 def run_exit_windows(world, found_path, map_path=""):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
     with open(found_path, encoding="utf-8") as handle:
@@ -1149,7 +1149,7 @@ def bands(rows):
 
 
 def run_miniatures(world, found_path, map_path=""):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
     with open(found_path, encoding="utf-8") as handle:
@@ -1384,7 +1384,7 @@ def shared_holds(rooms, edges, held, stones, together, examples=12):
 
 
 def run(world, map_path, found_path, ring=False, buildings=False):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
     with open(found_path, encoding="utf-8") as handle:
@@ -1403,7 +1403,7 @@ def run(world, map_path, found_path, ring=False, buildings=False):
 
 
 def main(argv=None):
-    from bake import mapxml, paths as store_paths
+    from bake.shared import mapxml, paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--world", default="")
     ap.add_argument("--map", default="")

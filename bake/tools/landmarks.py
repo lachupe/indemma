@@ -23,9 +23,9 @@ import sys
 
 import numpy as np
 
-from bake.grid import FINE
+from bake.shared.grid import FINE
 from bake import water_model
-from bake.world_io import read_fine_grid, read_runs, runs_labels
+from bake.shared.world_io import read_fine_grid, read_runs, runs_labels
 
 SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the ring's highest point
 SHORT = 0.05                   # units: a fact is broken where the land is more than this short of it

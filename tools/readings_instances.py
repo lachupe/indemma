@@ -40,7 +40,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 
 from bake.instance_rules import *  # noqa: E402,F401,F403  (the rule pass and its vocabularies, moved to the bake)

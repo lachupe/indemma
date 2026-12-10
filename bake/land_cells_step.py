@@ -1,6 +1,6 @@
 """The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/land_cells.py, one piece of kind `land_cells` a world
 tile keyed `<stage>:tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
-bake/tile_keep.py stage_name(); one store holds them all), and land_cells.bin exported from the stage's pieces. The land is the folder's own
+bake/shared/tile_keep.py stage_name(); one store holds them all), and land_cells.bin exported from the stage's pieces. The land is the folder's own
 rasters (the planes stage's files, read in place); the steps after read the pieces (tiles_of()).
 
     run(folder, stage, store=None) -> world.json's `land_cells` spec
@@ -8,7 +8,7 @@ rasters (the planes stage's files, read in place); the steps after read the piec
 from __future__ import annotations
 
 from bake import land_cells
-from bake.world_io import as_folder
+from bake.shared.world_io import as_folder
 
 NAME = "land_cells"
 KIND = "land_cells"
@@ -22,7 +22,7 @@ def run(folder, stage, store=None, say=print):
 
 
 def put(stage, tiles, store, say):
-    from bake.dirty import Dirty
+    from bake.shared.dirty import Dirty
     prefix = stage + ":"
     d = Dirty(NAME, [], store=store)
     try:

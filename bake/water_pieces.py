@@ -1,9 +1,9 @@
-"""The water pass as pieces of the bake store (FEAT.517 water; bake/dirty.py the contract, bake/water_bake.py the pass).
+"""The water pass as pieces of the bake store (FEAT.517 water; bake/shared/dirty.py the contract, bake/water_bake.py the pass).
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
 
-Three kinds, owned by the surface's step (bake/surface_pieces.py: one piece format, Hasher/wrap/unwrap, one transaction):
+Three kinds, owned by the surface's step (bake/shared/surface_pieces.py: one piece format, Hasher/wrap/unwrap, one transaction):
   - water_reach, key = the reach's key (water_bake.roomed_key() ...): its record (level, rooms, kind, sea, course, the slack of each
     yes/no rule that decided it). A record that changed is a line of the change log (change_lines()).
   - water_window, key "ty/tx": a window of the water's shape (WIN points, MARGIN read round it): the hash of everything the window reads
@@ -26,7 +26,7 @@ import math
 
 import numpy as np
 
-from bake.surface_pieces import Hasher, code_of, unwrap, wrap  # noqa: E402  (one piece format: B1's)
+from bake.shared.surface_pieces import Hasher, code_of, unwrap, wrap  # noqa: E402  (one piece format: B1's)
 
 KIND_REACH = "water_reach"
 KIND_WINDOW = "water_window"
@@ -253,7 +253,7 @@ def _order(key):
 def put_records(pieces, records):
     """The reach records put as pieces of the surface's store (kind water_reach, key the reach's key; surface_pieces.Pieces, one step, one
     transaction with the surface's other pieces). Returns the change log's lines against the records kept (change_lines())."""
-    from bake.store import canon, load
+    from bake.shared.store import canon, load
     kept = pieces.kept(KIND_REACH)
     old = {k: load(v) for k, v in kept.items()}
     for key, rec in sorted(records.items()):
@@ -264,7 +264,7 @@ def put_records(pieces, records):
 # =============================================================================================================================
 # The equality rule (the user, 2026-12-05: "I'd soften the rule to 'same holding given threshold and deviations margin'")
 # =============================================================================================================================
-from bake.solver import DEVIATION_MARGIN, THRESHOLD  # noqa: E402  (the height grid's one owner, feat/pc-grid)
+from bake.shared.solver import DEVIATION_MARGIN, THRESHOLD  # noqa: E402  (the height grid's one owner, feat/pc-grid)
 
 
 def water_equal(cold, inc, h_cold=None, h_inc=None, label=None):

@@ -20,11 +20,11 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import constraint_pieces as cp  # noqa: E402
-from bake import ctx  # noqa: E402
+from bake.shared import ctx  # noqa: E402
 from bake import surface_bake as sb  # noqa: E402
-from bake import surface_pieces as sp  # noqa: E402
+from bake.shared import surface_pieces as sp  # noqa: E402
 from bake.ridge_lips import line_cuts, lip_lines  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from bake.surface_corridors import corridor  # noqa: E402
 from bake.surface_cuts import room_cuts  # noqa: E402
 from bake.surface_plates import plate_rule  # noqa: E402

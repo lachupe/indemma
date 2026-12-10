@@ -34,9 +34,9 @@ import zlib
 
 import numpy as np
 
-from bake.world_io import as_folder, inflate, read_raster, read_runs, runs_labels, runs_mask
-from bake import grid, land_codecs
-from bake.common import is_deck
+from bake.shared.world_io import as_folder, inflate, read_raster, read_runs, runs_labels, runs_mask
+from bake.shared import grid, land_codecs
+from bake.shared.common import is_deck
 
 FIN = 0.5
 CORRIDOR_REACH = 4      # points: the land beside a room's own walked corridor is measured against the corridor this far off its centre line

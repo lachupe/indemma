@@ -332,7 +332,7 @@ def summary(old, new, limit=12):
 # the command
 # ----------------------------------------------------------------------------------------------------------------------------------
 def out_dir():
-    from bake import paths
+    from bake.shared import paths
     return os.path.join(paths.storage(), "asset-list")
 
 
@@ -353,7 +353,7 @@ def cmd_build(a):
         return 2
     map_path = a.map
     if not map_path:
-        from bake import paths
+        from bake.shared import paths
         map_path = paths.map_path()
     folder = a.out or out_dir()
     old = read(os.path.join(folder, "latest.json.gz"))

@@ -7,7 +7,7 @@ import os
 import re
 import sys
 
-from bake.common import PROJECT, TOOLS as HERE, log, sha1_of
+from bake.shared.common import PROJECT, TOOLS as HERE, log, sha1_of
 
 
 # --- The knowledge layer: facts into the solve ---------------------------------------------------
@@ -209,7 +209,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
         return give_up("%s was made from another map than the match" % os.path.basename(paths["facts"]))
     # The overlay's keys (mume:<server id>, fp:<fingerprint>), by the matcher's own rule, not a copy of it.
     from bake import pandora_match
-    from bake import keys as room_keys
+    from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}
     id_of = {key: i for i, key in key_of.items()}

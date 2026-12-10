@@ -1,0 +1,116 @@
+"""The one landform lexicon (FEAT.226): data/vocab/landform_words.json read for the bake and the tools. No module keeps a private list of
+landform words; tests/test_one_land_owner.py forbids new ones.
+
+    from bake import lexicon
+    lexicon.words("hill")              # the words of a form, a tuple
+    lexicon.pattern("hill", "ridge")   # one compiled whole-word, case-blind regex of those forms' words (no form: every form)
+    lexicon.hill_name()                # the regex of the hill forms (HILL_FORMS): "is this room named for a hill?"
+    lexicon.name_facts("Top of a Hill")    # {"forms": ["hill"], "words": {"hill": "hill"}} or None (land_compile's name_facts)
+    lexicon.family("hilltop")          # "high" / "low" / "cut" / "under" / "built" / None: one land or different land
+    lexicon.separator()                # the natural separators' regex (side_compose, bake/tools/separator_audit.py)
+    lexicon.CANYON_FORMS               # the forms that make a room a canyon member (FEAT.227)
+    lexicon.canyon_word("narrow")      # one regex of a `canyon_words` group (deep, shallow, narrow, wide, overhang)
+    lexicon.FALL_DEPTH                 # {"crevice": 9.0, "cliff": 14.0, "drop": 12.0}: a fall's depth class in units (bake/falls.py)
+    lexicon.canyon_name()              # the regex of the canyon forms' words (a bridge's cut, a fall's crevice class)
+    lexicon.crest_word("knife")        # one regex of a `crest_words` group (names, knife, narrow, broad, sheer, both, top, over, drop)
+    lexicon.HILL_FORMS, lexicon.PATH
+"""
+import functools
+import json
+import os
+import re
+
+PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "vocab", "landform_words.json")
+
+
+@functools.lru_cache(maxsize=None)
+def table(path=PATH):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def forms():
+    """{form: (word, ...)} in the file's order."""
+    return {form: tuple(ws) for form, ws in table()["forms"].items()}
+
+
+def words(form):
+    return tuple(table()["forms"].get(form, ()))
+
+
+def _compile(ws):
+    return re.compile(r"\b(" + "|".join(sorted(map(re.escape, set(ws)), key=lambda w: (-len(w), w))) + r")\b", re.I)
+
+
+@functools.lru_cache(maxsize=None)
+def pattern(*names):
+    """A whole-word, case-blind regex of the words of the forms `names` (every form when none is given)."""
+    names = names or tuple(table()["forms"])
+    return _compile([w for name in names for w in words(name)])
+
+
+HILL_FORMS = tuple(table()["hill_forms"])
+
+
+def hill_name():
+    return pattern(*HILL_FORMS)
+
+
+CANYON_FORMS = tuple(table()["canyon_forms"])
+FALL_DEPTH = dict(table()["fall_depths"])
+
+
+def canyon_name():
+    """The regex of the canyon forms' words (crevice, gully, ravine, gorge, canyon and theirs)."""
+    return pattern(*CANYON_FORMS)
+
+
+@functools.lru_cache(maxsize=None)
+def canyon_word(group):
+    """A whole-word, case-blind regex of one `canyon_words` group of the lexicon (a canyon member's depth, width, overhang)."""
+    return _compile(table()["canyon_words"][group])
+
+
+@functools.lru_cache(maxsize=None)
+def crest_word(group):
+    """A whole-word, case-blind regex of one `crest_words` group of the lexicon (a crest's names, cross-section, a pass's top; Ridges A)."""
+    return _compile(table()["crest_words"][group])
+
+
+@functools.lru_cache(maxsize=None)
+def mouth_word(group):
+    """A whole-word, case-blind regex of one `mouth_words` group of the lexicon ("grand": the words that keep a cave mouth's way in grand,
+    bake/mouth_sunk.py grand())."""
+    return _compile(table()["mouth_words"][group])
+
+
+@functools.lru_cache(maxsize=None)
+def separator():
+    return _compile(table()["separators"])
+
+
+@functools.lru_cache(maxsize=None)
+def _form_patterns():
+    return tuple((form, _compile(ws)) for form, ws in sorted(table()["forms"].items()))
+
+
+def name_facts(name):
+    """{"forms": sorted forms named, "words": {form: the word found}} for a room name, or None when it names none. A hyphen splits
+    words ("Hill-top" is hill and top)."""
+    found = {}
+    low = (name or "").lower()
+    for form, regex in _form_patterns():
+        match = regex.search(low)
+        if match:
+            found[form] = match.group(1)
+    return {"forms": sorted(found), "words": found} if found else None
+
+
+@functools.lru_cache(maxsize=None)
+def _families():
+    return {w: family for family, ws in table()["families"].items() for w in ws}
+
+
+def family(word):
+    """The land family of a form name or an rr-6 landform verdict ("high", "low", "cut", "under", "built"), or None."""
+    return _families().get(word)

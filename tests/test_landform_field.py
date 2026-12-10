@@ -16,7 +16,7 @@ import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 from land_world import Room  # noqa: E402
 from bake import landform_field as lf  # noqa: E402
-from bake import solver  # noqa: E402
+from bake.shared import solver  # noqa: E402
 
 OPP = {"n": "s", "s": "n", "e": "w", "w": "e"}
 

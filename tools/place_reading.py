@@ -67,8 +67,8 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 from bake import overlay_layer  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 import space_ids  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake import vocab  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import vocab  # noqa: E402
 
 ROOT = store_paths.ROOT
 READINGS = os.path.join(ROOT, 'data', 'world', 'readings')

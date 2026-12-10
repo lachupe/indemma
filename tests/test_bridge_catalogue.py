@@ -14,8 +14,8 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import paths as store_paths  # noqa: E402
-from bake import mapxml  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 
 FIELDS = ("map_id", "name", "kind", "role", "material", "rails", "arch", "condition", "width", "features", "said", "today")
 ROLES = ("span", "junction", "platform", "spur", "stub")

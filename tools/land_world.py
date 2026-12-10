@@ -22,10 +22,10 @@ import sys
 from typing import NamedTuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
-from bake import words  # noqa: E402
+from bake.shared import words  # noqa: E402
 import land_fields  # noqa: E402
 
 ROOT = store_paths.ROOT

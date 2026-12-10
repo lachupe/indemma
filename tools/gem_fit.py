@@ -22,7 +22,7 @@ map, and these fields are APPROXIMATIONS of the bake's:
   cls            the plate's `class`
   f              the floor of heights.json `rooms` (the floor stage's), not the surface spec's `f`, which a miniature's land room may change
   realised       always False (the miniature stage's list is not saved): R1's "a miniature's room, drawn small" is therefore not found here
-  exits, terrain from the map (bake/mapxml.py)
+  exits, terrain from the map (bake/shared/mapxml.py)
   rivers         surface.json `rivers` have no points saved: R3's river test is skipped, a room of water under the bed is still found
 Rooms that are deathtraps or bridges have no entry, as in the bake. A result can differ from the bake's only where one of the above matters.
 
@@ -42,10 +42,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.common import PROJECT as ROOT  # noqa: E402
-from bake import gem_nodes, hand_layers, mapxml, socket_bed, socket_fit  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake.surface_recipe import CLASS_OF  # noqa: E402
+from bake.shared.common import PROJECT as ROOT  # noqa: E402
+from bake import gem_nodes, hand_layers, socket_bed, socket_fit
+from bake.shared import mapxml  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.surface_recipe import CLASS_OF  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 CELL = socket_bed.CELL
@@ -89,7 +90,7 @@ _MAPS = {}
 
 
 def map_rooms(map_path=None):
-    """The map's rooms (bake/mapxml.py), read once per path."""
+    """The map's rooms (bake/shared/mapxml.py), read once per path."""
     key = map_path or store_paths.map_path()
     if key not in _MAPS:
         _MAPS[key] = mapxml.read_map(key)

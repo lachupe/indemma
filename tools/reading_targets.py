@@ -48,15 +48,15 @@ import statistics
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake import map_seed  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import map_seed  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; units: a storey (planes_faces / side_facts' GRADE_UNITS))
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; units: a storey (planes_faces / side_facts' GRADE_UNITS))
 STEP = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 HINT_BLOCKED = {"cliff", "cliffs", "precipice", "escarpment", "scarp", "rock_wall", "wall", "chasm", "ravine", "gorge",
                 "drop", "edge", "ledge", "outcrop", "rock", "rocks", "boulders", "rubble", "scree", "crevasse", "fissure"}

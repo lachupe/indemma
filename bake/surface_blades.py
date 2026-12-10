@@ -8,14 +8,14 @@ import time
 
 import numpy as np
 
-from bake import ctx, native, surface_pieces
-from bake import piece_runner
-from bake.grid import FINE
+from bake.shared import ctx, native, surface_pieces
+from bake.shared import piece_runner
+from bake.shared.grid import FINE
 from bake.mountain import value_noise
-from bake.noise import smoothstep
-from bake.surface_math import _shift2, blur, circle_extreme, east_units, north_units
+from bake.shared.noise import smoothstep
+from bake.shared.surface_math import _shift2, blur, circle_extreme, east_units, north_units
 from bake.surface_paint import paint_classes_cells
-from bake.surface_recipe import BLADE_DROP, BLADE_WIDTH, UNIT
+from bake.shared.surface_recipe import BLADE_DROP, BLADE_WIDTH, UNIT
 from bake.surface_window import raster_corridors, raster_plates, window_B, window_of
 
 

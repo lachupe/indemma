@@ -28,7 +28,7 @@ import json
 import os
 
 import readings_dryrun_common as c
-from bake import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
+from bake.shared import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
 import vocab_directions as ways
 
 UNITS = {'++': 4.6, '+': 1.5, '=': 0.0, '-': -1.5, '--': -4.6}

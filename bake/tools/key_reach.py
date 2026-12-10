@@ -51,7 +51,7 @@ ENTRY_FUNCTIONS = {
 
 
 def rows_of(project):
-    with open(os.path.join(project, "bake", "manifest.py"), encoding="utf-8") as handle:
+    with open(os.path.join(project, "bake", "shared", "manifest.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     env = {}
 
@@ -88,7 +88,7 @@ def rows_of(project):
 
 
 def no_bytes_of(project):
-    with open(os.path.join(project, "bake", "manifest.py"), encoding="utf-8") as handle:
+    with open(os.path.join(project, "bake", "shared", "manifest.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     for stmt in tree.body:
         if isinstance(stmt, ast.Assign) and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id == "NO_BYTES" and isinstance(stmt.value, ast.Tuple):

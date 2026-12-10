@@ -14,8 +14,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import planes_keep  # noqa: E402
-from bake import store as store_mod  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared import store as store_mod  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 from bake.planes_context import PlanesContext, WorldKeep  # noqa: E402
 from bake.planes_keep import TileInputs, TileReadError  # noqa: E402
 

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake import room_reading as rr  # noqa: E402
 import readings_stats as rs  # noqa: E402
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 OUT_DIR = store_paths.readings_proposals()
 JOINED = os.path.join(store_paths.readings_runs(), 'proofreading', 'final', 'joined.jsonl')

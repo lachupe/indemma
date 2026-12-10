@@ -7,10 +7,10 @@ import math
 
 import numpy as np
 
-from bake import exit_rule
-from bake.noise import value_noise
+from bake.shared import exit_rule
+from bake.shared.noise import value_noise
 from bake.surface_plates import plate_sd
-from bake.surface_recipe import G_CLIMB, G_STAIR, G_WALK, STEEP_CUT, UNIT, WIDTH
+from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, STEEP_CUT, UNIT, WIDTH
 
 
 END_INSIDE = 1.0         # units: a corridor that ends at a door (corridor() `ends`) aims this far inside its plate's rim, through the door point

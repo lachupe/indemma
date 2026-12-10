@@ -23,13 +23,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_room_facts as fixture  # noqa: E402
-from bake import edge_pieces, edges, manifest, transform, transform_edges  # noqa: E402
+from bake import edge_pieces, edges, transform, transform_edges
+from bake.shared import manifest  # noqa: E402
 from bake.edges import checks, per_room  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import Layout  # noqa: E402
 from bake.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
-from bake.store import Store, Tx  # noqa: E402
+from bake.shared.store import Store, Tx  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
 MORIA = {"mume:%d" % n for n in range(101, 107)}

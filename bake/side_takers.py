@@ -29,9 +29,10 @@ import json
 import math
 import os
 
-from bake import grid, side_checks as chk
+from bake import side_checks as chk
+from bake.shared import grid
 
-CELL = grid.CELL_UNITS      # bake/grid.py: world units across a cell
+CELL = grid.CELL_UNITS      # bake/shared/grid.py: world units across a cell
 HALF = CELL / 2.0           # side_pieces.PLAN_SHIFT: a lattice corner c stands at c * CELL - HALF
 BACK_IN = 0.25              # building_fronts.BACK_IN: an inside front's back stands this far short of its side line
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}

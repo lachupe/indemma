@@ -13,10 +13,10 @@ import os
 import re
 
 from bake import edge_records
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 from bake import room_reading as rr
-from bake import vocab
-from bake.common import UnionFind
+from bake.shared import vocab
+from bake.shared.common import UnionFind
 
 ROOT = store_paths.ROOT
 TEXT_OUT = 520               # characters of the room outside's description

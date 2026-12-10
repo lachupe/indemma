@@ -9,13 +9,13 @@ import time
 
 import numpy as np
 
-from bake import ctx
-from bake.noise import smoothstep
+from bake.shared import ctx
+from bake.shared.noise import smoothstep
 from bake.surface_blades import unblade
-from bake.surface_recipe import BLADE_DROP
-from bake.surface_math import blur, circle_extreme, nearest_value
-from bake.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
-from bake.surface_pieces import unwrap
+from bake.shared.surface_recipe import BLADE_DROP
+from bake.shared.surface_math import blur, circle_extreme, nearest_value
+from bake.shared.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
+from bake.shared.surface_pieces import unwrap
 from bake.surface_solve import quick_solve, release_solve
 from bake.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
@@ -29,16 +29,16 @@ VERSION = "surface-6"
 def _value_bytes(value):
     # an object's whole dict as surface_resume reads a value (canonical(): a set by its members, an array by its bytes), so that a field
     # the hand list of surface-4 left out (a bridge's "along" and "under", a plate's "w"/"h"/"order"/"cls", an area's "wander") counts
-    from bake.surface_resume import _pickled
+    from bake.shared.surface_resume import _pickled
     return _pickled(value)
 
 
 def tile_digest(C, win, idx, B, mode, wet=None, T=None):
-    """A hash of everything a tile's solution depends on (SS-2): the code tile_job() runs (bake.manifest.code_key(), the import graph of
+    """A hash of everything a tile's solution depends on (SS-2): the code tile_job() runs (bake.shared.manifest.code_key(), the import graph of
     this module: every recipe constant, unblade, the rasters), its window and mode, the fork context's scalars, its land B, its wet and
     tension, and the whole of each constraint object it reads, the covers' floors, the mountain's share over it and the river courses
     near it (river_distance's own test)."""
-    from bake import manifest
+    from bake.shared import manifest
     y0, y1, x0, x1 = win
     h = hashlib.sha256()
 
@@ -82,7 +82,7 @@ def tile_job(job):
     kept = getattr(C, "kept_tiles", None)
     if kept is not None and mode == "release":
         # FEAT.517 B1: the tile is a piece of the store (kind surface_tile, key "ty/tx"), stamped with the hash of everything it reads
-        # (tile_digest(), bake/surface_pieces.py); a tile whose inputs hash the same is read back, any other is solved. A piece hash, never a tolerance or an area.
+        # (tile_digest(), bake/shared/surface_pieces.py); a tile whose inputs hash the same is read back, any other is solved. A piece hash, never a tolerance or an area.
         digest = tile_digest(C, win, idx, B, mode, wet, T)
         data = unwrap(kept.get(tile_key(ty, tx)), digest)
         if data is not None:
@@ -237,7 +237,7 @@ def held_core(C, ty, tx, win, owner, ctarget):
 
 
 # =============================================================================================================================
-# The tile as a piece (FEAT.517 B1, bake/surface_pieces.py): kind TILE, key "ty/tx", wrapped with tile_digest()
+# The tile as a piece (FEAT.517 B1, bake/shared/surface_pieces.py): kind TILE, key "ty/tx", wrapped with tile_digest()
 # =============================================================================================================================
 def tile_key(ty, tx):
     return "%d/%d" % (ty, tx)

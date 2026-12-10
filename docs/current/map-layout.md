@@ -56,7 +56,7 @@ Every room of the map is in it, also with Discovery mode on; the views ask `Disc
   `map compact-ids` or File > Merge's merged-in rooms break it, and such a key is reported unplaced
   (`MapCatalogue.unresolved_keys`, a load warning; `tests/hand_edits_hold_smoke.gd` fails on one).
 
-One maker, `MapCatalogue.stable_key()` (mirrored by `bake/keys.py` `overlay_keys()`). The room's fingerprint
+One maker, `MapCatalogue.stable_key()` (mirrored by `bake/shared/keys.py` `overlay_keys()`). The room's fingerprint
 (`MapCatalogue.room_fingerprint()`: the first twelve hex characters of the SHA-256 over its name, its description as the XML
 holds it, its terrain, the initials of its exits sorted and, for each, the name of the room its first `<to>` leads to; MMapper
 computes the same for its export's `fingerprint` attribute) only reads an old `fp:` key, written before FIX.915.

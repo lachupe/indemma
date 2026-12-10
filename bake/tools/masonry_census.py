@@ -11,7 +11,7 @@ import json
 import os
 import sys
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 
 def main():
@@ -19,7 +19,8 @@ def main():
     parser.add_argument("--owner", required=True)
     parser.add_argument("--out", default="")
     args = parser.parse_args()
-    from bake import keys, paths as store_paths, room_floors, room_reading as rr
+    from bake import room_floors, room_reading as rr
+    from bake.shared import keys, paths as store_paths
     from bake.cave_shell import rooms as R
     map_path = store_paths.map_path()
     edges = os.path.join(ROOT, "data", "world", "edges.json.gz")

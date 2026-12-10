@@ -43,17 +43,17 @@ import numpy as np
 
 from bake import shape_checks
 from bake import side_facts
-from bake import words
+from bake.shared import words
 from bake import side_record as sr
-from bake.grid import FINE, STEEP_MIN, STEP_MAX
-from bake.common import ENCLOSED   # noqa: F401  (side_record's exit rule names it)
+from bake.shared.grid import FINE, STEEP_MIN, STEP_MAX
+from bake.shared.common import ENCLOSED   # noqa: F401  (side_record's exit rule names it)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OVERLAYS = os.path.join(os.path.dirname(HERE), "data", "overlays")
 LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")      # MapOverlay.DEFAULTS' layers with side_kinds, lowest first
 
 # The numbers the client keeps for its look (src/runtime/ground/cliff_side.gd; tests/test_closed_sides.py keeps them equal)
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 HALF = CELL / 2.0
 CLIFF_ALONG = (-6.0, -3.0, 0.0, 3.0, 6.0)
 CLIFF_POINTS = 4
@@ -85,7 +85,7 @@ HAND_EVIDENCE = "MAPEDIT"
 
 # THE room's-own-words reading of a side (Mapedit's second review, 12 sides): a barrier word and the side's direction in one SENTENCE of the
 # room's description. The sentences are side_facts.sentences(); a diagonal ("southeast") names both its sides.
-BARRIER, LAND_WALL, BUILT_WALL = words.BARRIER, words.LAND_WALL, words.NOT_LAND_WALL      # the vocabulary is bake/words.py's
+BARRIER, LAND_WALL, BUILT_WALL = words.BARRIER, words.LAND_WALL, words.NOT_LAND_WALL      # the vocabulary is bake/shared/words.py's
 WORD_DIRECTION = {"n": re.compile(r"\bnorth", re.I), "s": re.compile(r"\bsouth", re.I),
                   "e": re.compile(r"\b(?:north[- ]?|south[- ]?)?east", re.I), "w": re.compile(r"\b(?:north[- ]?|south[- ]?)?west", re.I)}
 
@@ -497,7 +497,7 @@ def stage(rooms, world, map_path, canyons=None):
     """apply() on the world folder `world`'s final land (its height_fine.bin and cuts.bin) with the map's exits and the shipped readings.
     Returns the census {reason: sides}. The environment variable SIDE_CLOSURE_LIST names a file the changed letters are written to
     (room, side, old, new, reason a line: the review list of a trial). `canyons`: landform_field.canyon_rooms() (canyon_wall_sides())."""
-    from bake import mapxml
+    from bake.shared import mapxml
     from bake import room_reading as rr
     box = world.load("world.json")["box"]
     fine = shape_checks.load_fine(world)

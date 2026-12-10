@@ -8,10 +8,10 @@ import math
 
 import numpy as np
 
-from bake.ctx import point_cell
-from bake.grid import FINE
+from bake.shared.ctx import point_cell
+from bake.shared.grid import FINE
 from bake.surface_plates import rim_of
-from bake.surface_recipe import UNIT
+from bake.shared.surface_recipe import UNIT
 
 
 # =============================================================================================================================

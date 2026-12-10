@@ -219,7 +219,7 @@ class Stairs(unittest.TestCase):
         self.assertIn("climbed", fit.line(self.row))
 
     def test_past_a_climb_and_the_gem_is_not_drawn(self):
-        from bake.surface_recipe import G_CLIMB
+        from bake.shared.surface_recipe import G_CLIMB
         run = 1.2 * 9.0 / G_CLIMB * 0.8                                                  # (a grade past the climb's)
         out = fit.stairs([self.row], self.pairs, [self.rec("1", "2", True)],
                          lambda key, info: dict(self.rec(*key, steep=True), run=run, g_walk=1.0))
@@ -349,7 +349,7 @@ class HiddenWays(unittest.TestCase):
         self.assertNotIn("hidden", gem_spec.spec_of(row)["walls"]["front"][0])
 
     def test_either_face_of_a_way_is_hidden(self):
-        from bake import mapxml
+        from bake.shared import mapxml
         def r(i, *ex):
             return mapxml.MapRoom(i, "", "", "", 0, 0, 0, "", "", "", "", "", "", "", "", "", (), (), tuple(ex))
         rooms = [r("1", mapxml.MapExit("north", ("2",), ("DOOR",), ("HIDDEN",), None)), r("2", mapxml.MapExit("south", ("1",), ("DOOR",), (), None))]

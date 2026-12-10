@@ -1,4 +1,4 @@
-"""Pieces of a step of the land in the bake store (FEAT.517 round 2, worker G; bake/dirty.py, bake/store.py, bake/surface_pieces.py's
+"""Pieces of a step of the land in the bake store (FEAT.517 round 2, worker G; bake/shared/dirty.py, bake/shared/store.py, bake/shared/surface_pieces.py's
 piece format): a part read back where the hash of everything it reads is unchanged. A hash of the inputs, never a tolerance: a pass on a
 primed store gives the bytes a pass on an empty one gives.
 
@@ -42,7 +42,7 @@ class StepPieces:
     """The pieces of one step in one Dirty: kept() reads a kind, put() buffers, done() writes and removes the parts not met this run."""
 
     def __init__(self, step, store=None):
-        from bake.dirty import Dirty
+        from bake.shared.dirty import Dirty
         self.step = step
         self.d = Dirty(step, [], store=store)
         self.read, self.live, self.asked = {}, {}, {}
@@ -68,7 +68,7 @@ class StepPieces:
 
     def get(self, kind, key, digest):
         """The result's bytes of the piece `key` whose inputs hash is `digest`, else None (compute it, then put_result())."""
-        from bake.surface_pieces import unwrap
+        from bake.shared.surface_pieces import unwrap
         self.live_key(kind, key)
         self.asked[(kind, key)] = digest
         got = unwrap(self.kept(kind).get(key), digest)
@@ -76,7 +76,7 @@ class StepPieces:
         return got
 
     def put_result(self, kind, key, digest, data):
-        from bake.surface_pieces import wrap
+        from bake.shared.surface_pieces import wrap
         self.put(kind, key, wrap(digest, data))
 
     def done(self, say=None, prune=True):

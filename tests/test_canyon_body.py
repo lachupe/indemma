@@ -12,8 +12,8 @@ import land_sides  # noqa: E402
 import land_trench  # noqa: E402
 from land_world import Room  # noqa: E402
 from bake import landform_field as lf  # noqa: E402
-from bake import solver  # noqa: E402
-from bake.grid import STEP_MAX  # noqa: E402
+from bake.shared import solver  # noqa: E402
+from bake.shared.grid import STEP_MAX  # noqa: E402
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
 
@@ -290,7 +290,7 @@ class SlopeWords(unittest.TestCase):
     # bake/room_heights.py slope_cues(): a sentence naming one direction says its slope; one naming more under a slope's verb is read
     # clause by clause; a view (SEEN) says nothing of the ground
     def cues(self, text):
-        from bake.slope_words import slope_cues
+        from bake.shared.slope_words import slope_cues
         return slope_cues({'desc': text})
 
     def test_one_direction(self):

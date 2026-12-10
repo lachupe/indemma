@@ -27,8 +27,8 @@ import math
 import os
 import zlib
 
-from bake import vocab
-from bake.common import PROJECT
+from bake.shared import vocab
+from bake.shared.common import PROJECT
 
 PIECES = os.path.join(PROJECT, "data", "props", "imported_pieces.json")
 EDGE = 0.74             # units: the ring's inset 0.3 and its palisade run's thickness 0.44 (palisade_ring.gd INSET, LowWallRun "palisade")

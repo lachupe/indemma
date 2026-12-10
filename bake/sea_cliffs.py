@@ -14,8 +14,8 @@ import re
 
 import numpy as np
 
-from bake.common import WATERY
-from bake import vocab
+from bake.shared.common import WATERY
+from bake.shared import vocab
 
 SEA_CLIFF_LEAST = 5.0
 SEA_CLIFF_LOW = 3.0

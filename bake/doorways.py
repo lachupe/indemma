@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import exit_rule
+from bake.shared import exit_rule
 
 ACROSS_LEAST = 3        # points across a doorway at least: two cores sharing one row get a walk a body passes, not a slot between faces (8443 E)
 LINE_MOST = 16          # points between two cores offset on both axes over which their straight walk is held (the census's FAR)

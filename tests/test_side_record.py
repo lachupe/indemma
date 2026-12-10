@@ -264,7 +264,7 @@ class CheckSix(unittest.TestCase):
                 self.assertTrue(word[at + 2].isdigit(), rid)
 
     def test_letters_keep_the_exits_rule(self):
-        from bake import mapxml, paths
+        from bake.shared import mapxml, paths
         rows = self.rooms()
         map_path = paths.map_path()
         if not os.path.exists(map_path):

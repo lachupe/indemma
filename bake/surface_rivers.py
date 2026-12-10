@@ -7,12 +7,13 @@ import math
 
 import numpy as np
 
-from bake.common import log
-from bake import ctx, surface_pieces, valleys
-from bake.ctx import point_cell
-from bake.grid import FINE
+from bake.shared.common import log
+from bake import valleys
+from bake.shared import ctx, surface_pieces
+from bake.shared.ctx import point_cell
+from bake.shared.grid import FINE
 from bake.surface_plates import plate_sd
-from bake.surface_recipe import CUT_GRADE, UNIT
+from bake.shared.surface_recipe import CUT_GRADE, UNIT
 from bake.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
 
 

@@ -20,7 +20,7 @@ import os
 import random
 import re
 import sys
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 ROOT = store_paths.ROOT
 

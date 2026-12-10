@@ -567,7 +567,7 @@ class MouthFace(unittest.TestCase):
         self.assertIsNone(sm.mouth_face({"key": "5:north|"}, {}))
 
     def test_the_spans_in_the_footprint_are_the_middle_only(self):
-        from bake.grid import CELL_UNITS, FINE
+        from bake.shared.grid import CELL_UNITS, FINE
         g = side(16.0)              # x 0..16 at y 0
         west, north = 0, 0
         # the footprint: fine points of the line from x = 5 to x = 11 (the mouth 6 units wide on a 16 unit side)
@@ -588,7 +588,7 @@ class MouthHold(unittest.TestCase):
 
     @staticmethod
     def footprint(x0, x1):
-        from bake.grid import CELL_UNITS, FINE
+        from bake.shared.grid import CELL_UNITS, FINE
         return {(int(np.floor(0.5 * FINE)), int(np.floor((x / CELL_UNITS + 0.5) * FINE))) for x in np.arange(x0, x1, 0.05)}
 
     def test_a_knob_face_names_the_rock(self):

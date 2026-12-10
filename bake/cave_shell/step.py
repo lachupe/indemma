@@ -26,7 +26,7 @@ FORK_SAFE = "numpy" not in sys.modules or os.environ.get("OMP_NUM_THREADS") == "
 os.environ.setdefault("OMP_NUM_THREADS", "1")       # one thread for numpy's libraries before they load: the pool's processes are forked
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # (tools/world_bake.py: a forked OpenMP team hangs)
 
-from bake import call_cache
+from bake.shared import call_cache
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.cave_shell.field import StoreyField
 
@@ -125,7 +125,7 @@ WORKER_GB = 1.0         # memory a worker may take at most (PERF.48: the whole s
 def workers(jobs=None):
     """The pool's processes: `jobs`, else BAKE_JOBS of machine.conf (ctx.machine_jobs()), lowered so that what is free now (MemAvailable)
     keeps room for one capture Godot (GODOT_SLOT_GB of machine.conf, 8 GB by default) beside WORKER_GB a worker. At least 1."""
-    from bake import ctx, paths
+    from bake.shared import ctx, paths
     want = jobs if jobs else ctx.machine_jobs()
     try:
         with open("/proc/meminfo") as handle:
@@ -258,7 +258,7 @@ def _call(task):
     return result, time.perf_counter() - started, files
 
 
-# The task store (bake-speed 2026-12-03, bake/call_cache.py TaskStore): a storey's tasks are pure functions of their arguments (the frame as loaded,
+# The task store (bake-speed 2026-12-03, bake/shared/call_cache.py TaskStore): a storey's tasks are pure functions of their arguments (the frame as loaded,
 # a pickle; the ways as seated; the plans and aprons: "no float crosses a task but by pickle"), so each result is kept by the step's code, the
 # files its modules read when imported (IMPORT_READS) and the task's arguments, and read back when a later bake asks the same: a bake that
 # changes no cave bakes none again (the step was about 1,700 task seconds a release, 150-260 s of wall time). frame_prep() reads the map, the

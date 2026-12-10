@@ -12,11 +12,11 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake import touched  # noqa: E402
-from bake.grid import CELL_UNITS, FINE  # noqa: E402
+from bake.shared import touched  # noqa: E402
+from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
 from bake.planes_keep import MARGIN_CELLS  # noqa: E402
 from bake.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
-from bake.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
+from bake.shared.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
 
 STAGES = ("land", "world")
 
@@ -141,10 +141,10 @@ def main(argv=None):
     parser.add_argument("path", nargs="?", default=None)
     args = parser.parse_args(argv)
     if args.what == "ledges":
-        from bake.common import PROJECT
+        from bake.shared.common import PROJECT
         lines = ledge_report(args.path or os.path.join(PROJECT, "data", "world"))
     else:
-        from bake.store import store_path
+        from bake.shared.store import store_path
         lines = store_report(args.path or store_path())
     print("\n".join(lines))
     return 0

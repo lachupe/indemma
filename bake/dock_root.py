@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.common import f16_down, f16_up, is_deck
-from bake.grid import FINE, UNIT, east_units, north_units
+from bake.shared.common import f16_down, f16_up, is_deck
+from bake.shared.grid import FINE, UNIT, east_units, north_units
 
 SHARE = 0.6                 # face_line.SHARES' second: the root's bays 0 to 2 * 0.6 * WANDER = 4.2 units out (two points)
 

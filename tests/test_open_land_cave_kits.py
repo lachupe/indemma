@@ -22,7 +22,7 @@ def falls():
     """The fall deathtraps' rooms of the map (the DEATHTRAP flag, bake/falls.py is_fall() on their words): the rooms one lands and dies in."""
     from bake import falls as falls_rules
     from bake.cave_shell import rooms as shell_rooms
-    from bake import mapxml
+    from bake.shared import mapxml
     out = set()
     for r in mapxml.rooms_of(shell_rooms.default_map()):
         if "DEATHTRAP" in r.loadflags and falls_rules.is_fall(r.name, r.desc):

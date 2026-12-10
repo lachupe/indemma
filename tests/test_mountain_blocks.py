@@ -75,7 +75,7 @@ class Blocks(unittest.TestCase):
             self.assertTrue(same(build(*self.inputs, block=96), self.whole))
 
     def test_a_primed_store_gives_an_empty_store_s_bytes_after_an_edit(self):
-        from bake.store import Store
+        from bake.shared.store import Store
         coarse, water, rooms, walks, rivers = self.inputs
         edited = list(rooms)
         rect, terrain, floor = edited[5]

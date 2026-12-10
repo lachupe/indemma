@@ -28,7 +28,7 @@ from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.ways import SEAT_CLEAR
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 
 STEP = 0.5
 

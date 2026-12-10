@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from bake import hand_layers, model_pool, vocab
-from bake.common import PROJECT
+from bake import hand_layers, model_pool
+from bake.shared import vocab
+from bake.shared.common import PROJECT
 from bake.edges import door_look, doors
 from bake.room_facts import sky, words
 from bake.sides import boundary

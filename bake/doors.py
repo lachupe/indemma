@@ -20,9 +20,9 @@ import math
 
 import numpy as np
 
-from bake.grid import FINE, east_cells, north_cells
-from bake.noise import smoothstep, value_noise
-from bake import vocab  # noqa: E402
+from bake.shared.grid import FINE, east_cells, north_cells
+from bake.shared.noise import smoothstep, value_noise
+from bake.shared import vocab  # noqa: E402
 
 SIDES = {"north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0), "west": (-1.0, 0.0)}
 LETTERS = vocab.letters(4)

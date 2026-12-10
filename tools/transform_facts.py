@@ -23,7 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
 import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
-from bake.common import PROJECT  # noqa: E402
+from bake.shared.common import PROJECT  # noqa: E402
 from bake.transform import WHOLE_MAP  # noqa: E402
 
 BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
@@ -36,7 +36,7 @@ REACH = WHOLE_MAP
 SKIPPABLE = True       # no input piece changed and the code key (below: the rules' code and data tables) is equal: nothing to compute
 OUTPUT = "fact"
 ## the data tables the rules read besides pieces (the audit of tests/test_transform_rules.py: directions and terrain kinds at import, the
-## recipe's heights.step_max through bake.grid); they are part of the code key, so an edit to one computes every fact again
+## recipe's heights.step_max through bake.shared.grid); they are part of the code key, so an edit to one computes every fact again
 OUT = os.path.join(PROJECT, "data", "world", "reading_facts.json")
 
 

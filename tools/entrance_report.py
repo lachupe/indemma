@@ -300,7 +300,7 @@ def odd_family(faces, letter):
 
 PLATE = 0.6 - 0.2                                   # units behind the seat a bare opening's plate stands (PortalIcon.INSET_DARK, CaveMouth.SEAT_FRONT)
 FRAME_DARK = (0.25, 0.45, 0.6)                      # MouthFrame.FRAME_DARK_LEAST, FRAME_DARK_SHARE, FRAME_DARK_MOST: a model's plate from its front
-CUT_SLACK = 2.0 / 8.0                               # units: a crossing step of the land's cuts (bake/land_codecs.py Q_STEPS on a 2-unit edge)
+CUT_SLACK = 2.0 / 8.0                               # units: a crossing step of the land's cuts (bake/shared/land_codecs.py Q_STEPS on a 2-unit edge)
 OLD_REACH = 0.6 + 1.6 + 0.5 + 2.0                   # units behind the seat the pocket was cut to its back row before MAPEDIT.887's rule
 OPEN_BEHIND = "open cut behind the plate"
 
@@ -346,8 +346,8 @@ def census(folder, ways=()):
     import numpy as np
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from bake import mouth_frames, mouth_land as ml
-    from bake.grid import east_cells, north_cells
-    from bake.world_io import as_folder
+    from bake.shared.grid import east_cells, north_cells
+    from bake.shared.world_io import as_folder
     world = as_folder(folder)
     seats = world.load("mouth_seats.json")
     edges = []

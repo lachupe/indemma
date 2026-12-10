@@ -16,7 +16,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake.surface_recipe import G_WALK  # noqa: E402
+from bake.shared.surface_recipe import G_WALK  # noqa: E402
 from bake.water_shape import water_core_mask  # noqa: E402
 
 

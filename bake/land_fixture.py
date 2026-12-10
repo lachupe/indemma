@@ -12,8 +12,8 @@ import zlib
 
 import numpy as np
 
-from bake.fineio import write_fine
-from bake.grid import FINE as PER
+from bake.shared.fineio import write_fine
+from bake.shared.grid import FINE as PER
 
 TEXELS = 2
 
@@ -31,9 +31,9 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None, s
     and side_banks.json (with `beside` {room: [rooms beside each side]}) written by bake/land_cells_step.py and bake/side_banks.py, as
     the planes stage writes them; their pieces of `stage` are put in `store` (a throwaway store without one)."""
     from bake import land_cells_step, side_banks
-    from bake.dirty import Dirty
-    from bake.store import Store
-    from bake.world_io import as_folder
+    from bake.shared.dirty import Dirty
+    from bake.shared.store import Store
+    from bake.shared.world_io import as_folder
     west, east, south, north = box
     wide, deep = east - west + 1, north - south + 1
     os.makedirs(folder, exist_ok=True)

@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 from bake import count_bands
 
 RANK = {"ok": 0, "warn": 1, "fail": 2}

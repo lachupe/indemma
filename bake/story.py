@@ -13,11 +13,12 @@ import sys
 
 import numpy as np
 
-from bake import exit_rule
-from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs, solver, vocab
-from bake import paths as store_paths
-from bake.common import TOOLS, WATERY
-from bake.grid import FINE, rects_overlap, rects_touch
+from bake.shared import exit_rule
+from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs
+from bake.shared import solver, vocab
+from bake.shared import paths as store_paths
+from bake.shared.common import TOOLS, WATERY
+from bake.shared.grid import FINE, rects_overlap, rects_touch
 from bake.room_heights import flat_clusters
 from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
 from bake.rect_points import rect_of
@@ -34,7 +35,7 @@ HERE = TOOLS  # the tools folder (world_bake.py's HERE)
 # A room is off storey 0 only for a reason (decide_storeys()); the rest stand on the land, which the solve raises.
 STORY_STEPS = tuple((step, pattern) for _word, step, pattern in vocab.step_rows("elevation"))   # data/vocab/step_words.json, MapElevation.STEP_WORDS' file
 STORY_STEP_DEFAULT = vocab.step_default("elevation")   # MapElevation.DEFAULT_STEP: when the words say nothing
-from bake.grid import LEVEL_HEIGHT as STORY_STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+from bake.shared.grid import LEVEL_HEIGHT as STORY_STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 # fix10 (the user, 2026-10-18: "exits up&down especially on plains are not very shallow. We once introduced special step in baking, which
 # tried to amplify too shallow up&downs"; 7648 Climbing into the Grey Mountains, 101706 A Bushy Hollow): the old client rule (MapElevation's
 # MIN_DRAWN_STEP and the rule ledge, FIX.125: "the rooms separated by a vertical wall or a very steep side") gave a way up or down in the
@@ -441,7 +442,7 @@ def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, 
               "capped": sorted(({"room": r, "wanted": round(wanted[n], 3), "got": round(x[n] - start[n], 3)}
                                 for n in wanted if abs(x[n] - start[n]) >= cap[n] - 1e-6 for r in members[n]), key=lambda row: int(row["room"]) if row["room"].isdigit() else 0)}
     if kernel is None:
-        from bake import native
+        from bake.shared import native
         report["kernel_why"] = native.kernel_status("story_sweeps")["why"]
     return heights, report
 
@@ -552,7 +553,7 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
     from bake import pandora_match
-    from bake import keys as room_keys
+    from bake.shared import keys as room_keys
     keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
 
@@ -767,7 +768,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     change in place. Held rooms stand: the river's channel and any water room, a built group's rooms (flat_clusters(): one
     level), the front Portal's outside room of each space a hand stood on its floor. The hand's silent rooms
     (solve["silent"], heights.silent) are in no room's solve: each is placed after it from the rooms round it (story_listen()).
-    Returns a report with `held` (room -> why). `clock` (bake/common.py Clock, or None): each part lapped on it; `solves` (a list, or None):
+    Returns a report with `held` (room -> why). `clock` (bake/shared/common.py Clock, or None): each part lapped on it; `solves` (a list, or None):
     each story_solve()'s (sweeps, rounds) appended (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)
     note = solves.append if solves is not None else (lambda row: None)

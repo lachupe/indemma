@@ -14,8 +14,9 @@ from unittest import mock
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake import constraints_cache, paths, reads, recipe, surface_resume, tile_keep  # noqa: E402
-from bake.store import ENV as STORE_ENV  # noqa: E402
+from bake import constraints_cache, recipe
+from bake.shared import paths, reads, surface_resume, tile_keep  # noqa: E402
+from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 
 
 def args(**more):
@@ -94,13 +95,13 @@ class KeyHoldsEveryInput(unittest.TestCase):
             handle.write(text)
 
     def test_every_kept_states_code_holds_the_kernels(self):
-        from bake import manifest
+        from bake.shared import manifest
         names = {os.path.basename(f) for f in surface_resume.surface_code()}
         self.assertTrue({"story_sweeps.c", "surface_kernels.cpp", "mountain_kernels.cpp"} <= names, names)
         self.assertEqual(manifest.code_and_kernels(*surface_resume.SURFACE_CODE, stop=manifest.NO_BYTES), surface_resume.surface_code())
 
     def test_a_kernel_edit_moves_the_key(self):
-        from bake import manifest
+        from bake.shared import manifest
         key = surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1}))
         real = manifest.source_bytes
 

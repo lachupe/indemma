@@ -8,7 +8,7 @@ hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_cr
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
 compiles its own copy at the start of every run (compile_into(), world_bake.py): bake/landform_field.py reads it; the inputs (the map,
-data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/manifest.py's, so bake/needs.py sees them.
+data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/shared/manifest.py's, so bake/needs.py sees them.
 """
 import argparse
 import gzip

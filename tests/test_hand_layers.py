@@ -23,7 +23,7 @@ TOOLS = os.path.join(ROOT, "tools")
 sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(TOOLS))  # the project, for the package bake
 from bake import side_facts as sf  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import hand, hand_layers, story  # noqa: E402
 
 PROVENANCE = {"reason": "the user asked", "author": "the user", "made": "2026-10-28"}
@@ -45,7 +45,7 @@ class Layer(unittest.TestCase):
         return path
 
     def empty_seed(self):
-        from bake import map_seed
+        from bake.shared import map_seed
         folder = tempfile.mkdtemp(dir=store_paths.scratch())
         self.addCleanup(shutil.rmtree, folder)
         map_seed.write(folder, map_seed.Seed([("type", "mmapper2xml"), ("version", "1.0.0")], [], []))

@@ -13,7 +13,7 @@ from __future__ import annotations
 import collections
 
 from bake import hand_layers
-from bake.common import f16, f16_down
+from bake.shared.common import f16, f16_down
 
 ## A fall's drop where it gives none (every hand waterfall reading, the one rule: the user, 2026-10-29), and how far the top's water may
 ## rise over its floor toward the reach above it.

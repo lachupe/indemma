@@ -5,7 +5,7 @@ import os
 import re
 import unittest
 
-from bake import manifest
+from bake.shared import manifest
 
 ROOT = manifest.PROJECT
 

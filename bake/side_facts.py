@@ -27,10 +27,11 @@ import collections
 import json
 import os
 import re
-from bake import hand_layers, side_hand, words  # noqa: E402  (the hand's layers, BAKE.8)
+from bake import hand_layers, side_hand
+from bake.shared import words  # noqa: E402  (the hand's layers, BAKE.8)
 
-from bake import paths as store_paths  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 ROOT = store_paths.ROOT
 
 FOOT = 0.3                      # units a foot (planes_faces.FOOT: the user, "fifty feet" is 15)
@@ -183,7 +184,7 @@ def death_facts(room, mm):
     (bake/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
     "death": the exit says it, no word overrides it). The deathtrap itself is no body and draws nothing (tools/land_trench.py)."""
     from bake import falls as falls_
-    from bake import lexicon
+    from bake.shared import lexicon
     out = {}
     exs = room.get("exs") or {}
     if isinstance(exs, str):

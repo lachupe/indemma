@@ -1,7 +1,7 @@
 """The overlay's room keys in Python, held to the fixture the client and MMapper share (ARCH.12).
 
 tests/fixtures/room_keys.json is made-up rooms with every exit shape the fingerprint reads and the keys and own fingerprints
-expected of them. This checks bake/keys.py (what the bake keys rooms by) against it; tests/overlay_keys_smoke.gd checks
+expected of them. This checks bake/shared/keys.py (what the bake keys rooms by) against it; tests/overlay_keys_smoke.gd checks
 RoomKey and MapCatalogue, and MMapper's TestMapStorage RoomFingerprint.cpp.
 
     python3 -m unittest tests.test_room_keys
@@ -17,7 +17,7 @@ import unittest
 TOOLS = os.path.join(os.path.dirname(__file__), "..", "tools")
 sys.path.insert(0, os.path.dirname(TOOLS))
 
-from bake import keys
+from bake.shared import keys
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "room_keys.json")
 

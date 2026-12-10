@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake import rect_points  # noqa: E402
-from bake.grid import FINE, fine_points  # noqa: E402
+from bake.shared.grid import FINE, fine_points  # noqa: E402
 
 BOX = {"west": -10, "east": 10, "south": -10, "north": 10}
 

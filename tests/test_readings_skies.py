@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_skies as rs  # noqa: E402
 import props_bake as rp  # noqa: E402
 sys.path.insert(0, ROOT)
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
 

@@ -1,4 +1,4 @@
-"""FIX.925 (ADR 0212): what an exit of the map is, one rule in both languages. bake/exit_rule.py, through bake/mapxml.py's reading of
+"""FIX.925 (ADR 0212): what an exit of the map is, one rule in both languages. bake/shared/exit_rule.py, through bake/shared/mapxml.py's reading of
 the made-up map tests/fixtures/parity/exit_rule/ (a map seed) (one exit for each flag MMapper writes), answers every exit as
 tests/fixtures/parity/exit_rule.json says; tests/exit_rule_smoke.gd holds ExitRule and MapCatalogue to the same rows.
 
@@ -13,7 +13,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import exit_rule, mapxml, side_record
+from bake import side_record
+from bake.shared import exit_rule, mapxml
 from tools import mm2_xml
 
 FOLDER = os.path.join(ROOT, "tests", "fixtures", "parity")
@@ -74,7 +75,7 @@ class MapEdges(unittest.TestCase):
     """The drawn checks of the edge step's pairing (FIX.926, FIX.924) on the shipped map and data/world/edges.json.gz."""
 
     def setUp(self):
-        from bake import paths
+        from bake.shared import paths
         self.map = paths.map_path()
         if not os.path.exists(self.map):
             self.skipTest("no map (tools/store.sh pull)")

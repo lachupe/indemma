@@ -28,7 +28,7 @@ RIVER_ROUND_WANDER = 0.25
 def water_core_mask(c0, c1, c2, c3, river=False):
     """The points of the core box (columns c0..c1, rows c2..c3, half open, world fine points) a room of water's stand holds: a bool array
     (c3 - c2, c1 - c0). With `river`, a river reach's room: the narrower RIVER_ROUND shape."""
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     w, h = c1 - c0, c3 - c2
     if w <= 0 or h <= 0:
         return np.zeros((max(h, 0), max(w, 0)), bool)

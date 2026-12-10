@@ -11,10 +11,10 @@ import os
 
 import numpy as np
 
-from bake import exit_rule
-from bake.common import WATER_TERRAINS
+from bake.shared import exit_rule
+from bake.shared.common import WATER_TERRAINS
 from bake.fine import stamped_rooms
-from bake.grid import STEP_MAX
+from bake.shared.grid import STEP_MAX
 from bake.rect_points import rect_of
 
 

@@ -33,13 +33,13 @@ import time
 
 import numpy as np
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
 from bake import way_records
 
-from bake.grid import CELL_UNITS as GRID
+from bake.shared.grid import CELL_UNITS as GRID
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
@@ -55,7 +55,7 @@ class Rects:
     drawn off their cell), a room it does not list standing in its map cell; and the rooms of each (frame, storey)."""
 
     def __init__(self, world_dir):
-        from bake import mapxml
+        from bake.shared import mapxml
         with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
             table = json.load(handle)
         self.rect, self.scale = {}, {}

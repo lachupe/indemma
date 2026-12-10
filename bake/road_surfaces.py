@@ -35,7 +35,7 @@ import json
 import os
 import re
 
-from bake import cover_codecs as cc
+from bake.shared import cover_codecs as cc
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")

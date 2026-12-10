@@ -159,8 +159,8 @@ def census(folder):
     """Every row for the world folder `folder` (see the module text); also {"unmeasured": n} of frames or fronts with no points."""
     from bake import building_fronts, mouth_frames, mouth_land as ml
     from bake.tools import ground_census as gc
-    from bake.grid import east_cells, north_cells
-    from bake.world_io import as_folder
+    from bake.shared.grid import east_cells, north_cells
+    from bake.shared.world_io import as_folder
     world = as_folder(folder)
     seats = world.load("mouth_seats.json")
     meta = world.load("world.json")
@@ -168,7 +168,7 @@ def census(folder):
     plates = world.load(meta["surface"]["document"])["plates"]
     fine = np.asarray(world.fine, np.float32)
     wet_all = gc.read_wet(folder, fine)
-    from bake.world_io import read_raster
+    from bake.shared.world_io import read_raster
     spec = meta.get("classes")
     class_all = building_fronts.class_wet(read_raster(world, spec, depth=4), fine.shape) if spec and world.exists(spec["file"]) else None
     decks = (world.load("water.json").get("decks") or {}) if world.exists("water.json") else {}

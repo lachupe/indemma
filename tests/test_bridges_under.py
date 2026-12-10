@@ -20,10 +20,10 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import water_bake as wb  # noqa: E402
 from bake import bridges_under as BU  # noqa: E402
-from bake import land_codecs as LC  # noqa: E402
+from bake.shared import land_codecs as LC  # noqa: E402
 from bake import water_verdict as WV  # noqa: E402
 from bake.canyon_gorge import gorge_ends  # noqa: E402
-from bake.surface_recipe import BRIDGE_CUT_WORDS  # noqa: E402
+from bake.shared.surface_recipe import BRIDGE_CUT_WORDS  # noqa: E402
 
 
 def wet(rect, exits=()):

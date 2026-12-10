@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.edges import kit_face
 from bake.room_facts import look, presentation as p, water, words
 from bake.room_facts.catalogue import SIDES

@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import math
 
-from bake.common import WATERY
-from bake.grid import cell_texels, east_cells, north_cells
+from bake.shared.common import WATERY
+from bake.shared.grid import cell_texels, east_cells, north_cells
 
 
 def blend(prior, rooms_height, width, height, rings, keep=0.7, near=0, near_keep=1.0):

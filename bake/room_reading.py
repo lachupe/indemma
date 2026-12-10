@@ -74,11 +74,11 @@ import os
 import re
 import sys
 
-from bake import exit_rule
+from bake.shared import exit_rule
 from bake import pandora_match as pm  # noqa: E402
-from bake import mapxml, vocab  # noqa: E402
+from bake.shared import mapxml, vocab  # noqa: E402
 
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 READINGS = os.path.join(ROOT, 'data', 'world', 'readings')
 PROMPT_FILE = os.path.join(READINGS, 'prompt.md')
 SUPPLEMENT_PROMPT = os.path.join(READINGS, 'prompt-supplement.md')

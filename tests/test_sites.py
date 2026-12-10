@@ -15,7 +15,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import hand_layers, paths, sites  # noqa: E402
+from bake import hand_layers, sites
+from bake.shared import paths  # noqa: E402
 
 RATCHET = os.path.join(ROOT, "tests", "sites_ratchet.json")
 

@@ -38,7 +38,7 @@ BED_OVER = 0.05
 
 
 def load(folder):
-    from bake.world_io import WorldFolder, read_runs, runs_labels
+    from bake.shared.world_io import WorldFolder, read_runs, runs_labels
     doc = json.load(open(os.path.join(folder, "water.json")))
     try:
         return doc, WorldFolder(folder).labels

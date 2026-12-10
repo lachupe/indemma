@@ -4,12 +4,12 @@ import zlib
 
 import numpy as np
 
-from bake import cover_codecs as cc
-from bake import grid
+from bake.shared import cover_codecs as cc
+from bake.shared import grid
 from bake import land_table
-from bake.noise import cell_hash
-from bake import tile_pieces
-from bake.tile_pieces import digest_of
+from bake.shared.noise import cell_hash
+from bake.shared import tile_pieces
+from bake.shared.tile_pieces import digest_of
 
 CELL = int(grid.CELL_UNITS)
 TILE_CELLS = 16

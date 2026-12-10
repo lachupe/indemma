@@ -159,7 +159,7 @@ def under_decks(fixed=None, frames=None):
     """{room} of the rooms of water under a bridge's deck: the river a world bridge spans (heights.json `fixed`, its rows of kind
     "bridge" and their `river`, the settling's river_under()) and, in a place's own frame (the edge table's `frames`, no plates there),
     a room of water with a dry room of its frame straight over it (a deck over the water: Tharbad's On the Bridge over 11595). Pure."""
-    from bake import vocab
+    from bake.shared import vocab
     water, wet_or_under = vocab.terrain("water"), vocab.terrain("water_and_under")     # (terrain_kinds.json: the owner of the sets)
     out = {str(row["river"]) for row in (fixed or {}).values() if row.get("kind") == "bridge" and row.get("river")}
     for frame in (frames or {}).values():
@@ -255,7 +255,7 @@ def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     """drawn_table() onto the world folder's mouth_seats.json (its `drawn`), from the folder's own files: the step mouth_land.apply()
     runs after the building fronts, and the one a worker reruns over the store's inputs (`python3 -m bake.mouth_choice WORLD`)."""
     from bake import entrance_fronts, mouth_land, mouth_water
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     import gzip
     import json
     world = as_folder(world)

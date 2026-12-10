@@ -42,8 +42,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import readings_sides as rs  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
-from bake import words as word_lists  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import words as word_lists  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 TABLE = os.path.join(rr.ROOT, 'data', 'sides', 'barrier_words.json')
 LETTERS = ('n', 'e', 's', 'w')

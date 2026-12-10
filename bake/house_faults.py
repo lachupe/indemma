@@ -22,9 +22,9 @@ import sys
 import numpy as np
 
 from bake import mouth_land as ml
-from bake.grid import east_cells, north_cells
+from bake.shared.grid import east_cells, north_cells
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 TOUCH = 0.5          # units: boxes that overlap by no more than this only touch (a model's edge on another's rim)
 KINDS = ("core", "no_model", "double")
 # ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): no front is known to stand no

@@ -33,10 +33,11 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import exit_rule  # noqa: E402
-from bake import land_codecs, side_record, solver, vocab, water_model  # noqa: E402
-from bake.common import UnionFind, f16_down, is_deck  # noqa: E402
-from bake.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake import side_record, water_model
+from bake.shared import land_codecs, solver, vocab  # noqa: E402
+from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
+from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 
 ## ---- The thresholds. Each is one number here; the user's taste answers (design section 5) are one-line changes. ----
 ## How far from water the land may not stand under the water's surface (units; a point is POINT_UNITS across).
@@ -760,14 +761,14 @@ class WindowSheets:
     whose water is unchanged. The sheet is NaN at every dry point, so a piece holds the wet points' values only."""
 
     def __init__(self, pieces=None):
-        from bake.surface_pieces import code_of
+        from bake.shared.surface_pieces import code_of
         self.pieces, self.memo = pieces, {}
         self.code = code_of("bake.water_verdict")
         self.kind = pieces.kind("window") if pieces is not None else None
         self.counts = {"asked": 0, "worked": 0, "read": 0}
 
     def sheet(self, lab, model):
-        from bake.surface_pieces import Hasher
+        from bake.shared.surface_pieces import Hasher
         self.counts["asked"] += 1
         d = Hasher("water-window-1", self.code, lab.shape)
         hash_reaches(d, lab, model)
@@ -942,7 +943,7 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
         cut = (ramp & (land > want)) | short
         land[cut] = f16_down(want[cut])
         return land, int(cut.sum())
-    from bake import piece_runner
+    from bake.shared import piece_runner
     laid = piece_runner.compute("sheet_beds", todo, bed)
     for tile in todo:
         y0, x0, _, _, (ty, tx), _ = tile
@@ -959,7 +960,7 @@ from bake.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUN
 
 
 class SheetPieces:
-    """sheet_beds()'s tiles as pieces of the surface's store (FEAT.517 water; bake/surface_pieces.py, kind water_sheet, key "y0/x0"): a tile is
+    """sheet_beds()'s tiles as pieces of the surface's store (FEAT.517 water; bake/shared/surface_pieces.py, kind water_sheet, key "y0/x0"): a tile is
     read back where the hash of what it reads equals its piece's: its own land, its padded labels as the reaches' keys (water.json `key`),
     and for those reaches their level, shallow and big flags, which of them one sheet joins and which pairs a fall parts. The tiles read
     no land but their own, so each is a part of its own. `pieces` the surface's (surface_pieces.Pieces, kind water_sheet) or another step's
@@ -967,7 +968,7 @@ class SheetPieces:
     KIND = "water_sheet"
 
     def __init__(self, pieces, doc, model, origin):
-        from bake.surface_pieces import code_of
+        from bake.shared.surface_pieces import code_of
         self.pieces, self.model, self.origin = pieces, model, tuple(origin)
         self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
         self.kept = pieces.kept(self.KIND)
@@ -975,7 +976,7 @@ class SheetPieces:
         self.digests = {}
 
     def _digest(self, y0, x0, land, lab):
-        from bake.surface_pieces import Hasher
+        from bake.shared.surface_pieces import Hasher
         d = Hasher("water-sheet-1", self.code, self.origin, (y0, x0))
         d.array(np.ascontiguousarray(land, np.float32))
         hash_reaches(d, lab, self.model)
@@ -983,7 +984,7 @@ class SheetPieces:
 
     def read(self, y0, x0, land, lab):
         """The tile's points lowered when its piece holds (its land put in place), else None (solve it, then put())."""
-        from bake.surface_pieces import unwrap
+        from bake.shared.surface_pieces import unwrap
         digest = self.digests[(y0, x0)] = self._digest(y0, x0, land, lab)
         got = unwrap(self.kept.get("%d/%d" % (y0, x0)), digest)
         if got is None:
@@ -994,7 +995,7 @@ class SheetPieces:
         return n
 
     def put(self, y0, x0, land, lowered):
-        from bake.surface_pieces import wrap
+        from bake.shared.surface_pieces import wrap
         self.pieces.put(self.KIND, "%d/%d" % (y0, x0), wrap(self.digests.pop((y0, x0)), np.array([lowered], "<i8").tobytes()
                                                              + np.ascontiguousarray(land, "<f4").tobytes()))
 
@@ -1033,7 +1034,7 @@ def write(world, meta, final, doc, say=print):
 
 def load(folder):
     """The inputs of every rule from a world folder: dict of land (float16), labels (int32), box, plates, heights, doc, levels."""
-    from bake.world_io import WorldFolder
+    from bake.shared.world_io import WorldFolder
     world = WorldFolder(folder)
     with open(os.path.join(folder, "heights.json")) as handle:
         heights = json.load(handle)

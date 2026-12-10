@@ -12,14 +12,14 @@
    "owner": "src/shared/core/grid.gd:LEVEL_HEIGHT",
    "record": "",
    "readers": [
-    "bake/grid.py"
+    "bake/shared/grid.py"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "^\\s*[A-Z_]*(STOREY|LEVEL_HEIGHT|LEVEL)\\b[^=\\n]*=\\s*4\\.6\\b",
      "allow": [
-      "bake/grid.py",
+      "bake/shared/grid.py",
       "src/shared/core/grid.gd"
      ],
      "known": [],
@@ -28,7 +28,7 @@
     {
      "pattern": "^\\s*(const\\s+)?LEVEL_HEIGHT\\s*(:\\s*\\w+\\s*)?=",
      "allow": [
-      "bake/grid.py",
+      "bake/shared/grid.py",
       "src/shared/core/grid.gd"
      ],
      "known": [],
@@ -37,7 +37,7 @@
     {
      "pattern": "^\\s*(const\\s+)?(CELL|UNITS|GRID|ROOM|CELL_UNITS|CELL_SIZE)\\s*(:\\s*\\w+\\s*)?=\\s*16(\\.0)?\\b",
      "allow": [
-      "bake/grid.py"
+      "bake/shared/grid.py"
      ],
      "known": [],
      "removed_by": "FIX.800 step 4"
@@ -180,7 +180,7 @@
    ],
    "mirrors": [
     {
-     "file": "bake/keys.py",
+     "file": "bake/shared/keys.py",
      "of": "src/shared/map/map_catalogue.gd",
      "parity": "tests/test_room_keys.py"
     }
@@ -204,7 +204,7 @@
      "pattern": "LINEAGE_PREFIX\\s*\\+|['\"]mm:['\"]\\s*[+%]|['\"]mm:%|f['\"]mm:\\{",
      "allow": [
       "src/shared/map/map_catalogue.gd",
-      "bake/keys.py",
+      "bake/shared/keys.py",
       "tools/fix915_rekey.py"
      ],
      "known": [],
@@ -225,13 +225,13 @@
    "id": "words.vocab",
    "sees": "the words a room's text is read by",
    "stage": "1-2 hand and found layer",
-   "owner": "bake/vocab.py",
+   "owner": "bake/shared/vocab.py",
    "record": "",
    "readers": [],
    "mirrors": [
     {
      "file": "src/shared/core/vocab.gd",
-     "of": "bake/vocab.py",
+     "of": "bake/shared/vocab.py",
      "parity": "tests/test_vocab_parity.py"
     }
    ],
@@ -414,7 +414,7 @@
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
    "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides, written again after it)",
    "owner": "bake/hand_receipts.py:note",
-   "record": "data/world/hand_receipts.json (the bake's folder; bake/manifest.py OUTPUTS)",
+   "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
     "bake/side_frames.py",
     "bake/side_hand.py",
@@ -433,7 +433,7 @@
      ],
      "allow": [
       "bake/hand_receipts.py",
-      "bake/manifest.py"
+      "bake/shared/manifest.py"
      ],
      "known": [],
      "removed_by": "FIX.832 (one writer from the start)"
@@ -747,13 +747,13 @@
     "bake/closed_sides.py",
     "bake/doorways.py",
     "bake/settle.py",
-    "bake/keys.py",
+    "bake/shared/keys.py",
     "bake/pandora_match.py",
     "bake/room_reading.py"
    ],
    "mirrors": [
     {
-     "file": "bake/exit_rule.py",
+     "file": "bake/shared/exit_rule.py",
      "of": "src/shared/map/exit_rule.gd",
      "parity": "tests/test_exit_rule.py"
     }
@@ -763,7 +763,7 @@
      "pattern": "[\"']NO_(EXIT|MATCH)[\"']",
      "allow": [
       "src/shared/map/exit_rule.gd",
-      "bake/exit_rule.py",
+      "bake/shared/exit_rule.py",
       "tools/mm2_xml.py"
      ],
      "known": [],
@@ -846,7 +846,7 @@
    ],
    "mirrors": [
     {
-     "file": "bake/exit_rule.py",
+     "file": "bake/shared/exit_rule.py",
      "of": "src/shared/map/exit_rule.gd",
      "parity": "tests/test_exit_rule.py"
     }
@@ -2474,7 +2474,7 @@
       "bake/folk.py",
       "src/runtime/rooms/folk_size.gd",
       "src/shared/core/grid.gd",
-      "bake/grid.py",
+      "bake/shared/grid.py",
       "src/runtime/rooms/wall_pieces.gd"
      ],
      "known": [
@@ -2614,7 +2614,7 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/manifest.py"
+      "bake/shared/manifest.py"
      ],
      "known": [],
      "removed_by": "FIX.800 step 7 (a bake step ships the table)"
@@ -2640,7 +2640,7 @@
    "record": "",
    "readers": [
     "bake/city_ring.py",
-    "bake/grid.py",
+    "bake/shared/grid.py",
     "src/runtime/rooms/palisade_ring.gd",
     "src/runtime/rooms/room_ceiling.gd"
    ],
@@ -2670,7 +2670,7 @@
     "tests/test_world_bake.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)",
+   "ticket": "FIX.800 step 7a (bake/shared/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)",
    "state": "settled"
   },
   {
@@ -3092,7 +3092,7 @@
    "owner": "data/vocab/terrain_kinds.json",
    "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
    "readers": [
-    "bake/vocab.py",
+    "bake/shared/vocab.py",
     "src/shared/core/vocab.gd"
    ],
    "mirrors": [],
@@ -3698,10 +3698,10 @@
      ],
      "allow": [
       "src/shared/map/land_codecs.gd",
-      "bake/land_codecs.py"
+      "bake/shared/land_codecs.py"
      ],
      "known": [],
-     "removed_by": "FIX.807 (bake/land_codecs.py is the source; tools/gen_land_codecs.py writes the .gd and tests/test_land_codecs.py holds it)"
+     "removed_by": "FIX.807 (bake/shared/land_codecs.py is the source; tools/gen_land_codecs.py writes the .gd and tests/test_land_codecs.py holds it)"
     }
    ],
    "guards": [
@@ -4247,7 +4247,7 @@
       "tools/house_waves.py",
       "tools/model_census.py",
       "tools/asset_names.py",
-      "bake/manifest.py",
+      "bake/shared/manifest.py",
       "bake/room_facts/overlay.py"
      ],
      "known": [],
@@ -6809,8 +6809,8 @@
    "id": "world.pack_twins",
    "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
    "stage": "release world pack",
-   "owner": "bake/godot_variant.py:write_twin",
-   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/godot_variant.py TWINNED), world-pack outputs of bake/manifest.py, carried by the store push",
+   "owner": "bake/shared/godot_variant.py:write_twin",
+   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/shared/godot_variant.py TWINNED), world-pack outputs of bake/shared/manifest.py, carried by the store push",
    "readers": [
     "src/shared/map/world_pack.gd"
    ],
@@ -6838,8 +6838,8 @@
    "id": "world.row_tables",
    "sees": "what a room and an edge of the map answer in the game (a room's sky, kit, exits and look; an edge's closures, door and runs; a face's door; an exit's secret door and label), and what fills a value the bake left out of a row: the bake's defaults tables, written into the row file",
    "stage": "release world pack",
-   "owner": "bake/game_rows.py:file_of",
-   "record": "data/world/rooms.var and edges.var: row files (bake/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
+   "owner": "bake/shared/game_rows.py:file_of",
+   "record": "data/world/rooms.var and edges.var: row files (bake/shared/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
    "readers": [
     "src/shared/map/world_rows.gd",
     "src/runtime/map/baked_rooms.gd",
@@ -7690,10 +7690,10 @@
    "id": "bake.run_timings",
    "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same",
    "stage": "3-4 bake",
-   "owner": "bake/common.py:durations_line",
+   "owner": "bake/shared/common.py:durations_line",
    "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
    "readers": [
-    "bake/stage_clocks.py",
+    "bake/shared/stage_clocks.py",
     "bake/surface_bake.py",
     "bake/mountain.py",
     "bake/paint_stage.py",
@@ -8416,7 +8416,7 @@
    "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
    "owner": "bake/far_levels.py:build",
-   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
    "readers": [
     "src/runtime/world/far_levels_file.gd"
    ],

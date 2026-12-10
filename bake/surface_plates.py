@@ -9,11 +9,11 @@ import math
 import numpy as np
 
 from bake import socket_bed
-from bake.ctx import pt_of
-from bake.noise import value_noise
-from bake.grid import FINE, UNIT, rects_meet, rects_overlap
-from bake.surface_math import ang_dir, detail_of, east_units, north_units
-from bake.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
+from bake.shared.ctx import pt_of
+from bake.shared.noise import value_noise
+from bake.shared.grid import FINE, UNIT, rects_meet, rects_overlap
+from bake.shared.surface_math import ang_dir, detail_of, east_units, north_units
+from bake.shared.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
 
 

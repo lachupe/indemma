@@ -22,7 +22,7 @@ import re
 from collections import Counter, defaultdict
 
 from bake import side_one_wall, side_pieces_file, side_small
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 MODEL_PATH = re.compile(rb"res://[A-Za-z0-9_./ -]+?\.(?:glb|tscn|gltf)")
 

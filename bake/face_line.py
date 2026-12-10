@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 
 WANDER = 3.5                # units: the most a natural face's line stands off the line it is laid from (near two points of the fine grid)
 AMP_VARY = 0.4              # the share of WANDER a slow noise takes off the bays' depth (AMP_SCALE units across)

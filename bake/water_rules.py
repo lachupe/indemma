@@ -7,7 +7,7 @@ from __future__ import annotations
 import collections
 
 from bake.rect_points import drawn_at
-from bake.common import WATERY, flow_order
+from bake.shared.common import WATERY, flow_order
 
 ROUGH = frozenset({"HILLS", "MOUNTAINS"})
 

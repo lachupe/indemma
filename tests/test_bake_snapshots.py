@@ -1,4 +1,4 @@
-"""bake/snapshots.py on made-up cases (FEAT.94 C): the context's pickle keeps plain values and refuses a local function, and a run
+"""bake/shared/snapshots.py on made-up cases (FEAT.94 C): the context's pickle keeps plain values and refuses a local function, and a run
 folder records its snapshots and links the ones a --from-stage run starts from."""
 import dataclasses
 import os
@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import snapshots  # noqa: E402
+from bake.shared import snapshots  # noqa: E402
 
 ORDER_UPTO_PLANES = list(snapshots.ORDER)
 

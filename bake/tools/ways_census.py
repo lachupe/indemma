@@ -51,12 +51,12 @@ import subprocess
 import sys
 import time
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
 AGE = re.compile(r"\b(ancient|age-old|very old|old|older|ruin(?:ed|s)?|crumbl\w+|decay\w*|derelict|abandoned|weathered|worn|"
                  r"new|newly|fresh(?:ly)?|recent(?:ly)?)\b", re.I)
-from bake.grid import LEVEL_HEIGHT as STOREY
+from bake.shared.grid import LEVEL_HEIGHT as STOREY
 BRIDGE = re.compile(r"\bbridge\b", re.I)
 # the kind's installed pieces, by words in their names (S6 starts from these: reuse first)
 MODEL_WORDS = {"ladder": ("ladder",), "rope_ladder": ("ladder",), "trapdoor": ("trapdoor", "hatch"), "rope": ("rope_ladder",),
@@ -69,7 +69,7 @@ COLUMNS = ("key", "a", "b", "dir_a", "dir_b", "kind", "material", "kind_source",
 
 def area_cultures(path):
     """{map area: its prevailing culture} from place_culture.json's rooms, through the map's room keys (mume:SERVER)."""
-    from bake import mapxml
+    from bake.shared import mapxml
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms", {})
     votes = collections.defaultdict(collections.Counter)
@@ -98,7 +98,7 @@ def age_of(text):
 
 
 def census(world_dir, footprint=True, say=None):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt") as handle:
         table = json.load(handle)
     names = mapxml.read_map(mapxml.default_map())

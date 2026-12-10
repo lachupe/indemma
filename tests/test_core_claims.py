@@ -115,7 +115,7 @@ class WidenedNeighbours(unittest.TestCase):
     box = {"west": 0, "east": 3, "south": 0, "north": 3}
 
     def blocks(self, rects):
-        from bake.grid import fine_dims, fine_points
+        from bake.shared.grid import fine_dims, fine_points
         columns, rows = fine_dims(self.box)
         return {o: cc.stand_block(fine_points(r, self.box), r, self.box, columns, rows) for o, r in rects.items()}
 

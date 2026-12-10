@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import cover_codecs as cc  # noqa: E402
+from bake.shared import cover_codecs as cc  # noqa: E402
 from bake import road_surfaces as rs  # noqa: E402
 
 WORDS = rs.load_words()

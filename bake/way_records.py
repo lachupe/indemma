@@ -553,7 +553,7 @@ def seat_ground(world_dir, seated_path, say=print):
     for k, d in sorted(new):
         doc["ends"][k][d] = seated[k][d]
     write(path, doc)
-    from bake import godot_variant
+    from bake.shared import godot_variant
     godot_variant.write_twin(path)
     kinds = collections.Counter(seated[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s)" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))

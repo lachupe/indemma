@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import copy
 
-from bake import vocab, wall_kits
+from bake import wall_kits
+from bake.shared import vocab
 from bake.room_facts import overlay as overlay_mod, sky as sky_mod, words
 
 MASONRY = ("natural", "worked", "hewn")

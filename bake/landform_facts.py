@@ -15,8 +15,8 @@ gentle 1.0 grade only toward the side its `rises_toward` / `falls_toward` row na
 """
 import re
 
-from bake import vocab
-from bake.grid import STEP_MAX
+from bake.shared import vocab
+from bake.shared.grid import STEP_MAX
 
 COMPASS = re.compile(r'\b(north|south|east|west)(?:ern)?\b', re.I)
 # A capitalised compass word before a capitalised word is part of a name ('the South Downs', 'the East Road'): no side.

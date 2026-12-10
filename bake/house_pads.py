@@ -29,7 +29,7 @@ import math
 
 from bake import side_small, socket_bed
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 MARGIN = 1.0            # units: the level land round the model's drawn footprint, each side, before the slope eases away
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
 SIDES = ("north", "east", "south", "west")

@@ -22,7 +22,7 @@ import json
 import os
 import sys
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 TABLE = os.path.join(PROJECT, "data", "count_bands.json")
 VERDICTS = ("ok", "warn", "fail")

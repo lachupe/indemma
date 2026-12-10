@@ -28,7 +28,7 @@ import os
 import sys
 
 from bake import room_reading as rr
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 from bake import road_surfaces
 
 OVERLAYS = os.path.join(rr.ROOT, 'data', 'overlays')

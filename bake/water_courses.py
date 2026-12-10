@@ -8,7 +8,7 @@ import numpy as np
 
 from bake import surface_bake as S
 from bake import water_verdict
-from bake.common import f16
+from bake.shared.common import f16
 
 ## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch (points along the course).
 COURSE_DEPTH = 0.35

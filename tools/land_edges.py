@@ -22,7 +22,7 @@ import collections
 import land_looks
 from land_trench import RIM_LANDFORMS
 from land_world import HORIZONTAL, form
-from bake import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 HILL_FORMS = lexicon.HILL_FORMS

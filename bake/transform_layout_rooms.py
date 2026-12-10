@@ -16,8 +16,8 @@ import os
 import subprocess
 import sys
 
-from bake import godot_variant
-from bake.common import PROJECT
+from bake.shared import godot_variant
+from bake.shared.common import PROJECT
 from bake.transform import WHOLE_MAP
 
 NAME = "layout_rooms"
@@ -45,7 +45,7 @@ class NotTheEmit(ValueError):
 
 
 def _scratch(name):
-    from bake import paths
+    from bake.shared import paths
     folder = os.path.join(paths.scratch(), "layout_rooms")
     os.makedirs(folder, exist_ok=True)
     return os.path.join(folder, name)
@@ -152,8 +152,9 @@ def words(argv=None):
 
 
 def main(argv=None):
-    from bake import paths, transform
-    from bake.store import Store, store_path
+    from bake import transform
+    from bake.shared import paths
+    from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = words(argv)

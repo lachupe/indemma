@@ -112,7 +112,7 @@ class Baked(unittest.TestCase):
         """After the bake: every bound faces_across() gives stands in heights.json (rooms on the land of storey 0)."""
         if not os.path.exists(HEIGHTS):
             self.skipTest("no baked heights.json in this checkout")
-        from bake import paths
+        from bake.shared import paths
         from bake import room_reading as rr
         if not os.path.exists(paths.map_path()):
             self.skipTest("no map")

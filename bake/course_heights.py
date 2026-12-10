@@ -10,7 +10,7 @@ import functools
 import json
 import os
 
-from bake.common import PROJECT
+from bake.shared.common import PROJECT
 
 PATH = os.path.join(PROJECT, "data", "course_heights.json")
 

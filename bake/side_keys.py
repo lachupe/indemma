@@ -1,11 +1,11 @@
-"""The land pass's stones per key, in the piece store (bake reshaping, worker A; bake/dirty.py is the contract): a key's candidates
+"""The land pass's stones per key, in the piece store (bake reshaping, worker A; bake/shared/dirty.py is the contract): a key's candidates
 are computed again only where what they read changed.
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
 
 side_pieces.candidates() is a pure function of the pass's context and the key (seeded by its key, ADR 0234), so the pass's work per key
-is one piece. Four in-process steps, each its own kinds (bake/store.py's guard: one owner a kind):
+is one piece. Four in-process steps, each its own kinds (bake/shared/store.py's guard: one owner a kind):
 
     side_view   what candidates() reads, as pieces: per key (its record, edge, frame, the holds prepare() gave it, the corridors and town
                 walls round its line), per land tile (TILE_POINTS x TILE_POINTS points of height_fine, cuts and water sheet), per world
@@ -37,8 +37,8 @@ import pickle
 
 import numpy as np
 
-from bake import piece_runner
-from bake.dirty import ALL, Dirty
+from bake.shared import piece_runner
+from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
 K_KEY, K_LAND, K_WORLD, K_GLOBAL = "side_view:key", "side_view:land", "side_view:world", "side_view:global"
@@ -260,7 +260,7 @@ def isolated(fn):
     """fn() (a key's candidates, a storey) as if laid alone in a fresh process: (its value, its kit looks in order of first use, the prop
     depths it set {model: depth}, the model sizes it asked for {"boxes", "sizes"}, cached or not). The process's LOOKS and PROPS are left as
     they were (register() and renumber_looks() put a value's in, in key order): so the bytes of a key's piece do not depend on which keys the
-    same process laid before it, and a pool's worker (bake/piece_runner.py) gives the bytes one process gives."""
+    same process laid before it, and a pool's worker (bake/shared/piece_runner.py) gives the bytes one process gives."""
     from bake import side_kits as sk, side_small as sm
     saved, props, outer = list(sk.LOOKS), sk.PROPS, sk.READ
     sk.LOOKS[:] = []
@@ -289,7 +289,7 @@ def register(props, models):
 
 # ----------------------------------------------------------------------------------------------------------------------------- the memo
 class Memo:
-    """The four steps over one store (bake/dirty.py's Dirty each). One Memo a stage() run: view() after prepare() and plan_ring(),
+    """The four steps over one store (bake/shared/dirty.py's Dirty each). One Memo a stage() run: view() after prepare() and plan_ring(),
     first() for run()'s `first`, laid() for the keys `given`. `report` gathers what was computed and read."""
 
     def __init__(self, store):

@@ -32,9 +32,9 @@ import collections
 import json
 import os
 
-from bake import keys as room_keys
-from bake import paths
-from bake.paths import ROOT
+from bake.shared import keys as room_keys
+from bake.shared import paths
+from bake.shared.paths import ROOT
 
 FILE = "room_floors.json"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
@@ -96,7 +96,7 @@ def decide(floor: str, terrain: str, owner: str, tables: dict, hand_streets: boo
 # --- reading the map and the shell's owners (shared with bake/tools/materials_census.py) ---------------------------------------------------
 
 def readings_materials(map_path: str) -> tuple:
-    """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/keys.py)."""
+    """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/shared/keys.py)."""
     from bake import pandora_match as pm
     mm = pm.load_mmapper(map_path)
     key_of = {str(i): k for i, k in room_keys.overlay_keys(mm).items()}

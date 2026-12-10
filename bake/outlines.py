@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.grid import FINE
+from bake.shared.grid import FINE
 from bake.water_verdict import BAND, CELL_LINE_TOL, CHANNEL_LEAST, CHANNEL_MARGIN, _window_min, deck_mask, link_fault, outline_faults, water_links
 
 OUTLINE_LEFT = 2                 # points of water that must stay behind the points let go (a narrow river is never dried across)
@@ -148,8 +148,8 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
     other water touches the strip. Never parts two rooms of water side by side nor narrows their channel (channel_guard(), `links`:
     water_verdict.water_links(), R10). `land` (float16) and `final` (reach ids) change in place; `sheet` as water_verdict.sheet_grid() before.
     Returns {"runs": the runs found, "points": the points let go, "left": the runs and corners it could not break, "guarded": links kept}."""
-    from bake.common import f16_up
-    from bake.noise import value_noise
+    from bake.shared.common import f16_up
+    from bake.shared.noise import value_noise
     rows, cols = final.shape
     total = 0
     guarded = 0

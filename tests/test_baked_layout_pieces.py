@@ -8,8 +8,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import baked_layout, game_file, godot_variant, layout_rows, manifest, room_rows, transform_layout as T  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake import baked_layout, layout_rows, room_rows, transform_layout as T
+from bake.shared import game_file, godot_variant, manifest  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 FORBIDDEN = re.compile(r"(?<![\w.-])layout\.json")
 SEARCHED = ("bake", "tools", "src")
@@ -53,7 +54,7 @@ def state(rooms=("1", "2", "9"), moved=None):
 
 
 def stored(pieces):
-    from bake.store import canon, load
+    from bake.shared.store import canon, load
     return {key: load(canon(value)) for key, value in pieces.items()}
 
 
@@ -352,7 +353,7 @@ class WriterRefusals(unittest.TestCase):
 
 class ReadersLeaveTheStore(unittest.TestCase):
     def test_a_reader_makes_no_store_where_none_is(self):
-        from bake.store import NoStore
+        from bake.shared.store import NoStore
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "none", "pieces.sqlite")
             with self.assertRaises(NoStore):

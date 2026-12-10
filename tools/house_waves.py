@@ -33,7 +33,7 @@ import house_spaces  # noqa: E402
 from bake import folk, town_houses  # noqa: E402
 from bake.sides import door_models  # noqa: E402
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
 PAD = 2.0                       # building_fronts SIDE_PAD, BACK_PAD: the land laid reaches this far round the model
 SLIDES = (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0)      # units along the side
@@ -446,7 +446,8 @@ def shire_listed():
 
 
 def run(world, shire=False):
-    from bake import mapxml, mouth_land, paths, story
+    from bake import mouth_land, story
+    from bake.shared import mapxml, paths
     census = load_census()
     map_path = mapxml.default_map()
     found_path = os.path.join(paths.ROOT, "data", "overlays", "found.json")
@@ -730,7 +731,7 @@ ANSWERED = ("in place", "apart", "pilot", "proposed")
 def retyped(rows):
     """`rows` with each kept building drawn where it stands given the model today's rules pick (in_place_model()): an answer keeps its place, never an
     old rule's model (the Grey Havens' cottages kept the Mannish houses after the elven house came, 2026-11-30). A model a data row chose stays."""
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     chosen = next_choices()
     for row in rows:

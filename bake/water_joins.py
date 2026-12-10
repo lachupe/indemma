@@ -10,7 +10,7 @@ import re
 import numpy as np
 
 from bake import water_verdict
-from bake.grid import side_touch
+from bake.shared.grid import side_touch
 from bake.surface_plates import RectIndex
 
 def gap_touch(ra, rb):

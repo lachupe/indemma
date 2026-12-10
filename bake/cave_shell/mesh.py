@@ -8,7 +8,7 @@ import numpy as np
 
 from bake import side_checks
 from bake.cave_shell import aprons, field as fields, outline, rooms
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
@@ -62,7 +62,7 @@ BANK_IN, BANK_OUT = 1.2, 1.6   # units inside and outside a room of water over w
 BANK_WANDER = 2.2      # how far its bank wanders in and out
 
 
-from bake.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
+from bake.shared.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
 
 
 def under_built(place, r):

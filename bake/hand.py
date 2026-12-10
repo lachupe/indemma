@@ -15,10 +15,10 @@ from PIL import Image, ImageFilter, ImageMath
 
 from bake.land_blend import wander
 from bake import hand_layers
-from bake.world_io import read_coarse
-from bake.common import f16_at_least, f16_at_most, flow_order, log
+from bake.shared.world_io import read_coarse
+from bake.shared.common import f16_at_least, f16_at_most, flow_order, log
 from bake.fine import natural_places, water_of_the_land
-from bake.grid import east_cells, north_cells, rects_touch
+from bake.shared.grid import east_cells, north_cells, rects_touch
 from bake.room_heights import RIVER_TOLERANCE
 from bake.rect_points import rect_of
 from bake.story import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE

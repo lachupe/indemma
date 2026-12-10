@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import bc3
+from bake.shared import bc3
 from bake import far_levels_file as flf
-from bake import tile_pieces
-from bake.tile_pieces import digest_of
+from bake.shared import tile_pieces
+from bake.shared.tile_pieces import digest_of
 
 PACKED = "far_packed"
 

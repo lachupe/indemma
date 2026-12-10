@@ -387,7 +387,7 @@ def model_sides(path=None):
     """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.spaces[*].portals` with look "model", the list the
     client's MapLayout.portals_from() draws the models from (openings: CaveMouth, HillDoor). The bake lays no mouth, frame or lintel there."""
     import os
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
     if path not in MODEL_SIDES:
         try:

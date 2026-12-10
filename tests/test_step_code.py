@@ -1,4 +1,4 @@
-"""bake/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, a check's verdict
+"""bake/shared/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, a check's verdict
 cache is keyed by its own table and by no step's row, Dirty knows no name without a row.
 bake/tools/ holds the checks, censuses and reports: an edit there is no bake, and a moved tool has one home.
 
@@ -18,8 +18,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import manifest, store as store_mod  # noqa: E402
-from bake.dirty import Dirty  # noqa: E402
+from bake.shared import manifest, store as store_mod  # noqa: E402
+from bake.shared.dirty import Dirty  # noqa: E402
 
 
 def write(path, text):

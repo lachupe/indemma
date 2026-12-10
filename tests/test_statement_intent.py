@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.grid import STEP_MAX  # noqa: E402
+from bake.shared.grid import STEP_MAX  # noqa: E402
 from bake.settle import Settling, deck_ends, settle_surface  # noqa: E402
 from bake.story import STORY_LEVEL_TOLERANCE, statement_held  # noqa: E402
 

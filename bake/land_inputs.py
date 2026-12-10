@@ -11,8 +11,8 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 from bake import hand_layers
 from bake import regions
-from bake import tile_pieces
-from bake.tile_pieces import digest_of
+from bake.shared import tile_pieces
+from bake.shared.tile_pieces import digest_of
 
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
@@ -362,7 +362,7 @@ def assemble(inputs, pieces):
 
 
 def game_value(inputs, images):
-    from bake import game_file
+    from bake.shared import game_file
     box = inputs.box
     return {
         "format": FORMAT, "version": game_file.Int(VERSION),
@@ -376,7 +376,7 @@ def game_value(inputs, images):
 
 
 def file_bytes(inputs, images):
-    from bake import game_file, godot_bytes
+    from bake.shared import game_file, godot_bytes
     return godot_bytes.stored(game_file.encode(game_value(inputs, images), native=True))
 
 
@@ -447,7 +447,8 @@ def plates_of(owners):
 
 
 def read_inputs(release, store, map_path):
-    from bake import baked_layout, ground_owners, world_io
+    from bake import baked_layout, ground_owners
+    from bake.shared import world_io
     from bake import room_reading as rr
     world = world_io.WorldFolder(release)
     meta = world.json("world.json")
@@ -474,8 +475,8 @@ def from_pieces(release, store, map_path):
 
 
 def run(release, store=None, map_path=None, say=print):
-    from bake import paths
-    from bake.store import Store, store_path
+    from bake.shared import paths
+    from bake.shared.store import Store, store_path
     store = store if store is not None else Store(store_path())
     world, inputs = read_inputs(release, store, map_path or paths.map_path())
     export(world, inputs, build(inputs, store, say), say)

@@ -11,7 +11,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import abrupt_face, horns  # noqa: E402
-from bake.surface_math import box_blur  # noqa: E402
+from bake.shared.surface_math import box_blur  # noqa: E402
 
 PROV = {'reason': 'test', 'author': 'test', 'made': '2026-11-12'}
 PER = 8

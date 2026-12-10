@@ -13,7 +13,8 @@ from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import constraints_cache as cc, surface_bake as sb, surface_resume  # noqa: E402
+from bake import constraints_cache as cc, surface_bake as sb
+from bake.shared import surface_resume  # noqa: E402
 
 
 def room(i, x, y, f):

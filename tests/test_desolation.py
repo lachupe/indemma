@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import cover_codecs as cc  # noqa: E402
+from bake.shared import cover_codecs as cc  # noqa: E402
 from bake import cover_stage as cs  # noqa: E402
 from bake import desolation as d  # noqa: E402
 from bake import road_surfaces as rs  # noqa: E402

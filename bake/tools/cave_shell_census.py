@@ -77,7 +77,7 @@ import time
 
 import numpy as np
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 

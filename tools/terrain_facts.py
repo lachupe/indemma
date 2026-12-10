@@ -39,11 +39,11 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake import vocab  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import vocab  # noqa: E402
 from bake import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
 
 ROOT = pm.ROOT

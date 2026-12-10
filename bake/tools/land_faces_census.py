@@ -13,7 +13,7 @@ import os
 import sys
 
 from bake import drawn_sides
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 
 def _read(path):

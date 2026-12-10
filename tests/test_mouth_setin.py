@@ -16,7 +16,7 @@ from bake import mouth_choice  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
 from bake import mouth_relief  # noqa: E402
 from bake import mouth_setin  # noqa: E402
-from bake.grid import east_cells, north_cells  # noqa: E402
+from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}

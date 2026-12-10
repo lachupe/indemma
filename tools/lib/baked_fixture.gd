@@ -18,7 +18,7 @@ class SampledLand extends RefCounted:
 		return float(reads.call(x, y))
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
-const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_defaults.py", "res://bake/game_file.py", "res://bake/godot_bytes.py", "res://bake/godot_variant.py"]
+const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"

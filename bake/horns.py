@@ -34,9 +34,9 @@ import math
 import numpy as np
 
 from bake import abrupt_face, hand_layers
-from bake.grid import east_cells, north_cells
-from bake.noise import smoothstep
-from bake.surface_math import box_blur
+from bake.shared.grid import east_cells, north_cells
+from bake.shared.noise import smoothstep
+from bake.shared.surface_math import box_blur
 
 TOWARD_SLACK = 15.0         # degrees between an arete's `toward` and its first leg
 APART = 45.0                # degrees between two aretes of one horn (distinct edges)
@@ -190,7 +190,7 @@ def with_spurs(row, floors=None, places=None, climb_max=None):
             if at is None or floor is None:
                 continue
             if climb_max is None:
-                from bake.grid import limits
+                from bake.shared.grid import limits
                 climb_max = limits()["climb_max"]
             angle = math.radians(SIDE_BEARING[check.get("side", "nw")])
             spurs.append(_spur(row, at[0] + WALK_CELLS * math.cos(angle), at[1] + WALK_CELLS * math.sin(angle),

@@ -1,4 +1,4 @@
-"""BAKE.3 step 1: one reader of a baked world folder (bake/world_io.py). The runs' mask and labels are the loops every reader
+"""BAKE.3 step 1: one reader of a baked world folder (bake/shared/world_io.py). The runs' mask and labels are the loops every reader
 had; the folder's files are decoded as the bake wrote them; no tool keeps its own decoder of water.bin or height.bin."""
 import json
 import os
@@ -15,8 +15,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import world_io  # noqa: E402
-from bake.fineio import write_fine  # noqa: E402
+from bake.shared import world_io  # noqa: E402
+from bake.shared.fineio import write_fine  # noqa: E402
 
 
 def looped(runs, shape, code=None):
@@ -153,7 +153,7 @@ class OneDecoder(unittest.TestCase):
         study = ("tools/block_texts_study.py", "tools/one_place/")
         bad = []
         for rel in files:
-            if rel in ("bake/world_io.py", "bake/fineio.py") or rel.startswith(study):
+            if rel in ("bake/shared/world_io.py", "bake/shared/fineio.py") or rel.startswith(study):
                 continue
             with open(os.path.join(ROOT, rel)) as handle:
                 for number, line in enumerate(handle, 1):

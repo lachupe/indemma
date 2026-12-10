@@ -1,4 +1,4 @@
-"""The transformer driver (option A, ADR 0256; FABLE-per-room-bake.md B.3): one run of one step on the piece store (bake/store.py).
+"""The transformer driver (option A, ADR 0256; FABLE-per-room-bake.md B.3): one run of one step on the piece store (bake/shared/store.py).
 
 In ONE transaction (D4): the ingest (bake/ingest.py); the calls to make (every call where the step's code key differs from the one it last
 ran with, or where its declared reach is the whole map; else the calls its reach wakes for the pieces changed since its cursor); the
@@ -13,7 +13,7 @@ A transformer T (a module) declares:
     wakes(changed, tx, got)              (PER_CALL only) the calls `changed` [(kind, key)] wake
     compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
     POOLED                               optional, True: compute() reads `got` only (tx is None) and a call's outputs are its own: the calls run
-                                         in forked workers, a part each (bake/piece_runner.py), the parent alone puts
+                                         in forked workers, a part each (bake/shared/piece_runner.py), the parent alone puts
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
@@ -29,8 +29,9 @@ import os
 import sys
 import time
 
-from bake import ingest as ingest_mod, piece_runner
-from bake.store import Store, store_path
+from bake import ingest as ingest_mod
+from bake.shared import piece_runner
+from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
@@ -38,12 +39,12 @@ WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2
 
 def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
     """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     project = project or PROJECT
     t0 = time.time()
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
-        from bake import manifest
+        from bake.shared import manifest
         state, code = tx.step(T.NAME), manifest.step_code(T.NAME)
         if state["code"] == code and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
             calls, why = set(), "none (step skip: no input piece changed, code key equal)"
@@ -79,7 +80,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
 
 def compute(T, calls, tx, got):
     """T.compute() of `calls`: for a transformer that declares POOLED (its compute reads `got` only, never the store, and a call's outputs
-    depend on that call alone: PER_CALL), in the bake's one pool (bake/piece_runner.py parts(): forked workers, one part of the sorted calls
+    depend on that call alone: PER_CALL), in the bake's one pool (bake/shared/piece_runner.py parts(): forked workers, one part of the sorted calls
     each); the parent puts the outputs, sorted, as before."""
     if not getattr(T, "POOLED", False) or len(calls) < piece_runner.MIN_KEYS:
         return T.compute(calls, tx, got)
@@ -106,7 +107,7 @@ def main(T, description, default_out, argv=None):
         # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = arguments(description, default_out).parse_args(argv)
-    from bake import paths
+    from bake.shared import paths
     store = Store(a.store or store_path())
     try:
         run(T, store, a.map or paths.map_path(), a.out, a.readings, ingest=not a.no_ingest)

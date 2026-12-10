@@ -34,9 +34,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face, face_line, rect_points, vocab
+from bake import abrupt_face, face_line, rect_points
+from bake.shared import vocab
 from bake.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take
-from bake.grid import FINE, east_cells, north_cells
+from bake.shared.grid import FINE, east_cells, north_cells
 
 TUBE_HALF = 3.0             # units: a walk's tube either side of its line (canyon_planes._tube(): a point and one round it)
 RIM_UNDER = 3.0            # units a side's rim stands under the strip before it is a face (R4: "lower than crest - 3")

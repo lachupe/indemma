@@ -39,7 +39,7 @@ import numpy as np
 
 from bake import way_records
 from bake import coarse_bodies as cb
-from bake import grid
+from bake.shared import grid
 from bake import side_city
 from bake import city_ring
 from bake import side_hand
@@ -49,7 +49,7 @@ from bake import side_small
 from bake import side_checks
 from bake import side_bodies as sb
 
-from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
 COURSE = "-"                  # FrameGeometry.LETTER: the land's course on the side
 RING = "r"                    # FrameGeometry.LETTER: the side a palisade ring stands on (rings_of())
@@ -646,7 +646,7 @@ def world_storeys(world, storeys, edges, taken=frozenset()):
 def lay_storeys(base, common, jobs, memo=None):
     """[{"frame", "storey", "deck", "result"}] of lay_storey() for each (frame, storey, deck, rooms) of `jobs` with a result, in their order;
     `common` the frames' rows and models by frame, edges_of and city. The storeys are independent of one another (each composes and lays its
-    own world): they run in the bake's one fork pool (bake/piece_runner.py: `base`, `common` and the jobs inherited by the fork, nothing
+    own world): they run in the bake's one fork pool (bake/shared/piece_runner.py: `base`, `common` and the jobs inherited by the fork, nothing
     pickled in), the same results as one after another. Each storey is laid against a look list of its own (side_kits.LOOKS) and renumbered in
     job order, its prop depths (side_kits.PROPS) and the model sizes it read registered here, pooled or not (storey_alone()). `memo`: a
     bake.side_keys.Memo: a storey from the piece store where its view (storey_view()) is the same."""
@@ -655,7 +655,7 @@ def lay_storeys(base, common, jobs, memo=None):
     shared = dict(common, base=base)
 
     def compute(js):
-        from bake import piece_runner
+        from bake.shared import piece_runner
         return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, piece_runner.workers_for("frame_storeys", len(js)), "frame_storeys")
     if memo is None:
         packed = compute(jobs)
@@ -981,7 +981,7 @@ def inside_only(parts, drawn):
     return {k: sorted(every[k]) for k in sorted(every) if k in drawn}
 
 
-WAYS_FILE = "side_ways.json.gz"       # FIX.833 hole 2c: the corridors T3 held, beside side_pieces.bin; bake and census only (bake/manifest.py)
+WAYS_FILE = "side_ways.json.gz"       # FIX.833 hole 2c: the corridors T3 held, beside side_pieces.bin; bake and census only (bake/shared/manifest.py)
 WAYS_VERSION = 2                       # FIX.833 d: every flagged way's corridor (a frame laying nothing, a yard's face through the house's side)
 
 

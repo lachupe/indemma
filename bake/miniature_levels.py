@@ -31,9 +31,9 @@ import statistics
 
 STAND_SINK_TOL = 0.05     # a lifted room's stand more than this below its solved plane sinks it under its own land: the stand does not fit
 
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: the client stands a room of storey s at its baked floor + s * STOREY (GroundHeight.stand_height()))
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: the client stands a room of storey s at its baked floor + s * STOREY (GroundHeight.stand_height()))
 
-from bake.grid import LIFT_OFF_LAND  # noqa: E402  (GroundHeight.LIFT_OFF_LAND, the game's; the one home of the bake's copy, tied by test_world_bake)
+from bake.shared.grid import LIFT_OFF_LAND  # noqa: E402  (GroundHeight.LIFT_OFF_LAND, the game's; the one home of the bake's copy, tied by test_world_bake)
 
 
 def dug(entry):

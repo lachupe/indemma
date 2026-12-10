@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import map_rekey  # noqa: E402
-from bake import keys  # noqa: E402
+from bake.shared import keys  # noqa: E402
 
 OLD_HASH, NEW_HASH = "a" * 64, "b" * 64
 

@@ -16,8 +16,8 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from bake.common import log
-from bake.shapefile import layer
+from bake.shared.common import log
+from bake.shared.shapefile import layer
 
 SUPER = 4                # texels are drawn this many times finer and averaged
 MIN_TEXELS = 1.4         # no river is drawn thinner: a line this wide keeps its coverage connected at any angle
@@ -231,7 +231,7 @@ def grade_class(water, cover):
     """The classes' water mask (PIL "L") with a river's blue laid in by `cover` (0..1 over its texels) the way planes_faces paints a river
     texel by its water share (land_codecs.river_paint()): graded at the edge so the shader's blend follows the line, not the texel grid;
     the sea's and lakes' blue stay."""
-    from bake import land_codecs
+    from bake.shared import land_codecs
     # (.copy(): a PIL image made from an array is read-only, and carve_coast() and the land stage paint into the masks)
     return Image.fromarray(np.maximum(np.asarray(water, dtype=np.uint8), land_codecs.river_paint(cover)), "L").copy()
 
@@ -289,7 +289,7 @@ def far_blue(water):
 
 def far_kept(folder, shape):
     """far_blue() as the land stage kept it in `folder` (FAR_FILE, deflated), uint8 of `shape`; zeros where there is none."""
-    from bake import world_io
+    from bake.shared import world_io
     world = world_io.as_folder(folder)
     if not world.exists(FAR_FILE):
         return np.zeros(shape, np.uint8)

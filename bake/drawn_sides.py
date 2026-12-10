@@ -20,9 +20,9 @@ from __future__ import annotations
 import collections
 import math
 
-from bake import vocab
+from bake.shared import vocab
 
-LETTER = vocab.letters(4)       # {"north": "n", ...}: directions.json's (bake/vocab.py)
+LETTER = vocab.letters(4)       # {"north": "n", ...}: directions.json's (bake/shared/vocab.py)
 TOUCH = 0.07        # cells: two rectangles whose facing sides lie this close touch (the client rounds a narrow room's edge to 1/16 cell)
 EPS = 1e-6
 
@@ -138,8 +138,8 @@ def drawn_of(rooms, positions=None, rects=None, left_out=()):
 def read_drawn(map_path=None, found_path=None, given=None, allow_stale=True):
     """(DrawnLayout, map rooms) of the map and found.json's `bake` section (or `given`, a `found bake-input` file: world_bake's
     --spaces), ids as str (the bake's view): what the bake stamps."""
-    from bake import paths as store_paths
-    from bake.mapxml import read_map
+    from bake.shared import paths as store_paths
+    from bake.shared.mapxml import read_map
     from bake.spaces import FOUND_PATH, client_spaces
     map_path = map_path or store_paths.map_path()
     rooms = read_map(map_path)

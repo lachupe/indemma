@@ -10,7 +10,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
-from bake import cover_field as cf, far_levels as fl, far_levels_file as flf, land_table, manifest  # noqa: E402
+from bake import cover_field as cf, far_levels as fl, far_levels_file as flf, land_table
+from bake.shared import manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 
 SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
@@ -89,7 +90,7 @@ class World:
 
 class FarLevels(unittest.TestCase):
     def setUp(self):
-        from bake import store as store_mod
+        from bake.shared import store as store_mod
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.levels = fl.LEVELS

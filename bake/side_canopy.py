@@ -39,7 +39,7 @@ ALOFT = {}                   # path -> {room id}, read once
 def aloft_rooms(path=None):
     """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input).
     Empty for a found.json written before the export: no side is a canopy then, as before."""
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
     if path not in ALOFT:
         try:

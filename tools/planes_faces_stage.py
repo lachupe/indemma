@@ -33,8 +33,8 @@ import zlib
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
-from bake.world_io import WorldFolder, as_folder  # noqa: E402
-from bake.common import env, is_deck  # noqa: E402
+from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
+from bake.shared.common import env, is_deck  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
@@ -72,7 +72,7 @@ def whole_block(inputs):
 
 def bake_jobs():
     """BAKE_JOBS of machine.conf (tools/machine.sh): the processes the tiles may use at once; default all cores."""
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     value = store_paths.machine("BAKE_JOBS", "")
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
@@ -284,7 +284,7 @@ def write_join_case(case, folder, args):
 def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=35, say=print, readings=None, statements=None, keep=None, footprints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     store_paths.sweep_dead_scratch("planes_faces_", say=say); scratch = store_paths.scratch_dir("planes_faces_", owned=True)  # FIX.343
     prior = env("PF_OUT")
     try:
@@ -305,7 +305,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     statements = statements or hand_layers.path_of("heights")
     join_case = join_case_folder()
     os.environ["PYTHONHASHSEED"] = "0"
-    from bake.common import CpuLaps
+    from bake.shared.common import CpuLaps
     parts, lapped = {}, [time.time()]           # the stage's own clock, by part (planes_faces.json `timing`, logged at the end)
     cpu = CpuLaps()                             # their CPU, the cores in the log line (FEAT.223 measure; not in planes_faces.json)
 
@@ -363,7 +363,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("sea, holds, side facts, side kinds")
     # the feature catalogue's land features (tools/land_features.py): PF_LAND_FEATURES (default on; =off leaves them out) adds its walls on the sides side_facts.py has
     # no fact on (hook A) and its trenches, ledges and corners as each tile's soft targets (hook B)
-    from bake.common import Clock
+    from bake.shared.common import Clock
     feat = Clock()          # the laps of "land features" and "inputs, features fitted" (FEAT.223 J0), one line after load_descs
     pc.footprint_cells.update(footprints or ())         # world_bake.py's: the spaces' footprints, held at their laid level
     lf_report = None
@@ -593,7 +593,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         import gc
         gc.freeze()
         ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
-        from bake.tile_order import CommitOrder
+        from bake.shared.tile_order import CommitOrder
         keyed = {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"],
                  "heights fixed": lambda: pf._live_json(pc.keep, "heights.json").get("fixed"),
                  "banks": lambda: (pf._live_json(pc.keep, "surface.json").get("borders") or {}).get("banks"),
@@ -638,15 +638,15 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         for name, seconds in (row.get("timing") or {}).items():
             if isinstance(seconds, (int, float)) and not isinstance(seconds, bool):
                 steps[name] = round(steps.get(name, 0.0) + seconds, 1)
-    from bake.common import durations_line as _line
+    from bake.shared.common import durations_line as _line
     say("planes and faces:" + _line("planes tiles, steps summed over %d tiles (seconds in the tiles' processes)" % len(report["tiles"]), steps,
                                     round(sum(row.get("solve_seconds") or 0.0 for row in report["tiles"]), 1)))
     pf.flush_world(pc.keep)
-    # the passes after the tiles read and write the world through one held folder (bake/world_io.py, BAKE.3): each pass reads what the
+    # the passes after the tiles read and write the world through one held folder (bake/shared/world_io.py, BAKE.3): each pass reads what the
     # pass before it wrote, and every file is written to the disk once, at the end (folder.flush())
     folder = WorldFolder(world, held=True)
     lap("tiles")
-    from bake import snapshots
+    from bake.shared import snapshots
     snapshots.probe_world("planes.tiles", folder, "the tiles solved, before the massifs")
     # the side facts' probes (planes_faces.py): measured again after every later pass, the last on the final land (shape_checks.py)
     probes = []
@@ -691,7 +691,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("join")
     # no cut through a floor (B7, bake/floor_cuts.py): after every cut writer of the join, before the contract records the files
     from bake import fall_cliff, floor_cuts
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
     levelled = folder.load("heights.json")
     room_planes.write_levels(levelled["rooms"])
@@ -744,7 +744,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: %d portal door openings kept clear" % report["door_openings"])
     lap("report")
     report["timing"] = parts
-    from bake.common import durations_line
+    from bake.shared.common import durations_line
     say("planes and faces:" + durations_line("planes_faces_stage (parts, seconds each; the tiles' lap holds the replay and the solve)", parts, cpu=cpu.cpu))
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.settle import arch_verdicts
@@ -783,7 +783,8 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
     import numpy as np
-    from bake import land_cells_step, side_banks, tile_keep
+    from bake import land_cells_step, side_banks
+    from bake.shared import tile_keep
     FINE = pf.FINE
     world = as_folder(world)
     meta = world.load("world.json")
@@ -870,7 +871,7 @@ def in_a_process(args, planes_dump, footprints, readings_path):
     (MUME_BAKE_SNAPSHOT_RUN) takes its probes. Returns its report (planes_faces.json). MUME_PLANES_IN_PROCESS=1 runs it in this one."""
     import subprocess
     import tempfile
-    from bake import paths as store_paths, snapshots, tile_keep
+    from bake.shared import paths as store_paths, snapshots, tile_keep
     with tempfile.TemporaryDirectory(prefix="planes-run-", dir=store_paths.scratch()) as folder:
         foot = os.path.join(folder, "footprints.json")
         with open(foot, "w") as handle:
@@ -916,8 +917,8 @@ def main(argv):
     say = print
     if a.bake:
         sys.path.insert(0, HERE)
-        from bake import snapshots
-        from bake.common import log as say
+        from bake.shared import snapshots
+        from bake.shared.common import log as say
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,

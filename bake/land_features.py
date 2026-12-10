@@ -47,11 +47,12 @@ import json
 import math
 import os
 
-from bake import exit_rule
-from bake import paths as store_paths
-from bake.grid import UNIT
+from bake.shared import exit_rule
+from bake.shared import paths as store_paths
+from bake.shared.grid import UNIT
 from bake import face_line  # (the one natural face line: the feet below wander on it, as the stage's strips' do)
-from bake import noise, surface_plates, vocab
+from bake import surface_plates
+from bake.shared import noise, vocab
 
 ROOT = store_paths.ROOT
 

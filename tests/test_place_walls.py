@@ -94,7 +94,7 @@ class Ratchet(unittest.TestCase):
         world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
         if not (os.path.exists(os.path.join(world, "side_pieces.bin")) and os.path.exists(os.path.join(world, "edges.json.gz"))):
             self.skipTest("no side_pieces.bin or edges.json.gz")
-        from bake import mapxml
+        from bake.shared import mapxml
         head, _ = census.read_pieces(os.path.join(world, "side_pieces.bin"))
         if "over_ways" not in head:
             self.skipTest("a side_pieces.bin from before FIX.532 (no over_ways in its header)")
@@ -114,7 +114,7 @@ class Ratchet(unittest.TestCase):
         world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
         if not (os.path.exists(os.path.join(world, "side_pieces.bin")) and os.path.exists(os.path.join(world, "edges.json.gz"))):
             self.skipTest("no side_pieces.bin or edges.json.gz")
-        from bake import mapxml
+        from bake.shared import mapxml
         head, _ = census.read_pieces(os.path.join(world, "side_pieces.bin"))
         if "ring" not in head:
             self.skipTest("a side_pieces.bin from before FIX.535 (no ring in its header)")

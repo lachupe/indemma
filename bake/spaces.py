@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.common import PROJECT, log
+from bake.shared.common import PROJECT, log
 from bake.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
 

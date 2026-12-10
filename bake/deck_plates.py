@@ -2,7 +2,7 @@
 bridge ends (bake/deck_ends.py) and the doors' hold read. Kept apart so the surface tile's doors import no verdict (and through it no verifier)."""
 import numpy as np
 
-from bake.grid import FINE
+from bake.shared.grid import FINE
 
 
 def _rect(plate):

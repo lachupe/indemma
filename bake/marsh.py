@@ -18,8 +18,8 @@ import re
 
 import numpy as np
 
-from bake import paths as store_paths, vocab, words
-from bake.noise import smoothstep, value_noise
+from bake.shared import paths as store_paths, vocab, words
+from bake.shared.noise import smoothstep, value_noise
 
 # The readings, the first that matches wins: (name, share, the words).
 READINGS = (
@@ -143,7 +143,7 @@ def marsh_land(rooms):
 def with_marshiness(hdoc, map_path):
     """`hdoc` (heights.json) with `marshiness`: marshiness() of every SHALLOW room of the map, and `marsh_land` (marsh_land()), which the
     client reads."""
-    from bake import mapxml
+    from bake.shared import mapxml
     rooms = mapxml.read_map(map_path)
     hdoc["marshiness"] = marshiness(rooms)
     hdoc["marsh_land"] = marsh_land(rooms)

@@ -9,7 +9,7 @@ import numpy as np
 
 from bake import face_line
 from bake.falls import is_fall, walk_kind
-from bake.grid import FINE, east_cells, north_cells
+from bake.shared.grid import FINE, east_cells, north_cells
 
 DROP = 30.0           # units the land stands under the plateau right past the side's line, at the least
 SLOPE = 0.25          # units a unit the limit keeps falling away from the line

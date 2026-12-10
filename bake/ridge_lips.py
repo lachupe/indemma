@@ -14,12 +14,12 @@ import zlib
 
 import numpy as np
 
-from bake.ctx import point_cell
-from bake.noise import value_noise
+from bake.shared.ctx import point_cell
+from bake.shared.noise import value_noise
 from bake.surface_cuts import clearance, make_cut
-from bake.surface_math import ang_dir
+from bake.shared.surface_math import ang_dir
 from bake.surface_plates import bases_at, wet_at
-from bake.surface_recipe import PLATE_CLEAR, UNIT
+from bake.shared.surface_recipe import PLATE_CLEAR, UNIT
 from bake.surface_window import CAP_REACH, CREST_AT, SLOPE
 from bake.coarse_bodies import RAISE
 
@@ -156,8 +156,8 @@ def lip_cuts(C, ridges, plates, why=None, workers=1, memo=None):
     """(cuts, records): the lip stretches of `ridges` that pass the guards, as cuts (make_cut) and as records for the pieces (world units, y north):
     {"id", "room", "ridge", "a": [x, y], "b": [x, y], "n": [nx, ny] (outward, onto the crest side), "crest", "step"}. `why` (a dict) counts what each
     guard dropped (samples by the first guard they failed, strips with no stretch of LIP_LEAST), for the bake's log (why_text()). Each line is
-    independent: with `workers` > 1 and `C` the fork context, the lines run in the pool (bake/ctx.py pmap_shared), in the same order."""
-    from bake import ctx
+    independent: with `workers` > 1 and `C` the fork context, the lines run in the pool (bake/shared/ctx.py pmap_shared), in the same order."""
+    from bake.shared import ctx
     why = {} if why is None else why
     lines = lip_lines(ridges, plates, why)
 

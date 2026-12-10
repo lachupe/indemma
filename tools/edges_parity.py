@@ -11,7 +11,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
-from bake import edge_pieces, edges, map_seed, paths, transform_layout_rooms  # noqa: E402
+from bake import edge_pieces, edges, transform_layout_rooms
+from bake.shared import map_seed, paths  # noqa: E402
 from bake.edges import checks  # noqa: E402
 
 KEYED_LISTS = {"edges": "key"}

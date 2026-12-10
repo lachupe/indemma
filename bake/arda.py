@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageMath
 
-from bake.shapefile import layer
+from bake.shared.shapefile import layer
 from bake.warp import DEM_EXTENT, DEM_LEFT, DEM_TOP, SEA_STEPS, WarpGrid
 
 

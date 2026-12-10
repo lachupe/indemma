@@ -34,7 +34,7 @@ def binder_names():
 
 
 def shader_inputs_reach():
-    from bake import manifest
+    from bake.shared import manifest
     return manifest.shader_reach(PRODUCER)
 
 

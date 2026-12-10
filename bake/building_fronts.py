@@ -66,8 +66,9 @@ import re
 
 import numpy as np
 
-from bake import folk, model_pool, vocab
-from bake.grid import STEP_MAX, east_cells, north_cells
+from bake import folk, model_pool
+from bake.shared import vocab
+from bake.shared.grid import STEP_MAX, east_cells, north_cells
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
 TOWERS = ("tower", "dark_tower")
@@ -309,7 +310,7 @@ def hand_caps(path=None):
     """{space id: its hand's `model_height`, or None where the hand grows the model (`model_scale`)} of the hand layer's spaces
     (data/overlays/layout_hand.json): the cap the game stands a hand's model under (PortalIcon.build()); a grown model is drawn past its box."""
     import os
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     try:
         with open(path or os.path.join(PROJECT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
             spaces = json.load(handle).get("spaces") or {}
@@ -328,7 +329,7 @@ def smial_paths(path=None):
     """The model files the game stands as a hobbit's house of its own size (data/props/hobbit_holes.json `models` with no `pool_only`:
     SmialModel.name_of(), PortalIcon.build_smial_model() / build_home()), never fitted into a row."""
     import os
-    from bake.common import PROJECT
+    from bake.shared.common import PROJECT
     try:
         with open(path or os.path.join(PROJECT, "data", "props", "hobbit_holes.json"), encoding="utf-8") as handle:
             models = json.load(handle).get("models") or {}
@@ -1187,7 +1188,7 @@ def mark_on_water(fronts, texts=None):
     if not houses:
         return
     if texts is None:
-        from bake import mapxml
+        from bake.shared import mapxml
         wanted = {f["into"] for f in houses}
         texts = {m.id: "%s. %s" % (m.name or "", m.desc or "") for m in mapxml.rooms_of(mapxml.default_map()) if m.id in wanted}
     for f in houses:
@@ -1232,7 +1233,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
             held[j, a:b] = True
     held = ml.ring(held)
     from bake import open_sides
-    from bake.grid import FINE
+    from bake.shared.grid import FINE
     sides = (world.load(world.load("world.json")["surface"]["document"]).get("features") or {}).get("open_water") or []
     held |= open_sides.checked_mask(fine.shape, box, plates, sides, FINE, vacated=heights.get("vacated") or ())     # the open-water sides as the verify reads them
     front_doors = []
@@ -1249,7 +1250,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
             else:
                 held[win[0]:win[1], win[2]:win[3]] |= mask
     from bake import desolation
-    from bake.world_io import read_raster
+    from bake.shared.world_io import read_raster
     from bake import house_faults           # the other houses' ground: laid house pads and the miniatures' built plates (surface.json, edges.json.gz)
     spec = world.load("world.json").get("classes")
     classes = read_raster(world, spec, depth=4) if spec and world.exists(spec["file"]) else None
