@@ -25,13 +25,12 @@ this step has none of its own with unchanged code (release stage 2 against stage
 from __future__ import annotations
 
 import hashlib
-import sqlite3
 import struct
 
 import numpy as np
 
 from bake.shared.dirty import Dirty
-from bake.shared.store import canon, load
+from bake.shared.store import canon, read_piece
 
 
 def _feed(h, v):
@@ -102,16 +101,6 @@ def grid_like(a, fine_shape):
     return False
 
 
-def read_piece(path, kind, key):
-    """A piece's bytes read on a fresh read-only connection (a tile's forked process never uses its parent's): None for none."""
-    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=120)
-    try:
-        row = db.execute("SELECT value FROM piece WHERE kind=? AND key=? AND hash IS NOT NULL", (kind, key)).fetchone()
-        return bytes(row[0]) if row is not None and row[0] is not None else None
-    finally:
-        db.close()
-
-
 class TileRecords:
     """One run of a tiled step against the store (bake/shared/dirty.py's contract). plan() says which tiles are dirty and why; replay_bytes()
     the kept outcome of a clean tile (in any process); finish() puts the step's pieces and moves its cursor (Dirty.done())."""
@@ -129,9 +118,8 @@ class TileRecords:
         self.prev = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
         if self.source:
             for name in self.prev:
-                self.prev[name] = {k: load(v) for k, v in self.d.store.db.execute(
-                    "SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", ("%s.%s" % (self.source, name),))}
-            self.has_tile = {r[0] for r in db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL", ("%s.tile" % self.source,))}
+                self.prev[name] = self.d.store.reader().all("%s.%s" % (self.source, name))
+            self.has_tile = set(self.d.store.reader().keys("%s.tile" % self.source))
         else:
             self.has_tile = set()
         self.new = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
@@ -213,8 +201,7 @@ class TileRecords:
         if self.source is None or not tiles:
             return {}
         want = set(t for t in tiles if t not in (self.dirty or ()))
-        return {k: bytes(v) for k, v in self.d.store.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL",
-                                                                 (self.kind("tile", self.source),)) if k in want}
+        return {k: v for k, v in self.d.store.reader().all_bytes(self.kind("tile", self.source)).items() if k in want}
 
     def finish(self, outcomes, live=None, order=None, failed=()):
         """Put the step's pieces: `outcomes` {tile: bytes} of every tile that has one (solved here or replayed; None: this step's kept
@@ -225,7 +212,7 @@ class TileRecords:
         for name in ("room", "ledge", "ctx"):
             for k, v in self.new[name].items():
                 d.put(self.kind(name), k, v)
-            old_keys = set(r[0] for r in d.store.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL", (self.kind(name),)))
+            old_keys = set(d.store.reader().keys(self.kind(name)))
             for k in old_keys - set(self.new[name]):
                 d.remove(self.kind(name), k)
         live = live or {}
@@ -237,7 +224,7 @@ class TileRecords:
             if outcomes[t] is not None:
                 d.put(self.kind("tile"), t, outcomes[t])
             d.put(self.kind("tile_in"), t, dict(self.new["tile_in"].get(t) or {}, **live.get(t, {})))
-        old_tiles = set(r[0] for r in d.store.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL", (self.kind("tile"),)))
+        old_tiles = set(d.store.reader().keys(self.kind("tile")))
         for t in old_tiles - set(self.tiles):
             d.remove(self.kind("tile"), t)
             d.remove(self.kind("tile_in"), t)

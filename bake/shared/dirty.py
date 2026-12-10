@@ -68,9 +68,7 @@ class Dirty:
     def _moved(self):
         if self._changed is None:
             # a change committed after this Dirty was made is not ours yet: the window is (cursor, read_seq]
-            self._changed = {kind: sorted(r[0] for r in self.store.db.execute(
-                "SELECT key FROM piece WHERE kind=? AND seq>? AND seq<=?", (kind, self.cursor, self.read_seq)))
-                for kind in self.input_kinds}
+            self._changed = {kind: self._read.moved(kind, self.cursor, self.read_seq) for kind in self.input_kinds}
         return self._changed
 
     @property

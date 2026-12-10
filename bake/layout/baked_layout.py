@@ -180,7 +180,6 @@ def read_section(tx, section, names):
 
 def digest(tx):
     sha = hashlib.sha256()
-    marks = ",".join("?" * len(KINDS))
-    for kind, key, held in tx.db.execute("SELECT kind, key, hash FROM piece WHERE kind IN (%s) AND hash IS NOT NULL ORDER BY kind, key" % marks, KINDS):
+    for kind, key, held in tx.hashes(KINDS):
         sha.update(kind.encode("utf-8") + b"\0" + key.encode("utf-8") + b"\0" + bytes(held))
     return sha.hexdigest()

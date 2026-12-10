@@ -105,6 +105,98 @@ class SecondWrite(RuntimeError):
         self.kind, self.key, self.first_by, self.second_by = kind, key, first_by, second_by
 
 
+_RECORDING = []
+
+
+class Collector:
+    """The piece kinds one run read and wrote (Store.recording()): every Tx read or write notes its kind here, and a worker forked while it ran
+    appends its kinds to the spool the process that began it reads at the end. What a step read of the store is its kinds, and a kind's state is its
+    highest seq (Store.seqs()): a no-op put moves none."""
+
+    def __init__(self):
+        self.read, self.written = set(), set()
+        self.owner = os.getpid()
+        self.spool = None
+        self._taken = 0
+
+    def open_spool(self):
+        if self.spool is None and os.getpid() == self.owner:
+            import tempfile
+            from bake.shared import paths
+            handle, self.spool = tempfile.mkstemp(prefix="store-reads-", suffix=".spool", dir=paths.scratch())
+            os.close(handle)
+
+    def note(self, how, kind):
+        target = self.read if how == "r" else self.written
+        if kind in target:
+            return
+        target.add(kind)
+        if os.getpid() != self.owner and self.spool is not None:
+            handle = os.open(self.spool, os.O_WRONLY | os.O_APPEND)
+            try:
+                os.write(handle, ("%s\t%s\n" % (how, kind)).encode())
+            finally:
+                os.close(handle)
+
+    def take(self):
+        if self.spool is not None and os.getpid() == self.owner and os.path.exists(self.spool):
+            with open(self.spool, "rb") as handle:
+                handle.seek(self._taken)
+                data = handle.read()
+            end = data.rfind(b"\n") + 1
+            self._taken += end
+            for line in data[:end].decode().splitlines():
+                how, _, kind = line.partition("\t")
+                (self.read if how == "r" else self.written).add(kind)
+        return self
+
+    def close(self):
+        if self.spool is not None and os.getpid() == self.owner:
+            try:
+                os.remove(self.spool)
+            except OSError:
+                pass
+            self.spool = None
+
+
+def _note(how, kind):
+    for collector in _RECORDING:
+        collector.note(how, kind)
+
+
+def _before_fork():
+    for collector in _RECORDING:
+        collector.open_spool()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(before=_before_fork)
+
+
+@contextlib.contextmanager
+def recording():
+    """A Collector of every piece kind read or written from now until the block ends (nested recordings each hold the inner ones too)."""
+    collector = Collector()
+    _RECORDING.append(collector)
+    try:
+        yield collector
+    finally:
+        _RECORDING.remove(collector)
+        collector.take()
+        collector.close()
+
+
+def read_piece(path, kind, key):
+    """A piece's bytes read on a fresh read-only connection (a forked worker never uses its parent's): None for none."""
+    _note("r", kind)
+    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=120)
+    try:
+        row = db.execute("SELECT value FROM piece WHERE kind=? AND key=? AND hash IS NOT NULL", (kind, key)).fetchone()
+        return bytes(row[0]) if row is not None and row[0] is not None else None
+    finally:
+        db.close()
+
+
 class Tx:
     """One transaction: every put, removal, outputs-index line and cursor of it carries the same seq, or none does."""
 
@@ -146,6 +238,7 @@ class Tx:
         """put() of raw bytes (FEAT.517: a tile of a binary file, a span of a text file): no canon(), the same hash, seq and journal."""
         data = bytes(data)
         new = digest(data)
+        _note("w", kind)
         self._guard(kind, key, new, by)
         old = self._hash(kind, key)
         if old == new:
@@ -158,6 +251,7 @@ class Tx:
 
     def remove(self, kind, key, by):
         """A piece gone: its row stays with no hash, so changed() shows the removal. False where there was none."""
+        _note("w", kind)
         self._guard(kind, key, None, by)
         old = self._hash(kind, key)
         if old is None:
@@ -168,29 +262,79 @@ class Tx:
         return True
 
     def get(self, kind, key):
+        _note("r", kind)
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return load(row[0]) if row is not None and row[0] is not None else None
 
     def get_bytes(self, kind, key):
         """The stored bytes of a piece (put_bytes' or canon()'s), None for none or a removed one."""
+        _note("r", kind)
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return bytes(row[0]) if row is not None and row[0] is not None else None
 
     def all_bytes(self, kind):
         """{key: bytes} of every live piece of a kind."""
+        _note("r", kind)
         return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
 
     def keys(self, kind):
+        _note("r", kind)
         return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))]
 
     def all(self, kind):
+        _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
 
     def changed(self, kinds, since):
         """The changed-pieces queue: (kind, key) of every piece of `kinds` whose seq is past `since`, removals included."""
         out = []
         for kind in kinds:
+            _note("r", kind)
             out.extend((kind, r[0]) for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? ORDER BY key", (kind, since)))
+        return out
+
+    def hashes(self, kinds):
+        """[(kind, key, hash)] of every live piece of `kinds`, in kind and key order."""
+        marks = ",".join("?" * len(kinds))
+        for kind in kinds:
+            _note("r", kind)
+        return list(self.db.execute("SELECT kind, key, hash FROM piece WHERE kind IN (%s) AND hash IS NOT NULL ORDER BY kind, key" % marks, tuple(kinds)))
+
+    def rows(self, kind):
+        """{key: stored bytes} of every row of a kind, a removed piece's too (None)."""
+        _note("r", kind)
+        return {k: v for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=?", (kind,))}
+
+    def moved(self, kind, after, upto):
+        """The sorted keys of a kind whose seq is in (after, upto]: changed or removed."""
+        _note("r", kind)
+        return sorted(r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? AND seq<=?", (kind, after, upto)))
+
+    def kinds(self, like="%"):
+        """The sorted piece kinds with a row, matching the LIKE pattern `like`."""
+        return sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE kind LIKE ?", (like,)))
+
+    def live_hashes(self, kind):
+        """{key: hash} of every live piece of a kind."""
+        return dict(self.db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,)))
+
+    def live_kinds(self):
+        return sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"))
+
+    def step_codes(self):
+        return dict(self.db.execute("SELECT name, code FROM step"))
+
+    def live_counts(self):
+        """{kind: live pieces}."""
+        return dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+
+    def seqs(self, kinds):
+        """{kind: the highest seq of its rows} for the kinds that have a row: what a run read of a kind is, unchanged while this is."""
+        out = {}
+        for kind in sorted(set(kinds)):
+            row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=?", (kind,)).fetchone()
+            if row[0] is not None:
+                out[kind] = row[0]
         return out
 
     def step(self, name):

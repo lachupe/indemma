@@ -98,7 +98,7 @@ def end(work, label=None):
     try:
         rows = store.db.execute("SELECT kind, by, old_hash IS NULL, new_hash IS NULL, COUNT(*) FROM journal WHERE seq>=? "
                                 "GROUP BY kind, by, old_hash IS NULL, new_hash IS NULL", (seq,)).fetchall()
-        live = dict(store.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        live = store.reader().live_counts()
         late_ingest = store.db.execute("SELECT COUNT(*) FROM journal WHERE seq>? AND by='ingest'", (seq,)).fetchone()[0]
     finally:
         store.close()

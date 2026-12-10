@@ -46,8 +46,7 @@ def kept_sets(db):
     """{step: {set key: {file name: sum}}} of every `<step>.code` kind."""
     tx = Tx(db, 0)
     out = {}
-    kinds = [row[0] for row in db.execute("SELECT DISTINCT kind FROM piece WHERE kind LIKE ?", ("%" + SUFFIX,))]
-    for kind in sorted(kinds):
+    for kind in tx.kinds("%" + SUFFIX):
         step = kind[:-len(SUFFIX)]
         out[step] = {key: value for key, value in tx.all(kind).items() if isinstance(value, dict)}
     return out

@@ -497,7 +497,7 @@ class Memo:
         return bool(self._models)
 
     def store_rows(self, kind):
-        return {k: v for k, v in self.store.db.execute("SELECT key, value FROM piece WHERE kind=?", (kind,))}
+        return self.store.reader().rows(kind)
 
     def finish(self):
         """Puts the size of every model file this process read (step side_models, one piece a file): what models_changed() compares next run."""

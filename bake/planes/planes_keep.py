@@ -401,7 +401,7 @@ class PieceKeep:
         order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
                  for k, t in enumerate(self.keys)]
         d = self.rec.d
-        old_planes = {r[0] for r in d.store.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL", (self.rec.kind("plane"),))}
+        old_planes = set(d.store.reader().keys(self.rec.kind("plane")))
         for room, plane in self._planes.items():
             d.put(self.rec.kind("plane"), room, plane)
         for room in old_planes - set(self._planes):
