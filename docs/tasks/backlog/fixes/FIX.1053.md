@@ -35,8 +35,8 @@ Cause so far: MapBuildings.building() lost its roof facts in Bake reshaping's ri
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing; filed by mume-d6 for the coordinator.
-Validation: the test named in the title fails on a clean main worktree; same checks word for word on perf/far-ring (PERF.43 Handoff).
-Next action: Bug Fixes reproduces with the test alone and finds the cause.
+Commit: this branch, fix/1053-smial-lids
+Implemented: cause: the test was a second path. It laid the map out itself and fed MapRoof the bake-internal MapBuildings.building() cluster, which never carries the `roof` facts (smial, house, ways, elven_roof, culture_around, keeps_inside); those are decided once in MapBuildings.records()/roof_facts() and baked into layout.buildings, which the game reads through BuildingIndex (since rip-out cut 14, 200ac41a6e). With no `roof.smial`, MapRoof fell back to thatch/shingles/slate and no turf model. The game's chain (bake roof_facts -> layout.buildings -> BuildingIndex -> MapRoof) was intact. Fix: the test opens the baked map as the game does (open_baked_map) and reads buildings through BuildingIndex, as elven_lids_map_smoke did in 69cdf00d01; its checks unchanged; its comments deleted.
+Validation: `tests/run_all.sh --jobs=1 smial_roofs_smoke` passes on the current bake: 44 holes, 32 models, 12 hills (5 kept open), no walls round 3 models at 2175. No bake needed.
+Next action: coordinator lands.
 Blockers / unverified: none
