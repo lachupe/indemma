@@ -479,7 +479,6 @@ func far_cells() -> int:
 func forget_far() -> void:
 	far_rooms = {}
 	_far_stale = true
-	roofing.forget_far()
 
 func follow_far() -> void:
 	var cells: int = far_cells()
@@ -895,7 +894,7 @@ func drawn_whole() -> bool:
 
 func settled() -> bool:
 	return pending.is_empty() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
-		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any()
+		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
@@ -1298,11 +1297,12 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 
 func levels_drawn(around: String) -> Array[int]:
 	var layout: MapLayout = catalogue.layout
+	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
 	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
 	if regime == ViewRegime.EYES and StoreyRead.below_shown(layout, layout.frame_of(around)):
 		var above: Array[int] = []
-		above.assign(range(layout.storey_of(around) + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
+		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
 	return levels
 
@@ -1365,7 +1365,7 @@ func reach_for(id: String) -> int:
 func storey_reach(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
-	if frame == MapLayout.WORLD:
+	if frame == MapLayout.WORLD or not DrawReach.whole_storey():
 		return 0
 	var storey: int = shown_storey(id)
 	var low: int = floor_storey(id)
@@ -1653,9 +1653,9 @@ func update_boundaries() -> void:
 	var none: Dictionary[String, MapRoomView] = {}
 	horizon.sync_details(views if details_shown else none)
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
+	roofing.roofs_dirty.clear()
 	roofing.sync_roofs()
 	_owners_dirty.clear()
-	roofing.roofs_dirty.clear()
 	_labelled = current
 	_marked = BakedRooms.marks(catalogue, current)
 	_marked_for = current

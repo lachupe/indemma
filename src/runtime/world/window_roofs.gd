@@ -65,19 +65,11 @@ func sync_dirty_roofs(until: int) -> int:
 		done += 1
 	return done
 
-## One lid per building with any of its rooms resident.
-##
-## Kept while any part of it is, and built from the map rather than from the built rooms, so
-## a building reaching past the edge of the window still gets the whole of its roof and does
-## not grow the rest of it as the character walks closer.
-##
-## `keep_old` (a frame shown again from the cache, resume_boundaries()) leaves the lids a reload or the frame's return
-## marked to be built again (stale_roofs) standing until their building is synced in the frames after, as a reload
-## from disk does, rather than building them all again in the step.
 func sync_roofs(keep_old: bool = false) -> void:
 	roof_changes += 1
-	var wanted: Dictionary[String, bool] = wanted_keys()
-	_far_wanted = wanted
+	var near: Dictionary[String, bool] = keys_of(window.views)
+	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
+	wanted.merge(near)
 	for key: String in roofs.keys():
 		if wanted.has(key) and (not roof_stale(key) or (keep_old and stale_roofs.has(key))):
 			continue
@@ -89,31 +81,26 @@ func sync_roofs(keep_old: bool = false) -> void:
 	for key: String in wanted:
 		if roofs.has(key):
 			continue
-		add_roof(key)
+		if near.has(key):
+			add_roof(key)
+		else:
+			roofs_dirty[key] = true
 	for roof: MapRoof in roofs.values():
 		roof.fit(window.views, window.catalogue)
 
-func wanted_keys() -> Dictionary[String, bool]:
+func keys_of(rooms: Dictionary) -> Dictionary[String, bool]:
 	var layout: MapLayout = window.catalogue.layout
-	var open: Callable = func(id: String) -> bool: return not layout.realised(id)
-	var wanted: Dictionary[String, bool] = window.buildings.keys_among(window.views.keys().filter(open))
-	wanted.merge(window.buildings.keys_among(window.far_rooms.keys().filter(open)))
-	return wanted
-
-var _far_wanted: Dictionary[String, bool] = {}
-
-func forget_far() -> void:
-	_far_wanted = {}
+	return window.buildings.keys_among(rooms.keys().filter(func(id: String) -> bool: return not layout.realised(id)))
 
 func follow_far() -> void:
-	var wanted: Dictionary[String, bool] = wanted_keys()
+	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
+	wanted.merge(keys_of(window.views))
 	for key: String in wanted:
-		if not _far_wanted.has(key) and not roofs.has(key):
+		if not roofs.has(key):
 			roofs_dirty[key] = true
 	for key: String in roofs:
 		if not wanted.has(key):
 			roofs_dirty[key] = true
-	_far_wanted = wanted
 
 func stands_in_detail(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
@@ -207,9 +194,6 @@ func roof_stale(key: String) -> bool:
 		return false
 	return (window.buildings.building(key).get("capped", []) as Array).has(true)
 
-## sync_roofs() for only the buildings these keys name, the ones a change in the window came
-## next to. The same lids come and go and are fitted as in a pass over every one of them, which
-## cost about a millisecond in Bree on every step and every streamed room.
 func sync_roofs_near(keys: Dictionary[String, bool]) -> void:
 	roof_changes += 1
 	for key: String in keys:
@@ -335,14 +319,6 @@ var roof_changes: int = 0
 func lids_changed() -> void:
 	roof_changes += 1
 
-## Which lids are in the way.
-##
-## The one overhead comes off entirely: you are under it, and a see-through version of it
-## would only haze the room you are standing in. Any other fades while it stands between the
-## camera and the character, which is the same rule its walls follow and the reason a street
-## does not disappear behind the houses on the near side of it -- or while it is simply near
-## the character at close framing, because at that range a roof is what you are looking at
-## whether or not it is strictly in the line of sight.
 func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
@@ -355,18 +331,12 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
 		if inside:
-			# What stays of it over the character -- a smial's front -- fades as a wall does.
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
-		# A house drawn as a model (a smial's hill, a hand's house_model: Durin's Tower) fades only where its own surface covers the character,
-		# as a place's icon does (ModelSight, FIX.624): its box (the tower's wide snow skirt) or its nearness faded it from the room beside it.
 		var model: bool = roof.has_meta("turf_model")
 		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and ModelSight.covers(roof.pieces, eye, focus) if model
 			else roof.blocks(eye, focus) or walls_faded(roof)))
 	update_shells(eye)
-	# The closed building in a cell a room left (build_mass()) is in the way by the same rule, lid and walls: its lid
-	# was no roof of `roofs` and never faded, and the one south of Small Chamber (5620, inside the ruined temple east
-	# of the Last Bridge) filled the lower half of the play view (the off-screen pictures of 2026-10-08).
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]
 		var lid: MapRoof = mass.get_meta("lid", null) as MapRoof
@@ -489,7 +459,6 @@ func stash(state: FrameState) -> void:
 
 ## The frame is shown again (MapWindow.show_frame()): its lids are the window's.
 func restore(state: FrameState) -> void:
-	_far_wanted = {}
 	roofs = state.roofs
 	stale_roofs = state.stale_roofs
 	roofs_dirty = state.roofs_dirty
