@@ -105,10 +105,8 @@ def stated(step, rid, side, narrowed=False):
     if p.stands_aloft(step, rid) or layout.fall_cell(rid):
         return {}
     face = room_face(step, rid, side, narrowed)
-    if not taken_off(step, rid):
+    if not face or not taken_off(step, rid):
         return face
-    if not face:
-        return model_face(step, rid)
     if face["cause"] == "stone":
         face["cause"] = "building"
     face["built"] = True
@@ -162,11 +160,11 @@ def room_face(step, rid, side, narrowed):
     if not family or not available(family):
         family = str(patch.get("masonry", look.default_family(terrain)))
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid))) or not available(family):
-            return {}
+            return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     wears = room_wear.of(step, rid, patch, family)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
-        return {}
+        return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
     face = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", False)),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": built, "kit": wears["kit"],

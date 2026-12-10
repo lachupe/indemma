@@ -251,10 +251,12 @@ class TakenOffModels(Made):
         piece(step, "1").update(said)
         return step
 
-    def test_every_face_of_a_room_whose_model_is_taken_off_is_a_built_wall(self):
+    def test_every_bordered_face_of_a_room_whose_model_is_taken_off_is_a_built_wall(self):
         step = self.taken_off_house()
-        faces = [kit_face.stated(step, "1", side) for side in range(4)]
-        self.assertTrue(all(f.get("built") and f.get("cause") == "building" and "town" not in f for f in faces), faces)
+        for kind in ("stone", "rock"):
+            with mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": kind, "town_side": True}):
+                faces = [kit_face.stated(step, "1", side) for side in range(4)]
+            self.assertTrue(all(f.get("built") and f.get("cause") == "building" and "town" not in f for f in faces), (kind, faces))
 
     def test_a_model_kept_inside_is_not_taken_off_and_its_rooms_are_the_tables_models_inside(self):
         step = self.taken_off_house(keeps_inside=True)
@@ -272,3 +274,8 @@ class TakenOffModels(Made):
         stood(step, ["1"], "", FRONT)
         self.assertEqual(houses.models(houses.records(step)), {"1": HALL})
         self.assertTrue(kit_face.taken_off(step, "1"))
+
+    def test_a_side_with_no_border_of_a_room_whose_model_is_taken_off_has_no_wall_face(self):
+        step = self.taken_off_house()
+        with mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "none"}):
+            self.assertEqual([kit_face.stated(step, "1", side) for side in range(4)], [{}, {}, {}, {}])
