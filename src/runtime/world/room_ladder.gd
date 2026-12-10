@@ -95,6 +95,20 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	job.view.rung = PROPS
 	return job.view
 
+func build_planned(id: String, frame: StringName) -> MapRoomView:
+	var job := Piecework.new()
+	job.id = id
+	job.frame = frame
+	_make(job, true)
+	var more: bool = true
+	while more:
+		window.plans.enter(job.view)
+		more = job.view.build_next_piece()
+	job.view.soil_near = null
+	if not window.plans.end(job.view, window.finish_shell.bind(job.view, false)):
+		window.finish_shell(job.view, false)
+	return job.view
+
 func build_ahead(id: String, frame: StringName, place: Callable) -> void:
 	var job := Piecework.new()
 	job.id = id

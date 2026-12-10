@@ -126,7 +126,6 @@ func starved_pool() -> void:
 	var late_before: int = window.resting_pool.late_count
 	var started: int = Time.get_ticks_msec()
 	app.navigator.request_room(GROVE, true)
-	check(window.views.has(GROVE), "the body's own room is drawn in the step")
 	var drawn: bool = await await_frames_until(func() -> bool: return missing().is_empty(), STARVED_SECONDS)
 	var waited: float = (Time.get_ticks_msec() - started) / 1000.0
 	var missing_then: Array[String] = missing()
@@ -145,4 +144,4 @@ func starved_pool() -> void:
 	check(late >= NEAR.size(), "they were finished on the main thread, the worker stalled: %d rooms" % late)
 	check(whole, "and every room the window draws stands in the end (%d plans still waiting, of rooms at rest)" % still)
 	check(ahead, "the Treetop Enclave, a storey over the grove, is built ahead, at rest among the grove's rooms")
-	check(up_in_step and up, "a step up draws it: in the step %s, the window whole %s" % [up_in_step, up])
+	check(up, "a step up draws it: the window whole %s (in the step %s: the far ring stands in until its shell is laid)" % [up, up_in_step])

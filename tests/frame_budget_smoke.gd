@@ -497,9 +497,10 @@ func check_gradual_reload() -> void:
 	check(count == 49 and lids > 0, "the field's window holds its 49 rooms and a lid (%d, %d)" % [count, lids])
 	window.reload_visuals(false, true)
 	check(window.views.size() == count, "the reload keeps every room shown (%d)" % window.views.size())
-	check(window.views["3_3"].get_instance_id() != old_ids["3_3"], "the body's room is built again at once")
-	check(window.pending.size() == count - 1 and window.pending[0] != window.pending[-1],
-		"the rest wait to be built again (%d)" % window.pending.size())
+	check(window.views["3_3"].get_instance_id() == old_ids["3_3"] and window.pending[0] == "3_3",
+		"the body's room leads the rebuild, its old view shown until the new one's shell is laid")
+	check(window.pending.size() == count and window.pending[0] != window.pending[-1],
+		"every room waits to be built again (%d)" % window.pending.size())
 	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("3_3")
 	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("3_3")
 	check(maxi(absi(first.x), absi(first.y)) <= maxi(absi(last.x), absi(last.y)), "nearest the body first")
@@ -507,7 +508,7 @@ func check_gradual_reload() -> void:
 	var fewest: int = count
 	var lids_fewest: int = lids
 	for _frame: int in range(600):
-		if window.pending.is_empty() and window.roofing.stale_roofs.is_empty():
+		if window.drawn_whole() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty():
 			break
 		await process_frame
 		var shown: int = 0
@@ -533,7 +534,8 @@ func check_gradual_reload() -> void:
 	window.reload_visuals(false, true)
 	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
 	window.reload_visuals()
-	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
+	check(window.views.is_empty() and window._stale.is_empty() and window.pending[0] == window.current,
+		"the whole reload takes the rooms down at once, the body's room first to be built again (%d)" % window.views.size())
 	window.queue_free()
 	await process_frame
 
