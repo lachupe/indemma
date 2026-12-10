@@ -314,10 +314,6 @@ static func relief_noise(p: Vector2) -> float:
 static func lattice(x: float, y: float) -> float:
 	return fposmod(sin(x * 127.1 + y * 311.7) * 43758.5453, 1.0)
 
-const LAND_UNDER: float = 0.3
-
-const EASE_LIFT: float = 0.06
-
 const PLAY_RADIUS: float = 3.0
 
 const EASE_TAPER: float = 4.0

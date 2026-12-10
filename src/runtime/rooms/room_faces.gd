@@ -443,7 +443,7 @@ static func face_land(view: MapRoomView, point: Vector3) -> float:
 		return 0.0
 	var cell: Vector3i = view.cell()
 	return GroundHeight.land_drawn(layout, Vector2(cell.x + point.x / Grid.SIZE, cell.y - point.z / Grid.SIZE)) \
-		- ReliefMaths.LAND_UNDER - layout.ground.room_floor(view.id)
+		- SurfaceRank.LAND_UNDER - layout.ground.room_floor(view.id)
 
 static func land_read(view: MapRoomView) -> bool:
 	return view._catalogue != null and view._catalogue.layout.frame_of(view.id) == MapLayout.WORLD and view._catalogue.layout.has_land()
