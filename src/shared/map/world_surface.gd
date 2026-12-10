@@ -706,12 +706,16 @@ func load_side_banks(folder: String) -> void:
 	side_banks = WorldRows.open(path)
 
 func cell_sea(x: int, y: int) -> bool:
+	if not loaded:
+		return false
 	if land_cells == null:
 		push_error("WorldSurface: no land cells (land_cells.bin) in %s" % bake_dir)
 		return false
 	return land_cells.sea(x, y)
 
 func cell_land(x: int, y: int) -> bool:
+	if not loaded:
+		return false
 	if land_cells == null:
 		push_error("WorldSurface: no land cells (land_cells.bin) in %s" % bake_dir)
 		return false

@@ -1,14 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.91 package 12: a marsh's reed beds (TerrainDressing.reed_beds(); ADVICE-DRAWING.md 2.6: "a reed bed 3-5 deep ... dense clumps
-# of 15-40"), and the river's banks read by the side kinds (MapPresentation.river_bank(), the bake's side_banks table).
-# No map:
-#   - a marsh room's beds: between REED_BEDS.x and .y clumps, never more than REED_MOST reeds, each reed chest high (REED_BED_TALL, its
-#     scale for the kit's reed), inside the room, the same from the same seed;
-#   - river_bank() reads the room's side of the bake's side_banks table, "" without a row.
-#
-#   ./run.sh --headless --script tests/reed_beds_smoke.gd
 
 func _initialize() -> void: call_deferred("run")
 
