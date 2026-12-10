@@ -37,41 +37,35 @@ from bake.side_pieces import walk_step
 from bake.shared.common import is_deck
 from bake.shared.grid import CELL_UNITS, FINE
 
-CELL, PER = CELL_UNITS, FINE   # world units across a cell, fine points to a cell (bake/shared/grid.py owns them)
-STEP = 0.5               # the walk rule's spacing along a way
-WALK = walk_step.WALK_STEP     # the walk rule: no step over this between two points STEP apart
-GRADE = 0.5              # the grade this pass lays: under WALK with a margin, so the triangles between the fine points still read under it
-GRADE_LONG = 0.57        # the last try, at LONG_LEN: nearer the rule, for the drops 8 units cannot take
-MOST = 4.0               # no point moves more: a way that would need more runs through a face (a cleft or steps, not a regrade; R3: over 3 a face)
-HALF_LEN = 4.0           # the check's reach each side of the side line (side_pieces.WAY_HALF_LEN)
-LONG_LEN = 6.0           # the furthest a slope reaches into a room's cell (borders design D2: the middle 4 of the cell stay the room's)
-HALF_W = 1.3             # the way's half width graded whole (way_clear.CLEAR_WAY / 2)
-SHOULDER = 2.0           # the blend each side of it, back to the land as it was
-STEPS_HALF_W = 2.2       # a high bank's way down is opened wide (the user, 2026-11-05, 7200: "Open it up, show steps"), not a dug channel
-STEPS_SHOULDER = 4.0     # and its walls flare back into the bank over this, not a lane between steep sides
-HIGH_BANK = 3.0          # a land-water way whose land stands this far over the water gets steps (openings PLAN §2a, the user's Q2); a made way that drops this far, too
-CUT_LEAST = 0.4          # a notch shallower than this needs no lip model
-OWN_MARGIN = 2           # fine points about a third room's plate a notch never lets go: its stand's rim, beside its floor (own_loose())
-MIDDLE = 2.0             # a plate's middle, the stand's points a notch never lets go (banks.stand_hold()'s middles: where the floor is read)
-LANDING = 2              # samples of flat landing at a high bank's foot (one unit)
-DRY = 0.05               # a graded dry point stays at least this far over the water beside it (water_verdict R1, R2)
-ROUNDS = 8               # grade, read back on the triangles, grade again
+CELL, PER = CELL_UNITS, FINE
+STEP = 0.5
+WALK = walk_step.WALK_STEP
+GRADE = 0.5
+GRADE_LONG = 0.57
+MOST = 4.0
+HALF_LEN = 4.0
+LONG_LEN = 6.0
+HALF_W = 1.3
+SHOULDER = 2.0
+STEPS_HALF_W = 2.2
+STEPS_SHOULDER = 4.0
+HIGH_BANK = 3.0
+CUT_LEAST = 0.4
+OWN_MARGIN = 2
+MIDDLE = 2.0
+LANDING = 2
+DRY = 0.05
+ROUNDS = 8
 MADE = re.compile(r"\b(road|roads|trail|path|track|lane|street|stair|stairs|steps|highway|causeway|pass|switchback)\b", re.I)
-# A flight needs a reason in the words of one of its rooms (the user, 2026-11-07, River 8196: "Why are there these steps? ... No artificial work
-# mentioned in descriptions?"): a climb word lays treads, built words make them dressed stone (else rough stones), and words that say the way
-# is sheer or blocked leave it as it is (no grade, no flight).
 CLIMB = re.compile(r"\b(steps?|stairs?|stairway|staircase|stepping[- ]stones?|carved|hewn|path (?:\w+ ){0,3}up|climb\w*|clamber\w*|scrambl\w*|ladder)\b", re.I)
 BUILT = re.compile(r"\b(stairs?|stairway|staircase|steps|carved|hewn|built|masonry|flagstones?|paved)\b", re.I)
 BLOCKED = re.compile(r"\b(sheer|unclimbable|impassable|block(?:s|ed)? (?:any|every|all|the way)|no way (?:out|up|down)|cannot (?:climb|get out|leave)|"
                      r"impossible to (?:climb|get out|leave))\b", re.I)
-STAIR_CUT = "stair cut"   # the climb of a way a socket's fit check laid a stair on (walked_ways() `stairs`)
+STAIR_CUT = "stair cut"
 NORMAL = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 SKIP_CLASSES = {"city": "city", "indoors": "plate", "under": "plate", "underwater": "plate", "other": "plate"}
 
 
-# =================================================================================================================================
-# the ways
-# =================================================================================================================================
 def classes_of(edge):
     """(class of a, class of b) from the edge's class_pair "a>b/passage" (EdgeWays.group(): land, water, city, indoors, under, underwater, other)."""
     pair = str(edge.get("class_pair") or "").split("/")[0]
@@ -117,13 +111,13 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
         if reason:
             exempt[reason] += 1
             continue
-        ax, ay = NORMAL.get(e.get("dir_a"), (0, 0))              # across the side, as T3 reads it (side_pieces: the side's normal out of room a)
+        ax, ay = NORMAL.get(e.get("dir_a"), (0, 0))
         n = 1.0
         if not (ax or ay):
             exempt["plate"] += 1
             continue
         if ent:
-            cx, cy = ent["at"][0] - CELL / 2.0, ent["at"][1] - CELL / 2.0      # plan to world (side_pieces.plan_to_world)
+            cx, cy = ent["at"][0] - CELL / 2.0, ent["at"][1] - CELL / 2.0
         else:
             cx, cy = (pa["c"][0] + pb["c"][0]) * CELL / 2.0, (pa["c"][1] + pb["c"][1]) * CELL / 2.0
         rows = [names.get(str(r)) or ("", "") for r in (e["a"], e["b"])]
@@ -145,9 +139,6 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
     return out, exempt
 
 
-# =================================================================================================================================
-# profiles
-# =================================================================================================================================
 def ts(half):
     return np.arange(-half, half + 1e-6, STEP)
 
@@ -219,12 +210,12 @@ def stepped(h, water_at, made, seed, s=GRADE, level=None, risers_at=None):
     h = np.asarray(h, float)
     top, low = h[0], (h[water_at] if level is None else level) + DRY
     drop = top - low
-    flight = water_at - LANDING                                                  # samples 1..flight carry the risers
+    flight = water_at - LANDING
     risers = int(math.ceil(drop / s - 1e-9))
     if drop <= s or risers > flight:
         return None
     rnd = np.random.default_rng(seed)
-    if not made:                                                                 # rough: more, smaller risers, uneven, within the rule
+    if not made:
         risers = min(flight, int(math.ceil(drop / (0.8 * s))))
     rise = np.full(risers, drop / risers)
     at = np.linspace(1, flight, risers)
@@ -234,7 +225,7 @@ def stepped(h, water_at, made, seed, s=GRADE, level=None, risers_at=None):
         if rough.max() <= s:
             rise = rough
         jittered = np.round(np.clip(at + rnd.uniform(-0.35, 0.35, risers) * flight / risers, 1, flight)).astype(int)
-        if len(set(jittered.tolist())) == risers:                                 # two risers on one sample would make one step over the rule
+        if len(set(jittered.tolist())) == risers:
             at = np.sort(jittered)
     at = np.round(at).astype(int)
     if risers_at is not None:
@@ -244,13 +235,10 @@ def stepped(h, water_at, made, seed, s=GRADE, level=None, risers_at=None):
     for i in range(1, water_at):
         level -= rise[at == i].sum()
         p[i] = max(level, low) if i <= flight else low
-    p[water_at:] = np.minimum(p[water_at:], low)                                   # the shore's samples read the level once the bank is down
+    p[water_at:] = np.minimum(p[water_at:], low)
     return p
 
 
-# =================================================================================================================================
-# the land
-# =================================================================================================================================
 class Fine:
     """height_fine as GroundHeight reads it (side_pieces.Ground's triangles) over an array this pass edits in place, with the masks it keeps off:
     `held` (plates' stands, doors, decks: the floors' points) and `wet` (the water's points: the bed is the water rules'), and the water's `sheet`
@@ -376,7 +364,7 @@ def lay(land, way, half, target, orig):
                 continue
             orig[(j, i)] = float(land.fine[j, i])
         o = orig[(j, i)]
-        land.fine[j, i] = max(o + max(-MOST, min(MOST, (h - o) * w)), min(o, f))       # never under the bank rule's want (R1, its ledges)
+        land.fine[j, i] = max(o + max(-MOST, min(MOST, (h - o) * w)), min(o, f))
         n += 1
     return n
 
@@ -387,7 +375,7 @@ def treads(way, half, risers, sign, width):
     x0, y0 = way["cx"] - sign * way["ax"] * half, way["cy"] - sign * way["ay"] * half
     at = [r * STEP for r in risers]
     mids = [(a + b) / 2.0 for a, b in zip(at, at[1:] + [at[-1] + 2 * STEP])] if at else []
-    at = [(r if sign > 0 else 2 * int(round(half / STEP)) - r + 1) for r in risers]          # (the risers' samples on the way's own axis, for their rises)
+    at = [(r if sign > 0 else 2 * int(round(half / STEP)) - r + 1) for r in risers]
     return {"key": way["key"], "x": round(x0, 3), "y": round(y0, 3), "dx": sign * way["ax"], "dy": sign * way["ay"], "treads": [round(m, 3) for m in mids],
             "width": width, "made": bool(way.get("built")), "words": way.get("climb", ""), "at": at}
 
@@ -505,26 +493,26 @@ def _grade(land, way, seed):
             if got is not None:
                 k, lev = got
                 from_land = h0 if way["water_end"] > 0 else h0[::-1]
-                if from_land[0] - lev > HIGH_BANK and way.get("climb"):     # a flight only where the words give it a reason
+                if from_land[0] - lev > HIGH_BANK and way.get("climb"):
                     risers = []
                     st = stepped(from_land, k, way.get("built", False), seed, s, lev, risers)
                     if st is not None:
                         target, kind = (st if way["water_end"] > 0 else st[::-1]), "steps"
                         flight = treads(way, half, risers, 1 if way["water_end"] > 0 else -1, 2 * STEPS_HALF_W - 1.0)
-                    elif half < LONG_LEN:                               # a high bank takes its steps further back before it is ramped (Q2)
+                    elif half < LONG_LEN:
                         continue
         pin = pinned(land, way, half)
         if target is None:
             want = h0
-            if way["water"]:                                            # the shore: a sample whose triangle meets the water reads the level, so it
-                lev = land.level(*line(way, half)[1:])                   # stands at the level (DRY over), and the land grades back from it
+            if way["water"]:
+                lev = land.level(*line(way, half)[1:])
                 shore = np.isfinite(lev) & ~pin
                 want = np.where(shore, np.minimum(h0, lev + DRY), h0)
                 pin = pin | shore
             target = graded(want, s, pin)
             if target is None:
                 continue
-            if way["made"] and way.get("climb") and not way["water"] and abs(h0[0] - h0[-1]) > HIGH_BANK:   # Q1: a made way down a high drop, its words a climb
+            if way["made"] and way.get("climb") and not way["water"] and abs(h0[0] - h0[-1]) > HIGH_BANK:
                 down = 1 if h0[0] >= h0[-1] else -1
                 top = h0 if down > 0 else h0[::-1]
                 risers = []
@@ -539,7 +527,7 @@ def _grade(land, way, seed):
             continue
         aim = target.copy()
         strip = dict(way, half_w=STEPS_HALF_W, shoulder=STEPS_SHOULDER) if kind == "steps" and way["water"] else way
-        for _ in range(ROUNDS):                                      # read back on the triangles and close what is left
+        for _ in range(ROUNDS):
             lay(land, strip, half, aim, orig)
             if not steep(profile(land, way, HALF_LEN)[1], limit):
                 if flight:
@@ -627,9 +615,6 @@ def faults(land, ways):
     return [w["key"] for w in ways if steep(profile(land, w, HALF_LEN)[1])]
 
 
-# =================================================================================================================================
-# the stage's call
-# =================================================================================================================================
 def ways_of_folder(world, map_path=None):
     """The walked ways of a world folder (edges.json.gz, sides.json, surface.json's plates; the map for the rooms' names and terrains when given)."""
     edges = json.loads(gzip.decompress(world.read_bytes("edges.json.gz")).decode("utf-8"))["edges"]
@@ -706,7 +691,7 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
     after = faults(land, ways)
     report = {"ways": len(ways), "exempt": dict(sorted(exempt.items())), "steep_before": len(before), "steep_after": len(after), "points": rep["points"],
               "by": dict(sorted(rep["by"].items())), "still_steep": after[:300], "made_steep": sorted(set(after) - set(before)),
-              "steep_pairs": [[w["a"], w["b"]] for w in ways if w["key"] in set(after)]}       # (every one: bake/sockets/socket_fit.py post() reads them)
+              "steep_pairs": [[w["a"], w["b"]] for w in ways if w["key"] in set(after)]}
     world.dump("side_land.json", {"what": "bake/side_pieces/side_land.py: the flights down the high banks to the water (the user's Q2) and down the made ways' high drops "
                                           "(Q1), each tread's distance from its top and its rise; and the notches cut into a stand (`notch`: the lip model's place, the way down, "
                                           "the cut's depth); bake/side_pieces/side_pieces.py lays them as the pseudo side steps:<edge key>",

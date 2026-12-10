@@ -21,7 +21,7 @@ def exempt_spans(g, ways):
     """The spans of the side's line that exits' ways cross (an entrance's gap, a neighbour's way through the band): the gap rule does not hold there."""
     out = []
     for w in ways:
-        if w.get("bridge"):                                                 # a bridge's way is open ground wherever it crosses the side's band
+        if w.get("bridge"):
             us = np.arange(0.25, g.L, 0.5)
             vs = np.arange(g.lo, g.hi + 0.01, 0.5)
             U, V = np.meshgrid(us, vs, indexing="ij")
@@ -39,7 +39,7 @@ def exempt_spans(g, ways):
 
 
 LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
-ON_LINE = 0.4           # a linear piece (a wall's stone, a fence, a log) shuts the lines this near its own
+ON_LINE = 0.4
 
 
 def closing(sp, ps, k=1.0):
@@ -70,7 +70,7 @@ def course_curve(g, straight):
     return lambda u: np.array([g.centre(float(x)) for x in u])
 
 
-THIN = 0.15            # a linear piece's half thickness across the side (a wall's stone, a fence, a log along its line)
+THIN = 0.15
 
 
 def graph(g, cols, land, exempt, k=1.0):
@@ -84,13 +84,13 @@ def graph(g, cols, land, exempt, k=1.0):
     else:
         pu = pv = half = rad = np.zeros(0)
     spans = list(land) + list(exempt)
-    a0 = np.concatenate([pu - half - rad, [s[0] for s in spans]])          # each node's extent along the side
+    a0 = np.concatenate([pu - half - rad, [s[0] for s in spans]])
     a1 = np.concatenate([pu + half + rad, [s[1] for s in spans]])
     n, m = len(pu), len(a0)
     du = np.maximum(0.0, np.abs(pu[:, None] - pu[None, :]) - half[:, None] - half[None, :])
     dist = np.full((m, m), np.inf)
     dist[:n, :n] = np.hypot(du, pv[:, None] - pv[None, :]) - rad[:, None] - rad[None, :]
-    span_d = np.maximum(a0[None, :] - a1[:, None], a0[:, None] - a1[None, :])      # along the side only: a span crosses the whole band
+    span_d = np.maximum(a0[None, :] - a1[:, None], a0[:, None] - a1[None, :])
     dist[:, n:] = span_d[:, n:]
     dist[n:, :] = span_d[n:, :]
     link = dist < gap
@@ -171,7 +171,7 @@ def hop(g, cols, land, exempt):
     """One hop of bridge()."""
     pu, pv, half, rad, a0, a1, n, dist, reach = graph(g, cols, land, exempt)
     far = float(a1[reach].max()) if reach.any() else 0.0
-    best = (g.L - far, None, None)                                          # to the last end, from the farthest reached node
+    best = (g.L - far, None, None)
     for i in np.nonzero(reach)[0]:
         for j in np.nonzero(~reach & (a1 > far))[0]:
             if dist[i, j] < best[0]:
@@ -204,14 +204,14 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []      # the land's own unwalkable spans close, a hand line's too (`whole`: end to end over water, not up a cliff's face no piece stands on: FIX.792, 112027|112028's fillers hung on it)
+    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []
     ex = exempt_spans(g, ways) + list(extra)
     free = gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
     cols = with_ways(g, closing(sp, ps), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
         return free, [], gap_rule.widest(free)
     line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
-    if line and not bridge_first:       # where a line's fillers would not stand (footing, water, ways) twice, a bridge as well where it breaks
+    if line and not bridge_first:
         return line, [], gap_rule.widest(line)
     return line, bridge(g, cols, land, ex), max(gap_rule.GAP_MOST, gap_rule.widest(line))
 
@@ -237,18 +237,18 @@ def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held
     out = {}
     for key, g in geos.items():
         e, rec = by_key.get(key) or {}, sides.get(key) or {}
-        if e.get("kind") not in ("closed", "void") or "entrance" in rec or key in held or rec.get("blocker") == sp.cn.CANOPY:     # a tree room's canopy: the drop closes it
+        if e.get("kind") not in ("closed", "void") or "entrance" in rec or key in held or rec.get("blocker") == sp.cn.CANOPY:
             continue
-        if key in (small or {}):        # a room drawn smaller than its cell: measured as laid, on its room-unit side and land (side_small.lay())
+        if key in (small or {}):
             out[key] = math.floor(small[key] * 100.0) / 100.0
             continue
-        k = sp.sm.scale_of(world, e)       # a room drawn smaller than its cell: its pieces and gaps at its scale (FEAT.210), the gap given in room units
+        k = sp.sm.scale_of(world, e)
         us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
         land = gap_rule.land_closed(ground, g.xy, us, vs) if len(vs) > 1 else []
         near = sp.corridors_near(index, *sp.box_of(g))
         ex = exempt_spans(g, near) + list(extra.get(key) or ())
         shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))
-        out[key] = math.floor(crossing_widest(sp, g, pieces.get(key) or [], k, land, ex, shadow, ways=near, ground=ground) / k * 100.0) / 100.0      # floored: under GAP_MOST stays under
+        out[key] = math.floor(crossing_widest(sp, g, pieces.get(key) or [], k, land, ex, shadow, ways=near, ground=ground) / k * 100.0) / 100.0
     return out
 
 

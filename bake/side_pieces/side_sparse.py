@@ -11,12 +11,12 @@ bake/side_pieces/side_pieces.py calls these with itself as `sp` (as bake/side_pi
 """
 from __future__ import annotations
 
-MESHES = ("reed", "tuft", "tree")          # seen and walked through: a reed's stalks, a sedge tuft, a tree's trunk
+MESHES = ("reed", "tuft", "tree")
 KINDS = ("reed_bed", "marsh_pool", "tussock")
 CLOSER = "marsh_scrub"
-SCRUB_H = (1.15, 1.5)        # over gap_rule.CLOSE_H, under a built wall: a marsh edge reads as marsh, not a hedge
-KEEP = 0.5                   # the share of a sparse course's own pieces kept as dressing beside its closing course
-FRONT = 0.6                  # of those, the share in front of the closing line (the rest thinly behind)
+SCRUB_H = (1.15, 1.5)
+KEEP = 0.5
+FRONT = 0.6
 
 
 def closer_of(kind):

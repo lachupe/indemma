@@ -21,14 +21,13 @@ import numpy as np
 
 from bake.shared.grid import CELL_UNITS as CELL
 
-WATER_DEEP = 0.05            # a piece stands in water where the water's sheet is this far over the land at its middle (T9)
-WATER_OK_MESHES = ("reed",)   # reeds grow in the shallows; a ford's own stones (role ford) stand in the water by their job
-HAND_WET_KINDS = ("rapids",)  # only a hand line (data/overlays/sides_hand.json) lays these: rocks across a river where the user asked for a barrier
-                              # between two water rooms (MAPEDIT.745, 750, 1104); no rule of the bake picks them, T9 holds for every other piece
-RAPIDS_OVER = 0.6             # a hand's river rock stands this far over the water's sheet
-RAPIDS_WIDE = 1.4             # a river rock is at least this wide (units)
-RAPIDS_LEAST = 1.8            # and this tall at the least (a frame has no sheet: its rocks stood 0.6 over the river bed, read as pebbles, MAPEDIT.750)
-WATER, PIT = 1, 2            # Ground.closed's codes (a frame's): a water room's point, a deathtrap's (no floor); 0 the ground
+WATER_DEEP = 0.05
+WATER_OK_MESHES = ("reed",)
+HAND_WET_KINDS = ("rapids",)
+RAPIDS_OVER = 0.6
+RAPIDS_WIDE = 1.4
+RAPIDS_LEAST = 1.8
+WATER, PIT = 1, 2
 
 
 def in_water(ground, X, Y):
@@ -38,7 +37,7 @@ def in_water(ground, X, Y):
     wet = closed_at(ground, X, Y) != 0
     ok = np.isfinite(sheet)
     if ok.any():
-        wet[ok] |= (sheet[ok] - ground.at(np.asarray(X)[ok], np.asarray(Y)[ok])) > WATER_DEEP      # B5: a side stood on its floor reads the water's depth over the land under it (water_at() of Scaled and Stood)
+        wet[ok] |= (sheet[ok] - ground.at(np.asarray(X)[ok], np.asarray(Y)[ok])) > WATER_DEEP
     return wet
 
 
@@ -82,7 +81,7 @@ def over_water(ps, ground):
         if p.kind not in HAND_WET_KINDS:
             continue
         p.h = max(p.h, RAPIDS_LEAST / s)
-        if p.wr < RAPIDS_WIDE / 2.0 / s:      # no thin spire: a rock as wide as a body (5443: 0.6-0.7 wide rocks stood apart in the water)
+        if p.wr < RAPIDS_WIDE / 2.0 / s:
             k = RAPIDS_WIDE / 2.0 / s / p.wr
             p.wr, p.ar, p.r = p.wr * k, p.ar * k, p.r * k
         here = np.array([p.x]), np.array([p.y])
@@ -105,8 +104,6 @@ def out_of_water(ps, ground):
     return [p for p, w in zip(ps, wet) if not w], int(wet.sum())
 
 
-
-
 def wet_spans(g, ground):
     """The spans of the side's line where the water covers every place a piece could stand across the band (the band less 0.3 each edge), or a
     frame's pit lies across it (a deathtrap's drop: the step off is the deathtrap, no walker passes the rim): the water or the drop closes there,
@@ -118,7 +115,7 @@ def wet_spans(g, ground):
     U, V = np.meshgrid(us, vs, indexing="ij")
     X, Y = g.xy(U, V)
     wet = in_water(ground, X.ravel(), Y.ravel()).reshape(U.shape).all(axis=1) | over_pit(ground, X.ravel(), Y.ravel()).reshape(U.shape).any(axis=1)
-    wet = wet | np.concatenate([[False], wet[:-1]]) | np.concatenate([wet[1:], [False]])           # the water's edge is soft: half a unit more each way
+    wet = wet | np.concatenate([[False], wet[:-1]]) | np.concatenate([wet[1:], [False]])
     return [(float(u - 0.25), float(u + 0.25)) for u, b in zip(us, wet) if b]
 
 
@@ -139,7 +136,7 @@ def nudge_dry(g, ps, ground, counts=None):
     wholly under water leaves none, and out_of_water drops those)."""
     if not ps:
         return ps
-    over_water(ps, ground)      # a hand's river rocks: their height before they are stood
+    over_water(ps, ground)
     wet = in_water(ground, np.array([p.x for p in ps]), np.array([p.y for p in ps])) & np.array(wets(ps), bool)
     for p, w in zip(ps, wet):
         if w and p.role not in ("frame", "lintel", "mouth"):
@@ -148,8 +145,6 @@ def nudge_dry(g, ps, ground, counts=None):
             if counts is not None:
                 counts["moved_out_of_water"] += 1
     return ps
-
-
 
 
 def sheet_of(path, world, shape):

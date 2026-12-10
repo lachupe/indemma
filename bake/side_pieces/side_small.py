@@ -24,7 +24,7 @@ from bake.planes.building_size import HOUSE_TALLEST, MODEL_BUILT, WALL_OUT, mode
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
-FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
+FULL = 0.999
 
 
 def scales_of(table):
@@ -71,7 +71,7 @@ def model_rooms(world, edges):
     return out
 
 
-from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
+from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402
 from bake.side_pieces import gap_rule
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
@@ -119,7 +119,7 @@ def model_boxes(world, over, edges):
 
     for e in edges:
         a, b = e.get("a"), e.get("b")
-        if a in mine and b in mine and paths[a] == paths[b] and (e.get("exit_a") or e.get("exit_b")):     # one building: rooms a way joins (MapBuildings.key_of())
+        if a in mine and b in mine and paths[a] == paths[b] and (e.get("exit_a") or e.get("exit_b")):
             parent[find(a)] = find(b)
     groups = defaultdict(list)
     for r in mine:
@@ -192,7 +192,7 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
     kinds = {over.get(r) for r in rooms}
     if kinds & {"building", "storey", "inside"}:
         from bake.side_pieces import side_compose as sc
-        if "inside" in kinds:     # the model is the room's inside too (ADR 0093): every side its, no kit wall seen from inside
+        if "inside" in kinds:
             return True
         if inside_kit(rec):
             if inside is not None:
@@ -208,7 +208,7 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
         return "storey" in kinds or not (rec.get("by") == "words" and rec.get("blocker") in sc.BUILT)
     if rooms and all(r in over for r in rooms):
         return True
-    if "entrance" not in rec and (rec.get("blocker") == sk.KIT or rec.get("kit") or rec.get("reason") == "kit_client"):     # a way's own face stays (the model frames it)
+    if "entrance" not in rec and (rec.get("blocker") == sk.KIT or rec.get("kit") or rec.get("reason") == "kit_client"):
         built = [r for k, r in (("a", e.get("a")), ("b", e.get("b"))) if r and (e.get("kit_" + k) or {}).get("built")]
         return bool(built) and all(r in over for r in built)
     return False
@@ -282,9 +282,7 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")    # the words of a way the game draws as the rock with its hole or
-                                                    # the opening in a bridge's abutment (FIX.904) (fact wayin.drawn,
-                                                    # bake/planes/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
+KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")
 
 
 def mouth_knobs_of(folder):
@@ -350,7 +348,7 @@ def _mouth_index(laid, knobs):
     return got[2], got[3]
 
 
-KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way
+KNOB = "knob"
 
 
 def mouth_hold(e, laid, knobs, ends, ground, geo):
@@ -367,7 +365,7 @@ def mouth_hold(e, laid, knobs, ends, ground, geo):
         points = mouth_points(e, laid, ends, ground.west, ground.north)
     g = geo()
     if g is None:
-        return [(0.0, 1.0)], 1.0        # no frame on the land: nothing could be laid there either
+        return [(0.0, 1.0)], 1.0
     return (mouth_spans(g, points, ground.west, ground.north) if points is not None else []), g.L
 
 
@@ -434,7 +432,7 @@ def off_spans(pieces, spans):
     return [p for p in pieces if not any(p.u + p.ar > a and p.u - p.ar < b for a, b in spans)]
 
 
-TREE_REACH = 0.4           # a tree's crown reaches this share of its height round its trunk (off_rows())
+TREE_REACH = 0.4
 
 
 def building_laid_of(folder):
@@ -470,7 +468,7 @@ def off_rows(pieces, rows, ground, counts=None):
         j0, j1 = (int(math.floor((ground.north + 0.5 - y / CELL_UNITS) * FINE)) for y in (p.y + reach, p.y - reach))
         for j in range(j0, j1 + 1):
             for i in range(i0, i1 + 1):
-                if (j, i) in held:      # the point's square [i, i + 1) x [j, j + 1): the nearest of it within reach
+                if (j, i) in held:
                     x = min(max(p.x, (i / FINE + ground.west - 0.5) * CELL_UNITS), (i / FINE + ground.west - 0.5) * CELL_UNITS + step)
                     y = min(max(p.y, (ground.north + 0.5 - (j + 1) / FINE) * CELL_UNITS), (ground.north + 0.5 - j / FINE) * CELL_UNITS)
                     if math.hypot(p.x - x, p.y - y) < reach or (x == p.x and y == p.y):
@@ -575,7 +573,7 @@ def scale_of(world, e):
     return min([scales[r] for r in rooms_of(e) if r in scales] or [1.0])
 
 
-FRONT_MOST = 0.6            # a miniature's front opens on at most this share of its side: its own wall still stands either side (FIX.663)
+FRONT_MOST = 0.6
 
 
 def is_front(e):
@@ -613,9 +611,9 @@ def in_units(P, g, gv, rec, s):
     units already (side_compose lays a run cell by cell, `at` a cell long), which is what the room-unit side is in: they stay as composed (FIX.666:
     divided by the scale, 3983 south's field fence ran 8 units past its 1.5-unit side, across Fornost 3952's north exit)."""
     out = dict(rec)
-    if rec.get("joins"):            # a join's corner is a plan lattice point (side_pieces.plan_to_world())
+    if rec.get("joins"):
         out["joins"] = [dict(j, corner=[(c + P.PLAN_SHIFT) / P.CELL for c in moved(g, gv, P.plan_to_world(j["corner"]), s)]) for j in rec["joins"]]
-    if rec.get("entrance") and rec["entrance"].get("at"):       # an entrance's point is the world's shifted by PLAN_SHIFT (side_pieces.entrance_gap())
+    if rec.get("entrance") and rec["entrance"].get("at"):
         at = rec["entrance"]["at"]
         out["entrance"] = dict(rec["entrance"], at=[c + P.PLAN_SHIFT for c in moved(g, gv, (at[0] - P.PLAN_SHIFT, at[1] - P.PLAN_SHIFT), s)])
     return out
@@ -636,10 +634,10 @@ class Scaled:
 
     def __init__(self, ground, g, gv, s):
         self.ground, self.g, self.gv, self.s = ground, g, gv, s
-        self.mid = float(ground.at(*g.xy(g.L / 2.0, 0.0)))      # the support at the side's middle: the relief about it is the support's
+        self.mid = float(ground.at(*g.xy(g.L / 2.0, 0.0)))
         self.z0 = self.mid
         self.cuts, self.closed, self.sheet = getattr(ground, "cuts", None), getattr(ground, "closed", None), None
-        self.scaled_of = ground          # side_water.closed_at(): a frame's water rooms and pits (`closed`), read on the real ground
+        self.scaled_of = ground
 
     def real(self, X, Y):
         u, v = self.gv.uv(np.asarray(X, float), np.asarray(Y, float))
@@ -711,10 +709,10 @@ def same_place(world, e, way):
                for mine in rooms_of(e) for other in rooms_of(way) - rooms_of(e))
 
 
-STAND_TOUCH = 0.01          # cells: two stands overlapping by no more than this along an axis only touch (same_place())
+STAND_TOUCH = 0.01
 
 
-ON_LINE = 0.25              # a way's middle this near a side's line (world units) is on it
+ON_LINE = 0.25
 
 
 def crosses(g, way):
@@ -737,7 +735,6 @@ def on_own(gv, w, mine):
 def rooms_of(e):
     """The rooms of edge or way `e` (its faces, else its key's)."""
     return {r for r in ((e.get("a"), e.get("b")) if "a" in e else [h.split(":")[0] for h in str(e.get("key") or "").split("|")]) if r}
-
 
 
 def grown(g, gv, w, s):
@@ -771,9 +768,9 @@ def room_units_side(P, world, e, g, rec, ground, near):
     rv = in_units(P, g, gv, rec, s)
     land = Scaled(ground, g, gv, s)
     mine = [w for w in [P.corridor_of(gv, rv) if "entrance" in rv else None] if w]
-    if is_front(e):                 # FIX.663: a front's whole opening is its way (front_width()): no filler closes it to a common door's width
+    if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
-    own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]     # the ways, in room units
+    own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]
     return gv, rv, land, own
 
 
@@ -797,11 +794,11 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         return None
     gv, rv, land, own = room_units_side(P, world, e, g, rec, ground, near)
     rng = random.Random(P.seed_of(g.key, "pieces"))
-    if rec.get("blocker") == sk.KIT:          # a kit's modules leave a gap for another room's way across (side_kits.lay(), S4 B5)
+    if rec.get("blocker") == sk.KIT:
         index = kit_index(P, own)
         clear = []
         ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
-        if left is not None:        # the spans the wall leaves clear for another room's way across its line, on the real side (FIX.496's census exempts them)
+        if left is not None:
             left.extend((lo * s, hi * s) for lo, hi in clear)
         counts["small_kit_sides"] += 1
         return ps, sk.KIT
@@ -813,23 +810,23 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         ps = fr.lay_enclosure(P, gv, rng, rv)
     ps = sw.nudge_dry(gv, ps, land, counts)
     ps, _ = P.clear_ways(ps, own, land)
-    ps, _ = P.stand_across(gv, land, ps, counts)      # FIX.792: a natural piece the ground cannot carry moves across its band before it drops
+    ps, _ = P.stand_across(gv, land, ps, counts)
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
     ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")
     ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
-    if gaps is not None:            # the widest gap left on the room-unit side (side_pieces.open_gaps(): a small room's side measured in its own units)
+    if gaps is not None:
         gaps[g.key] = left
-    if left >= gap_rule.GAP_MOST:      # FIX.496: close_side() counts the land's own unwalkable spans; no exemption for a side the land only half closes
+    if left >= gap_rule.GAP_MOST:
         failures["T8" if "entrance" in rec else "T0"].append((g.key, round(left * s, 2)))
     framing = "entrance" in rec and not sb.under_model(g.key, counts, models)
     if framing and not fr.frame_stands(rv, ps):
-        counts["frames_unstood"] += 1          # FIX.833: no course of its own beside the way: no frame (side_pieces.candidates() unframes its record)
+        counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
         fp, _ = P.stand(land, fp)
-        fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)       # a frame post never stands in another exit's way
+        fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)
         fp, _ = sw.out_of_water(fp, land)
         ps = ps + fp
         for t in tags:
@@ -870,7 +867,7 @@ def room_units(world, entrances):
             if i == 0:
                 row[0] = round(along[0] / extent, 3)
                 if halves[1] and len(row) == 5:
-                    row.append(along[1])      # room b's along stays its own (world units, unless b is such a room too: below)
+                    row.append(along[1])
             elif len(row) >= 5:
                 row[5:] = [round(along[1] / extent, 3)]
     return entrances
@@ -911,7 +908,7 @@ def deck_sides(bridges, edges):
     across = {}
     for b in bridges:
         if b.get("approach"):
-            continue        # a way off the deck across its axis (bridges_of()): no deck sides of its own
+            continue
         rid = str(b["key"]).split(":", 1)[1]
         across[rid] = ("north", "south") if b["ax"] else ("east", "west")
     out = set()
@@ -933,7 +930,7 @@ def deck_spans(bridges, e, g):
         if b.get("approach") or str(b["key"]).split(":", 1)[1] not in (str(e.get("a")), str(e.get("b"))):
             continue
         if abs(b["ax"] * g.dx + b["ay"] * g.dy) < 0.7:
-            continue        # a deck across the line: its parapet is not this side
+            continue
         u = g.uv(b["cx"], b["cy"])[0]
         out.append((u - b["hl"], u + b["hl"]))
     return out

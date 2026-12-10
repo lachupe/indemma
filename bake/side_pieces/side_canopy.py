@@ -15,25 +15,22 @@ import os
 import random
 
 CANOPY = "canopy"
-CLUMP_EVERY = 2.0            # units between leaf clumps along the side (the old per-room leaves were 9 steps over 16)
-CLUMP_SIZE = (1.15, 1.6)     # a clump's radius, the upper layer 1.3 times larger
-LAYERS = (0.8, 2.7)          # the clumps' heights over the platform, lower and upper layer
-INSET = (0.25, 0.7)          # how far into the aloft room past its reach a clump stands
-LIMB = (0.19, 2.0)           # the limb's radius and its height over the platform
-LIMB_INTO = 1.6              # how far into the aloft room the limb runs: inside its clumps (INSET past their reach), not on the side's line,
-                             # where it stood bare outside the leaves and framed the room below like scaffolding (MAPEDIT.881, 2733)
-MIN_LIFT = 0.05              # a canopy piece is always lifted (never stood on the ground), even where the ground rises past the platform
-WAY_GAP = 2.2                # half the way through an opening side's canopy
-LEAF = 0x4b5e33              # muted leaf green (the user: muted Tolkien look)
+CLUMP_EVERY = 2.0
+CLUMP_SIZE = (1.15, 1.6)
+LAYERS = (0.8, 2.7)
+INSET = (0.25, 0.7)
+LIMB = (0.19, 2.0)
+LIMB_INTO = 1.6
+MIN_LIFT = 0.05
+WAY_GAP = 2.2
+LEAF = 0x4b5e33
 BARK = 0x4a3f33
-# A clump's tone is seeded round LEAF in HSV: hue drifts from olive-yellow to a blue-ish green, saturation and value stay in the muted band of the
-# forest's leaves (SideDraw's UNDERGROWTH lift holds saturation to 0.32 and value to 0.46; leaves here are a little richer but never bright).
-TONE_HUE = (-0.045, 0.035)   # added to LEAF's hue (0.25): olive to cool green
-TONE_SAT = (0.20, 0.40)      # muted: never the 0.45 of a flat bright green
-TONE_VAL = (0.27, 0.44)      # dark to mid
-LOWER_DARKER = 0.88          # the lower layer's value, as a share: it sits in the upper one's shade
+TONE_HUE = (-0.045, 0.035)
+TONE_SAT = (0.20, 0.40)
+TONE_VAL = (0.27, 0.44)
+LOWER_DARKER = 0.88
 
-ALOFT = {}                   # path -> {room id}, read once
+ALOFT = {}
 
 
 def aloft_rooms(path=None):
@@ -85,7 +82,7 @@ def lay(sp, g, rng, rec, ground):
     its middle. A clump is 2r across and 2r times its squash high (the old leaves scaled a two-high ball so); the limb's file width is its
     LENGTH (SideDraw.LINEAR), its height its thickness."""
     floor, into = float(rec["platform"]), float(rec.get("into", -1.0))
-    opening = "entrance" in rec and not rec.get("secret")       # a secret way is found, not seen: its canopy runs whole
+    opening = "entrance" in rec and not rec.get("secret")
     out = []
     steps = max(1, int(round(g.L / CLUMP_EVERY)))
     for i in range(steps + 1):

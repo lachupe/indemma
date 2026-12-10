@@ -6,17 +6,14 @@ import random
 
 from bake.side_pieces import side_frame as fr
 
-STONE_BASE_H = (0.54, 0.64)  # FIX.396: a wall's base stones stand this tall (they shut the line: T0), the courses over them are stacked by stack_walls()
-STONE_BASE_W = (0.5, 0.85)   # a base stone's length along the line
-STONE_UP_W = (0.35, 0.7)     # the length of a stone of the courses above
-STONE_DEPTH = 0.8            # the client's stone block is this deep for 1 long (SideDraw.block())
-STONE_JOINT = 0.09           # a joint of a course lies at least this far from the joints of the course below (a staggered bond)
-STAND_SHARE = 0.4            # FIX.439: a ruin keeps one standing stretch of at least this share of its length ...
-STAND_ENDS = 1.6             # ... plus these units, its two ends being where the top courses fall
-STONE_FALL = (0.25, 0.5)     # a ruin's fallen stones lie on the ground beside its line: their length
-# FEAT.318: a ruin course's standing stretches are its people's ruined wall model (the desolation models: a run with its top broken, a breach with
-# standing ends and rubble in the gap), long pieces of RUIN_MODULE units, RUIN_MODEL_TALL times the stretch's height; an elven ruin keeps its stones
-# (its ruined pieces are kit walls). The breach stands only beside an exit (the stretch at an entrance's gap): a closed side shows no gap.
+STONE_BASE_H = (0.54, 0.64)
+STONE_BASE_W = (0.5, 0.85)
+STONE_UP_W = (0.35, 0.7)
+STONE_DEPTH = 0.8
+STONE_JOINT = 0.09
+STAND_SHARE = 0.4
+STAND_ENDS = 1.6
+STONE_FALL = (0.25, 0.5)
 RUIN_MESH = {"numenorean": "ruin_run_numenorean", "elven": "", "": "ruin_run"}
 RUIN_BREACH = {"": "ruin_breach"}
 RUIN_MODULE = 3.2
@@ -53,26 +50,26 @@ def stone_at(sp, g, rng, kind, role, u, ww, v, h, col, yaw_turn=0.08):
     yaw = g.dir + rng.uniform(-yaw_turn, yaw_turn)
     dy = yaw - g.dir
     ar = ww / 2.0 * abs(math.cos(dy)) + STONE_DEPTH * ww / 2.0 * abs(math.sin(dy))
-    ar = max(ar, ww / 2.0)                                                  # a turned stone never covers less of the line than its length (no hairline gap at a run's end)
+    ar = max(ar, ww / 2.0)
     blo, bhi = sp.SPEC[kind][3:5]
     return sp.Piece(g, "block", role, u, v, ww / 2.0, ar, h, yaw, fr.wall_tint(col, rng), blo, bhi, kind, wr=ww / 2.0)
 
 
 def stone_row(rng, u0, u1, widths, below):
     """The joints of one course over [u0, u1]: stone (u centre, length) pairs, lengths from `widths`, no joint within STONE_JOINT of a joint in `below`."""
-    out, u = [], u0 - rng.uniform(0.0, widths[0])                           # the first stone starts off the end by a random share: the bond is staggered
+    out, u = [], u0 - rng.uniform(0.0, widths[0])
     while u < u1 - 0.05:
         w = rng.uniform(*widths)
         for _ in range(6):
             if any(abs(u + w - b) < STONE_JOINT for b in below):
                 w += 2 * STONE_JOINT
         if u1 - (u + w) < 0.3:
-            w = u1 + 0.02 - u if u1 + 0.02 - u <= 1.0 else (u1 - u) / 2.0    # a last stone too short to be one is this one (or both halves of what is left)
+            w = u1 + 0.02 - u if u1 + 0.02 - u <= 1.0 else (u1 - u) / 2.0
         a, b = max(u, u0), min(u + w, u1)
         if b - a >= 0.2:
             out.append(((a + b) / 2.0, b - a))
         u += w
-    if out and out[0][0] - out[0][1] / 2.0 > u0 + 0.001:                    # a first stone clipped too short to be one: the next one reaches the end (no hairline gap)
+    if out and out[0][0] - out[0][1] / 2.0 > u0 + 0.001:
         c, w = out[0]
         out[0] = ((u0 + c + w / 2.0) / 2.0, c + w / 2.0 - u0)
     return out
@@ -141,17 +138,17 @@ def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core"):
             lost = False
             for uc, ww in stone_row(rng, u, end, STONE_BASE_W, ()):
                 if ruin and mode == "wall" and (u, end) != stand[1:] and not lost and ww <= 0.7 and u + 0.8 < uc < end - 0.8 and rng.random() < 0.12:
-                    lost = True                                             # a base stone gone: a gap under a hand's breadth beyond a stone, the wall above it with it
+                    lost = True
                     continue
                 lost = False
                 h = rng.uniform(*sp.RUIN_STUB) if mode == "stub" else rng.uniform(*STONE_BASE_H)
                 p = stone_at(sp, g, rng, kind, role, uc, ww, sp.line(g, kind, uc) + rng.uniform(-0.05, 0.05), h, col)
-                p.cap = 0.0 if mode == "stub" else max(0.0, top - h)       # the courses over the base reach `top` (stack_walls)
+                p.cap = 0.0 if mode == "stub" else max(0.0, top - h)
                 out.append(p)
             if mode == "stub":
                 out.append(sp.rubble_of(rng, sp.make(g, rng, kind, role, (u + end) / 2.0, 1.0, sp.line(g, kind, (u + end) / 2.0))))
             if ruin:
-                for _ in range(int((end - u) * (0.5 if mode == "stub" else 0.3) + rng.random())):    # fallen stones beside the run
+                for _ in range(int((end - u) * (0.5 if mode == "stub" else 0.3) + rng.random())):
                     uc, ww = rng.uniform(u, end), rng.uniform(*STONE_FALL)
                     v = max(g.lo + 0.3, min(g.hi - 0.3, sp.line(g, kind, uc) + rng.choice((-1.0, 1.0)) * rng.uniform(0.45, 0.95)))
                     p = stone_at(sp, g, rng, kind, "small", uc, ww, v, rng.uniform(0.14, 0.26), col, 3.0)
@@ -186,7 +183,7 @@ def stack_walls(sp, g, ps):
         joints = [p.u + p.ar for p in chunk]
         for row in range(3):
             cap = sum(p.cap for p in chunk) / len(chunk)
-            rows = 3 if cap >= 1.1 else 2 if cap >= 0.5 else 1             # FIX.439: three courses where the wall is tall (a ruin's 1.8-2.3)
+            rows = 3 if cap >= 1.1 else 2 if cap >= 0.5 else 1
             if row >= rows:
                 break
             rh = cap * ((0.58, 0.42) if rows == 2 else (0.4, 0.33, 0.27) if rows == 3 else (1.0,))[row]
@@ -201,12 +198,12 @@ def stack_walls(sp, g, ps):
                 if ruin:
                     damage = 0.5 + 0.5 * math.sin(uc * 0.9 + phase)
                     if row > 0 and min(uc - u0, u1 - uc) < STAND_ENDS / 2.0 and rng.random() < damage * 0.8:
-                        continue                                            # fallen off the wall: the upper courses at a stretch's ends (its middle stands: FIX.439)
+                        continue
                 near = min(rest, key=lambda b: abs(b.u - uc))
                 h = max(0.14, rh * rng.uniform(0.9, 1.1))
                 p = stone_at(sp, g, rng, near.kind, near.role, uc, ww, near.v + rng.uniform(-0.05, 0.05), h, sp.SPEC[near.kind][6], 0.1)
                 p.z = max(b.z + b.h for b in rest) - 0.02
-                if row == rows - 1:                                         # the top course reaches the stretch's height exactly (FIX.439)
+                if row == rows - 1:
                     bn = min(chunk, key=lambda b: abs(b.u - uc))
                     p.h = max(0.14, bn.z + bn.h + bn.cap - p.z)
                 p.lift, p.blo, p.bhi = max(0.01, p.z - near.z), 0.0, 0.0

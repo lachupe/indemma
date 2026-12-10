@@ -27,22 +27,16 @@ from bake.shared import vocab
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)
-KERB_LOW = 0.5                  # the inner kerb's height over the walk's floor: knee high (the user, 2026-11-19)
-MOST = 1.8                      # FEAT.322 "Heights": no battlement piece over 1.8 m over the walk (a figure of 1.8 sees out)
-STOREY, SKY = 4, 8              # a frame row's storey and sky (side_frames.ROW)
+KERB_LOW = 0.5
+MOST = 1.8
+STOREY, SKY = 4, 8
 OPEN = "open"
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
 CLOSED_KINDS = ("closed", "void")
-SIDES = vocab.directions(4)     # the compass (data/vocab/directions.json)
+SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
-PROPS = "../props/"             # a run's file under assets/wallkits/ (side_kits.WALLKITS) when it is a prop's model
+PROPS = "../props/"
 
-# The run, by look: (file under assets/wallkits/, its height over the floor, its depth across as a share of its own). The heights are waist high:
-# the merlons at most MOST, the embrasures lower. Reused, installed models (skill indemma-manage-assets, FEAT.322 "Reused"):
-#   ruined Mannish    models-1123's Battlement_Mannish_Ruined (module:battlement-mannish-ruined): 4 x 1.38 x 1.03 m, laid at its own height and
-#                     0.6 of its depth (its row: "1.3 x height and 0.58 x depth ... for FEAT.322 to decide": the depth only, waist high as it is)
-#   ruined Dunedain   mapedit-models-1115's Numenorean_Battlement_Ruined: a crest made to sit on a wall (0.92 m), raised to waist height
-#   kept elven        low_walls/parapet-elven (FIX.71, 1.7 m), kept Men's low_walls/parapet-mannish (grey ashlar, 1.7 m)
 PIECES = {
     "mannish_ruined": (PROPS + "meshy-models-1123/Battlement_Mannish_Ruined", 1.38, 0.6),
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
@@ -50,9 +44,6 @@ PIECES = {
     "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
 }
 
-# The kit facts of a battlement face the edge bake gave none (KitFace.of() returned {}: a "none" closure over the drop): worked stone of the
-# Dunedain (FEAT.322 "the look": Arnor's, Rhudaur's and Cardolan's ruins default to Dunedain), unroofed, as a stone side of an open room (cause
-# "stone", not built); its ruined variant where the room's name says it is in ruins (RUINED_NAME: 116945 Crumbling Battlement).
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
                "palette": "", "plain": False, "roofed": False, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 RUINED_NAME = re.compile(r"\b(?:crumbling|ruin(?:ed|s)?|decay(?:ing|ed)|broken|fallen|eroded|collapsed)\b", re.I)

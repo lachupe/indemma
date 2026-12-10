@@ -35,32 +35,28 @@ import re
 
 from bake.room_rules import model_pool
 
-ROW = "town_row"            # decide(): a row of house models or the town wall's modules (record(): a kit record with `row`, laid by lay())
-OPEN = "town_open"          # decide() and the side's reason: nothing stands on the side (Fable E1); the bake holds it (side_pieces' `held`)
+ROW = "town_row"
+OPEN = "town_open"
 HOUSES = "houses"
-WALL_COURSE = "drystone_wall"    # side_compose.CATALOGUE's wall run: a wall the side's words name, where no ring stands
+WALL_COURSE = "drystone_wall"
 RUIN_COURSE = "ruined_wall"
-HELD_SPACES = ("space:north-farthing-lane",)       # Hobbiton (the user, 2026-11-25: he redoes it; its patch is rejected by hand): its sides stay as they are
-WIDTH = 7.2                 # units along the side a house takes (house_spaces.SHARE's hut, 0.45 of a cell): two to a side of one cell
-GAP = 0.8                   # units between two houses and, halved, at a side's ends: under gap_rule.GAP_MOST
-BACK = 0.25                 # units a house's back stands short of the side line (building_fronts.BACK_IN: "literally at the edge")
-SINK = 0.15                 # units a house's foot stands under the lowest ground under it (no air under a corner)
-FENCE = "fence"             # the course in the corner a perpendicular row's house takes (lay(): a yard fence on the line, no gap)
+HELD_SPACES = ("space:north-farthing-lane",)
+WIDTH = 7.2
+GAP = 0.8
+BACK = 0.25
+SINK = 0.15
+FENCE = "fence"
 RUIN_SAID = re.compile(r"\b(?:ruin\w*|rundown|run-down|crumbl\w*|derelict)\b", re.I)
 HOUSES_SAID = re.compile(r"\b(?:houses?|homes?|cottages?|dwellings?|smials?|hobbit[- ]holes?|villages?|hamlets?)\b", re.I)
 ELVEN_SAID = re.compile(r"\b(?:elven|elvish|elves|elf)\b", re.I)
 DWARVEN_SAID = re.compile(r"\b(?:dwarven|dwarvish|dwarves|dwarf)\b", re.I)
-PEOPLE_OF_AREA = {"the Shire": "hobbit", "Dunland": "dunland"}      # the area's people first (ADR 0126: hobbits by the Shire only)
-# The installed whole models, under assets/ without the extension, each with its door on +Z (tools/house_models.py `turn` 0; data/props/hobbit_holes.json
-# `door.front` > 0) and its foot at its origin (side_checks T1 reads the origin: not Timbered_House, centred). Not the two Shire houses whose doorway is
-# an open hole (Hobbit_Thatched_Cottage, Hobbit_Small_Hole_A), nor a model with its door cut (meshy-houses: the side kit draws a file's first mesh).
+PEOPLE_OF_AREA = {"the Shire": "hobbit", "Dunland": "dunland"}
 PICKS = {"hobbit": ("town/meshy-shire/Hobbit_Stone_Cottage", "town/meshy-shire/Hobbit_Thatched_House", "town/meshy-shire/Hobbit_Small_Hole_B",
                     "town/meshy-shire/Hobbit_Mossy_House"),
          "dunland": ("props/meshy-next/Dunland_Round_House",),
          "mannish": ("town/meshy-mannish/Tudor_Cottage", "props/meshy-urgent/Village_House_Timber_Mannish"),
-         # the elven models whole, their doors shut (the uncut stood files of tools/house_models.py; meshy-houses holds them with the leaf cut)
          "elven": ("town/meshy-elven/Elven_Cottage", "town/meshy-elven/Elven_House")}
-STAND_IN = {"dwarven": "mannish"}         # PICKS has a row for every other people
+STAND_IN = {"dwarven": "mannish"}
 
 
 def held_rooms(map_path, overlays_dir):
@@ -152,7 +148,7 @@ def people_of(world, rid):
     """The people whose houses stand in town room `rid` (a key of PICKS): its area's (PEOPLE_OF_AREA), else its words' (elven, dwarven), else
     Mannish; a people with none of its own takes its stand-in (STAND_IN); "" for a city's room (FEAT.116)."""
     if rid in ((world.get("town_rows") or {}).get("city") or ()):
-        return ""       # a city's (bake/side_pieces/town_houses.py, ADR 0128): never a row of cottages; its houses are its own rooms, the side open
+        return ""
     text = text_of(world["rooms"].get(rid) or {})
     area = ((world.get("town_edge") or ({}, {}))[0] or {}).get(rid, "")
     who = PEOPLE_OF_AREA.get(area) or ("elven" if ELVEN_SAID.search(text) else "dwarven" if DWARVEN_SAID.search(text) else "mannish")
@@ -199,7 +195,6 @@ def record(world, e, named=()):
     for k, rid in tf:
         who = people_of(world, rid)
         picks = sorted(PICKS[who])
-        # the row's first house is model_pool.pool_pick()'s, the one pick (FIX.797 step 3c); the rest follow it round its people's set
         start = picks.index(model_pool.pool_pick(picks, "%s|%s" % (e["key"], k)))
         rows.append({"face": k, "room": rid, "people": who, "files": [picks[(start + i) % len(picks)] for i in range(len(picks))],
                      "busy": busy(world, e, k, rid)})
@@ -247,7 +242,7 @@ def houses(P, g, face, ground):
     the corner to the perpendicular row and closes the line there with a yard fence (FENCE, city_ring.lay_course())."""
     import numpy as np
     from bake.side_pieces import city_ring as cr, side_kits as sk
-    into = -1.0 if face["face"] == "a" else 1.0                 # g's normal points out of face a's room
+    into = -1.0 if face["face"] == "a" else 1.0
     front = (g.nx * into, g.ny * into)
     depth = max(scale_of(f)[1][2] for f in face["files"])
     ends = {"lo": depth + GAP / 2.0 if "lo" in face["busy"] else 0.0, "hi": depth + GAP / 2.0 if "hi" in face["busy"] else 0.0}
@@ -255,7 +250,7 @@ def houses(P, g, face, ground):
     for i, u in enumerate(slots(g.L, ends["lo"], ends["hi"])):
         file = face["files"][i % len(face["files"])]
         s, (w, h, d) = scale_of(file)
-        sk.PROPS[file] = round(s, 4)                            # its depth across at the same scale as along (side_kits.table(): drawn in its own colours)
+        sk.PROPS[file] = round(s, 4)
         X, Y = g.xy(u, into * (BACK + d / 2.0))
         p = cr.place(P, g, file, "kit_wall", X, Y, front, (w, h, d), 0.0)
         pts = [g.xy(u + a * w / 2.0, into * (BACK + b * d)) for a in (-1.0, -0.5, 0.0, 0.5, 1.0) for b in (0.0, 0.5, 1.0)] + [(p.x, p.y)]

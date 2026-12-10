@@ -26,32 +26,32 @@ from bake.inputs import sky as room_sky
 from bake.side_pieces import gap_rule
 from bake.side_pieces import walk_step
 
-LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
+LAND = ("ridge", "escarpment")
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
-BAND_DEPTH = 6.5            # a forest or marsh band reaches this far onto the closed side
-WALL_BAND = 1.0             # a built run's band: half a width each way
-TOWER_ONE_IN = 3            # of the corners a wall or ruin edge starts at, one in this many carries a tower or stump
-TREE_AREA = 8.0             # a forest's standing trees: one per this many square units of band behind the edge
-LOG_EVERY = 14.0            # a forest's deadfall: one log per this many units of edge
-UNDER_WATER = ("UNDERWATER",)     # a plate room under the ground (its sky, bake/inputs/sky.py) or under the water has no surface side to draw; the water half is room.water's, later
+BAND_DEPTH = 6.5
+WALL_BAND = 1.0
+TOWER_ONE_IN = 3
+TREE_AREA = 8.0
+LOG_EVERY = 14.0
+UNDER_WATER = ("UNDERWATER",)
 MAIN = {"ridge": "crag", "escarpment": "boulder_field", "forest": "forest_edge", "marsh": "reed_bed", "town_wall": "town_wall", "ruin": "ruined_wall"}
-WALL_MATERIALS = ("palisade", "hedge", "stone")       # the order that breaks a tie: the user prefers wood unless stone is said
-WALL_MAIN = {"stone": "town_wall", "palisade": "palisade", "hedge": "hedgerow"}     # the piece kind a material's gaps are filled with (T0)
+WALL_MATERIALS = ("palisade", "hedge", "stone")
+WALL_MAIN = {"stone": "town_wall", "palisade": "palisade", "hedge": "hedgerow"}
 WALL_WORDS = {
     "palisade": re.compile(r"\b(palisades?|palisaded|stockades?|stakes?|staked|(?:wooden|timber|log|wood) (?:walls?|ramparts?|fortifications?))\b"),
     "hedge": re.compile(r"\b(hedges?|hedgerows?|dikes?|dykes?|ditch(?:es)?|thorns?|thorny|thornhedges?)\b"),
     "stone": re.compile(r"\b(masonry|battlements?|crenell?ations?|crenellated|parapets?|ramparts? of stone|stone ramparts?|stonework|stone-?built|"
                         r"(?:stone|granite) walls?|walls? of (?:\w+ )?stone)\b"),
 }
-BARE_STONE = re.compile(r"\b(stone)\b")           # the bare word counts in the side's own sentences only
+BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
-PALISADE_H = course_heights.height_of("palisade")   # data/course_heights.json (course.height)
+PALISADE_H = course_heights.height_of("palisade")
 HEDGE_H = 2.2
 
 
 def body_of(rec):
     """The body kind a record's `coarse` id names ("forest:38.-58.0" -> "forest"), or "" when it is none this module draws."""
-    if (rec or {}).get("stands_back") or (rec or {}).get("foot"):      # S4b B7: a hand ridge or a water-held band whose own fine course is laid, like a ridge that stands back; P1.8 `foot`: a slope with no face, laid as a ridge's foot
+    if (rec or {}).get("stands_back") or (rec or {}).get("foot"):
         return "ridge"
     kind = str((rec or {}).get("coarse") or "").split(":")[0]
     return kind if kind in DRAWN else ""
@@ -65,9 +65,9 @@ def sub(sp, g, lo, hi):
 def geo_of(sp, world, e, body):
     """The frame of a coarse edge: a built run on the side's line, a mass on the closed side (out of face a). The wander is keyed by the body id
     and the world position along the line, so neighbouring edges of a chain carry one curve."""
-    a = world["rooms"].get(e["a"]) or (world.get("plates") or {}).get(e["a"])         # a town wall runs round CITY plate rooms the land does not hold
+    a = world["rooms"].get(e["a"]) or (world.get("plates") or {}).get(e["a"])
     if a is None or (room_sky.covered(room_sky.of_room(a)) or a.get("terrain") in UNDER_WATER) and not e.get("outdoors_a") or e.get("dir_a") not in pw.SIDES:
-        return None         # a room under the ground or a roof draws its own walls; one the edge bake calls outdoors (S4 B4) is the land's
+        return None
     p, q = pw.stretch_of(dict(world["rooms"], **{e["a"]: a}), e)
     n = pw.SIDES[e["dir_a"]]
     along = p[0] * CELL if p[0] != q[0] else p[1] * CELL
@@ -138,7 +138,7 @@ def lay_forest(sp, g, rng):
     return out
 
 
-LAND_CLOSES = 0.5   # the share of a side's length where the land across its band is not walkable (T0's own test): then the land closes it
+LAND_CLOSES = 0.5
 
 
 def land_closes(sp, g, ground):
@@ -165,7 +165,7 @@ def face_shown(g, ground):
     return bool(np.any(ground.cut_at(X, Y)))
 
 
-FOOT_STEP = 0.5          # the foot line's samples along the side and across its band (gap_rule.land_closed()'s grid)
+FOOT_STEP = 0.5
 
 
 def foot_line(sp, g, ground):
@@ -182,12 +182,12 @@ def foot_line(sp, g, ground):
     return us, np.where(found, feet, float(np.nanmedian(feet)) if found.any() else g.lo)
 
 
-FOOT_ROCK_EVERY = {"ridge": 4.5, "escarpment": 3.0}     # units of side per accent rock at the foot (an escarpment's foot is rockier)
+FOOT_ROCK_EVERY = {"ridge": 4.5, "escarpment": 3.0}
 FOOT_ROCK = {"ridge": ("crag", "rockfall"), "escarpment": ("rockfall", "boulder_field")}
-FOOT_SCREE_EVERY = 1.6      # units of side per scree stone between the rocks
+FOOT_SCREE_EVERY = 1.6
 FOOT_ROCK_W = (1.2, 2.2)
 FOOT_SCREE_W = (0.5, 0.9)
-FOOT_IN = (-0.9, 0.3)        # a piece stands this far across the foot line (onto the room's side mostly, embedded where the slope starts)
+FOOT_IN = (-0.9, 0.3)
 
 
 def lay_foot(sp, g, rng, body, ground):
@@ -210,12 +210,12 @@ def lay_foot(sp, g, rng, body, ground):
     return out
 
 
-LIP_WIDTH = (4.5, 9.0)     # visible width, spread: the bulk (half of it, over its distance back) reaches over the step; the footing hull is half
-LIP_STEP = (0.35, 0.75)    # the next crag's middle this share of the width on: they touch or overlap into one broken rock lip, unevenly spaced
-LIP_BREAK = (0.15, 0.6, 2.0)   # one step in this many breaks the lip with a short bare stretch of up to so many units (a notch of the cut face)
-LIP_BACK = (0.41, 0.45)    # a crag's middle stands this share of its width behind the lip's cut line (its footing hull then clears the cut's quads)
-LIP_SCALE = (0.55, 1.05)   # low and wide, each its own height (trial 7: tall upright blocks read as a row of standing stones)
-LIP_SUNK = (0.3, 0.38)     # one crag in three sinks this share of its height into the crest (the rest the crag kind's own bury)
+LIP_WIDTH = (4.5, 9.0)
+LIP_STEP = (0.35, 0.75)
+LIP_BREAK = (0.15, 0.6, 2.0)
+LIP_BACK = (0.41, 0.45)
+LIP_SCALE = (0.55, 1.05)
+LIP_SUNK = (0.3, 0.38)
 
 
 def lay_lip(sp, g, rng):
@@ -265,8 +265,8 @@ def lay_marsh(sp, g, rng):
     front = sub(sp, g, g.lo, g.lo + 2.4)
     pools = sub(sp, g, g.lo + 2.4, g.hi)
     out = sp.lay_course(front, rng, "reed_bed", 0.0, g.L)
-    out += sp.lay_course(pools, rng, "marsh_pool", 0.0, g.L, "cover", raw=True)     # the pools behind the closing line stay open water and reeds (FIX.496b)
-    for _ in range(int(g.L * (g.hi - g.lo) / 10.0)):                       # low tussocks between the pools
+    out += sp.lay_course(pools, rng, "marsh_pool", 0.0, g.L, "cover", raw=True)
+    for _ in range(int(g.L * (g.hi - g.lo) / 10.0)):
         u = rng.uniform(0.4, g.L - 0.4)
         p = sp.make(g, rng, "tussock", "small", u, rng.uniform(0.9, 1.4), rng.uniform(g.lo + 0.5, g.hi - 0.3))
         p.h = rng.uniform(0.25, 0.5)
@@ -292,7 +292,7 @@ def wall_material(tiers):
     """(material, deciding word, tier) from [(tier, text)]: the first tier that has any wall word; within it the material with most hits, a tie going
     to wood, then hedge, then stone. No words at all: a wooden palisade."""
     for tier, text in tiers:
-        if tier != "sides":         # a description names the town's wall, not a house's garden wall, a low fence or a ruin: those sentences do not count
+        if tier != "sides":
             text = " ".join(t for t in re.split(r"(?<=[.!?])\s+", text) if not GARDEN.search(t))
         found = {}
         for m in WALL_MATERIALS:
@@ -375,15 +375,14 @@ def lay(sp, g, rng, e, body, material="stone"):
     return lay_ruin(sp, g, rng, e)
 
 
-STEP_RISE = 0.24             # a tread's slab height where its flight states no rise (a side_land.json of before the rises)
-STEP_TOP = 0.39              # a tread stone stays under way_clear.CLEAR_H: it is walked on, never in the way (T3)
-STEP_FOOT = 0.15             # a tread's footing radius: on a flight's slope (risers nearly every half unit) a wide foot straddles risers (T1 dropped 650 of 684, trial 5)
-STEP_MODULE = 1.1            # a made tread's module about this wide: the trail-step model is 0.48 as deep as wide, so a tread of modules side by side is
-                             # about half a unit deep, a tread's run on a flight (one module the flight wide was 1.6 deep, sank uphill: no stair read, trial 7)
-STEP_DEPTH = 1.3314 / 2.7986  # urgent_trail_step_module's depth to its width
+STEP_RISE = 0.24
+STEP_TOP = 0.39
+STEP_FOOT = 0.15
+STEP_MODULE = 1.1
+STEP_DEPTH = 1.3314 / 2.7986
 
 
-MODEL_SIDES = {}       # path -> {"room:dir"}, read once
+MODEL_SIDES = {}
 
 
 def model_sides(path=None):
@@ -417,13 +416,13 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
     for key in pieces:
         rec = sides.get(key) or {}
         ent = rec.get("entrance")
-        if ent:           # every way, a secret's too (FIX.793 S3: no wall runs whole over a way)
+        if ent:
             along = {f.get("room"): f["along"] for f in (ent.get("faces") or {}).values() if "along" in f}
             ka, kb = (half.split(":")[0] for half in (key.split("|") + [""])[:2])
             row = [round(float(along.get(ka, ent.get("along", 0.0))), 3), round(float(ent["width"]), 3), "model" if model_of(key, models) and key not in courses else ent["type"],
                    sk.door_mesh(rec, key), fr.header_look(ent)]
             if kb in along and abs(along[kb] - row[0]) > 1e-3:
-                row.append(round(float(along[kb]), 3))        # FIX.417: room b's own `along` where its side's middle is not a's (a room wider than a cell)
+                row.append(round(float(along[kb]), 3))
             out[key] = row
     return out
 
@@ -485,7 +484,7 @@ def lay_steps(sp, flights, ground, counts, pieces, geos, by_kind, by_role, bridg
     for f in flights:
         key = "steps:" + f["key"]
         if f.get("notch"):
-            continue          # the cut in the land is the notch: no piece (a bank-notched-lip at the stand's top floated over the way, trial 8)
+            continue
         if not f.get("treads"):
             continue
         rises = f.get("rises") or [STEP_RISE] * len(f["treads"])
@@ -499,7 +498,7 @@ def lay_steps(sp, flights, ground, counts, pieces, geos, by_kind, by_role, bridg
         n = max(2, round(f["width"] / STEP_MODULE))
         wm = f["width"] / n
         for u, rise in zip(f["treads"], rises + [STEP_RISE] * len(f["treads"])):
-            if f["made"]:                                                # trail-step modules side by side, the flight's whole width, as high as its rise
+            if f["made"]:
                 for q in range(n):
                     ps.append(sp.Piece(g, "step", "small", u, -half + (q + 0.5) * wm, STEP_FOOT, wm / 2, min(STEP_TOP, max(0.2, rise)), g.dir + math.pi / 2,
                                        sp.tint(0x8f8a80, rng, 8), 0.3, 0.7, "steps", wr=wm / 2))

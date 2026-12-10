@@ -35,9 +35,9 @@ from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
 
-WAY_KINDS = ("opening", "drawn", "open")      # side_kits.WAY_KINDS: the ways through a side
-PAIRED = ("dir", "closure", "exit", "kit", "outdoors")     # the edge's fields kept per face ("<field>_a", "<field>_b")
-ACROSS = "across"             # one_face(): a way's `portal.face` where the portal's face (the room its model or front stands at) is the one across
+WAY_KINDS = ("opening", "drawn", "open")
+PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
+ACROSS = "across"
 
 
 def face_key(room, side):
@@ -91,7 +91,7 @@ def far_jump(e, world, rows, off=frozenset()):
     no exit). The pair's key would stand on one face's line only; the other face, with no exit, is a closed side of its own room's line. `world`,
     `rows`, `off` as long_lone()."""
     if not e.get("one_way") or e.get("exit_a") == e.get("exit_b") or e.get("kind") != "drawn" or e.get("through"):
-        return False        # only a Portal's way in (drawn): an open or opening one-way way keeps the pair's key (its faces' own rules)
+        return False
     from bake.side_pieces import side_frames, side_kits, side_compose
 
     def geo(rid):
@@ -176,7 +176,7 @@ def one_face(e, k, doors=None, landing=False):
     if own:
         out["door"] = own
     if e.get("kit_" + o):
-        out["kit_across"] = e["kit_" + o]       # the pair's verdict on a stone face (side_kits.across_of()): a building's wall across is that wall
+        out["kit_across"] = e["kit_" + o]
     p = e.get("portal")
     if isinstance(p, dict) and p.get("face") in ("a", "b"):
         out["portal"] = dict(p, face="a" if p["face"] == k else ACROSS)
@@ -184,7 +184,7 @@ def one_face(e, k, doors=None, landing=False):
         for field in ("portal", "doorway", "door", "discovery", "passage", "way_kind", "one_way", "one_way_kind", "high_face", "narrows", "kit_across"):
             out.pop(field, None)
         classes = str(e.get("class_pair", "")).split("/")[0].split(">")
-        out.update(kind="closed", kind_by="no exit", class_pair="%s>/none" % (classes[0 if k == "a" else -1]))      # the landing face of a one-way jump: no way out of it, a closed side
+        out.update(kind="closed", kind_by="no exit", class_pair="%s>/none" % (classes[0 if k == "a" else -1]))
     return out
 
 
@@ -221,7 +221,7 @@ def shared(e, doors=None):
     disc = e["discovery"]
     seen = "b" if disc["secret_a"] else "a"
     if doors is not None and not doors.get("%s:%s" % faces(e)[0 if seen == "a" else 1]):
-        return e        # FIX.632: the seen face holds no door (17342 south "river" to no mapped room, 3284 north open): a secret like any, from both
+        return e
     doors = doors or {}
     out = dict(e, discovery=dict(disc, secret=False))
     secret_faces = {}
@@ -263,13 +263,13 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
             if f in laid or any(o["key"] not in split_ and frames_face(o, f) for o in on.get(f, ()) if o is not e):
                 if dropped is not None and f not in laid:
                     dropped.setdefault(face_key(*f), "shared")
-                continue        # one drawer a side: another way's face is laid there (the pair's, or a split way's first), this one comes in through it
+                continue
             if f[0] not in off and inside(world, table, frame_of, f[0], e["b" if k == "a" else "a"]):
                 if dropped is not None:
                     dropped.setdefault(face_key(*f), "open")
                 if through is not None:
                     through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
-                continue        # FEAT.210: the room across is drawn inside this face's cell; its own side has the doorway, the ground between is open
+                continue
             laid.add(f)
             out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
     return side_wall_openings.mark(world, out)

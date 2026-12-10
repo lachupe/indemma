@@ -20,8 +20,8 @@ import numpy as np
 
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 
-TIMBER = 0x8b6b45            # the fence's timber
-BEAM = 0x4a3a28              # a dark beam
+TIMBER = 0x8b6b45
+BEAM = 0x4a3a28
 BEAM_SHADE = 0.6
 
 
@@ -41,12 +41,10 @@ def frame_colours(enclosure_col):
     return enclosure_col, darken(enclosure_col, BEAM_SHADE)
 
 
-# FIX.394: a dry-stone or ruin wall run is a chain of low boxes. In the stone tint (#9a9486 and near) their sunlit tops read as pale slabs, brighter
-# than the land; and every box was one grey. A wall stone is weathered: darker than the palette stone, a value of its own, a warm or cool lean.
-WALL_DARKEN = 0.62           # the palette stone x this: a top face in sun still sits at or below the land's ground (regions.json ground colours are ~0x62-0x6b)
-WALL_VALUE = 8               # per-piece brightness shift, +/-
-WALL_LEAN = 5                # per-piece warm (red up, blue down) or cool (the reverse) lean, +/-
-WALL_MAX = 0x6e              # no channel of a wall stone may exceed this (the bound the rule test holds)
+WALL_DARKEN = 0.62
+WALL_VALUE = 8
+WALL_LEAN = 5
+WALL_MAX = 0x6e
 
 
 def wall_tint(col, rng):
@@ -58,21 +56,13 @@ def wall_tint(col, rng):
     return (chans[0] << 16) | (chans[1] << 8) | chans[2]
 
 
-# =================================================================================================================================
-# an entrance's pieces (moved from side_pieces.py, FEAT.67 R1/R2/R7)
-# =================================================================================================================================
-FRAMED = ("doorway", "gate", "gateway", "portcullis", "breach", "postern")     # posts and a lintel (an archway is the client's arch, R2)
-# A "portal" (a way into a space) lays no frame: the place's front comes from its words (FEAT.144 T14, the user's D5 answer 6:
-# no bare door frame), so the bake leaves the gap to it.
-FIELD_GATE = ("hedge", "fence", "wood", "wall", "ruin")    # a gate in these is a field gate: posts in the course, no lintel (R1; the low stone walls, S4c C3)
-STONE_GATE = ("wall", "ruin")                # ... whose posts are square stones of the wall's own stone (the wall's tint), not timber
-BUILT_WALLS = ("front",)                     # the only families a FRAMED entrance gets posts and a lintel in: a built wall (S4c C3; a low wall or hedge never)
-OPEN_GAP = ("wall", "ruin", "front")         # a gap in these keeps its low posts; anywhere else a gap is a break with a worn path (R1)
-HUNG_LEAVES = ("closed", "locked")                  # the leaves the client hangs in a door
-# FIX.793 S3 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): no wall or course runs whole over a
-# secret way any more (whole_of(), runs_whole(), WALL_LEAVES, DOOR_LEAVES deleted). The bake keeps every way's window open like any door; the
-# game's one drawer (WayObject, FIX.794) draws the cover in it until found, then the leaf, from the way's side row.
-PALISADE = "palisade"                        # a gate in a palisade hangs on log posts taller than the palisade's stakes
+FRAMED = ("doorway", "gate", "gateway", "portcullis", "breach", "postern")
+FIELD_GATE = ("hedge", "fence", "wood", "wall", "ruin")
+STONE_GATE = ("wall", "ruin")
+BUILT_WALLS = ("front",)
+OPEN_GAP = ("wall", "ruin", "front")
+HUNG_LEAVES = ("closed", "locked")
+PALISADE = "palisade"
 PALISADE_POST_H = 3.0
 
 
@@ -82,7 +72,7 @@ def free_arch(rec):
     return ((rec.get("enclosure") or {}).get("run") or {}).get("to_corner") is False
 
 
-FRAME_ROLES = ("frame", "lintel", "mouth")      # the pieces frame_pieces() lays: a way's frame, never its side's course
+FRAME_ROLES = ("frame", "lintel", "mouth")
 
 
 def frame_stands(rec, ps, land_closed=False):
@@ -112,7 +102,7 @@ def lay_enclosure(sp, g, rng, rec):
     run of its own kind either side of the gap, the course beyond it."""
     enc = rec["enclosure"]
     if free_arch(rec):
-        return []           # an arch standing free between two open squares (side_compose: `free`, MAPEDIT.807): no run either side
+        return []
     kind = enc["kind"] if enc["kind"] in sp.SPEC else sp.DEFAULT_KIND
     ent = rec["entrance"]
     uc, w = sp.entrance_gap(g, rec)
@@ -126,17 +116,14 @@ def lay_enclosure(sp, g, rng, rec):
             + sp.lay_course(g, rng, fk, b, fb, "enclosure") + sp.lay_course(g, rng, kind, fb, g.L, "enclosure"))
 
 
-# =================================================================================================================================
-# the entrance's look (FEAT.217 step B): the frame, the leaf hung in it and the leaf's size, fitted to the opening the frame leaves
-# =================================================================================================================================
 FRAMES = ("none", "posts", "posts_lintel", "arch", "arch_open", "recess", "flush", "kit_doorway")
-ARCH_TYPES = ("archway", "gateway")          # the arches (side_compose's R2)
-ARCH_IN_COURSE = ("wall", "ruin", "front", "rock", "water")   # R2: an arch in one of these stands in its own course (water: no wall in a ford)
-LOW_POST_H = 1.2                             # a gap's low posts in a wall, a stile's
-LINTEL_LIFT = 2.4                            # ... and the lintel's foot over them: the doorway's clear height
-MOUTH_H = 2.2                                # a rock face's mouth
-GROWN_FAMILIES = ("hedge", "fence", "wood", "plant")      # courses of growth or rails: a natural leaf stands in them with no posts (doors track R1 / D5 answer 1 / D4)
-FOUND_OF = {"rock": "rock", "bank": "rock", "hedge": "branches", "wood": "branches", "fence": "branches", "plant": "branches"}     # D4 where the door says none
+ARCH_TYPES = ("archway", "gateway")
+ARCH_IN_COURSE = ("wall", "ruin", "front", "rock", "water")
+LOW_POST_H = 1.2
+LINTEL_LIFT = 2.4
+MOUTH_H = 2.2
+GROWN_FAMILIES = ("hedge", "fence", "wood", "plant")
+FOUND_OF = {"rock": "rock", "bank": "rock", "hedge": "branches", "wood": "branches", "fence": "branches", "plant": "branches"}
 FOUND_MATERIAL = {"rock": "rock", "branches": "growth", "boulder": "rock", "stonedoor": "stone"}
 
 
@@ -148,7 +135,7 @@ def field_gate(etype, family, state, flank=None, kind=""):
     if etype == "gap":
         return state in HUNG_LEAVES
     if etype in FRAMED and (family in BUILT_WALLS or family == "rock"):
-        return False                          # a built wall's door frame, a rock face's mouth (frame_of())
+        return False
     return etype == "gate" or etype in FRAMED and not (etype in ARCH_TYPES and flank)
 
 
@@ -167,7 +154,7 @@ def frame_of(etype, family, state, flank=None, kind="", leaf=""):
     if etype in ARCH_TYPES and (etype == "archway" or flank):
         return "arch" if flank or family in ARCH_IN_COURSE else "arch_open"
     if leaf in UNFRAMED_LEAVES and family in GROWN_FAMILIES and kind != PALISADE and state in HUNG_LEAVES and etype != "stile":
-        return "none"                         # a thicket, branches... grow in the course: a plain break with the growth leaf
+        return "none"
     if field_gate(etype, family, state, flank, kind) or etype == "stile" or etype == "gap" and family in OPEN_GAP:
         return "posts"
     if etype in FRAMED and family in BUILT_WALLS:
@@ -202,7 +189,7 @@ def entrance_look(door, ent, family, flank=None, kind="", secret=False):
     out = {"frame": frame, "leaf": leaf}
     if opening:
         out["opening"] = opening
-    if state == "secret" and (door or {}).get("found_leaf"):     # FIX.512: a door's own found leaf only (DoorLook)
+    if state == "secret" and (door or {}).get("found_leaf"):
         found = (door or {}).get("found_leaf") or FOUND_OF.get(family, "stonedoor")
         out.update(found_leaf=found, found_material=(door or {}).get("found_material") or FOUND_MATERIAL.get(found, "stone"))
     return out
@@ -223,7 +210,7 @@ def header_look(ent):
     found_material}}; the client shows the cover toward the hidden face until found)."""
     out = {"frame": ent.get("frame", "none")}
     if ent.get("opening"):
-        out["opening"] = [round(float(v), 3) for v in ent["opening"]]      # FIX.922: the cut the frame leaves, the way's opening (side_pieces.face_walls())
+        out["opening"] = [round(float(v), 3) for v in ent["opening"]]
     if ent.get("secret_faces"):
         out["secret_faces"] = ent["secret_faces"]
     return out
@@ -262,8 +249,6 @@ def frame_pieces(sp, g, rng, rec, fam_kind):
             add("rock", "frame", uc + s * (w / 2 + 0.8), v0, 0.8, 2.2, 0.15, 0.5, yaw=rng.uniform(0, 6.28))
         return out, ["cleft"]
     if frame == "posts" and field_gate(et, family, state, flank, fam_kind):
-        # A field gate's two posts (FIELD_GATE_H, no lintel): square stones in the wall's own stone for a low stone wall, tall logs in a
-        # palisade, timber elsewhere.
         if fam_kind == PALISADE:
             for s in (-1, 1):
                 add("post", "frame", uc + s * (w / 2 + 0.3), v0, 0.28, PALISADE_POST_H)
@@ -280,16 +265,14 @@ def frame_pieces(sp, g, rng, rec, fam_kind):
             add("step", "frame", uc, v0, 0.4, 0.35)
             tags.append("stile")
     elif frame in ("arch", "arch_open"):
-        tags.append("arch")                                            # R2: the arch is the client's piece; its walls are the enclosure's flank
+        tags.append("arch")
     elif frame == "posts_lintel":
         posts(FRAME_POST_H)
         out.append(sp.Piece(g, "lintel", "lintel", uc, v0, w / 2 + 0.5, w / 2 + 0.5, 0.35, g.dir, sp.tint(beam, rng), 0.0, 0.0, fam_kind, LINTEL_LIFT))
         tags.append("frame")
-    elif frame == "recess":                                            # D5 answer 5: an opening cut into the face, never a doorway stuck on it
+    elif frame == "recess":
         out.append(sp.Piece(g, "recess", "mouth", uc, g.hi - 0.2, w / 2, w / 2, MOUTH_H, g.dir, 0x101010, 0.0, 0.5, fam_kind))
         tags.append("mouth")
     elif et in ("gap",) + FRAMED:
-        tags.append("gap")                                             # a plain break in the course; the worn path is painted on the land (a ticket)
-    # A portal (a way into a space) lays nothing: no guessed frame, the place's front is the client's (FEAT.144 T14; the user, D5 answer 6:
-    # "no bare door frame"). A catch-all of posts here laid two short posts at 58 portal ways.
+        tags.append("gap")
     return out, tags

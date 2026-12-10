@@ -58,52 +58,49 @@ from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
 
 KIT = "kit_wall"
-WAY_KINDS = ("opening", "drawn", "open")      # a way through a kit wall (side_frames.KIT_WAY_KINDS): its doorway, gap or mouth
-PLAIN = "kit_plain"             # a plain box of a kit's stone ("kit:<file>:box", BOX): a plank door's wall (side_frames.plank_pieces(), FIX.133); no kit module
+WAY_KINDS = ("opening", "drawn", "open")
+PLAIN = "kit_plain"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
-BOX = "box"                     # the mesh name's suffix of a kit file drawn as a plain box in its stone (SideKitDraw: a unit box, foot at 0)
-WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}       # the piece in a way through (KitFace.doorway())
-ROOT = "res://assets/%s.glb"                                 # a module's file under assets/ (CaveRule.ROOT, WallKitRule.ROOT)
+BOX = "box"
+WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
+ROOT = "res://assets/%s.glb"
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# The modules a cave wall is laid of, by file: (width along the side, height), in the module's own units. tests/side_draw_smoke.gd holds these to
-# the meshes' bounds, so a module changed in the pack and not here goes red. A wall kit's file is measured from its model (bounds()).
 MODULES = {
     "cavekit/template-wall": (4.0, 4.05), "cavekit/template-wall-detail-a": (4.0, 4.4), "cavekit/template-detail": (2.64, 4.35),
     "dungeonkit/template-wall": (4.0, 4.15), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
 }
 WALL, DETAIL, SPUR, HALF = "template-wall", "template-wall-detail-a", "template-detail", "template-wall-half"
-WAY_GAP = 4.0                   # the gap the half walls leave about the middle: the way's entrance (its doorway's piece fills it)
-GAP_STEP = 2.0                  # a half wall's width: a gap left for another room's way is centred and widened by it (lay(), S4 B5)
-TILE_LEAST = 0.05               # a stretch of a side shorter than this between gaps or a gap and a corner gets no module (gapped_slots())
-GAP_TRIES = 4                   # how often lay() widens the gaps before it leaves the wall to the room
-WAY_ACROSS = 0.9                # a way whose axis is this near the side's normal runs across the side (side_small.crosses())
-GAP_MOST = 0.5                  # the most of a side the gaps may take: past it the way runs along the side and the wall is the room's
-LOOK = "look/"                  # a wall look's piece, built by WallPieces (no file of the bake's)
-LOOK_SIZE = (4.0, 4.15)         # WallPieces: HALF * 2 wide, HEIGHT high (its timber models are fitted to the same module)
-LOOK_GATE = (4.4, 4.15)         # WallPieces.build_gate(): a look's BUILT doorway, GATE_HALF * 2 wide, its walls' HEIGHT high; a modelled look's doorway is its model's (the edge's doorway.drawn, WayOpening.drawn_file(): FIX.922 F1b, no table of the looks here)
-SEGMENT = 4.0                   # CaveKit.SEGMENT: four a side
-FACE_DEPTH = 0.5                # CaveKit.FACE_DEPTH: each face takes half the module's depth, the two meet back to back on the line
-DETAIL_SHARE = 0.35             # MapRoomView.vary_wall(): a share of the walls is the broken one (WallKitRule.VARIED_SHARE)
-SHADES = 5                      # MapRoomView.SHADES
-STRETCH_MOST = 1.5              # RoomSides.FACE_STRETCH_MOST
-PARAPET_SINK = 0.05             # FIX.441: the parapet's foot this far under the higher floor (its h stays under the rule's top)
-TIER_SINK = 0.35                # RoomSides.TIER_SINK: a wall on the higher floor has its foot this far under it
-SEAM_SINK = 0.1                 # how far a spur's foot goes under the ground at it
-SEAM_SHARE = 0.55               # soften_seams(): a spur at a join of a natural wall now and then, each face
-POST_TOP = 4.4                  # MapRoomView.END_POST_TOP: a post never taller than the arch over a doorway
-ACROSS = (0.0, 0.5, 1.0)        # where the ground under a segment is read across the line, each way (units): its foot is the lowest
-FLOOR_IN = 3.0                  # and how far in each room's floor beside it is read (the land's points are 2 units apart: a cliff on the line slopes)
-LIFT_IN = 1.0                   # a wall lifted onto the higher floor of a drop stands this far inside that room's side of the line, its foot on that
-                                # floor: on the line it hung over the land falling away (FIX.792: the support there is the lower ground)
-ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)     # and along it, of the segment's width
+WAY_GAP = 4.0
+GAP_STEP = 2.0
+TILE_LEAST = 0.05
+GAP_TRIES = 4
+WAY_ACROSS = 0.9
+GAP_MOST = 0.5
+LOOK = "look/"
+LOOK_SIZE = (4.0, 4.15)
+LOOK_GATE = (4.4, 4.15)
+SEGMENT = 4.0
+FACE_DEPTH = 0.5
+DETAIL_SHARE = 0.35
+SHADES = 5
+STRETCH_MOST = 1.5
+PARAPET_SINK = 0.05
+TIER_SINK = 0.35
+SEAM_SINK = 0.1
+SEAM_SHARE = 0.55
+POST_TOP = 4.4
+ACROSS = (0.0, 0.5, 1.0)
+FLOOR_IN = 3.0
+LIFT_IN = 1.0
+ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
-LOOKS: list = []                # [palette, saturation, look, tint] as laid, in order: the header's kits `looks` (one bake a process)
-TABLE: dict = {}                # the edge file's `kit_table` (use()): kit -> {base, files, variants, share, own}
+LOOKS: list = []
+TABLE: dict = {}
 _BOUNDS: dict = {}
 _BOXES: dict = {}
 READ = None
-PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
-PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
+PROPS: dict = {}
+PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})
 
 
 def use(doc):
@@ -274,7 +271,7 @@ def lone_face(world, e, way=False):
     if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in wall_kits.packs() or full[o] and e.get("kit_" + o):
         return None
     if crossing_way and (not full[o] or not shared(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
-        return None         # a way to a room of another storey or frame, or one whose side is not on this one's line (a long way): the rooms'
+        return None
     here = e[k]
     side = e["dir_a"] if k == "a" else (e.get("dir_b") or sc.opposite(e["dir_a"]))
     key = e["key"] if full[o] else "%s:%s|" % (here, side)
@@ -282,7 +279,7 @@ def lone_face(world, e, way=False):
     one.update(key=key, a=here, dir_a=side, kit_a=f, closure_a=e.get("closure_" + k), edge=e["key"])
     st = pw.stretch_of(rooms, e)
     if st is not None:
-        one["stretch"] = [list(st[0]), list(st[1])]        # the stretch the pair shares (FIX.417), not the faced room's whole side
+        one["stretch"] = [list(st[0]), list(st[1])]
     return one
 
 
@@ -379,7 +376,7 @@ def ground_sides(g, ground, u, half):
     out = []
     groups = ([-FLOOR_IN], [FLOOR_IN], [s * v for v in ACROSS for s in (-1.0, 1.0)])
     pts = [g.xy(x, v) for across in groups for x in us for v in across]
-    every = ground.at([p[0] for p in pts], [p[1] for p in pts])         # (one read for the three: at() is per point; bake-speed 4c)
+    every = ground.at([p[0] for p in pts], [p[1] for p in pts])
     k = 0
     for across in groups:
         heights = every[k:k + len(us) * len(across)]
@@ -428,7 +425,6 @@ def tiers(lows, height, built, shared=True):
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
     if shared and hi - low > sstand.FLOOR_AGREE:
-        # the lower room's wall from the line's lowest ground (never over it: FIX.792, 98712|98745 0.1 over), its top where it was
         return [(lo, height + low - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
     high = 0 if lows[0] >= lows[1] else 1
     out = []
@@ -459,7 +455,7 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
     the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
     (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
-    if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
+    if rec.get("row"):
         from bake.side_pieces import side_houses
         return side_houses.lay(P, g, rec, ground, index)
     plan = layout(P, g, rec, ground, index, shared, apart)
@@ -510,12 +506,12 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
             break
         if any(w.get("bridge") or crossing(g, w) is None for w in hit):
             if rec.get("low") and out and not any(w.get("bridge") for w in hit) and all(crossing(g, w) is None for w in hit):
-                return out, {}, ignored        # FIX.441: a waist-high parapet stands beside a way that runs along it (3779's arches): no wall in its way
+                return out, {}, ignored
             return None
         for w in hit:
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
-            return None           # the way runs along the side: more gap than wall
+            return None
         out = modules(P, g, rec, ground, list(gaps.values()))
         hit = hits_of(out)
     if hit:
@@ -563,10 +559,10 @@ def gapped_slots(length, gaps=()):
     for s, e in zip(edges[::2], edges[1::2]):
         if e - s <= TILE_LEAST:
             continue
-        n = max(1, int(math.floor((e - s) / GAP_STEP + 0.5)))       # whole half walls in the stretch, at least one
-        k = (e - s) / (n * GAP_STEP)                                 # each stretched or squeezed by this to fill it end to end
+        n = max(1, int(math.floor((e - s) / GAP_STEP + 0.5)))
+        k = (e - s) / (n * GAP_STEP)
         walls, half = divmod(n, 2)
-        start = s + GAP_STEP * k if half and s > 0.0 else s         # the half wall against the gap: at the stretch's start where a gap ends there
+        start = s + GAP_STEP * k if half and s > 0.0 else s
         if half:
             out.append(((s if s > 0.0 else e - GAP_STEP * k) + GAP_STEP * k / 2.0, HALF, GAP_STEP * k))
         out += [(start + (i + 0.5) * SEGMENT * k, WALL, SEGMENT * k) for i in range(walls)]
@@ -590,15 +586,12 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
         if w["key"] == g.key or (apart is not None and apart(w)):
-            continue        # the side's own way: its gap and its doorway are laid round it; a way a storey apart crosses nothing here
+            continue
         if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
             out.append(w)
     return out
 
 
-# The kits' wall panels with a window (bake/rooms/wall_kit_rule.gd: the house wall's window variant, the ruined house's empty window). A face
-# looking into a room under the rock never takes one (block B2 rule c, decided by Fable 2026-11-28; MAPEDIT.1289, 13399 Hall of Celebration): it
-# takes its kit's solid wall panel instead (solid_under_rock()), the kit and the room's owner unchanged.
 WINDOW_PANELS = frozenset(("elven_house/wall", "elven_house_ruined/wall-window-empty"))
 
 
@@ -668,15 +661,15 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     natural = fam == "natural" and not hewn
     faces = rec["faces"]
     built = [faces["a"]["built"], faces.get("b", {}).get("built", False)]
-    two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")        # B5: two rooms' wall (side_stand.py): not a room's alone (its key has one face) beside land, nor a way's
+    two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
-    face_yaw = math.atan2(g.nx, -g.ny)       # a face's back (the module's +z) points out of the room it looks into: face a's along n
+    face_yaw = math.atan2(g.nx, -g.ny)
     out, tiered = [], False
-    way = rec.get("doorway")       # a secret's doorway stands like any (FIX.793 S3: the game draws its cover)
+    way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
         return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, gaps)
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps))     # corner to corner, the doorway's gap at the middle
+    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps))
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
@@ -690,13 +683,11 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
             chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
         whole = [c for c in chosen if whole_file(c[4])]
-        # FIX.793 S1: a whole wall (whole_file(): a model carved all round, as deep as the wall) is the wall of both faces: it stands alone,
-        # once a slot, and the other face lays no panel inside it (An Old Barn 15929 west stood two ruin runs at each slot)
         for k, face, rng, module, file in (whole[:1] or chosen):
             width, height = bounds(file)[:2]
-            fit = along / (SEGMENT if slot == WALL else GAP_STEP)       # the slot's length over the module's own (gapped_slots())
+            fit = along / (SEGMENT if slot == WALL else GAP_STEP)
             stretch = rng.uniform(1.03, 1.07) if natural else 1.02
-            mirror = rng.random() < 0.5 and not whole_file(file)       # (a whole wall is one model: never a mirrored copy)
+            mirror = rng.random() < 0.5 and not whole_file(file)
             rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
             lean = rng.uniform(-0.025, 0.025) if natural else 0.0
             shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
@@ -706,7 +697,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
                                  face_yaw + k * math.pi + lean, looks[k], shade, foot, lifted))
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
-    if natural and not tiered and not way and not gaps:       # no spur against a wall standing on a floor over a drop, nor at a way's gap (build_cave_boundary())
+    if natural and not tiered and not way and not gaps:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 
@@ -722,7 +713,7 @@ def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
     out = []
     for lo, hi in spans_of(g, gaps):
         lows = ground_sides(g, ground, (lo + hi) / 2.0, (hi - lo) / 2.0)
-        out.append(piece(P, g, mesh, PLAIN, (lo + hi) / 2.0, lifted_in(lows), hi - lo, low + PARAPET_SINK, yaw, look, 1, max(lows[:2]) - PARAPET_SINK, True))      # lifted: on the higher floor over a drop, not on the lowest ground
+        out.append(piece(P, g, mesh, PLAIN, (lo + hi) / 2.0, lifted_in(lows), hi - lo, low + PARAPET_SINK, yaw, look, 1, max(lows[:2]) - PARAPET_SINK, True))
     return out
 
 
@@ -776,9 +767,7 @@ def door_mesh(rec, key):
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    return mesh_name(way.get("drawn") or way["file"])     # the model it is drawn as (a modelled look's gate: KitFace.doorway()'s `drawn`, so
-    # table() measures that model, as SideKitDraw draws it; FIX.922, the wide12bake side_draw_smoke red); a ruin's cracked doorway too: KitFace.doorway()
-    # chose the variant before it wrote the opening (FIX.922 F4)
+    return mesh_name(way.get("drawn") or way["file"])
 
 
 def clear_of(rec):
@@ -810,10 +799,10 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
     built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
     archway does, on the lowest ground under it."""
     name, way = door_mesh(rec, g.key), rec["doorway"]
-    width, height = bounds(name[4:])[:2]                           # the piece door_mesh() names: the model it is drawn as
+    width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
-    raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK      # its room's floor over the line's ground (tiers())
+    raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
     return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, 0.0, width, height, face_yaw + k * math.pi, looks[k], 1,
                  lows[k] - TIER_SINK if raised else lows[2], raised)
 
@@ -824,7 +813,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     width, height = MODULES[wall_kits.packs()["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
-        if face not in laid:        # FIX.816: no spur on a face that lays no wall (rock_behind)
+        if face not in laid:
             continue
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
@@ -834,7 +823,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             v = sign * rng.uniform(0.9, 1.15)
             x, y = g.xy(u, v)
             lx, ly = g.xy(u, 0.0)
-            foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK      # its foot a little under the ground, as Placement.settle() sinks it
+            foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK
             out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
                              rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False))
     return out
@@ -856,11 +845,11 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             continue
         from bake.side_pieces import city_ring
         if all(city_ring.is_ring_piece(p) for p in ps):
-            continue        # a street's side the town's ring took (city_ring: the ring in place of its wall): no post of the room's kit stands alone at its corners (MAPEDIT.602)
+            continue
         g = geos[key]
         for u in (0.0, g.L):
             if any(a - 1e-6 <= u <= b + 1e-6 for a, b in (given or {}).get(key, ())):
-                continue        # FIX.793 S4b: a corner on a stretch another key owns is that key's (side_pieces.off_centres(): a module by its centre)
+                continue
             x, y = g.xy(u, 0.0)
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
@@ -870,7 +859,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
         s = min(min(float(scales.get(k, 1.0)) for _, k, _ in corners[corner]), 1.0)
         width, height, mx, mz = (s * v for v in bounds(file))
-        x, y = corner[0] - mx, corner[1] + mz          # its origin, so that its middle stands on the corner (the model's z is the world's -y)
+        x, y = corner[0] - mx, corner[1] + mz
         lows = ground_sides(g, ground, u, width / 2.0)
         near = [(corner[0] + dx * width / 2.0, corner[1] + dy * width / 2.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)] + [(x, y)]
         lows[2] = min(lows[2], float(min(ground.at([p[0] for p in near], [p[1] for p in near]))))
@@ -917,21 +906,21 @@ def table(kit_meshes):
     meshes = {}
     for name in kit_meshes:
         file, _, mirror = name[4:].partition(":")
-        if mirror == BOX:       # a unit box in the file's stone: w and h are the box's own length and height, its depth the plank wall's
+        if mirror == BOX:
             from bake.side_pieces import side_frames as sf
             meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": 1.0, "height": 1.0, "depth": sf.PLANK_WALL[0], "mirror": False,
                             BOX: True}
-            if file.startswith(LOOK):       # a wall look's parapet (parapet()): its piece's stone, no file (FIX.554: look/timber/wall.glb is none)
+            if file.startswith(LOOK):
                 meshes[name]["look"], meshes[name]["piece"] = file[len(LOOK):].split("/", 1)
             continue
-        if file in PROPS:      # a model drawn at a size of its own (a palisade ring's run, corner and gate: city_ring.plan_ring())
+        if file in PROPS:
             width, height = bounds(file)[:2]
             meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": False, "own": [1.0, 1.0, 1.0]}
             continue
         width, height = bounds(file)[:2]
         across = 0.0 if file.endswith("/" + SPUR) or file.endswith("/corner") or "/corner-" in file else FACE_DEPTH
-        across = 1.0 if file.rsplit("/", 1)[1].startswith("gate") else across        # a way's piece: single, carved on both faces, its full depth
-        across = 1.0 if whole_file(file) else across                                   # FIX.793 S1: a whole wall, once a slot, its full depth
+        across = 1.0 if file.rsplit("/", 1)[1].startswith("gate") else across
+        across = 1.0 if whole_file(file) else across
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": across, "mirror": mirror == "m"}
         if file.startswith(LOOK):
             facts["look"], facts["piece"] = file.split("/")[1:3]

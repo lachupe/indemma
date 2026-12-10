@@ -28,15 +28,15 @@ from __future__ import annotations
 import json
 import os
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-MINI_KINDS = ("miniature", "portal")             # the table's frame kinds that are miniatures
-NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")     # a portal whose icons are all these is a cave's mouth, no built miniature
-MARGIN = 3.0            # units: a side's line this near the footprint stands on it (the census's OFF_LINE: a side's band reaches about this far)
-ALONG_SHARE = 0.5       # the share of a side's line within MARGIN of the footprint from which the side hugs its outline (touches(): a side meeting it at a corner does not)
-SAMPLES = 9             # points along a side's line that on_footprint() reads
-COURSE = "course"       # DoorLook.PIECE_COURSE: a field gate the place is drawn as (FIX.569)
-HELD = "miniature"      # the held reason of a land side along or inside a miniature (side_pieces.bin header `held`)
-BODY_MARKS = ("forest", "marsh", "ridge", "escarpment", "hand")      # coarse_bodies.LINE_BODIES: the land bodies laid on the cell's line at full size
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+MINI_KINDS = ("miniature", "portal")
+NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")
+MARGIN = 3.0
+ALONG_SHARE = 0.5
+SAMPLES = 9
+COURSE = "course"
+HELD = "miniature"
+BODY_MARKS = ("forest", "marsh", "ridge", "escarpment", "hand")
 
 
 def miniatures_of(table, found):
@@ -49,7 +49,7 @@ def miniatures_of(table, found):
         frame = (table.get("frames") or {}).get(sid)
         icons = {str(p.get("icon") or "") for p in sp.get("portals") or () if isinstance(p, dict)}
         if sp.get("family") == "cave" or frame is not None and frame.get("kind") == "portal" and icons <= set(NATURAL_ICONS):
-            continue                              # a cave (its rooms are rock, not a building's) or a portal that is only a cave's mouth
+            continue
         if frame is not None and frame.get("kind") in MINI_KINDS:
             rooms = {rid: (row[:4], float(row[6]) if len(row) > 6 else 1.0) for rid, row in frame["rooms"].items()}
             kind = frame["kind"]
@@ -90,8 +90,6 @@ def load(world, table, overlays_dir, found=None):
     world["mini_framed"] = {m["id"] for m in minis if m["kind"] != "land"}
     world["mini_storeys"] = recorded_storeys(read_found(overlays_dir) if found is None else found)
     return world
-
-
 
 
 def recorded_storeys(found):
@@ -162,7 +160,7 @@ def line_points(p, q, n=SAMPLES):
     return [((x0 + (x1 - x0) * (i + 0.5) / n) * CELL - CELL / 2, (y0 + (y1 - y0) * (i + 0.5) / n) * CELL - CELL / 2) for i in range(n)]
 
 
-HELD_KINDS = ("closed", "void", "opening", "drawn", "open")       # the edge kinds a side pass lays something on
+HELD_KINDS = ("closed", "void", "opening", "drawn", "open")
 
 
 def touches(cells, points):

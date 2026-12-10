@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import numpy as np
 
-RISE = 1.0             # units the land beyond stands over the line at the foot of a real rise
-DROP = 1.0             # units it falls beyond the line at a drop or a dip
-BEYOND = (2.0, 3.0, 4.0, 5.0, 6.0)     # units beyond the line the land is read at
+RISE = 1.0
+DROP = 1.0
+BEYOND = (2.0, 3.0, 4.0, 5.0, 6.0)
 SAMPLES = 9
-RIM = 0.3              # a course on a drop stands where the ground is within this of the room's side
+RIM = 0.3
 
 
 def shape(g, ground):

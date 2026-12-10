@@ -8,7 +8,7 @@ listing (side_frames.listing_of()).
 """
 
 
-UNSTATED = "unstated"       # the reason of a side unstated() holds: nothing closes it, nothing is laid (Fable E1)
+UNSTATED = "unstated"
 
 
 def face_letter(e, rid):

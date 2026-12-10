@@ -88,34 +88,31 @@ from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
 
-WATER_RULES = 1               # the bodies' rules the file was made by (1: the instance study's R1-R5, water_members(); tests/test_frame_water_baked.py)
+WATER_RULES = 1
 SCHEMA = 4
-from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
-PER = grid.FINE              # points a cell, as side_frames.flat_ground() and height_fine
-SPREAD = 2 * PER             # points a room's floor reaches past its rectangle (side_frames.SPREAD)
-TERRACE = PER // 2           # points of land a storey's drop takes past the spread
-FACE_DROP = grid.STEP_MAX    # a drop between neighbouring points this high or higher has a face (a step no one climbs)
-UNDER_ROOM = 0.03            # src/runtime/world/frame_land.gd: the client draws a room's own points this far under its floor; the open spread past a room sinks the same
-BED = 1.5                    # the bed under a body's level (SeaLevel.SEA_FLOOR)
-SEA_DROP = 1.2               # the sea under its fronts' floor (SeaLevel.SEA_DROP)
-SEA_LOOK = 3                 # cells past a sea front the world's sea mask is looked at (the front's own cell first)
-BANK = PER                   # points the sea's bank takes from its bed up to the shore, and the land past the shore down to the level (a cell)
-FRAME_ON_MAP = 0.5           # the share of a frame's rooms on their map cells (one shift) for the world's sea mask to shape its sea
-MARGIN_MOST = 16             # cells of land past the rooms at most
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+PER = grid.FINE
+SPREAD = 2 * PER
+TERRACE = PER // 2
+FACE_DROP = grid.STEP_MAX
+UNDER_ROOM = 0.03
+BED = 1.5
+SEA_DROP = 1.2
+SEA_LOOK = 3
+BANK = PER
+FRAME_ON_MAP = 0.5
+MARGIN_MOST = 16
 OPEN, ROOM, ROCK, WATER, SHELL = range(5)
 KINDS = ("open", "room", "rock", "water", "shell")
-# Cells past a mixed shell frame's rooms its shell plane reaches (shell_plane()): at least the runtime surround's body, its MARGIN (64
-# units, 16 cells) and a TILE (16 units) of rounding; past the plane a shell frame's surround is open. rules_build_smoke holds the header's.
 SHELL_REACH = 20
-UNDERGROUND = "underground"   # RoomSky.UNDERGROUND
-ROOFED = "roofed"           # RoomSky.ROOFED: a room under its own roof
-POOL = "pool"                 # a row's water for a lone pool its floor draws (WaterRooms.POOL, WaterRooms.mark_pools()): no body
+UNDERGROUND = "underground"
+ROOFED = "roofed"
+POOL = "pool"
 REACH_KIND = {"lake": "lake", "shallow_lake": "lake", "river": "river", "shallow": "river", "course": "river"}
 FLOW = {"river": fk.RUNNING, "lake": fk.STILL, "sea": fk.SEA}
-CHANNEL_WAYS = ("north", "east", "south", "west")    # the ways a body runs on to the land's edge by (not up or down)
-BANK_RISE = SHAPE_OVER       # R4: a river's or a lake's bank past its rooms stands this far over its level (the world's: land this far over
-                             # the water's level is dry, bake/water/water_bake.py SHAPE_OVER)
-COURSE_TAPER = 1.0           # R5: cells past its room a course's banks take to wander their whole (bake/land/face_line.py WANDER)
+CHANNEL_WAYS = ("north", "east", "south", "west")
+BANK_RISE = SHAPE_OVER
+COURSE_TAPER = 1.0
 ROW = ("west", "south", "width", "height", "storey", "floor", "scale", "walls", "sky", "terrain", "water", "opens")
 
 
@@ -178,8 +175,8 @@ def needs_land(rows, faces=None):
     return len({int(r[4]) for r in rows.values()}) >= 2 or any(rid in rows for rid in faces or ())
 
 
-FACE_HOLD = 16.0             # units past a face line's lip the land holds the line's step (a cell), then ...
-FACE_BACK = 0.75             # ... eases back toward the land at this a unit (tools/word_cliffs.py BACK: no wall with a straight back)
+FACE_HOLD = 16.0
+FACE_BACK = 0.75
 
 
 def faces_of_frame(lines, rows):
@@ -205,18 +202,18 @@ def lay_faces(faces, rows, rects, tops, kind, height, px, py):
             continue
         x0, y0, x1, y1 = rects[rid]
         faced = {side for side, _way, _by in lines}
-        cell = grid.FINE * grid.UNIT                           # units a cell (the frame's points are in cells)
+        cell = grid.FINE * grid.UNIT
         for side, way, by in lines:
             letter = letter_of[side]
-            run = (FACE_HOLD + by / FACE_BACK) / cell          # cells the step reaches out: a face runs on that far past a corner whose
-            if side in ("north", "south"):                     # other side is a face too (no notch in the rim where two walls meet)
+            run = (FACE_HOLD + by / FACE_BACK) / cell
+            if side in ("north", "south"):
                 along = (gx >= x0 - (run if "west" in faced else 0.0)) & (gx <= x1 + (run if "east" in faced else 0.0))
                 out = (gy - y1) if side == "north" else (y0 - gy)
             else:
                 along = (gy >= y0 - (run if "south" in faced else 0.0)) & (gy <= y1 + (run if "north" in faced else 0.0))
                 out = (gx - x1) if side == "east" else (x0 - gx)
             lip = face_line.bounded(face_line.toward(gx * cell, gy * cell, letter), 0.0, face_line.WANDER)
-            past = out * cell - lip                            # units past the wandering lip
+            past = out * cell - lip
             strip = along & (past > 0.0) & (kind == OPEN)
             if not strip.any():
                 continue
@@ -233,7 +230,7 @@ def is_water(row, fact=None):
     draws the pool round inside it. Laid as a body it was a square sheet over the whole room, hiding that floor, on a bed BED down with
     straight sides (MAPEDIT.799, the user at A Big Pond 84: "the pond is not a pond here, terrain broken, floor broken")."""
     terrain = row_field(row, "terrain") or (fact or {}).get("terrain", "")
-    return terrain in common.WATER_TERRAINS and row_field(row, "water") != POOL    # Vocab "water": a room of water with a surface
+    return terrain in common.WATER_TERRAINS and row_field(row, "water") != POOL
 
 
 def _touching_groups(rids, rows):
@@ -293,7 +290,7 @@ def under_water(rows, members):
             and any(top(m) > top(rid) + 1e-3 and overlaps(lattice_rect(rows[m]), lattice_rect(r)) for m in members)}
 
 
-UNDERWATER_TERRAIN = "UNDERWATER"     # the client's terrain of a room under the water (terrain_kinds.json; no surface of its own)
+UNDERWATER_TERRAIN = "UNDERWATER"
 
 
 def bodies_of(rows):
@@ -354,8 +351,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         kind, by, opens = body_kind(rows, members, world_kinds)
         described.append({"id": n + 1, "level": round(level, 3), "storey": storey, "kind": kind, "kind_by": by, "rooms": members, "opens": opens})
         if kind != "sea":
-            # R4 (banks for every body): the land past a river's or a lake's rooms is its bank, BANK_RISE over the water, not the water's
-            # level spread as a plain (bank() lays the shore down to the level); the sea's shore is lay_sea()'s
             for rid in members:
                 spreads[rid] = level + BANK_RISE
         if opens:
@@ -364,13 +359,10 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     sea_level, sea_body = None, None
     if front_rooms:
         seas = [b for b in described if b["kind"] == "sea"]
-        if seas:                                      # the frame's own rooms of the sea set its level: one sea, its rooms' floor
+        if seas:
             sea_body = min(seas, key=lambda b: (b["level"], b["id"]))
             sea_level = sea_body["level"]
             if all(is_deck_room(facts.get(rid)) for b in seas for rid in b["rooms"]):
-                # ... but where every room of the sea is a deck (a jetty, a pier: 1732 Forlond's jetty, the Grey Havens' one sea room at
-                # 0.0, flush with the quays and the decks over it), the sea stands SEA_DROP under the fronts as with no room of the sea,
-                # as SeaLevel.sea_level() has it (the lower of the water's level and the fronts' median floor less SEA_DROP)
                 floors = sorted(tops[rid] for rid in front_rooms)
                 sea_level = min(sea_level, round(floors[len(floors) // 2] - SEA_DROP, 3))
                 for b in seas:
@@ -391,12 +383,12 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         x0, y0, x1, y1 = rects[rid]
         return np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
 
-    owner = np.full(shape, -1, np.int32)              # index into `order` of the lowest footing room over a point
-    for rid in sorted(footing, key=lambda r: (-tops[r], str(r))):        # the lowest last: it wins
+    owner = np.full(shape, -1, np.int32)
+    for rid in sorted(footing, key=lambda r: (-tops[r], str(r))):
         owner[mask(rid)] = order.index(rid)
     kind = np.full(shape, OPEN, np.uint8)
     water = np.zeros(shape, np.uint8)
-    seed = np.full(shape, np.nan)                      # the level a point spreads (a room's floor, a body's level)
+    seed = np.full(shape, np.nan)
     height = np.full(shape, np.nan)
     held = owner >= 0
     for k, rid in enumerate(order):
@@ -406,9 +398,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         seed[here] = spreads[rid]
     dikes = decks_over_dikes(footing, body_of, rects, facts, tops)
     for rid in dikes:
-        # (a deck's footprint spreads the deck's level, whoever owns it: the land past a drawbridge is its walked ends, not the dike under it.
-        # A room right under the deck (FIX.477, 3988 under 3986) owns the deck's points as the lowest room, and its floor spread two cells
-        # west of Fornost's drawbridge down into the dike where the land the deck lands on stood at its floor)
         seed[mask(rid)] = spreads[rid]
     for k, rid in enumerate(order):
         here = owner == k
@@ -424,8 +413,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         kind[m & ~held] = ROCK
     shell = [rid for rid in order if rid in (shelled or ())]
     kind[shell_rock(rects, shell, order, px, py) & ~held & ~outside(rects, mouths, px, py)] = SHELL
-    source = owner.copy()                            # the room a point took its height from (faces)
-    for body in described:                            # a body that opens on the world runs to the land's edge from that side
+    source = owner.copy()
+    for body in described:
         if not body["opens"]:
             continue
         way = body["opens"].split(":", 1)[0]
@@ -439,7 +428,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
             water[free], kind[free], seed[free] = body["id"], WATER, body["level"] + (BANK_RISE if body["kind"] != "sea" else 0.0)
             height[free], source[free] = body["level"] - BED, order.index(rid)
     footprint = np.zeros(shape, bool)
-    for rid in dikes:                                 # (... and the land it spreads stands for the deck's storey: the source of the spread)
+    for rid in dikes:
         footprint[mask(rid)] = True
         source[mask(rid)] = order.index(rid)
     ring = np.where(np.isnan(seed), -1, 0)
@@ -460,23 +449,19 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         seed = np.where(new, best, seed)
         source = np.where(new, pick, source)
         ring = np.where(new, k, ring)
-    source = np.where(footprint, owner, source)       # (the footprint's own points stand for the room that owns them)
+    source = np.where(footprint, owner, source)
     seed = np.where(np.isnan(seed), base, seed)
-    # (how far each point's room spreads its floor: SPREAD, none for a wall top, wall_top())
     spreads_of = np.array([0 if wall_top(rid, rows, facts, low) else SPREAD for rid in order] or [SPREAD], np.int32)
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
     fall = np.ceil(np.maximum(ring - reach, 0) / TERRACE) * LEVEL_HEIGHT
     past = np.maximum(base, seed - fall)
     if shell:
-        # In a frame the cave shell draws, the land is only the ground round its rooms under the open sky, as far as they spread (and the
-        # strip past a mouth): the rest is inside the rock. One field under the sky (Goblin-town's 9340) spread its land over 280 rooms of
-        # caves, and a cave's roofed tombs and laboratories (weathertop-2 by 5114) stood on pale terraces (FIX.640/641).
         sky_open = np.array([row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED) for rid in order] or [False], bool)
         under_sky = (source >= 0) & sky_open[np.clip(source, 0, None)] & (ring <= reach)
         kind[~held & (kind == OPEN) & ~under_sky & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
-    height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)   # open land sinks as a room's own points do: coplanar with no floor
-    for body in described:                            # R4: every river and lake has its bank (the sea's: lay_sea())
+    height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)
+    for body in described:
         if body["kind"] != "sea":
             laid = (water == body["id"]) & (kind == WATER) & (owner < 0)
             bank(height, kind, water, body["id"], body["level"], laid)
@@ -631,17 +616,13 @@ def storey_plane(source, order, rows, lowest):
     return np.where(source >= 0, of[np.clip(source, 0, None)], lowest).astype(np.int8)
 
 
-## A wall top's words (wall_top()): a rampart, a battlement, a parapet, a wall walk, the top of a wall, in the room's name.
 WALL_TOP_WORDS = re.compile(r"\b(?:ramparts?|battlements?|parapets?|wall[- ]?walks?|walls?)\b", re.I)
-## ... unless the name puts the room beside, under or in the wall, not on it ("Below the Rampart", "Inside the City Wall", "Opening in the Wall"),
-## or names a street after it ("Wall Street").
 WALL_BESIDE_WORDS = re.compile(r"\b(?:below|beneath|under|beside|by|near|inside|outside|behind|before|along|against|through|past|in|"
                                r"foot|gate|gates|breach|opening)\b[^,]*\b(?:ramparts?|battlements?|parapets?|walls?)\b"
                                r"|\bwalls?\s+(?:street|road|lane|way)\b", re.I)
-## A hand's word per room where the name misleads (room id -> True: a wall top, False: not one).
 WALL_TOP_HAND = {
-    "109493": False,    # Narrow Walls (the Troll Warrens): a passage between walls of rock, not on a wall
-    "109506": False,    # Marble Wall (the Troll Warrens): a hall's marble wall, not on a wall
+    "109493": False,
+    "109506": False,
 }
 
 
@@ -666,38 +647,17 @@ def spread_of(row):
     return storey if row_field(row, "sky") == "roofed" and floor < 0.0 else storey + floor
 
 
-## The sea a hand lays in a frame over the world's sea mask (FEAT.258 step 2, the hand body; the mask alone is the world's map, not the frame's
-## own words or place): {frame: [(x0, y0, x1, y1) frame cells, x east, y north]}. Its points are the sea's where they are open land or a
-## deck and joined to the open sea, as the mask's are (lay_sea()).
 HAND_SEA = {
-    # Harlond (the user, 2026-11-12, on the Grand Quay 1651's wide view: "The piers to the north are not in the water. The Harlond city is
-    # covered with the water from W and N at least"; on the Fishing Pier 1618: "There the sea is much more one to the west and north"):
-    # the gulf north of Harlond, between it and Forlond, and west of it
     "space:the-grey-havens": [(32.0, -82.0, 49.0, -76.0), (30.0, -89.0, 38.0, -82.0)],
 }
 
 
-## The sea fronts a hand states in a frame the world's sea mask cannot hold (FIX.596): {frame: {room: [sides]}}, kept whatever the mask says
-## (sea_fronts()): the sea lies from those sides as by the words, at SEA_DROP under the fronts' floor.
 HAND_FRONTS = {
-    # Avallone's Lamplit Quays (1802): "the stone harbour with its attendant ships ... lighting the crests of waves upon the sea"; the White Ship
-    # (1814) is moored at its south side (the frame's model 1802:south). Valinor lies off the world's sea mask and the way to the ship is an
-    # exit, not a sea closure, so the frame had no sea and the hull stood on nan land (ship_moorings_smoke; decided by Fable, 2026-11-22).
     "space:the-coastal-path": {"1802": ["south"]},
 }
 
 
-## The land a hand keeps in a frame where the world's sea mask holds the sea (FEAT.257's "land is the default"; the coast study's C2: the mask
-## puts the coast on a town's own land): {frame: [(x0, y0, x1, y1) frame cells, x east, y north]}. No sea lies on its points, the mask's or a
-## hand sea's (it wins over HAND_SEA where both name a point); the land there is the frame's open land.
 HAND_LAND = {
-    # Harlond (the user, 2026-11-22: "Harlond standing outside, in the water", "Harlond's walls all over beaches"): the mask made the town an
-    # island, the sea right under its east and south walls. The words put land there: Rampart Road follows "the city wall that separates The
-    # Grey Havens from the wilderness" (1610); the south wall's Watchtower (1703) has "a commanding view of the mountains of Ered Luin to the
-    # south ... an approaching army from the south"; Harlond East Gate (1122) is entered from the land. The gulf stays north and west: the
-    # land east of Rampart Road ends at the north edge of its corner room (1611, 47,-82), where the wall meets the shore (1612: the path
-    # "follows the city wall and continues towards the shore"); the land south of the town starts east of the quays (Light Court 1645 and
-    # A Large Foyer 1649, x 37, keep their sea to the west and south).
     "space:the-grey-havens": [(48.0, -100.0, 60.0, -81.0), (38.0, -100.0, 60.0, -89.0)],
 }
 
@@ -742,9 +702,8 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
             wedge |= near & out
     sea_at = fronts.get("sea_at")
     hand = hand_sea(fronts.get("frame", ""), gx, gy)
-    dry = hand_land(fronts.get("frame", ""), gx, gy)      # a hand's land: no sea there, the mask's or a hand sea's
+    dry = hand_land(fronts.get("frame", ""), gx, gy)
     if sea_at is not None:
-        # the mask's points joined to the open sea (the land's edge or a front's side): a yard the rooms close round stays land
         reach = (open_ | deck) & (sea_at(gx, gy) | hand) & ~dry
         edge = np.zeros(kind.shape, bool)
         edge[[0, -1], :] = edge[:, [0, -1]] = True
@@ -752,7 +711,7 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
     else:
         reach = open_ & (ring > SPREAD) & wedge & ~dry
         beyond = seed & ~dry
-    while True:                        # the reach's points joined to the sea's (4 neighbours)
+    while True:
         pad = np.pad(beyond, 1)
         grown = beyond | (reach & (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]))
         if np.array_equal(grown, beyond):
@@ -790,13 +749,11 @@ def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, wat
             continue
         body = described[touching[0] - 1]
         here = (owner == order.index(rid)) & (water == 0)
-        # (a deck at its water's own level, 11576 at the Greyflood's -4.6, is a quay at the waterline: water under it would lie in its plane)
         if body["level"] > int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5]) - DECK_OVER_LEAST or not here.any():
             continue
         water[here], height[here] = body["id"], body["level"] - BED
 
 
-## A room whose words put it below or under a bridge (Below the Drawbridge, Under the Bridge) and a room of the bridge itself.
 UNDER_BRIDGE = re.compile(r"\b(below|under|beneath)\b.*bridge\b", re.I)
 BRIDGE_DECK = re.compile(r"bridge\b", re.I)
 
@@ -831,7 +788,6 @@ def decks_over_dikes(footing, body_of, rects, facts, tops):
     return out
 
 
-## How far a deck stands over its water at the least to have the water under it (lay_decks()).
 DECK_OVER_LEAST = 0.3
 
 
@@ -1094,14 +1050,14 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     args = {}
     for fid in sorted(table.get("frames") or {}):
         if table["frames"][fid].get("vessel"):
-            continue        # a ship's storeys stand on its hull, its sea is its mooring's (FIX.69/FIX.77; decided by Fable, 2026-11-21)
+            continue
         rows = table["frames"][fid]["rooms"]
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
         args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell_here, mouths_here, faces)
 
-    def one(fid):       # a frame's land and its shell's plane (shell_plane())
+    def one(fid):
         rows, shell = args[fid][0], args[fid][4]
         return make(*args[fid]), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
     if memo is not None:

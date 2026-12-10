@@ -11,11 +11,11 @@ from __future__ import annotations
 import json
 import math
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 CITY_TERRAIN = "CITY"
 CITY_LANDMARKS = ("settlement", "fortress")
-TOWN_ICONS = ("town", "village")          # a miniature drawn on the land (heights doors list): the cells it stands on are the city's footprint
-MARGIN = 17.0                             # units: a side within this of the footprint is the city's too (one room: the walls close the city, no bush beside them; the user, 2026-11-05)
+TOWN_ICONS = ("town", "village")
+MARGIN = 17.0
 
 
 def city_rooms(world):
@@ -147,8 +147,8 @@ def frames_of(table):
     return out
 
 
-NO_EXIT = ("closed", "void")       # an edge's kinds with no way through it
-LAND_HELD = False                  # FIX.532: the world's land closes its sides with no exit too (the user, 2026-11-15: d_soft_closed 5442 -> 5471; interface_keys())
+NO_EXIT = ("closed", "void")
+LAND_HELD = False
 
 
 def interface_keys(world, edges):
@@ -163,9 +163,6 @@ def interface_keys(world, edges):
     counts `d_soft_closed`; the user raised that ceiling 5442 -> 5471 (tests/doors_census_ratchet.json). Measured: T0-T9 0, walkable sides 0.
     LAND_HELD True would hold the land back again."""
     closed = {e["key"] for e in edges if e.get("kind") in NO_EXIT} if world.get("framed") or not LAND_HELD else set()
-    # FIX.922 slice 5 (B, Fable 2026-12-05: "no leaf in nothing"): a door's way is never the interface's: nothing drawn there left its leaf
-    # standing in nothing (15547 E). The side pass composes it as any land way (side_kits.decide() None: its course and its gap), whose
-    # entrance row is the opening (side_pieces.cut_of()).
     doors = {e["key"] for e in edges if isinstance(e.get("door"), dict) and e["door"] and (e.get("exit_a") or e.get("exit_b"))}
     return near_keys(world, edges) - city_keys(world, edges) - closed - doors
 
@@ -208,7 +205,7 @@ def gem_rings(surface_json_path):
         return []
 
 
-GEM_MARGIN = 1.0      # units: a side on a gem's footprint's outline (its own cells' sides, not the room beyond as a city's MARGIN)
+GEM_MARGIN = 1.0
 
 
 def gem_keys(world, edges):
@@ -255,7 +252,7 @@ def footprint(world):
     (world["town_cells"], from town_cells())."""
     rooms = world["rooms"]
     cells = {(rooms[r]["x"], rooms[r]["y"]) for r in rooms if rooms[r].get("terrain") == CITY_TERRAIN} if world.get("framed") else \
-        {(rooms[r]["x"], rooms[r]["y"]) for r in city_rooms(world) if r in rooms}     # a frame's storey: its CITY rooms, as before landmarks reached it
+        {(rooms[r]["x"], rooms[r]["y"]) for r in city_rooms(world) if r in rooms}
     return cells | set(world.get("town_cells") or ())
 
 
@@ -265,14 +262,14 @@ def along_dist(cells, px, py, qx, qy, margin=MARGIN):
     that meets the city only at a corner, or runs away from it, is inf."""
     best = math.inf
     eps = 1e-6
-    if isinstance(cells, (set, frozenset)) and len(cells) > 16:      # only the cells within reach can be along it: those, not every footprint cell
+    if isinstance(cells, (set, frozenset)) and len(cells) > 16:
         cells = cells_within(cells, px, py, qx, qy, margin)
     for cx, cy in cells:
         x0, x1, y0, y1 = cx * CELL - CELL / 2, cx * CELL + CELL / 2, cy * CELL - CELL / 2, cy * CELL + CELL / 2
-        if abs(py - qy) < eps:          # an east-west side: along the square's south or north side
+        if abs(py - qy) < eps:
             if min(px, qx) < x1 - eps and max(px, qx) > x0 + eps:
                 best = min(best, abs(py - y0), abs(py - y1))
-        elif abs(px - qx) < eps:        # a north-south side: along its west or east side
+        elif abs(px - qx) < eps:
             if min(py, qy) < y1 - eps and max(py, qy) > y0 + eps:
                 best = min(best, abs(px - x0), abs(px - x1))
     return best if best <= margin else math.inf

@@ -43,15 +43,14 @@ from bake.shared.dirty import ALL, Dirty
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
 K_KEY, K_LAND, K_WORLD, K_GLOBAL = "side_view:key", "side_view:land", "side_view:world", "side_view:global"
 K_FIRST, K_GIVEN, K_LAID = "side_first:cand", "side_plan:given", "side_laid:cand"
-MODELS, K_MODELS = "side_models", "side_models:size"       # the size of each model file a run read (finish()), compared by the next (models_changed())
+MODELS, K_MODELS = "side_models", "side_models:size"
 VIEW_KINDS = (K_KEY, K_LAND, K_WORLD, K_GLOBAL)
-TILE_POINTS = 32           # a land tile: 32 x 32 points of height_fine (4 x 4 cells at 8 points a cell)
-WORLD_CELLS = 4            # a world tile: 4 x 4 cells (side_pieces.TILE units)
-MARGIN = 64.0              # world units round a key's line whose land and world tiles it reads (a band, a shift across it, a vacated cell's
-                           # relay, a way's corridor, a piece past its stretch: each well inside one tile)
-PAD = 32.0                 # world units round a key's line whose corridors and town walls are its view (corridors_near() adds a cell)
+TILE_POINTS = 32
+WORLD_CELLS = 4
+MARGIN = 64.0
+PAD = 32.0
 PICKLE = 4
-LEVEL = 3                  # zstd level of every stored piece (deterministic: the same bytes give the same piece)
+LEVEL = 3
 
 
 def pack(data):
@@ -121,7 +120,6 @@ def canon(value):
         return json.dumps(plain(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-# ------------------------------------------------------------------------------------------------------------------------------ views
 def land_tile_range(ground, x0, y0, x1, y1):
     """The land tiles (bi, bj) whose points a world box reads (its points and their neighbours)."""
     per = ground.per
@@ -147,7 +145,7 @@ def land_tiles(ground):
     for bj in range(0, (rows + TILE_POINTS - 1) // TILE_POINTS):
         for bi in range(0, (cols + TILE_POINTS - 1) // TILE_POINTS):
             sl = (slice(bj * TILE_POINTS, (bj + 1) * TILE_POINTS), slice(bi * TILE_POINTS, (bi + 1) * TILE_POINTS))
-            parts = [np.ascontiguousarray(ground.fine[sl]).astype("<f2").tobytes()]      # height_fine.bin's own precision
+            parts = [np.ascontiguousarray(ground.fine[sl]).astype("<f2").tobytes()]
             parts.append(np.ascontiguousarray(ground.cuts[sl]).tobytes() if ground.cuts is not None else b"")
             parts.append(np.ascontiguousarray(ground.sheet[sl]).tobytes() if ground.sheet is not None else b"")
             out["%d,%d" % (bi, bj)] = sign(b"|".join(parts))
@@ -291,7 +289,6 @@ def register(props, models):
     bs.BOUNDS.update(models.get("sizes") or {})
 
 
-# ----------------------------------------------------------------------------------------------------------------------------- the memo
 class Memo:
     """The four steps over one store (bake/shared/dirty.py's Dirty each). One Memo a stage() run: view() after prepare() and plan_ring(),
     first() for run()'s `first`, laid() for the keys `given`. `report` gathers what was computed and read."""
@@ -304,13 +301,12 @@ class Memo:
         self.land_sign = {}
         self._models = None
 
-    # .......................................................................................................... side_view
     def view(self, c, sp):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
         from bake.side_pieces import side_bodies as sb, side_canopy as cn
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
-        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
+        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
@@ -362,7 +358,6 @@ class Memo:
         self.report["dirty_by"][d.step] = {"keys": len(own), "land_tiles": len(land), "world_tiles": len(wt), "dirty": len(out)}
         return out
 
-    # ...................................................................................................... compute one
     @staticmethod
     def _compute(sp, c, key, given=()):
         """candidates(c, key, given) laid alone (isolated()): its output pickled as it returned, its look list, the prop depths it set and the
@@ -378,7 +373,6 @@ class Memo:
         register(props, models)
         return sf.renumber_looks(out, looks)
 
-    # .......................................................................................................... side_first
     def first(self, c, sp, keys):
         """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store."""
         d = Dirty(FIRST, VIEW_KINDS, store=self.store)
@@ -404,7 +398,6 @@ class Memo:
             d.close()
         return out
 
-    # ................................................................................................ side_plan, side_laid
     def laid(self, c, sp, given):
         """{key: candidates(c, key, given[key])} for every key of `given`: computed for a dirty key or one whose `given` changed, the rest
         from the store."""
@@ -442,7 +435,6 @@ class Memo:
             d.close()
         return out
 
-    # ............................................................................................... any call by its view
     def by_view(self, step, views, compute=None, compute_many=None, common=None):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
@@ -487,7 +479,6 @@ class Memo:
         self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (len(todo), len(views) - len(todo))
         return out
 
-    # ........................................................................................................ model sizes
     def models_changed(self):
         """Whether a model file an earlier run read has another size now (side_kits.box(), building_size.model_size(); the sizes as pieces
         of kind side_models:size, one a file): then every key, frame land and storey is computed again (who read which model is not kept).

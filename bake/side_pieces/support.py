@@ -22,5 +22,5 @@ def of_folder(world_dir):
     return sp.ground_of(os.path.join(world_dir, "world.json"), os.path.join(world_dir, "height_fine.bin"))
 
 
-STACK_GAP = 0.15            # a piece stands on the one under it when its base is no more than this over that one's top
-SLACK = 0.05                # the most a piece's base stands over what holds it (piece_footing.FLOAT, T1)
+STACK_GAP = 0.15
+SLACK = 0.05

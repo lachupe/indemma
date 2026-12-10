@@ -26,16 +26,14 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 
 EPS = 1e-6
-WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))      # a way's own furniture (place_walls_census.OPENING_ROLES)
+WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))
 KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
-SHARE_SLACK = 0.05         # covered(): the share the other keys' courses may fall short of COVER_MOST (a stone's half length at an end)
-HELD = "stretch"           # the header's `held` reason of a key whose whole line another key lays (side_pieces.run())
-LEAST = 1.0 / CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
-HOLE = 0.5                 # bare(): a hole between a key's stones shorter than this (lattice units, half a cell) is its own course's: T10 reads a key's
-                           # stones by islands() too, so a key laid in such holes is no double there
-LINE_DIGITS = 2           # line_of(): a line's fixed coordinate to a hundredth of a cell (a frame row's third, 120171's -105.499 + 0.5, and its
-                          # neighbour's whole cell, 117700's -105, are one line: to the thousandth they were two, and both laid it, Bree)
-SHIFT = CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
+SHARE_SLACK = 0.05
+HELD = "stretch"
+LEAST = 1.0 / CELL
+HOLE = 0.5
+LINE_DIGITS = 2
+SHIFT = CELL / 2.0
 
 
 def line_of(rooms, e, joined=None):
@@ -185,16 +183,16 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True, joined=None):
     for line, keys in lines.items():
         if len(keys) < 2:
             continue
-        laid = {k: islands(line[0], pieces[k], lo, hi) for k, lo, hi in keys}      # each key's stretches as plan() reads them (bare()): one definition
+        laid = {k: islands(line[0], pieces[k], lo, hi) for k, lo, hi in keys}
         cuts = sorted({t for spans in laid.values() for span in spans for t in span})
         for a, b in zip(cuts, cuts[1:]):
             if b - a <= LEAST:
-                continue        # two courses' end pieces meeting where their keys' stretches meet: no second course
+                continue
             laying = [k for k, spans in laid.items() if any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spans)
                       and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES)]
             if len(laying) < 2:
                 continue
-            kept = []       # the owners of this stretch: one for every set of keys drawn together (together()) at one height (heights())
+            kept = []
             for k in sorted(laying, key=lambda k: rank(by_key[k], rooms, pieces[k], line[0], a, b), reverse=True):
                 if any(together(by_key[k], by_key[o]) and meet(heights(pieces[k]), heights(pieces[o])) for o in kept):
                     ceded.setdefault(k, []).append((a, b))
@@ -264,11 +262,11 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
         cuts = sorted({t for _, lo, hi in keys for t in (lo, hi)} | {t for k, lo, hi in keys for s in spared.get(k, ()) for t in s if lo < t < hi})
         for a, b in zip(cuts, cuts[1:]):
             if b - a <= EPS:
-                continue        # a point: the candidates' covers (bare()) meet there, no stretch to own; any overlap of two covers, however short, has one owner (T10 reads the same islands())
+                continue
             laying = [k for k, lo, hi in keys if lo <= a + EPS and hi >= b - EPS and not any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spared.get(k, ()))]
             if len(laying) < 2:
                 continue
-            kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
+            kept = []
             for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
                 owner = next((o for o in kept if together(by_key[k], by_key[o])), None)
                 if owner is not None:
@@ -449,16 +447,14 @@ def drawn_together(world, inside=None):
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
     from bake.side_pieces import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
-    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle
+    every = dict(world.get("plates") or {}, **rooms)
 
-    def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
+    def shown(a, b):
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
 
-    def stacked(a, b):      # the same side of two rooms one over the other (coarse_bodies.drawn_apart()), not two rooms side by side on one ground:
+    def stacked(a, b):
         same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
         return same and any(r != q and pw.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
-        # (two rooms a storey apart side by side, back to back on one line, lay their courses on one ground: drawn together, one owner;
-        # kept apart they doubled the line, census one_floor 9 -> 60, FIX.793 r8c)
 
     def together(a, b):
         return not stacked(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
@@ -515,7 +511,7 @@ def faces_of(key):
     return faces
 
 
-TWIN = "twin"      # the header's `held` reason of a twin (side_compose's `same_as`) whose twin's course stands on their line
+TWIN = "twin"
 
 
 def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=()):
