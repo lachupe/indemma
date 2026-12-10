@@ -156,11 +156,10 @@ func pick_whom(person: String) -> void:
 		field.grab_focus()
 		field.edit()
 
-## Shows the field over every window open now (FIX.828): last on its layer, and the newest dialog for Close dialog.
+## Shows the field over every window open now (FIX.828), through DialogStack.raise().
 func come_forward() -> void:
 	visible = true
 	if is_inside_tree():
-		move_to_front()
 		DialogStack.raise(self)
 
 func submit(text: String) -> void:

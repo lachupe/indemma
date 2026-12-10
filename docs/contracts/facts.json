@@ -8779,6 +8779,36 @@
    "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
+  },
+  {
+   "id": "window.front",
+   "sees": "which window is drawn over which: the newest one opened or shown again (a window the player opens, a prompt that asks, the room details window, the sheet) is the last item on the HUD's popup layer and the top-most dialog Escape closes; nothing else orders windows, no move_to_front and no layer of its own (FIX.920, the user 2026-12-03: \"bug report is hidden behind other dialogs, same will happen with tell and others\")",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:front",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/window_place.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/prompt_field.gd",
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "move_to_front\\(|FOREGROUND_LAYER",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.920: the prompt's own move_to_front and the room details window's own canvas layer deleted"
+    }
+   ],
+   "guards": [
+    "tests/window_front_smoke.gd",
+    "tests/room_window_interaction_smoke.gd",
+    "tests/test_hud_window_rules.py"
+   ],
+   "drawn_check": "tests/window_front_smoke.gd (every window the HUD takes in, the room details window and the tell prompt opened over the others, each the last item on the popup layer)",
+   "ticket": "FIX.920",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
