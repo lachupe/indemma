@@ -602,8 +602,12 @@ class GodotSlot(unittest.TestCase):
 
     def test_an_exclusive_waiter_holds_no_slot_while_it_waits(self):
         self.limit(2)
-        first = self.marked("first", 2.0)
-        time.sleep(0.4)
+        release = self.log.with_name("release")
+        first = self.start("sh", "-c", f'echo "first start 0" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done')
+        deadline = time.time() + 10
+        while not self.log.exists():
+            self.assertLess(time.time(), deadline, "the first job never started")
+            time.sleep(0.02)
         whole = self.marked("whole", 0.1, "--exclusive")
         self.until_waiting(1)
         time.sleep(0.5)
@@ -618,6 +622,7 @@ class GodotSlot(unittest.TestCase):
             finally:
                 os.close(fd)
         self.assertEqual(free, 1, "only the first job may hold a slot")
+        release.touch()
         self.finish(first, whole)
 
     def package_up(self, **env):
