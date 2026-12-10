@@ -108,3 +108,18 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   every headless test draws caves: so mesh creation stays the one main-thread piece (as the design allows), until a
   session decides it per renderer. The probe: storage perf/tiles-1210/s1/tile_mesh_worker_smoke.gd.
 - Notes: storage perf/tiles-1210/SESSION1.md.
+
+### Slice 2 (2026-12-10): trees, part 1 — the player area and the prefix rule (branch perf/36-trees)
+
+- The user's requirement (design section 8: "Possibly leaving the player area open is one requirement"; low plants: "2 yea")
+  is one rule, `ActiveArea.allows()`, facts row `dressing.player_area`, ADR 0315: nothing over 0.3 on a room's walking area
+  or its ways and doors at any preset and rank; grass and flowers up to 0.3 never on a way, a thinned share on the area.
+- Deleted: the edge bypass of `TerrainDressing.stand_tall()` (a dark wood's and a canopy wood's trunks), `CanopyWood.stand_named`'s
+  append past the rule, the far-rank exception (`DistanceDial.area_start`, `ActiveArea.core()`, `keeps_clear_tree()`).
+  Forbids in the facts row stop them coming back. Density holds: an extra's dart is drawn off the area and ways, a canopy
+  wood counts only the trees that stood, the named tree takes its next place.
+- The prefix rule at run time: `DialRanks.extras` places every class's extras once for `DistanceDial.RICHEST` and a preset shows
+  the first N by rank (its budget), starts from the rank within N; each class seeded on its own. Tests: active_area_smoke
+  (every rank), distance_dial_smoke `extras_are_a_prefix`, detail_curve_smoke (no preset above the richest).
+- Not in this slice (next session, plan in storage perf/tiles-1210/SESSION2.md "Next"): DressingPlan in src/shared, rows as
+  P data, 2b buffers from rows, runtime placement deleted, the producer on workers.

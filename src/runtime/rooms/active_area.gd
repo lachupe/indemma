@@ -6,7 +6,6 @@ const WAY_HALF: float = 1.0
 const INDOOR_SHARE: float = 0.9
 const LOW: float = 0.3
 const LOW_KEEP: float = 0.35
-const CORE: float = 2.0
 
 var stand: Vector3 = Vector3.ZERO
 var indoor: bool = false
@@ -61,16 +60,6 @@ func on_area(point: Vector3, radius: float = 0.0) -> bool:
 		return area_rect.grow(radius).has_point(Vector2(point.x, point.z))
 	return Vector2(point.x - stand.x, point.z - stand.z).length() < reach + radius
 
-func core() -> ActiveArea:
-	var inner := ActiveArea.new()
-	inner.stand = stand
-	inner.indoor = indoor
-	inner.area_rect = area_rect
-	inner.zone = zone
-	inner.play_scale = play_scale
-	inner.reach = CORE
-	return inner
-
 func on_way(point: Vector3, radius: float = 0.0) -> bool:
 	return way_distance(point) < WAY_HALF * play_scale + radius
 
@@ -86,13 +75,13 @@ func way_distance(point: Vector3) -> float:
 func keeps_clear(point: Vector3, radius: float) -> bool:
 	return not on_area(point, radius) and not on_way(point, radius)
 
-func keeps_clear_tree(point: Vector3, crown: float, trunk: float) -> bool:
-	return not on_area(point, crown * 0.5) and not on_way(point, trunk)
-
-func allows(point: Vector3, radius: float, height: float) -> bool:
-	if keeps_clear(point, radius):
+func allows(point: Vector3, radius: float, height: float, trunk: float = -1.0) -> bool:
+	var tree: bool = trunk >= 0.0
+	if on_way(point, trunk if tree else radius):
+		return false
+	if not on_area(point, radius * 0.5 if tree else radius):
 		return true
-	return height <= LOW and low_kept(point)
+	return not tree and height <= LOW and low_kept(point)
 
 static func low_kept(point: Vector3) -> bool:
 	var key: int = hash(Vector2i(roundi(point.x * 40.0), roundi(point.z * 40.0)))

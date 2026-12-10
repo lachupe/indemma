@@ -468,7 +468,6 @@ static func dress_deep_forest(groups: Dictionary[String, Array], room: MapRoomVi
 		if RoomExits.in_stairwell(room, point, 0.6) or SideDressing.in_gap("tree", point):
 			continue
 		var height: float = rng.randf_range(float(tall[0]), float(tall[1]))
-		var edge: bool = point.length() > 6.4 and (absf(point.x) < 3.0 or absf(point.z) < 3.0)
 		if not kit.is_empty():
 			if rng.randf() > float(kit["share"]):
 				continue
@@ -476,13 +475,13 @@ static func dress_deep_forest(groups: Dictionary[String, Array], room: MapRoomVi
 			var from: Array = kit["dead"] if bare else kit["trees"]
 			var model: String = str(from[rng.randi() % from.size()])
 			stand_tall(groups, model, point, height * (rng.randf_range(0.6, 0.85) if bare else 1.0) * NatureKit.trial_height(model) * taller,
-				rng.randf_range(0.0, TAU), edge)
+				rng.randf_range(0.0, TAU))
 			continue
 		if rng.randf() < dead:
 			stand_dead(groups, point, height * rng.randf_range(0.55, 0.8), rng.randf_range(0.0, TAU))
 			continue
 		var kind: String = str(species[mini(int(pow(rng.randf(), 1.4) * species.size()), species.size() - 1)])
-		stand_tall(groups, kind, point, height, rng.randf_range(0.0, TAU), edge)
+		stand_tall(groups, kind, point, height, rng.randf_range(0.0, TAU))
 	for i: int in range(5):
 		thicket(groups, room, rng, edge_point(rng, room), 2.0, rng.randi_range(3, 6), NatureKit.UNDERGROWTH["ferns"] + ["plant", "bush_small"], 0.6)
 	SideDressing.band(groups, room, rng, Vector2i.ZERO, Callable(), NatureKit.UNDERGROWTH["ferns"] + NatureKit.UNDERGROWTH["shrubs"] + ["bush_small"])
@@ -502,23 +501,24 @@ static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	return not (catalogue.layout.ground.raise_of(id) > ElevationRead.SAME \
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) == "tree")
 
-static func stand_tall(groups: Dictionary[String, Array], piece: String, point: Vector3, height: float, yaw: float,
-		edge: bool = false) -> void:
+static func stand_tall(groups: Dictionary[String, Array], piece: String, point: Vector3, height: float, yaw: float) -> bool:
 	var rise: float = height / maxf(NatureKit.height_of(piece), 0.001)
 	var spread: float = rise / DEEP_STRETCH
 	var trunk: float = NatureKit.radius_of(piece) * spread * TRUNK_SHARE
-	if not edge and not fits(dressing_area(), point, trunk, -1.0, dressing_roads()):
-		return
+	if not fits(dressing_area(), point, trunk, -1.0, dressing_roads()):
+		return false
 	if not groups.has(piece):
 		groups[piece] = []
 	groups[piece].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(spread, rise, spread)), point))
+	return true
 
-static func stand_dead(groups: Dictionary[String, Array], point: Vector3, height: float, yaw: float) -> void:
+static func stand_dead(groups: Dictionary[String, Array], point: Vector3, height: float, yaw: float) -> bool:
 	if not fits(dressing_area(), point, height * 0.03, -1.0, dressing_roads()):
-		return
+		return false
 	if not groups.has("tree_dead"):
 		groups["tree_dead"] = []
 	groups["tree_dead"].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * height), point))
+	return true
 
 static var _dead_tree: ArrayMesh
 static func dead_tree_mesh() -> ArrayMesh:
@@ -972,8 +972,7 @@ static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
 
 static func fits(area: ActiveArea, point: Vector3, radius: float, trunk: float = -1.0, roads: Dictionary = NO_ROADS,
 		height: float = INF) -> bool:
-	var clear: bool = area.keeps_clear_tree(point, radius, trunk) if trunk >= 0.0 else area.allows(point, radius, height)
-	return clear and (roads.is_empty() or MapTerrain.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
+	return area.allows(point, radius, height, trunk) and (roads.is_empty() or MapTerrain.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
 
 static func add(groups: Dictionary[String, Array], kind: String, point: Vector3, size: Vector3,
 		yaw: float, footprint: float = -1.0, area: ActiveArea = null) -> bool:

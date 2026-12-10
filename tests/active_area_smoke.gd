@@ -1,29 +1,14 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The active area (FEAT.303, ActiveArea, RoomArea), as rules on made-up rooms:
-# - its size: outdoors the same disc (ActiveArea.RADIUS) in every room, whatever the room; indoors the floor drawn in to
-#   ActiveArea.INDOOR_SHARE; a way to each exit;
-# - its place: in a room with a road the stand point lies on the road; else the middle;
-# - who stands there: theory mobs (RoomMobs.plan(): six of a fight fit the disc, a crowd too big for it spills onto the
-#   ways, never elsewhere) and the loot heap's markers (GroundItemsView.marker_places() round the stand point);
-# - what keeps off it: no piece of a room's own dressing taller than ActiveArea.LOW stands on the area or a way, the low
-#   ones on it thinned against the ground beside it;
-# - forest density: a forest room carries at least four fifths of what its kind asks (ForestStand), whatever its sides;
-#   a forest's kind follows its zone and its name (ForestStand.kind_of()).
-#
-#   ./run.sh --headless --script tests/active_area_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
 var failed: bool = false
 var map: MapCatalogue = null
 
-## Forests with one to four ways out, a road through, a field and a built interior.
 func made_up_map() -> MapCatalogue:
 	var made := MapCatalogue.new()
-	# A row of forests east-west (two ways each, the ends one), a forest under it with ways on all four sides and one closed
-	# but for its way north; a road row; a field; an indoor room on its own.
 	for i: int in range(5):
 		var exits: Dictionary = {}
 		if i > 0: exits["west"] = str(100 + i - 1)
@@ -116,30 +101,33 @@ func check_standing(views: Dictionary[String, MapRoomView]) -> void:
 	for marker: Vector3 in GroundItemsView.marker_places(area.stand, 1.0, area.stand + Vector3(0, 0, 3.0)):
 		check(area.holds(marker), "the loot heap and herbs lie on the area: %s" % marker)
 
-## No piece of a room's own dressing taller than LOW stands on its area or a way; the low ones there are fewer than beside.
 func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
 	var low_on: int = 0
 	var low_beside: int = 0
 	for id: String in views:
 		var view: MapRoomView = views[id]
-		var area: ActiveArea = RoomArea.of(view)
+		var area: ActiveArea = RoomArea.dressing_of(view)
 		for child: Node in view.get_children():
 			var batch := child as MultiMeshInstance3D
 			if batch == null or not str(batch.name).begins_with("Terrain_") or not batch.has_meta(DialRanks.BASE):
 				continue
 			var kind: String = str(batch.name).trim_prefix("Terrain_")
+			var base: int = int(batch.get_meta(DialRanks.BASE))
 			var poses: Array = BatchPoses.of(batch)
-			for i: int in range(mini(int(batch.get_meta(DialRanks.BASE)), poses.size())):
+			for i: int in range(poses.size()):
 				var pose: Transform3D = poses[i]
 				var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y if NatureKit.has(kind) else INF
-				var on: bool = not area.keeps_clear(pose.origin, 0.0)
+				var rank: String = "own" if i < base else "extra"
+				check(not area.on_way(pose.origin),
+					"%s: a %s %s %.2f tall stands on a way at %s" % [id, rank, kind, tall, pose.origin])
+				var on: bool = area.on_area(pose.origin)
 				if tall <= ActiveArea.LOW + 0.001:
 					if on: low_on += 1
 					else: low_beside += 1
 					continue
 				check(not on,
-					"%s: a %s %.2f tall stands on the active area or a way at %s" % [id, kind, tall, pose.origin])
-	check(low_on <= low_beside, "low pieces on the area and ways are thinned: %d there, %d beside" % [low_on, low_beside])
+					"%s: a %s %s %.2f tall stands on the active area at %s" % [id, rank, kind, tall, pose.origin])
+	check(low_on <= low_beside, "low pieces on the area are thinned: %d there, %d beside" % [low_on, low_beside])
 
 func check_forests(views: Dictionary[String, MapRoomView]) -> void:
 	var data: Dictionary = ForestStand.numbers()
