@@ -3334,11 +3334,33 @@
    ],
    "guards": [
     "tests/landscape_view_rules_smoke.gd",
-    "tests/wall_fade_cone_smoke.gd"
+    "tests/wall_fade_cone_smoke.gd",
+    "tests/closer_sight_smoke.gd"
    ],
    "drawn_check": "",
    "ticket": "FIX.808",
    "state": "open"
+  },
+  {
+   "id": "side.closer_sight",
+   "sees": "how a piece that closes a side shows where it stands between the camera and the figure: like a wall, faded to the walls' opacity (Palette.FADE_OPACITY) in the sight cone and never left out, so the side still reads closed and the figure shows through it; leaves that close nothing (trees, crowns, a dressing thicket) are left out in the same cone",
+   "stage": "game runtime",
+   "owner": "src/runtime/ground/palette.gd:foliage",
+   "record": "data/world/side_pieces.bin (a record's CLOSES_BIT)",
+   "readers": [
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/shaders/palette_canopy.gdshader",
+    "src/runtime/ground/sight_cone.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/closer_sight_smoke.gd",
+    "tests/foliage_clear_rules_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: on a built tile of the shipped side pieces every closing piece is drawn in a closing layer, and no closing layer's leaves are left out in the cone)",
+   "ticket": "FIX.314 (the user, 2026-12-10: \"Fade like walls\")",
+   "state": "settled"
   },
   {
    "id": "room.deck",

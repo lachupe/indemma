@@ -211,7 +211,7 @@
       "headline": "Keys for the visual game",
       "footer": "Every key can be rebound: Game › Keys and mouse…",
       "body": [
-        "One key, one action: Space flees, Tab takes the next target, I opens what you carry",
+        "One key, one action: F flees, Tab takes the next target, I opens what you carry",
         "The quick action bar appears above your slots with what you can do right now",
         "The hotkeys sleep while you type: on the command line, in the transcript, or in a prompt like a tell"
       ],
@@ -224,7 +224,7 @@
       "footer": "Any binding can prompt: set a variable, or finish an alias or a command before it goes. #bind G=#prompt gtell: tell group $0",
       "body": [
         "G: type your line, Enter tells your group",
-        "Alt+R answers whoever told you last; Alt+T tells a name you choose"
+        "R answers whoever told you last: Up and Down pick the name, type, Enter replies; Alt+T tells a name you choose"
       ],
       "picture": "res://assets/guide/prompting_keys.webp"
     },
