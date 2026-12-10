@@ -76,9 +76,8 @@ func sync_dirty_roofs(until: int) -> int:
 ## from disk does, rather than building them all again in the step.
 func sync_roofs(keep_old: bool = false) -> void:
 	roof_changes += 1
-	# Not over a miniature's rooms: their lids stand in the miniature's own frame (LocalSpaceRoot.add_lid_for()).
-	var layout: MapLayout = window.catalogue.layout
-	var wanted: Dictionary[String, bool] = window.buildings.keys_among(window.views.keys().filter(func(id: String) -> bool: return not layout.realised(id)))
+	var wanted: Dictionary[String, bool] = wanted_keys()
+	_far_wanted = wanted
 	for key: String in roofs.keys():
 		if wanted.has(key) and (not roof_stale(key) or (keep_old and stale_roofs.has(key))):
 			continue
@@ -91,10 +90,36 @@ func sync_roofs(keep_old: bool = false) -> void:
 		if roofs.has(key):
 			continue
 		add_roof(key)
-	# Each lid clear of what its rooms turned out to be built with, as they are built. A lid
-	# only measures a room once, so this costs nothing for the rooms it has already seen.
 	for roof: MapRoof in roofs.values():
 		roof.fit(window.views, window.catalogue)
+
+func wanted_keys() -> Dictionary[String, bool]:
+	var layout: MapLayout = window.catalogue.layout
+	var open: Callable = func(id: String) -> bool: return not layout.realised(id)
+	var wanted: Dictionary[String, bool] = window.buildings.keys_among(window.views.keys().filter(open))
+	wanted.merge(window.buildings.keys_among(window.far_rooms.keys().filter(open)))
+	return wanted
+
+var _far_wanted: Dictionary[String, bool] = {}
+
+func forget_far() -> void:
+	_far_wanted = {}
+
+func follow_far() -> void:
+	var wanted: Dictionary[String, bool] = wanted_keys()
+	for key: String in wanted:
+		if not _far_wanted.has(key) and not roofs.has(key):
+			roofs_dirty[key] = true
+	for key: String in roofs:
+		if not wanted.has(key):
+			roofs_dirty[key] = true
+	_far_wanted = wanted
+
+func stands_in_detail(roof: MapRoof) -> bool:
+	for id: String in roof.rooms:
+		if window.views.has(id):
+			return true
+	return false
 
 ## Where a building's lid stands and how wide (FIX.75). The lid is built cell by cell from its anchor room's cell
 ## (MapRoof.build()), so it stands at that cell, not where the anchor room is drawn: a room a hand put a quarter cell
@@ -190,7 +215,7 @@ func sync_roofs_near(keys: Dictionary[String, bool]) -> void:
 	for key: String in keys:
 		var resident: bool = false
 		for room: Variant in window.buildings.building(key).get("rooms", []):
-			if window.views.has(str(room)):
+			if window.views.has(str(room)) or window.far_rooms.has(str(room)):
 				resident = true
 				break
 		if roof_stale(key):
@@ -322,6 +347,10 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
+		if not stands_in_detail(roof):
+			roof.take_off(false)
+			roof.set_faded(window.transparent_walls and walls_faded(roof))
+			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
@@ -460,6 +489,7 @@ func stash(state: FrameState) -> void:
 
 ## The frame is shown again (MapWindow.show_frame()): its lids are the window's.
 func restore(state: FrameState) -> void:
+	_far_wanted = {}
 	roofs = state.roofs
 	stale_roofs = state.stale_roofs
 	roofs_dirty = state.roofs_dirty
