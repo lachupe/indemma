@@ -1,11 +1,14 @@
 ---
 id: "FIX.993"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "b2e86f0c7a16 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.993 — The HUD's action buttons and target bar rebuild on the main thread: 15.1 s and 8.3 s of one tour
