@@ -1,16 +1,12 @@
-"""The edges on the land (FEAT.517): the edge table with each record that asked the land (the edge step's `land_if`, bake/edge_pieces.py
-kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1 (ways, stage 2, the shipped table).
+"""The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
+bake/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1.
 
     python3 -m bake.transform_edge_land --map=M --land=DIR --out=FILE [--store=P]
 
-The user (2026-12-05): "Lets try to break it and make the map reproducible". The edge step (bake/transform_edges.py) reads no land; the
-land's three answers its rules read (LandAsk: a river's bank, the land at a water room's side, the sea at a shore) are asked here, of
-stage 1's land, by the same LandAsk code (bake/steps/edge_land.gd, Godot, outside the store's lock), never by a Python copy of it. Each
-record's alternative whose answers are the land's replaces it and its side row; a record whose answers are all "no land" stays. The
-answers are pieces of this step's own kind `land_answer` (question -> answer): the change log names the questions whose answer moved,
-and the records they pick are the only ones that change (pick()). The export: the edge step's table so answered, without `land_if`.
-The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, every land file but
-the run's records (land_sums()) and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
+A river's bank, the land and the sea at a cell are read from the land folder (bake/edge_land/answers.py, bake/land_cells.py) every
+run; a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
+(faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names the
+questions whose answer moved, and the records they pick are the only ones that change (pick()).
 """
 from __future__ import annotations
 
@@ -22,10 +18,14 @@ import sys
 
 from bake import edge_pieces
 from bake.common import PROJECT
+from bake.edge_land import answers as land_answers
+from bake.edges import land_ask
+from bake.land_cells import NoLand
 
 NAME = "edge_land"
 ANSWER = "land_answer"
 ASKED = "land_asked"
+FACES = "faces"
 INPUTS = edge_pieces.KINDS
 PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
@@ -46,8 +46,8 @@ def no_land_answer(question):
     return question.endswith("|1") if kind == "face" else NO_LAND[kind]
 
 
-def answers_of(questions, map_path, land, scratch):
-    """{question: answer} of stage 1's land `land` (Godot, through a slot). Raises AnswersFailed."""
+def faces_of(questions, map_path, land, scratch):
+    """{question: answer} of the face questions on stage 1's land `land` (Godot, through a slot). Raises AnswersFailed."""
     if not questions:
         return {}
     asked, out = os.path.join(scratch, "edge_land_questions.json"), os.path.join(scratch, "edge_land_answers.json")
@@ -141,39 +141,40 @@ def land_sums(land):
     return sums
 
 
-def asked_key(code, map_path, land, questions):
-    """What the land's answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
-    (land_sums()), and the questions."""
+def faces_key(code, map_path, land, questions):
+    """What the face answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
+    (land_sums()), and the face questions."""
     from bake import manifest
     return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
 
 
 def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):
-    """One run: the edge step's table from its pieces, the land's answers (read back when asked_key() is the kept one and every question
-    is held, else asked of the land by `ask`: answers_of(), Godot), the answers and their key put as pieces with the cursor in one
-    transaction, the answered table written to `out`. Returns its counts."""
+    """One run: the edge step's table from its pieces; the bank, land and sea answers read from the land folder; the face answers read
+    back when faces_key() is the kept one and every face question is held, else asked of Godot by `ask` (faces_of()); the answers and
+    the key put as pieces with the cursor in one transaction, the answered table written to `out`. Returns its counts."""
     from bake import keys as keys_mod, paths, room_reading
     from bake.dirty import Dirty
+    from bake.store import canon, load
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     d = Dirty(NAME, INPUTS, store=store)
-    from bake.store import load
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:
         raise SystemExit("edge_land: the store holds no edge table (run bake/transform_edges.py first)")
     table = json.loads(edge_pieces.join(pieces, keys))
     questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
-    from bake.store import canon
+    faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]
+    answers = land_answers.of_land([q for q in questions if land_answers.kind_of(q) != land_ask.FACE], land)
     held = d.all_bytes(ANSWER)
-    key = canon(asked_key(d.code, map_path, land, questions))
-    read_back = d.get_bytes(ASKED, "key") == key and all(q in held for q in questions)
+    key = canon(faces_key(d.code, map_path, land, faces))
+    read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
-        answers = {q: load(held[q]) for q in questions}
-    else:
-        answers = (ask or answers_of)(questions, map_path, land, scratch or paths.scratch())
+        answers.update({q: load(held[q]) for q in faces})
+    elif faces:
+        answers.update((ask or faces_of)(faces, map_path, land, scratch or paths.scratch()))
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(1)
-    d.put(ASKED, "key", key)
+    d.put(ASKED, FACES, key)
     moved = 0
     for q in questions:
         data = canon(answers[q])
@@ -186,10 +187,11 @@ def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):
     resolved, changed = answered(table, answers)
     d.done()
     edge_pieces_write(resolved, out)
-    say("edge_land: %d records asked the land (%d questions, %s, %d answers moved); %d answered other than no land -> %s" % (
-        len(table["land_if"]), len(questions), "read back: the same land, inputs and code" if read_back else "asked of the land",
-        moved, len(changed), out))
-    return {"asked": len(table["land_if"]), "questions": len(questions), "moved": moved, "answered": len(changed), "read_back": read_back}
+    say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> %s" % (
+        len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "asked of Godot", moved,
+        len(changed), out))
+    return {"asked": len(table["land_if"]), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": len(changed),
+            "read_back": read_back}
 
 
 def edge_pieces_write(table, out):
@@ -212,7 +214,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out)
-    except (AnswersFailed, NoAlternative, UnlistedAnswer) as error:
+    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

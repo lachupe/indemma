@@ -174,3 +174,24 @@ the layout's pieces (`python3 -m bake.transform_layout step` puts them); a check
 - Leftovers of the old file removed (export presets, count bands, the dead Dirty and INPUTS of the step, the no-op manifest stop).
 
 Not run after these fixes: any Godot (compile included).
+
+### Slice 2: the edges on the land, the land's answers in Python (branch `feat/edge-land-python`, 2026-12-10)
+
+Decided (the coordinator, on the design note `<storage>/bake-model/switch/EDGE-LAND-PYTHON.md`): bank, sea and land answered from the
+land in Python now; the rock face stays the one Godot question until the layout on the land is pieces (part c below).
+
+Implemented:
+- `bake/land_cells.py` `LandCells.sea()` / `.land()`: the one owner of the cell facts "is this cell sea" (the mean blue of its classes.bin
+  texels, summed in float32, at or over `land_codecs.READ_SEA`) and "is this cell land" (`shape_checks.sample_drawn_many()` at its middle
+  over 0.5), equal by construction to `LandAsk.land_sea_at` / `land_land_at` (facts.json row `land.cell`).
+- `bake/edge_land/answers.py` `of_land()`: the bank (surface.json `borders.banks`: the room's own row, else a neighbour's back row),
+  land and sea questions read from the land folder, every run (under a second on the whole map).
+- `bake/transform_edge_land.py`: Godot (`bake/steps/edge_land.gd`, now face only) runs only when the face questions or the land moved
+  (`faces_key()`, piece `land_asked/faces`); no face question, no Godot.
+- `tools/edge_land_parity.py` (+ `.gd`): the parity of the Python answers against the GDScript readers on one land folder.
+
+Open (slice 2b): the facts as per-tile pieces written by the land stage and exported to the game in binary; every cell-level reader
+reads them and its own computation is deleted (LandAsk.land_* used by MapPresentation.boundary outside the edge step, forest_band,
+water_reaches, map_terrain, GroundHeight, ground_edges, terrain_facts, path_rules); `LandAsk.land_bank` stays while
+MapPresentation.boundary (bake ways, src/runtime) calls it.
+"A release bake starts no Godot" waits for part c: the face question's inputs (elevation solve, ground records on the land) as pieces.

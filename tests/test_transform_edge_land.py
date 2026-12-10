@@ -1,8 +1,9 @@
 """The edges on the land (bake/transform_edge_land.py, FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map
 reproducible"): the edge step's table, whose records asked the land (`land_if`), answered by a land's answers: a record whose answers
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
-counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. No Godot: the answers are
-given (bake/steps/edge_land.gd asks them of stage 1's land in a bake).
+counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
+are read from a land folder; the face answers are given (bake/steps/edge_land.gd asks them of stage 1's land in a bake) and asked again
+only when the face questions or the land moved.
 
     python3 -m unittest tests.test_transform_edge_land
 """
@@ -17,11 +18,14 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
+from land_folder import write_land  # noqa: E402
 from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_land as tel  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 SEA = "sea|2|2|3,0"
 BANK = "bank|3|2|4"
+FACE = "face|4|2|0"
+BOX = (0, 6, -1, 1)
 DIRS = ("west", "north", "east", "south", "up", "down")
 QUIET = lambda *a, **k: None    # noqa: E731
 
@@ -107,6 +111,15 @@ class Answered(unittest.TestCase):
             tel.answered(t, {SEA: True, BANK: ""})
 
 
+def faced_table():
+    """asked_table() whose 4:east|5:west asked for a rock face: closed under no land, a rock under the face."""
+    t = asked_table()
+    record = next(r for r in t["edges"] if r["key"] == "4:east|5:west")
+    t["land_if"][record["key"]] = {"questions": [FACE], "if": [
+        {"answers": {FACE: True}, "record": dict(record, kind_by="a rock face"), "row": {}}], "base": []}
+    return t
+
+
 def given(answers, asked=None):
     def ask(questions, map_path, land, scratch):
         if asked is not None:
@@ -121,71 +134,78 @@ class Step(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.inputs = write_inputs(os.path.join(self.tmp.name, "inputs"), rooms_map(), {}, {})
         self.land = os.path.join(self.tmp.name, "land")
-        os.makedirs(self.land)
-        self.write_land(b"stage 1")
-        path = os.path.join(self.tmp.name, "s.sqlite")
-        put_table(path, self.inputs[0], asked_table())
-        self.store = Store(path)
-        self.addCleanup(self.store.close)
+        self.write_land()
         self.out = os.path.join(self.tmp.name, "land.json.gz")
 
-    def write_land(self, data):
-        with open(os.path.join(self.land, "height_fine.bin"), "wb") as handle:
-            handle.write(data)
+    def write_land(self, banks=None, height=1.0):
+        write_land(self.land, BOX, heights={(4, 0): height}, water={(3, 0): 255}, banks=banks)
 
-    def run_step(self, ask):
-        return tel.run_step(self.store, self.inputs[0], self.land, self.out, say=QUIET, ask=ask)
+    def put(self, table):
+        path = os.path.join(self.tmp.name, "s.sqlite")
+        put_table(path, self.inputs[0], table)
+        self.store = Store(path)
+        self.addCleanup(self.store.close)
 
-    def test_answers_are_pieces_and_only_moved_ones_change(self):
-        first = self.run_step(given({SEA: True, BANK: ""}))
+    def run_step(self, ask=None):
+        return tel.run_step(self.store, self.inputs[0], self.land, self.out, say=QUIET, ask=ask or given({}))
+
+    def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
+        self.put(asked_table())
+        first = self.run_step()
         self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
         with open(self.out, "rb") as handle:
             written = json.loads(edge_pieces.ungz(handle.read()))
         expected, _ = tel.answered(asked_table(), {SEA: True, BANK: ""})
         self.assertEqual(written, json.loads(edge_pieces.text(expected)))
-        self.write_land(b"stage 1, a bank cut")
-        again = self.run_step(given({SEA: True, BANK: "cut"}))
+        self.write_land(banks={"3": {"e": "cut"}})
+        again = self.run_step()
         self.assertEqual(again["moved"], 1)
         seq = int(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
         self.assertEqual(self.store.db.execute("SELECT kind, key FROM journal WHERE seq=? AND by='edge_land' AND kind=?", (seq, tel.ANSWER)).fetchall(),
                          [("land_answer", BANK)])
 
-    def test_the_same_land_inputs_and_code_ask_no_godot(self):
+    def test_no_face_question_asks_no_godot(self):
+        self.put(asked_table())
         asked = []
-        first = self.run_step(given({SEA: True, BANK: ""}, asked))
+        self.run_step(given({}, asked))
+        self.assertEqual(asked, [])
+
+    def test_the_same_land_inputs_and_code_ask_no_godot_again(self):
+        self.put(faced_table())
+        asked = []
+        first = self.run_step(given({FACE: True}, asked))
         with open(self.out, "rb") as handle:
             written = handle.read()
-        again = self.run_step(given({SEA: False, BANK: "bar"}, asked))
-        self.assertEqual(asked, [[BANK, SEA]])
-        self.assertEqual((first["read_back"], again["read_back"], again["moved"]), (False, True, 0))
+        again = self.run_step(given({FACE: False}, asked))
+        self.assertEqual(asked, [[FACE]])
+        self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
         with open(self.out, "rb") as handle:
             self.assertEqual(handle.read(), written)
 
+    def test_a_changed_land_asks_the_faces_again(self):
+        self.put(faced_table())
+        asked = []
+        self.run_step(given({FACE: True}, asked))
+        self.write_land(height=2.0)
+        again = self.run_step(given({FACE: True}, asked))
+        self.assertEqual((len(asked), again["read_back"]), (2, False))
+
     def test_the_runs_records_in_the_land_move_no_key(self):
         other = os.path.join(self.tmp.name, "other_land")
-        os.makedirs(other)
+        write_land(other, BOX, heights={(4, 0): 1.0}, water={(3, 0): 255})
         for folder, seconds in ((self.land, 1.5), (other, 9.25)):
             with open(os.path.join(folder, "manifest.json"), "w") as handle:
                 json.dump({"made": seconds, "work": folder}, handle)
             with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
                 json.dump({"timing": {"solve_seconds": seconds}, "tiles": [{"key": "0,0", "wait_seconds": seconds}]}, handle)
-        with open(os.path.join(other, "height_fine.bin"), "wb") as handle:
-            handle.write(b"stage 1")
-        key = tel.asked_key("code", self.inputs[0], self.land, [SEA])
-        self.assertEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key)
+        key = tel.faces_key("code", self.inputs[0], self.land, [FACE])
+        self.assertEqual(tel.faces_key("code", self.inputs[0], other, [FACE]), key)
         for name, data in (("heights.json", '{"rooms": {}}'), ("planes_faces.json", '{"tiles": [{"key": "0,1"}]}'),
                            ("height_fine.bin", "stage 1 moved")):
             with open(os.path.join(other, name), "w") as handle:
                 handle.write(data)
-            self.assertNotEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key, name)
-            key = tel.asked_key("code", self.inputs[0], other, [SEA])
-
-    def test_a_changed_land_file_asks_the_land_again(self):
-        asked = []
-        self.run_step(given({SEA: True, BANK: ""}, asked))
-        self.write_land(b"stage 1 moved")
-        again = self.run_step(given({SEA: True, BANK: ""}, asked))
-        self.assertEqual((len(asked), again["read_back"]), (2, False))
+            self.assertNotEqual(tel.faces_key("code", self.inputs[0], other, [FACE]), key, name)
+            key = tel.faces_key("code", self.inputs[0], other, [FACE])
 
 
 if __name__ == "__main__":

@@ -1686,6 +1686,31 @@
    "state": "open"
   },
   {
+   "id": "land.cell",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "stage": "5 land",
+   "owner": "bake/land_cells.py:LandCells",
+   "record": "none yet: asked of the land folder by its readers; the per-tile pieces and the game's binary export are FEAT.586 slice 2b",
+   "readers": [
+    "bake/edge_land/answers.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/land_ask.gd",
+     "of": "bake/land_cells.py",
+     "parity": "tools/edge_land_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/test_transform_edge_land.py"
+   ],
+   "drawn_check": "tools/edge_land_parity.py: the edge questions' land and sea answers of bake/land_cells.py equal LandAsk.land_land_at/land_sea_at's on one land folder (one Godot run, tools/edge_land_parity.gd)",
+   "ticket": "FEAT.586 slice 2 (the edges on the land in Python); 2b: the facts as pieces, exported to the game, every cell-level reader (LandAsk, forest_band, water_reaches, map_terrain, ground_height, ground_edges, terrain_facts, path_rules) reading them",
+   "state": "open"
+  },
+  {
    "id": "settlement.ring_inside",
    "sees": "the palisade ring that stands inside a palisaded settlement entered as an instance, one a storey: its rectangle round the storey's rooms and the cells nested spaces take, the side its gate is on (where the front way comes in) and the room it comes into, its key, and which gate model it has (the bronze gate its words name, else its people's)",
    "stage": "4 bake Godot steps",
