@@ -280,7 +280,7 @@ the banks and run an UNDER path's water at river level.
 | `tests/ground_height_smoke.gd` | `at()` on the triangles, room floors, edge points | map |
 | `tests/ground_field_smoke.gd` | The query against the mesh; the shader water copy's constants | map |
 | `tests/ground_edges_smoke.gd` | No edge whose join differs between its sides | map |
-| `tests/ground_model_fixture_smoke.gd`, `tests/ground_model_smoke.gd` | The level-0 ground table on a fixture map; live digests as a report | fast; map |
+| `tests/ground_model_fixture_smoke.gd`, `tests/ground_model_smoke.gd` | The level-0 ground base on a fixture map and the live map: the base kept is the base worked out afresh, the paths turned on change only their own free cells (no recorded digests since PERF.62) | fast; map |
 | `tests/ground_audit_smoke.gd` | The ground audit (piece feet, floor edges, figures and water) | map |
 | `tests/soil_skirt_smoke.gd`, `tests/relief_scale_smoke.gd` | Skirts; mild miniatures | fast (relief_scale `own`) |
 | `tests/elevation_frames_smoke.gd`, `tests/miniature_ground_smoke.gd` | The spaces' solve, no world room raised; the classes under miniatures on the land | map |
