@@ -7492,7 +7492,7 @@
 			"room": "5608 Underground Crypt (the Old East Road)",
 			"pieces": [
 				{
-					"medium": "painted",
+					"medium": "fresco",
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
@@ -7501,6 +7501,22 @@
 						"west"
 					],
 					"quote": "Luminous veins and specks of minerals in the stone shine with a weak bluish radiance"
+				}
+			]
+		},
+		"mume:7764429": {
+			"room": "5625 In the Bell-tower (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "east-temple-bell-window",
+					"sides": [
+						"all"
+					],
+					"quote": "The four windows look out in the four directions on the gloomy landscape. (MAPEDIT.1180, the user, 2026-11-25: \"there got to be 4 windows looking out\")"
 				}
 			]
 		}

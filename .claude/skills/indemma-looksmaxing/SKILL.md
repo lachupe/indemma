@@ -96,6 +96,10 @@ way zone pictures do; until that exists it is a ticket, not part of the run.
 - Never invent rooms the map lacks; a missing piece is a model detail, not a room.
 - Every floor of the place: the lower rooms (crypts, cellars, stairs down) get the same reading, pictures, materials
   and props as the halls above (the user, 2026-12-10: "There are like 5 rooms on the lower floor - do the same").
+- Codex refuses some prompts with "Invalid prompt: your prompt was flagged as potentially violating our usage policy"
+  and, with its output hidden, that looks like a hang until the timeout. Keep its output in a log and grep `^ERROR` after
+  each call; on a refusal rewrite the prompt plainly (a tower window "looking far below" was refused; "distant hills
+  through the arch" was not) instead of retrying the same words.
 - Any prop may stand anywhere (ADR 0318): a hand row may use a piece the word rules also place; give it a gem block
   `[width, depth]` from the installed model when a row first uses it.
 - A place on a hill: its footprint stands on the floor of the room whose hill it shares, named by a non-front Portal

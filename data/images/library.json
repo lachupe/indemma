@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1056,
+ "count": 1057,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -9938,6 +9938,25 @@
    "used_by": [],
    "kept_at": [
     "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/wall-band.png"
+   ]
+  },
+  {
+   "id": "evil/murals/east-temple-bell-window",
+   "file": "east-temple-bell-window.png",
+   "sha256": "d50701085840f08970bd27b8d0c5e733570ca1defda9095c01d834da6d4e3316",
+   "made": "2026-12-11",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "Seamless square texture for a game wall: a tall narrow arched window in a grey granite wall, front view. Through the arch: distant dark green hills and a grey cloudy sky. Simple, even lighting, painterly.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/bell-window.png"
    ]
   },
   {
