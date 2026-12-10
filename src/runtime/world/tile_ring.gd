@@ -3,6 +3,21 @@ extends RefCounted
 
 const UNSET := Vector2i(-2147483648, -2147483648)
 
+class Inflate:
+	extends RefCounted
+	var read: Callable
+	var source: Object
+	var tile: Vector2i
+	var images: Array[Image] = []
+
+	func _init(reader: Callable, at: Vector2i) -> void:
+		read = reader
+		source = reader.get_object()
+		tile = at
+
+	func run() -> void:
+		images = read.call(tile)
+
 var ring: int = 3
 var pictures: int = 1
 var texture: Texture2DArray
@@ -17,8 +32,8 @@ var _settled: Dictionary[Vector2i, bool] = {}
 var _shown: Dictionary[Vector2i, Array] = {}
 var _dropped: Dictionary[Vector2i, Array] = {}
 var _task: int = -1
-var _task_tile := UNSET
-var _task_images: Array[Image] = []
+var _job: Inflate = null
+var _key: String = ""
 
 func _init(ring_tiles: int, array: Texture2DArray, first_layer: int, layers_a_tile: int, has: Callable, read: Callable) -> void:
 	ring = ring_tiles
@@ -27,6 +42,7 @@ func _init(ring_tiles: int, array: Texture2DArray, first_layer: int, layers_a_ti
 	base_layer = first_layer
 	_has = has
 	_read = read
+	_key = Workers.key_of(read)
 
 static func blank_array(blank: Image, layers: int) -> Texture2DArray:
 	var images: Array[Image] = []
@@ -81,13 +97,11 @@ func follow(new_first: Vector2i) -> void:
 
 func step(near: Vector2i) -> bool:
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not Workers.is_done(_task):
 			return false
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
-		var tile: Vector2i = _task_tile
-		_task_tile = UNSET
-		return _show(tile, _task_images)
+		var job: Inflate = _job
+		settle()
+		return _show(job.tile, job.images)
 	var best := UNSET
 	var best_d: int = 0
 	for slot: Vector2i in _named:
@@ -108,12 +122,12 @@ func step(near: Vector2i) -> bool:
 		images.assign(_dropped[best])
 		_dropped.erase(best)
 		return _show(best, images)
-	_task_tile = best
-	_task = Workers.start(_inflate.bind(best), null, false, "TileRing tile")
+	var job := Inflate.new(_read, best)
+	var task: int = Workers.start(func() -> void: job.run(), _key, false, "TileRing tile")
+	if task >= 0:
+		_task = task
+		_job = job
 	return false
-
-func _inflate(tile: Vector2i) -> void:
-	_task_images = _read.call(tile)
 
 func _show(tile: Vector2i, images: Array[Image]) -> bool:
 	if not inside(tile) or _named.get(slot_of(tile, ring), UNSET) != tile:
@@ -149,6 +163,11 @@ func busy() -> bool:
 
 func settle() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		Workers.wait(_task, _key)
+		Workers.forget(_task)
 		_task = -1
-		_task_tile = UNSET
+		_job = null
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		settle()

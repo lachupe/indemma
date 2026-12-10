@@ -681,6 +681,9 @@ func _exit_tree() -> void:
 		QuitClock.mark("the land's jobs left running (the process ends without the free)")
 		return
 	takeup.jobs.drain(false)
+	if far_levels != null:
+		far_levels.release()
+	LandBakeScript.drop(self)
 	QuitClock.mark("the land's jobs drained")
 
 func count(key: String, by: int = 1) -> void:
