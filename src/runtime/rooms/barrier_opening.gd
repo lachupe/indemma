@@ -107,7 +107,7 @@ static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
 		else:
 			GpuReadback.append(tool, WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
 		tool.generate_normals()
-		return tool.commit())
+		return GpuReadback.made(tool))
 
 const KIT_PIECES: Array[String] = ["bush_large", "rock_tall", "rock_flat", "outcrop", "outcrop_b", "cobble_b", "rock", "reed"]
 

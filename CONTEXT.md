@@ -21,8 +21,8 @@ _Avoid_: filter
 
 **Action**:
 A Line rule in powwow's syntax (`#action [>label] PATTERN={COMMANDS}`) whose commands run when a line
-of MUME's matches; it may send to MUME (ADR 0156). Kept in the Core or Character profile
-(`actions.txt`), switched on and off by its label.
+of MUME's matches; it may send to MUME (ADR 0156). Kept in the Core's or a character's config file,
+switched on and off by its label.
 _Avoid_: trigger
 
 **Gag**:
@@ -92,12 +92,13 @@ include files it names, such as `aza`).
 A layer over the Core profile for one MUME character; its entries win (its Actions and Gags too).
 
 **Shipped core**:
-The rules every player has, always laid under their own: the default bindings and a few aliases
-(`data/profiles/default/`, origin `default`). The user's "core" (ADR 0159); not the Core profile.
+The system level: the rules every player has, always read under their own: the shipped keys and a few aliases
+(`data/config/system/`, origin `system`; ADR 0305). Not the Core profile, which is the player's `config/core.txt`.
 
 **Include file**:
-A rules file another one takes in with `#include NAME`, laid just under the file that names it so the includer wins:
-the user's own `aza`, or a pack such as `gear` or `doors` (ADR 0159). Read only.
+A config file another one takes in with `#include NAME`, laid where the line stands so the lines after it win: `core`
+(the player's `config/core.txt`), the player's own `config/include/NAME.txt`, or a shipped one such as `keys-classic`
+(ADR 0304, 0305). Read only, but for core.
 _Avoid_: import (that is `#import`, which copies a file's lines into a profile once).
 
 **Close dialog**:

@@ -1,13 +1,16 @@
 ---
 id: "FEAT.521"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "159a7eb9311a 2026-12-10"
+stage: "shots"
 branch: "feat/fx-521"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.521 (no pictures)"
+prove_by: "fx_player_smoke"
 ---
 
 # FEAT.521 — The rest of the spell effects that already arrive (client only)
@@ -47,6 +50,7 @@ Dependencies: FEAT.520.
 
 ## Handoff / resume
 
+Landed: on main since 7e99b5ab9e (2026-12-05, d1582fbef5 included); feat/fx-521 merged at dfdba419f4.
 Updated: 2026-12-05 CET
 Commit: feat/fx-521 (on feat/fx-520)
 Implemented (both parts, (a) and (b), in one branch):

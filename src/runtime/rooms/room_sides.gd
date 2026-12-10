@@ -528,7 +528,7 @@ static func plain_slice(mesh: Mesh, span: Vector2) -> Mesh:
 			continue
 		if not uvs.is_empty():
 			tool.generate_tangents()
-		tool.commit(made)
+		GpuReadback.made(tool, made)
 		made.surface_set_material(made.get_surface_count() - 1, mesh.surface_get_material(surface))
 	return made if made.get_surface_count() > 0 else mesh
 

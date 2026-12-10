@@ -87,7 +87,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 			for point: Vector3 in [a - across, a + across, b + across, a - across, b + across, b - across]:
 				surface.add_vertex(point)
 			distance += 0.95
-		_guide_meshes[side] = surface.commit()
+		_guide_meshes[side] = GpuReadback.made(surface)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _guide_meshes[side]
 	mesh.material_override = guide_material()
@@ -352,21 +352,19 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
-static func hidden_hatch(view: MapRoomView, direction: String) -> bool:
-	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
+static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
 	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)
 
-static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
-	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, direction)
+static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String) -> bool:
+	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, catalogue, direction)
 
-static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
+static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
-	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownExits.far_end(catalogue, view.id, "up")): return
-	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, direction)
+	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
@@ -375,11 +373,11 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	view.add_child(hatch)
 	var place: Dictionary = WayShape.hatch(anchor, direction)
 	if anchor.has("border"):
-		var text: String = KnownExits.label(view.room_build.catalogue, view.id, direction) if direction == "up" else ""
+		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -390,39 +388,38 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	if WayModel.is_way(view, direction):
 		var lid: Vector3 = place["center"]
 		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
-	var secret: bool = DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction)
+	var secret: bool = DiscoveryPolicy.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
 	if hidden:
-		cover_until_found(view, hatch, entry, direction, center, opening)
+		cover_until_found(view, catalogue, hatch, entry, direction, center, opening)
 		return
-	var seamless: bool = BakedEdges.seamless(view.room_build.catalogue, view.id, direction)
+	var seamless: bool = BakedEdges.seamless(catalogue, view.id, direction)
 	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless, not found_lid.is_empty()))
+		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty()))
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
-	if BakedEdges.delayed(view.room_build.catalogue, view.id, direction):
+	if BakedEdges.delayed(catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
-	var text: String = KnownExits.label(view.room_build.catalogue, view.id, direction)
+	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
 		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
 const COVER_NODE: String = "WayCover"
 
-static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
+static func cover_until_found(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
 	var lid: Dictionary = WayLid.lid_of(view, direction)
 	var sink: float = float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
 	var cover := view.box(hatch, center + Vector3.UP * (0.01 - sink), Vector3(opening.x, 0.04, opening.y),
-		lid_material(view, lid, direction, BakedEdges.seamless(view.room_build.catalogue, view.id, direction)))
+		lid_material(view, catalogue, lid, direction, BakedEdges.seamless(catalogue, view.id, direction)))
 	cover.name = COVER_NODE
-	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null:
 		return
 	var found_it: Callable = func(id: String, way: String) -> void:
@@ -432,14 +429,13 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 		hatch.queue_free()
 		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
 			(view.stair_frames[direction].get_parent() as Node3D).visible = true
-		build_vertical_door(view, entry, direction, lid if not lid.is_empty() else {"found": true})
+		build_vertical_door(view, catalogue, entry, direction, lid if not lid.is_empty() else {"found": true})
 	DiscoveryPolicy.of(catalogue).secrets_changed.connect(found_it)
 	hatch.tree_exiting.connect(func() -> void:
 		if DiscoveryPolicy.of(catalogue).secrets_changed.is_connected(found_it):
 			DiscoveryPolicy.of(catalogue).secrets_changed.disconnect(found_it))
 
-static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
-	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
+static func lid_material(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
 

@@ -1,4 +1,0 @@
-# Class starter: healer, copied once into a new healer profile's own bindings file; never overwritten.
-# Source: Spells from the powwow files baba, cleric and shaman (F2-F4, Alt+Y/Alt+X, bl/bll) and the old class seed healer.json.
-#bind Alt+Y=cast 'blind' $target
-#bind Alt+X=cast 'burning hands' $target

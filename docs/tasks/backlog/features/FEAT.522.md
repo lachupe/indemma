@@ -1,11 +1,15 @@
 ---
 id: "FEAT.522"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "159a7eb9311a 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.522 (no pictures)"
+prove_by: "effect_events_smoke"
 ---
 
 # FEAT.522 — The MMapper batch for effect events (MMapper and client decoding)
@@ -64,6 +68,7 @@ Dependencies: none to start (parallel with FEAT.521); blocks FEAT.523, FEAT.524,
 
 ## Handoff / resume
 
+Landed: Indemma 17c91669e4 (2026-12-05, land/nb1205l); libs 4975322c8c on indemma-libs main; the mapper half is the commit of the field below, on its branch mume3d.
 Updated: 2026-12-05 CET
 Commit: Indemma feat/fx-events-522 (this branch); the libs and the mapper commits are on the lines below.
 Libs: https://github.com/lachupe/indemma-libs.git feat/fx-events-522 4975322c8ccbc0cb092709e8c1cf50e6a9017e48

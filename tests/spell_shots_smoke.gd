@@ -40,6 +40,7 @@ func event_checks(spells: SpellSounds) -> void:
 	check(SpellSounds.word("Black Breath") == "black_breath", "a spell's name is its word")
 	check(spells.spell_id(facts_of("bane", "black", {"spell": "black breath"})) == "spell.black_breath", "a named spell has its own sound")
 	check(spells.spell_id(facts_of("bane", "black", {"spell": "poison"})) == "spell.bane", "any other its group's")
+	check(spells.spell_id(facts_of("ward", "west", {"spell": "dispel evil"})) == "spell.dispel_evil", "dispel evil cries out")
 	check(spells.spell_id(facts_of("fire", "orc", {"spell": "fireball"})) == "spell.fire", "a voice with no row of its own has the group's")
 
 func size_checks() -> void:

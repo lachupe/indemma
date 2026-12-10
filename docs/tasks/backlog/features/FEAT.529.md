@@ -1,16 +1,13 @@
 ---
 id: "FEAT.529"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
 asked_user: "2026-12-08 6c8db6de4303 df0fc0743ba2f85b the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
-branch: "feat/zone-music-529"
-stage_note: "acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
@@ -123,3 +120,7 @@ Missing view: a listen walking from one area into another (crossfade of several 
 
 Distance curve: logarithmic, based on distance, though "distance" is tricky indoors, outdoors and in miniatures (to settle with the sound owner). The -9 dB dulling at reach: keep it for now. Not yet built.
 
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".

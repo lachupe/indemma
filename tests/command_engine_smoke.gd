@@ -151,24 +151,27 @@ func run() -> void:
 	check(made.binding("play", "F5") == "bash $target" and made.core.bindings["play|F5"] == "kill $target", "#bind into Core and Character, Character wins")
 	typed(made, "#bind text:Ctrl+Enter=#leave")
 	check(made.binding("text", "Ctrl+Enter") == "#leave", "a binding in the text context")
-	made.shipped = InputBindings.as_shipped().shipped()
+	made.shipped = ConfigTree.system()
 	check(not made.binding("dialog", "Escape").is_empty() and not made.binding("text", "Escape").is_empty(), "the shipped layers give Escape a command in dialog and text")
 	typed(made, "#unbind dialog:Escape")
 	check(made.binding("dialog", "Escape").is_empty() and made.core.bindings.has("dialog|Escape"), "#unbind over a default leaves an unbound entry")
 	typed(made, "#bind Ctrl+Double Left on mob=#var target=$mob")
 	check(made.core.bindings.has("play|Ctrl+Double Left on mob"), "a double click with Ctrl on a mob: %s" % [made.core.bindings.keys()])
-	var errors: PackedStringArray = made.core.save_to(ROOT)
-	errors.append_array(made.character.save_to(ROOT))
-	check(errors.is_empty() and FileAccess.file_exists(ROOT.path_join("aliases-bn.txt")), "the profiles are written as text: %s" % [errors])
-	var again := InputProfile.new()
-	errors = again.load_from(ROOT)
+	var tree := ConfigTree.new(ROOT)
+	var errors: PackedStringArray = tree.save(made.core)
+	errors.append_array(tree.save(made.character))
+	check(errors.is_empty() and FileAccess.file_exists(ConfigTree.character_path(ROOT, "Bn")), "the profiles are written as text: %s" % [errors])
+	var again: InputProfile = tree.read_core()
+	errors = tree.notices
 	check(errors.is_empty() and again.aliases == made.core.aliases and again.bindings == made.core.bindings and again.vars == made.core.vars,
 		"and read back as they were: %s" % [errors])
-	var bad := FileAccess.open(ROOT.path_join("aliases.txt"), FileAccess.WRITE)
+	var bad := FileAccess.open(ConfigTree.core_path(ROOT), FileAccess.WRITE)
 	bad.store_string("# a comment\n#alias ok=look\nnonsense here\n")
 	bad.close()
-	errors = again.load_from(ROOT)
-	check(errors.size() == 1 and errors[0].contains("aliases.txt:3") and again.aliases.has("ok"), "a bad line is named with its file and line: %s" % [errors])
+	tree.notices = []
+	again = tree.read_core()
+	errors = tree.notices
+	check(errors.size() == 1 and errors[0].contains("core.txt:3") and again.aliases.has("ok"), "a bad line is named with its file and line: %s" % [errors])
 	# Inputs.
 	check(InputBindings.key_of("Keypad 8") == "play|Keypad 8" and InputBindings.key_of("shift+ctrl+keypad 8") == "play|Ctrl+Shift+Keypad 8",
 		"keys in the key table's words: %s" % InputBindings.key_of("shift+ctrl+keypad 8"))

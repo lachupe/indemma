@@ -11,7 +11,12 @@
 # - FIRST COME, FIRST SERVED. A waiter writes a ticket under `godot-slots/queue/` (the time in microseconds, then its
 #   pid) and takes a slot only when its ticket is the oldest of a live process; a ticket whose process is gone is
 #   removed by whoever sees it. Once a minute a waiter says on stderr how many are ahead and what holds it. The order
-#   is strict: the first in line is waited for even where a later one could have started.
+#   is strict but for memory (FEAT.591, the user, 2026-12-09: "6 slots 30GB, but only 1 slot and 12Gb taken - let some
+#   tests run?!"): a waiter the memory rule refuses marks its ticket (`queue/.big.<ticket>`: since when, when last,
+#   its charge), and a later ordinary waiter with a smaller charge does not count that ticket; the same memory rule then
+#   decides whether it starts. After GODOT_SLOT_PASS_S seconds (300) of being passed the refused waiter holds the line
+#   again, so the running ones end and it starts. An --exclusive waiter, a yielding one and a package's own are never
+#   passed and pass nobody.
 # - YIELDING (2026-10-07, for tools/verifier.sh). With GODOT_SLOT_YIELD=1 a waiter lets everyone else go first: its
 #   ticket is `queue/y<time><pid>`, which no other waiter counts, and it takes a slot only when no live ticket of the
 #   ordinary kind is waiting at all, older or newer, and no older yielding one. So a background run starts each of its
@@ -100,6 +105,8 @@ hot_c="${GODOT_SLOT_HOT_C:-80}"
 sen_c="${GODOT_SLOT_SEN_C:-70}"
 hot_wait="${GODOT_SLOT_HOT_WAIT:-600}"
 poll="${GODOT_SLOT_POLL:-2}"
+pass_s="${GODOT_SLOT_PASS_S:-300}"
+pass_fresh=15
 thermal_dir="${GODOT_SLOT_THERMAL_DIR:-/sys/class/thermal}"
 if [[ -n "${GODOT_SLOT_DIR:-}" ]]; then
   dir="$GODOT_SLOT_DIR"
@@ -345,6 +352,23 @@ take_ticket() {
   [[ -n "$ticket" ]] || ticket="$dir/queue/$mark$(printf '%016d%08d' "$now" "$$")"
   echo "$$ $(born $$)" > "$dir/queue/.new.$$" && mv "$dir/queue/.new.$$" "$ticket"
 }
+refused=0 big_since=0
+big_mark() { echo "$dir/queue/.big.${1##*/}"; }
+note_too_big() {
+  local mark
+  [[ -n "$ticket" ]] || return 0
+  mark="$(big_mark "$ticket")"
+  (( big_since )) || big_since=$EPOCHSECONDS
+  echo "$big_since $EPOCHSECONDS $charge_gb" > "$mark.new" && mv "$mark.new" "$mark"
+}
+forget_too_big() { [[ -z "$ticket" ]] || rm -f "$(big_mark "$ticket")" "$(big_mark "$ticket").new"; big_since=0; }
+passable() {
+  local since last gb
+  { read -r since last gb < "$(big_mark "$1")"; } 2>/dev/null || return 1
+  [[ "$since" =~ ^[0-9]+$ && "$last" =~ ^[0-9]+$ && "$gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || return 1
+  (( EPOCHSECONDS - last <= pass_fresh && EPOCHSECONDS - since < pass_s )) || return 1
+  awk -v own="$charge_gb" -v theirs="$gb" 'BEGIN { exit !(own < theirs) }'
+}
 ahead=0
 look_ahead() {
   local t pid at
@@ -360,7 +384,8 @@ look_ahead() {
       0:*:p*) continue ;;
       0:0:y*) continue ;;
       0:1:[0-9]*) ;;
-      *) [[ "${t##*/}" < "${ticket##*/}" ]] || continue ;;
+      *) [[ "${t##*/}" < "${ticket##*/}" ]] || continue
+         (( member || yield || exclusive )) || ! passable "$t" || continue ;;
     esac
     { read -r pid at < "$t"; } 2>/dev/null || continue
     if [[ -n "$pid" && -n "$at" && "$(born "$pid")" == "$at" ]]; then ahead=$(( ahead + 1 )); else rm -f "$t"; fi
@@ -434,7 +459,7 @@ attempt() {
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
     elif (( busy > 0 )) && [[ -n "$budget_gb" ]] \
         && ! room="$(python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "${busy_slots[@]}")"; then
-      why="$what: $room"; ok=0
+      why="$what: $room"; ok=0; refused=1
     fi
     for i in "${!held[@]}"; do
       if (( first && ok )); then first=0; else fd="${held[$i]}"; exec {fd}>&-; unset "held[$i]"; fi
@@ -489,14 +514,14 @@ micros
 asked=$now
 started_s=$EPOCHSECONDS
 (( inside )) || take_ticket
-trap 'rm -f "$ticket" "$dir/queue/.new.$$"' EXIT
+trap 'forget_too_big; rm -f "$ticket" "$dir/queue/.new.$$"' EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP
 deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
-  ahead=0 why=""
+  ahead=0 why="" refused=0
   # An outside --exclusive waiter holds no place in line while a package is live (2026-11-29, 21:43-22:33: a fresh worktree's
   # first import took the head of the queue while s1129p ran; it waited for the package, the package's land.sh waited in the
   # landing queue behind a gate whose test waited behind that ticket: 50 min of nothing). Like a yielding waiter it drops its
@@ -514,6 +539,7 @@ while true; do
   fi
   if [[ "$why" == package\ * ]] && (( ! beside )); then :
   elif (( ahead == 0 )) && attempt; then break; fi
+  if (( refused && ! member && ! yield && ! exclusive )); then note_too_big; else forget_too_big; fi
   (( member )) && stop_hangs
   if (( SECONDS >= deadline )); then
     echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2
@@ -530,6 +556,7 @@ while true; do
   # The one wait on the whole machine's behalf; callers need no pgrep or sleep loops of their own.
   sleep "$poll"
 done
+forget_too_big
 rm -f "$ticket"
 trap - EXIT TERM INT HUP
 waited="$(seconds_since "$asked")"

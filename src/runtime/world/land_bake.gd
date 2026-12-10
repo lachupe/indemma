@@ -82,6 +82,7 @@ var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "c
 	"fill_from_msec": 0}
 var drawing: bool = false
 var held_live: bool = false
+var first_fill: bool = true
 var warm_stage: int = 0
 var _warm_since_ms: int = 0
 var _warm_began_ms: int = 0
@@ -176,7 +177,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 	if detail != terrain.land_detail:
 		terrain.land_detail = detail
 		drop(terrain)
-		if detail != "off":
+		if StartLadder.land_allowed(detail) and detail != "off":
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
 			terrain.add_child(made)
@@ -210,6 +211,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	materials = ring_materials
 	live = materials[0]
 	texels = detail_texels
+	StartLadder.enter(StartLadder.LAND_VARIANTS, {"land": GraphicsSettings.live_land_detail()})
 	for index: int in range(materials.size()):
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 		_sampled.append(false)
@@ -310,6 +312,10 @@ func update(centre: Vector2) -> void:
 	if not _reported and _flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
 			return level.queue.is_empty()):
 		_reported = true
+		if first_fill:
+			first_fill = false
+			StartLadder.leave(StartLadder.LAND_DRAW)
+			StartLadder.land_filled()
 		print("LandBake: all baked, %d tiles in %d passes, %d frames and %.1f s since the queue began; GPU ms a pass by level %s" % [
 			stats["chunks"], stats["passes"], Engine.get_frames_drawn() - int(stats["fill_from_frame"]),
 			(Time.get_ticks_msec() - int(stats["fill_from_msec"])) / 1000.0, cost_words()])
@@ -353,6 +359,7 @@ func warm_step() -> void:
 		piece.queue_free()
 	_warm_pieces.clear()
 	warm_stage = 2
+	StartLadder.leave(StartLadder.LAND_VARIANTS)
 	stats["warm_ms"] = now - _warm_began_ms
 	print("LandBake: the shader variants compiled in %d ms" % (now - _warm_began_ms))
 
@@ -368,6 +375,8 @@ func _noop() -> void:
 	pass
 
 func _exit_tree() -> void:
+	StartLadder.leave(StartLadder.LAND_VARIANTS)
+	StartLadder.leave(StartLadder.LAND_DRAW)
 	if RenderingServer.frame_post_draw.is_connected(read_measures):
 		RenderingServer.frame_post_draw.disconnect(read_measures)
 	_finish_marker()
@@ -422,6 +431,8 @@ func draw_next(centre: Vector2) -> void:
 			stats["fill_from_frame"] = Engine.get_frames_drawn()
 			stats["fill_from_msec"] = Time.get_ticks_msec()
 		_reported = false
+		if stats["chunks"] == 1:
+			StartLadder.enter(StartLadder.LAND_DRAW, {"land": GraphicsSettings.live_land_detail()})
 	draw_pass(next)
 	_flight = next
 
@@ -565,6 +576,8 @@ func cost_words() -> String:
 
 func stop(why: LandBakePlan.Plan) -> void:
 	stopped = true
+	StartLadder.leave(StartLadder.LAND_DRAW)
+	StartLadder.land_tripped(GraphicsSettings.live_land_detail())
 	stats["stopped"] = why.stop
 	_flight = null
 	_measures.clear()

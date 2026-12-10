@@ -1,11 +1,15 @@
 ---
 id: "FIX.1002"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Land build"
+owner: "unassigned"
+landed: "2d505ce0c5a1 2026-12-10"
+stage: "shots"
+branch: "feat/565-start-ladder"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1002 — The land bake stays off after two ceiling trips, across starts
@@ -57,14 +61,23 @@ incomplete, never a pass.
 - Depends on: FIX.996's branch landing first (it adds the ceilings and the live fall-back this ticket remembers). Related:
   FEAT.556 (the safe-start record), PERF.61.
 - Runtime change, built in the land study's build plan, so owned by Land build.
+- Carried by FEAT.565's branch (feat/565-start-ladder, 2026-12-09): the safe-start record changed shape there (one start
+  record, `user://start_record.json`, owner `StartLadder`), and this ticket follows it, as written above. Decided by Fable,
+  2026-12-09:
+  - the pure decision is `StartLadder.land_verdict(land, adapter, renderer, detail)` with `land_after()`; fact row
+    `start.land_bake_allowed`; the count is the record's `land` field (adapter, renderer, Land detail, trips);
+  - "consecutive starts" means no clean fill between them: a start's trips count once, a start that neither fills nor
+    trips leaves the count, a clean first fill resets it;
+  - a changed Land detail (also through Off), adapter or renderer clears the count, in the record too;
+  - when the bake stays off it is not made at all (as Land detail off) and `LandBake: off: ...` says how to turn it on.
 
 ## Handoff / resume
 
-Updated: 2026-12-08
-Commit: ticket only
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: wait for FIX.996, then build the pure decision and its rule test
-Blockers / unverified: FIX.996 landing first; FEAT.556 not yet closed, so its record may still change shape
+Updated: 2026-12-09 CET
+Commit: carried by branch feat/565-start-ladder (FEAT.565), not landed; no Fixes trailer yet
+Implemented: the pure decision and its record field in `StartLadder`; `LandBake` asks it where it makes the bake, counts a
+stop at the ceiling and resets on its first clean fill; the log line
+Validation: passed `tests/run_all.sh --jobs=1 start_ladder_smoke` (check_land_rule, check_land_record). NOT run:
+`tools/quick_gate.sh`; two real starts on a machine that trips (the Mac of FIX.996, asked of the tester)
+Next action: lands with FEAT.565
+Blockers / unverified: the Mac

@@ -129,7 +129,7 @@ static func _finish(kind: String, bucket: int, tris: PackedVector3Array, tall: f
 	tool.generate_normals()
 	tool.set_material(StandInMesh.material())
 	var made := StandInMesh.Shape.new()
-	tool.commit(made)
+	GpuReadback.made(tool, made)
 	made.facts = ({"kind": kind, "bucket": bucket, "tint": TINT[kind], "height": bounds_high.y - bounds_low.y,
 		"extent": bounds_high - bounds_low, "radius": radius, "seat": _seat(tris, bounds_high.y - bounds_low.y)})
 	StandInOpenings.add_facts(made.facts, meta, shift, scale)

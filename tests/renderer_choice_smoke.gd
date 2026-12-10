@@ -10,8 +10,7 @@ extends "res://tests/test_support.gd"
 # Synthetic: what Auto and a fixed choice want on each adapter type; when a start restarts (never twice, never
 # against the command line or the OpenGL fallback, never with nothing wanted); the override file written and read
 # back, a method that is none and a path that cannot be written refused; a choice from a hand-edited file taken as
-# Auto; decide() writing the file only when it restarts, and Auto not asking again for a method that died at its
-# last start (renderer.cfg.failed); the StartupMonitor's renderer row, done from the start and logged before the
+# Auto; decide() writing the file only when it restarts; the StartupMonitor's renderer row, done from the start and logged before the
 # settled line; check_at_start() taking the saved choice and never restarting headless. All in files of its own under user://, never user://renderer.cfg.
 #
 # The frame cap (Game > Frame rate cap): 30 by default on an integrated GPU, none on a discrete one; [application]
@@ -62,17 +61,18 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_wanted() -> void:
-	const I := RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU
-	const D := RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
-	var table: Array[Array] = [
-		["auto", I, "mobile"], ["auto", RenderingDevice.DEVICE_TYPE_CPU, "mobile"], ["auto", D, "forward_plus"],
-		["auto", RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU, "forward_plus"], ["auto", RenderingDevice.DEVICE_TYPE_OTHER, ""],
-		["forward_plus", I, "forward_plus"], ["mobile", D, "mobile"], ["gl_compatibility", D, "gl_compatibility"],
-		["mobile", RenderingDevice.DEVICE_TYPE_OTHER, "mobile"], ["nonsense", I, "mobile"],
-	]
-	for row: Array in table:
-		check(RendererChoice.wanted(row[0], row[1]) == row[2], "wanted(%s, %d) = %s, not %s" % [row[0], row[1], row[2],
-			RendererChoice.wanted(row[0], row[1])])
+	var blind: Dictionary = StartPick.machine("")
+	for method: String in RendererChoice.METHODS:
+		for seen: Dictionary in [blind, StartPick.machine("Some Card 1", "integrated", 16000, "Linux"),
+				StartPick.machine("Some Card 2", "discrete", 16000, "Linux")]:
+			check(RendererChoice.wanted(method, seen) == method, "a fixed choice is wanted as it is: %s on %s" % [method, seen])
+	check(RendererChoice.wanted("auto", blind) == "" and RendererChoice.wanted("nonsense", blind) == "",
+		"Auto on an adapter whose kind this start cannot see wants nothing")
+	for kind: String in StartPick.KINDS.values():
+		var seen: Dictionary = StartPick.machine("Some Card 3", kind, 16000, "Linux")
+		check(RendererChoice.wanted("auto", seen) == str(StartPick.pick(seen, StartPick.table())["renderer"])
+			and RendererChoice.wanted("auto", seen) in RendererChoice.METHODS,
+			"Auto on a %s adapter wants the table's renderer: %s" % [kind, RendererChoice.wanted("auto", seen)])
 	check(RendererChoice.normal("mobile") == "mobile" and RendererChoice.normal("auto") == "auto"
 		and RendererChoice.normal("vulkan") == "auto" and RendererChoice.normal(null) == "auto" and RendererChoice.normal(3) == "auto",
 		"a saved choice that is none is Auto")
@@ -112,7 +112,6 @@ func check_decide() -> void:
 	var running: String = RenderingServer.get_current_rendering_method()
 	var other: String = "mobile" if running != "mobile" else "forward_plus"
 	RendererChoice.forget(PATH)
-	RendererChoice.forget(PATH + ".failed")
 	# Headless the adapter is unknown: Auto decides nothing and writes nothing.
 	var adapter: int = RenderingServer.get_video_adapter_type()
 	if adapter == RenderingDevice.DEVICE_TYPE_OTHER:

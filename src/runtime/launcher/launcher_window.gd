@@ -41,8 +41,7 @@ func _ready() -> void:
 		run = LauncherRun.new(LauncherInstaller.install_root())
 	run.quit = func() -> void: get_tree().quit()
 	if run.graphics == null:
-		run.graphics = LauncherGraphics.load_state(run.root.path_join(LauncherRun.SETTINGS),
-			RenderingServer.get_video_adapter_name())
+		run.graphics = LauncherGraphics.load_state(run.root.path_join(LauncherRun.SETTINGS))
 	run.changed.connect(show_step)
 	_build()
 	if not DisplayServer.get_name() == "headless":

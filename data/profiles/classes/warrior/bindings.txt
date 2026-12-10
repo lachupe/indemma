@@ -1,4 +1,0 @@
-# Class starter: warrior, copied once into a new warrior profile's own bindings file; never overwritten.
-# Source: binds.pow's general set (F1 kill, F2/F3 bash, F4 bash dis; the F keys are the action bar's cells now, so two of them sit on Alt+Y and Alt+X), doors.pow's bb, and the old class seed warrior.json.
-#bind Alt+Y=bash dis $target
-#bind Alt+X=kill $target

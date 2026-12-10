@@ -1,0 +1,139 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const Store = preload("res://src/runtime/profile/profile_store.gd")
+const ACTION: String = "#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1"
+
+var ROOT: String = "user://quick_buttons_smoke-%d" % OS.get_process_id()
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+var quick: QuickButtons
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func typed(line: String) -> Array[String]:
+	link.sent.clear()
+	app.console.submit(line)
+	return link.sent.duplicate()
+
+func clicked(label: String) -> Array[String]:
+	link.sent.clear()
+	for button: Button in quick.buttons:
+		if button.text == label:
+			button.pressed.emit()
+	return link.sent.duplicate()
+
+func files_under(folder: String) -> Dictionary:
+	var found: Dictionary = {}
+	for file: String in DirAccess.get_files_at(folder):
+		found[folder.path_join(file)] = FileAccess.get_file_as_string(folder.path_join(file))
+	for inner: String in DirAccess.get_directories_at(folder):
+		found.merge(files_under(folder.path_join(inner)))
+	return found
+
+func run() -> void:
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	app.commands.root = ROOT
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	root.add_child(app)
+	await settle(4)
+	app.profiles = Store.new(ROOT.path_join("profiles"), true)
+	app.main_menu.load_key_layers()
+	var hud: Hud = app.hud
+	quick = hud.quick
+	var engine: CommandEngine = app.commands.engine
+
+	check(not quick.visible and quick.labels().is_empty(), "no quick button stands before one is asked for")
+	typed(ACTION)
+	await settle()
+	var before: Dictionary = files_under(ROOT)
+	check(engine.hear("Gandalf raises his hand") == 1, "the example action hears MUME's line")
+	await settle()
+	check(quick.labels() == ["Group Gandalf"], "the action puts a button named from the line: %s" % [quick.labels()])
+	check(clicked("Group Gandalf") == ["group Gandalf"], "its click sends the command, as typing it does: %s" % [clicked("Group Gandalf")])
+	check(quick.visible and quick.get_parent() == hud.selected_row, "it stands in the band of the fight line and the door row")
+	hud.layout()
+	await settle()
+	check(hud.cell_row.visible and quick.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
+		"the button is drawn over the cells: %s over %s" % [quick.get_global_rect(), hud.cell_row.get_global_rect()])
+
+	quick.advance(29.0)
+	check(quick.labels() == ["Group Gandalf"], "-for 30 still stands after 29 seconds: %s" % [quick.labels()])
+	quick.advance(2.0)
+	await settle()
+	check(quick.labels().is_empty() and not quick.visible, "-for 30 is gone after 31 seconds")
+	check(clicked("Group Gandalf").is_empty(), "nothing is left to click")
+
+	typed("#quick -for 10 Sip=drink water")
+	quick.advance(8.0)
+	typed("#quick -for 10 Sip=drink wine")
+	check(quick.labels() == ["Sip"], "the same label again is one button: %s" % [quick.labels()])
+	quick.advance(8.0)
+	check(clicked("Sip") == ["drink wine"], "the second #quick replaced the command and started its time anew: %s" % [clicked("Sip")])
+	quick.advance(3.0)
+	check(quick.labels().is_empty(), "and it leaves when the new time is over")
+
+	typed("#quick Stay=rest")
+	quick.advance(100000.0)
+	check(quick.labels() == ["Stay"], "a button with no -for stays: %s" % [quick.labels()])
+	typed("#unquick Stay")
+	check(quick.labels().is_empty(), "#unquick takes it away")
+	typed("#quick Odd")
+	typed("#quick =look")
+	typed("#quick -pri 12 High=look")
+	typed("#quick -for soon Late=look")
+	typed("#quick -room 5 Lever=pull lever")
+	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number and the saved forms put no button")
+
+	typed("#quick -pri 3 -for 60 Low=look low")
+	typed("#quick First=look first")
+	typed("#quick -for 60 -pri 8 High=look high")
+	typed("#quick Second=look second")
+	check(quick.labels() == ["High", "Second", "First", "Low"], "the higher priority first, the newer first among equals; the options in either order: %s" % [quick.labels()])
+	check_eq(quick.entry_of("First").priority, QuickButtons.PRIORITY_USUAL, "no -pri is the usual priority")
+	typed("#quick Third=look third")
+	typed("#quick Fourth=look fourth")
+	check_eq(quick.labels().size(), QuickButtons.MOST, "as many stand as the limit says")
+	typed("#quick Fifth=look fifth")
+	check(quick.labels() == ["High", "Fifth", "Fourth", "Third", "Second", "First"], "one more pushes out the lowest priority: %s" % [quick.labels()])
+	typed("#quick Sixth=look sixth")
+	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "among equals the oldest leaves: %s" % [quick.labels()])
+	typed("#quick -pri 1 Least=look least")
+	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "a newcomer lower than all that stand is not shown, and nothing leaves: %s" % [quick.labels()])
+	typed("#quick -pri 9 Top=look top")
+	check(quick.labels() == ["Top", "High", "Sixth", "Fifth", "Fourth", "Third"], "a higher newcomer stands first: %s" % [quick.labels()])
+	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() == hud.selected_row, "the band's own rows are not pushed out")
+
+	hud.fit_fight_row(4000.0)
+	check_eq(quick.drawn_labels(), quick.labels(), "a wide band draws them all")
+	var whole: float = quick.get_combined_minimum_size().x
+	hud.fit_fight_row(whole * 0.5)
+	var drawn: Array[String] = quick.drawn_labels()
+	check(not drawn.is_empty() and drawn.size() < QuickButtons.MOST and drawn == quick.labels().slice(0, drawn.size()),
+		"a narrow band draws the first of them and leaves out the lowest: %s" % [drawn])
+	check(quick.get_combined_minimum_size().x <= whole * 0.5 or drawn.size() == 1, "what is drawn fits the band on one line")
+	hud.layout()
+	await settle()
+	var tops: Dictionary = {}
+	for button: Button in quick.buttons:
+		if button.visible:
+			tops[button.get_global_rect().position.y] = true
+	check_eq(tops.size(), 1, "the buttons stand on one line")
+
+	check_eq(files_under(ROOT), before, "no quick button is written to the player's files")
+	app.session_controller.on_link_state("disconnected")
+	await settle()
+	check(quick.labels().is_empty() and not quick.visible, "the link's end clears them")
+
+	app.queue_free()
+	await settle(2)
+	if not failed:
+		print("PASS: #quick puts, orders, limits, times out and clears the session buttons of the quick action bar")
+	end_test(1 if failed else 0)
