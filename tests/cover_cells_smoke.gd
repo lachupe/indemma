@@ -13,9 +13,9 @@ func run() -> void:
 			bytes[n] = noise.randi() & 255
 		var cover := Image.create_from_data(shape.x * CoverCodecs.TEXELS_PER_CELL, shape.y, false, Image.FORMAT_RGBA8, bytes)
 		var cells: Array[Image] = CoverCells.of(cover, shape.x, shape.y)
-		check(cells.size() == 2, "two layers: base texel and region texel")
-		for which: int in range(2):
-			var texel: int = 0 if which == 0 else CoverCodecs.REGION_TEXEL
+		check(cells.size() == 3, "three layers: base, accent and region texel")
+		for which: int in [CoverCells.BASE, CoverCells.ACCENT, CoverCells.REGION]:
+			var texel: int = [0, 1, CoverCodecs.REGION_TEXEL][which]
 			var image: Image = cells[which]
 			var same: bool = image.get_width() == shape.x and image.get_height() == shape.y
 			for y: int in range(shape.y):

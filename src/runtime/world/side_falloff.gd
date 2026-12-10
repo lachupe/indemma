@@ -18,7 +18,7 @@ class Room:
 
 	func edge_at(local: Vector3) -> Array:
 		var p: Vector2 = absolute(texture_point(local))
-		var e: Array = SideFalloff.pull(base, texture_point(local) + CoverPlan.wander(p) / CoverPlan.SIZE, p, texture_point(local))
+		var e: Array = SideFalloff.pull(base, texture_point(local) + SideFalloff.wander(p) / CoverPlan.SIZE, p, texture_point(local))
 		return [e[0], e[2]]
 
 	func absolute(r: Vector2) -> Vector2:
@@ -40,18 +40,22 @@ static func kind_of(tx: PackedByteArray) -> int:
 static func row(kind: int) -> Array:
 	return CoverCodecs.EDGE_TABLE[clampi(kind, 0, CoverCodecs.EDGE_TABLE.size() - 1)]
 
-static func ground(kind: int, region: PackedByteArray) -> Array:
-	var r: Array = row(kind)
-	if int(r[3]) >= 0:
-		return [int(r[3]), int(r[4]), float(r[5])]
-	var grass: int = CoverCodecs.BASE_KINDS.find("grass")
-	var ta: int = grass if (region[0] & CoverCodecs.KIND_MASK) == 0 else region[0] & CoverCodecs.KIND_MASK
-	var tk: int = ta if (region[1] & CoverCodecs.KIND_MASK) == 0 else region[1] & CoverCodecs.KIND_MASK
-	return [ta, tk, 1.0 if (region[0] & CoverCodecs.KIND_MASK) == 0 else region[2] / 255.0]
+static func edge_noise(p: Vector2) -> float:
+	var i: int = floori(p.x)
+	var j: int = floori(p.y)
+	var f: Vector2 = p - Vector2(i, j)
+	f = f * f * (Vector2(3.0, 3.0) - 2.0 * f)
+	return lerpf(lerpf(ValueHash.cell(i, j), ValueHash.cell(i + 1, j), f.x),
+		lerpf(ValueHash.cell(i, j + 1), ValueHash.cell(i + 1, j + 1), f.x), f.y)
 
-static func accent(kind: int) -> Array:
-	var r: Array = row(kind)
-	return [int(r[6]), float(r[7])]
+static func wander(p: Vector2) -> Vector2:
+	var w := Vector2.ZERO
+	for one: Array in CoverCodecs.WARP_TABLE:
+		var amp: float = one[0]
+		var turn: float = one[2]
+		var q := Vector2(cos(turn) * p.x - sin(turn) * p.y, sin(turn) * p.x + cos(turn) * p.y) / float(one[1])
+		w += (Vector2(edge_noise(q + Vector2(3.1, 8.3)), edge_noise(q + Vector2(41.9, 12.7))) - Vector2(0.5, 0.5)) * 2.0 * amp
+	return w
 
 static func pull(base: Callable, r: Vector2, pa: Vector2, ru: Vector2 = Vector2.INF) -> Array:
 	if ru == Vector2.INF:
@@ -60,7 +64,7 @@ static func pull(base: Callable, r: Vector2, pa: Vector2, ru: Vector2 = Vector2.
 	var f: Vector2 = r - Vector2(home) - Vector2(0.5, 0.5)
 	var depth: Array[float] = [0.5 + f.x, 0.5 + f.y, 0.5 - f.x, 0.5 - f.y]
 	var own: int = edges_of(base.call(home))
-	var grain: float = 1.0 + (CoverPlan.edge_noise(pa / CoverCodecs.EDGE_GRAIN_SCALE) - 0.5) * 2.0 * CoverCodecs.EDGE_GRAIN_AMP
+	var grain: float = 1.0 + (edge_noise(pa / CoverCodecs.EDGE_GRAIN_SCALE) - 0.5) * 2.0 * CoverCodecs.EDGE_GRAIN_AMP
 	var best: float = 0.0
 	var toward: Vector2i = home
 	var kind: int = CoverCodecs.EDGE_OPEN
@@ -103,9 +107,9 @@ static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null:
 		return null
 	var surface: Variant = catalogue.layout.ground.land.surface
-	if surface == null or surface.get("cover_image") == null:
+	if surface == null or (surface.get("cover_cells") as Array).is_empty():
 		return null
-	var image: Image = surface.get("cover_image")
+	var image: Image = (surface.get("cover_cells") as Array)[CoverCells.BASE]
 	var core: Variant = (surface.get("room_heights") as Dictionary).get(id, {}).get("core") if surface.get("room_heights") is Dictionary else null
 	if not (core is Array) or (core as Array).size() < 4:
 		return null
@@ -115,10 +119,9 @@ static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 	room.west = int(surface.get("west"))
 	room.north = int(surface.get("north"))
 	room.base = func(c: Vector2i) -> PackedByteArray:
-		var x: int = c.x * CoverCodecs.TEXELS_PER_CELL
-		if c.x < 0 or c.y < 0 or x >= image.get_width() or c.y >= image.get_height():
+		if c.x < 0 or c.y < 0 or c.x >= image.get_width() or c.y >= image.get_height():
 			return PackedByteArray([0, 0, 0, 0])
-		var px: Color = image.get_pixel(x, c.y)
+		var px: Color = image.get_pixel(c.x, c.y)
 		return PackedByteArray([px.r8, px.g8, px.b8, px.a8])
 	var home := Vector2i(floori(room.middle.x), floori(room.middle.y))
 	room.band = edges_of(room.base.call(home)) != 0

@@ -126,7 +126,7 @@ func process_frame_work() -> void:
 func refresh(window: MapWindow) -> bool:
 	var terrain: Object = window.surround.terrain
 	var surface: Object = terrain.get("surface") if terrain != null else null
-	if surface == null or not bool(surface.get("loaded")) or surface.get("cover_image") == null:
+	if surface == null or not bool(surface.get("loaded")) or (surface.get("cover_cells") as Array).is_empty():
 		if _surface != null:
 			clear_all()
 			_forget_source()
@@ -144,8 +144,9 @@ func refresh(window: MapWindow) -> bool:
 	if _source == null and not _source_asked:
 		_source_asked = true
 		var country: Image = terrain.get("country") as Image
-		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_image"), int(surface.get("west")),
-			int(surface.get("north")), surface.get("classes"), country, int(surface.get("width"))),
+		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_cells"), str(surface.get("bake_dir")),
+			(surface.get("surface_info") as Dictionary).get("ground_field"), int(surface.get("west")), int(surface.get("north")),
+			surface.get("classes"), country, int(surface.get("width"))),
 			func(made: CoverPlan.Source) -> void: _source = made)
 		if not threaded:
 			_jobs.drain()
