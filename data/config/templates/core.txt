@@ -1,0 +1,474 @@
+# Core: what all your characters share. Proposed by Mr. Azazello, from the powwow setup he has played with for
+# twenty years: what the game does not already do itself and what is of use to more than one player. This file is a
+# template: the game copies it to config/core.txt for a new player, and from then on the copy is yours to change. A line further down wins over one
+# further up; a character's own file (config/characters/NAME.txt) names this one with `#include core` and wins over
+# it. How to read it: a section starts at a `# ---` line and says what it is for; `#alias NAME=COMMANDS` is a word you
+# type, `#bind KEY=COMMAND` a key, `#var NAME=VALUE` a word the others read as $NAME, `#action >label PATTERN=COMMANDS`
+# what happens when MUME says a line. Each section stands alone unless its comment names another it needs: a section
+# you do not want can be deleted whole.
+
+# --- Targeting: whom your fight keys hit
+# $target is the word the fight keys and buttons use. The game sets it with Tab, a click on a figure and Alt+G;
+# `tt orc` sets it by word, for whom you cannot click. $target1 and $target2 are two spares, set by `t1` and `t2`
+# and made the target by Keypad Divide and Keypad Multiply. `trt` tracks the target; `lt` labels it die and aims at
+# that label.
+#var target1=orc
+#var target2=troll
+#alias tt={#var target=$0;#print <<< Target: $target >>>}
+#alias t1={#var target1=$0;#print <<< Target 1 : $target1 >>>}
+#alias t2={#var target2=$0;#print <<< Target 2 : $target2 >>>}
+#alias trt=track $target
+#alias lt={label $target die;tt die}
+
+# --- Containers: your pack and your pouch
+# $pack is the big container, $pouch the small one. `set_pack sack` and `set_pouch purse` name them until you quit;
+# to keep a name, change the #var line here or put one in your character's file. `lp` looks into the pack, `gp bread`
+# gets from it, `pp bread` puts into it; `lpo`, `gpo` and `ppo` do the same with the pouch.
+#var pack=backpack
+#var pouch=sable
+#alias set_pack={#var pack=$0;#print --[ Active backpack: $pack}
+#alias set_pouch={#var pouch=$0;#print --[ Active pouch: $pouch}
+#alias lp=look in $pack
+#alias lpo=look in $pouch
+#alias gp=get $1 $pack
+#alias gpo=get $1 $pouch
+#alias pp=put $1 $pack
+#alias ppo=put $1 $pouch
+
+# --- Looting and corpses
+# Short words for what you do over a corpse: `ec` examines it, `ga` takes all, `gaa` takes all, packs it and takes
+# the rest, `gc` takes the coins of every corpse, `gs` the pouches and packs of every corpse. `sar` opens and empties
+# a sarcophagus, `ep` enters a portal. `gi` asks MUME for your experience in one line. `gaa` needs `pp` of Containers.
+#alias ec=examine corpse
+#alias ga=get all corpse
+#alias gaa={get all corpse;pp all;get all corpse}
+#alias gc=get coins all.corpse
+#alias gs={get all.sable all.corpse;get all.backpack all.corpse}
+#alias sar={open sarcophagus;get all sarcophagus}
+#alias ep=enter portal $1
+#alias gi=info Gained exp: %x
+# A packrat's death cry: take the keys from the corpses.
+#action >packrat ^Your blood freezes as you hear a packrat's death cry.=get all.key all.corpse
+
+# --- Doors: the current door and what acts on it
+# The game already gives you, with no line here: Ctrl with a keypad direction opens that way's door by the map's
+# word, Ctrl+Shift closes it, Ctrl+Alt makes it the current door, a click on a door does too, the door row shows
+# the doors of the room, and `oe n`, `ce n`, `le n`, `ue n`, `pe n` open, close, lock, unlock and pick by direction.
+# This section adds words for the current door, $door: `do gate n` sets it, `dir n` adds a direction, `pd` picks it,
+# `bb` bashes it; F5 to F8 open, close, unlock and lock it (they take cells 5 to 8 of the action bar from the F keys;
+# the cells still answer a click; delete the four lines to give the keys back), Ctrl+F5 unlocks and opens, Ctrl+F6
+# closes and locks; Keypad Subtract opens and Keypad Add closes it (with Ctrl: unlock or lock too). A door you
+# discover becomes the current door. `lr` looks every way.
+#alias do={#var door=$0;#print <<< Door: $door >>>}
+#alias dir={#var door=$door $1;#print <<< Door: $door >>>}
+#alias pd={pick $door;#print pick $door}
+#alias bb={bash $door;#print bash $door}
+#alias lr={look n;look s;look e;look w;look u;look d}
+#bind F5=open $door
+#bind F6=close $door
+#bind F7=unlock $door
+#bind F8=lock $door
+#bind Ctrl+F5={unlock $door;open $door}
+#bind Ctrl+F6={close $door;lock $door}
+#bind Keypad Add=close $door
+#bind Keypad Subtract=open $door
+#bind Ctrl+Keypad Add={close $door;lock $door}
+#bind Ctrl+Keypad Subtract={unlock $door;open $door}
+#action >found_door ^You skillfully discover a hidden $1.=do $1
+
+# --- Equipment: switching what you wear and wield
+# Each word takes one thing off into the pack and puts another on; they are examples to change to what you own.
+# `set_cloak forest` names the cloak that restores your moves; `moves` puts it on, `def` the second cloak, `ob` takes
+# the cloak off. `sla`, `sta`, `smite` and `po` change weapon and shield: they wield what you labelled sweapon,
+# stweapon, tweapon and cweapon in MUME. Needs `gp` and `pp` of Containers.
+#var cloak=forest
+#alias set_cloak={#var cloak=$0;#print --[ Active moveregen cloak : $cloak}
+#alias def={rem cloak;pp cloak;gp 2.cloak;wear cloak}
+#alias moves={rem cloak;pp cloak;gp $cloak;wear cloak}
+#alias ob={rem cloak;pp cloak}
+#alias sla={get shield backpack;wield sweapon;wear shield}
+#alias sta={get shield backpack;wield stweapon;wear shield}
+#alias smite={rem shield;wield tweapon;put shield backpack}
+#alias po={get shield backpack;wield cweapon;wear shield}
+
+# --- Potions and scrolls
+# Quaffing: `qa` an antidote and `qm` miruvor from the pouch, `qd` a draught from the pack. Reciting: `vel`, `azu`,
+# `bla`, `blue` and `sanc` take the scroll of that colour and recite it, at whom you name (`bla orc`). The quaffing
+# words need `gp` and `gpo` of Containers.
+#alias qa={gpo antidote;quaff antidote}
+#alias qd={gp draught;quaff draught}
+#alias qm={gpo miruvor;quaff miruvor}
+#alias vel={get vellumscroll all;recite vellumscroll $1}
+#alias azu={get azurescroll all;recite azurescroll $1}
+#alias bla={get blackscroll all;recite blackscroll $1}
+#alias blue={get bluescroll all;recite bluescroll $1}
+#alias sanc={get purplescroll all;recite purplescroll $1}
+
+# --- Herb kits: one word fills the kit for a brew
+# Each word takes the herbs of one recipe from your pack (with `gp`), puts them into the kit and looks into it:
+# `antidote`, `arachnia`, `cth`, `draught`, `psylonia`, `seing`, `shadows`, `venom`, `walking`, `slumber`, `travel`.
+# Needs Containers.
+#alias antidote={gp blackberries;gp blackberries;gp lily;gp figwort;gp athelas;put blackberries kit;put blackberries kit;put lily kit;put figwort kit;put athelas kit;look in kit}
+#alias arachnia={gp greyfluid-sack;gp tail;gp fur;put greyfluid-sack kit;put fur kit;put tail kit;look in kit}
+#alias cth={gp juniper;gp thyme;gp mauve;gp sage;put juniper kit;put thyme kit;put mauve kit;put sage kit;look in kit}
+#alias draught={gp tarragon;gp fur;gp blood;gp tail;put tail kit;put fur kit;put tarragon kit;put vial kit;look in kit}
+#alias psylonia={gp sickly;put sickly kit;gp redmushroom;put redmushroom kit;gp inkberries;put inkberries kit;look in kit}
+#alias seing={gp cinnamon;put cinnamon kit;gp rosemary;put rosemary kit;gp moss;put moss kit;look in kit}
+#alias shadows={gp cinnamon;put cinnamon kit;gp rosemary;put rosemary kit;gp bone;put bone kit;look in kit}
+#alias venom={gp smallfluid-sack;gp tail;gp fur;put smallfluid-sack kit;put fur kit;put tail kit;look in kit}
+#alias walking={gp marjoram;gp clover;gp cloves;gp juniper;put juniper kit;put marjoram kit;put cloves kit;put clover kit;look in kit}
+#alias slumber={gp milkweed;put milkweed kit;gp valerian;put valerian kit;gp poppy;put poppy kit;gp hemlock;put hemlock kit;gp redmushroom;put redmushroom kit;gp baneberries;put baneberries kit;look in kit}
+#alias travel={gp ginseng;gp clover;gp tarragon;put ginseng kit;put clover kit;put tarragon kit;look in kit}
+
+# --- Group and talk
+# $tell is who told you something last: the action keeps it, and `te hello` answers them from the command line
+# (the R key is the game's own way to the same). `rep` reads your score once and tells the room your hits, mana and moves; `rdy` says you are ready. `agroup_on`
+# takes into your group whoever raises a hand, `agroup_off` stops that. The game's own: `gt hello` and the G key talk
+# to the group, R answers who told you last, Alt+T tells, Alt+N narrates.
+#var tell=nobody
+#action >tell ^$1 tells you=#var tell=$1
+#alias te=tell $tell $0
+#alias rdy=emote is ready!
+#alias rep={#action +report;#action +report2;score}
+#action >-report $1/$2 hits, $3/$4 mana, and $5/$6 moves.={emote reports: $1/$2 hits, $3/$4 mana and $5/$6 moves.;#action -report;#action -report2}
+#action >-report2 $1/$2 hits and $5/$6 moves.={emote reports: $1/$2 hits and $5/$6 moves.;#action -report;#action -report2}
+#alias agroup_on={#action +group;#print Auto grouping ON}
+#alias agroup_off={#action -group;#print Auto grouping OFF}
+#action >-group ^$1 raises $2 hand=group $1
+#action >evilgroup ^You feel the evil influence={#show banner EVIL PERSON IN GROUP;group self}
+
+# --- Reactions: what the game tells you when MUME says a line
+# Each action waits for one line of MUME's and shows a short notice beside your frame (a banner over the fight for
+# the worst). Spells and ills that come and go are not here: the game shows those itself, and so the bash and the
+# poisons (the starter highlights). `#action -failedrescue` switches one off, `#action +failedrescue` on again.
+# Before the link drops for idling, a score keeps you in. The two last are off: train all when the void takes you,
+# and stand and ride again when a mount throws you.
+#action >failedrescue ^You fail the rescue.=#show notice YOU FAILED RESCUE
+#action >underwater ^You feel VERY tired.=#show banner GO OUT FROM UNDERWATER
+#action >portal_here ^You sense a portal leading here.=#show notice Portal leads into this room
+#action >morgul ^&1 shivers as the chill of evil touches $2 soul.=#show notice $1: EVIL WOUND
+#action >linkdrop WARNING: inactivity timeout in $1 seconds.=score
+#action >-idle ^You have been idle, and are pulled into a void.=train all
+#action >-zblam ZBLAM! A &1 doesn't want you riding &2 anymore.={st;ride}
+
+# --- Enemies leaving and tracks: the way in capitals
+# When an enemy player (MUME writes them as *Name*) leaves, a line repeats it with the way written large, so you see
+# at once where to follow; the same for tracks you find. The six $capdir and six $track_capdir words are how each
+# way is written.
+#var capdir_north=^^^   NORTH   ^^^
+#var capdir_south=vvv   SOUTH   vvv
+#var capdir_east=>>>   EAST   >>>
+#var capdir_west=<<<   WEST   <<<
+#var capdir_up=ooo   UP   ooo
+#var capdir_down=xxx   DOWN   xxx
+#var track_capdir_north=^^^^^^   NORTH   ^^^^^^
+#var track_capdir_south=vvvvvv   SOUTH   vvvvvv
+#var track_capdir_east=>>>>>>   EAST   >>>>>>
+#var track_capdir_west=<<<<<<   WEST   <<<<<<
+#var track_capdir_up=oooooo   UP   ooooooooo
+#var track_capdir_down=xxxxxx   DOWN   xxxxxx
+#action >leaves ^&1* leaves $3.=#print $1* leaves  ${capdir_$3}.
+#action >leaves_riding ^&1* leaves $3 riding &2=#print $1* leaves  ${capdir_$3} riding $2
+#action >leaves_sneaking ^&1* leaves $3 sneaking.=#print $1* leaves  ${capdir_$3} sneaking.
+#action >leaves_ff ^&1* $4 leaves $3.=#print $1* $4 leaves  ${capdir_$3}.
+#action >leaves_riding_ff ^&1* $4 leaves $3 riding &2=#print $1* $4 leaves  ${capdir_$3} riding $2
+#action >tracksleading You see some tracks of &1 leading $2,&3=#print TRACKS OF $1 ${track_capdir_$2},$3
+
+# --- Keys every character shares
+# F1 kills the target (it takes cell 1 of the action bar from the F key; the 1 key still fires the cell). Keypad
+# Divide and Keypad Multiply aim at the two spare targets (they need Targeting). Alt+1 searches and Ctrl+1
+# flushes, both quick. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
+# keys, flee, look, score and the action bar's keys are the game's own.
+#bind F1=kill $target
+#bind Keypad Divide=tt $target1
+#bind Keypad Multiply=tt $target2
+#bind Alt+1=search quick
+#bind Ctrl+1=flush quick
+#bind Alt+Keypad Add={stand;ride my}
+#bind Alt+Keypad Subtract={lead;dismount}
+
+# --- Reading aid: scroll runes
+# A scroll's glowing rune names its spell.
+#action >scrollI A large glowing rune "I"=#print   scroll: MAGIC BLAST
+#action >scrollY A large glowing rune "Y"=#print   scroll: SANCTUARY
+#action >scrollQ A large glowing rune "Q"=#print   scroll: SILENCE
+#action >scrollN A large glowing rune "N"=#print   scroll: CALL LIGHTNING
+#action >scrollO A large glowing rune "O"=#print   scroll: BOB
+#action >scrollM A large glowing rune "M"=#print   scroll: BLIND
+#action >scrollE A large glowing rune "E"=#print   scroll: HEAL
+
+# --- Getting away
+# `f` sets your wimpy to 999 and flees: you run at the next blow too. The action puts you back on your feet after a
+# fall.
+#alias f={cha wimpy 999;flee}
+#action >autostand ^You fall to the ground.=stand
+
+# --- Reading aid: herbs by name
+# When a room or your pack shows a herb by its looks, a line under it says which herb it is. Nothing is sent to MUME.
+#action >herb001 ^A dark green, foul-smelling shrub grows to about a foot in height.=#print   -> Baneberry shrub
+#action >herb002 dark green shrub=#print   -> Baneberry shrub
+#action >herb003 Some white, egg-shaped berries lie here.=#print   -> Baneberries
+#action >herb004 white, egg-shaped berries=#print   -> Baneberries
+#action >herb005 ^A flowering plant grows here, its fern-like foliage dancing in the breeze.=#print   -> Valerian
+#action >herb006 flowering plant with fern-like foliage=#print   -> Valerian
+#action >herb007 flowering plants with fern-like foliage=#print   -> Valerian
+#action >herb008 foul-smelling root=#print   -> Valerian root
+#action >herb009 Some orange-red blossoms grow amid grey-green foliage.=#print   -> Poppy flowers
+#action >herb010 orange-red flowers=#print   -> Poppy flowers
+#action >herb011 ^A slender plant grows here, with clusters of tiny pink flowers atop its stem.=#print   -> Milkweed
+#action >herb012 slender flowering plant=#print   -> Milkweed
+#action >herb013 sticky mass of plant matter=#print   -> Milkweed stem
+#action >herb014 sticky mass of stems, leaves and sap=#print   -> Milkweed stem
+#action >herb015 sticky masses of stems, leaves and sap=#print   -> Milkweed stem
+#action >herb016 A dirty root, with stringy limbs like a man, lies here.=#print   -> Ginseng root
+#action >herb017 man-like root=#print   -> Ginseng root
+#action >herb018 ^A short evergreen plant, with slightly bluish needles, grows here.=#print   -> Juniper
+#action >herb019 hard, round, black berries=#print   -> Juniper berries
+#action >herb020 hard, round, blue-black berries=#print   -> Juniper berries
+#action >herb021 ^A thin, hairy plant, with small, oval leaves, grows here.=#print   -> Marjoram
+#action >herb022 thin, hairy plant=#print   -> Marjoram
+#action >herb023 pale-green, crushed leaves=#print   -> Marjoram leaves
+#action >herb024 A pinch of aromatic, pale-green crushed leaves lies here.=#print   -> Marjoram leaves
+#action >herb025 ^A small patch of clover grows here.=#print   -> Clover
+#action >herb026 clover=#print   -> Clover leaves
+#action >herb027 ^A woody evergreen plant grows here, with many stems reaching upward.=#print   -> Rosemary
+#action >herb028 woody, many-stemmed plant=#print   -> Rosemary
+#action >herb029 needlelike leaves=#print   -> Rosemary leaves
+#action >herb030 Several grey-green, fragrant leaves are on the ground.=#print   -> Rosemary leaves
+#action >herb031 ^A tall plant grows here, with grey-green leaves and grey flowers.=#print   -> Figwort
+#action >herb032 tall, grey-green plant=#print   -> Figwort
+#action >herb033 grey petals=#print   -> Figwort petals
+#action >herb034 A handful of grey-green leaves have been left here.=#print   -> Sage leaves
+#action >herb035 grey-green leaves=#print   -> Sage leaves
+#action >herb036 ^A small evergreen plant grows here, its woody stems reaching two feet.=#print   -> Tarragon
+#action >herb037 woody, stemmed plant=#print   -> Tarragon
+#action >herb038 A small pile of narrow, fragrant leaves has been left here.=#print   -> Tarragon leaves
+#action >herb039 narrow leaves=#print   -> Tarragon leaves
+#action >herb040 ^A low, many-branched shrub covers the ground here.=#print   -> Thyme
+#action >herb041 many-branched shrub=#print   -> Thyme
+#action >herb042 A small pile of crushed leaves gives off a pleasant scent.=#print   -> Thyme leaves
+#action >herb043 scented crushed leaves=#print   -> Thyme leaves
+#action >herb044 ^A small plant grows here, with long, pointed leaves and flowers at its top.=#print   -> Athelas
+#action >herb045 small plant, with long leaves=#print   -> Athelas
+#action >herb046 small plants, with long leaves=#print   -> Athelas
+#action >herb047 A few long dark green leaves lie on the ground.=#print   -> Athelas leaves
+#action >herb048 long, slender green leaves=#print   -> Athelas leaves
+#action >herb049 ^A large shrub grows here, filling the air with a heavy scent.=#print   -> Honeysuckle
+#action >herb050 sweetly-smelling shrub=#print   -> Honeysuckle
+#action >herb051 A handful of tiny flowers lies here.=#print   -> Honeysuckle flowers
+#action >herb052 fragile flowers=#print   -> Honeysuckle flowers
+#action >herb053 ^A tall plant with a perfectly smooth stem gracefully marks the landscape.=#print   -> Hemlock
+#action >herb054 hemlock plant=#print   -> Hemlock
+#action >herb055 the hemlock=#print   -> Hemlock
+#action >herb056 ^A blooming water-lily floats on the surface of the water.=#print   -> Water lily
+#action >herb057 water lilies=#print   -> Water lily
+#action >herb058 water lily=#print   -> Water lily
+#action >herb059 white petals=#print   -> Water lily petals or Foxglove petals
+#action >herb060 ^A slender plant grows here, a single cluster of flowers atop its narrow stem.=#print   -> Ginseng
+#action >herb061 flowering plant=#print   -> Ginseng
+#action >herb062 large thorny branched shrub=#print   -> Blackberry shrub
+#action >herb063 Some blackberries grow on a bush nearby.=#print   -> Blackberries
+#action >herb064 blackberries=#print   -> Blackberries
+#action >herb065 Some dried mauve petals can be found here.=#print   -> Mauve petals
+#action >herb066 sweet-smelling dried mauve petals=#print   -> Mauve petals
+#action >herb067 ^A waist-high evergreen shrub grows here, with thick, reaching branches.=#print   -> Sage
+#action >herb068 evergreen shrub=#print   -> Sage
+
+# --- Reading aid: keys and what they open
+# When MUME shows a key by its looks, a line under it says which door or chest it opens. A look that fits two keys
+# prints both.
+#action >key001 darkly stained metal key=#print   key: Guardian NOC
+#action >key002 plain metal key, covered with dark stains=#print   key: Guardian NOC
+#action >key003 rigid metal key=#print   key: Ruin near GH - trapdoor
+#action >key004 very rusty key=#print   key: Nobleman east of Tharbad
+#action >key005 old, rust covered metallic key=#print   key: Theddin Mines chest
+#action >key006 old metallic key=#print   key: Theddin Mines chest
+#action >key007 ancient silver key=#print   key: Ost-in-Edhil book
+#action >key008 silver key, tarnished with age=#print   key: silver crown chest
+#action >key009 tarnished silver key=#print   key: silver crown chest
+#action >key010 tarnished metal key=#print   key: Vale Tower
+#action >key011 simple metal key=#print   key: Theddin Mines oakendoor
+#action >key012 key made of a light metal=#print   key: Theddin Mines oakendoor
+#action >key013 metal key covered with some green slime=#print   key: Shaghosh irondoor
+#action >key014 blue steel-key=#print   key: Liche in Dunland
+#action >key015 blue steel-key of dwarven make=#print   key: Liche in Dunland
+#action >key016 shiny ebony key=#print   key: Unknown1
+#action >key017 ebony key=#print   key: Unknown1
+#action >key018 black stone key, apparently to a dwarven lock=#print   key: panel at Vestibule
+#action >key019 black stone key=#print   key: panel at Vestibule
+#action >key020 bright steel key=#print   key: grille at Vestibule
+#action >key021 untarnished steel key=#print   key: grille at Vestibule
+#action >key022 small rusted ironkey=#print   key: Ruin near tower west of Warrens
+#action >key023 small steel key=#print   key: Unqalome zone fungus
+#action >key024 fragile-looking stone key=#print   key: Unqalome rat key
+#action >key025 fragile stone key=#print   key: Unqalome rat key
+#action >key026 small copper key, covered with blood=#print   key: Balrog - mezagor
+#action >key027 small copper key=#print   key: Unqalome entrance
+#action >key028 icy key=#print   key: Balrog's loot
+#action >key029 slender key almost escapes your notice=#print   key: Balrog's loot
+#action >key030 old ornate key=#print   key: Eregion - vellum scroll place
+#action >key031 small key covered with dirt=#print   key: Eregion - vellum scroll place
+#action >key032 large key of black iron=#print   key: Heavy metal moria
+#action >key033 heavy iron key with a large handle=#print   key: Malardil
+#action >key034 heavy iron key=#print   key: Heavy metal moria
+#action >key035 large flint key=#print   key: Irondoor under Aisle in Moria
+#action >key036 large, precious-looking key=#print   key: Fornost
+#action >key037 Fornost gate key=#print   key: Fornost
+#action >key038 huge iron key=#print   key: Shaghosh's key
+#action >key039 large iron key=#print   key: Shaghosh's key
+#action >key040 slimy metal key=#print   key: Shaghosh irondoor
+#action >key041 bloody key=#print   key: Balrog - mezagor
+#action >key042 green iron key=#print   key: Troll Prison near NOC
+#action >key043 iron key with a green surface=#print   key: Troll Prison near NOC
+#action >key044 steel key with a complex set of notches=#print   key: Umuk chest
+#action >key045 intricate steel key=#print   key: Umuk chest
+#action >key046 big, heavy stone key=#print   key: BBT out
+#action >key047 big stone key=#print   key: BBT out
+#action >key048 small iron key=#print   key: Overseer chest or Illusionist
+#action >key049 iron key has=#print   key: Overseer chest
+#action >key050 small key carved from ebony=#print   key: Necromancer chest
+#action >key051 eerie black key made of bone=#print   key: Nagrorh chest room
+#action >key052 crude key made out of metal=#print   key: ABR Tower
+#action >key053 crudely wrought metal key=#print   key: Filthy
+#action >key054 crude metal key=#print   key: Filthy or ABR Tower
+#action >key055 metal key, stained brown by drained blood=#print   key: OOC prison
+#action >key056 heavy steel key=#print   key: OOC entrance
+#action >key057 rather heavy-looking steel key=#print   key: OOC entrance
+#action >key058 big metal key=#print   key: Rohir Tower in Dunland
+#action >key059 metal key=#print   key: Necromancer or Chief of Tharbad
+#action >key060 castle key=#print   key: Malardil
+#action >key061 Bree town key=#print   key: Bree
+#action >key062 Tharbad gate key=#print   key: Tharbad
+#action >key063 key to Tharbad's gates=#print   key: Tharbad
+#action >key064 silvery key=#print   key: Ghostly Captain
+#action >key065 ancient key, wrought from iron=#print   key: GC Rockdoor
+#action >key066 ancient key=#print   key: LWW Smugglers
+#action >key067 old looking key made of metal and stone=#print   key: Woodhall
+#action >key068 old looking key=#print   key: LWW Smugglers
+#action >key069 small key made of bronze=#print   key: Outcast
+#action >key070 carved wood key=#print   key: Grey Spider Eregion
+#action >key071 metal and stone key=#print   key: Woodhall
+#action >key072 granite key inlaid with wood=#print   key: Woodhall chest
+#action >key073 stone key, inlaid with wood=#print   key: Woodhall chest
+#action >key074 key, made of perhaps tarnished silver=#print   key: Ghostly Captain
+#action >key075 twisted iron key=#print   key: Bloodwight
+#action >key076 iron key, strangely wrought=#print   key: Bloodwight
+#action >key077 glass key=#print   key: Death Knight
+#action >key078 glassy key with an ebony handle=#print   key: Death Knight
+#action >key079 black bone key=#print   key: Nagrorh chest room
+#action >key080 silver rod, marked with glyphs=#print   key: Weathertop
+#action >key081 foot long silver rod=#print   key: Weathertop
+#action >key082 small twisted root=#print   key: Bill Ferny's key
+#action >key083 old key=#print   key: Wightlord chest
+#action >key084 small silver key with a fine silver chain=#print   key: MA 1st key
+#action >key085 small silver key is glittering in the dirt=#print   key: Sage's chest
+#action >key086 small silver key=#print   key: MA 2nd key or Sage's chest
+#action >key087 small key made of silver=#print   key: MA 2nd key
+#action >key088 blood-stained key=#print   key: OOC prison
+#action >key089 large key=#print   key: Old Wight or Bree
+#action >key090 large steel key=#print   key: Old Wight
+#action >key091 black and silver key=#print   key: Old Wight Room
+#action >key092 half broken rusted key=#print   key: Old Wight Out
+#action >key093 rusted key=#print   key: Old Wight Out or Ruin west of Warrens
+#action >key094 brass key tinted with green spots=#print   key: Basket Door
+#action >key095 tinted brass key=#print   key: Basket Door
+#action >key096 skull key=#print   key: Strange Black Helmet
+#action >key097 key shaped as a skull=#print   key: Strange Black Helmet
+#action >key098 old iron key=#print   key: GC Rockdoor
+#action >key099 polished copper key=#print   key: Dark Tower
+#action >key100 wooden key=#print   key: Tree village on RTT
+#action >key101 slightly bent iron key=#print   key: Jade Bracelet in Moria
+#action >key102 black key=#print   key: Necro chest or Dunadan Fort
+#action >key103 tiny stone key=#print   key: Prison at Necro
+#action >key104 small stone key=#print   key: Bulag's key
+#action >key105 beautiful key, encrusted with jewels=#print   key: Balrog - grey spider
+#action >key106 jewel-encrusted key=#print   key: Balrog - grey spider
+#action >key107 square stone key=#print   key: Amon Othar in BM
+#action >key108 stone key with square ends=#print   key: Amon Othar in BM
+#action >key109 chained silver key=#print   key: MA 1st key
+#action >key110 slightly bent bone key=#print   key: Crack moria
+#action >key111 bent bone key=#print   key: Crack moria
+#action >key112 huge iron key=#print   key: Shaghosh's key - Steeldoor
+#action >key113 large iron key=#print   key: Shaghosh's key - Steeldoor
+#action >key114 old dwarven key made of stone=#print   key: Armoury
+#action >key115 ancient dwarven key=#print   key: circlet/crown
+#action >key116 green key=#print   key: Woodhall - Halldoor
+#action >key117 stone key with some strange runes=#print   key: Overseer
+#action >key118 engraved stone key=#print   key: Overseer
+#action >key119 slimy iron key=#print   key: Icedoor zone - Vaultdoor
+#action >key120 key made of iron=#print   key: Icedoor zone - Vaultdoor
+#action >key121 rusted iron key=#print   key: Orc caves southern Eregion - metaldoor
+#action >key122 iron key lies on the ground, flaked with orange rust=#print   key: Orc caves southern Eregion - metaldoor
+#action >key123 tiny bronze key=#print   key: Outcast
+#action >key124 great bone key=#print   key: Balrog - underwater
+#action >key125 great key, carved from bone=#print   key: Balrog - underwater
+#action >key126 brilliant mithril key=#print   key: Balrog - cabinet
+#action >key127 mithril key=#print   key: Balrog - cabinet
+#action >key128 shining key=#print   key: Muranog's key
+#action >key129 key, shining like a star=#print   key: Muranog's key
+#action >key130 dirty key of stone=#print   key: 2h-axe eregion key
+#action >key131 dirty stone key=#print   key: 2h-axe eregion key
+#action >key132 dirty key=#print   key: Bandit Leader Trapdoor
+#action >key133 small brass key=#print   key: ABR tower e of thorns/hedge
+#action >key134 brass key=#print   key: Bandit Leader Metaldoor
+#action >key135 very battered iron key=#print   key: Bloodwight chest
+#action >key136 decayed iron key=#print   key: Bloodwight chest
+#action >key137 bronze key, covered with a green patina=#print   key: Wolfgate
+#action >key138 old bronze key=#print   key: Wolfgate
+#action >key139 copper key=#print   key: Hobbit Smugglers
+#action >key140 iron key=#print   key: Tower west of warrens or grid key Unqalome
+#action >key141 stone key=#print   key: Armoury
+#action >key142 key attached to a vine-rope=#print   key: Ingrove
+#action >key143 key tied to a piece of rope lies here.=#print   key: Ingrove
+
+# --- Reading aid: spell words
+# When somebody utters the words of a spell, a line under it names the spell.
+#action >spell01 ^&1 utters the &2 'abrawajf'=#print   (spell: ARMOUR)
+#action >spell02 ^&1 utters the &2 'fido'=#print   (spell: bless)
+#action >spell03 ^&1 utters the &2 'noselacri'=#print   (spell: blindness)
+#action >spell04 ^&1 utters the &2 'bfzat eaaf'=#print   (spell: BREAK DOOR)
+#action >spell05 ^&1 utters the &2 'bfzahp ay bfugtizgg'=#print   (spell: BOB)
+#action >spell06 ^&1 utters the &2 'judicandus noselacri'=#print   (spell: cure blind)
+#action >spell07 ^&1 utters the &2 'judicandus dies'=#print   (spell: cure light)
+#action >spell08 ^&1 utters the &2 'judicandus gzfuajg'=#print   (spell: cure serious)
+#action >spell09 ^&1 utters the &2 'judicandus qfuhuq'=#print   (spell: cure critic)
+#action >spell10 ^&1 utters the &2 'unsozfol efaui'=#print   (spell: energy drain)
+#action >spell11 ^&1 utters the &2 'yzabra'=#print   (spell: FEAR)
+#action >spell12 ^&1 utters the &2 'diesilla barh'=#print   (spell: LIGHTNING BOLT)
+#action >spell13 ^&1 utters the &2 'qahijf gsfal'=#print   (spell: COLOUR SPRAY)
+#action >spell14 ^&1 utters the &2 'eugszr zzur'=#print   (spell: DISPEL EVIL)
+#action >spell15 ^&1 utters the &2 'yufzbarr'=#print   (spell: FIREBALL)
+#action >spell16 ^&1 utters the &2 'pabraw'=#print   (spell: HARM)
+#action >spell17 ^&1 utters the &2 'pzar'=#print   (spell: HEAL)
+#action >spell18 ^&1 utters the &2 'canduswazz saugai'=#print   (spell: remove poison)
+#action >spell19 ^&1 utters the &2 'gaiqhjabral'=#print   (spell: SANCTUARY)
+#action >spell20 ^&1 utters the &2 'gunsogz ruyz'=#print   (spell: sense life)
+#action >spell21 ^&1 utters the &2 'braqt eaaf'=#print   (spell: BLOCK DOOR)
+#action >spell22 ^&1 utters the &2 'mosailla paieg'=#print   (spell: burning hands)
+#action >spell23 ^&1 utters the &2 'qarr diesilla'=#print   (spell: CALL LIGHTNING)
+#action >spell24 ^&1 utters the &2 'qpurr hajqp'=#print   (spell: chill touch)
+#action >spell25 ^&1 utters the &2 'qaihfar xzahpzf'=#print   (spell: control weather)
+#action >spell26 ^&1 utters the &2 'eugszr waouq'=#print   (spell: dispel magic)
+#action >spell27 ^&1 utters the &2 'zabrahpdjatz'=#print   (spell: EARTHQUAKE)
+#action >spell28 ^&1 utters the &2 'waouq wuggurz'=#print   (spell: magic missile)
+#action >spell29 ^&1 utters the &2 'safhar'=#print   (spell: portal)
+#action >spell30 ^&1 utters the &2 'gpuzre'=#print   (spell: shield)
+#action >spell31 ^&1 utters the &2 'gpaqtuio ofags'=#print   (spell: shocking grasp)
+#action >spell32 ^&1 utters the &2 'gpfaje'=#print   (spell: shroud)
+#action >spell33 ^&1 utters the &2 'gurunsoqz'=#print   (spell: silence)
+#action >spell34 ^&1 utters the &2 'grzzs'=#print   (spell: sleep)
+#action >spell35 ^&1 utters the &2 'ghafz'=#print   (spell: store)
+#action >spell36 ^&1 utters the &2 'hzrzsafh'=#print   (spell: teleport)
+#action >spell37 ^&1 utters the &2 'xahqp faaw'=#print   (spell: watch room)
+#action >spell38 ^&1 utters the &2 'gruugz oculoae'=#print   (spell: raise dead)
+
+# --- On a kill
+# Two actions on the death line, off until you switch them on: the one labelled loot takes the coins, the one
+# labelled killxp asks MUME for your experience (`gi` of Looting). `aloot` and `axp` switch them on, `noloot` and
+# `noxp` off.
+#action >-loot is dead! R.I.P.=get all.coins all.corpse
+#action >-killxp R.I.P.=gi
+#alias aloot=#action +loot
+#alias noloot=#action -loot
+#alias axp=#action +killxp
+#alias noxp=#action -killxp

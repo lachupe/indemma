@@ -209,7 +209,7 @@ func setup(land_material: ShaderMaterial) -> void:
 
 func _mesh(arrays: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.custom_aabb = AABB(Vector3(0.0, -REACH, 0.0), Vector3(TILE, REACH * 2.0, TILE))
 	return mesh
 

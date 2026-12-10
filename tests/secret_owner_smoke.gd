@@ -21,7 +21,7 @@ func made_up() -> MapCatalogue:
 	add(map, "2", Vector3i(1, 0, 0), {"west": "*1"})
 	add(map, "3", Vector3i(0, 0, -1), {"up": "1"})
 	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
-	BakedEdges.install(map, {"exit_doors": {"1:east": secret, "2:west": secret, "1:down": secret}})
+	BakedFixture.edge_rows(map, {"exit_doors": {"1:east": secret, "2:west": secret, "1:down": secret}})
 	var row: Dictionary = {"key": "1:east|2:west", "kind": "door", "states": ["open", "closed"], "leaf": {"kind": "slab", "hinge": "a"},
 		"faces": {"a": {"room": "1", "dir": "east", "secret": true, "cover": {"of": "wall"}},
 			"b": {"room": "2", "dir": "west", "secret": true, "cover": {"of": "wall"}}}}

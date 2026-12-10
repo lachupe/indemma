@@ -18,7 +18,7 @@ const STONE: String = "stone"
 const TIMBER: String = "timber"
 const GRAINS: Dictionary[String, int] = {ROCK: 0, STONE: 0, GRAVEL: 1, TIMBER: 2}
 
-## The land's pictures (WorldTerrain.MOUNTAIN_MAPS), by the shader parameter they go to.
+## The mountain pack.s pictures, by the shader parameter they go to.
 const MAPS: Dictionary[String, String] = {
 	"rock_map": "res://assets/mountain/rock_albedo_height.png",
 	"gravel_map": "res://assets/mountain/scree_albedo_height.png",

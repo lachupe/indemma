@@ -14,6 +14,9 @@ import status_store
 PORT = 8583
 BIND = "127.0.0.1"
 FRESH_SECONDS = 60
+RELOAD_SECONDS = 15
+LIVE_SECONDS = 5
+STALL_MINUTES = 3
 SINCE_HOURS = 24
 STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
@@ -70,6 +73,8 @@ details[open] > summary::before { content: "▾ "; }
 .meter.warn .track2 i { background: #f18a59; }
 .meter.crit .track2 i { background: var(--warn); }
 .alert { color: var(--warn); font-weight: 600; }
+button { font: inherit; padding: 0.15rem 0.6rem; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.busy-line { font-size: 0.8rem; border-top: 1px solid var(--grid); padding: 0.1rem 0; overflow-wrap: anywhere; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
 .card { border: 1px solid var(--grid); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
 .dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; background: var(--idle); }
@@ -96,10 +101,12 @@ const all = [...document.querySelectorAll("details")];
 all.forEach((d, i) => { if (open.has(i)) d.open = true;
   d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
 const y = sessionStorage.getItem(key + "-y"); if (y) window.scrollTo(0, +y);
+const again = (full) => { sessionStorage.setItem(key + "-y", window.scrollY); location.replace(full ? "/?now" : "/"); };
+document.getElementById("refresh").addEventListener("click", () => again(true));
 let left = %d;
 const told = document.getElementById("fresh");
 setInterval(() => { left -= 1; told.textContent = "refreshes in " + Math.max(left, 0) + " s";
-  if (left <= 0) { sessionStorage.setItem(key + "-y", window.scrollY); location.reload(); } }, 1000);
+  if (left <= 0) again(false); }, 1000);
 """
 
 
@@ -183,6 +190,25 @@ def machines(board: dict, now: datetime.datetime) -> str:
                          "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
                          "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else ""))
         out += [f'<div class="alert">⚠ {e(alert)}</div>' for alert in alerts]
+        godots, slots = one.get("godots"), one.get("slots") or {}
+        stalled = (godots is not None and slots.get("waiting") and slots.get("limit") and len(godots) < slots["limit"]
+                   and slots.get("longest_wait", 0) >= STALL_MINUTES)
+        if stalled:
+            out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
+                       f'while {slots["limit"] - len(godots)} of {slots["limit"]} are free</div>')
+            out += [f'<div class="busy-line"><b>holds a slot</b> {h["minutes"]} min, {h["gb"]} GB: <span class="dim">{e(h["what"])}</span></div>'
+                    for h in slots.get("holders", [])]
+        if godots is not None:
+            limit = slots.get("limit")
+            waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
+            out.append(f'<div class="meter"><span>Godot</span><div class="track2"><i style="width:{min(100, len(godots) / limit * 100) if limit else 0:.0f}%"></i></div>'
+                       f'<span class="dim">{len(godots)}{f" of {limit} slots" if limit else " running"}{e(waiting)}</span></div>')
+            out += [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
+                    for g in godots]
+        out += [f'<div class="busy-line"><b>job</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(status_board.brief(j.get("what", ""), 60))}</span></div>'
+                for j in one.get("jobs", [])]
+        if one.get("package"):
+            out.append(f'<div class="busy-line"><b>package</b> {e(status_board.brief(one["package"], 90))}</div>')
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
@@ -323,7 +349,8 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 12) -> str:
+def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 12,
+         collected: datetime.datetime | None = None) -> str:
     found = status_board.blocks(board, now, since, rows)
     head, rest = found[0][1], found[1:]
     drawn = ("machines", "waits-on-you", "tickets", "tracks", "landing", "sessions", "landings")
@@ -334,38 +361,45 @@ def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = 
            f"<header><h1>{e(head[0]) if head else 'Indemma status'}</h1><nav>"]
     out += [f'<a href="#{name}">{name}</a>' for name in drawn]
     out += [f'<a href="#{anchor(title)}">{e(title.split("(")[0].split(":")[0].strip())}</a>' for title, _ in rest]
-    out.append(f'</nav><span class="dim" id="fresh">refreshes every {FRESH_SECONDS} s</span></header>')
+    age = f"tickets and branches read {int((now - collected).total_seconds())} s ago; " if collected else ""
+    out.append(f'</nav><span class="dim">{age}<span id="fresh">refreshes every {RELOAD_SECONDS} s</span></span> '
+               '<button id="refresh" type="button">Refresh now</button></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
     out += [machines(board, now), tiles(board, now), waits(board), tickets(board),
             f'<div class="split">{tracks(board, now)}{glass(board)}</div>', sessions(board, now), landings(board, now, rows)]
     for title, said in rest:
         kind = ' class="lost"' if title.startswith("lost") else ""
         out.append(f'<section id="{anchor(title)}"{kind}><h2>{e(title)}</h2><pre>{e(chr(10).join(said))}</pre></section>')
-    out.append(f"<script>{SCRIPT % FRESH_SECONDS}</script></body></html>")
+    out.append(f"<script>{SCRIPT % RELOAD_SECONDS}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
 class Source:
-    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS):
-        self.collect, self.rows, self.fresh = collect, rows, fresh
+    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS):
+        self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
         self.lock = threading.Lock()
+        self.board: tuple[datetime.datetime, dict] | None = None
         self.made: tuple[datetime.datetime, str] | None = None
 
-    def text(self) -> str:
+    def text(self, force: bool = False) -> str:
         with self.lock:
             now = status_store.now()
-            if not self.made or (now - self.made[0]).total_seconds() >= self.fresh:
-                self.made = (now, page(self.collect(), now, now - datetime.timedelta(hours=SINCE_HOURS), self.rows))
+            if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
+                self.board, self.made = (now, self.collect()), None
+            if not self.made or (now - self.made[0]).total_seconds() >= self.quick:
+                board = self.live(self.board[1]) if self.live else self.board[1]
+                self.made = (now, page(board, now, now - datetime.timedelta(hours=SINCE_HOURS), self.rows, collected=self.board[0]))
             return self.made[1]
 
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path.split("?")[0] != "/":
+            path, _, query = self.path.partition("?")
+            if path != "/":
                 self.send_error(404)
                 return
-            body = source.text().encode()
+            body = source.text(force="now" in query.split("&")).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

@@ -6,11 +6,17 @@ const HELD: StringName = &"edge_doors"
 const LOOK: String = "look"
 
 var faces: Dictionary = {}
+var rows: WorldRows = null
 
 static func of_table(table: Dictionary) -> EdgeDoors:
 	var made := EdgeDoors.new()
 	var section: Variant = table.get(SECTION, {})
 	made.faces = section if section is Dictionary else {}
+	return made
+
+static func of_rows(table: WorldRows) -> EdgeDoors:
+	var made := EdgeDoors.new()
+	made.rows = table
 	return made
 
 static func install(catalogue: MapCatalogue, table: Dictionary) -> EdgeDoors:
@@ -24,10 +30,10 @@ static func of(catalogue: MapCatalogue) -> EdgeDoors:
 	return catalogue.get_meta(HELD) as EdgeDoors
 
 func has(id: String, direction: String) -> bool:
-	return faces.has(id + ":" + direction)
+	return rows.has(SECTION, id + ":" + direction) if rows != null else faces.has(id + ":" + direction)
 
 func door(id: String, direction: String) -> Dictionary:
-	return faces.get(id + ":" + direction, {})
+	return rows.row(SECTION, id + ":" + direction) if rows != null else faces.get(id + ":" + direction, {})
 
 func look_at(id: String, side: int) -> String:
 	if side < 0 or side >= Grid.SIDES.size():

@@ -158,6 +158,7 @@ var last_frame: Dictionary = {}
 ## How long the frames held the main thread, a minute at a time (HeldMeter; PERF.50 (c)): every frame closed is added,
 ## and the minute's line goes to the log among the long frames.
 var meter: HeldMeter = HeldMeter.new()
+var delays: DelayMeter = DelayMeter.new()
 ## Whether the root viewport's GPU time is measured (watch(): not headless).
 var _gpu_measured: bool = false
 ## Noted work (scopes), by owner, in microseconds: attributed, not budgeted.
@@ -221,31 +222,43 @@ var _frame_waits: Dictionary = {}
 var long_frames: int = 0
 var longest_usec: int = 0
 
-## Starts each frame at the tree's process_frame and measures its work up to RenderingServer's frame_pre_draw (the
-## header). Bound methods, not lambdas, so that the connections hold no reference to the budget; unwatch() undoes it.
 func watch(tree: SceneTree) -> void:
 	unwatch()
 	_tree = tree
 	if tree != null:
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
+		RenderingServer.frame_post_draw.connect(_on_post_draw)
 		main_waits.start()
+		if tree.root != null:
+			tree.root.window_input.connect(_on_window_input)
 		if tree.root != null and DisplayServer.get_name() != "headless":
-			# The root viewport's GPU time (PERF.53): every frame's, for the meter's minute line and each long frame's
-			# gpu_ms; one pair of GPU timestamps a frame. Headless nothing draws: not measured.
 			RenderingServer.viewport_set_measure_render_time(tree.root.get_viewport_rid(), true)
 			_gpu_measured = true
 
 func unwatch() -> void:
 	if _tree != null and is_instance_valid(_tree) and _tree.process_frame.is_connected(_on_process_frame):
 		_tree.process_frame.disconnect(_on_process_frame)
+	if _tree != null and is_instance_valid(_tree) and _tree.root != null and _tree.root.window_input.is_connected(_on_window_input):
+		_tree.root.window_input.disconnect(_on_window_input)
 	if RenderingServer.frame_pre_draw.is_connected(_on_pre_draw):
 		RenderingServer.frame_pre_draw.disconnect(_on_pre_draw)
+	if RenderingServer.frame_post_draw.is_connected(_on_post_draw):
+		RenderingServer.frame_post_draw.disconnect(_on_post_draw)
 	main_waits.stop()
 	_tree = null
 
 func _on_process_frame() -> void:
 	roll()
+	if not RenderingServer.render_loop_enabled:
+		delays.unseen()
+
+func _on_window_input(event: InputEvent) -> void:
+	if (event is InputEventKey and not event.is_echo()) or event is InputEventMouseButton:
+		delays.input(Time.get_ticks_usec(), Engine.get_process_frames())
+
+func _on_post_draw() -> void:
+	delays.drawn(Time.get_ticks_usec())
 
 func _on_pre_draw() -> void:
 	_drawn_at = Time.get_ticks_usec()
@@ -595,7 +608,11 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
+		minute.merge(delays.summary())
 		_lines.append(JSON.stringify(minute))
+		var slow: String = delays.warning()
+		if not slow.is_empty():
+			print(slow)
 	# The thread's own clock is read as the next frame rolls (roll() calls this first): this frame's share of it.
 	if _ran_at_start >= 0 and (work_usec > LONG_FRAME_USEC or frame_usec > long_frame_usec()):
 		var clock: PackedInt64Array = end_clock if end_clock.size() >= 2 else thread_clock()

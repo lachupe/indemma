@@ -86,7 +86,7 @@ const int COVER_LAYER_PLANKS = 23;
 const int COVER_LAYER_ELVEN_PAVING = 24;
 const int COVER_LAYER_CAVE_ROCK = 25;
 const int COVER_LAYER_STRAW = 26;
-const int COVER_LAYER_SPARE = 27;
+const int COVER_LAYER_SNOW = 27;
 const int COVER_ELVEN_PAVING_LAYER = 24;
 const float COVER_SIZE_SHARE[4] = float[4](0.0, 0.08, 0.3, 0.85);
 const float COVER_BLOOM_STRENGTH[2] = float[2](0.5, 1.0);
@@ -128,6 +128,12 @@ const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
 uniform float cover_held_tables[363];
 float cover_table(int row, int at) {
 	return cover_held_tables[(row == 9 ? 195 : 0) + at];
+}
+#elif CURRENT_RENDERER != RENDERER_COMPATIBILITY
+uniform vec4 cover_all_tables[306];
+float cover_table(int row, int at) {
+	int i = (row == 1 ? 310 : (row == 2 ? 352 : (row == 3 ? 527 : (row == 4 ? 722 : (row == 5 ? 738 : (row == 6 ? 808 : (row == 7 ? 862 : (row == 8 ? 922 : (row == 9 ? 946 : (row == 10 ? 1114 : (row == 11 ? 1120 : (row == 12 ? 1135 : (row == 13 ? 1141 : (row == 14 ? 1191 : 0)))))))))))))) + at;
+	return cover_all_tables[i >> 2][i & 3];
 }
 #else
 global uniform sampler2D cover_tables;

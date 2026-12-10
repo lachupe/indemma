@@ -53,6 +53,9 @@ static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3)
 		return 0.0
 	return 1.0 - smoothstep(CORE * cone.y, cone.y, cone.x)
 
+static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector3, in_the_way: float) -> float:
+	return amount(eye, figure, radius, point) * (1.0 - in_the_way)
+
 ## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
 ## (never up or down), tested along the line every couple of units, from the eye itself (a lid the camera is under or inside
 ## always counts) to the figure. A lid behind the figure or beside the cone is not in it (MapRoof.blocks()).
@@ -66,5 +69,25 @@ static func covers_box(eye: Vector3, figure: Vector3, radius: float, box: AABB) 
 		var reach: float = radius * (AT_EYE + share)
 		var widened := AABB(box.position - Vector3(reach, 0.0, reach), box.size + Vector3(reach, 0.0, reach) * 2.0)
 		if widened.has_point(eye.lerp(figure, share)):
+			return true
+	return false
+
+static func covers_span(eye: Vector3, figure: Vector3, radius: float, from: Vector3, to: Vector3) -> bool:
+	if radius <= 0.0:
+		return false
+	var start := Vector2(eye.x, eye.z)
+	var end := Vector2(figure.x, figure.z)
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var far: float = radius * (AT_EYE + 1.0)
+	if start.distance_to(end) < 0.001:
+		return Geometry2D.get_closest_point_to_segment(end, a, b).distance_to(end) <= far
+	var across: Vector2 = (end - start).normalized().orthogonal()
+	var near: float = radius * AT_EYE
+	var outline := PackedVector2Array([start - across * near, start + across * near, end + across * far, end - across * far])
+	if Geometry2D.is_point_in_polygon(a, outline) or Geometry2D.is_point_in_polygon(b, outline):
+		return true
+	for corner: int in range(outline.size()):
+		if Geometry2D.segment_intersects_segment(a, b, outline[corner], outline[(corner + 1) % outline.size()]) != null:
 			return true
 	return false

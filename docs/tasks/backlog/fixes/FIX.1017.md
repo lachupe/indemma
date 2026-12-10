@@ -1,11 +1,14 @@
 ---
 id: "FIX.1017"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "30003d975ba5 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1017 — Shipped keys: R replies, F flees; the reply field picks the name with Up and Down
@@ -44,9 +47,11 @@ Design: docs/tasks/client-language/design-1209.md. After FEAT.575 (it moves the 
 
 ## Handoff / resume
 
-Updated: 2026-12-09 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: build on main once FEAT.575 has landed
-Blockers / unverified: FEAT.575
+Updated: 2026-12-10 CET
+Commit: branch fix/keys-reply-1017 (cut from pkg15/client)
+Implemented: `R=#reply` and `F=flee` in data/config/system/keys.txt, `Alt+R` gone; PromptField.step_whom() and Up/Down
+in both boxes of a tell; the guide's two lines, the player guide's table and the core template's comment follow.
+Validation: tests/last_teller_smoke.gd extended (R, Up/Down, F, letters while the field has the focus); not run when
+written: the landing package held arch's Godot slots. Lint and JSON checks pass.
+Next action: run last_teller_smoke and the gate once the package has landed, then hand over
+Blockers / unverified: the test run

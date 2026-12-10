@@ -1,13 +1,15 @@
 ---
 id: "FIX.314"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.314"
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
+landed: "141aade6be2e 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.314 (no pictures)"
+prove_by: "closer_sight_smoke"
 ---
 
 # FIX.314 — A closed side must read as closed from the camera: Valley Side's south line disappears
@@ -42,6 +44,7 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+- 2026-12-10, the user (Bug Fixes session's question): a piece that closes a side and is drawn as leaves (a thicket) fades like a wall in the camera-figure cone, never removed: "Fade like walls". One sight rule for every closer (the wall's near-fade opacity); MAPEDIT.877's figure stays visible through the faded thicket. Cause B of <storage>/tmp/hunt/sides/advice.md (side_draw.gd LEAFY drawn through Palette.foliage(), whose leaves are left out in the cone). Causes A (any kind may close a side), C (fords barred: 3,123 openings), D (heaps beside a way window) are bake-side, in the same file.
 
 ## Handoff / resume
 
@@ -54,6 +57,11 @@ Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
 
 Capture rooms: 97453
+
+Slice closer-fade (landed 6791bdf15a, 2026-12-10): the cause was the camera cone, not the bake. A thicket that closes
+a side was drawn as leaves, and leaves between camera and figure were removed outright, so with the camera south the south
+closer vanished. Now a closing piece fades like a wall (screen-door at FADE_OPACITY) and is never removed (ADR 0311, the
+user's "Fade like walls"); fact row side.closer_sight; test closer_sight_smoke.
 
 ## Verification 2026-12-01: failed
 

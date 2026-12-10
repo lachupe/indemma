@@ -232,6 +232,7 @@ class Place:
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
+    outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
 
@@ -263,7 +264,8 @@ class Place:
         return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and r.covered]
 
     def open_on(self, storey):
-        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and not r.covered]
+        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and not r.covered] \
+            + [r for r in self.outside.values() if r.storey == storey]
 
 
 ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
@@ -271,15 +273,46 @@ ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 
 def end_of(place, k, other, step):
     """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room across that side,
-    OPEN_END a room under the open sky across it, OUT_END anything else (another frame, a void, a room not across that side: the way
-    ends blind past the side)."""
+    OPEN_END a room under the open sky across it, of the frame or the outside cell of a way out of the frame (place.outside,
+    frame_land.frame_ways_out()), OUT_END where nothing lies across that side (a void, a room of the frame not across it, a way out
+    whose outside cell a room of the frame holds): the way ends blind past the side."""
     r, o = place.rooms[k], place.rooms.get(str(other))
-    if o is None or o.shell or o.storey != r.storey or o in place.voids:
+    if o is None:
+        return OPEN_END if (k, (int(step[0]), int(step[1]))) in place.outside else OUT_END
+    if o.shell or o.storey != r.storey or o in place.voids:
         return OUT_END
     side = shared_side(r, o)
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+def across(place, k, other, step):
+    """The room a way of shell room `k` across its side `step` to `other` meets: `other` where the place holds it, else its way out's
+    outside cell (place.outside), else None."""
+    o = place.rooms.get(str(other))
+    return o if o is not None else place.outside.get((k, (int(step[0]), int(step[1]))))
+
+
+def outside_of(room: Room, side) -> Room:
+    """The outside cell past side `side` of shell room `room` (frame_land.outside_box()): a cell deep, the side wide, on the room's storey
+    and floor, under the open sky whatever the room beyond it, as the game's surround lays it (InstanceSurround.way_tiles())."""
+    from bake import sky
+    dx, dy = STEP[side]
+    west = room.west + (room.width if dx > 0 else -1.0 if dx < 0 else 0.0)
+    south = room.south + (room.height if dy > 0 else -1.0 if dy < 0 else 0.0)
+    return Room("%s:%s" % (room.id, side), "", "", west, south, 1.0 if dx else room.width, 1.0 if dy else room.height, room.storey, room.floor,
+                "", "built", False, sky=sky.OPEN)
+
+
+def stand_outside(place, rows, edges) -> None:
+    """place.outside: {(shell room, step): outside_of()} of every way out of the frame a shell room has (frame_land.frame_ways_out(), the
+    one rule): end_of() ends the way in a mouth onto it, as into a room of the frame under the open sky. Not one of place.rooms: it is
+    no room of the map."""
+    from bake import frame_land
+    for k, side in frame_land.frame_ways_out(rows, edges):
+        if k in place.rooms and place.rooms[k].shell:
+            place.outside[(k, STEP[side])] = outside_of(place.rooms[k], side)
 
 
 def shared_side(a: Room, b: Room):
@@ -736,4 +769,5 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
                 side = shared_side(a, b)
                 if side:
                     place.ribs.append((a.id, b.id, side))
+    stand_outside(place, rows, mine)
     return place

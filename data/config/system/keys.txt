@@ -1,0 +1,179 @@
+# The shipped keys (docs/tasks/client-language/spec.md). Every key, click and menu entry runs a command line; a word
+# without # goes to MUME, a #command is the client's. This file is the system level: always read, under the player's
+# core.txt and the character's file, which win. Every key the game reacts to is here, and each can be rebound.
+#
+# When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
+# all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told
+# the release).
+#
+# Walking: the keypad by compass, the letters by the camera (first and third person).
+#bind Keypad 8=north
+#bind Keypad 4=west
+#bind Keypad 2=south
+#bind Keypad 6=east
+#bind Keypad 7=up
+#bind Keypad 1=down
+#bind W=#walk forward
+#bind Shift+W=#walk forward
+#bind A=#walk left
+#bind Shift+A=#walk left
+#bind S=#walk back
+#bind Shift+S=#walk back
+#bind D=#walk right
+#bind Shift+D=#walk right
+#bind E=#walk up
+#bind Shift+E=#walk up
+#bind Q=#walk down
+#bind Shift+Q=#walk down
+# A ghost looks ahead while Alt is held; letting go of Alt brings it home (and any key held is let go when the window
+# loses the keyboard, so a ghost is never left out).
+#bind release:Alt=#ghost home
+#bind Alt+Keypad 8=#ghost north
+#bind Alt+Keypad 4=#ghost west
+#bind Alt+Keypad 2=#ghost south
+#bind Alt+Keypad 6=#ghost east
+#bind Alt+Keypad 7=#ghost up
+#bind Alt+Keypad 1=#ghost down
+#bind Alt+W=#ghost forward
+#bind Alt+A=#ghost left
+#bind Alt+S=#ghost back
+#bind Alt+D=#ghost right
+#bind Alt+E=#ghost up
+#bind Alt+Q=#ghost down
+# Out of a fight: escape one way with Shift, escape on keypad 5, flee on keypad 0 whatever else is held.
+#bind Shift+Keypad 8=escape north
+#bind Shift+Keypad 4=escape west
+#bind Shift+Keypad 2=escape south
+#bind Shift+Keypad 6=escape east
+#bind Shift+Keypad 7=escape up
+#bind Shift+Keypad 1=escape down
+#bind F=flee
+#bind Keypad 0=flee
+#bind Shift+Keypad 0=flee
+#bind Alt+Keypad 0=flee
+#bind Keypad 5=escape
+#bind Shift+Keypad 5=escape
+#bind Alt+Keypad 5=escape
+# Space flees when let go; held, a left click escapes towards the room clicked instead (and then it does not flee).
+#bind hold:Space=#aim flee
+#bind Keypad 9=look
+#bind Keypad Period=score
+# Doors: Ctrl with a keypad direction opens, with Shift as well closes, by the door's word ($map.door.DIR: the map's
+# name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5: the
+# current door, $door (before one is picked, $map.door: the room's secret door, else `exit`). Ctrl+Alt with a keypad
+# direction makes that door the current one (`#var door=$map.door.west west`: `thornyshrubs west`), as powwow's
+# Shift+keypad did; Shift+keypad is escape here (FEAT.400).
+#bind Ctrl+Keypad 8=open $map.door.north north
+#bind Ctrl+Keypad 4=open $map.door.west west
+#bind Ctrl+Keypad 2=open $map.door.south south
+#bind Ctrl+Keypad 6=open $map.door.east east
+#bind Ctrl+Keypad 7=open $map.door.up up
+#bind Ctrl+Keypad 1=open $map.door.down down
+#bind Ctrl+Keypad 5=open $door
+#bind Ctrl+Shift+Keypad 8=close $map.door.north north
+#bind Ctrl+Shift+Keypad 4=close $map.door.west west
+#bind Ctrl+Shift+Keypad 2=close $map.door.south south
+#bind Ctrl+Shift+Keypad 6=close $map.door.east east
+#bind Ctrl+Shift+Keypad 7=close $map.door.up up
+#bind Ctrl+Shift+Keypad 1=close $map.door.down down
+#bind Ctrl+Shift+Keypad 5=close $door
+#bind Ctrl+Alt+Keypad 8=#var door=$map.door.north north
+#bind Ctrl+Alt+Keypad 4=#var door=$map.door.west west
+#bind Ctrl+Alt+Keypad 2=#var door=$map.door.south south
+#bind Ctrl+Alt+Keypad 6=#var door=$map.door.east east
+#bind Ctrl+Alt+Keypad 7=#var door=$map.door.up up
+#bind Ctrl+Alt+Keypad 1=#var door=$map.door.down down
+# The fight: Tab the next target (in the command line it completes the word), F1-F10, F12 and 1-4 the action bar's cells; F11 reports a bug.
+# Tab is read ahead of the windows (global), or it would move the focus from control to control.
+#bind global:Tab=#target next
+#bind global:Shift+Tab=#target prev
+#bind global:Ctrl+Tab=#target ally
+#bind text:Tab=#complete
+#bind 1=#slot 1
+#bind 2=#slot 2
+#bind 3=#slot 3
+#bind 4=#slot 4
+#bind F1=#slot 1
+#bind F2=#slot 2
+#bind F3=#slot 3
+#bind F4=#slot 4
+#bind F5=#slot 5
+#bind F6=#slot 6
+#bind F7=#slot 7
+#bind F8=#slot 8
+#bind F9=#slot 9
+#bind F10=#slot 10
+#bind F12=#slot 12
+#bind Shift+F9=#rescue worst
+# The followers' orders go to whom the order bar addresses ($follower).
+#bind Ctrl+F1=order $follower assist
+#bind Ctrl+F2=order $follower hit $target
+#bind Ctrl+F3=order $follower kill $target
+#bind Ctrl+F4=order $follower bash $target
+#bind Ctrl+F9=order $follower rescue $me
+#bind Ctrl+F12=order $follower stand
+# The interface.
+#bind Enter=#window line
+# Keypad Enter held shows MUME's `stat` in the lower right, also while typing (FEAT.479; the user: "I had keypad enter
+# for that"): `stat` is asked on the press; it stays at least 3 s, goes on the release, and at most after 8 s.
+#bind Keypad Enter=#peek stat
+#bind Escape=#back
+#bind V=#view next
+#bind Shift+V=#view prev
+#bind Comma=#turn left
+#bind Left=#turn left
+#bind Period=#turn right
+#bind Right=#turn right
+#bind M=#window map
+#bind Shift+M=#window map
+# Lists a key cycles through (FEAT.478): `#cycle NAME` on a key. A tap toggles the current option and the last other
+# one chosen; with the modifier held each further tap steps through the list (a strip shows it), and letting the
+# modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world or
+# the opened-up log), the mood, the spellcasting effort, the alertness. The three modes ship with no key.
+#list view=world, log
+#list mood=wimpy, normal, aggressive, berserk
+#list cast=quick, fast, normal, careful, thorough
+#list alert=normal, paranoid
+#bind Ctrl+T=#cycle view
+#bind I=#window inventory
+#bind Shift+I=#window inventory
+#bind P=#window sheet
+#bind Shift+P=#window sheet
+# MUME's stat in the lower right while held, as Keypad Enter (FEAT.479; the user, 2026-12-04: "keep both"). The modes
+# are `#change mood aggressive`, `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them
+# (FEAT.413). `#change wimpy 999` (flee at the first blow; the hero frame's button after the hit-point bar, FEAT.512)
+# ships unbound as well; a click on the hit-point bar sets the wimpy to the hit points under the pointer.
+#bind Ctrl+P=#peek stat
+#bind Ctrl+Shift+E=#dev editor
+#bind Ctrl+Shift+B=#dev mobs
+#bind dialog:Escape=#dismiss
+#bind text:Escape=#leave
+# The keys and aliases window from anywhere, whatever else is bound (the way back from a binding gone wrong; Settings ›
+# Keys and aliases › Reset to defaults by mouse as well).
+#bind global:Ctrl+Shift+Escape=#window keys
+# Alt held alone reveals: the times of the Transcript's and the Log's lines at once (FEAT.485), the keys and notes of
+# the HUD's controls after Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
+#bind Alt=#peek reveal
+# Ctrl held frees the pointer while the view looks (first person), to click a window.
+#bind hold:Ctrl=#pointer
+# Clicks on things of the room: one click selects (what the cards show), a double click acts, Right examines.
+#bind Left on mob=#select $mob
+#bind Double Left on mob=#target $mob
+#bind Left on player=#select $player
+#bind Double Left on player=#target $player
+#bind Right on mob=#examine $mob
+#bind Right on player=#examine $player
+#bind Left on item=#select $item
+#bind Right on item=#examine $item
+#bind Double Left on item=#take $item
+# A click on a door's leaf or doorway makes it the current door, as Ctrl+Alt with its keypad direction does (FIX.695).
+#bind Left on door=#var door=$door $dir
+# Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
+#bind Alt+T=#tellto
+#bind R=#reply
+#bind G=#prompt gtell: tell group $0
+#bind Alt+N=#prompt narrate: narrate $0
+#bind Alt+G=#prompt target: #var target=$0
+#bind Alt+O=#prompt door: #var door=$0
+#bind Alt+P=#prompt wimpy: wimpy $0
+#bind F11=#prompt bug report: #createticket $0

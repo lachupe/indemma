@@ -51,7 +51,7 @@ extends SceneTree
 # is not the same as what it costs alone (a class hidden uncovers what was behind it).
 #
 # Lines: `FC room=... row=... wall=.. cpu=.. gpu=.. prims=.. vis_prims=.. shadow_prims=.. draws=.. vis_draws=..
-# shadow_draws=.. objects=.. n=..` (medians over the frames of --measure seconds), `FC census ...`, `FC done`.
+# shadow_draws=.. objects=.. n=..` (medians over the frames of --measure seconds), `FC census ...`, `FC levels ...`, `FC done`.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -304,6 +304,7 @@ func collect() -> void:
 func census(most: int) -> void:
 	var by_class: Dictionary = {}
 	var by_sig: Dictionary = {}
+	var without: Dictionary = {}
 	for kind: String in groups:
 		for geo: GeometryInstance3D in groups[kind]:
 			var tris: int = 0
@@ -319,6 +320,13 @@ func census(most: int) -> void:
 			if mesh != null:
 				tris = triangles(mesh) * instances
 				lods = int(_lods.get(mesh.get_instance_id(), 0))
+				var why: StringName = FarLevels.without(mesh) if lods == 0 else &""
+				if why != &"":
+					var tally: Array = without.get("%s %s" % [why, kind], [{}, 0, 0])
+					(tally[0] as Dictionary)[mesh.get_instance_id()] = true
+					tally[1] += 1
+					tally[2] += tris
+					without["%s %s" % [why, kind]] = tally
 			var casts: int = int(geo.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 			for pair: Array in [[by_class, kind], [by_sig, "%s | %s | %s/%s" % [kind, geo.get_class(), signature(geo), strip(str(geo.name))]]]:
 				var table: Dictionary = pair[0]
@@ -338,6 +346,18 @@ func census(most: int) -> void:
 			var row: Array = table[key]
 			print("FC census room=%s %s=%s nodes=%d instances=%d tris=%d casters=%d caster_tris=%d with_lods=%d%s" % [room, pair[0], key, row[0], row[5], row[1], row[2], row[3], row[4],
 				(" e.g. " + str(row[6])) if pair[0] == "group" else ""])
+	var all: Dictionary = {}
+	for key: String in without:
+		var tally: Array = without[key]
+		var why: String = key.get_slice(" ", 0)
+		var sum: Array = all.get(why, [{}, 0, 0])
+		(sum[0] as Dictionary).merge(tally[0])
+		sum[1] += int(tally[1])
+		sum[2] += int(tally[2])
+		all[why] = sum
+		print("FC levels room=%s without=%s class=%s meshes=%d nodes=%d tris=%d" % [room, why, key.get_slice(" ", 1), (tally[0] as Dictionary).size(), tally[1], tally[2]])
+	for why: String in all:
+		print("FC levels room=%s without=%s class=ALL meshes=%d nodes=%d tris=%d" % [room, why, (all[why][0] as Dictionary).size(), all[why][1], all[why][2]])
 	var shadowed: int = 0
 	for light: Light3D in lights:
 		if light.is_visible_in_tree() and light.shadow_enabled:

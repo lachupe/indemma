@@ -67,19 +67,17 @@ func send(text: String, echo_line: bool = true) -> bool:
 func _send(text: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
-	# MUME does not echo player input, so a local echo is what makes the transcript read as a conversation. Suppressed
-	# while MMapper reports echo off, which is how it signals password entry.
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	if echoing and echo_line and echo.is_valid():
 		echo.call("> " + text)
-	# Every command is one more prompt to come, and a look at something here is answered with its description, which
-	# the collector's capture files; a step is told to the action model and the navigator. Not while a password is typed.
 	if echoing:
 		for tap: Callable in taps:
 			tap.call(text)
 	elif on_unechoed.is_valid():
 		on_unechoed.call("")
-	return link().send_command(text)
+	var went: bool = link().send_command(text)
+	DelayMeter.note_sent()
+	return went
 
 func entry_refusal() -> String:
 	return str(world_wait.call()) if world_wait.is_valid() else ""
@@ -105,10 +103,10 @@ func _send_login(text: String, secret: bool) -> bool:
 		return false
 	if not secret and echo.is_valid():
 		echo.call("> " + text)
-	# That an answer went, with the name; of a pass phrase only that one went, never its text (the all-log).
 	if on_unechoed.is_valid():
 		on_unechoed.call("" if secret else text)
 	var went: bool = link().send_command(text)
+	DelayMeter.note_sent()
 	if went and player_sent.is_valid():
 		player_sent.call("")
 	return went
@@ -141,12 +139,12 @@ func auto_refusal() -> String:
 func note_auto(said: String, source: String) -> bool:
 	return auto_commands != null and auto_commands.note(said, source)
 
-## A package to MMapper. Refused (false) unless the link is open; no notice, as the callers have none today.
 func send_package(package: String, payload: Variant = null) -> bool:
 	var current: MumeLink = link()
 	if current == null or not current.is_open():
 		return false
 	current.send_package(package, payload)
+	DelayMeter.note_sent()
 	return true
 
 ## The guard of a send: true when it may go, else the notice is written.

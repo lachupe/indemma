@@ -507,6 +507,39 @@ class GodotSlot(unittest.TestCase):
         first_end = min(e[(f"{prefix}{i}", "end")] for i in range(n))
         return starts[-1] < first_end
 
+    def queue_behind_a_holder(self, **env):
+        """A 10 GB holder runs; a 12 GB command and then a 1 GB one queue behind it, with room for the small one only."""
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")
+        self.limit(6)
+        self.peaks(holder=9000, big=11000, small=800)
+        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "10", **env}
+
+        def run(name, seconds):
+            body = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; sleep {seconds}; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
+            return self.start("sh", "-c", body, "_", "--headless", "--script", f"tests/{name}.gd", **env)
+
+        holder = run("holder", 4)
+        deadline = time.time() + 10
+        while not self.log.exists():
+            self.assertLess(time.time(), deadline, "the holder never started")
+            time.sleep(0.05)
+        big = run("big", 0.2)
+        self.until_waiting(1)
+        time.sleep(0.6)
+        small = run("small", 0.2)
+        self.finish(holder, big, small)
+        return self.events()
+
+    def test_a_waiter_that_fits_starts_past_one_the_memory_rule_refuses(self):
+        got = self.queue_behind_a_holder()
+        self.assertLess(got[("small", "start")], got[("holder", "end")], "the small command waited behind the refused one")
+        self.assertGreaterEqual(got[("big", "start")], got[("holder", "end")], "the big command started into memory it had no room in")
+
+    def test_a_refused_waiter_holds_the_line_again_once_it_was_passed_long_enough(self):
+        got = self.queue_behind_a_holder(GODOT_SLOT_PASS_S="0")
+        self.assertGreaterEqual(got[("small", "start")], got[("big", "start")], "the small command passed a waiter that holds the line")
+
     def test_each_command_is_charged_its_measured_peak_within_the_budget(self):
         self.limit(6)
         self.peaks(small=2000, big=10000)
@@ -569,8 +602,12 @@ class GodotSlot(unittest.TestCase):
 
     def test_an_exclusive_waiter_holds_no_slot_while_it_waits(self):
         self.limit(2)
-        first = self.marked("first", 2.0)
-        time.sleep(0.4)
+        release = self.log.with_name("release")
+        first = self.start("sh", "-c", f'echo "first start 0" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done')
+        deadline = time.time() + 10
+        while not self.log.exists():
+            self.assertLess(time.time(), deadline, "the first job never started")
+            time.sleep(0.02)
         whole = self.marked("whole", 0.1, "--exclusive")
         self.until_waiting(1)
         time.sleep(0.5)
@@ -585,6 +622,7 @@ class GodotSlot(unittest.TestCase):
             finally:
                 os.close(fd)
         self.assertEqual(free, 1, "only the first job may hold a slot")
+        release.touch()
         self.finish(first, whole)
 
     def package_up(self, **env):

@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import urllib.parse
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
@@ -227,11 +228,22 @@ class Tx:
         return [r[0] for r in self.db.execute("SELECT call FROM made WHERE step=? AND kind=? AND key=? ORDER BY call", (step, kind, key))]
 
 
+class NoStore(RuntimeError):
+    pass
+
+
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, create=True):
         folder = os.path.dirname(os.path.abspath(path))
-        os.makedirs(folder, exist_ok=True)
         self.path = path
+        if not create:
+            if not os.path.isfile(path):
+                raise NoStore("no piece store at %s: this checkout has not baked" % path)
+            self.db = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path)), uri=True, isolation_level=None,
+                                      timeout=BUSY_MS / 1000)
+            self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
+            return
+        os.makedirs(folder, exist_ok=True)
         self.db = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
         self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -239,6 +251,9 @@ class Store:
 
     def close(self):
         self.db.close()
+
+    def reader(self):
+        return Tx(self.db, 0)
 
     @contextlib.contextmanager
     def tx(self):

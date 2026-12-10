@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "FEAT.442: the user's page order of 2026-12-06 (<storage>/guide-draft-2/DRAFT.md sections 7 and 8); headlines and footers from PITCH.md section 6 where a page had one; every picture drawn by code (<storage>/guide-final/render3.py, the traveller's notebook style of <storage>/guide-draft-2/render2.py) over the game's own captures, our own work",
+  "source": "FEAT.442: the user's page order of 2026-12-06; rewritten 2026-12-09 from the user's review of every slide (the ticket's record has the words); every picture drawn by code over the game's own captures, our own work",
   "chapters": [
     {
       "id": "arriving",
@@ -30,34 +30,50 @@
     {
       "id": "what_it_gives",
       "chapter": "arriving",
-      "headline": "A visual way to play MUME",
-      "footer": "Everything MUME says is still there. Around it, Indemma draws the world and gives you windows for what you do most.",
+      "headline": "Play MUME as you would play an RPG",
+      "footer": "Most of what you do in MUME can be done here without typing a command.",
       "body": [
-        "A built-in client: you type and read as you always did",
-        "A minimap, drawn as you go",
-        "Windows for the most common actions: shops, guilds, inns, what you carry",
-        "Your group at a glance",
-        "And the world itself, drawn around you"
+        "You walk, fight, trade and loot through the interface: the mouse and a handful of keys",
+        "MUME's own words stay in reach: a Log of the lines that matter",
+        "And the full transcript, on the whole screen if you want it"
       ],
       "picture": "res://assets/guide/what_it_gives.webp"
     },
     {
+      "id": "a_fresh_look",
+      "chapter": "arriving",
+      "headline": "A fresh look at a world you know",
+      "footer": "That is what Indemma is for.",
+      "body": [
+        "The game and its mechanics, shown instead of told",
+        "And above all the world: its terrain, its zones, the lie of the land"
+      ],
+      "picture": "res://assets/guide/a_new_way_to_see.webp"
+    },
+    {
+      "id": "leave_it_behind",
+      "chapter": "arriving",
+      "headline": "Leave what you know at the door",
+      "footer": "Your client, your aliases, your seasoned characters: set them aside for an evening. Learn the game again, and see what you had stopped noticing.",
+      "picture": "res://assets/guide/leave_it_behind.webp"
+    },
+    {
       "id": "how_the_world_is_drawn",
       "chapter": "arriving",
-      "headline": "How the world is drawn",
-      "footer": "One land, made from what MUME already says about each place, then looked over by hand.",
+      "headline": "Built from MUME's own descriptions",
+      "footer": "Much is still rough. Everyone is welcome to help: correct a place, adjust it, enrich it.",
       "body": [
-        "Continuous terrain laid over a real geographic (GIS) map",
-        "Each place built from its name, its description and common lore, read by language models and adjusted by hand",
-        "The main source is MMapper's grid of rooms, with interventions where the grid cannot hold a place"
+        "Every place starts from its name, its description and the lore around it",
+        "Language models read them; then people lay the place out by hand, room by room",
+        "Beneath it lie a real terrain map and MMapper's grid of rooms"
       ],
       "picture": "res://assets/guide/how_the_world_is_drawn.webp"
     },
     {
       "id": "instances",
       "chapter": "arriving",
-      "headline": "Instances: places of their own",
-      "footer": "Where a place cannot lie on the land, it stands apart as a place of its own. You enter it through its portal.",
+      "headline": "Places that do not fit",
+      "footer": "Cities, villages, dungeons, underground halls, even a small cave: each is a place of its own, off the map. You walk in through its entrance: a cave mouth, a city, a house or a hollow trunk drawn small on the land.",
       "picture": "res://assets/guide/instances.webp"
     },
     {
@@ -68,11 +84,16 @@
       "picture": "res://assets/guide/miniatures.webp"
     },
     {
-      "id": "a_new_way_to_see",
+      "id": "land_light_weather",
       "chapter": "arriving",
-      "headline": "A new way to see the map",
+      "headline": "Land, light and weather",
       "footer": "Drawn whole, the map shows much about the world, and often what its authors meant it to be.",
-      "picture": "res://assets/guide/a_new_way_to_see.webp"
+      "body": [
+        "Real terrain: heights and slopes, rivers where the rooms say they run",
+        "Day and night, the seasons and the weather change what you see",
+        "Dungeons, houses and caves have ceilings and a light of their own: try them in first person"
+      ],
+      "picture": "res://assets/guide/land_light_weather.webp"
     },
     {
       "id": "help_the_map_grow",
@@ -105,87 +126,132 @@
       "picture": "res://assets/guide/change_it_later.webp"
     },
     {
+      "id": "two_keyboards",
+      "chapter": "feet",
+      "headline": "One keyboard, two ways to use it",
+      "footer": "Enter starts typing, Escape leaves it. The hotkeys sleep while you type.",
+      "body": [
+        "In the world: clicks and many hotkeys, as in a game",
+        "On the command line and in the transcript: the keypad and your aliases, as in your old client"
+      ],
+      "picture": "res://assets/guide/two_keyboards.webp"
+    },
+    {
       "id": "walking",
       "chapter": "feet",
-      "headline": "W A S D, or the keypad",
-      "footer": "W, A, S, D walk north, west, south and east; E and Q go up and down. The keypad does the same, even while you type.",
+      "headline": "Walk where you look",
+      "footer": "It is a new way to walk MUME. Try it.",
+      "body": [
+        "In first person and from behind, W goes forward, S back, A and D step sideways, E and Q climb and descend",
+        "There is no north key",
+        "Letters on the ground name the ways out, and the minimap's arrow shows where you face"
+      ],
       "picture": "res://assets/guide/walking.webp"
     },
     {
-      "id": "the_interface",
+      "id": "walking_from_above",
       "chapter": "feet",
-      "headline": "Game windows, and your MUD habits",
-      "footer": "Windows as other role-playing games have them, and what MUD players rely on: the room's look, your stats, the fight prompt.",
-      "picture": "res://assets/guide/the_interface.webp"
+      "headline": "From above, W A S D are the compass",
+      "footer": "In the high view W, A, S and D go north, west, south and east. The keypad, or whatever you bind, walks by the compass in every view, even while you type.",
+      "picture": "res://assets/guide/walking_from_above.webp"
     },
     {
       "id": "click_on_anyone",
       "chapter": "feet",
-      "headline": "Left click picks, right click looks",
-      "footer": "A left click makes a creature your target and opens its card. A right click examines it. Tab takes the next one, in MUME's order.",
+      "headline": "The mouse does more than look",
+      "footer": "Tab takes the next target, in MUME's order.",
+      "body": [
+        "Left click picks someone or something; a double click makes it your target",
+        "Right click examines, with what they wear and wield",
+        "Loot lies on the ground to be clicked; a clicked door becomes your current door",
+        "Cards and dialogs carry the actions you know: trade, practise, rent, follow"
+      ],
       "picture": "res://assets/guide/click_on_anyone.webp"
+    },
+    {
+      "id": "words_and_commands",
+      "chapter": "feet",
+      "headline": "Bottom left: MUME's latest lines",
+      "footer": "Text runs where your client always had it. The Log shows the lines that matter and leaves out what the game already draws; Ctrl+T opens the full transcript, every line MUME sends.",
+      "picture": "res://assets/guide/words_and_commands.webp"
     },
     {
       "id": "where_you_are",
       "chapter": "feet",
-      "headline": "The room, in MUME's words",
-      "footer": "The room card, top left: its name, who is here, and the exits as MUME writes them: (east) open, [east] shut.",
+      "headline": "Top left: the room",
+      "footer": "The most important thing MUME tells you: the room's name, who and what is here, the exits as MUME writes them, (east) open, [east] shut. Your avatar beside it stands for the prompt: hit points, mana, moves.",
+      "picture": "res://assets/guide/where_you_are.webp",
       "settings": [
         {
           "check": "view.room_description",
           "on": "Show",
           "off": "Hide"
         }
-      ],
-      "picture": "res://assets/guide/where_you_are.webp"
-    },
-    {
-      "id": "words_and_commands",
-      "chapter": "feet",
-      "headline": "Everything MUME says, and a line to answer",
-      "footer": "MUME's lines run above the command line. Enter to type, Escape to leave. Ctrl+T opens the whole transcript.",
-      "picture": "res://assets/guide/words_and_commands.webp"
+      ]
     },
     {
       "id": "the_built_in_client",
       "chapter": "yours",
-      "headline": "The built-in client",
-      "footer": "Aliases, actions, gags, bindings, variables and buttons, kept in your Core and Character profiles over the shipped defaults. #help lists every command.",
+      "headline": "A client inside, in powwow's manner",
+      "footer": "Aliases, actions, bindings, highlights, and rules for where each message goes: the Log, the transcript, the fight lines or a notice beside your avatar. #help lists every command.",
       "body": [
         "#alias tt=tell $target $0",
+        "#action ^You are thirsty=drink water",
         "#bind F5=kill $target",
-        "#button Flee=f",
-        "#var -char cloak=grey cloak",
         "#gag ^You hear",
-        "#include doors",
-        "#export and #import move your rules between installs"
+        "#action ^&1 tells you=#show notice",
+        "#var -char cloak=grey cloak"
+      ],
+      "picture": "res://assets/guide/the_built_in_client.webp",
+      "body_kind": "commands"
+    },
+    {
+      "id": "keys_in_the_world",
+      "chapter": "yours",
+      "headline": "Keys for the visual game",
+      "footer": "Every key can be rebound: Game › Keys and mouse…",
+      "body": [
+        "One key, one action: F flees, Tab takes the next target, I opens what you carry",
+        "The quick action bar appears above your slots with what you can do right now",
+        "The hotkeys sleep while you type: on the command line, in the transcript, or in a prompt like a tell"
+      ],
+      "picture": "res://assets/guide/keys_in_the_world.webp"
+    },
+    {
+      "id": "prompting_keys",
+      "chapter": "yours",
+      "headline": "Keys that ask before they send",
+      "footer": "Any binding can prompt: set a variable, or finish an alias or a command before it goes. #bind G=#prompt gtell: tell group $0",
+      "body": [
+        "G: type your line, Enter tells your group",
+        "R answers whoever told you last: Up and Down pick the name, type, Enter replies; Alt+T tells a name you choose"
+      ],
+      "picture": "res://assets/guide/prompting_keys.webp"
+    },
+    {
+      "id": "actions_make_buttons",
+      "chapter": "yours",
+      "headline": "An action can put a button on the bar",
+      "footer": "When MUME's line matches, the action puts a named button on the quick action bar. Here: someone raises a hand, and for thirty seconds a button stands ready to group them.",
+      "body": [
+        "#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1"
       ],
       "body_kind": "commands",
-      "picture": "res://assets/guide/the_built_in_client.webp"
+      "picture": "res://assets/guide/actions_make_buttons.webp"
     },
     {
-      "id": "where_mumes_words_go",
+      "id": "the_prompt_panel",
       "chapter": "yours",
-      "headline": "Where MUME's words go",
-      "footer": "Client commands never go to MUME. Your own MUME client can stay beside Indemma, through MMapper.",
-      "body": [
-        "The Log, and the full Transcript (Ctrl+T)",
-        "Enter starts typing; Escape leaves it, and frees the pointer in first person",
-        "Tells, group tells, fight lines and damage each have their place",
-        "A small field for a quick answer: G group tell, Alt+T tell, Alt+R reply; #prompt makes your own",
-        "Profiles: the shipped default, a preset, your Core, then your character's; #include adds files",
-        "Bindings for play, while typing, in a window, or everywhere; press:, release: and hold:",
-        "Your old short aliases next to W A S D: the keys count only outside the command line; #bind global: for one that must work there too",
-        "Stuck? Ask an AI, and paste it the #help page of what you want to do"
-      ],
-      "picture": "res://assets/guide/where_mumes_words_go.webp"
-    },
-    {
-      "id": "the_stat_panel",
-      "chapter": "yours",
-      "headline": "The stat panel",
+      "headline": "The prompt panel",
       "footer": "The letters on the bottom line are your modes, as MUME's prompt shows them. A click sends MUME's own command: C climbs, W swims, S sneaks, R rides, or leads your mount while you ride.",
       "picture": "res://assets/guide/the_stat_panel.webp"
+    },
+    {
+      "id": "the_stat_corner",
+      "chapter": "yours",
+      "headline": "Your stats, as numbers or in MUME's words",
+      "footer": "Bottom right: OB, DB and PB as numbers, from your last stat; a click asks MUME again. Hold Keypad Enter and the corner shows MUME's own stat text for as long as you hold it; let go and the numbers return.",
+      "picture": "res://assets/guide/the_stat_corner.webp"
     },
     {
       "id": "choose_your_look",
@@ -199,24 +265,34 @@
       ]
     },
     {
-      "id": "doors",
+      "id": "the_action_panel",
       "chapter": "good_to_know",
-      "headline": "A shut door is in brackets",
-      "footer": "[north] is shut. Type open with the door's word and its way, open gate north, or hold Ctrl and press the keypad's direction: the client puts in the word the map knows. Ctrl+Shift closes.",
+      "headline": "The quick action bar",
+      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Ctrl+Shift closes it.",
+      "body": [
+        "It appears above your slots: buttons for what you can do right now",
+        "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",
+        "#button NAME=COMMAND adds a button of your own"
+      ],
       "picture": "res://assets/guide/doors.webp"
     },
     {
       "id": "skills_at_hand",
       "chapter": "good_to_know",
-      "headline": "Twelve cells, one key each",
-      "footer": "The cells hold your skills and spells, from your own prac: keys 1-4 and F1-F12. A right click on a cell chooses what it holds.",
+      "headline": "Twelve slots, a key for each",
+      "footer": "A right click on a slot chooses what it holds. From the command line: #slot 5 bash, or #slot 6 Heal=cast 'cure light' $target.",
+      "body": [
+        "A slot holds a skill, a spell, a command or one of your aliases",
+        "The key belongs to the slot, not to what stands in it: 1-4 and F1-F12",
+        "Change what a slot holds and its key follows"
+      ],
       "picture": "res://assets/guide/skills_at_hand.webp"
     },
     {
       "id": "what_you_carry",
       "chapter": "good_to_know",
       "headline": "Drag to wear, drag to drop",
-      "footer": "I opens your inventory beside the room's floor. Each drag is the MUME command it stands for.",
+      "footer": "I opens what you wear and carry, with the ground, your containers, and the mobs and players of the room beside it. Each drag is the MUME command it stands for.",
       "picture": "res://assets/guide/what_you_carry.webp"
     },
     {
@@ -229,35 +305,9 @@
     {
       "id": "panels_and_the_map",
       "chapter": "good_to_know",
-      "headline": "Move the edges, open the map",
-      "footer": "Drag the edges of the room card and the Log to the size you like. M opens the large map; a double click on the small one comes back to you.",
+      "headline": "Panels that size themselves",
+      "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map; a double click on the small one comes back to you.",
       "picture": "res://assets/guide/panels_and_the_map.webp"
-    },
-    {
-      "id": "quick_words",
-      "chapter": "good_to_know",
-      "headline": "Tell, reply, and your own aliases",
-      "footer": "G tells your group, Alt+R replies, Alt+T tells: a small field opens just over the command line, type and press Enter. #alias, #var and #bind make your own. Hold Alt to see every control's key. F11 reports a bug: say what went wrong, and it goes to the Indemma project.",
-      "picture": "res://assets/guide/quick_words.webp"
-    },
-    {
-      "id": "through_mmapper",
-      "chapter": "good_to_know",
-      "headline": "One mapper between you and MUME",
-      "footer": "MMapper knows which room you are in. Indemma has one built in, so there is nothing to install; or run our separate MMapper beside it.",
-      "settings": [
-        {
-          "choices": "Game/Proxy"
-        }
-      ],
-      "picture": "res://assets/guide/through_mmapper.webp"
-    },
-    {
-      "id": "keep_your_own_client",
-      "chapter": "good_to_know",
-      "headline": "Your old client is welcome",
-      "footer": "Connect your MUME client to the same MMapper: it types, Indemma draws. This way is not tested yet and may change.",
-      "picture": "res://assets/guide/keep_your_own_client.webp"
     }
   ]
 }

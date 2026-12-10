@@ -51,7 +51,7 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle(4)
-	app.profile = {"name": "Seeker", "character": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
+	app.profile = {"name": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
 	var overlay := MapOverlay.new()
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")

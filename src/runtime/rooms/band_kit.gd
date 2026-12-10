@@ -234,7 +234,7 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at: 
 		# Named as ground (the ground audit's piece_class() passes it over): it is no vertical boundary piece.
 		shown.name = "Terrain_band_%s%d" % [strip["role"], count]
 		count += 1
-		shown.mesh = tool.commit()
+		shown.mesh = GpuReadback.made(tool)
 		var material: Material = band_material(view, strip["material"])
 		shown.material_override = material
 		shown.set_meta("opaque_material", material)

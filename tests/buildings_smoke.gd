@@ -1,4 +1,4 @@
-# tier: map own
+# tier: parked
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -100,7 +100,7 @@ func run() -> void:
 	(porch["exits"]["north"] as Dictionary)["flags"] = ["EXIT", "DOOR"]
 	catalogue.index_room(hall)
 	catalogue.index_room(porch)
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	var index := MapBuildings.new()
 	index.configure(catalogue, overlay)
 
@@ -126,7 +126,7 @@ func run() -> void:
 	check(cluster["rooms"].size() == 2, "The building knows its rooms")
 	house_record_checks(catalogue)
 
-	var leafy := MapOverlay.new()
+	var leafy: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	leafy.data["rooms"]["1"] = {"props": ["tree"]}
 	leafy.data["rooms"]["2"] = {"props": ["tree"]}
 	catalogue.layout.buildings = MapBuildings.records(catalogue, leafy)
@@ -152,7 +152,7 @@ func run() -> void:
 		print("FIX.85: the tree is no taller than the eaves here (%s); the under-eaves check is skipped" % [tops])
 	check(bool(cluster["ridge_x"]), "A row along x gets a ridge along x")
 
-	var authored := MapOverlay.new()
+	var authored: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	authored.data["rooms"]["4"] = {"building": false}
 	authored.data["rooms"]["18"] = {"building": true}
 	check(OverlaySchema.patch_error({"building": true}).is_empty(), "building is an overlay field")
@@ -238,7 +238,7 @@ func run() -> void:
 		var world := MapCatalogue.new()
 		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
-			var visuals := MapOverlay.new()
+			var visuals: MapOverlay = RoomLook.adopt(MapOverlay.new())
 			visuals.seeding = RoomSeeding.seeded_items
 			check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 			var world_index := MapBuildings.new()
@@ -302,7 +302,7 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 	if not ResourceLoader.exists(cabin):
 		print("SKIP house record checks: no assets")
 		return
-	var modelled := MapOverlay.new()
+	var modelled: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	modelled.data["rooms"]["71"] = {"house_model": cabin}
 	var records: Array[Dictionary] = []
 	for first: String in ["71", "70"]:
@@ -317,7 +317,7 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
 	check(front.size() > 4 and str(front[4]) == "70" and int(front[1]) == 3 and str(front[2]) == "73" and bool(front[3]),
 		"The house's front is the first door out in id order (70 south), not the lid's pick: %s" % [front])
-	var chosen := MapOverlay.new()
+	var chosen: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	for id: String in ["61", "80", "81"]:
 		chosen.data["rooms"][id] = {"house_model": cabin}
 	var ruins := MapBuildings.new()
@@ -330,15 +330,15 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 		"A roofless ruin stands its chosen model; open ground that is no ruin stands none")
 	var ruin: Array[String] = ["80"]
 	var house: Array[String] = ["70", "71"]
-	check(MapBuildings.keeps_inside(catalogue, chosen, ruin) and not MapBuildings.keeps_inside(catalogue, MapOverlay.new(), ruin),
+	check(MapBuildings.keeps_inside(catalogue, chosen, ruin) and not MapBuildings.keeps_inside(catalogue, RoomLook.adopt(MapOverlay.new()), ruin),
 		"A ruin keeps its chosen model inside: no ceiling, no kit walls; with no model chosen nothing is kept")
-	var own_inside := MapOverlay.new()
+	var own_inside: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	own_inside.data["rooms"]["70"] = {"house_model": cabin, "house_inside": true}
 	check(not MapBuildings.keeps_inside(catalogue, chosen, house) and MapBuildings.keeps_inside(catalogue, own_inside, house),
 		"A closed house's model is taken off inside; a model that is its rooms' inside (ADR 0093) is kept")
 	var empty := MapBuildings.new()
-	empty.configure(catalogue, MapOverlay.new())
-	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
+	empty.configure(catalogue, RoomLook.adopt(MapOverlay.new()))
+	check(DoorLook.house_record(catalogue, RoomLook.adopt(MapOverlay.new()), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
 
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:

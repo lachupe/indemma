@@ -486,7 +486,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		for point: Vector3 in [a, b, c, a, c, d]:
 			surface.set_normal(Vector3.UP)
 			surface.add_vertex(point)
-	var mesh: ArrayMesh = surface.commit()
+	var mesh: ArrayMesh = GpuReadback.shown(surface)
 	var view := MeshInstance3D.new()
 	view.name = "TerrainSurface"
 	view.mesh = mesh
@@ -728,7 +728,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
 	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \
-			and int(BakedRooms.value(catalogue, id, "sea_words")) >= 0:
+			and BakedRooms.whole(catalogue, id, "sea_words") >= 0:
 		return true
 	if overlay == null:
 		return false
@@ -900,7 +900,7 @@ static func relief_mesh(relief: PackedFloat32Array, holes: Array[Rect2] = [], dr
 		return plans.defer_floor([relief, holes.duplicate(), drop, raises, land_edge])
 	var mesh := ArrayMesh.new()
 	var arrays: Array = relief_arrays(relief, holes, drop, raises, land_edge)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	RoomRelief.keep_grid(mesh, arrays)
 	return mesh
 

@@ -45,7 +45,7 @@ static func stairwell_model_of(map: MapCatalogue, record: Dictionary) -> String:
 	var room: String = str(front.get("room", ""))
 	if way.is_empty() or not map.rooms.has(room):
 		return str(record.get("icon", ""))
-	return "cave" if not BankMouth.way_of(map, StringName(str(record.get("id", ""))), record, front).is_empty() else stairwell_model(record, str((BakedRooms.exit_value(map, room, way, "way") as Dictionary).get("kind", "")))
+	return "cave" if not BankMouth.way_of(map, StringName(str(record.get("id", ""))), record, front).is_empty() else stairwell_model(record, str(BakedRooms.exit_record(map, room, way, "way").get("kind", "")))
 
 static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 	var id: StringName = StringName(str(record.get("id", "")))
@@ -944,7 +944,7 @@ func build_ground() -> void:
 				continue
 			widths[side] = painted[side]
 			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = TypedRead.dict_of(BakedRooms.exit_value(catalogue, room, Grid.SIDES[(side + 2) % 4], "road"))
+				var road: Dictionary = BakedRooms.exit_record(catalogue, room, Grid.SIDES[(side + 2) % 4], "road")
 				if not road.is_empty():
 					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)
@@ -1049,7 +1049,7 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 		for corner: Vector3 in [upper[side], under[side], under[next], upper[side], under[next], upper[next]]:
 			tool.add_vertex(corner)
 	tool.generate_normals()
-	icon.add_piece(tool.commit(), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
+	icon.add_piece(GpuReadback.made(tool), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
 
 const SEAT_LIMIT: float = Grid.LEVEL_HEIGHT
 
@@ -1157,7 +1157,7 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = null
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 const GROUND_TUCK: float = 0.05

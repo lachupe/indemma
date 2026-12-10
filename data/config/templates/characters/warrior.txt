@@ -1,0 +1,20 @@
+# A warrior's own lines, from Mr. Azazello's general set of keys (the one every character of his starts from).
+# This file is a template: the game copies it to config/characters/NAME.txt for a new warrior, with `#include core`
+# first, and from then on the copy is yours to change.
+
+# --- Fight keys
+# F2 bashes whoever you fight, F3 bashes the target, F4 bashes it out of its fight with another (bash dis); F1, from
+# core, kills the target. F2 to F4 take cells 2 to 4 of the action bar from the F keys; the 2, 3 and 4 keys still
+# fire the cells. Alt+Y is bash dis and Alt+X kill again, for the left hand.
+#bind F2=bash
+#bind F3=bash $target
+#bind F4=bash dis $target
+#bind Alt+Y=bash dis $target
+#bind Alt+X=kill $target
+
+# --- Buttons on the action bar
+# Each button goes onto a free cell of the action bar once; drag them where you want them.
+#button Bash=bash $target
+#button Bash dis=bash dis $target
+#button Kill=kill $target
+#button Flee=flee

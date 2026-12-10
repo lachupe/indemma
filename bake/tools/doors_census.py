@@ -140,7 +140,7 @@ def soft_closed(pieces_path: str, table: dict, coords: dict) -> dict:
     meshes = np.array(head["meshes"])[rec["mesh"]]
     kinds = {e["key"]: e["kind"] for e in table.get("edges", [])}
     moved = table.get("world", {})
-    skip = set(head["city"]) | set(head["interface"]) | set(head["land"]) | set(head["held"])
+    skip = set(head["interface"]) | set(head["land"]) | set(head["held"])
     by_edge = collections.defaultdict(list)
     for i in np.nonzero(world)[0]:
         by_edge[int(rec["edge"][i])].append(i)

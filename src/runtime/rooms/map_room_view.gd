@@ -105,6 +105,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.rooms.has(id) and StoreyRead.open_above(catalogue.layout, id)
+	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else 1.0
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
 	shape_back = RectIndex.shape_back_of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else Basis.IDENTITY
@@ -116,7 +117,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
 	lidded = index != null and not index.key_of(id).is_empty()
-	biome_density = float(BakedRooms.value(catalogue, id, "biome_density"))
+	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
@@ -142,7 +143,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	paths.assign(road_data.keys())
 	var exits: Dictionary = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
-		if KnownExits.shown(catalogue, id, direction): vertical_exits.append(direction)
+		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
@@ -249,14 +250,15 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
-			var entry: Dictionary = KnownExits.named(catalogue, id, direction, exits.get(direction, {}))
-			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
-			RoomExits.build_vertical_door(self, entry, direction)
+			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
+			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
 			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
-		RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+		if KnownExits.shown(catalogue, id, direction):
+			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
 	PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
@@ -559,7 +561,7 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 	if ElevationRead.on_grid(layout, id) and not open:
 		return result
 	for side: int in range(4):
-		var step: Dictionary = catalogue.layout.ground.across(id, side)
+		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
 			if absf(own) > ElevationRead.SAME:
 				result[side] = {"room": "", "rise": -own, "ground": -own, "joined": false, "face": true, "climb": false,

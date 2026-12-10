@@ -48,7 +48,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	var node := MeshInstance3D.new()
 	node.name = NODE_NAME
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	node.material_override = stone
 	RoomGroundFrame.ground_node(view).add_child(node)
 

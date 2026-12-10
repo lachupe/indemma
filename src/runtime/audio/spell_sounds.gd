@@ -129,6 +129,8 @@ func on_sounded(_cue: StringName, phase: StringName, source: Node3D, at: Vector3
 		shots.play(shot)
 	if moment == "gather" and not made.is_empty():
 		murmurs[serial] = made[0]
+	if moment == "impact":
+		shots.engine.touch(word(TypedRead.text(facts, "spell")))
 	if moment == "carrier":
 		carried.append(serial)
 		if carried.size() > KEPT:

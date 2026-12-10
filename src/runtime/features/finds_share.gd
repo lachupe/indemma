@@ -83,6 +83,7 @@ var _failures: int = 0
 ## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
+var _leaving: Dictionary[String, bool] = {}
 ## Whether the console already said that requests could not be sent; said again only after a send succeeds.
 ## What this told the log, oldest first (its smoke reads it).
 var said: PackedStringArray = []
@@ -207,14 +208,13 @@ func load_config() -> void:
 	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
 
 func save_config() -> void:
-	DirAccess.make_dir_recursive_absolute(root)
 	var config := ConfigFile.new()
 	config.set_value("share", "enabled", enabled)
 	config.set_value("share", "asked", asked)
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
 	config.set_value("share", "picture", picture_mode)
-	config.save(root.path_join("install.cfg"))
+	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
 
 ## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
 ## What to tell the player: {ok, message}.
@@ -303,8 +303,6 @@ func finish_entry(entry: Dictionary) -> void:
 func listen_store(store: String, learned: Signal, base_version: Callable) -> void:
 	learned.connect(func(key: String, entry: Dictionary) -> void: queue_update(store, key, entry, str(base_version.call())))
 
-## One `update` record in the outbox: {store, key, entry, base_version} (the record of FEAT.417). Its id is its
-## content's, so the same entry queued twice is one record. Whether it was queued.
 func queue_update(store: String, key: String, entry: Dictionary, base_version: String) -> bool:
 	if not enabled or key.is_empty():
 		return false
@@ -314,27 +312,53 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 		return false
 	var record: Dictionary = {"id": id, "kind": "update", "created_at": Time.get_datetime_string_from_system(true) + "Z",
 		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": world_key(), "payload": payload}
-	var folder: String = root.path_join("outbox")
-	DirAccess.make_dir_recursive_absolute(folder)
-	if JsonFile.write(folder.path_join(id + ".json"), record) != OK:
-		return false
+	put(root.path_join("outbox").path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return true
 
-## Whether this machine has already handed `id` of `kind` to the Worker, and the Worker took it (SENT_FILE).
+func put(path: String, text: String) -> void:
+	_leaving.erase(path)
+	IoQueue.replace(path, text)
+
+func leave(dropped: PackedStringArray, refused: Dictionary[String, String]) -> void:
+	for path: String in dropped:
+		_leaving[path] = true
+	for path: String in refused:
+		_leaving[path] = true
+		_leaving[path.get_basename() + PICTURE_SUFFIX] = true
+	if not (dropped.is_empty() and refused.is_empty()):
+		IoQueue.in_order(FindsShare.clear_out.bind(dropped, refused, root.path_join("rejected")))
+
+static func clear_out(dropped: PackedStringArray, refused: Dictionary[String, String], rejected_folder: String) -> void:
+	for path: String in dropped:
+		DirAccess.remove_absolute(path)
+	if refused.is_empty():
+		return
+	DirAccess.make_dir_recursive_absolute(rejected_folder)
+	for path: String in refused:
+		var id: String = path.get_file().get_basename()
+		if path.ends_with(PICTURE_SUFFIX):
+			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
+			continue
+		var kept: Variant = JsonFile.read(path)
+		IoQueue.write_replace(rejected_folder.path_join(id + ".json"), JsonFile.text({"reason": refused[path], "record": kept}))
+		DirAccess.remove_absolute(path)
+		var picture: String = path.get_basename() + PICTURE_SUFFIX
+		if FileAccess.file_exists(picture):
+			DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
+
 func was_sent(kind: String, id: String) -> bool:
 	read_sent()
 	return _sent.has(kind + ":" + id)
 
-## The Worker took `id` of `kind`: one line more in SENT_FILE (the whole file written again, as AtomicFile writes).
-func mark_sent(kind: String, id: String) -> void:
+func mark_sent(kind: String, ids: PackedStringArray) -> void:
 	read_sent()
-	var line: String = kind + ":" + id
-	if id.is_empty() or _sent.has(line):
-		return
-	_sent[line] = true
-	DirAccess.make_dir_recursive_absolute(root)
-	AtomicFile.write_text(root.path_join(SENT_FILE), "\n".join(PackedStringArray(_sent.keys())) + "\n")
+	var before: int = _sent.size()
+	for id: String in ids:
+		if not id.is_empty():
+			_sent[kind + ":" + id] = true
+	if _sent.size() != before:
+		IoQueue.replace(root.path_join(SENT_FILE), "\n".join(PackedStringArray(_sent.keys())) + "\n")
 
 ## SENT_FILE read into `_sent`, once for each `root`.
 func read_sent() -> void:
@@ -365,25 +389,19 @@ static func world_key() -> String:
 func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	var id: String = str(request["request_id"])
 	var folder: String = root.path_join("outbox")
-	DirAccess.make_dir_recursive_absolute(folder)
 	request = request.duplicate(true)
 	if not picture.is_empty():
 		var bytes: PackedByteArray = picture["bytes"]
-		# Kept as base64 text through AtomicFile (the one writer of saved files): a failed write leaves no half picture.
-		if AtomicFile.write_text(folder.path_join(id + PICTURE_SUFFIX), Marshalls.raw_to_base64(bytes)) == OK:
-			request["picture"] = {"format": "webp", "width": int(picture["width"]), "height": int(picture["height"]),
-				"bytes": bytes.size()}
-			if picture.has("camera"):
-				request["picture"]["camera"] = picture["camera"]
-		else:
-			picture = {}
+		put(folder.path_join(id + PICTURE_SUFFIX), Marshalls.raw_to_base64(bytes))
+		request["picture"] = {"format": "webp", "width": int(picture["width"]), "height": int(picture["height"]),
+			"bytes": bytes.size()}
+		if picture.has("camera"):
+			request["picture"]["camera"] = picture["camera"]
 	var map: Dictionary = request.get("map", {})
 	var record: Dictionary = {"id": str(request["request_id"]), "kind": "request", "created_at": str(request["created_at"]),
 		"character": character_name(), "client_version": client_version(), "map_sha256": str(map.get("sha256", "")),
 		"world_key": "", "payload": request}
-	if JsonFile.write(folder.path_join(record["id"] + ".json"), record) != OK:
-		DirAccess.remove_absolute(folder.path_join(id + PICTURE_SUFFIX))
-		return {"ok": false, "message": "could not queue mapedit request %s in %s." % [id, folder]}
+	put(folder.path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return {"ok": true, "message": "mapedit request %s queued%s; it goes to the Indemma project in a few seconds." % [
 		id, " with a picture of the view" if not picture.is_empty() else ""]}
@@ -396,8 +414,7 @@ func character_name() -> String:
 	var vitals: CharVitals = ctx.session.vitals
 	var name: String = vitals.character if not vitals.character.is_empty() else str(vitals.status.get("name", ""))
 	if name.is_empty():
-		var profile: Dictionary = ctx.session.profile()
-		name = str(profile.get("character", "")) if not str(profile.get("character", "")).is_empty() else str(profile.get("name", ""))
+		name = str(ctx.session.profile().get("name", ""))
 	return name if name.length() <= 20 and only_of(name, LETTERS) else ""
 
 ## A new record goes in a few seconds, unless a send is backing off: then it waits with the rest (FIX.822: every learned
@@ -423,19 +440,20 @@ func outbox() -> Array[String]:
 	if not DirAccess.dir_exists_absolute(folder):
 		return files
 	for name: String in DirAccess.get_files_at(folder):
-		if name.ends_with(".json"):
+		if name.ends_with(".json") and not _leaving.has(folder.path_join(name)):
 			files.append(folder.path_join(name))
 	files.sort()
 	return files
 
-## The pictures whose record the Worker has taken, waiting for their own upload: outbox/<id>.webp64 with no <id>.json.
 func pictures() -> Array[String]:
 	var folder: String = root.path_join("outbox")
 	var files: Array[String] = []
 	if not DirAccess.dir_exists_absolute(folder):
 		return files
 	for name: String in DirAccess.get_files_at(folder):
-		if name.ends_with(PICTURE_SUFFIX) and not FileAccess.file_exists(folder.path_join(name.get_basename() + ".json")):
+		var record: String = folder.path_join(name.get_basename() + ".json")
+		if name.ends_with(PICTURE_SUFFIX) and not _leaving.has(folder.path_join(name)) \
+				and (_leaving.has(record) or not FileAccess.file_exists(record)):
 			files.append(folder.path_join(name))
 	files.sort()
 	return files
@@ -596,8 +614,6 @@ func took_registration(code: int, answer: Dictionary) -> void:
 	save_config()
 	wait = 0.0
 
-## The Worker's answer to a batch: taken and duplicate records leave the outbox, refused ones go to rejected/ with
-## their reason, and those over the rate limit stay for later. A token the Worker no longer knows registers anew.
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
 		install_id = ""
@@ -609,49 +625,44 @@ func took_records(code: int, answer: Dictionary) -> void:
 		batch.clear()
 		back_off(server_problem(code))
 		return
-	# Typed reads (AUDIT C1): a field of the wrong type is read as empty, never a script error that left the batch to
-	# be sent again forever.
 	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
 	var refused: Dictionary[String, String] = {}
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
 		var fields: Dictionary = TypedRead.dict_of(entry)
 		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
 			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason")
-	var rejected_folder: String = root.path_join("rejected")
-	var settled: int = 0
+	var dropped: PackedStringArray = []
+	var turned_away: Dictionary[String, String] = {}
+	var requests: PackedStringArray = []
+	var updates: PackedStringArray = []
 	for path: String in batch:
 		var id: String = path.get_file().get_basename()
-		if id in done or refused.has(id):
-			settled += 1
 		if id in done:
-			mark_sent("request" if id in batch_requests else "update", id)
-			DirAccess.remove_absolute(path)
+			dropped.append(path)
 			if id in batch_requests:
+				requests.append(id)
 				tell("mapedit request %s sent to the Indemma project." % id)
 		elif refused.has(id):
 			if id in batch_requests:
 				tell("mapedit request %s refused by the project's server: %s." % [id, refused[id]])
-			DirAccess.make_dir_recursive_absolute(rejected_folder)
-			var kept: Variant = JsonFile.read(path)
-			JsonFile.write(rejected_folder.path_join(id + ".json"), {"reason": refused[id], "record": kept})
-			DirAccess.remove_absolute(path)
-			var picture: String = path.get_basename() + PICTURE_SUFFIX
-			if FileAccess.file_exists(picture):
-				DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
+			turned_away[path] = refused[id]
+		if id in done and not id in batch_requests:
+			updates.append(id)
+	var settled: int = dropped.size() + turned_away.size()
+	mark_sent("request", requests)
+	mark_sent("update", updates)
+	leave(dropped, turned_away)
 	batch.clear()
 	if code == 429:
 		back_off(server_problem(code))
 		return
 	if settled == 0:
-		# A 200 that names none of the records sent: sending again at once would loop; it is an answer we cannot read.
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
 	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
-## The Worker's answer to one picture: taken (or there already) leaves the outbox; a request the Worker no longer has
-## (processed, or never taken) drops it; a picture refused for its size or kind moves to rejected/; else it waits.
 func took_picture(code: int) -> void:
 	var path: String = batch[0] if not batch.is_empty() else ""
 	batch.clear()
@@ -660,7 +671,7 @@ func took_picture(code: int) -> void:
 	var id: String = path.get_file().get_basename()
 	match code:
 		200:
-			DirAccess.remove_absolute(path)
+			leave(PackedStringArray([path]), {})
 			tell("picture of mapedit request %s sent to the Indemma project." % id)
 		401:
 			install_id = ""
@@ -669,12 +680,10 @@ func took_picture(code: int) -> void:
 			back_off("")
 			return
 		404:
-			DirAccess.remove_absolute(path)
+			leave(PackedStringArray([path]), {})
 			tell("picture of mapedit request %s not sent: the project's server no longer has the request." % id)
 		413, 415, 507:
-			var rejected_folder: String = root.path_join("rejected")
-			DirAccess.make_dir_recursive_absolute(rejected_folder)
-			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
+			leave(PackedStringArray(), {path: ""})
 			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
 		_:
 			back_off(server_problem(code))

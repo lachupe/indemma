@@ -26,6 +26,7 @@ global uniform float canopy_open;
 // Whether the crowns open from above (canopy_open: a dark wood's roof, Palette.canopy()); off for any other tree or
 // leaves (Palette.foliage()), which open only where they stand in front of the body's room (below).
 uniform bool from_above = true;
+uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 // What leaves stand between the map camera and the room the figure is in, left out at every tilt (SightCone.*,
 // whose rule this is, written out for the explorer and tests/foliage_clear_rules_smoke.gd: change one, change the other).
@@ -79,7 +80,7 @@ void fragment() {
 			discard;
 		}
 	}
-	if (sight_cleared(world, FRAGCOORD.xy) || foliage_amount(world) > bayer4(FRAGCOORD.xy)) {
+	if (sight_cleared(world, FRAGCOORD.xy) || foliage_amount(world) * (1.0 - in_the_way) > bayer4(FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

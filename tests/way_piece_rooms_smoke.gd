@@ -57,8 +57,47 @@ func run() -> void:
 	(hand["up"] as Dictionary)["placed_by"] = "hand"
 	WayRules.clear_of_rooms(layout, "1", hand, {"up": DEPTHS}, doorways)
 	check(not (hand["up"] as Dictionary).has("stepped") and not (hand["up"] as Dictionary).has("into_rooms"), "a hand's place never moves")
+	stacked_rooms()
 	print("Way piece rooms smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+const STACKS: Dictionary = {
+	"10": {"cell": Vector3i(5, 5, 0), "terrain": "INDOORS", "exits": {"up": "11"}},
+	"11": {"cell": Vector3i(5, 5, 1), "terrain": "INDOORS", "exits": {"down": "10"}},
+	"12": {"cell": Vector3i(8, 8, 1), "terrain": "INDOORS", "exits": {"down": "13"}},
+	"13": {"cell": Vector3i(8, 8, 0), "terrain": "INDOORS", "exits": {}},
+}
+const PARTS: Dictionary = {
+	"the south half": [Vector2(5.0, 4.75), Vector2(1.0, 0.5)],
+	"the north half": [Vector2(5.0, 5.25), Vector2(1.0, 0.5)],
+	"the east half": [Vector2(5.25, 5.0), Vector2(0.5, 1.0)],
+	"the west half": [Vector2(4.75, 5.0), Vector2(0.5, 1.0)],
+	"the whole cell": [Vector2(5.0, 5.0), Vector2.ONE],
+}
+
+func stacked_rooms() -> void:
+	var half: float = Grid.SIZE / 2.0
+	for part: String in PARTS:
+		var map: MapCatalogue = made_up_catalogue(STACKS)
+		var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+		var layout: MapLayout = map.layout
+		layout.rects.centres["11"] = PARTS[part][0]
+		layout.rects.sizes["11"] = PARTS[part][1]
+		var cache: Dictionary = {}
+		var up: Dictionary = WayRules.placed_own(map, overlay, "10", [], cache, layout).get("up", {})
+		var down: Dictionary = WayRules.placed_own(map, overlay, "11", [], cache, layout).get("down", {})
+		var at: Array = down.get("at", [INF, INF])
+		check(absf(float(at[0])) <= half and absf(float(at[1])) <= half,
+			"a way down to the room under %s of its cell stands on its own floor (%s)" % [part, at])
+		var frame: StringName = layout.frame_of("10")
+		var origin: Vector3i = layout.cell_of("10")
+		var foot: Vector3 = RectIndex.room_transform(layout, "10", frame, origin) * WayShape.point(up)
+		var head: Vector3 = RectIndex.room_transform(layout, "11", frame, origin) * WayShape.point(down)
+		check(Vector2(foot.x - head.x, foot.z - head.z).length() < 0.05 and str(down.get("column", "")) == "10",
+			"and in the column of the way up under it (%s, %s; column %s)" % [foot, head, down.get("column", "")])
+		var drop: Dictionary = WayRules.placed_own(map, overlay, "12", [], cache, layout).get("down", {})
+		check(not drop.is_empty() and not drop.has("column") and str(drop.get("placed_by", "")) != "linked",
+			"a way down to a room with no way back up shares no column (%s)" % [drop])
 
 static func way(direction: String, kind: String) -> Dictionary:
 	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)

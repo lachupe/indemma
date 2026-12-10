@@ -2,8 +2,8 @@ class_name LastTeller
 extends RefCounted
 
 # Who last told the player something (FEAT.41; the user's Powwow `te`, 2026-10-15): the variable $tell, set as each
-# tell comes in, so that the Core profile's `#alias te=tell $tell $0` and Alt+R (the Prompted binding labelled
-# "tell <name>:", data/profiles/default/bindings.txt) answer them.
+# tell comes in, so that the Core profile's `#alias te=tell $tell $0` and R (the Prompted binding labelled
+# "tell <name>:", data/config/system/keys.txt) answer them.
 #
 # Two of MUME's own structured sources name the teller; neither is the client reading MUME's prose:
 #   - GMCP Comm.Channel.Text on the "tells" channel (Comm.Channel.List names it so), whose `talker` is who spoke;
@@ -14,7 +14,7 @@ extends RefCounted
 # MMapper's MMapper.Log.Line tags the line comm.tell but carries no name, so it is not read here.
 #
 # MUME's own `reply` is the boards' (storage/logs-survey: the 2006 board news "If you reply to a message on a board,
-# you can now automatically quote ... > reply quoted 1234"), not an answer to a tell; so Alt+R tells $tell.
+# you can now automatically quote ... > reply quoted 1234"), not an answer to a tell; so R tells $tell.
 
 const VAR_NAME: String = "tell"
 ## Comm.Channel.List's name for the channel of tells.

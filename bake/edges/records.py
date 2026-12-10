@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import copy
 
+from bake import game_defaults
 from bake.edges import checks, doors, portals
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
 VERTICAL = ("up", "down")
+RUNS = ("runs_a", "runs_b")
 BENT = "bent"
 LOOP = "loop"
 DROPPED = ("evidence", "loop", "unmapped", "also")
@@ -17,10 +19,7 @@ PAIRING = "pairing"
 
 
 def new_edge():
-    return {"key": "", "a": "", "b": "", "dir_a": "", "dir_b": "", "exit_a": False, "exit_b": False, "closure_a": {}, "closure_b": {},
-            "passage": "none", "way_kind": "", "door": {}, "doorway_prop": {}, "portal": {}, "arch": {}, "home": {}, "way": {},
-            "discovery": {}, "one_way": False, "one_way_kind": "", "high_face": "", "cue": "", "class_pair": "", "kind": "", "kind_by": "",
-            "through": False, "beside": "", "far": "", "bent": False, "loop": False, "unmapped": False, "also": []}
+    return copy.deepcopy({field: value for field, value in game_defaults.EDGE.items() if field not in RUNS})
 
 
 def compact(edge):

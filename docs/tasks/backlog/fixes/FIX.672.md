@@ -1,11 +1,14 @@
 ---
 id: "FIX.672"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "758a55f056de 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.672 — See-through lens: smaller, clears only what stands between camera and player
@@ -58,3 +61,18 @@ Blockers / unverified: <explicit, or none>
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 57f7b0ba5 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Walls follow the cone (2026-12-09, fix/near-fade)
+
+The user, 2026-12-09: "sides get too transparent when you get too close, esp in the miniatures". Cause: the walls were the one reader left
+outside the cone. A wall faded when its plane, endless, parted the camera from the figure and a wall 3.2 units tall would fill 5.5 % of
+the screen there: so, zoomed in, every wall in the same line across the view faded (the bake's kit walls within 48 units), and a
+miniature's walls, a tenth as tall, were measured as full ones and faded by the dozen.
+
+Now `Chamber.fades()` takes the wall's foot from end to end and the scale its room is drawn at: it fades only when its plane parts the
+two, it stands tall enough on the screen at its drawn size, and it stands in the cone from the camera to the figure
+(`SightCone.covers_span()`, the lids' cone at the wall's scale). A room's walls (`Chamber.update_wall_visibility()`) and the bake's kit
+walls (`SideKitDraw.fade()`) both ask it. A faded wall shows as before (0.24).
+
+Test: tests/wall_fade_cone_smoke.gd (made rooms at full size and at 0.09: in the way fades and is still drawn, beside and behind stay
+solid, a miniature seen from a full room's distance keeps its walls; kit walls the same). Not verified by picture.

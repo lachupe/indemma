@@ -63,10 +63,10 @@ static func lay(view: MapRoomView) -> void:
 		if batch == null or batch.multimesh == null or not scaled_batch(view, str(batch.name)):
 			continue
 		var poses: Array = BatchPoses.of(batch)
-		var count: int = batch.multimesh.instance_count if poses.is_empty() else mini(poses.size(), batch.multimesh.instance_count)
+		var count: int = mini(poses.size(), batch.multimesh.instance_count)
 		var moved: Array = []
 		for i: int in range(count):
-			var local: Transform3D = poses[i] if not poses.is_empty() else batch.multimesh.get_instance_transform(i)
+			var local: Transform3D = poses[i]
 			var pose: Transform3D = batch.transform * local
 			pose = in_place(pose, s, ground) if at_face(faces, pose.origin) else drawn(pose, s, stand, ground)
 			local = batch.transform.affine_inverse() * pose

@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # The feature catalogue's dressing on the land (FeatureDressing; docs/tasks/archive/height-field/features.md, "How a client drawer would
 # use it"), on a few pinned rooms of the shipped catalogue (data/world/features.json.gz):
@@ -54,12 +56,10 @@ func run() -> void:
 	if path.is_empty():
 		end_test(1)
 		return
-	# Laid out as the game lays it (LayoutPipeline): on the land, whose faces the face kinds stand against.
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(path, MapSource.layers())
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(path)
 	if not check_that(laid.catalogue != null and laid.overlay != null, "The map lays out as the game lays it: " + laid.error):
 		end_test(1)
 		return
-	LayoutPipeline.commit(laid)
 	catalogue = laid.catalogue
 	overlay = laid.overlay
 	check_that(catalogue.layout.ground.has_land(), "The land is under the rooms")
