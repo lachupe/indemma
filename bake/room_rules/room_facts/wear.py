@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from collections import Counter
 
-from bake import wall_kits
-from bake.room_facts import look, reads
-from bake.room_facts.layout import WORLD
+from bake.room_rules import wall_kits
+from bake.room_rules.room_facts import look, reads
+from bake.room_rules.room_facts.layout import WORLD
 
 INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 DEFAULT_KIT = "mannish"

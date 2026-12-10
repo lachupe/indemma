@@ -32,7 +32,7 @@ import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake import town_houses
 from bake.inputs import folk  # noqa: E402
-from bake.sides import door_models  # noqa: E402
+from bake.room_rules.side_records import door_models  # noqa: E402
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled

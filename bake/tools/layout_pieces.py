@@ -74,7 +74,7 @@ LAYOUT_FIELDS = ("frames", "places", "rects")
 def of_folder(folder, map_path=None, store_file=None):
     from bake import baked_layout, transform_layout
     from bake.shared import paths
-    from bake.room_facts.catalogue import Catalogue
+    from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.shared.store import NoStore, Store, store_path
     try:
         store = Store(store_file or store_path(), create=False)

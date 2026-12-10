@@ -365,7 +365,7 @@ class Fronts(unittest.TestCase):
         self.assertEqual((float(out[0]), float(along[0])), (0.0, 0.0), "the side line is the room's rectangle's")
 
     def test_the_tower_model_is_the_cultures(self):
-        from bake import model_pool
+        from bake.room_rules import model_pool
         self.assertIn(bf.pick("tower", "dwarven", "intact"), model_pool.pieces_of("tower_dwarven"))
         self.assertIn(bf.pick("tower", "mannish", "ruined"), model_pool.pieces_of("ruined_tower_mannish"))
         self.assertEqual(bf.pick("house", "dwarven", ""), "")
@@ -397,7 +397,7 @@ class Fronts(unittest.TestCase):
     def test_a_look_with_several_models_gives_one_by_the_fronts_key(self):
         # the user, 2026-11-19: several models of one people's tower are all used, each front keeps its own in every bake; FIX.797 step 3c: the
         # rule names the look, the catalogue's pool holds its models and model_pool.pool_pick() is the one pick
-        from bake import model_pool
+        from bake.room_rules import model_pool
         pools = {look: model_pool.pieces_of(look) for row in bf.TOWER_LOOK.values() for look in row.values() if look}
         several = {look: pool for look, pool in pools.items() if len(pool) > 1}
         self.assertTrue(several, "some people's tower has several models")
@@ -408,7 +408,7 @@ class Fronts(unittest.TestCase):
 
     def test_every_look_a_rule_names_has_a_model(self):
         # a look with no installed piece draws nothing: every look the tables name is a pool of at least one installed model
-        from bake import model_pool
+        from bake.room_rules import model_pool
         named = {look for row in list(bf.TOWER_LOOK.values()) + list(bf.HOUSE_LOOK.values()) for look in row.values() if look}
         named |= set(bf.GATE_LOOK.values()) | {bf.BURNED_LOOK}
         for look in sorted(named):
@@ -416,7 +416,7 @@ class Fronts(unittest.TestCase):
 
     def test_a_gate_is_the_cultures_gate_in_a_wall(self):
         # FIX.522: a gate front takes the city's gate by its culture, any culture; a way with a look of its own (a skull gate) keeps it
-        from bake import model_pool
+        from bake.room_rules import model_pool
         self.assertIn(bf.pick("gate", "elven", ""), model_pool.pieces_of(bf.GATE_LOOK["elven"]))
         self.assertIn(bf.pick("gate", "dunedain", "ruined"), model_pool.pieces_of(bf.GATE_LOOK["dunedain"]))
         self.assertIn(bf.pick("gate", "orc", ""), model_pool.pieces_of(bf.GATE_LOOK[""]))

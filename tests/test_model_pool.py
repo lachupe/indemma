@@ -1,11 +1,11 @@
-"""The one pick of a building's model (FIX.797 step 3c, bake/model_pool.py): one hash, the game's, inside a pool the words or the hand chose.
+"""The one pick of a building's model (FIX.797 step 3c, bake/room_rules/model_pool.py): one hash, the game's, inside a pool the words or the hand chose.
 Rules any catalogue satisfies; no map state."""
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import model_pool  # noqa: E402
+from bake.room_rules import model_pool  # noqa: E402
 
 
 class PoolPick(unittest.TestCase):

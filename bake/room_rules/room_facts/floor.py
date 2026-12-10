@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from bake.room_facts import reads, words
+from bake.room_rules.room_facts import reads, words
 
 ROCK_FLOOR = "CAVERN"
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")

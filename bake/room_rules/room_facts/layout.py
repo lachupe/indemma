@@ -29,7 +29,7 @@ class Layout:
     WORLD = WORLD
 
     def __init__(self, rooms, paths_drawn=True, has_elevation=False, spaces=None):
-        from bake.room_facts.reads import Tracked
+        from bake.room_rules.room_facts.reads import Tracked
         self.rooms = Tracked(rooms)
         self.paths_drawn = paths_drawn
         self.has_elevation = has_elevation
@@ -55,7 +55,7 @@ class Layout:
         return str(self.of(rid).get("walls", ""))
 
     def space_rooms(self, space):
-        from bake.room_facts.reads import room_token, touch
+        from bake.room_rules.room_facts.reads import room_token, touch
         if self._spaces is None:
             self._spaces = {}
             for rid in sorted(self.rooms):
@@ -65,7 +65,7 @@ class Layout:
         return self._spaces.get(space, [])
 
     def frame_rooms(self, frame):
-        from bake.room_facts.reads import room_token, touch
+        from bake.room_rules.room_facts.reads import room_token, touch
         if self._frames is None:
             self._frames = {}
             for rid in sorted(self.rooms):
@@ -79,7 +79,7 @@ class Layout:
         return [frame for frame in self._frames if frame != WORLD]
 
     def space(self, space):
-        from bake.room_facts.reads import room_token, touch
+        from bake.room_rules.room_facts.reads import room_token, touch
         touch(room_token(SPACE, space))
         return self.spaces.get(space) or {}
 

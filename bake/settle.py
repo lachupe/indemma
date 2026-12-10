@@ -11,7 +11,7 @@ import os
 
 import numpy as np
 
-from bake.shared import exit_rule
+from bake.shared import exit_rule, vocab
 from bake.shared.common import WATER_TERRAINS
 from bake.fine import stamped_rooms
 from bake.shared.grid import STEP_MAX
@@ -46,7 +46,7 @@ ARCH_LEAST = 0.25
 DECK_SPAN = 16.0
 ARCH_SPAN_SHARE = 0.125
 DECK_UNDERSIDE = 0.7
-BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+BUILT_OR_DUG = vocab.terrain("built_or_dug")
 HORIZONTAL = ("west", "north", "east", "south")
 VERTICAL = ("up", "down")
 OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}

@@ -2,12 +2,12 @@
 pieces and found facts in, the rooms table out, made by the rooms transformer's own per-room function (bake/transform_rooms.py one())
 on a catalogue read as Catalogue.read() reads a seed.
 
-    python3 -m bake.room_facts.fixture --in=MAP.json --out=FACTS.json
-    python3 -m bake.room_facts.fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
-    python3 -m bake.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
+    python3 -m bake.room_rules.room_facts.fixture --in=MAP.json --out=FACTS.json
+    python3 -m bake.room_rules.room_facts.fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
+    python3 -m bake.room_rules.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
                                                                           step emit, written as the step writes it: DIR/edges.json.gz + twin
-    python3 -m bake.room_facts.fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
+    python3 -m bake.room_rules.room_facts.fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
                                                                           world bake finishes it: take_in(), then the face walls the side stage
                                                                           answers for a map it laid no piece on (no land), and the twin"""
 from __future__ import annotations
@@ -19,11 +19,11 @@ import os
 from bake import coarse_bodies, edge_pieces, edges, side_pieces, transform_edges, transform_rooms, way_records
 from bake.shared import exit_rule, game_rows, godot_variant
 from bake.edges import per_room
-from bake.room_facts import overlay as overlay_mod
-from bake.room_facts.catalogue import Catalogue
-from bake.room_facts.layout import Layout
-from bake.room_facts.people import People
-from bake.room_facts.world import World
+from bake.room_rules.room_facts import overlay as overlay_mod
+from bake.room_rules.room_facts.catalogue import Catalogue
+from bake.room_rules.room_facts.layout import Layout
+from bake.room_rules.room_facts.people import People
+from bake.room_rules.room_facts.world import World
 
 
 def room_of(rid, room):

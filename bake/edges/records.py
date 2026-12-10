@@ -4,8 +4,8 @@ import copy
 
 from bake.shared import game_defaults
 from bake.edges import checks, doors, portals
-from bake.room_facts import presentation as p, reads
-from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
+from bake.room_rules.room_facts import presentation as p, reads
+from bake.room_rules.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
 VERTICAL = ("up", "down")
 RUNS = ("runs_a", "runs_b")

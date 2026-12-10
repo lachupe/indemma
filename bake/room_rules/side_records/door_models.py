@@ -6,10 +6,10 @@ import functools
 import json
 import os
 
-from bake import model_doors, wall_kits
+from bake.room_rules import model_doors, wall_kits
 from bake.shared.common import PROJECT
-from bake.model_pool import godot_hash
-from bake.room_facts import overlay, presentation as p, words
+from bake.room_rules.model_pool import godot_hash
+from bake.room_rules.room_facts import overlay, presentation as p, words
 
 PIECES = "data/props/imported_pieces.json"
 DUNLAND_HUT = "res://assets/props/meshy-next/Dunland_Round_House.glb"

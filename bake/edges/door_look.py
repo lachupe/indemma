@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.edges import doors as door_rules
-from bake.room_facts import presentation as p
-from bake.room_facts import words
-from bake.sides import boundary
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts import words
+from bake.room_rules.side_records import boundary
 
 INLAID_LOOKS = ("inlay", "rockdoor")
 PICTURE_AREAS = ("moria",)

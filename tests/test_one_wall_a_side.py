@@ -5,7 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import side_one_wall as one_wall  # noqa: E402
-from bake import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
 
 
 def mesh(file, mirrored=False):

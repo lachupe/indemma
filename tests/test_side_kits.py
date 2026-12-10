@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from bake import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_kits as sk

@@ -3,7 +3,7 @@ Discovery (the bake knows every exit)."""
 from __future__ import annotations
 
 from bake.shared import exit_rule, keys as keys_mod, map_seed
-from bake.room_facts.reads import Tracked, TrackedCells, room_token, touch, unread
+from bake.room_rules.room_facts.reads import Tracked, TrackedCells, room_token, touch, unread
 
 SIDES = ("west", "north", "east", "south")
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")

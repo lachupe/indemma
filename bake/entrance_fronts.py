@@ -18,9 +18,9 @@ import json
 import os
 import re
 
-from bake import model_pool
+from bake.room_rules import model_pool
 from bake.shared import vocab
-from bake.model_pool import installed, pieces_of, records  # noqa: F401  (the one pool: FIX.797 step 3c)
+from bake.room_rules.model_pool import installed, pieces_of, records  # noqa: F401  (the one pool: FIX.797 step 3c)
 from bake.shared.paths import ROOT
 
 TOWER_LOOKS = ("tower", "ruined_tower", "white_tower")       # EntranceModels.TOWER_LOOKS

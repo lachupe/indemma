@@ -1,6 +1,6 @@
 """The river's bank on each side of a room (FEAT.586): the rule is bank() (the room's own row of the land's `borders.banks`, else the back
 row of the first room beside that side), resolved once with the rooms beside each side as the layout holds them (the `layout_room` pieces,
-bake/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
+bake/room_rules/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
 (the planes stage's own file), and puts one piece of kind `side_bank` a room keyed `<stage>:room` (stage `land`, `world`, or `bake` for the
 tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece keyed `<stage>` saying the stage was made. The edge step reads those pieces; the world
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are

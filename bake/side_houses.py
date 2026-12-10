@@ -33,7 +33,7 @@ import json
 import os
 import re
 
-from bake import model_pool
+from bake.room_rules import model_pool
 
 ROW = "town_row"            # decide(): a row of house models or the town wall's modules (record(): a kit record with `row`, laid by lay())
 OPEN = "town_open"          # decide() and the side's reason: nothing stands on the side (Fable E1); the bake holds it (side_pieces' `held`)

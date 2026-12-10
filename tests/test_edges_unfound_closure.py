@@ -6,8 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
 from bake import edges  # noqa: E402
 from bake.edges import records, runs  # noqa: E402
-from bake.room_facts.secrets_hidden import SecretsHidden  # noqa: E402
-from bake.sides import boundary  # noqa: E402
+from bake.room_rules.room_facts.secrets_hidden import SecretsHidden  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 from test_edges_side_look import KEY, SIDE, decided, door, world  # noqa: E402
 
 TERRAINS = ("TUNNEL", "INDOORS", "FIELD", "FOREST", "CITY")

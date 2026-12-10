@@ -3,7 +3,7 @@ seeds (a RANDOM exit in any direction, a side exit into the room itself, a maze'
 (MazeRule's heart: two odd ways among three namesakes within REACH cells on MMapper's grid, one of them seeded or under the open sky)."""
 from __future__ import annotations
 
-from bake.room_facts import reads, words
+from bake.room_rules.room_facts import reads, words
 
 REACH = 5
 COMPANY = 3

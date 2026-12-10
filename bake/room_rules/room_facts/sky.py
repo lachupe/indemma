@@ -7,7 +7,7 @@ chunk and every edit."""
 from __future__ import annotations
 
 from bake.shared import vocab
-from bake.room_facts import reads, words
+from bake.room_rules.room_facts import reads, words
 
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"
 SKIES = (OPEN, ROOFED, UNDERGROUND)

@@ -62,7 +62,7 @@ class GateNotTowers(unittest.TestCase):
         table = pieces()
         towers = tower_paths(table)
         offences = []
-        from bake import model_pool
+        from bake.room_rules import model_pool
         for culture, look in bf.GATE_LOOK.items():
             for piece in model_pool.pieces_of(look):
                 if piece in towers or "tower" in piece.lower():

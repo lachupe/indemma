@@ -48,14 +48,14 @@ class Standing(unittest.TestCase):
     ROOMS = {"1": {"exits": [("north", ["2"], []), ("south", ["3"], [])]}, "2": {"exits": [("south", ["1"], [])]}, "3": {"exits": [("north", ["1"], [])]}}
 
     def test_the_census_takes_the_bake_s_fit(self):
-        from bake.sides import door_models
+        from bake.room_rules.side_records import door_models
         cabin = w.model_path("Small_Cabin")
         front = {"room": "1", "dir": "north", "to": "2", "door": False}
         ways = [("1", "north", "2"), ("1", "south", "3")]
         self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], self.ROOMS), door_models.fit(cabin, front, ways, "1", door_models.family(cabin)))
 
     def test_a_model_stands_only_with_a_doorway_on_every_exit_side(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         cabin = w.model_path("Small_Cabin")
         one_way = {"1": {"exits": self.ROOMS["1"]["exits"][:1]}}
         self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], one_way)["model"], cabin)

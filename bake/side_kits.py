@@ -54,7 +54,7 @@ from bake import side_compose as sc
 from bake import side_frame as fr
 from bake import side_one_wall as one_wall
 from bake import side_stand as sstand
-from bake import wall_kits
+from bake.room_rules import wall_kits
 
 KIT = "kit_wall"
 WAY_KINDS = ("opening", "drawn", "open")      # a way through a kit wall (side_frames.KIT_WAY_KINDS): its doorway, gap or mouth

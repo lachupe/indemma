@@ -44,7 +44,7 @@ CODE = {
     "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
-    "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
+    "rooms": ("bake.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
     "edges": ("bake.transform_edges",),
     "ground_owners": ("bake.ground_owners",),
     "land_inputs": ("bake.land_inputs",),

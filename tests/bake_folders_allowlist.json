@@ -156,7 +156,6 @@
 ["bake.side_wall_openings", "bake.drawn_sides", "present at S0 (side_pieces imports rooms); resolved in S6 by one of PLAN-A1's four rules"],
 ["bake.side_water", "bake.coarse_bodies", "present at S0 (side_pieces imports coarse_plan); resolved in S6 by one of PLAN-A1's four rules"],
 ["bake.side_water", "bake.water_verdict", "present at S0 (side_pieces imports water); resolved in S6 by one of PLAN-A1's four rules"],
-["bake.sides.geometry", "bake.settle", "present at S0 (room_rules imports land); resolved in S1 by one of PLAN-A1's four rules"],
 ["bake.socket_bed", "bake.surface_plates", "present at S0 (sockets imports surface); resolved in S1 by one of PLAN-A1's four rules"],
 ["bake.socket_fit", "bake.surface_corridors", "present at S0 (sockets imports surface); resolved in S1 by one of PLAN-A1's four rules"],
 ["bake.socket_fit", "bake.surface_plates", "present at S0 (sockets imports surface); resolved in S1 by one of PLAN-A1's four rules"],

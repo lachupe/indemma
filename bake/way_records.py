@@ -327,7 +327,7 @@ HINGES = ("a", "b")
 # A cut the side stage makes is never an arch: the edge step chose the leaf's form for a square cut before the cut was made
 # (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
 CUT_SHAPES = ("square", "open")
-MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
+MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = side_takers.YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
@@ -402,7 +402,7 @@ def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
     row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
-    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/model_doors.py,
+    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)

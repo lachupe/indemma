@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.room_facts import presentation as p
+from bake.room_rules.room_facts import presentation as p
 
 
 class SecretsHidden:

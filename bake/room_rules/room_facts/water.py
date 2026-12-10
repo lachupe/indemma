@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from bake.room_facts import look, presentation as p, words
+from bake.room_rules.room_facts import look, presentation as p, words
 
 TYPES = {"FOREST": 1, "BRUSH": 1, "HILLS": 0, "MOUNTAINS": 2, "TUNNEL": 2, "CAVERN": 2, "CITY": 3, "INDOORS": 3, "WATER": 4, "SHALLOW": 5,
          "RAPIDS": 6, "UNDERWATER": 7}

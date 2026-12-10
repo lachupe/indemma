@@ -5,9 +5,9 @@ edge port passes the land it reads."""
 from __future__ import annotations
 
 from bake.shared import vocab
-from bake.room_facts import look, presentation as p, words
-from bake.room_facts.layout import WORLD
-from bake.sides import door_models, geometry
+from bake.room_rules.room_facts import look, presentation as p, words
+from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.side_records import door_models, geometry
 
 SIDES = p.SIDES
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
@@ -212,7 +212,7 @@ def town_open(w, rid):
         return "waterfront"
     if piece(w, rid).get("is_deck", False):
         return "bridge"
-    from bake.room_facts.world import is_span, kind_of
+    from bake.room_rules.room_facts.world import is_span, kind_of
     if any(is_span(kind_of(prop)) for prop in w.room_props(rid)):
         return "bridge"
     return ""
@@ -417,7 +417,7 @@ def stated_side(w, field, rid, side, across, unsaid):
 
 
 def portcullis_on(w, rid, side):
-    from bake.room_facts.world import kind_of, side_of
+    from bake.room_rules.room_facts.world import kind_of, side_of
     if side < 0 or side > 3 or rid not in w.catalogue.rooms:
         return False
 

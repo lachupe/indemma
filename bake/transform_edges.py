@@ -25,11 +25,11 @@ from bake.inputs import transform
 from bake.shared import game_rows
 from bake.shared.common import PROJECT
 from bake.edges import checks, per_room
-from bake.room_facts import reads
-from bake.room_facts.catalogue import Catalogue
-from bake.room_facts.layout import Layout, SPACE
-from bake.room_facts.overlay import Overlay
-from bake.room_facts.people import People
+from bake.room_rules.room_facts import reads
+from bake.room_rules.room_facts.catalogue import Catalogue
+from bake.room_rules.room_facts.layout import Layout, SPACE
+from bake.room_rules.room_facts.overlay import Overlay
+from bake.room_rules.room_facts.people import People
 
 NAME = "edges"
 REACH = transform.WHOLE_MAP

@@ -1,8 +1,8 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
-from bake.room_facts import look, presentation as p, water, wear, words
-from bake.sides import boundary, door_models, side_records
+from bake.room_rules.room_facts import look, presentation as p, water, wear, words
+from bake.room_rules.side_records import boundary, door_models, side_records
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 SPIRAL_NAMES = ("The Endless Stair",)

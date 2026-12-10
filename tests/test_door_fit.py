@@ -126,7 +126,7 @@ class ModelSeat(unittest.TestCase):
     """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
     leaf's drawer by itself: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf").
     FIX.934: the model draws the way's door only where its own leaf on the face the way meets is a measured fact (tools/model_doors.py,
-    data/model_doors.json; bake/model_doors.py answers per face); elsewhere WayObject keeps the leaf. A row the edge step gave a model (an
+    data/model_doors.json; bake/room_rules/model_doors.py answers per face); elsewhere WayObject keeps the leaf. A row the edge step gave a model (an
     entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
 
     def row(self):
@@ -174,7 +174,7 @@ class ModelFaces(unittest.TestCase):
     CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 
     def test_the_way_the_house_record_fronts_meets_the_front(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("7", "west", "9", "east", True), ("7", "south", "5", "north", False))
         faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [
             {"rooms": ["7"], "model": self.CABIN, "front": {"room": "7", "dir": "west", "to": "9", "door": True}}]})
@@ -185,7 +185,7 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
 
     def test_a_house_of_two_rooms_has_one_front_the_records(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("8", "south", "5", "north", True), ("7", "east", "8", "west", False))
         faces = model_doors.Faces({"models": {"7": self.CABIN, "8": self.CABIN}, "edges": edges, "houses": [
             {"rooms": ["7", "8"], "model": self.CABIN, "front": {"room": "7", "dir": "north", "to": "6", "door": True}}]})
@@ -196,7 +196,7 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual(faces.of("7:east|8:west", {"room": "7", "dir": "east"})["face"], "inside")
 
     def test_a_house_with_no_way_out_on_a_side_gives_no_face(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True))
         faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [{"rooms": ["7"], "model": self.CABIN}]})
         got = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
@@ -207,7 +207,7 @@ class ModelFaces(unittest.TestCase):
         world = os.path.join(ROOT, "data", "world")
         if not os.path.exists(os.path.join(world, "edges.json.gz")):
             self.skipTest("no baked world")
-        from bake import model_doors
+        from bake.room_rules import model_doors
         missing = [m for m in measure.seat_models(world) if m not in model_doors.table()]
         self.assertEqual(missing, [], "tools/model_doors.py measures every model a seat can name")
 
@@ -215,7 +215,7 @@ class ModelFaces(unittest.TestCase):
         from tools import model_doors as measure
         if not os.path.exists(os.path.join(ROOT, "assets", "props", "meshy-houses", "Small_Cabin.glb")):
             self.skipTest("no assets/")
-        from bake import model_doors
+        from bake.room_rules import model_doors
         recorded = measure.record_faces()
         for name in ("props/meshy-houses/Small_Cabin", "props/meshy-houses/Village_Timber", "props/meshy-ks2/Tower_Small_Mannish"):
             self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb"), recorded.get(name, ())), name)

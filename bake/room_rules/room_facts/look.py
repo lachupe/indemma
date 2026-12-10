@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import copy
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.shared import vocab
-from bake.room_facts import overlay as overlay_mod, sky as sky_mod, words
+from bake.room_rules.room_facts import overlay as overlay_mod, sky as sky_mod, words
 
 MASONRY = ("natural", "worked", "hewn")
 FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_rock": "worked", "living_rock": "natural", "marble": "worked",

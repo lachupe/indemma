@@ -7,8 +7,10 @@ import math
 
 import numpy as np
 
-from bake.room_facts.layout import WORLD
-from bake.settle import BUILT_OR_DUG
+from bake.room_rules.room_facts.layout import WORLD
+from bake.shared import vocab
+
+BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
 F = np.float32
 GRID_SIZE = F(16.0)

@@ -66,7 +66,7 @@ import re
 
 import numpy as np
 
-from bake import model_pool
+from bake.room_rules import model_pool
 from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells

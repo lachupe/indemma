@@ -8,7 +8,7 @@ inner surface a walled room that states its own wear keeps on a wall another roo
 party wall, a building against a cave)."""
 from __future__ import annotations
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 
 LOOK = "look/"
 KIT = "kit:"

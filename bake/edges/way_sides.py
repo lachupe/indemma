@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, kit_face, portal_look, way_opening
-from bake.room_facts.catalogue import SIDES
-from bake.room_facts.layout import WORLD
-from bake.sides import geometry
+from bake.room_rules.room_facts.catalogue import SIDES
+from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.side_records import geometry
 
 SCHEMA = 1
 KINDS = {"door": "door", "hidden": "door", "gate": "gate", "gateway": "arch", "arch": "arch", "portal": "portal", "ford": "ford",

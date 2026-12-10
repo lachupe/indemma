@@ -27,10 +27,10 @@ from bake import edge_pieces, edges, transform_edges
 from bake.inputs import transform
 from bake.shared import manifest  # noqa: E402
 from bake.edges import checks, per_room  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
-from bake.room_facts.overlay import Overlay  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -218,8 +218,8 @@ class TransformEdges(unittest.TestCase):
 
 
 class StepKey(unittest.TestCase):
-    HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/wall_kits.py")
-    FOLDERS = ("bake/sides/", "bake/room_facts/")
+    HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/room_rules/wall_kits.py")
+    FOLDERS = ("bake/room_rules/side_records/", "bake/room_rules/room_facts/")
     DATA = ("data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
             "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json")
 

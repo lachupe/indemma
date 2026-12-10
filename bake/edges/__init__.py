@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
-from bake import transform_layout_rooms, wall_kits
-from bake.room_facts import presentation as p, reads, words
-from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
-from bake.room_facts.layout import Layout
-from bake.room_facts.overlay import Overlay
-from bake.room_facts.people import People
-from bake.room_facts.secrets_hidden import SecretsHidden
-from bake.room_facts.world import World
-from bake.sides import boundary
+from bake import transform_layout_rooms
+from bake.room_rules import wall_kits
+from bake.room_rules.room_facts import presentation as p, reads, words
+from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
+from bake.room_rules.room_facts.layout import Layout
+from bake.room_rules.room_facts.overlay import Overlay
+from bake.room_rules.room_facts.people import People
+from bake.room_rules.room_facts.secrets_hidden import SecretsHidden
+from bake.room_rules.room_facts.world import World
+from bake.room_rules.side_records import boundary
 
 
 

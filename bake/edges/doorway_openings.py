@@ -6,7 +6,7 @@ import math
 import os
 import posixpath
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.shared.common import PROJECT
 
 TABLE = "data/doorway_openings.json"

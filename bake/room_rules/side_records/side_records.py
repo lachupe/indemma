@@ -2,8 +2,8 @@
 along the side the way crosses; `hidden` is the side as a player who has not found its secret doors sees it."""
 from __future__ import annotations
 
-from bake.room_facts import presentation as p
-from bake.sides import geometry
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.side_records import geometry
 
 SIDES = p.SIDES
 

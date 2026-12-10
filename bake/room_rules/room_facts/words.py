@@ -109,7 +109,7 @@ def normalize(text):
 
 
 def room_words(catalogue, rid):
-    from bake.room_facts.reads import touch
+    from bake.room_rules.room_facts.reads import touch
     touch(rid)
     memo = catalogue.__dict__.setdefault("_words", {})
     kept = memo.get(rid)

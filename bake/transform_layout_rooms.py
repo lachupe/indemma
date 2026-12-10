@@ -1,4 +1,4 @@
-"""Transformer `layout_rooms`: the layout facts a room rule reads, one `layout_room` piece a room key (bake/room_facts/layout.py says the
+"""Transformer `layout_rooms`: the layout facts a room rule reads, one `layout_room` piece a room key (bake/room_rules/room_facts/layout.py says the
 fields), one `layout_space` piece a frame's space (its record, as the frames rules read it), the `layout_room` piece `meta` (what holds
 for the whole map) and one `layout_stair` piece a room with a front stair (fact way.front_stair: the placed ways of every space's front room
 and entrance entered up or down, decided on the producer's load), exported as front_stairs.json with its binary twin where

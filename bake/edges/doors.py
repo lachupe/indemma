@@ -6,11 +6,11 @@ import os
 
 from bake.shared import exit_rule, vocab
 from bake.shared.common import PROJECT
-from bake.room_facts import presentation as p
-from bake.room_facts import reads, words
-from bake.room_facts.catalogue import OPPOSITE, SIDES
-from bake.room_facts.world import kind_of, side_of
-from bake.sides import boundary, door_models as house_models
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts import reads, words
+from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
+from bake.room_rules.room_facts.world import kind_of, side_of
+from bake.room_rules.side_records import boundary, door_models as house_models
 
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
@@ -502,7 +502,7 @@ class Doors:
 
     def look_facts(self, rid, direction):
         from bake.edges import door_look, kit_face
-        from bake.room_facts import look as look_rules
+        from bake.room_rules.room_facts import look as look_rules
         held = self.own_door(rid, direction)
         if not held or direction not in SIDES:
             return {}
@@ -587,7 +587,7 @@ class Doors:
         return arch
 
     def elven_open(self, edge):
-        from bake import wall_kits
+        from bake.room_rules import wall_kits
         from bake.edges import door_look, kit_face
         step = self.step
         c = step.catalogue

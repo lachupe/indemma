@@ -36,7 +36,7 @@ import numpy as np
 from bake import course_heights
 from bake.inputs import hand_receipts
 from bake import way_records
-from bake import model_doors
+from bake.room_rules import model_doors
 from bake import coarse_bodies as cb
 from bake import side_checks as chk, support
 from bake import side_census as census

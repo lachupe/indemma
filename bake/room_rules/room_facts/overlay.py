@@ -199,7 +199,7 @@ def layer(target, addition):
 
 class Overlay:
     def __init__(self, data, found):
-        from bake.room_facts.reads import Tracked
+        from bake.room_rules.room_facts.reads import Tracked
         data["rooms"] = Tracked(data["rooms"])
         self.data, self.found = data, found
 

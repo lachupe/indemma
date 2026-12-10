@@ -7,7 +7,7 @@ import json
 import os
 
 from bake.shared.common import PROJECT
-from bake.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
+from bake.room_rules.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
 
 PROP_RULES = "data/props/rules.json"
 FOUND_TREES = "aloft"
@@ -33,7 +33,7 @@ def is_span(kind):
 
 class World:
     def __init__(self, catalogue, overlay, people, layout, facts=None):
-        from bake.room_facts import reads
+        from bake.room_rules.room_facts import reads
         self.catalogue, self.overlay, self.people, self.layout = catalogue, overlay, people, layout
         self.facts = reads.Poured() if facts is None else facts
         self.floors = floor.Floors(catalogue, overlay, layout, self.facts)
@@ -44,7 +44,7 @@ class World:
         self._trees = None
 
     def up_a_tree(self, rid):
-        from bake.room_facts import reads
+        from bake.room_rules.room_facts import reads
         if self._trees is None:
             self._trees = self._found_trees()
         reads.touch(rid)
@@ -55,7 +55,7 @@ class World:
         return {self.catalogue.room_of_key(str(key)) for key in keys} - {""}
 
     def look_on(self, rid, side):
-        from bake.sides import boundary
+        from bake.room_rules.side_records import boundary
         return boundary.door_look(self, rid, side)
 
     def encloses(self, rid):
@@ -70,7 +70,7 @@ class World:
         self._trees = self._found_trees()
 
     def resolve(self, rid):
-        from bake.room_facts import reads
+        from bake.room_rules.room_facts import reads
         return reads.memo(self._looks, rid, lambda: look.resolve(self.catalogue, self.overlay, self.people, self.floors, rid))
 
     def room_props(self, rid):

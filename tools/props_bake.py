@@ -61,7 +61,8 @@ from props_files import load_dump, write_gz  # noqa: E402,F401
 from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: E402,F401
 from props_looks import corpse_look, y13_look  # noqa: E402,F401
 from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
-from bake import count_bands, model_pool, town_houses
+from bake import count_bands, town_houses
+from bake.room_rules import model_pool
 from bake.shared import paths as store_paths, vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'props.json.gz')   # gzipped: 12 MB as text, 1.8 MB packed (the stage-3 client reads gz)

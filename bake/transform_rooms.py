@@ -1,5 +1,5 @@
 """Transformer `rooms` (decision 3 of 2026-12-05, storage ROOM-FACTS-CONTRACT.md): every room's facts the game reads, decided in Python
-(bake/room_facts/), one `room_fact` piece a room, and the one writer of rooms.json.gz and its binary twin rooms.var, the only file the
+(bake/room_rules/room_facts/), one `room_fact` piece a room, and the one writer of rooms.json.gz and its binary twin rooms.var, the only file the
 game reads (src/runtime/map/baked_rooms.gd).
 
     python3 -m bake.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
@@ -19,7 +19,7 @@ import sys
 
 from bake.shared import game_rows
 from bake.shared.common import PROJECT
-from bake.room_facts.layout import WORLD
+from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs.transform import PER_CALL
 
 NAME = "rooms"
@@ -42,7 +42,7 @@ def _room_key(token, ids):
 
 
 def wakes(changed, tx, got):
-    from bake.room_facts.catalogue import Catalogue
+    from bake.room_rules.room_facts.catalogue import Catalogue
     keys = set(got.keys.values())
     tokens, rooms = set(), set()
     for kind, key in changed:
@@ -88,11 +88,11 @@ def wakes(changed, tx, got):
 
 
 def world_of(tx, got, project=None):
-    from bake.room_facts.catalogue import Catalogue
-    from bake.room_facts.layout import Layout
-    from bake.room_facts.overlay import Overlay
-    from bake.room_facts.people import People
-    from bake.room_facts.world import World
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.room_rules.room_facts.layout import Layout
+    from bake.room_rules.room_facts.overlay import Overlay
+    from bake.room_rules.room_facts.people import People
+    from bake.room_rules.room_facts.world import World
     catalogue = Catalogue.read(RUN["map"])
     ids = catalogue.ids
     views = tx.all(LAYOUT)
@@ -105,7 +105,7 @@ def world_of(tx, got, project=None):
 
 
 def one(world, rid):
-    from bake.room_facts import facts, reads
+    from bake.room_rules.room_facts import facts, reads
     reads.begin()
     try:
         record = facts.room_of(world, rid)

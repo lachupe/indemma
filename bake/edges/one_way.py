@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from bake.shared import vocab
-from bake.room_facts import words
-from bake.room_facts.catalogue import OPPOSITE
+from bake.room_rules.room_facts import words
+from bake.room_rules.room_facts.catalogue import OPPOSITE
 
 GROWN = ("FOREST", "BRUSH")
 STRONG_SLIDE = ("slid", "slip", "slick", "scree", "slither", "loose", "shale", "tumbl", "chute")

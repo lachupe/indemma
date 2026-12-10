@@ -6,11 +6,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import edges  # noqa: E402
 from bake.edges import records  # noqa: E402
-from bake.room_facts import overlay as overlay_mod  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import WORLD, Layout  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
-from bake.sides import boundary  # noqa: E402
+from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 
 SIDE = {"west": 0, "north": 1, "east": 2, "south": 3}
 PAIR = [("1", "east", "2")]

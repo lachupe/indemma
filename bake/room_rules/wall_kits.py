@@ -8,8 +8,8 @@ import posixpath
 import re
 
 from bake.shared.common import PROJECT
-from bake.model_pool import godot_hash
-from bake.room_facts import reads
+from bake.room_rules.model_pool import godot_hash
+from bake.room_rules.room_facts import reads
 
 TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
