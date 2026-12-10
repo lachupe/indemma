@@ -63,11 +63,6 @@ const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 ## The file's meshes drawn with a model of leaves, which open where they stand in front of the room the figure is in as trees do (leaves()):
 ## the forest edge's thicket stood round the Animal Pen's ridge and hid the figure (MAPEDIT.877).
 const LEAFY: PackedStringArray = ["thicket"]
-## The forest's tree models a "tree" piece is drawn as: the broadleaves (BandGrowth.BAND_BROADLEAVES' first four) three times in four, a
-## conifer of BAND_CONIFERS' first three the fourth. A tree has no hide distance of its own (ranged()): it is drawn as far as its tile is
-## built (DrawReach.far_reach(), from the figure's room). Until FIX.552 it ended 120 units from the CAMERA, which in third person stands up to 1.4 times the
-## camera size behind the figure: zooming out from 60 to 100 took a side's whole wood away, tile by tile, among the rooms' own trees that the
-## distance dial keeps (the user at 11836, 2026-11-17: "Suddenly big trees disappear and you see very small ones").
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_pine", "tree_pine_b", "tree_pine_c", "tree_pine"]

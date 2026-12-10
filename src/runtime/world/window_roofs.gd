@@ -1,12 +1,5 @@
 class_name WindowRoofs
 extends RefCounted
-## The lids and ceilings of a MapWindow, moved out of MapWindow (R3 of docs/tasks/optimize/PLAN.md): one lid per
-## building with any of its rooms drawn (sync_roofs(), sync_roofs_near()), where it stands and how it looks, the
-## lids waiting to be synced and those a reload kept, which lids are in the camera's way (update_roofs()), and the
-## ceilings of roofed and underground rooms for the first-person view (set_ceilings()). It owns the lids (`roofs`,
-## `stale_roofs`, `roofs_dirty`: they go into the cache with their frame, MapWindow.hide_frame(), show_frame()),
-## the count of the lids' changes the camera's pass reads, and the ceilings' switch and queue.
-
 ## The window this belongs to: what it draws (`views`, `desired`, `pending`, `current`, the frame and storey), the
 ## cache, the budget, the plans and the other subsystems are the window's, reached through it.
 var window: MapWindow
