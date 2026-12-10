@@ -68,4 +68,4 @@ Commit: branch perf/79-replay
 Implemented: keeps beside the store; story cache sees forked workers and read-back windows; window reads and call-cache files named by role; edge-land answers keyed on the land's content
 Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_back.py (Replay), test_story_cache.py, test_transform_edge_land.py, test_bake_manifest.py
 Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to PERF.76/77
-Blockers / unverified: no bake run (workers do not bake); the edge-land key holds the land's client-loaded files: a bake-only file Godot's load reads would be outside it
+Blockers / unverified: disk: the kept states take about 1.45 GB a release-baking checkout (surface 777 MB, stamp 228 MB, constraints 2 x ~220 MB, measured on pkg17bake's stage 1); no bake run (workers do not bake); the edge-land key holds the land's client-loaded files: a bake-only file Godot's load reads would be outside it
