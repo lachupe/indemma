@@ -1,11 +1,14 @@
 ---
 id: "FIX.882"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "c120318a39c2 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.882 — world_bake.py names its snapshot run when it creates it: a second failure inside planes otherwise costs stage 2 from fine_field
