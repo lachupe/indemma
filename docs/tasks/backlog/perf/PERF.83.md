@@ -86,6 +86,49 @@ The rows themselves (30 035 rooms, 75 380 edges, 5 780 door faces): even sparse 
 edge's runs are its own, 310 MB of Variant bytes (rooms 134, edges 166, doors 10). Deflated one by one they are 81 MB (rooms 40, edges 37,
 doors 4), so the row file got `packed: "deflate"` per table (`<storage>/bake-model/switch/GAME-BINARY-FORMAT.md`, changed 2026-12-10).
 
+After (branch perf/load-tables-by-row, 2026-12-10), the same script, one headless Godot:
+
+| step | before ms | after ms | before static MB | after static MB |
+|---|---|---|---|---|
+| `BakedLayout.read` | 1541 | 951 | +946 | +947 |
+| `BakedLayout.fill` | 4214 + 414 freeing | 3289 | +275, then -828 | -550 (each field's source freed as it decodes) |
+| `BakedRooms.of` | 2763 | 124 | +1638 | +43 |
+| `BakedEdges.of` | 9269 | 159 | +1759 | +61 |
+| `BakedRooms.looks` | 197 | 0 | +3 | 0 |
+| the stage | 18.4 s | 4.5 s | peak 5962 | peak 2575 |
+
+The two row files together keep 104 MB of static memory (the target was under 0.3 GB; before 3.4 GB). What is left of the stage is the
+layout: 4.2 s and 397 MB kept, the layout export's (FEAT.586).
+
+One ledger run after (horizon_smoke alone, `INDEMMA_MEM_LEDGER=1`, the trial folder with the two new files; before: the table above):
+
+| stage | rss MB before | rss MB after | static MB before | static MB after | at ms before | at ms after |
+|---|---|---|---|---|---|---|
+| load.land | 2227 | 2219 | 1645 | 1647 | 39979 | 8929 |
+| load.layout | 8087 | 3503 | 5438 | 2145 | 78628 | 14015 |
+| load.ground | 8087 | 3503 | 5444 | 2151 | 79505 | 14255 |
+| load.edges | 8087 | 3565 | 5485 | 2192 | 80610 | 14646 |
+| load.commit | 8153 | 3636 | 5656 | 2363 | 83006 | 15252 |
+| test.end | 9119 (peak 9566) | 5573 | 7084 | 4014 | 142445 | 35742 |
+
+The layout stage: 38.6 s and +5860 MB resident (+3793 MB static) before, 5.1 s and +1284 MB resident (+497 MB static) after. The whole
+load ends at 3.6 GB resident (acceptance: under 5.3).
+
+Who walked a whole table, and what each got:
+
+| caller | walked | now |
+|---|---|---|
+| `BakedRooms.of` | kept the whole decoded table | holds a `WorldRows`; a value is read from one row decoded on demand (cache 4096 rows) |
+| `BakedRooms.looks` (the load, `BakedFixture`, region_smoke) | a look of every room into a dictionary | `MapOverlay.looks` is a callable asked per room at `resolve()` |
+| `BakedEdges.take` | `EdgeWay.from_dict` of every edge, two keys an edge | `record()` makes one `EdgeWay` from its row on demand (cache 4096) |
+| `EdgeDoors.of_table` in `BakedEdges` | kept the whole door table | the row file's `doors` table, a face read on demand (the bake keeps `EdgeDoors` for its own JSON table) |
+| `BakedEdges.exit_doors` | kept the whole table | the `exit_doors` table, read by field against the file's `exit_door` defaults |
+| `BakedEdges.models` | a small dictionary | `head.models` |
+| `SidePieces.of` (stage "edges") | asked every edge's record for its kind | `head.kinds`, one byte an edge with `head.kind_names` (`BakedEdges.kind_of`) |
+| `BakedFixture` (bake side of a made-up map) | the edge table through `WorldPack.read` | the JSON itself, as the bake's steps read it |
+
+The row files on disk: rooms.var 17 -> 40 MB, edges.var 9 -> 34 MB (rows deflated one by one).
+
 Design (Fable, 2026-12-09): the JSON files and every bake stage stay as they are. The twin of rooms and of edges becomes
 an index and one Variant-encoded byte blob per row, sparse against the defaults the readers already apply
 (`BakedRooms.PLAIN`, `NO_EXIT`); `BakedRooms.row()` and `BakedEdges.record()` decode one row on demand behind a bounded
@@ -94,9 +137,14 @@ name. The layout is decoded field by field, each field's source freed as it goes
 
 ## Handoff / resume
 
-Updated: 2026-12-09
-Commit: none
-Implemented: the cause measured, the design
-Validation: none
-Next action: time the stage's steps, then build
-Blockers / unverified: the format agreed with the Bake reshaping session (asked 2026-12-09)
+Updated: 2026-12-10
+Commit: branch perf/load-tables-by-row (pushed)
+Implemented: `WorldRows` and `rows_file` (the row file, version 1, optional per-row deflate), `bake/game_rows.py` (the defaults' one
+owner and the shape of rooms.var and edges.var), the readers converted, the layout's sources freed field by field, the fact
+`world.row_tables`, ADR 0310, the twins smoke over every row of the world.
+Validation: the named smokes and unittests on a trial folder (`MUME_WORLD_FINE`) holding the two new files; no quick gate yet.
+Next action: a gate window from the coordinator; at landing rooms.var and edges.var of data/world are written again
+(`python3 -m bake.godot_variant twin data/world/rooms.json.gz data/world/edges.json.gz`) and the world pack renamed.
+Blockers / unverified: the whole suite has not run; a made-up map that never installed room rows now reads empty values where it read
+`PLAIN` before (it was a said error before too); a checkout's own tests run on the store's old files until the new pack is pushed
+(tests/run_all.sh restores the pack's files), so a gate needs the new pack or a trial folder.

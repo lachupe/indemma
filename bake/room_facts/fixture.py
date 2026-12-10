@@ -16,7 +16,7 @@ import argparse
 import json
 import os
 
-from bake import coarse_bodies, edge_pieces, edges, exit_rule, godot_variant, side_pieces, transform_edges, transform_rooms, way_records
+from bake import coarse_bodies, edge_pieces, edges, exit_rule, game_rows, godot_variant, side_pieces, transform_edges, transform_rooms, way_records
 from bake.edges import per_room
 from bake.room_facts import overlay as overlay_mod
 from bake.room_facts.catalogue import Catalogue
@@ -82,7 +82,7 @@ def write_folder(table_path, folder):
     with open(table_path, encoding="utf-8") as handle:
         doc = json.load(handle)
     transform_rooms.write(doc, os.path.join(folder, "rooms.json.gz"))
-    return godot_variant.twin_all(folder)
+    return game_rows.write_all(folder)
 
 
 def main(argv=None):

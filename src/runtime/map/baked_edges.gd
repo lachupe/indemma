@@ -109,6 +109,16 @@ func record(id: String, direction: String) -> EdgeWay:
 	_lock.unlock()
 	return made
 
+func kind_of(id: String, direction: String) -> String:
+	if rows == null:
+		return ""
+	var at: int = rows.number(EDGES, id + ":" + direction)
+	if at < 0:
+		return ""
+	var kinds: PackedByteArray = rows.head("kinds")
+	var names: Array = rows.head("kind_names")
+	return str(names[kinds[at]])
+
 func record_at(id: String, side: int) -> EdgeWay:
 	return record(id, SIDE_DIRS[side]) if side >= 0 and side < SIDE_DIRS.size() else null
 

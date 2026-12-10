@@ -5,7 +5,6 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
     python3 -m bake.godot_variant twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
     python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (tools/preview_bake.sh)
     python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
-    python3 -m bake.godot_variant game NAME IN.json OUT   the file the game reads for the JSON document IN as the bake's file NAME (a test's table)
     python3 -m bake.godot_variant rows IN.json OUT   the row file of a JSON document {head, defaults, tables} (rows_file(); a test's fixture)
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
@@ -46,6 +45,7 @@ MODE_DEFLATE = 1
 BLOCK = 1 << 20
 LEVEL = 6
 SUFFIX = ".var"
+ROW_FILES = ("rooms.json.gz", "edges.json.gz")
 
 TWINNED = (
     "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
@@ -195,14 +195,6 @@ def file_bytes(value) -> bytes:
     return compressed_file(struct.pack("<I", len(encoded)) + encoded)
 
 
-def game_file(path: str, value) -> bytes:
-    """The bytes of the file the game reads for the JSON file `path` holding `value`: a row file for a table of records (bake/game_rows.py
-    FILES), else the value's twin."""
-    from bake import game_rows
-    name = os.path.basename(path)
-    return game_rows.file_of(name, value) if name in game_rows.FILES else file_bytes(value)
-
-
 def rows_document_file(doc: dict, packed: str = "") -> bytes:
     tables = {name: dict(table, rows=json_parsed(table["rows"]), packed=packed) for name, table in doc["tables"].items()}
     return rows_file(json_parsed(doc["head"]), json_parsed(doc["defaults"]), tables)
@@ -217,13 +209,7 @@ def json_value(path: str):
     return paths.read_json(path)
 
 
-def write_twin(path: str, value=None) -> str:
-    """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it and
-    renamed into place. Returns the twin's path."""
-    if value is None:
-        value = json_value(path)
-    target = twin_path(path)
-    data = game_file(path, value)
+def write_file(target: str, data: bytes) -> str:
     temp = target + ".tmp"
     with open(temp, "wb") as handle:
         handle.write(data)
@@ -231,9 +217,21 @@ def write_twin(path: str, value=None) -> str:
     return target
 
 
+def write_twin(path: str, value=None) -> str:
+    """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it and
+    renamed into place. Returns the twin's path."""
+    if os.path.basename(path) in ROW_FILES:
+        raise ValueError("%s is a table of records: bake/game_rows.py write() writes its row file" % path)
+    if value is None:
+        value = json_value(path)
+    return write_file(twin_path(path), file_bytes(value))
+
+
 def twin_all(folder: str) -> list:
-    """The twin of every TWINNED file `folder` holds; the twins written."""
-    return [write_twin(os.path.join(folder, name)) for name in TWINNED if os.path.exists(os.path.join(folder, name))]
+    """The twin of every TWINNED file `folder` holds that is no row file (ROW_FILES: bake/game_rows.py writes those and calls this);
+    the twins written."""
+    return [write_twin(os.path.join(folder, name)) for name in TWINNED
+            if name not in ROW_FILES and os.path.exists(os.path.join(folder, name))]
 
 
 def twin_holds(path: str) -> bool:
@@ -241,7 +239,7 @@ def twin_holds(path: str) -> bool:
     if not os.path.exists(target):
         return False
     with open(target, "rb") as handle:
-        return handle.read() == game_file(path, json_value(path))
+        return handle.read() == file_bytes(json_value(path))
 
 
 def main(argv=None) -> int:
@@ -252,21 +250,11 @@ def main(argv=None) -> int:
     twin.add_argument("paths", nargs="+")
     check = sub.add_parser("check")
     check.add_argument("paths", nargs="+")
-    game = sub.add_parser("game")
-    game.add_argument("name")
-    game.add_argument("source")
-    game.add_argument("target")
     rows = sub.add_parser("rows")
     rows.add_argument("--packed", action="store_true", help="every table's rows deflated one by one")
     rows.add_argument("source")
     rows.add_argument("target")
     args = parser.parse_args(argv)
-    if args.verb == "game":
-        with open(args.target + ".tmp", "wb") as handle:
-            handle.write(game_file(args.name, json_value(args.source)))
-        os.replace(args.target + ".tmp", args.target)
-        print(args.target)
-        return 0
     if args.verb == "rows":
         with open(args.target, "wb") as handle:
             handle.write(rows_document_file(json_value(args.source), DEFLATE if args.packed else ""))
