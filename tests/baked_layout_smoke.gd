@@ -34,18 +34,28 @@ func run() -> void:
 		if not kept.has(name):
 			missing.append(name)
 	check(missing.is_empty(), "every class of the table is baked at least once: missing %s" % [missing])
-	check(state is Dictionary, "the baked layout is JSON")
+	var folder: String = test_path("baked-layout")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var wrote: String = BakedFixture.layout_file(laid.catalogue, folder)
+	check(wrote.is_empty(), "the producer's layout is packed as the game's row file: %s" % wrote)
 	var fresh := LayoutPipeline.LayoutResult.new()
 	fresh.catalogue = MapCatalogue.new()
 	check(fresh.catalogue.load_map(map_path), "the fixture reads again")
 	fresh.layout = fresh.catalogue.layout
 	LayoutLand.set_land(fresh.layout, opts.surface.height_at)
-	var why: String = BakedLayout.fill(fresh.catalogue, (state as Dictionary).duplicate(true))
-	check(why.is_empty(), "the baked layout fills the holders: %s" % why)
+	var why: String = BakedLayout.fill(fresh.catalogue, BakedLayout.open(folder))
+	check(why.is_empty(), "the row file fills the holders: %s" % why)
+	check(fresh.layout.grounds.is_empty() and fresh.layout.has_ground_records(), "the ground records stay in the row file, read a room at a time")
 	var again: Array[String] = []
-	var round_trip: String = JSON.stringify(BakedLayout.state_of(fresh.catalogue, again), "", true, true)
+	var filled: Dictionary = BakedLayout.state_of(fresh.catalogue, again)
+	var grounds: Dictionary = {}
+	for id: String in laid.catalogue.rooms:
+		if BakedLayout.baked_room(fresh.catalogue, id):
+			grounds[id] = BakedLayout.encode(fresh.layout.ground_record(id), again)
+	(filled["layout"] as Dictionary)["grounds"] = grounds
+	var round_trip: String = JSON.stringify(filled, "", true, true)
 	var drift: String = _first_difference(state, JSON.parse_string(round_trip))
-	check(again.is_empty() and drift.is_empty(), "the filled layout bakes to the same state, floats to their last bit of JSON: %s %s" % [again, drift])
+	check(again.is_empty() and drift.is_empty(), "the filled layout bakes to the same state (an int or a name the same whether its holder is typed or not), floats to their last bit of JSON: %s %s" % [again, drift])
 	check(_objects_in(JSON.parse_string(round_trip)) == kept, "no object is dropped on the way back: %s against %s" % [_objects_in(JSON.parse_string(round_trip)), kept])
 	var before: PackedStringArray = LayoutPipeline.fingerprint_lines(laid)
 	var after: PackedStringArray = LayoutPipeline.fingerprint_lines(fresh)
@@ -60,8 +70,9 @@ func run() -> void:
 				or laid.layout.rect_of(id) != fresh.layout.rect_of(id) or laid.layout.beside(id, 0) != fresh.layout.beside(id, 0):
 			differing.append(id)
 	check(differing.is_empty(), "the game's queries answer as the bake's layout: %s" % [differing.slice(0, 5)])
-	check(not BakedLayout.fill(fresh.catalogue, {}).is_empty(), "no baked layout is said, never laid out live")
-	_check_foreign_refused(laid, state)
+	check(not BakedLayout.fill(fresh.catalogue, null).is_empty(), "no baked layout is said, never laid out live")
+	check(BakedLayout.open(test_path("baked-layout-none")) == null, "a folder without the layout opens nothing")
+	_check_foreign_refused(laid)
 	_check_table_complete(laid.layout, laid.catalogue)
 	end_test(0)
 
@@ -109,15 +120,12 @@ func _count_objects(value: Variant, counts: Dictionary) -> void:
 			_count_objects(record[key], counts)
 
 
-func _check_foreign_refused(laid: LayoutPipeline.LayoutResult, state: Dictionary) -> void:
+func _check_foreign_refused(laid: LayoutPipeline.LayoutResult) -> void:
 	var refused: Array[String] = []
 	check(BakedLayout.encode([Foreign.new()], refused) == [null] and refused.size() == 1, "an object of a class outside the table is refused: %s" % [refused])
 	refused.clear()
 	BakedLayout.encode({"words": RegEx.create_from_string("a")}, refused)
 	check(refused.size() == 1, "an engine object in a saved container is refused: %s" % [refused])
-	refused.clear()
-	check(BakedLayout.decode({BakedLayout.TAG: "o", "c": "Foreign", "v": {}}, refused) == null and refused.size() == 1,
-		"a stored class outside the table is refused: %s" % [refused])
 	laid.layout.grounds["foreign"] = Foreign.new()
 	var folder: String = test_path("baked-layout-refused")
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -125,11 +133,25 @@ func _check_foreign_refused(laid: LayoutPipeline.LayoutResult, state: Dictionary
 	var why: String = LayoutEmit.write(laid.catalogue, emitted)
 	laid.layout.grounds.erase("foreign")
 	check(not why.is_empty() and not FileAccess.file_exists(emitted), "the bake hands over no layout that would lose an object: %s" % why)
-	var stored: Dictionary = state.duplicate(true)
-	(stored["layout"] as Dictionary)["grounds"] = {"foreign": {BakedLayout.TAG: "o", "c": "Foreign", "v": {}}}
+	var ids: Array = laid.catalogue.rooms.keys()
+	var stored := WorldRows.new()
+	stored.fill({"head": {"room_ids": PackedStringArray(ids), "world_cells": null}, "tables": {
+		BakedLayout.FIELD_TABLE: _table({"layout/found_moves": {BakedLayout.VALUE: {"held": {BakedLayout.REFERENCE: 0}}}}),
+		BakedLayout.OBJECT_TABLE: _table({"0": {BakedLayout.CLASS: "Foreign"}})}})
 	var fresh := MapCatalogue.new()
 	fresh.load_map(ProjectSettings.globalize_path(FixtureSmoke.FIXTURE_MAP))
 	check(not BakedLayout.fill(fresh, stored).is_empty(), "a baked layout naming a class outside the table is not read")
+
+
+func _table(records: Dictionary) -> Dictionary:
+	var index: Dictionary = {}
+	var starts := PackedInt64Array([0])
+	var bytes := PackedByteArray()
+	for key: String in records:
+		index[key] = starts.size() - 1
+		bytes.append_array(var_to_bytes(records[key]))
+		starts.append(bytes.size())
+	return {"index": index, "starts": starts, "bytes": bytes}
 
 
 func _check_table_complete(layout: MapLayout, catalogue: MapCatalogue) -> void:
@@ -210,10 +232,15 @@ func _script_named(name: String, owner: Script) -> Script:
 
 
 
-
+func _untyped(value: Variant) -> Variant:
+	if value is Dictionary and str((value as Dictionary).get(BakedLayout.TAG, "")) in ["i", "n"]:
+		return (value as Dictionary)["v"]
+	return value
 
 
 func _first_difference(before: Variant, after: Variant, at: String = "") -> String:
+	before = _untyped(before)
+	after = _untyped(after)
 	if before is float and after is float:
 		return "" if is_equal_approx(before, after) or (is_nan(before) and is_nan(after)) else "%s: %s / %s" % [at, before, after]
 	if typeof(before) != typeof(after):

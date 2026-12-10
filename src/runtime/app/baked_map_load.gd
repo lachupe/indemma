@@ -65,7 +65,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	if surface.loaded and surface.fits(catalogue):
 		LandRead.take_land(loaded.layout, surface.height_at)
 		SettledLand.settle(loaded.layout, surface)
-	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(catalogue.bake_folder))
+	var why: String = BakedLayout.fill(catalogue, BakedLayout.open(catalogue.bake_folder))
 	BakedRooms.of(catalogue)
 	BakedEdges.of(catalogue)
 	loaded.overlay.looks = BakedRooms.looks(catalogue)

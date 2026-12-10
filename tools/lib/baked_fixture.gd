@@ -93,7 +93,7 @@ static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 			return wrote
 		_settle(making, folder)
 	catalogue.layout.ground = GroundHeight.new(catalogue.layout).hold(catalogue.layout.ground.land if catalogue.layout.ground != null else null)
-	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(folder))
+	var why: String = BakedLayout.fill(catalogue, BakedLayout.open(folder))
 	if not why.is_empty():
 		return why
 	overlay.looks = BakedRooms.looks(catalogue)

@@ -6,7 +6,6 @@ import struct
 from bake import godot_variant as gv
 
 FIELDS, GROUNDS, OBJECTS = "fields", "grounds", "objects"
-GROUND_DEFAULTS = "ground"
 REFERENCE = "@"
 CLASS = "class"
 VALUE = "value"
@@ -19,19 +18,6 @@ UNFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
 
 def f32(number):
     return struct.unpack("<f", struct.pack("<f", number))[0]
-
-
-NO_COLOUR = gv.Colour(f32(0x73 / 255.0), f32(0x79 / 255.0), f32(0x6c / 255.0), 1.0)
-NO_FLOATS = array.array("f")
-GROUND = {
-    "w": False, "h": False, "x": False, "q": False, "st": False, "wg": False, "lo": False, "H": False, "O": False, "S": False,
-    "g": 0.0, "f": 0.0, "e": 0.0, "s": 1.0, "mh": 0.0, "gt": 0, "tk": 0, "ts": 0, "dk": "",
-    "gc": NO_COLOUR, "tt": NO_COLOUR, "tw": gv.Colour(0.0, 0.0, 0.0, 0.0),
-    "rl": NO_FLOATS, "ed": NO_FLOATS, "ct": NO_FLOATS, "rf": None,
-    "ac": [], "ab": [], "pc": [], "rg": [], "bg": [], "ls": [], "sp": [[], [], [], []], "gw": {}, "gr": {}, "rs": {},
-    "cg": gv.Colours(), "cr": gv.Strings(), "ro": b"", "rc": None,
-}
-DEFAULTS = {GROUND_DEFAULTS: GROUND}
 
 
 class NotNative(ValueError):
@@ -133,9 +119,9 @@ def document(state):
             else:
                 fields[field] = {VALUE: native(value, objects)}
     head = {"rooms": int(state["rooms"]), "room_ids": gv.Strings(str(room) for room in state["room_ids"]), "world_cells": cells}
-    return head, DEFAULTS, {
+    return head, {}, {
         FIELDS: _table(fields),
-        GROUNDS: dict(_table(grounds), defaults=GROUND_DEFAULTS, packed=PACKED),
+        GROUNDS: dict(_table(grounds), packed=PACKED),
         OBJECTS: _table({str(number): row for number, row in objects.items()}),
     }
 

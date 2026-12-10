@@ -162,9 +162,10 @@ class Step(unittest.TestCase):
         self.step(state())
         out = T.export(self.store, self.world, say=self.said.append)
         self.assertEqual(os.listdir(self.world), [T.OUT])
-        self.assertEqual(godot_variant.read_file(out), state())
         with open(out, "rb") as handle:
-            self.assertEqual(handle.read(), godot_variant.file_bytes(json.loads(json.dumps(state(), sort_keys=True))))
+            self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
+        doc = godot_variant.read_file(out)
+        self.assertEqual((doc["format"], doc["version"], sorted(doc["tables"])), ("rows", 1, ["fields", "grounds", "objects"]))
 
     def test_a_folder_is_the_stores_export_until_either_moves(self):
         self.step(state())
@@ -185,7 +186,8 @@ class Step(unittest.TestCase):
         emit = os.path.join(self.tmp.name, "layout.emit")
         godot_variant.write_file(emit, state())
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
-        self.assertEqual(godot_variant.read_file(out), state())
+        with open(out, "rb") as handle:
+            self.assertEqual(handle.read(), layout_rows.file_of(state()))
 
     def test_the_producer_is_handed_a_file_to_emit_and_the_folder_to_lay_out_on(self):
         words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
@@ -232,12 +234,12 @@ class Rows(unittest.TestCase):
             for key in doc["tables"][table]["index"]:
                 self.assertFalse(tags(row(table, key)), (table, key))
 
-    def test_a_ground_row_leaves_out_what_the_defaults_say(self):
+    def test_a_ground_row_holds_what_the_producer_wrote_and_the_file_no_defaults(self):
         doc, row = self.opened()
-        self.assertNotIn("s", row("grounds", "1"))
-        self.assertEqual(doc["defaults"]["ground"]["s"], 1.0)
-        self.assertEqual(sorted(row("grounds", "2")), ["f"])
-        self.assertEqual(set(layout_rows.GROUND) >= set(row("grounds", "1")), True)
+        self.assertEqual(row("grounds", "1")["s"], 1.0)
+        self.assertEqual(doc["defaults"], {})
+        self.assertEqual(doc["tables"]["grounds"]["defaults"], "")
+        self.assertEqual(sorted(row("grounds", "2")), ["f", "h"])
 
     def test_an_object_is_one_row_however_often_it_is_held(self):
         doc, row = self.opened()
@@ -262,17 +264,6 @@ class Rows(unittest.TestCase):
         made["layout"]["version"] = {"#": "zz", "v": 1}
         with self.assertRaises(layout_rows.NotNative):
             layout_rows.document(made)
-
-    def test_the_rows_command_writes_the_stores_pieces(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = Store(os.path.join(tmp, "p.sqlite"))
-            try:
-                T.run_step(store, "no map", tmp, say=lambda _line: None, state=self.laid())
-                out = T.rows(store, os.path.join(tmp, "layout.rows"), say=lambda _line: None)
-            finally:
-                store.close()
-            doc = godot_variant.read_file(out)
-            self.assertEqual((doc["format"], doc["version"], sorted(doc["tables"])), ("rows", 1, ["fields", "grounds", "objects"]))
 
 
 def naming(root=ROOT):
@@ -308,6 +299,39 @@ class NoLayoutJson(unittest.TestCase):
         self.assertFalse([name for name in manifest.OUTPUTS if FORBIDDEN.search(name)])
         self.assertFalse([name for name in godot_variant.TWINNED if FORBIDDEN.search(name)])
         self.assertEqual(manifest.OUTPUTS[T.OUT], ("world", True))
+
+
+GROUNDS_READ = re.compile(r"\b(?:layout|map|laid)\.grounds\b(?!\s*=[^=])")
+
+
+def reading_grounds(root=ROOT):
+    found = []
+    for top in ("bake", "src", "tools"):
+        for folder, dirs, files in os.walk(os.path.join(root, top)):
+            dirs[:] = [name for name in dirs if not name.startswith(".")]
+            for name in files:
+                if not name.endswith(".gd"):
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    if GROUNDS_READ.search(handle.read()):
+                        found.append(os.path.relpath(path, root).replace(os.sep, "/"))
+    return sorted(found)
+
+
+class GroundRecordsHaveOneReader(unittest.TestCase):
+    def test_no_script_reads_the_layouts_ground_table_itself(self):
+        self.assertEqual(reading_grounds(), [])
+
+    def test_the_check_catches_a_direct_read_and_lets_the_producer_write(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "src"))
+            os.makedirs(os.path.join(root, "bake"))
+            with open(os.path.join(root, "src", "old.gd"), "w", encoding="utf-8") as handle:
+                handle.write("var record: Variant = map.grounds.get(id)\n")
+            with open(os.path.join(root, "bake", "producer.gd"), "w", encoding="utf-8") as handle:
+                handle.write("layout.grounds = choice.records(overlay)\n")
+            self.assertEqual(reading_grounds(root), ["src/old.gd"])
 
 
 if __name__ == "__main__":

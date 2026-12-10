@@ -68,28 +68,22 @@ def run_step(store, map_path, world, verb="land", say=print, state=None):
     return counts
 
 
-def export(store, world, say=print):
-    out = os.path.join(world, OUT)
-    with store.tx() as tx:
-        data = godot_variant.file_bytes(baked_layout.read(tx))
-        os.makedirs(world, exist_ok=True)
-        temporary = out + ".part"
-        with open(temporary, "wb") as handle:
-            handle.write(data)
-        os.replace(temporary, out)
-        tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
-    say("layout: the game's layout from the pieces -> %s (%d bytes)" % (out, len(data)))
-    return out
-
-
-def rows(store, out, say=print):
-    with store.tx() as tx:
-        data = layout_rows.file_of(baked_layout.read(tx))
+def _write(out, data):
     temporary = out + ".part"
     with open(temporary, "wb") as handle:
         handle.write(data)
     os.replace(temporary, out)
-    say("layout: the pieces as the game's row file -> %s (%d bytes)" % (out, len(data)))
+    return out
+
+
+def export(store, world, say=print):
+    out = os.path.join(world, OUT)
+    with store.tx() as tx:
+        data = layout_rows.file_of(baked_layout.read(tx))
+        os.makedirs(world, exist_ok=True)
+        _write(out, data)
+        tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
+    say("layout: the game's layout from the pieces -> %s (%d bytes)" % (out, len(data)))
     return out
 
 
@@ -107,7 +101,7 @@ def exported(tx, world):
 
 def pack(emit, out):
     state = baked_layout.join(baked_layout.split(godot_variant.read_file(emit)))
-    return godot_variant.write_file(out, state)
+    return _write(out, layout_rows.file_of(state))
 
 
 def main(argv=None):
@@ -120,13 +114,10 @@ def main(argv=None):
     step.add_argument("--world", required=True, help="the bake folder the layout is laid out on")
     step.add_argument("--verb", choices=VERBS, default="land", help="land: the placement answers too (found_land.json); layout: the layout alone")
     step.add_argument("--store", default=None)
-    out = sub.add_parser("export", help="layout.var of the pieces, into the bake folder")
+    out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout_rows.py), into the bake folder")
     out.add_argument("--world", required=True)
     out.add_argument("--store", default=None)
-    rowed = sub.add_parser("rows", help="the pieces as the game's row file (bake/layout_rows.py), written to a file of its own")
-    rowed.add_argument("--out", required=True)
-    rowed.add_argument("--store", default=None)
-    packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as layout.var, through the pieces' form, no store")
+    packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as the game's layout.var, through the pieces' form, no store")
     packed.add_argument("emit")
     packed.add_argument("out")
     a = parser.parse_args(argv)
@@ -139,8 +130,6 @@ def main(argv=None):
     try:
         if a.what == "step":
             run_step(store, a.map or paths.map_path(), a.world, a.verb)
-        elif a.what == "rows":
-            rows(store, a.out)
         else:
             export(store, a.world)
     except (ProducerFailed, baked_layout.NotALayout, godot_variant.NotDecoded, layout_rows.NotNative) as error:

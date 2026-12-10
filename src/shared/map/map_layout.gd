@@ -43,9 +43,13 @@ var seat_ms: float = 0.0
 var seat_took_prepared: bool = false
 var warnings: Array[String] = []
 var version: int = 0
+const GROUND_TABLE: String = "grounds"
+const GROUND_ROWS_KEPT: int = 4096
+const NO_RECORD: Dictionary = {}
 const BUILT_OR_DUG: Array[String] = ["CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 var ground: GroundHeight
 var grounds: Dictionary = {}
+var ground_rows: WorldRows = null
 var space_grounds: Dictionary = {}
 var storeys: Dictionary = {}
 var storey_rule: Dictionary = {}
@@ -91,6 +95,24 @@ func _init(map: MapCatalogue) -> void:
 	server_ids = map.server_ids
 	_world_cells = cells
 	ground = GroundHeight.new(self)
+
+func read_grounds_from(rows: WorldRows) -> void:
+	ground_rows = rows
+	grounds = {}
+	if rows != null:
+		rows.keep(GROUND_TABLE, GROUND_ROWS_KEPT)
+
+func ground_record(id: String) -> Dictionary:
+	if ground_rows != null:
+		return ground_rows.row(GROUND_TABLE, id)
+	var made: Variant = grounds.get(id)
+	return made if made is Dictionary else NO_RECORD
+
+func has_ground_record(id: String) -> bool:
+	return ground_rows.has(GROUND_TABLE, id) if ground_rows != null else grounds.has(id)
+
+func has_ground_records() -> bool:
+	return ground_rows.count(GROUND_TABLE) > 0 if ground_rows != null else not grounds.is_empty()
 
 func frame_of(id: String) -> StringName:
 	if not BuildClock.on:

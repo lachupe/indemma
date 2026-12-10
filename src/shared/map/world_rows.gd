@@ -127,6 +127,12 @@ func keep(table: String, rows: int) -> void:
 		_lock.unlock()
 
 
+func forget(table: String) -> void:
+	_lock.lock()
+	_tables.erase(table)
+	_lock.unlock()
+
+
 func number(table: String, key: String) -> int:
 	var held: Table = _tables.get(table)
 	return int(held.index.get(key, -1)) if held != null else -1

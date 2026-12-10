@@ -309,7 +309,8 @@ push); `--no-found` and `--no-push` leave steps out.
    of the world pack; BAKE.16 step 1). The same run lays the map out as the game draws it and hands that layout over as Godot binary; the
    step puts it into the piece store, read-on-write, one piece a room, a space, a room's ground record and a field of the layout
    (`bake/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
-   bake.transform_layout export --world=DIR` then writes the game's `layout.var` from the pieces (binary only, no JSON beside it),
+   bake.transform_layout export --world=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout_rows.py`, native values, binary only, no JSON beside
+   it) whose ground records the game reads a room at a time (`MapLayout.ground_record()`),
    and the manifest again (`--manifest-only`) names the files. Each of the two can be run alone again by that command. found.json holds
    nothing of the land: there is no found refresh after the bake.
 7. `tools/store.sh push` stores the new world pack (`packs/world-<id8>`) and the grid, and rewrites `data/store.json`;

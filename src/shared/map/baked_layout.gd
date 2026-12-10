@@ -4,6 +4,13 @@ extends RefCounted
 
 const FILE: String = BakeFolder.LAYOUT
 const TAG: String = "#"
+const FIELD_TABLE: String = "fields"
+const OBJECT_TABLE: String = "objects"
+const GROUNDS: StringName = &"grounds"
+const WORLD_CELLS: StringName = &"_world_cells"
+const REFERENCE: String = "@"
+const CLASS: String = "class"
+const VALUE: String = "value"
 const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
 	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"story", &"warnings",
@@ -50,7 +57,8 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	var held: Dictionary = {}
 	for name: StringName in CATALOGUE_FIELDS:
 		held[str(name)] = _encode_field(catalogue.get(name), name, refused, seen)
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = []
+	ids.append_array(catalogue.rooms.keys())
 	ids.sort()
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
 
@@ -77,44 +85,103 @@ static func path_in(folder: String) -> String:
 	return folder.path_join(FILE)
 
 
-static func read(folder: String) -> Dictionary:
-	var value: Variant = WorldPack.read_file(path_in(folder))
-	return value if value is Dictionary else {}
+static func open(folder: String) -> WorldRows:
+	var path: String = path_in(folder)
+	return WorldRows.open(path) if FileAccess.file_exists(path) else null
 
 
-static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
-	if state.is_empty():
+static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
+	if rows == null:
 		return "no baked layout (%s): run the bake" % FILE
-	var ids: Array = state.get("room_ids", [])
-	var known: int = ids.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id))).size()
+	var ids: PackedStringArray = rows.head("room_ids") if rows.has_head("room_ids") else PackedStringArray()
+	var known: int = 0
+	for id: String in ids:
+		if catalogue.rooms.has(id):
+			known += 1
 	if ids.is_empty() or known * 2 <= ids.size():
 		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
 	var layout: MapLayout = catalogue.layout
 	var refused: Array[String] = []
 	var made: Dictionary = {}
-	var fields: Dictionary = state.get("layout", {})
+	rows.keep(FIELD_TABLE, 1)
+	rows.keep(OBJECT_TABLE, 1)
 	for name: StringName in FIELDS:
-		var field: String = str(name)
-		if fields.has(field):
-			var encoded: Variant = fields[field]
-			fields.erase(field)
-			_take(layout, name, encoded, refused, made)
-			encoded = null
-	var metas: Dictionary = state.get("meta", {})
+		if name == GROUNDS:
+			continue
+		if name == WORLD_CELLS:
+			_put(layout, name, _cells_of(rows.head("world_cells")))
+			continue
+		var field: String = "layout/%s" % name
+		if rows.has(FIELD_TABLE, field):
+			_take(layout, name, rows.row(FIELD_TABLE, field).get(VALUE), rows, refused, made)
 	for name: StringName in METAS:
-		var field: String = str(name)
-		if metas.has(field):
-			var encoded: Variant = metas[field]
-			metas.erase(field)
-			layout.set_meta(name, decode(encoded, refused, made))
-	var held: Dictionary = state.get("catalogue", {})
+		var field: String = "meta/%s" % name
+		if rows.has(FIELD_TABLE, field):
+			layout.set_meta(name, _native(rows.row(FIELD_TABLE, field).get(VALUE), rows, refused, made))
 	for name: StringName in CATALOGUE_FIELDS:
-		var field: String = str(name)
-		if held.has(field):
-			var encoded: Variant = held[field]
-			held.erase(field)
-			_put(catalogue, name, decode(encoded, refused, made))
+		var field: String = "catalogue/%s" % name
+		if rows.has(FIELD_TABLE, field):
+			_put(catalogue, name, _native(rows.row(FIELD_TABLE, field).get(VALUE), rows, refused, made))
+	rows.forget(FIELD_TABLE)
+	rows.forget(OBJECT_TABLE)
+	layout.read_grounds_from(rows)
 	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
+
+
+static func _cells_of(columns: Variant) -> Dictionary:
+	var found: Dictionary = {}
+	if not columns is Dictionary:
+		return found
+	var cells: PackedInt32Array = columns["cells"]
+	var starts: PackedInt32Array = columns["starts"]
+	var rooms: PackedStringArray = columns["rooms"]
+	for at: int in starts.size() - 1:
+		found[Vector3i(cells[at * 3], cells[at * 3 + 1], cells[at * 3 + 2])] = Array(rooms.slice(starts[at], starts[at + 1]))
+	return found
+
+
+static func _reference(value: Variant) -> bool:
+	return value is Dictionary and (value as Dictionary).size() == 1 and (value as Dictionary).has(REFERENCE)
+
+
+static func _native(value: Variant, rows: WorldRows, refused: Array[String], made: Dictionary) -> Variant:
+	if value is Array:
+		var items: Array = value
+		for at: int in items.size():
+			var item: Variant = items[at]
+			if item is Array or item is Dictionary:
+				var held: Variant = _native(item, rows, refused, made)
+				if not is_same(held, item):
+					items[at] = held
+		return items
+	if not value is Dictionary:
+		return value
+	var dictionary: Dictionary = value
+	if _reference(dictionary):
+		return _object(int(dictionary[REFERENCE]), rows, refused, made)
+	for key: Variant in dictionary:
+		var item: Variant = dictionary[key]
+		if item is Array or item is Dictionary:
+			var held: Variant = _native(item, rows, refused, made)
+			if not is_same(held, item):
+				dictionary[key] = held
+	return dictionary
+
+
+static func _object(id: int, rows: WorldRows, refused: Array[String], made: Dictionary) -> Object:
+	if made.has(id):
+		return made[id]
+	var row: Dictionary = rows.row(OBJECT_TABLE, str(id))
+	var script: Script = _script_of(str(row.get(CLASS, "")))
+	if script == null:
+		refused.append("a stored object of class %s, not in BakedLayout.CLASSES" % str(row.get(CLASS, "")))
+		return null
+	var object: Object = script.new()
+	made[id] = object
+	for name: String in row:
+		if name != CLASS:
+			_put(object, StringName(name), _native(row[name], rows, refused, made))
+	return object
 
 
 static func encode(value: Variant, refused: Array[String], typed: bool = false, seen: Dictionary = {}) -> Variant:
@@ -204,96 +271,8 @@ static func encode(value: Variant, refused: Array[String], typed: bool = false, 
 	return null
 
 
-static func decode(value: Variant, refused: Array[String], made: Dictionary = {}) -> Variant:
-	if value is Array:
-		var items: Array = []
-		for item: Variant in value:
-			items.append(decode(item, refused, made))
-		return items
-	if not value is Dictionary:
-		return value
-	var dictionary: Dictionary = value
-	var tag: Variant = dictionary.get(TAG)
-	if tag == null:
-		var out: Dictionary = {}
-		for key: Variant in dictionary:
-			out[key] = decode(dictionary[key], refused, made)
-		return out
-	var v: Variant = dictionary.get("v")
-	match str(tag):
-		"i":
-			return int(v)
-		"n":
-			return StringName(str(v))
-		"v2":
-			return Vector2(v[0], v[1])
-		"v2i":
-			return Vector2i(int(v[0]), int(v[1]))
-		"v3":
-			return Vector3(v[0], v[1], v[2])
-		"v3i":
-			return Vector3i(int(v[0]), int(v[1]), int(v[2]))
-		"r2":
-			return Rect2(v[0], v[1], v[2], v[3])
-		"v4":
-			return Vector4(v[0], v[1], v[2], v[3])
-		"c":
-			return Color(v[0], v[1], v[2], v[3])
-		"pb":
-			return PackedByteArray(v)
-		"pc":
-			var colours := PackedColorArray()
-			for at: int in range(0, (v as Array).size() - 3, 4):
-				colours.append(Color(v[at], v[at + 1], v[at + 2], v[at + 3]))
-			return colours
-		"pv2":
-			var points := PackedVector2Array()
-			for at: int in range(0, (v as Array).size() - 1, 2):
-				points.append(Vector2(v[at], v[at + 1]))
-			return points
-		"pv3":
-			var points3 := PackedVector3Array()
-			for at: int in range(0, (v as Array).size() - 2, 3):
-				points3.append(Vector3(v[at], v[at + 1], v[at + 2]))
-			return points3
-		"t3":
-			return Transform3D(Basis(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3(v[6], v[7], v[8])), Vector3(v[9], v[10], v[11]))
-		"ps":
-			return PackedStringArray(v)
-		"pi":
-			return PackedInt64Array(v)
-		"f":
-			return _finite_or(v)
-		"pf":
-			var numbers := PackedFloat64Array()
-			for item: Variant in v:
-				numbers.append(_finite_or(item))
-			return numbers
-		"d":
-			var out: Dictionary = {}
-			var keys: Array = dictionary["k"]
-			for i: int in keys.size():
-				out[decode(keys[i], refused, made)] = decode(dictionary["v"][i], refused, made)
-			return out
-		"o":
-			return _decode_object(dictionary, refused, made)
-	refused.append("a stored value tagged %s" % str(tag))
-	return null
-
-
 static func _unfinite(number: float) -> String:
 	return "nan" if is_nan(number) else "inf" if number > 0.0 else "-inf"
-
-
-static func _finite_or(item: Variant) -> float:
-	match str(item) if item is String else "":
-		"nan":
-			return NAN
-		"inf":
-			return INF
-		"-inf":
-			return -INF
-	return float(item)
 
 
 static func _encode_object(value: Object, refused: Array[String], seen: Dictionary) -> Variant:
@@ -334,30 +313,16 @@ static func _named(value: Object) -> String:
 	return script.resource_path if not script.resource_path.is_empty() else "%s with an unnamed script" % value.get_class()
 
 
-static func _decode_object(record: Dictionary, refused: Array[String], made_before: Dictionary) -> Variant:
-	if record.has("id") and made_before.has(int(record["id"])):
-		return made_before[int(record["id"])]
-	var script: Script = _script_of(str(record["c"]))
-	if script == null:
-		refused.append("a stored object of class %s, not in BakedLayout.CLASSES" % str(record["c"]))
-		return null
-	var made: Object = script.new()
-	if record.has("id"):
-		made_before[int(record["id"])] = made
-	var fields: Dictionary = record.get("v", {})
-	for name: Variant in fields:
-		_put(made, StringName(str(name)), decode(fields[name], refused, made_before))
-	return made
-
-
-static func _take(target: Object, name: StringName, encoded: Variant, refused: Array[String], made: Dictionary) -> void:
+static func _take(target: Object, name: StringName, value: Variant, rows: WorldRows, refused: Array[String], made: Dictionary) -> void:
 	var held: Variant = target.get(name)
-	if held is Object and held != null and encoded is Dictionary and str((encoded as Dictionary).get(TAG, "")) == "o":
-		var fields: Dictionary = (encoded as Dictionary).get("v", {})
-		for field: Variant in fields:
-			_take(held, StringName(str(field)), fields[field], refused, made)
+	if held is Object and held != null and _reference(value) and not made.has(int(value[REFERENCE])):
+		made[int(value[REFERENCE])] = held
+		var row: Dictionary = rows.row(OBJECT_TABLE, str(int(value[REFERENCE])))
+		for field: String in row:
+			if field != CLASS:
+				_take(held, StringName(field), row[field], rows, refused, made)
 		return
-	_put(target, name, decode(encoded, refused, made))
+	_put(target, name, _native(value, rows, refused, made))
 
 
 static func _put(target: Object, name: StringName, value: Variant) -> void:
@@ -408,4 +373,4 @@ static func _script_of(name: String) -> Script:
 
 
 static func baked_room(catalogue: MapCatalogue, id: String) -> bool:
-	return catalogue.layout.grounds.has(id)
+	return catalogue.layout.has_ground_record(id)

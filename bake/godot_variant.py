@@ -8,8 +8,8 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
     python3 -m bake.godot_variant game NAME IN.json OUT   the file the game reads for the JSON document IN as the bake's file NAME (a test's table)
     python3 -m bake.godot_variant rows IN.json OUT   the row file of a JSON document {head, defaults, tables} (rows_file(); a test's fixture)
 
-A file with no JSON beside it (the game's layout, bake/transform_layout.py) is written by write_file() and read by read_file(); decode()
-reads what a Godot step hands over with store_var(): null, bool, int, float, String, StringName, untyped Array and Dictionary, and
+The game's layout is a row file with no JSON beside it (bake/layout_rows.py, written by bake/transform_layout.py). read_file() and decode()
+read what a Godot step hands over with store_var(): null, bool, int, float, String, StringName, untyped Array and Dictionary, and
 raises on any other kind.
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
