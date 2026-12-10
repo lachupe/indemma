@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 66, live 0, user 22 (214 in flight).
+Counts: fixing 98, gate 28, package 0, baking 0, shots 80, live 0, user 22 (228 in flight).
 
 ## fixing (98) — a worker is on it
 
@@ -146,7 +146,7 @@ none
 
 none
 
-## shots (66) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (80) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -160,6 +160,8 @@ none
 - [FIX.1009](../../docs/tasks/backlog/fixes/FIX.1009.md) Fresh install: the game lets the player log in while the first shader… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1010](../../docs/tasks/backlog/fixes/FIX.1010.md) Music stutters while shaders compile, and still after loading (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1035](../../docs/tasks/backlog/fixes/FIX.1035.md) Kit walls stand on open land at the tent camp (14415, 14417): the tow… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1043](../../docs/tasks/backlog/fixes/FIX.1043.md) Discovery on: the ground worker hides a secret road found from the wa… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1053](../../docs/tasks/backlog/fixes/FIX.1053.md) Main red: smial_roofs_smoke: turf lids come out thatch, shingles or s… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -187,7 +189,11 @@ none
 - [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1414](../../docs/tasks/backlog/mapedits/MAPEDIT.1414.md) please, remove this entrance icon. It is ugly (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (needs-verification, P1) — perf/64-input-output-delay — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.85](../../docs/tasks/backlog/perf/PERF.85.md) the forest band's reach by preset and camera, through DrawReach (lapt… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.86](../../docs/tasks/backlog/perf/PERF.86.md) the window's reach in cells by preset, filled nearest first (laptop b… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.87](../../docs/tasks/backlog/perf/PERF.87.md) Detail curve per preset: fewer trees and extras on zoom-out, simple t… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.521 (no pictures)
@@ -199,6 +205,7 @@ none
 - [FIX.314](../../docs/tasks/backlog/fixes/FIX.314.md) A closed side must read as closed from the camera: Valley Side's sout… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.314 (no pictures)
 - [FIX.672](../../docs/tasks/backlog/fixes/FIX.672.md) See-through lens: smaller, clears only what stands between camera and… (needs-verification, P2) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.768](../../docs/tasks/backlog/fixes/FIX.768.md) A neighbour house room seen from inside draws its house model inside… (needs-verification, P2) — fix/building-walls-768 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.951](../../docs/tasks/backlog/fixes/FIX.951.md) A named house model's walls are not drawn from inside: in 118096 (Log… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.954](../../docs/tasks/backlog/fixes/FIX.954.md) Straight edges at cave ways and walls: 119854 square slope plate with… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.954 (no pictures)
 - [FIX.1002](../../docs/tasks/backlog/fixes/FIX.1002.md) The land bake stays off after two ceiling trips, across starts (needs-verification, P2) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1004](../../docs/tasks/backlog/fixes/FIX.1004.md) The land bake is never told when the detail mask changes (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -209,11 +216,18 @@ none
 - [FIX.1016](../../docs/tasks/backlog/fixes/FIX.1016.md) Room card: no row for a mount another character rides (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1017](../../docs/tasks/backlog/fixes/FIX.1017.md) Shipped keys: R replies, F flees; the reply field picks the name with… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1036](../../docs/tasks/backlog/fixes/FIX.1036.md) door_ways_down_smoke: 12926's hidden way down is checked with discove… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1044](../../docs/tasks/backlog/fixes/FIX.1044.md) ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' pri… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1048](../../docs/tasks/backlog/fixes/FIX.1048.md) A player's own '#bind Middle on mob' no longer works on a people row… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1056](../../docs/tasks/backlog/fixes/FIX.1056.md) ground_jobs_stress_smoke: no room of level 0 in the box round 4657 ha… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.42](../../docs/tasks/backlog/perf/PERF.42.md) every drawn mesh has levels of detail (HLOD study, package 3) (needs-verification, P2) — perf/42-levels-at-the-memo — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.43](../../docs/tasks/backlog/perf/PERF.43.md) the far ring past the window: lids, spaces' models, coarser far meshe… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.59](../../docs/tasks/backlog/perf/PERF.59.md) Read-only map tests share one loaded world (a world product held for… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.61](../../docs/tasks/backlog/perf/PERF.61.md) A local change of the land requeues its own chunks (needs-verification, P2) — claude/heuristic-tu-f45c9c — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1046](../../docs/tasks/backlog/fixes/FIX.1046.md) get_meta(name, null) logs an error when the meta is missing (settle e… (needs-verification, P3) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 

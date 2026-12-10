@@ -92,7 +92,7 @@ The panel's buttons, by section:
 
 The panel lists the room's things with their origins, then the selected thing's evidence and its east, north,
 facing and scale as fields, then a filtered list of prop kinds to add (a whole name such as `flowers:red` is added
-as typed). Limits: props move only in rooms built in detail (`MapWindow.radius` 8, at most `limit` 289 rooms; fewer
+as typed). Limits: props move only in rooms built in detail (`MapWindow.radius`, the Graphics preset's row `DrawReach.window_cells()`; fewer
 in first person, `EYES_REACH`); other rooms offer **Go there**. A prop cannot be dragged into another room. Fields
 outside `OverlayEditor.ROOM_FIELDS` (Indoor / outdoor) rebuild the whole window; `LAYOUT_FIELDS` (`position`,
 `size`, `elevation`) lay the map out again.

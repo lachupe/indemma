@@ -59,43 +59,6 @@ static func build_scramble(view: MapRoomView, surface: Node3D, side: int, plane:
 		node.set_meta("scramble", piece)
 		surface.add_child(node)
 
-static var _guide_meshes: Dictionary[int, Mesh] = {}
-static var _guide_material: StandardMaterial3D
-const GUIDE_ALPHA: float = 0.27
-const GUIDE_ALPHA_SOFT: float = 0.13
-
-static func guide_material() -> StandardMaterial3D:
-	if _guide_material == null:
-		_guide_material = MaterialLibrary.standard(Color(0.78, 0.79, 0.7, GUIDE_ALPHA), Chamber.PLAIN_ROUGHNESS,
-			MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA | MaterialLibrary.CULL_OFF).duplicate()
-	return _guide_material
-
-static func set_guides_soft(on: bool) -> void:
-	guide_material().albedo_color.a = GUIDE_ALPHA_SOFT if on else GUIDE_ALPHA
-
-static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
-	if not _guide_meshes.has(side):
-		var surface := SurfaceTool.new()
-		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var normal: Vector3 = view.normals[side]
-		var along := Vector3(-normal.z, 0, normal.x)
-		var distance: float = -7.88
-		while distance < 7.88:
-			var a: Vector3 = normal * 8 + along * distance + Vector3.UP * 0.035
-			var b: Vector3 = normal * 8 + along * minf(distance + 0.55, 7.88) + Vector3.UP * 0.035
-			var across: Vector3 = normal * 0.0225
-			for point: Vector3 in [a - across, a + across, b + across, a - across, b + across, b - across]:
-				surface.add_vertex(point)
-			distance += 0.95
-		_guide_meshes[side] = GpuReadback.made(surface)
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = _guide_meshes[side]
-	mesh.material_override = guide_material()
-	DrawReach.none(mesh)
-	mesh.visible = false
-	view.add_child(mesh)
-	return mesh
-
 static func marker_label(text: String, point: Vector3, color: Color, parent: Node3D) -> Label3D:
 	var label := SteadyLabel.make(text, point, color, 15.0)
 	DrawReach.camera_end(label, 65.0)

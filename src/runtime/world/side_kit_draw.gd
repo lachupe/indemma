@@ -250,7 +250,7 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
-			layer.lod_bias = FarLevels.bias_of(list)
+			DrawReach.far(layer, FarLevels.bias_of(list), FarLevels.plan_of(list))
 			var material: ShaderMaterial = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)

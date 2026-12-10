@@ -1,11 +1,14 @@
 ---
 id: "FIX.951"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "houses/models"
 renamed_from: []
 owner: "unassigned"
+landed: "cffb1a105154 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.951 — A named house model's walls are not drawn from inside: in 118096 (Log Collection Area, Village_Timber) a ceiling stands over open land
@@ -51,3 +54,19 @@ and the room's sky (map_lighting); fact house.inside in docs/contracts/facts.jso
 a kept ruin). Left for slice B (bake, needs a coordinator bake): a way under a taken-off building model is held
 "model" and side_small.model_unseen() skips ways, so nothing frames the doorway inside (118096 north, 19 sides).
 Views: 1020:eyes:0, 2227:eyes:0, 113746:orbit:0:0.5:14, 118096:eyes:0.
+
+### Slice B 2026-12-09 (branch fix/model-ways-951c): walls and doorways inside a taken-off building model, on the Python edge bake
+
+The first slice B branch (fix/model-ways-951 @ 9a59c5c0e, 2026-12-06) never landed and no longer merged after the edge bake moved
+to Python and the walls hunt ("one wall a side"); it is redone here on main, the same rule.
+
+- One owner, `house.inside` (bake/rooms/map_buildings.gd keeps_inside): the layout step writes each room's `keeps_inside`
+  (bake/steps/layout_rooms.gd, schema 12); the edge step reads it (Layout.keeps_inside()): `models_inside` lists the rooms of a
+  house the layout keeps (a ruin with its chosen model too, which the old per-room house_inside missed), and every face of a room
+  whose model the client takes off is a built kit face (bake/edges/kit_face.py stated(), taken_off(), model_face()).
+- The side stage (`side.inside_wall`, bake/side_kits.py inside_record): a side held "model" that no body in its room sees is laid
+  as the room's kit wall only when the edge bake gave those faces their kit facts (kitted()); a way keeps its doorway; no guessed
+  DERIVED_FACTS. record() refuses an edge with no kit facts; the outer face is made from either face (outer_face()).
+- Edge table schema 2 (bake/edges SCHEMA): T0 (side_pieces.unproven_holds()) names a held unseen side only on a schema 2 table.
+- face_walls(): a face whose side's pieces are shown inside only to other rooms keeps the model on its wall.
+- Needs the bake. Views after it: 118096, 118095, 101674, 9211, 97154, 2431, 1020, 2227 (eyes:0), by a laptop shot order.

@@ -1,22 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The hobbit-houses over the rooms of a hobbit's house drawn as rooms (MapRoof.build_turf_model()). The user,
-# 2026-10-10: "Also the one we procedurally generate is sometimes needed, but appears to be very slow. Can we replace it
-# with these?", and asked whether over the houses drawn as rooms too, "Models everywhere".
-#
-#   ./run.sh --headless --script tests/smial_roofs_smoke.gd -- --map=/path/to/arda.xml
-#
-# With the map, under the shipped layers: every building Settlements.is_smial() calls a hole gets a turf lid; of those with
-# one way out (no other way to keep open), most stand as one of the Shire's hobbit-house models; each model covers its
-# rooms and their walls, stands over them, faces its way in, and is put away whole while the character is inside and
-# back outside; a house with other ways out keeps the built hill, so they stay open (Small Hobbit Farm). In the game's
-# window outside a modelled house (the room its way out leads to), no wall of a modelled house's rooms stands round it from
-# outside, and they stand again inside.
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## A hole drawn with one way out, an anchor room: Bag End's.
 const BAG_END: String = "2448"
 
 var failed: bool = false
@@ -29,18 +15,12 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
-	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(laid)
-	var index := MapBuildings.new()
-	index.configure(laid.catalogue, laid.overlay)
+	var index := BuildingIndex.new()
+	index.configure(laid.catalogue)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
 	holder.overlay = laid.overlay
@@ -116,9 +96,7 @@ var lofted: int = 0
 var raised: Array[String] = []
 var off_rooms_lifted_base: int = 0
 
-## A building that is no hole and carries a building model (a hand's `house_model`, world land or a miniature's): no turf apron under it,
-## one rule (FIX.703: Bree's miniature houses stood on pale square pads; FIX.668 had covered the world land's only).
-func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeline.LayoutResult) -> void:
+func building_checks(building: Dictionary, holder: MapHolder, laid: BakedMapLoad.Loaded) -> void:
 	if not (building["rooms"] as Array).any(func(id: Variant) -> bool:
 			return not DoorLook.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
 		return
@@ -142,7 +120,7 @@ func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeli
 		for id: Variant in building["rooms"]:
 			every = maxf(every, layout.ground.room_floor(str(id)))
 		if every > ground_floor + 0.05:
-			off_rooms_lifted_base += 1      # the base the highest room's floor would give (before the FIX.703 review)
+			off_rooms_lifted_base += 1
 		var base: float = LidPlacement.walls_floor(layout, building)
 		if not is_nan(base) and base > ground_floor + 0.05:
 			raised.append("%s %+.2f" % [str(building["anchor"]), base - ground_floor])
@@ -157,7 +135,6 @@ func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeli
 			aproned.append(str(building["anchor"]))
 	roof.queue_free()
 
-## A room on the land a way out of the building's `rooms` leads to (its street, the land before its door), else "".
 static func outside_of(catalogue: MapCatalogue, rooms: Array) -> String:
 	var own: Dictionary = {}
 	for id: Variant in rooms:
@@ -169,10 +146,6 @@ static func outside_of(catalogue: MapCatalogue, rooms: Array) -> String:
 					return to
 	return ""
 
-## In the game's window, at `street` (the room outside a modelled house: outside_of(); it was Newbury's 3130 in Buckland till its houses
-## were drawn otherwise): a hobbit-house model over a house drawn as rooms stands with no wall of its rooms round it, nor of the rooms
-## beside it on their side, while the body is outside (the user, 2026-10-10: "the hobbit house should not be enclosed in walls"); walked
-## in, its rooms' walls stand again.
 func walls_checks(map_path: String, street: String) -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate() as MapExplorer
 	app.auto_load = false

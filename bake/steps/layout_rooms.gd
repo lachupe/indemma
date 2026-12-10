@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 11
+const SCHEMA: int = 12
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 const VERTICAL: Array[String] = ["up", "down"]
@@ -78,6 +78,14 @@ static func plan_of(catalogue: MapCatalogue, buildings: MapBuildings, id: String
 		return {}
 	var key: String = buildings.key_of(id)
 	return buildings.building(key).get("house", {}) if not key.is_empty() else MapBuildings.house_plan(catalogue, [id], [Vector3i.ZERO])
+
+static func keeps_inside_of(buildings: MapBuildings, id: String) -> bool:
+	var key: String = buildings.key_of(id)
+	if key.is_empty():
+		return false
+	var rooms: Array[String] = []
+	rooms.assign((buildings.building(key).get("rooms", []) as Array).map(func(room: Variant) -> String: return str(room)))
+	return MapBuildings.keeps_inside(buildings.catalogue, buildings.overlay, rooms)
 
 static func house_of(plan: Dictionary) -> Array:
 	return (plan.get("rooms", []) as Array).map(func(room: Variant) -> String: return str(room))
@@ -189,7 +197,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
-		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "authored_storey": RectIndex.authored_cell(layout, id).z, "stands": buildings.stands(id), "house": house_of(plan), "house_front": house_front_of(plan), "house_key": buildings.key_of(id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "authored_storey": RectIndex.authored_cell(layout, id).z, "stands": buildings.stands(id), "house": house_of(plan), "house_front": house_front_of(plan), "house_key": buildings.key_of(id), "keeps_inside": keeps_inside_of(buildings, id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}

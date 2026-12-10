@@ -80,7 +80,7 @@ static func size_landmark(room: Node3D, factor: float) -> void:
 	holder.scale = wanted
 	for piece: Variant in mark[3]:
 		if is_instance_valid(piece):
-			(piece as GeometryInstance3D).lod_bias = maxf(factor, 1.0)
+			DrawReach.levels(piece as GeometryInstance3D, maxf(factor, 1.0))
 
 ## Marks `poses` of `room` as what its words count (COUNTED).
 static func count(room: Node3D, poses: Array) -> void:

@@ -28,7 +28,7 @@ var side_followers: Dictionary[int, Array] = {}
 
 ## The material a piece shows when its wall is solid (the fade swaps it for a see-through one and back), or null.
 static func opaque_of(node: Node) -> Material:
-	return node.get_meta("opaque_material", null) as Material
+	return TypedRead.meta(node, &"opaque_material") as Material
 
 func box(parent: Node3D, center: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()

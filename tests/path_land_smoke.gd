@@ -119,7 +119,7 @@ func run() -> void:
 		return
 	LayoutFacts.fill(map, baking)
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	var table: GroundTable = GroundTable.of(map)
+	var table: GroundTable = GroundTable.of(map, map.layout)
 	check(not table.stats.has("error") and table.ids.size() == 10, "the table holds the ten rooms of level 0: %s" % [table.stats])
 	var rows: Array[GroundPath] = GroundPath.rows(map, layout)
 	check(rows.size() == 4, "four paths to paint, one a pair (the X, the W, the secret door's W, the steep one), not the river's: %d" % rows.size())

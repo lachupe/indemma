@@ -25,6 +25,8 @@ from __future__ import annotations
 import json
 import zlib
 
+SCHEMA = 2
+
 TABLE = "edge_table"
 LAND = "edge_land"
 KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", LAND, TABLE)

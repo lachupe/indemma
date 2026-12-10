@@ -157,8 +157,7 @@ func held_level(input: GroundInput) -> void:
 	terrain.takeup._mask_base_key = ""
 	terrain._mask_key = ""
 	terrain.takeup._base_table = null
-	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
+	terrain.ways.forget()
 	app.window.spread_distant = true
 	app.window.reload_visuals(false)
 	check(horizon.level0_batches == batches + 1 and terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE),

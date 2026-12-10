@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — The Laptop and Minimum presets draw less as the view zooms out: small props drop out by their size on screen, no extra trees are added far off, trees turn simple sooner and less ground cover is laid.
+
+## 2026-12-10 — Weak laptops draw less around you: on the laptop and minimum presets the window of fully built rooms is 5 cells, filled nearest first, and the forest and side fillers reach only as far as DrawReach allows; beyond the window a far ring of simple shapes stands in for distant rooms, so the horizon stays without their full cost.
+
 ## 2026-12-10 — The game loads much faster and needs about 3.5 GB less memory: the baked room and edge tables are read one row at a time instead of held whole (load stage 38.6 s to 5.1 s, memory after a load 9.1 GB to 5.6 GB on the test machine).
 
 ## 2026-12-10 — The game reads the baked layout from a row file: ground records one room at a time, no whole-map tree at load.
@@ -292,7 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — client: engine errors sent with a bug report no longer carry the character's profile folder name
 
 ## 2026-12-07 — tools: tools/job.sh start --when-free NAME -- CMD waits in one first-come queue (no package, low memory pressure); hand-written wait loops over job.sh list are refused
-
-## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
-
-## 2026-12-07 — tools: the verifier notices a finished test part at once (it waited up to 2 s), and test_quick_gate runs in about half the time

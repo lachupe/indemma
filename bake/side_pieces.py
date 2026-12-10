@@ -980,11 +980,12 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
                 covered = chk.holds_cover(model_taken, g0.L)
                 reach = {(r, d): covered for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r}
         if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached):
-            if not sm.model_unseen(world, e, over, rec):
+            unseen = sm.model_unseen(world, e, over, rec)
+            if not unseen or not sk.kitted(e, unseen):
                 held[key] = "model"
-                counts["model_room_sides"] += 1
+                counts["model_room_sides" if not unseen else "model_sides_unkitted"] += 1
                 continue
-            rec = sides[key] = sk.inside_record(world, e)
+            rec = sides[key] = sk.inside_record(world, e, rec)
             inside[key] = sorted(r for r in sm.rooms_of(e) if r in over)
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
         elif key in unreached and model_taken:
@@ -1510,7 +1511,7 @@ def verify(result, world, edges, doc, ground):
         wet = sw.in_water(ground, c["x"], c["y"]) & np.array(sw.wets(ps), bool)
         for i in np.nonzero(wet)[0]:
             fails["T9"].append((keys[c["edge"][i]], "in water:" + ps[i].mesh))
-    sides = doc["sides"]
+    sides = dict(doc["sides"], **{k: rec for k, rec in (result.get("sides") or {}).items() if "entrance" in rec})
     rooms = world["rooms"]
     for e in edges:
         if e.get("kind") not in ("opening", "drawn") and not (e.get("kind") == "open" and "entrance" in (sides.get(e["key"]) or {})):
@@ -1586,30 +1587,30 @@ def ways_land_bad(ground, ways):
 
 def unproven_holds(result, world, edges):
     """T0 of the holds (B5, side_checks.holder_stands(), the stage's own rule): [(key, why)] of every side `result` holds "model" or "twin" with
-    no body in its rooms to see that drawer: a model taken off inside a built room (side_small.model_unseen()), a twin with no pieces or its
+    no body in its rooms to see that drawer: a model taken off inside a built room (side_small.model_unseen(), a way's side as a wall's), a twin with no pieces or its
     pieces shown only in other rooms (`inside`) or its rooms on another storey of the room's miniature (side_small.twin_unseen()). The stage lays such a side (run()): one left held is a side drawn as nothing."""
     by_key, over, inside = {e["key"]: e for e in edges}, world.get("over") or {}, result.get("inside") or {}
     sides, pieces, out = result.get("sides") or {}, result.get("pieces") or {}, []
     plot_spans = result.get("plot_spans") or {}
     edges_of = stretches.edges_of(by_key, dict(pieces, **{k: () for k in (result.get("held") or {})}))
-    lines = stretches.Lines(world.get("rooms") or {}, edges_of, result.get("joined"))      # every key's line read once (covered())
+    lines = stretches.Lines(world.get("rooms") or {}, edges_of, result.get("joined"))
     handed = result.get("handed") or {}
     for key, why in sorted((result.get("held") or {}).items()):
         e = by_key.get(key)
-        if key in handed:       # held for a drawer outside the pass that owns its stretch (owners_before()): proven by that drawer's own row
+        if key in handed:
             continue
-        if why == stretches.HELD:       # T4: a line another key lays is held only where the other keys' pieces close it
+        if why == stretches.HELD:
             g, ek = (result.get("geos") or {}).get(key), edges_of.get(key)
             own = stretches.to_line(g, world.get("rooms") or {}, ek, (result.get("wall_extra") or {}).get(key) or ()) if g is not None and ek is not None else ()
-            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):      # the bar plan() cedes a whole line by
+            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):
                 out.append((key, "held stretch, its line open"))
             continue
-        if e is not None and why in chk.SPAN_HOLDERS:      # T4: a line a model on the land takes is held only where its spans close it
+        if e is not None and why in chk.SPAN_HOLDERS:
             spans, length = plot_spans.get(key, ((), None))
             if length is None or not chk.holder_stands(why, None, spans=spans, length=length):
                 out.append((key, "held %s, open past its model's spans" % why))
             continue
-        if e is None or why not in chk.HOLDERS or pieces.get(key):      # a side with pieces of its own is drawn by them (the file drops its hold)
+        if e is None or why not in chk.HOLDERS or pieces.get(key):
             continue
         if why == "model":
             unseen = sm.model_unseen(world, e, over, sides.get(key))
@@ -1617,8 +1618,8 @@ def unproven_holds(result, world, edges):
             continue
         twin = (sides.get(key) or {}).get("same_as")
         rooms = world.get("rooms") or {}
-        apart = twin in by_key and sm.below(rooms, e, by_key[twin]) and not stands_at_room(pieces.get(twin), rooms, e)      # the twin's rooms stand under the room's floor and no course of the twin reaches it
-        hidden = set(sm.twin_unseen(world.get("mini_storeys"), e, by_key[twin])) if twin in by_key else set()      # another storey of one miniature
+        apart = twin in by_key and sm.below(rooms, e, by_key[twin]) and not stands_at_room(pieces.get(twin), rooms, e)
+        hidden = set(sm.twin_unseen(world.get("mini_storeys"), e, by_key[twin])) if twin in by_key else set()
         unseen = [r for r in sm.rooms_of(e) if not chk.holder_stands("twin", r, twin_laid=bool(pieces.get(twin)) and not apart, shown_to=inside.get(twin),
                                                                  air=chk.open_air((rooms.get(r) or {}).get("terrain", "")), drawn=r not in hidden)]
         out += [(key, "held twin, unseen in " + ",".join(sorted(unseen)))] if unseen else []
@@ -1750,8 +1751,10 @@ def flanks_of(keys, owners, recs, home):
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
     for r in passes:
+        for k, rooms in (r.get("inside") or {}).items():
+            shown.setdefault(k, set()).update(str(x) for x in rooms)
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
         for k, ps in (r.get("pieces") or {}).items():
@@ -1777,12 +1780,14 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
-        for k in keys:
-            if held.get(k) in MODEL_HELD:
-                portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
-                return "model:" + (portal or str(face.get("frame") or "world")), "worked", None
+        portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
+        model = "model:" + (portal or str(face.get("frame") or "world")), "worked", None
+        if any(held.get(k) in MODEL_HELD for k in keys):
+            return model
         for k in [over.get(k) for k in keys if over.get(k) and over.get(k) != k] + keys:
             stood = [p for p in pieces.get(k, ()) if p.role not in CLOSING_OFF]
+            if stood and k in shown and str(face.get("room", "")) not in shown[k]:
+                return model
             if stood:
                 rec = recs.get(k) or {}
                 fam = str(((rec.get("faces") or {}).get(f) or {}).get("family") or rec.get("family") or "")

@@ -3166,7 +3166,7 @@
   },
   {
    "id": "draw.reach",
-   "sees": "how far a drawn piece is drawn (its visibility range: by its size and the Graphics preset, from the body, following the zoom) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
+   "sees": "how far a drawn piece is drawn (its visibility range: while it stands at least the Graphics preset's pixels tall on screen, plus the preset's share of the camera's distance to the body: none on Minimum and Laptop, so zooming out drops small pieces, all on Full; an orthographic camera shows a piece by its one size on screen) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
    "stage": "game runtime",
    "owner": "src/runtime/render/draw_reach.gd",
    "record": "",
@@ -3191,10 +3191,59 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/block_batch_smoke.gd"
+    "tests/block_batch_smoke.gd",
+    "tests/detail_curve_smoke.gd"
    ],
-   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes) and tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin)",
+   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes), tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin) and tests/detail_curve_smoke.gd check_screen_size() and check_orthographic() (a small piece's end by its size on screen as the view zooms out, per preset)",
    "ticket": "PERF.41",
+   "state": "settled"
+  },
+  {
+   "id": "tree.simple_copy",
+   "sees": "under how many pixels tall on screen a classic tree is drawn as its simple far copy (FarTree's rings): by the Graphics preset, earlier on Minimum and Laptop than on Balanced and Full; trees built from then on",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:far_tree_error",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/far_tree.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bFAR_TREE_ERROR\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "detail curve 2026-12-10"
+    }
+   ],
+   "guards": [
+    "tests/detail_curve_smoke.gd"
+   ],
+   "drawn_check": "tests/detail_curve_smoke.gd check_trees() (the far copy's level key with the preset's level threshold switches at the preset's tree pixels, weaker presets no later)",
+   "ticket": "PERF.87",
+   "state": "settled"
+  },
+  {
+   "id": "dial.budget",
+   "sees": "how many extra trees, undergrowth and small stones the distance dial adds as the view zooms out, and how much ground cover a chunk lays, by the Graphics preset's quality tier: none added on Minimum and Laptop, fewer on Balanced than on Full",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/distance_dial.gd:budget",
+   "record": "data/render/distance_dial.json",
+   "readers": [
+    "src/runtime/rooms/piece_placer.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/cover_clutter.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/detail_curve_smoke.gd"
+   ],
+   "drawn_check": "tests/detail_curve_smoke.gd check_counts() (extra ranks, the band's extra cap and the cover budgets never rise from Full down to Minimum; the laptop preset adds no tree as the view zooms out)",
+   "ticket": "PERF.87",
    "state": "settled"
   },
   {
@@ -3313,6 +3362,157 @@
    "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
    "ticket": "FIX.1001",
    "state": "open"
+  },
+  {
+   "id": "far.reach",
+   "sees": "how far from the body the far ring is built and drawn (the bake's sides, the forest band's trees, the roofs of buildings whose rooms are not built, the models of spaces), by the Graphics preset (the small-prop detail row) and the camera: farther from above, where a range follows the zoom, than through the eyes; the laptop preset and Minimum less far than Balanced and Full; past it only the distant map",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:far_reach",
+   "record": "",
+   "readers": [
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/map_window.gd:far_cells"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"reach\":\\s*[0-9]",
+     "paths": [
+      "src/runtime/world/map_filler.gd",
+      "src/runtime/world/forest_band.gd",
+      "src/runtime/world/filler_pose.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.85"
+    },
+    {
+     "pattern": "\\bconst REACH: Dictionary\\b",
+     "paths": [
+      "src/runtime/world/side_draw.gd",
+      "src/runtime/world/side_kit_draw.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.43"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/forest_filler_smoke.gd",
+    "tests/far_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ring_smoke.gd check_rules() (on every preset's row no room of the far ring, no lid and no space's model stands past the row's cells from the body), tests/forest_filler_smoke.gd synthetic() (every band layer built carries the row's reach from the body, no chunk stands past it) and tests/graphics_settings_smoke.gd check_follow() (a far ring layer's range follows the zoom and tightens through the eyes)",
+   "ticket": "PERF.43",
+   "state": "settled"
+  },
+  {
+   "id": "far.bias",
+   "sees": "how much coarser the far ring's meshes (side parts, wall kits, the forest band's layers) are drawn outside the window's square than their own level of detail, by the Graphics preset: the laptop preset and Minimum coarsest, Balanced half, Full as they are; inside the square every layer keeps its own",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:far_bias",
+   "record": "",
+   "readers": [
+    "src/runtime/world/dial_follow.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/map_filler.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\blod_bias\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.43"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_follow() (a far ring layer outside the window's square carries the row's bias, one inside it and one the square came over their own)",
+   "ticket": "PERF.43",
+   "state": "settled"
+  },
+  {
+   "id": "window.reach",
+   "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; and whether a space's storey is built whole, by the preset: Balanced and Full yes, the laptop preset and Minimum the window's cells as on open land; the distant map draws the rooms past it; applied while running",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:window_cells",
+   "record": "",
+   "readers": [
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/horizon_view.gd",
+    "src/runtime/world/reach_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bvar radius: int = [0-9]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.86"
+    },
+    {
+     "pattern": "\\bstorey_reach\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/world/map_window.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.43"
+    }
+   ],
+   "guards": [
+    "tests/window_reach_smoke.gd"
+   ],
+   "drawn_check": "tests/window_reach_smoke.gd run() (the rooms the window holds and builds under each preset's row, and after the row changes while running) and check_town() (in a town of its own the window holds the whole storey on the rows that say so, and no room past its cells on the others)",
+   "ticket": "PERF.86",
+   "state": "settled"
+  },
+  {
+   "id": "room.level",
+   "sees": "whether a room is drawn in detail (built by the window) or stood in for by the far ring (the bake's sides, the lid of its building, the model of the space it leads into) and the distant map: never both and never neither; a lid or a space's model is the same before and after its rooms are built, and no camera range ends it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/map_window.gd:views",
+   "record": "",
+   "readers": [
+    "src/runtime/world/map_horizon.gd:sync_rooms",
+    "src/runtime/world/map_window.gd:follow_far",
+    "src/runtime/world/dial_follow.gd:window_square",
+    "src/runtime/world/window_roofs.gd:follow_far",
+    "src/runtime/world/local_spaces.gd:far_spaces"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bvisibility_parent\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.43"
+    }
+   ],
+   "guards": [
+    "tests/far_ring_smoke.gd",
+    "tests/filler_dial_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ring_smoke.gd check_rules() (a room in the window has its flat tile collapsed and every other room of the level its tile standing; every building with a room in the far ring has one lid, every lid has a room in the window or the far ring; building a far house's rooms keeps the same lid; with Discovery on no lid over a building none of whose rooms is drawn) and check_streamed() (in frames: a frame shown again from the cache keeps its far lid and far space model)",
+   "ticket": "PERF.43",
+   "state": "settled"
   },
   {
    "id": "sun.cascades",
@@ -7367,18 +7567,40 @@
    "state": "settled"
   },
   {
+   "id": "side.inside_wall",
+   "sees": "inside a building whose model the client takes off with the body inside (side_checks.TAKEN_OFF), what stands on every side and every way of its rooms that the model held: the room's own kit wall of the edge's kit facts (every face of such a room is a built kit face, bake/edges/kit_face.py), a way's with its doorway, shown from inside only; the face outside keeps the model (face.wall \"model:\"). A side whose faces the edge bake gave no kit facts stays the model's and T0 names it. FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_kits.py:inside_record",
+   "record": "data/world/side_pieces.bin (the side's kit pieces, header inside_only)",
+   "readers": [
+    "bake/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_holds.py",
+    "tests/test_leaf_seat.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds() (T0, the bake stops on it: a side of a taken-off building room held \"model\" with no pieces; the side stage refuses an edge table older than the edge stage's schema, side_small.table_over())",
+   "ticket": "FIX.951",
+   "state": "open"
+  },
+  {
    "id": "house.inside",
-   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/steps/layout_rooms.gd): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/steps/layout_rooms.gd), read by the edge step",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/world/side_draw.gd",
-    "src/runtime/render/map_lighting.gd"
+    "src/runtime/render/map_lighting.gd",
+    "bake/edges/houses.py",
+    "bake/edges/kit_face.py",
+    "bake/room_facts/layout.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -7392,7 +7614,8 @@
    ],
    "guards": [
     "tests/buildings_smoke.gd",
-    "tests/smial_roofs_smoke.gd"
+    "tests/smial_roofs_smoke.gd",
+    "tests/test_edges_houses.py"
    ],
    "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
    "ticket": "FIX.951",

@@ -27,9 +27,8 @@ static func listed_storey(layout: MapLayout, id: String) -> int:
 		return GroundKinds.NOT_LISTED
 	return layout.storey_of(id)
 
-static func of(catalogue: MapCatalogue) -> GroundTable:
+static func of(catalogue: MapCatalogue, layout: MapLayout) -> GroundTable:
 	var started: int = Time.get_ticks_usec()
-	var layout: MapLayout = catalogue.layout
 	var table := GroundTable.new()
 	table.catalogue = catalogue
 	table.layout = layout

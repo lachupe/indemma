@@ -26,7 +26,7 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 
 uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;
-uniform sampler2D world_near : filter_linear, repeat_disable;
+uniform sampler2DArray world_near : filter_linear, repeat_disable;
 uniform vec4 near_rect = vec4(0.0);
 global uniform vec3 water_sky;
 // How much of a clear noon's sun is shining (MapLighting.apply_water_sky()): 0 at night and under rock, where the shallow beds show no
@@ -98,7 +98,7 @@ float land_under(vec2 xz, float level) {
 	if (min(min(d.x, near_rect.z - d.x), min(d.y, near_rect.z - d.y)) < 2.0) {
 		return 1e6;
 	}
-	return level - textureLod(world_near, d / near_rect.z, 0.0).r;
+	return level - textureLod(world_near, vec3(d / near_rect.z, 0.0), 0.0).r;
 }
 
 // The point behind the sheet in the view's frame (what the scene's depth holds there): the bed, or whatever stands in the water.
