@@ -15,13 +15,13 @@ var _lock := Mutex.new()
 
 static func open(folder: String, spec: Dictionary) -> GroundFieldFile:
 	var file := GroundFieldFile.new()
-	var why: String = file._read(folder.path_join(str(spec.get("file", ""))), spec)
+	var why: String = file.read(folder.path_join(str(spec.get("file", ""))), spec)
 	if not why.is_empty():
 		push_warning("GroundFieldFile: %s holds no ground field: %s" % [folder, why])
 		return null
 	return file
 
-func _read(path: String, spec: Dictionary) -> String:
+func read(path: String, spec: Dictionary) -> String:
 	if int(spec.get("version", -1)) != VERSION:
 		return "version %s, not %d" % [spec.get("version"), VERSION]
 	_handle = FileAccess.open(path, FileAccess.READ)

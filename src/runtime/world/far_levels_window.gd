@@ -42,7 +42,7 @@ static func open(folder: String) -> FarLevelsWindow:
 	window.texture = TileRing.blank_array(blank, layers)
 	var base: int = 0
 	for level: int in range(shapes.size()):
-		window.rings.append(TileRing.new(sizes[level], window.texture, base, passes, window._has_at.bind(level), window._read_at.bind(level)))
+		window.rings.append(TileRing.new(sizes[level], window.texture, base, passes, window.has_at.bind(level), window.read_at.bind(level)))
 		base += sizes[level] * sizes[level] * passes
 	var coarsest: TileRing = window.rings[shapes.size() - 1]
 	coarsest.follow(whole.position)
@@ -59,10 +59,10 @@ static func whole_tiles(tiles: Array[Vector2i]) -> Rect2i:
 		high = high.max(tile)
 	return Rect2i(low, high - low + Vector2i.ONE)
 
-func _has_at(at: Vector2i, level: int) -> bool:
+func has_at(at: Vector2i, level: int) -> bool:
 	return file.has(level, at)
 
-func _read_at(at: Vector2i, level: int) -> Array[Image]:
+func read_at(at: Vector2i, level: int) -> Array[Image]:
 	var images: Array[Image] = file.tile(level, at)
 	if decode:
 		for image: Image in images:
