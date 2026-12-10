@@ -1,10 +1,10 @@
-"""bake/valleys.py and water_model.join_level() (FIX.372): the rules, on made-up grids, no bake.
+"""bake/land/valleys.py and water_model.join_level() (FIX.372): the rules, on made-up grids, no bake.
 
 - a river where no room is lies in a gentle valley: the land beside its water is never left more than valleys.SLOPE a unit over it inside
   the reach, never raised, and the cut fades out at the reach (no wall where it stops);
 - the bank rule's raise beside a hand course falls back at valleys.SLOPE (banks.settle(gentle=...)), not at 45 degrees;
 - an open course end narrows to TAPER_LEAST of its width; an end held by a room or fed by water beyond keeps its width;
-- an open end runs on into the far river beside it (bake/course_joins.py);
+- an open end runs on into the far river beside it (bake/land/course_joins.py);
 - reaches side by side at one level are joined by a step of no drop (one sheet), each keeping its own look.
 
     python3 -m unittest tests.test_valleys"""
@@ -17,7 +17,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import banks, valleys, water_model  # noqa: E402
+from bake import banks, water_model
+from bake.land import valleys  # noqa: E402
 from bake import water_verdict as V  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 
@@ -159,7 +160,7 @@ class CourseCurve(unittest.TestCase):
 
 
 class OpenEndsMeetTheirRiver(unittest.TestCase):
-    """bake/course_joins.py: an open end runs on into the far river beside it; an end a room holds, a join across a room and a river out
+    """bake/land/course_joins.py: an open end runs on into the far river beside it; an end a room holds, a join across a room and a river out
     of reach are left as they are."""
     box = {"west": 0, "north": 40}
 
@@ -172,7 +173,7 @@ class OpenEndsMeetTheirRiver(unittest.TestCase):
         return {"id": "RV.T", "points": [(5.0, 20.0), (10.0, 20.0), (17.0, 20.0)], "width": 0.5, **kw}
 
     def test_an_open_end_runs_on_into_its_river(self):
-        from bake import course_joins
+        from bake.land import course_joins
         c = self.course()
         joins = course_joins.join_ends([c], self.far(), set(), self.box, 2)
         self.assertEqual([(j["id"], j["end"]) for j in joins], [("RV.T", "last")])
@@ -181,7 +182,7 @@ class OpenEndsMeetTheirRiver(unittest.TestCase):
         self.assertEqual(tuple(c["hand_points"][-1]), (x, y))
 
     def test_ends_it_leaves(self):
-        from bake import course_joins
+        from bake.land import course_joins
         far = self.far()
         held = self.course()
         self.assertEqual(course_joins.join_ends([held], far, {(17, 20)}, self.box, 2), [], "the end is drawn into a room")

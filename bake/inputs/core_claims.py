@@ -148,7 +148,7 @@ MIN_SIDE = 2            # points: the least core a room keeps a side (the stand 
 
 
 def stand_block(points, rect, box, columns, rows):
-    """(i0, i1, j0, j1), half open: the fine points a room's block covers (bake/fine.py fine_field()): `points` the points its
+    """(i0, i1, j0, j1), half open: the fine points a room's block covers (bake/land/fine.py fine_field()): `points` the points its
     rectangle holds (grid.fine_points()), widened to MIN_SIDE round the rectangle's centre on an axis where it holds fewer. The
     widened block may share points with a neighbour's: both stand on them (widened_mates()), neither's plate is peeled by them."""
     from bake.shared.grid import FINE

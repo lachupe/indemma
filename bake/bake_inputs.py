@@ -32,7 +32,7 @@ INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
     "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads
                                                            # (PART_SUMS: bake/inputs/spaces.py found_read())
-    "data/vocab/step_words.json": "read",                  # bake/shared/vocab.py, read when bake/story.py and planes_faces.py are imported
+    "data/vocab/step_words.json": "read",                  # bake/shared/vocab.py, read when bake/land/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/shared/vocab.py (bake/shared/common.py WATER_TERRAINS, at import)
     "data/vocab/directions.json": "read",                  # bake/shared/vocab.py, at import: the compass of most bake modules and the reading facts'
                                                            # rules (bake/facts/terrain_facts.py; tests/test_transform_rules.py's open() audit)
@@ -40,7 +40,7 @@ INPUTS = {
                                                            # start (world_bake.py land_objects()), the sides' hill words
     "data/overlays/readings_ceilings.json": "read",        # land_compile's inputs (land_world.load(): ceilings, places, the readings),
                                                            # compiled at the bake's start into OUT/landform_groups.json, room_land.json
-    "data/overlays/readings_places.json": "read",          # bake/fine.py (planes) and land_compile (the bake's start)
+    "data/overlays/readings_places.json": "read",          # bake/land/fine.py (planes) and land_compile (the bake's start)
     "data/overlays/readings_land.json.gz": "read",         # land_compile (the bake's start): the land reading's form, rock and sides
     "data/overlays/readings_places_over.json": "planes",
     "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
@@ -51,7 +51,7 @@ INPUTS = {
     "data/world/pandora_areas.json": "solve",
     "data/world/pandora_match.json": "solve",
     "data/world/terrain_facts.json": "solve",
-    "data/world/relief.json": "solve",                     # bake/knowledge.py (an area's relief reading)
+    "data/world/relief.json": "solve",                     # bake/land/knowledge.py (an area's relief reading)
     "data/world/readings/": "read",                        # land_compile (the bake's start), the side kinds' readings, and the reading facts
                                                            # step (bake/facts/transform_facts.py) before the bake -> reading_facts.json (arg:readings)
     "data/overlays/*.json": "planes",                      # the side kinds' hand sides: every overlay's rooms' `boundaries` but

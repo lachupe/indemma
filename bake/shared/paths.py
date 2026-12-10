@@ -171,7 +171,7 @@ def sweep_dead_scratch(prefix, root=None, max_age=86400.0, say=None):
 
 
 def cache(name='', create=True):
-    """Where a tool keeps results it can make again, keyed by its inputs (the bake's Arda, bake/arda_cache.py):
+    """Where a tool keeps results it can make again, keyed by its inputs (the bake's Arda, bake/land/arda_cache.py):
     MUME_CACHE, else <storage>/cache, [/<name>]. Deleting it costs time, never a result."""
     base = os.environ.get('MUME_CACHE') or os.path.join(storage(), 'cache')
     path = os.path.join(base, name) if name else base

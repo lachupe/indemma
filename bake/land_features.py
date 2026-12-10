@@ -50,7 +50,7 @@ import os
 from bake.shared import exit_rule
 from bake.shared import paths as store_paths
 from bake.shared.grid import UNIT
-from bake import face_line  # (the one natural face line: the feet below wander on it, as the stage's strips' do)
+from bake.land import face_line  # (the one natural face line: the feet below wander on it, as the stage's strips' do)
 from bake import surface_plates
 from bake.shared import noise, vocab
 
@@ -123,7 +123,7 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
         raise ValueError("land_features.build() needs read, the ids whose sides reading is stored (feature_catalogue.sides_read_ids())")
     cat = load_catalogue(features_path)
     if canyons is None:
-        from bake import landform_field
+        from bake.land import landform_field
         canyons = landform_field.canyon_rooms(landform_field.load())
     counts = collections.Counter()
     candidates = []
@@ -561,7 +561,7 @@ def tile_targets(shapes, ctx):
                 cxr, cyr = (w_ + ww if sx > 0 else w_), (s_ + hh if sy > 0 else s_)
                 dx = (ex - cxr) * 16.0 * sx                   # units beyond the corner, east (west) and north (south)
                 dy = (ny - cyr) * 16.0 * sy
-                # the two sides' feet on the natural face line (bake/face_line.py), meeting where the lines cross at the corner
+                # the two sides' feet on the natural face line (bake/land/face_line.py), meeting where the lines cross at the corner
                 o = np.minimum(dx - line_of("e" if sx > 0 else "w"), dy - line_of("n" if sy > 0 else "s")) + FOOT_IN
                 depth = float(np.clip(6.0 + hgt, *DEPTH))
                 reach = min(wf + depth, REACH_MOST)
@@ -600,7 +600,7 @@ def tile_targets(shapes, ctx):
             rec["side"] = L
             along, out, mid, run = side_frame(r, L)
             base_f = pv(i, *mid)
-            wob = line_of(L)          # the foot on the natural face line (bake/face_line.py)
+            wob = line_of(L)          # the foot on the natural face line (bake/land/face_line.py)
             e_ = max(END * run, hgt, 4.0) / run
             # the ends ease out past the corners (no cut-off end), but an end at a walked side stops at its corner, easing inside
             w0, w1 = (c in (s.get("walked") or ()) for c in ENDS[L])

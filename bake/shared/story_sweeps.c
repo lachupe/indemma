@@ -1,4 +1,4 @@
-/* The story solve's Gauss-Seidel sweeps (bake/story.py story_solve()), in C for speed (FEAT.107): the same doubles in the same
+/* The story solve's Gauss-Seidel sweeps (bake/land/story.py story_solve()), in C for speed (FEAT.107): the same doubles in the same
  * order as the Python loop, which stays as the fallback and the reference (tests.test_bake_speedups StorySweeps). Built by
  * bake/native.py with the parity flags of tools/native_cache.py (no fused multiply-add, no fast math), so every sum, product and quotient rounds as
  * Python's floats do.

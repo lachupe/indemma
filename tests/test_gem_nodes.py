@@ -22,9 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
-from bake import story
+from bake.land import story
 from bake.sockets import gem_nodes, socket_bed  # noqa: E402
-from bake.room_heights import room_heights  # noqa: E402
+from bake.land.room_heights import room_heights  # noqa: E402
 
 SPACE = "space:camp"
 GEM = "gem.camp"

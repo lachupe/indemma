@@ -202,7 +202,7 @@ class Plan(unittest.TestCase):
 
 class QuotedRock(unittest.TestCase):
     """FEAT.226: a quoted rock or cliff row closes its side wherever it is; the land follows the closed side
-    (bake/landform_field.py), never the other way round (the 2026-10-03 flat-land veto is gone)."""
+    (bake/land/landform_field.py), never the other way round (the 2026-10-03 flat-land veto is gone)."""
 
     def setUp(self):
         self.mm = {1: room(0, 0), 2: room(10, 0, terrain='HILLS'),

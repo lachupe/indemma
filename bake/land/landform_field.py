@@ -16,7 +16,7 @@ rooms, land_compile's `hill` object):
   - one hilltop, no step: summit members joined by an exit stand at one height.
 Rise steps (the readings' + / ++) stay a minor input of the solve; they never decide an edge here.
 
-    from bake import landform_field as lf
+    from bake.land import landform_field as lf
     land = lf.load()                     # Land(hills, rows) from data/world (lf.load(dir) elsewhere); empty when not compiled
     lf.hill_rooms(land)                  # {room id (str)} of every hill member
     lf.side_forms(land)                  # {room id: "crown" | "flank"} (side_compose's landform kinds)
@@ -58,9 +58,10 @@ import os
 from typing import NamedTuple
 
 from bake.shared import solver
+from bake.shared.common import PROJECT
 from bake.shared.grid import STEEP_MIN, STEP_MAX
 
-WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")
+WORLD = os.path.join(PROJECT, "data", "world")
 GROUPS = "landform_groups.json"
 ROOMS = "room_land.json.gz"
 # A closed side between a hill and different land stands at least a storey (grid.STEEP_MIN, bake.json heights.rough_step_max): twice
@@ -308,7 +309,7 @@ def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_mo
     [(lower, upper)]: the exits whose words or flags say which end stands higher (the solve's wanted steps, slope_rises()): between two
     members joined along the line the lower sinks to at least SLOPE_LEAST under the upper (each member's own depth under its rim must
     never turn the canyon's floor against its words: 115325 "slopes up to the north and down to the south")."""
-    from bake.settle import BRIDGE_CLEARANCE
+    from bake.land.settle import BRIDGE_CLEARANCE
     known = set(height) if members is None else set(members) & set(height)
     skip = set(skip)
     solved = height if solved is None else solved

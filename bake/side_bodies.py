@@ -19,7 +19,7 @@ import math
 import random
 import re
 
-from bake import course_heights
+from bake.land import course_heights
 from bake import coarse_bodies as cb
 from bake.inputs import sky as room_sky
 

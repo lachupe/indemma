@@ -64,7 +64,7 @@ class Banks(unittest.TestCase):
     def test_a_plates_rim_beside_water_keeps_its_bank_and_its_middle_stays(self):
         """BAKE.5 P3 (q of 2026-11-03: 110719's true rim, wider than the old radii, held land under a river's sheet): the stand is held off the
         water's reach only; the plate's middle and a flat core stay."""
-        from bake import pits
+        from bake.land import pits
         land, labels, sheet = river(4.0)
         levels = np.array([np.nan, 5.0], np.float32)
         box = {"west": 0, "north": 0}

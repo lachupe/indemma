@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake.shared import exit_rule
 from bake import planes_faces as pf
 from bake import surface_bake as sb
-from bake import landform_field as lf
+from bake.land import landform_field as lf
 from bake.shared import solver
 import word_cliffs
 from bake.shared.grid import TUNING
@@ -272,12 +272,12 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
 
 
 def story_orders(map_path, reading_path=None):
-    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares):
+    """The orders the story solve holds (bake.land.readings.exit_orders(), the one reader load_reading_facts() shares):
     the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
     the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
     or the readings' file; a fact naming a room not on the map is skipped."""
     from bake.shared import hand_layer_files
-    from bake.readings import exit_orders
+    from bake.land.readings import exit_orders
     reading = reading_path or os.path.join(hand_layer_files.WORLD, "reading_facts.json")
     if not map_path or not os.path.exists(map_path) or not os.path.exists(reading):
         return []
@@ -617,7 +617,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
 
     def skipped_walk(pr, f_):
         """A side fact on a walked side holds only where it says so (`walked`); a hand set_in also on a climbed side (FIX.618 (a): MAPEDIT.951's
-        dale rims climb down into it, and the story orders them, bake/story.py set_in_across())."""
+        dale rims climb down into it, and the story orders them, bake/land/story.py set_in_across())."""
         if str(f_.get("basis", "")).startswith("set_in"):
             return pr["plain_walk"]
         return pr["walked"] and not f_.get("walked")
@@ -694,7 +694,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                         ineq.append((n_, u, -WALL_WALK, "agreed wall's walk", pf.FACT_INEQ_MOST))
     rep["side_facts"] = dict(sf)
     rep["agreed_walls"] = agreed
-    # FEAT.226: a hill's closed side to different land (bake/landform_field.py face_pairs()) is an abrupt face AT THE SIDE: the member's
+    # FEAT.226: a hill's closed side to different land (bake/land/landform_field.py face_pairs()) is an abrupt face AT THE SIDE: the member's
     # plane stands FACE_LEAST over the plane across where they meet, so no tilt of either softens it into a rise (489 Limestone Hills stood
     # 4 over 488 middle to middle and met it in a slope); never across a walk (an exit is walkable)
     # FEAT.227: a canyon's walled side (landform_field.canyon_pairs(): rim, member, depth) is NOT held at the side: the rim is the land as

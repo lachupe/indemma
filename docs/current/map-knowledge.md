@@ -127,7 +127,7 @@ in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
   `bake/facts/transform_facts.py` writes `data/world/reading_facts.json` for the bake's first solve (no `map` stamp, no `rev`; ADR 0256).
 - The bake applies an area's facts per its `kind`: a `local_space` area's rooms leave the land; a `surface` area is
   solved again from the hand's lines and the word facts, starting from the first solve with the readings in it
-  (`bake/knowledge.py`, `area_solve.py`). The readings pass holds only the river channel: no area is held from
+  (`bake/land/knowledge.py`, `area_solve.py`). The readings pass holds only the river channel: no area is held from
   the readings. `world.json` `heights.layer.areas` reports it.
 
 ## The Pandora map
@@ -159,7 +159,7 @@ model and the bake's heightmap. It solves heights along the trunk (feet, rivers,
 from it and lists the exits that are climbs. Model readings it was given are kept in the output and reused.
 
 - `data/world/relief.json` (misty-block with eoghha-hills, not a draft) is the Misty block's height prior: the bake
-  reads it where `bake.json` `facts.areas.<area>.prior` is `relief` (`bake/relief_land.py`,
+  reads it where `bake.json` `facts.areas.<area>.prior` is `relief` (`bake/land/relief_land.py`,
   `knowledge.load_relief`). Without it the Misty Mountains lose some 80 m and their snow; keep it.
 - `--climbs-layer` and `--scale-layer` write `relief_climbs.json` and `relief_scale.json`, client layers laid as seeds
   under every reading and hand layer.

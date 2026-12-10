@@ -98,9 +98,9 @@ def wave_line(row):
     # No `model`: the way-in's model is the one chooser's (DoorLook.entrance_model(), facts.json wayin.look) and the bake's pick of its
     # look (bake/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
     if row.get("under"):
-        line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/house_solve.py stand_under())
+        line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/land/house_solve.py stand_under())
     if row.get("apart"):
-        line["house_apart"] = True      # a place of its own before it took a model: its rooms stay out of the land's solve (bake/house_solve.py held())
+        line["house_apart"] = True      # a place of its own before it took a model: its rooms stay out of the land's solve (bake/land/house_solve.py held())
     if not row["space"].startswith("space:house-"):
         return row["space"], line
     line.update(name=row["name"], rooms=["map:" + r for r in row["rooms"]])
@@ -206,7 +206,7 @@ def write_in_place():
     a place (`joins`) is added to that place's hand line. A legend home's model goes in the census (write_apart()). Safe to run again."""
     import house_waves
     import place_by_hand as hand
-    from bake import story
+    from bake.land import story
     from bake.shared import mapxml, paths
     map_path = mapxml.default_map()
     rooms = mapxml.read_map(paths.map_path())
@@ -241,7 +241,7 @@ def write_in_place():
                 line["add"].append(key_of[room])
                 changed += 1
             if key_of.get(room) and key_of[room] not in line.setdefault("house_join", []):
-                line["house_join"].append(key_of[room])        # rooms of the land until the join (bake/house_solve.py held()): the land round them keeps its floors
+                line["house_join"].append(key_of[room])        # rooms of the land until the join (bake/land/house_solve.py held()): the land round them keeps its floors
                 changed += 1
     changed += place_in_place(layer, in_place_rows(), key_of)
     if changed:

@@ -14,7 +14,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import hand, story
+from bake.land import story
+from bake.land import hand
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import hand_layer_files  # noqa: E402
 

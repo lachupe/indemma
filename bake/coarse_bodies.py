@@ -32,7 +32,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from bake import desolation, landform_field
+from bake import desolation
+from bake.land import landform_field
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
 from bake.shared import call_cache, grid
@@ -640,7 +641,7 @@ def landmark_halo(world):
 
 
 # A ravine-worded chain is no coarse body: canyons, gorges and ravines are land_compile's canyon bodies (FEAT.227, tools/land_trench.py;
-# bake/landform_field.py sinks their floors). The coarse ravine (parked 2026-11-04, water-blind) is deleted.
+# bake/land/landform_field.py sinks their floors). The coarse ravine (parked 2026-11-04, water-blind) is deleted.
 RAVINE_PARKED = "a canyon body's (FEAT.227)"
 
 
@@ -1148,7 +1149,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
                  for lm in hand_layers.read("landmarks").get("landmarks") or []]
     world = make_world(rooms, filler=filler, hand_rooms=hand, landmarks=landmarks, regions=biomes)
     world["desolation"] = desolation.states(desolation.record(map_path)[0])
-    # hill land: the members of land_compile's hill objects (bake/landform_field.py; the bake compiles them into its folder `land_dir`)
+    # hill land: the members of land_compile's hill objects (bake/land/landform_field.py; the bake compiles them into its folder `land_dir`)
     world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir or landform_field.WORLD)) & set(rooms)
     # the marshes (bake/marsh.py marsh_rooms(), the one marsh rule): reeds and pools close their sides, not rock (FIX.547)
     from bake import marsh
@@ -1301,7 +1302,7 @@ def main(argv=None):
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.inputs.spaces", "bake.landform_field", "bake.desolation"), [floors],
+    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.desolation"), [floors],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),

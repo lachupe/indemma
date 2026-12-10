@@ -16,7 +16,8 @@ import math
 
 import numpy as np
 
-from bake import valleys, water_verdict as V
+from bake import water_verdict as V
+from bake.land import valleys
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE
 
@@ -180,7 +181,7 @@ def stand_hold(shape, box, plates, cores, wet, per_cell):
     110719's rim, 8.6 units on its diagonals, held 4 points of -0.41 beside a river at 0.0 that the old stub radius 5 never reached). The plates'
     middles (they read their floors, R9) stay held wherever they are; the flat `cores` likewise, but for their outer ring of points within the
     reach (core_hold())."""
-    from bake import pits
+    from bake.land import pits
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in plates.items()}
     return (pits.held_mask(shape, box, plates, (), None, per_cell) & ~near_water(wet)) | pits.held_mask(shape, box, middles, (), None, per_cell) | core_hold(shape, cores, wet)
 

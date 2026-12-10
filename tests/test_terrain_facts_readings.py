@@ -84,7 +84,7 @@ class Weights(unittest.TestCase):
         self.assertEqual(sorted(rank, key=rank.get), ["hand", "exits", "exit_desc", "reading", "room_desc"])
 
     def test_bake_keeps_an_order_as_a_bound(self):
-        src = open(os.path.join(ROOT, "bake/area_solve.py"), encoding="utf-8").read()
+        src = open(os.path.join(ROOT, "bake/land/area_solve.py"), encoding="utf-8").read()
         self.assertIn('("flow", "river", "way", "order")', src)
 
 

@@ -21,7 +21,7 @@ import math
 import os
 import pickle
 
-from bake import land_pieces
+from bake.land import land_pieces
 from bake.shared import reads, story_cache
 from bake.inputs.rect_points import drawn_cell
 

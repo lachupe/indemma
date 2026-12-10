@@ -9,7 +9,7 @@ planes, parted by cut faces (cuts.bin), after its tiles have solved the land.
 The rules (the stage's side strips' rules, FEAT.71's design):
 - the rooms' floors stay as solved: a room's stand area keeps the solved land; its plateau is its own plane, clamped to its rect
   (flat or gently tilted on top: the room's tilt, never extended past the cell);
-- the plateaus part along a wandering line round the cell line (bake/face_line.py, the one natural face line: natural edges wander;
+- the plateaus part along a wandering line round the cell line (bake/land/face_line.py, the one natural face line: natural edges wander;
   a built room's, a miniature's, stays square), and a point of a room's stand area is always that room's;
 - no cut on a walked side (a plain compass exit between the two, CLIMB is no walk), none across a walk's tube or water, and the land
   round a walked side, a walk and water stays the solved land, eased into the plateaus over EASE points;
@@ -33,7 +33,7 @@ if HERE not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
-from bake import face_line
+from bake.land import face_line
 from bake.shared import land_codecs  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
 from bake.shared.common import env  # noqa: E402
@@ -202,7 +202,7 @@ def lay(st, h):
     """One massif on its window of the solved land `h` (float32, the window's points): the new land, the cut bits (east bit 0, south
     bit 1, the crossings in bits 2-4 / 5-7), the label of each point, and a report.
 
-    1. Labels: every point of a room's rect is that room's (the line between two rects the natural face line, bake/face_line.py: each
+    1. Labels: every point of a room's rect is that room's (the line between two rects the natural face line, bake/land/face_line.py: each
        rect read at the point less the line's warp, so two rooms part on one wandering line and the lines join at corners; a nested rect wins inside
        it; a stand area is always its room's); the land between the rooms in the massif's box (FREE_REACH round its rooms, no other
        room's cell) is the nearest massif room's (sheer, spires: its plateau runs on to the line) or a terrace of the solved land
@@ -640,7 +640,7 @@ def lay_step(st, h):
             dist, t = (y0 + hh - ny) * 16.0, ex
         else:
             dist, t = (ny - y0) * 16.0, ex
-        # the natural face line (bake/face_line.py): the one wandering line the rooms on both sides and the side round the corner read
+        # the natural face line (bake/land/face_line.py): the one wandering line the rooms on both sides and the side round the corner read
         s_ = dist + face_line.toward(xs, zs, L)             # units: > 0 the upper room's side of the line
         # along the side: full over the shared stretch, eased out past its ends
         out_ = np.maximum(a0 - t, t - a1) * 16.0            # units past the stretch's ends (< 0 inside)

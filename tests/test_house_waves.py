@@ -9,7 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-from bake import house_solve  # noqa: E402
+from bake.land import house_solve  # noqa: E402
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
@@ -335,7 +335,7 @@ class Spec(unittest.TestCase):
 
 
 class LandRooms(unittest.TestCase):
-    """A house's rooms go the held way (bake/house_solve.py held()) only where they were rooms of the land on their map cells: the trial of
+    """A house's rooms go the held way (bake/land/house_solve.py held()) only where they were rooms of the land on their map cells: the trial of
     2026-11-24 moved 2,046 floors by holding 64 rooms of the rules' miniatures and 10 cellars and attics the layout stood over a field."""
     ROOMS = {"1": {"exits": [("up", ["9"], [])]}, "2": {"exits": [("down", ["3"], [])]}, "3": {"exits": [("east", ["9"], []), ("up", ["2"], [])]},
              "9": {"exits": [("down", ["1"], []), ("west", ["3"], [])]}}

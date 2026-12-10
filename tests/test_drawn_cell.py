@@ -1,6 +1,6 @@
 """One answer to "where is this room drawn" (FIX.798 step 4, FIX.800 step 8): bake/inputs/rect_points.py rect_of() and drawn_cell(). A room the hand
 moved (apply_positions(): its x, y) or drew over another rectangle (apply_rects(): its rect) is read where it stands, by the heights' prior and
-cell index (bake/room_heights.py) and the water's banks (bake/water_rules.py), never at the cell it was authored on. Rules over records.
+cell index (bake/land/room_heights.py) and the water's banks (bake/land/water_rules.py), never at the cell it was authored on. Rules over records.
 
     python3 -m unittest tests.test_drawn_cell
 """
@@ -32,7 +32,7 @@ class DrawnCell(unittest.TestCase):
 
     def test_the_heights_read_the_drawn_cell(self):
         # the solve's prior is read where the room is drawn: a room moved half a cell takes the land there
-        from bake import room_heights
+        from bake.land import room_heights
         seen = []
         rooms = {"1": {"x": 0, "y": 0, "z": 0, "rect": (0.0, -0.5, 1.0, 1.0), "exits": [], "terrain": "FIELD", "name": "A", "desc": ""}}
         try:

@@ -16,8 +16,8 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
-  stamped with the map's sha1: data/world/pandora_match.json, data/world/terrain_facts.json (the bake's own refusals, bake/knowledge.py
-  and bake/readings.py, read the same field), data/world/relief.json (bake/knowledge.load_relief() itself: the map, bake.json's
+  stamped with the map's sha1: data/world/pandora_match.json, data/world/terrain_facts.json (the bake's own refusals, bake/land/knowledge.py
+  and bake/land/readings.py, read the same field), data/world/relief.json (bake/knowledge.load_relief() itself: the map, bake.json's
   relief_with, every room a room of this map);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
   checked by a test of the tier: the place readings' restamp (test_place_reading), the props registry (test_props_registry), barrier
@@ -101,7 +101,7 @@ def field(data, path):
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
     from bake.shared import keys as room_keys
-    from bake import knowledge
+    from bake.land import knowledge
     from bake.inputs import pandora_match
     from bake.shared.common import sha1_of
     problems = []

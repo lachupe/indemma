@@ -13,13 +13,13 @@ from bake import abrupt_face as af
 from bake.shared.grid import FINE
 
 HOLLOW_DEEPER = 1.0                 # units: a point the mouth left this much deeper under its spill level than before is in a hollow it made ...
-HOLLOW_KEEP = 1.0                   # ... filled to this under its spill level at most (the land's own grain stays; bake/pits.py PIT_KEEP)
-HOLLOW_LEFT = 2.5                   # units: a hollow this deep on land the mouth may not raise refuses the seat (bake/pits.py PIT_DEPTH)
+HOLLOW_KEEP = 1.0                   # ... filled to this under its spill level at most (the land's own grain stays; bake/land/pits.py PIT_KEEP)
+HOLLOW_LEFT = 2.5                   # units: a hollow this deep on land the mouth may not raise refuses the seat (bake/land/pits.py PIT_DEPTH)
 
 
 def spill(land, drain):
     """The level water would fill each point of `land` (rows, columns) to, draining 8 ways over the window's edge and `drain` (bool): the
-    land itself where it drains, a closed hollow's spill level where it does not (bake/pits.py spill_levels(), on one window of any shape)."""
+    land itself where it drains, a closed hollow's spill level where it does not (bake/land/pits.py spill_levels(), on one window of any shape)."""
     a = np.asarray(land, np.float64)
     rows, columns = a.shape
     fixed = np.asarray(drain, bool).copy()

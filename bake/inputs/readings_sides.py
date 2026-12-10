@@ -44,7 +44,7 @@ layer sets the side. A sea edge wins over a `blocked` row on the same side ("wav
 
 Finer kinds (TODO Y.10): beside the coarse kind, `side_kinds` {side: {kind, evidence, height?, along?}} names what the
 side is, for RoomBands to draw its band: cliff (rock, where the words say cliff: the land
-follows it, bake/landform_field.py), crag (rock: a low band of broken rock with scree at its foot, no drop; the user,
+follows it, bake/land/landform_field.py), crag (rock: a low band of broken rock with scree at its foot, no drop; the user,
 2026-10-04; written by no reading row since the veto went: a crag word is a cliff), scree (rock: rubble, boulders), ruin_wall (stone: a wall the
 words call ruined or crumbling), thorns, wood_edge (forest, trees, fallen trunks, roots), brush (bushes, undergrowth,
 weeds), fence (a fence, a palisade, stakes; hedge in the country, none in a town) and bank (hedge: a slope, bank, rise,
@@ -174,7 +174,7 @@ BUILT_WORDS = re.compile(r'\b(?:built|mortar\w*|masonry|gates?|gateway|battlemen
 WOODEN = re.compile(r'\b(?:fence|stakes|palisade)\b', re.I)
 WILD_TERRAIN = ('MOUNTAINS', 'HILLS', 'TUNNEL', 'CAVERN')
 # A quoted rock or cliff row closes its side whatever the land under it (FEAT.226: the 2026-10-03 flat-land veto, rock only where
-# height.bin already stepped, is gone; the land follows the closed side: bake/landform_field.py).
+# height.bin already stepped, is gone; the land follows the closed side: bake/land/landform_field.py).
 # Sea edges (FIX.69(a)).
 WATER_TERRAIN = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
 OPEN_WATER = {'sea', 'gulf', 'ocean', 'bay', 'lake', 'pond', 'lagoon', 'harbour', 'harbor', 'mere', 'tarn', 'cove'}
@@ -676,7 +676,7 @@ def layer(rooms, report):
             'the tool again; put a correction in readings.json.',
             'Only the kinds the client draws today: rock (cliffs, rock, slopes), hedge (hedges, thorns, woods, fences), '
             'stone (built walls only). No side with a way through it. A quoted rock or cliff closes its side wherever it is; '
-            'the land follows the closed side (bake/landform_field.py). Each room\'s `note` is its provenance.',
+            'the land follows the closed side (bake/land/landform_field.py). Each room\'s `note` is its provenance.',
             'Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room\'s side onto open water '
             'from the reading\'s water beside it, the room\'s words of the sea on that side, or a waterfront\'s water side.',
             'Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside '

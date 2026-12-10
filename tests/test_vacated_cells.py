@@ -76,10 +76,10 @@ class Rule(unittest.TestCase):
 
 class Pits(unittest.TestCase):
     """A neighbour's drop dug beside a held vacated cell, its way out closed by a later pass (the banks, the side land), leaves no unsaid
-    hollow: the planes join fills pits again after those passes (bake/pits.py fill() with the passes' held points, tools/planes_join.py)."""
+    hollow: the planes join fills pits again after those passes (bake/land/pits.py fill() with the passes' held points, tools/planes_join.py)."""
 
     def test_a_drop_beside_a_held_cell_leaves_no_unsaid_hollow(self):
-        from bake import pits
+        from bake.land import pits
         per, box = 8, {"west": 0, "east": 6, "south": 0, "north": 6}
         n = 7 * per
         xs = (np.arange(n) + 0.5) / per - 0.5

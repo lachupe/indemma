@@ -1,5 +1,5 @@
 """A hand course's open end runs on into the far river beside it (FIX.372; the user, 2026-11-05: the rivers "need to flow somewhere or
-rather from somewhere"): a course (rivers_hand.json) drawn to a room's river and a far river (bake/arda_rivers.py, ME-GIS' Rivers) are
+rather from somewhere"): a course (rivers_hand.json) drawn to a room's river and a far river (bake/land/arda_rivers.py, ME-GIS' Rivers) are
 one river, but the far river is held off every room (arda_rivers.NEAR_ROOMS to FULL_ROOMS), so the hand's end stopped 2-4 cells short
 of it (RV.9, 10, 11, 14 at their last point, RV.15, 18, 21 at their first).
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import valleys
+from bake.land import valleys
 from bake.shared.grid import east_cells, north_cells
 from bake.inputs.hand_readers import smooth_line
 

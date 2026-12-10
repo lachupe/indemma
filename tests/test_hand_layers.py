@@ -4,7 +4,7 @@
     one object stops it too; a missing file is quiet;
   - the readers of the statements read the file they are given (the bake's --statements), never the shipped one beside it;
   - lint: no module of tools/ but hand_layers.py names a hand layer's file in code, and the old swallowing readers are gone;
-  - the reading facts' one reader (bake.readings.read_reading_facts()): load_reading_facts() and room_planes.story_orders() both
+  - the reading facts' one reader (bake.land.readings.read_reading_facts()): load_reading_facts() and room_planes.story_orders() both
     skip a fact naming a room not on the map (the file carries no map stamp), and a broken terrain_facts_hand.json stops them;
   - the shipped layers pass the reader.
 
@@ -24,7 +24,8 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(TOOLS))  # the project, for the package bake
 from bake.side_plan import side_facts as sf  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
-from bake import hand, story
+from bake.land import story
+from bake.land import hand
 from bake.inputs import hand_readers
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import hand_layer_files  # noqa: E402
@@ -172,14 +173,14 @@ class GoodFiles(Layer):
 class ReadingFacts(Layer):
     def readers(self, map_path, reading, hand_path):
         import room_planes
-        from bake import readings
+        from bake.land import readings
         yield lambda: readings.load_reading_facts({}, map_path, reading, hand_path, {})
         yield lambda: readings.exit_orders(map_path, reading, hand_path)
         if hand_path is None:
             yield lambda: room_planes.story_orders(map_path, reading)
 
     def test_a_fact_off_the_map_is_skipped_not_a_stamp_checked(self):
-        from bake import readings
+        from bake.land import readings
         map_path = self.empty_seed()
         fact = {"id": "ro:mume:1>mume:2", "kind": "order", "a": "mume:1", "b": "mume:2", "value": 0.5, "tier": "exit"}
         reading = self.file({"facts": [fact]}, "reading_facts.json")

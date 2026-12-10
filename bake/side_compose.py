@@ -31,7 +31,8 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
-from bake import desolation, landform_field, way_records
+from bake import desolation, way_records
+from bake.land import landform_field
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.shared import call_cache, lexicon
@@ -165,7 +166,7 @@ OTHER_TERRAIN = {"bramble": 2, "boulder_field": 2}
 LANDFORM_KINDS = {"crown": {"ridge": 2, "steep_hillside": 1, "ledge": 1}, "flank": {"steep_hillside": 2, "ledge": 1},
                   "foot": {"steep_hillside": 2, "ledge": 1}, "hollow": {"steep_hillside": 2, "ledge": 1}}
 FALLBACKS = ("bramble", "boulder_field", "field_fence")                 # the kinds that fit anywhere; the chain ends in one, never in nothing
-# hill land (a hill object's room, bake/landform_field.py, or a room named for hills): the land's own slope closes a side; the terrain tables' rocks, bushes,
+# hill land (a hill object's room, bake/land/landform_field.py, or a room named for hills): the land's own slope closes a side; the terrain tables' rocks, bushes,
 # fences and fields' walls give way unless the words name them (a bramble stays beside a BRUSH room, the forest's kinds where a wood touches), and
 # the fallback is the slope, never boulders, a fence or a mound (FIX.546) (the user, 2026-11-07, Greenway: "hills, not a labyrinth of bushes and rocks")
 GIVE_WAY = ("boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence", "scree", "crag", "drystone_wall", "broken_wall", "ruined_wall")
@@ -483,7 +484,7 @@ def landform_pair(world, e):
 
 
 def hill_edge(world, e):
-    """Whether a closed edge stands in hill land: a face room of a hill object (world["hill"], bake/landform_field.py) or named for hills
+    """Whether a closed edge stands in hill land: a face room of a hill object (world["hill"], bake/land/landform_field.py) or named for hills
     (the lexicon's hill forms)."""
     hill = world.get("hill") or ()
     return any(rid in hill or lexicon.hill_name().search(world["rooms"][rid].get("name") or "") for rid, _, _ in faces_of(world, e))
@@ -1361,7 +1362,7 @@ def main(argv=None):
 
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.shared.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+    return call_cache.kept("side_compose", ("bake.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
                            call_cache.roots(map_path, edges_path, overlays_dir, out_dir))

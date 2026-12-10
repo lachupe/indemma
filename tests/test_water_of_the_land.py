@@ -9,7 +9,9 @@ import unittest
 
 import numpy as np
 
-from bake import fine, hand, surface_io, surface_plates, water_bake
+from bake import surface_io, surface_plates, water_bake
+from bake.land import hand
+from bake.land import fine
 
 
 def room(name, terrain, x, exits=()):

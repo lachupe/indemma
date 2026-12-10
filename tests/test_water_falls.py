@@ -21,7 +21,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import story, water_bake, water_falls, water_model  # noqa: E402
+from bake import water_bake, water_model
+from bake.land import water_falls
+from bake.land import story  # noqa: E402
 from bake.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
 
 

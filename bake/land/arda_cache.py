@@ -35,16 +35,15 @@ import numpy as np
 import PIL
 from PIL import Image, ImageFilter
 
-from bake.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
-from bake.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
+from bake.land.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
+from bake.land.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
 from bake.shared.common import log
 from bake.shared.common import env
-from bake.warp import WarpGrid, fit_reads, fit_warp
+from bake.land.warp import WarpGrid, fit_reads, fit_warp
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 # the entry modules whose import graphs are the code each level is made by (bake/shared/manifest.py, BAKE.2)
-PICTURES_CODE = ("bake.arda",)
-CACHE_CODE = ("bake.arda_cache",)
+PICTURES_CODE = ("bake.land.arda",)
+CACHE_CODE = ("bake.land.arda_cache",)
 KEEP = {"pictures": 2, "warp": 8}
 VERSION = b"arda-cache 5"
 # the parts of the recipe the warp level reads (make_warp())

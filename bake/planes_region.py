@@ -17,7 +17,8 @@ import numpy as np
 
 from bake.shared import exit_rule
 from bake import planes_faces as pf
-from bake import abrupt_face, canyon_planes, crest_planes, face_line, side_angle
+from bake import abrupt_face, canyon_planes, crest_planes, side_angle
+from bake.land import face_line
 from bake.edges import doorways
 from bake.inputs import core_claims
 from bake import shape_checks as sc
@@ -905,7 +906,7 @@ def face_bands_step(ctx):
             rec["does_not_fit_at_84"] = {"points": int(nofit.sum()), "drop": round(float(dl[nofit].max()), 1),
                                         "room_units": round(float(room_w[nofit].min()), 1)}
         rec["steepened"] = bool((want > room_w + 1e-6).any())
-        # the natural face line (bake/face_line.py): the band's top wanders off the bisector (on a shared side, the cell line) by the
+        # the natural face line (bake/land/face_line.py): the band's top wanders off the bisector (on a shared side, the cell line) by the
         # one line both rooms and the side round the corner read, within the gap the band leaves between the two stand areas (it never
         # enters a core or a walk's stand); a face beside a built room keeps the bisector (a built edge is straight)
         if klass.get(hi) in ("built", "bridge") or klass.get(lo) in ("built", "bridge"):
@@ -1064,7 +1065,7 @@ def side_strips_step(ctx):
             hgt = float(f_["height"])
             wf = min(max(hgt / math.tan(math.radians(min(f_["angle"], 84.0))), pf.UNIT), pf.SIDE_FACE_MOST)
             depth = pf.SIDE_DEPTH_HIGH if (hgt >= pf.SIDE_HIGH and f_["way"] == "up") else float(np.clip(6.0 + hgt, *pf.SIDE_DEPTH))
-            # the foot on the natural face line (bake/face_line.py); a built room's wall stands straight on its side
+            # the foot on the natural face line (bake/land/face_line.py); a built room's wall stands straight on its side
             wob = face_line.none(ex_c) if ctx.klass.get(i) in ("built", "bridge") else face_line.line_by(lines, ex_c, ny_c, L)
             o = out + pf.SIDE_FOOT_IN - wob                      # 0 at the foot
             sel = (along >= -0.08) & (along <= 1.08) & (o >= 0.0) & (o <= wf + depth) & free_land

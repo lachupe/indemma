@@ -7,7 +7,7 @@ hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_cr
 
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
-compiles its own copy at the start of every run (compile_into(), world_bake.py): bake/landform_field.py reads it; the inputs (the map,
+compiles its own copy at the start of every run (compile_into(), world_bake.py): bake/land/landform_field.py reads it; the inputs (the map,
 data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/shared/manifest.py's, so bake/needs.py sees them.
 """
 import argparse
@@ -87,10 +87,10 @@ def surface_of(settle_path):
 
 def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow_stale=False):
     """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
-    OUT/room_land.json.gz, which bake/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
+    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
     settle's bridges among them (`settle_path`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
     --found, bake/inputs/spaces.py client_spaces())."""
-    from bake import landform_field
+    from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(map_path)

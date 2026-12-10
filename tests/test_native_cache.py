@@ -68,7 +68,7 @@ class Kernel(unittest.TestCase):
             self.assertEqual(native.kernel_status("story_sweeps"), {"kernel": "python", "why": "MUME_BAKE_NATIVE=off"})
 
     def test_a_broken_kernel_runs_python_and_the_report_says_why(self):
-        from bake import story
+        from bake.land import story
         from bake.shared import native
         real = native.library
         with mock.patch.object(native, "library", lambda name: None), mock.patch.dict(native._WHY, {"story_sweeps": "the build failed (cc, exit 1)"}), \

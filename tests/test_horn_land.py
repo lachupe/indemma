@@ -1,4 +1,4 @@
-"""A horn laid on the land (FEAT.227 Ridges B, bake/horns.py lay_horns(), bake/abrupt_face.py horn(); Fable R2, R3, R7, R8): on any land
+"""A horn laid on the land (FEAT.227 Ridges B, bake/land/horns.py lay_horns(), bake/abrupt_face.py horn(); Fable R2, R3, R7, R8): on any land
 round it, made-up noise with knobs, a horn stands one summit at its height, its aretes read sharp where they stand over the land, the
 field's knobs never stand as a top of their own in its reach, a room's cell and a plate's points are never moved, a held canyon point
 lower than the horn keeps its own."""
@@ -10,7 +10,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import abrupt_face, horns  # noqa: E402
+from bake import abrupt_face
+from bake.land import horns  # noqa: E402
 from bake.shared.surface_math import box_blur  # noqa: E402
 
 PROV = {'reason': 'test', 'author': 'test', 'made': '2026-11-12'}
@@ -116,9 +117,9 @@ class Owners(unittest.TestCase):
         self.assertEqual(list(guard.values.ravel()[:3]), [10.0, 30.0, 30.0])
 
     def test_a_hollow_on_a_crest_flank_or_a_horn_is_filled_a_canyons_kept(self):
-        """The pits' rule (bake/pits.py fill(), the planes join) fills a closed hollow among the rooms on held land that yields to it
+        """The pits' rule (bake/land/pits.py fill(), the planes join) fills a closed hollow among the rooms on held land that yields to it
         (Guard soft: a crest's flank, a horn's land), and the guard holds the filled land from then on; a canyon's held bed stays."""
-        from bake import pits
+        from bake.land import pits
         per, box = 8, {"west": 0, "east": 6, "south": 0, "north": 6}
         n = 7 * per
         xs = (np.arange(n) + 0.5) / per - 0.5

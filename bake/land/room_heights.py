@@ -7,13 +7,14 @@ import hashlib
 import heapq
 import math
 
-from bake import landform_field, water_rules
+from bake.land import water_rules
+from bake.land import landform_field
 from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import solver
-from bake.area_solve import drops_across, solve_area
+from bake.land.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
-from bake.readings import area_reading_facts, order_states, reading_pass
+from bake.land.readings import area_reading_facts, order_states, reading_pass
 from bake.rooms.room_graph import RoomGraph
 from bake.inputs.spaces import cut_off_ways
 from bake.inputs.rect_points import drawn_at, drawn_cell

@@ -2,7 +2,7 @@
 band (faces, pit counts, found flags, registry kinds); hand statements, map match, keys/staleness stay hard").
 
 One table, data/count_bands.json, read by the release verify (bake/tools/verify.py), the package's found step (tools/land_package.sh, through
-this module's command line, run as `python3 -m bake.count_bands` from the project), the props bake (tools/props_bake.py) and its registry test:
+this module's command line, run as `python3 -m bake.land.count_bands` from the project), the props bake (tools/props_bake.py) and its registry test:
 - `rule`: the checks where each listed item is a defect by itself, so any map must satisfy them (an unsaid pit, a hand statement not
   held, a file that does not match its record, a door off its floor): they fail on the first item. {name: why}.
 - `counting`: the checks that hold a total against the last landed value or a stated limit. {name: {base, basis, side, warn, fail, why}}:

@@ -11,8 +11,8 @@ import sys
 from bake.shared import solver
 from bake.shared.grid import CLIMB_MAX
 from bake.shared.common import WATERY
-from bake.knowledge import SOURCE_RANK, sign_of
-from bake.relief_land import exit_verdict
+from bake.land.knowledge import SOURCE_RANK, sign_of
+from bake.land.relief_land import exit_verdict
 
 
 # --- The room readings' heights in the first map-wide solve (TODO Y.1 option A; the design:

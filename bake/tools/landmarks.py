@@ -1,5 +1,5 @@
 """Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/inputs/hand_layers.py) measured on a
-baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
+baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/land/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
 
   summit    the crown (the fine grid at the anchor) against the ring of points 0.75 < d <= radius cells round it
   above     floor(x) - floor(y) >= by          level   max - min of the floors within STORY_LEVEL_TOLERANCE
@@ -31,7 +31,7 @@ SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the rin
 SHORT = 0.05                   # units: a fact is broken where the land is more than this short of it
 FLAT_PROMINENCE = 1.0          # units: under this a summit's mass is no hill at all
 CROWN_RING_INNER = 0.75        # cells: the ring starts here (the crown's own shoulder is not the ring)
-LEVEL_TOLERANCE = 0.3          # bake/story.py STORY_LEVEL_TOLERANCE (imported lazily by level_tolerance())
+LEVEL_TOLERANCE = 0.3          # bake/land/story.py STORY_LEVEL_TOLERANCE (imported lazily by level_tolerance())
 ORDER = ("missing", "wrong place", "too small", "flat", "unmeasured", "present")      # worst first; "n/a" is ignored
 
 

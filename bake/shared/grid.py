@@ -174,7 +174,7 @@ def _axis(n_fine, n_coarse, texels, dtype=np.float32):
 
 class Upsampler:
     """The coarse surface (rows x columns, `texels` to a cell) bilinearly upsampled to the fine points (texel centres, clamped at the box's
-    edge), for windows (`block`) and single points (`at`). One class for the land's fine grid (bake/fine.py FineLand: float32 weights and
+    edge), for windows (`block`) and single points (`at`). One class for the land's fine grid (bake/land/fine.py FineLand: float32 weights and
     values, the dtype of the land the file keeps) and for the surface's plates (surface_math: float64): `dtype` is that choice, kept
     as a parameter, not unified (BAKE.6: it is precision, not a drift; the blocks of a float64 caller are not cast)."""
 

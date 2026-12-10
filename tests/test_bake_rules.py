@@ -18,22 +18,22 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import numpy as np
 
-from bake.area_solve import area_land, texel_runs
+from bake.land.area_solve import area_land, texel_runs
 from bake.shared.common import WATERY
-from bake.fine import fine_field
+from bake.land.fine import fine_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine, write_fine
 from bake.shared.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
-from bake.hand import course_texels, keep_statements, level_hand_rivers, stamp_hand_summits
+from bake.land.hand import course_texels, keep_statements, level_hand_rivers, stamp_hand_summits
 from bake.inputs.hand_readers import planned_ledges, read_ledges
-from bake.knowledge import LAYER_DEFAULTS, SOURCE_RANK
-from bake.readings import readings_settings
-from bake.relief_land import exit_verdict
-from bake.room_heights import COMPASS_STEP, room_heights
-from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
+from bake.land.knowledge import LAYER_DEFAULTS, SOURCE_RANK
+from bake.land.readings import readings_settings
+from bake.land.relief_land import exit_verdict
+from bake.land.room_heights import COMPASS_STEP, room_heights
+from bake.land.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
 from bake.inputs.rect_points import rect_of
 from bake.inputs.spaces import placed_cell
-from bake.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
+from bake.land.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
 from bake.shared.story_levels import STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.tools.verify import ledge_faults
 
@@ -812,12 +812,12 @@ def check_layer(expect):
 
 
 def check_pits(expect):
-    """Pits (bake/pits.py, bake/mountain/field.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
+    """Pits (bake/land/pits.py, bake/mountain/field.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
     where four room cells meet is a closed hollow, a gully running out and a pond are not; a stand ringed by land rising all round it sits
     in a hollow, one on a slope or below a higher neighbour does not; a wall the words raise toward a hollow justifies it; unpit() fills a pocket the relief dug among the rooms to its spill level and keeps a
     gully that drains; the mountains' field over a ring of mountain rooms round a gap cell leaves no closed hollow among them, and digs no
     slot in a cell row between two rows of rooms."""
-    from bake import pits
+    from bake.land import pits
     from bake.mountain.field import MID, PIT_KEEP, MountainField, unpit
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     n = 10 * FINE

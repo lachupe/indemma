@@ -143,7 +143,7 @@ class Settle(unittest.TestCase):
     def test_the_storys_dips(self):
         """story_dips() through settle() raises the rooms the old rounds raised, to the same floors."""
         import collections
-        from bake import story
+        from bake.land import story
         from bake.shared.common import WATERY
         rng = random.Random(9)
         ids = [str(i) for i in range(60)]

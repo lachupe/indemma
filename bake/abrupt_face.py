@@ -24,7 +24,7 @@ cliff the words name) and from it:
     reuse all three: sweep() with the rim under the strip is a crest's face falling to the land beside it (bake/crest_planes.py);
   - its HORN (FEAT.227 Ridges B; Fable R2): a mountain drawn as one summit with knife-edge aretes is the max of the aretes' wedges,
     each arete a crest falling along its own long profile with a face at the horn's angle on each hand (horn()); its seat a small flat
-    top (Celebdil's, for Durin's Tower). bake/horns.py lays it on the land and holds it.
+    top (Celebdil's, for Durin's Tower). bake/land/horns.py lays it on the land and holds it.
 
     from bake import abrupt_face as af
     af.faces_of(landform_field.face_pairs(land), "hill")   # {frozenset({a, b}): owner} (PlanesContext.abrupt_faces)
@@ -39,7 +39,7 @@ cliff the words name) and from it:
     af.hold(fixed, rfix, base, mask, values)        # the held points into the membrane's held set (in place)
     af.Guard(shape, flat, values)        # the world's held points; .hold(fine, name) puts them back after a pass, .release(mask)
     af.crossings(wall, tubes)            # held wall points on the exits' walk tubes (the check: 0, C12)
-    af.horn(px, py, row, floors)         # (envelope, parts, crest distance) of a hand horn at cell places (bake/horns.py lays it)
+    af.horn(px, py, row, floors)         # (envelope, parts, crest distance) of a hand horn at cell places (bake/land/horns.py lays it)
 """
 from __future__ import annotations
 
@@ -268,12 +268,12 @@ def horn_face_angle(row, px, py):
 
 
 def horn(px, py, row, floors=None):
-    """A hand horn (data/overlays/land_hand.json `horns`, bake/horns.py) at cell places (px, py; arrays): (envelope, parts, o). Each
+    """A hand horn (data/overlays/land_hand.json `horns`, bake/land/horns.py) at cell places (px, py; arrays): (envelope, parts, o). Each
     arete is a crest along its points, falling from the summit along its long profile (a knee where the profile flattens); at o units off
     its line the land stands its profile less the face's fall (the horn's angle, or its per-face override): the max over the aretes, and
     over the seat (a flat top `radius` cells round its point at its height, its edge falling at the same angle). Parts: BED on the knife
     edge (CREST_HALF either side of a line) and the seat, WALL on the faces. `o` the units to the nearest arete line or the seat's edge
-    (0 inside it), for the carving that may only cut gullies into the faces (bake/horns.py lay())."""
+    (0 inside it), for the carving that may only cut gullies into the faces (bake/land/horns.py lay())."""
     px, py = np.asarray(px, np.float64), np.asarray(py, np.float64)
     tan = np.tan(np.radians(horn_face_angle(row, px, py)))
     env = np.full(px.shape, -np.inf)
@@ -338,7 +338,7 @@ class Guard:
         self.restored = {}
 
     def pit_keep(self):
-        """Bool over the grid: the held points the pits' rule (bake/pits.py fill()) leaves as they are and drains over: a canyon's (its
+        """Bool over the grid: the held points the pits' rule (bake/land/pits.py fill()) leaves as they are and drains over: a canyon's (its
         bed, walls and lips are the hollow its words ask for). A crest's flank and a horn's land are no hollow's floor nor its dam: a closed
         hollow on them is filled like any other (a crest's lip held under the land the tile solved round it, 118550's east face; the
         horn's land between its aretes), then settle() holds them where the fill left them."""
@@ -378,7 +378,7 @@ class Guard:
 
     def add(self, mask, values, parts, lower_wins=True, soft=False):
         """More held points (`mask` over the grid at `values`, sweep()'s `parts`; `soft`: they yield to the pits' rule, pit_keep()): a
-        horn's (bake/horns.py). Where a point is held already (a canyon's) the lower of the two wins (Fable R7: a gorge cuts a horn's foot,
+        horn's (bake/land/horns.py). Where a point is held already (a canyon's) the lower of the two wins (Fable R7: a gorge cuts a horn's foot,
         a horn never fills a gorge)."""
         mask = np.asarray(mask, bool)
         values = np.asarray(values, np.float32)

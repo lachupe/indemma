@@ -19,7 +19,7 @@ A side qualifies (candidates()):
     9: the rims once drawn as strips only), its walks kept as solved;
   - PF_WORD_CLIFFS=off leaves them all out.
 Laid (lay()):
-  - the foot line just inside the room's cell edge (FOOT_IN), wandering along the side as the natural face line (bake/face_line.py: the
+  - the foot line just inside the room's cell edge (FOOT_IN), wandering along the side as the natural face line (bake/land/face_line.py: the
     one line the room across and the side round the corner read too);
   - beyond it the land is the room's floor at the side plus the fact's height (up) or minus it (down), held for DEPTH units, then
     falling back toward the land at BACK a unit over BACK_REACH (no wall with a straight back); the height eases off past the side's

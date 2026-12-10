@@ -1,4 +1,4 @@
-"""FIX.716 (b): a way up or down with an end off storey 0 climbs its step in its sense (bake/story.py story_storey_ways()). Those ways are in
+"""FIX.716 (b): a way up or down with an end off storey 0 climbs its step in its sense (bake/land/story.py story_storey_ways()). Those ways are in
 no solve, and a room off storey 0 stands on the ground at its rect plus its storey, which may be under the plate of the room its way leads
 from (22735 In a Tree under 8425 Small Forest). The end off storey 0 moves, away from the land: a room over it rises, one under it sinks; a
 room of storey 0 never moves; no room moves more than STORY_CAP.
@@ -10,7 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import story  # noqa: E402
+from bake.land import story  # noqa: E402
 from bake.shared import story_levels
 
 STEP = story_levels.STORY_STEP_DEFAULT

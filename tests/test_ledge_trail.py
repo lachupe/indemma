@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake.side_plan import side_facts as sf  # noqa: E402
 import word_cliffs as wc  # noqa: E402
-from bake import story  # noqa: E402
+from bake.land import story  # noqa: E402
 
 LEDGE = {"id": "HS.99", "kind": "ledge", "rooms": ["1", "2"], "faces": {"1": ["north"]}, "opens": {"1": ["south"], "2": ["east", "up"]},
          "face_by_at_least": 12.0, "drop_by_at_least": 18.0, "reach": 40.0, "reason": "a ledge", "author": "the user", "made": "2026-10-25"}

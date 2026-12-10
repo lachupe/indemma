@@ -18,9 +18,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import story
+from bake.land import story
 from bake.inputs import spaces as spaces_mod  # noqa: E402
-from bake.room_heights import room_heights  # noqa: E402
+from bake.land.room_heights import room_heights  # noqa: E402
 
 
 def settings():

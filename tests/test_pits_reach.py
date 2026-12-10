@@ -12,7 +12,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from bake import pits
+from bake.land import pits
 
 
 class PitsReachTest(unittest.TestCase):

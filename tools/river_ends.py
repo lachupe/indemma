@@ -153,7 +153,7 @@ def route(line, occupied, start, side, length=10.0, shy=frozenset()):
 def frame(map_path, arda):
     """(recipe, rooms, warp grid, ME-GIS folder): the bake's own frame (the map's rooms placed as the bake places them, the Arda cache's warp)."""
     import world_bake as wb
-    from bake import arda_cache
+    from bake.land import arda_cache
     with open(os.path.join(ROOT, "data/world/bake.json")) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)
@@ -170,7 +170,7 @@ def frame(map_path, arda):
 def check_courses(map_path, arda, world):
     """The closing check: every river-end course (rivers_hand.json, author FEAT.197) has its far end (the end farther from the river's mapped rooms) within
     ON_LINE cells of the ME-GIS line of its river, in the bake's frame. Returns [(id, far end, cells off the line)] of the courses that fall short."""
-    from bake import warp
+    from bake.land import warp
     recipe, rooms, grid, gis = frame(map_path, arda)
     with open(os.path.join(world, "water.json")) as handle:
         doc = json.load(handle)
@@ -215,7 +215,7 @@ def rise_of(course, land, box, level):
 
 
 def listing(world, map_path, arda, only=None):
-    from bake import warp
+    from bake.land import warp
     from bake.shared.world_io import WorldFolder
     folder = WorldFolder(world)
     recipe, rooms, grid, gis = frame(map_path, arda)

@@ -3,7 +3,7 @@
 A room whose side the layers call a sea cliff (side_kinds sea_edge with `cliff`, bake/side_plan/side_hand.py sea_cliffs()) is drawn by the client's
 SeaCliffs face from its floor down into the water. Two bake rules make that face a cliff, not a pale line on a beach (the solve had the Grey
 Havens' cliff path 255/256 1.6 over the gulf, and the lake's inset left a strip of sand under the side):
-- rows(): the story's solve (bake/story.py story_enforce()) stands the cliff's room at least SEA_CLIFF_LEAST (SEA_CLIFF_LOW where its words
+- rows(): the story's solve (bake/land/story.py story_enforce()) stands the cliff's room at least SEA_CLIFF_LEAST (SEA_CLIFF_LOW where its words
   say a low cliff) over the room of water across that side, and over the sea's level;
 - feet(), foot_water(): the water stage (bake/water_bake.py water_reaches()) runs the water of the room across to within CLIFF_FOOT units
   (CLIFF_FOOT_NOISE more by a noise, never on the cell's line) of its side under the cliff, where the face juts out over it and goes on under."""

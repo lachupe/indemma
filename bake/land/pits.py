@@ -22,12 +22,9 @@ import sys
 
 import numpy as np
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:      # run as a script: the project on the path for `from bake import ...`
-    sys.path.insert(0, PROJECT)
-from bake.shared.world_io import read_runs, runs_mask  # noqa: E402
-from bake.shared.common import is_deck  # noqa: E402
-from bake.shared import vocab  # noqa: E402
+from bake.shared.world_io import read_runs, runs_mask
+from bake.shared.common import is_deck
+from bake.shared import vocab
 
 PIT_DEPTH = 2.5             # units under the spill level (or over what a room asks): a hollow
 PIT_REACH = 1.5             # cells round a point within which water would have to fill it (larger hollows are the land's own basins)
@@ -215,7 +212,7 @@ def words_of(facts):
 
 def judged(found, ring, plates, facts=(), reach=NEAR_REACH, canyon=(), gorges=()):
     """The rows of both rules, each with the rooms beside it and whether the words justify it: [{kind, x, y, depth, rooms, justified,
-    why}], hollows first. `canyon` (room ids: the canyon bodies' members, bake/landform_field.py): a hollow at a member is its bed, sunk
+    why}], hollows first. `canyon` (room ids: the canyon bodies' members, bake/land/landform_field.py): a hollow at a member is its bed, sunk
     by its own words (FEAT.227: a canyon is as deep as its words, a dead end or an exit still to cut is closed). `gorges` ([(deck, x, y)]:
     the memberless bodies' decks, which `plates` leaves out): a hollow within `reach` of one is the gorge's bed under it."""
     words = words_of(facts)
@@ -362,7 +359,7 @@ def world_rows(folder, fine, reach=NEAR_REACH):
     cells = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values()}
     held = held_mask(fine.shape, world["box"], plates, cores, wet)
     land = {k: p for k, p in plates.items() if "water" not in p}
-    from bake import landform_field
+    from bake.land import landform_field
     bodies = landform_field.load(folder)
     canyon = landform_field.canyon_rooms(bodies)
     decks = surface_doc["plates"]
@@ -372,7 +369,7 @@ def world_rows(folder, fine, reach=NEAR_REACH):
 
 
 def main(argv):
-    """python3 bake/pits.py WORLD_DIR [--all]: the hollows among the rooms and the ringed stands of a bake, the unsaid ones (all with
+    """python3 -m bake.land.pits WORLD_DIR [--all]: the hollows among the rooms and the ringed stands of a bake, the unsaid ones (all with
     --all). Exit 1 when any is unsaid."""
     from bake.shared import land_samples
     rows = world_rows(argv[0], land_samples.load_fine(argv[0]))

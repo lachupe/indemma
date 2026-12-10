@@ -68,7 +68,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 from bake.shared import reads  # noqa: E402
 PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
-from bake import house_solve
+from bake.land import house_solve
 from bake.shared import map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -80,15 +80,20 @@ from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB
 from bake.shared.mapxml import default_map, read_map  # noqa: E402,F401
 from bake.shared.noise import _lattice, _smoothstep, value_noise  # noqa: E402,F401
 from bake.shared.shapefile import layer, read_dbf, read_shp  # noqa: E402,F401
-from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_SCALE, Lines, Points, SEA_STEPS,  # noqa: E402,F401
+from bake.land.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_SCALE, Lines, Points, SEA_STEPS,  # noqa: E402,F401
                        ThinPlate, WarpGrid, crossing, fit_warp, kernel, mume_point, mume_rooms, named_lines, with_stand_cells, with_summit_cells,
                        solve_dense)
-from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
-from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
-from bake import arda_cache, arda_rivers, land_lay
+from bake.land.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
+from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
+from bake.land import land_lay
+from bake.land import arda_rivers
+from bake.land import arda_cache
 from bake.inputs import miniature_levels
 from bake.shared import land_codecs  # noqa: E402
-from bake import course_joins, land_pieces, valleys, water_falls
+from bake.land import water_falls
+from bake.land import valleys
+from bake.land import land_pieces
+from bake.land import course_joins
 from bake.sockets import gem_fronts, gem_nodes
 from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake import bake_inputs  # noqa: E402
@@ -99,36 +104,39 @@ from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
 from bake.shared.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
-from bake.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
+from bake.land.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
                                SEEN, UP_WORDS, channel_flows, corridor_cells, exit_edges, flat_clusters,
                                main_body, profile, river_fall, river_joins, river_profile, river_spread,
                                river_stretches, room_heights, slope_cues)
-from bake.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
+from bake.land.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
                             layer_settings, load_layer, load_relief, sign_of)
-from bake.relief_land import exit_verdict, raise_summits, relief_land, relief_land_kept  # noqa: E402,F401
-from bake.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
+from bake.land.relief_land import exit_verdict, raise_summits, relief_land, relief_land_kept  # noqa: E402,F401
+from bake.land.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
                            reading_pass, readings_settings)
-from bake.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
+from bake.land.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
                              solve_area, texel_runs, tie_rooms)
-from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
+from bake.land.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
-from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
+from bake import paint_stage
+from bake.land import landform_field; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
-from bake.fine_stage import fine_stage  # noqa: E402,F401
+from bake.land.fine_stage import fine_stage  # noqa: E402,F401
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
-from bake import cave_shell, coarse_bodies, horns, side_compose, side_pieces
+from bake import cave_shell, coarse_bodies, side_compose, side_pieces
+from bake.land import horns
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
 from bake.shared import snapshots, solver  # noqa: E402
-from bake import sea_cliffs, solve_regions  # noqa: E402
+from bake.land import solve_regions
+from bake.land import sea_cliffs  # noqa: E402
 from bake.side_plan.open_sides import hand_open_sides  # noqa: E402
-from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
+from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
-from bake.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
+from bake.land.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
 from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
-from bake.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
+from bake.land.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
 
@@ -155,7 +163,7 @@ class BakeContext:
     paths: Any = None
     moved: Any = None
     shaped: Any = None
-    # fit: Arda bent to MUME's cells (arda: bake/arda_cache.py's entry: the warp, the heightmap small, level, ground and masks)
+    # fit: Arda bent to MUME's cells (arda: bake/land/arda_cache.py's entry: the warp, the heightmap small, level, ground and masks)
     arda: Any = None
     fit_report: Any = None
     box: Any = None
@@ -303,7 +311,7 @@ def bake(argv, made):
     if args.manifest_only:
         write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
-    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
+    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/land/landform_field.py
     if not args.story_shifts_only:
         hold_people(args)
         hold_front_stairs(args)
@@ -500,7 +508,7 @@ def fit_stage(ctx):
     (args, started, recipe, dem_path, gis_root, rooms, mark) = (
         ctx.args, ctx.started, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.mark)
     log("fitting Arda to MUME's cells")
-    # The warp and Arda's pictures bent to the cells, made once per inputs (bake/arda_cache.py: the story passes and later
+    # The warp and Arda's pictures bent to the cells, made once per inputs (bake/land/arda_cache.py: the story passes and later
     # bakes read them back)
     box = recipe["box"]
     cells = mmapper_cells(rooms)
@@ -544,7 +552,7 @@ def handed_paths(ctx):
 
 def window_leave(args):
     """The files whose content a window is handed as keyed values only: the map and the landform objects, per room; Arda's cache
-    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
+    (bake/land/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
     every value the solve takes is a room's hand_layers.solve_rows() row, per room in the key (solve_regions.window_keys()); and the
     found layer (--found), whose values reach the solve only through the context read_stage() fills: the rooms' positions and
     rectangles in their records, per room, its spaces, paths and realised rooms whole in window_shared(), its header (provenance) in
@@ -606,7 +614,7 @@ def reads_before_windows(ctx):
 def solve_stage(ctx, region=None):
     """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and the record that land_lay's
     laid() and blended() lay them on the land with. Every room of the main body takes its heights from its block's window
-    (bake/solve_regions.py: the same solve over the rooms drawn in the window only, in forked workers), so an edit moves no room outside the blocks round it; the
+    (bake/land/solve_regions.py: the same solve over the rooms drawn in the window only, in forked workers), so an edit moves no room outside the blocks round it; the
     whole-map solve beside them gives the stage's reports and everything else it hands on. `region` (a block): this call is one
     window's solve, which returns its heights after the story's solve and stops."""
     (args, started, story_shifts, recipe, dem_path, gis_root, rooms, spaces, spaces_source, paths, moved, shaped, arda, box, grid,

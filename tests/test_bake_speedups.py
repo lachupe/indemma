@@ -1,6 +1,6 @@
 """The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): the planes stage's world files kept
 in memory between tiles and flushed once (planes_faces.keep_world/flush_world), box_radii kept per size, and the Arda cache's key and
-copies (bake/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
+copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
 # reads: world
 import inspect
 import json
@@ -21,7 +21,9 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake import planes_faces as pf  # noqa: E402
-from bake import arda, arda_cache, warp
+from bake.land import warp
+from bake.land import arda_cache
+from bake.land import arda
 from bake.shared import shapefile  # noqa: E402
 
 
@@ -762,7 +764,7 @@ class StampResume(unittest.TestCase):
         return made
 
     def run_stage(self, folder, in_spaces=None):
-        from bake import fine_stage as fs
+        from bake.land import fine_stage as fs
         from bake.shared import surface_resume
         args, solved = self.inputs()
         if in_spaces is not None:
@@ -784,7 +786,7 @@ class StampResume(unittest.TestCase):
             self.assertEqual(hit, missed)                  # surface_stage() called with the same solved and arguments
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
-        from bake import fine_stage as fs
+        from bake.land import fine_stage as fs
         with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.shared.common.log", lambda m: None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
@@ -803,7 +805,7 @@ class StampResume(unittest.TestCase):
             self.assertTrue(any("value in_spaces" in m for m in said), said)     # a miss names the part that changed
 
     def test_fine_stamp_reads_only_its_keys_and_writes_none(self):
-        from bake import fine_stage as fs
+        from bake.land import fine_stage as fs
         args, plain = self.inputs()
         read = set()
 
@@ -848,7 +850,7 @@ class StorySweeps(unittest.TestCase):
 
     def test_the_same_solve(self):
         import pickle
-        from bake import story
+        from bake.land import story
         from bake.shared import native
         if shutil.which(os.environ.get("CC") or "cc") is None and shutil.which("gcc") is None:
             self.skipTest("no C compiler: the bake runs the Python loop")

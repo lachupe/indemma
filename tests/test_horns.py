@@ -1,4 +1,4 @@
-"""The hand's horns (FEAT.227 Ridges A, bake/horns.py): every row of data/overlays/land_hand.json `horns` keeps the horn's rules (one
+"""The hand's horns (FEAT.227 Ridges A, bake/land/horns.py): every row of data/overlays/land_hand.json `horns` keeps the horn's rules (one
 summit, at least three aretes on distinct bearings falling from it, a flat seat only small and at the summit), and the rules themselves catch the broken shapes on made-up rows."""
 import copy
 import os
@@ -7,7 +7,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import horns
+from bake.land import horns
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import hand_layer_files  # noqa: E402
 

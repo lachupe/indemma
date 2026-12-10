@@ -13,15 +13,15 @@ line's order. At o units off the line (bake/abrupt_face.py sweep(), the canyons'
 A member's stand is narrowed to its strip on its face sides (a knife ridge is a path, not a room-wide floor; canyon_planes._take()).
 Where the room across a face names a cliff toward the crest (its words' face on that side CLIFF_WORDS or steeper: "a steep escarpment
 rears up to the north"), the drop happens at the side: the strip runs on to the face's top and the face's foot stands on the side's
-natural face line (bake/face_line.py) folded into the crest's cell, SIDE_FOOT_IN to SIDE_FOOT_IN + 2 SIDE_SHARE WANDER units in, never
+natural face line (bake/land/face_line.py) folded into the crest's cell, SIDE_FOOT_IN to SIDE_FOOT_IN + 2 SIDE_SHARE WANDER units in, never
 on the cell line itself (the user's rule, nothing natural on a cell line: the join's wander_off() cannot move a held face; --verify's
 straight faces; every other crest face ends short of that line too, its strip narrowed, then its face steepened), so the side reads a cliff (bake/side_plan/closed_sides.py measures the land across the line); words over area over maps.
 A pass top (land_crest saddles, R6/R10) seats one crest crossing at its `crossing` room: a stub from the room's middle toward each side
 the top's words say the land rises (`up`), its top from the road's floor up to the land a cell on, its other sides faces where the land
 is lower; the road's own stand is never narrowed (the crossing is the road's notch). A pass top is a notch in one ridge: where its words
 put the land up on all four sides, the stubs keep to the axis whose land a cell on rises most over the road (one_ridge()), the other axis
-the road's way down; four stubs ringed the stand (bake/pits.py's ringed stand, 8442 by 22 units). The Redhorn: top 15266 a shelf, crossing 15270
-under the horn's SE arete (bake/horns.py lays the arete).
+the road's way down; four stubs ringed the stand (bake/land/pits.py's ringed stand, 8442 by 22 units). The Redhorn: top 15266 a shelf, crossing 15270
+under the horn's SE arete (bake/land/horns.py lays the arete).
 
 The held points join the canyons' (canyon_planes.canyon_step() starts from them, the lower of the two wins where both hold: R7, a gorge
 cuts a crest), settle() keeps a walk along a crest as strip and cuts a notch where a walk leaves one, and the join holds them
@@ -34,7 +34,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face, face_line
+from bake import abrupt_face
+from bake.land import face_line
 from bake.inputs import rect_points
 from bake.shared import vocab
 from bake.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take

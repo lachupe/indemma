@@ -1,5 +1,5 @@
 """Step 6 of land_compile (FEAT.227 round R1): `trench` objects, the canyon bodies (storage-notes canyons/canyon-design-2026-11-12.md
-section 1, Fable C1-C5). A canyon is one thing per chain of rooms: it goes DOWN into the land (bake/landform_field.py canyon_sinks()
+section 1, Fable C1-C5). A canyon is one thing per chain of rooms: it goes DOWN into the land (bake/land/landform_field.py canyon_sinks()
 sinks its members' floors; the plain round it stays put), its walls are abrupt faces (drawn by bake/abrupt_face.py from round R2).
 
 members  outdoor rooms whose name names a canyon form (the lexicon's `canyon_forms`: crevice, crevasse, fissure, cleft, gully, gulch,

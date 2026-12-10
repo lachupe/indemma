@@ -17,7 +17,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import numpy as np  # noqa: E402
-from bake import face_kinds, sea
+from bake import face_kinds
+from bake.land import sea
 from bake.shared import land_codecs as lc  # noqa: E402
 import gen_land_codecs  # noqa: E402
 import see_through  # noqa: E402

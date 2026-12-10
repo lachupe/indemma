@@ -262,7 +262,7 @@ def deck_floor(deck, text, ends, under):
 
 
 def rim_decks(fixed, rooms, floor_of, under_of=None):
-    """deck_floor() on the floor stage's floors (bake/fine_stage.py; the planes stage applies it again on its solved planes,
+    """deck_floor() on the floor stage's floors (bake/land/fine_stage.py; the planes stage applies it again on its solved planes,
     planes_region.planes_step()): `fixed` heights' fixed rows ({id: {floor, kind}}), `rooms` the map's ({id: {name, desc, exits}}),
     `floor_of` {room: floor} of the plated rooms, `under_of` {bridge: [floors of the land rooms under its rect a storey below]}. Returns
     {bridge: (was, now)}, the decks raised only."""

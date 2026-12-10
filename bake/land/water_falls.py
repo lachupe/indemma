@@ -92,7 +92,7 @@ def story_water_falls(water_falls, land, exit_pairs):
     drop. The edges are kept apart from the hand's statements (story["statement_edges"]): keep_statements() meets a short statement by
     raising its upper room, and a fall's top is the river above it (the water stage lets the foot down instead, hand_fall_levels()).
     Returns (rows {top, foot, drop, basis, held (None, or False with `why`)}, edges)."""
-    from bake.story import story_reaches
+    from bake.land.story import story_reaches
     best = {}
     for top, foot, drop, basis in water_falls:
         key = (str(top), str(foot))

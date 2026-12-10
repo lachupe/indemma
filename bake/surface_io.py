@@ -15,7 +15,7 @@ from bake import house_pads, marsh, water_model
 from bake.sockets import socket_bed, socket_fit
 from bake.shared import land_codecs, steps
 from bake.shared.common import WATER_TERRAINS, UnionFind, log, write_deflated
-from bake.fine import natural_places, realised_over_cellars, water_of_the_land
+from bake.land.fine import natural_places, realised_over_cellars, water_of_the_land
 from bake.shared.grid import sides_touch
 from bake.inputs.miniature_levels import on_ground
 from bake.inputs.rect_points import rect_of
@@ -267,12 +267,12 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["miniatures"] = solved.get("miniatures") or {}
     extras["land_cells"] = [list(c) for c in solved.get("land_cells") or ()]
     extras["levels"] = solved.get("levels") or {"rooms": {}, "spaces": {}}
-    from bake.fine import under_water_of
+    from bake.land.fine import under_water_of
     from bake.inputs.miniature_levels import lift_of
     offsets = extras["levels"].get("rooms") or {}
     extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "lift": lift_of(offsets.get(i))}
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}
-    from bake.arda_cache import room_cells
+    from bake.land.arda_cache import room_cells
     extras["room_cells"] = [list(c) for c in room_cells(rooms)]
     inputs = surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras)
     if solved.get("dump"):

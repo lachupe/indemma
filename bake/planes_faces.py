@@ -13,7 +13,7 @@ The method (section 5.1 with the user's decisions of 2026-10-19):
      escarpment 84, climb/ledge/rock/boulder 60, steep 45), else by the land (a stony unwalked drop 75, elsewhere a steep slope 40).
   3. faces in raster form: the window is shared between the two nearest stand areas (plate signed distances); where that pair is a face,
      a band of width drop/tan(angle) round their bisector carries a gradient target (Poisson). One partition, so corners and ends merge.
-     Between natural rooms the band's top wanders off the bisector on the natural face line (bake/face_line.py).
+     Between natural rooms the band's top wanders off the bisector on the natural face line (bake/land/face_line.py).
   4. one solve over the region + 3 cells: membrane on r = h - B, stand areas held (Dirichlet, the plane), the window's outer 2 points held
      at today's grid, walks as soft targets (weight 1, 3 on roads), portal faces and trap beds as today's soft areas, eps toward B. PCG with
      an aggregation multigrid V-cycle, to a relative residual of 1e-9 (no iteration cap short of convergence).
@@ -47,7 +47,8 @@ from bake.shared.noise import smoothstep  # noqa: E402
 from bake import wade, water_joins, water_verdict  # noqa: E402
 from bake.side_plan import side_record  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
-from bake import arda_rivers, water_model
+from bake import water_model
+from bake.land import arda_rivers
 from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
 from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
@@ -1746,7 +1747,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             if o_rid not in own_ids:
                 foreign |= dbg_owner == o_k
         wgt[~ins & foreign] = 0.0
-        # the sea (the bake's sea mask, bake/sea.py): its land and its water stay the bake's (a tile's carve takes the gulf for a
+        # the sea (the bake's sea mask, bake/land/sea.py): its land and its water stay the bake's (a tile's carve takes the gulf for a
         # river: sea_colour_smoke, waterfront_smoke); so do an open side's apron (D3, bake/side_plan/open_sides.py: the water stage's water runs out
         # over the side, no bank: a tile's hill eased over it put land back on the Lhun mouth's open side, 104359 north)
         sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
@@ -1844,7 +1845,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 if share >= 0.25 and lake[np.bincount(blk[blk > 0]).argmax()]:
                     v = land_codecs.WATER_LAKE
                 elif share < 0.25 and classes[tj, ti, 2] == land_codecs.WATER_SEA:
-                    v = land_codecs.WATER_SEA     # the sea and the lakes the tile has no water of stay (bake/sea.py reads them)
+                    v = land_codecs.WATER_SEA     # the sea and the lakes the tile has no water of stay (bake/land/sea.py reads them)
                 if classes[tj, ti, 2] != v:
                     report["class_texels"] += 1
                 classes[tj, ti, 2] = v

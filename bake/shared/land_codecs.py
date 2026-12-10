@@ -20,9 +20,9 @@ import numpy as np
 
 # classes.bin blue
 WATER_SEA = 255
-WATER_LAKE = 255            # the sea and the lakes share the level (the sea mask, bake/sea.py, tells them apart)
+WATER_LAKE = 255            # the sea and the lakes share the level (the sea mask, bake/land/sea.py, tells them apart)
 WATER_RIVER = 200
-WATER_SEA_READ = 230        # bake/sea.py: a texel at or above this is the sea's or a lake's water, never a river's
+WATER_SEA_READ = 230        # bake/land/sea.py: a texel at or above this is the sea's or a lake's water, never a river's
 # a river's edge texel is graded by the share of its points that are water: the readers' cut (READ_RIVER) falls where the share is 0.25, as it
 # always did, and a river's full blue from 0.75, so that the shader's blend across the edge follows the water's own shape, not the texel grid
 RIVER_EDGE = (0.05, 0.25, 0.75)

@@ -24,7 +24,7 @@ checks [{kind, ...}], reason, author, made}.
     peaks(land, inside, least)   the tops of `land` within `inside` with their prominence over `least`
     land_census(grid, box, per_cell, row, floors, room_cells)   one horn on the land as it stands: tops, extra tops, summit, aretes sharp
 
-  python3 -m bake.horns          prints the census and each row's faults
+  python3 -m bake.land.horns          prints the census and each row's faults
 """
 from __future__ import annotations
 

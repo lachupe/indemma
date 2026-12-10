@@ -67,7 +67,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake import abrupt_face, face_line
+from bake import abrupt_face
+from bake.land import face_line
 from bake.shared import land_codecs, words  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared import vocab  # noqa: E402
@@ -224,7 +225,7 @@ def variant_of(code):
 
 def load_rooms(world, map_path, side_table=None):
     """{room id (str): Room} of the rooms heights.json lays on the land, and {cell (cx, cy) of the fine grid: room id}. A room's `rock`
-    is its compiled room_land row's (the world folder's room_land.json.gz, bake/landform_field.py)."""
+    is its compiled room_land row's (the world folder's room_land.json.gz, bake/land/landform_field.py)."""
     from bake.inputs import room_reading as rr
     from bake.inputs import drawn_rooms as rd
     from bake.shared.world_io import as_folder
@@ -242,7 +243,7 @@ def load_rooms(world, map_path, side_table=None):
         massif_rooms = {str(r) for r in (world.load("massifs.json").get("rooms") or {})}
     from bake.inputs import regions as regions_  # the one place an area is turned into its region (FEAT.91 package 14)
     region_of = regions_.region_of_areas()
-    from bake import landform_field
+    from bake.land import landform_field
     land_rows = landform_field.load(world.folder).rows       # the compiled room_land rows: each room's read rock (FEAT.289)
     rooms, cells, area = {}, {}, {}
     for rid, row in heights.items():
@@ -378,7 +379,7 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
     t = time.time()
     deep_c, wide_c = fine.shape[0] // PER, fine.shape[1] // PER
     j, i, axis = tag_points(fine, bits)
-    # where the point counts as standing: moved by the natural face line's wander (bake/face_line.py, FIX.268), so a change of kind
+    # where the point counts as standing: moved by the natural face line's wander (bake/land/face_line.py, FIX.268), so a change of kind
     # (rock to earth, a tagged face to open land) runs along a wandering line, never a cell's (no straight lines in nature)
     west, north = box if box is not None else (0, 0)
     we, wn = face_line.warp((west - 0.5) * 16.0 + (i + 0.5) * 2.0, (north + 0.5) * 16.0 - (j + 0.5) * 2.0)
@@ -543,7 +544,7 @@ def faces_word(by_side):
 
 def load_water(world, shape):
     """(water, sea) for point_waters(): the fine points' STILL / RUNNING by water.bin's reaches (water.json), and the sea's texels of
-    classes.bin (bake/sea.py's rule: the water texels joined to the box's edge through water); None where a file is missing."""
+    classes.bin (bake/land/sea.py's rule: the water texels joined to the box's edge through water); None where a file is missing."""
     from bake.shared.world_io import as_folder, read_runs, runs_labels
     world = as_folder(world)
     water = sea = None
@@ -556,7 +557,7 @@ def load_water(world, shape):
     meta = world.load("world.json")
     spec = meta.get("classes")
     if spec and world.exists(spec["file"]):
-        from bake import sea as sea_mask
+        from bake.land import sea as sea_mask
         width, height = int(spec["width"]), int(spec["height"])
         classes = zlib.decompress(world.read_bytes(spec["file"]))
         sea = np.frombuffer(bytes(sea_mask.sea_mask(classes, width, height)), np.uint8).reshape(height, width) != 0
@@ -590,7 +591,7 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     from bake.inputs.hand_readers import read_hand_summits
     summits = summit_cells(read_hand_summits(), (box["west"], box["north"]))
     if abrupt is None:
-        from bake import landform_field
+        from bake.land import landform_field
         abrupt = abrupt_face.faces_of(landform_field.face_pairs(landform_field.load(world.folder)), "hill")
     sockets = ((world.load("surface.json").get("sockets") or {}).get("list") or []) if world.exists("surface.json") else []
     faces, room_faces, census = point_kinds(fine, bits, rooms, cells, say, box=(box["west"], box["north"]), water=water, sea=sea,

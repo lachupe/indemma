@@ -1,5 +1,5 @@
 """Natural faces standing straight on a cell's line, in a baked world (the user's rule: nothing natural on a cell line; the land itself is
-the cliff; bake/face_line.py is the line the makers follow).
+the cliff; bake/land/face_line.py is the line the makers follow).
 
 A face on the fine grid is a crease: two neighbouring points differ by SHEER or more and that step stands KINK over the steps beside it
 across the neighbouring lines (the land is cut there, not a steep slope that is steep everywhere). A run is a stretch of such steps
@@ -13,7 +13,7 @@ tests.test_face_line). A face that follows the line instead runs the side's whol
 Each run is filed by what lies across it (`between`): "rooms" (two natural rooms of land: the planes stage's faces, bands, strips,
 steps and word cliffs, which stand on face_line), "open land" (a natural room and a cell no room holds: the surface's FACED edge of a
 room over or under the land beside it, FIX.121's item 3, which the surface lays on the room's rect) and "water" (a room of water on
-either side: a fall's lip on its reaches' line, a flume's sheet ending on the cell line, bake/pits.py's straight banks).
+either side: a fall's lip on its reaches' line, a flume's sheet ending on the cell line, bake/land/pits.py's straight banks).
 bake/tools/verify.py lists the runs of HALF (half a cell) or more and fails on a run between rooms of RUN_FAIL (a cell's whole side,
 16 units) or more; the other two classes are counted and listed, and the off-line runs (the same creases on the seven lines inside the
 cells) given for scale.
@@ -186,10 +186,10 @@ def owned_mask(folder, world):
 
 def said(found, plates, facts=(), canyon=()):
     """FIX (the map of 2026-11-25, 2550 By a Small Stream): a run between rooms that is a canyon's held face where a room's words state it
-    passes, as bake/pits.py's "unless the words say so": one of the two cells is a canyon member's (`canyon`, room ids:
-    bake/landform_field.py canyon_rooms(), whose lip the join holds as laid) and a room of the two states a wall or a drop on its side
-    toward the other (`facts`: side_probes.json's, bake/pits.py words_of()). Such rows get "said" (the reason); `found` in place."""
-    from bake.pits import words_of
+    passes, as bake/land/pits.py's "unless the words say so": one of the two cells is a canyon member's (`canyon`, room ids:
+    bake/land/landform_field.py canyon_rooms(), whose lip the join holds as laid) and a room of the two states a wall or a drop on its side
+    toward the other (`facts`: side_probes.json's, bake/land/pits.py words_of()). Such rows get "said" (the reason); `found` in place."""
+    from bake.land.pits import words_of
     words = words_of(facts)
     canyon = {str(k) for k in canyon}
     at = {}

@@ -8,7 +8,7 @@
 A receipt is (file, row, field) -> {verdict, why}: `taken` (applied as written), `moved` (applied otherwise: why says how and how far),
 `waiting` (another stage or frame answers it: why names it) or `dropped` (the user's words). Never absent, never "ignored": a row its
 reader cannot apply is `moved` or `waiting` with the reason, and the after-bake check (Fable's test 2) compares the hand layers' rows and
-fields with the receipts. The book is a plain dict kept in the story (bake/story.py story_begin()), so a stage snapshot keeps it.
+fields with the receipts. The book is a plain dict kept in the story (bake/land/story.py story_begin()), so a stage snapshot keeps it.
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -66,7 +66,7 @@ def write(folder, book):
 
 
 def elevation_receipts(book, entries, floors):
-    """The receipts of the rooms' `elevation` lines. `entries`: bake/story.py story_clues()'s outcome per line {file, key, value, room,
+    """The receipts of the rooms' `elevation` lines. `entries`: bake/land/story.py story_clues()'s outcome per line {file, key, value, room,
     outcome, why, pairs [(upper, lower, need)]}; `floors`: {room: floor} as the story reads them back. A line its partners hold (each
     pair's upper at least its need over the lower) is taken, one they do not is moved (by how much it stands); the rest keep the outcome
     story_clues() gave."""

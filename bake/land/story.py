@@ -14,7 +14,9 @@ import sys
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import area_solve, landform_field, sea_cliffs
+from bake.land import sea_cliffs
+from bake.land import landform_field
+from bake.land import area_solve
 from bake.sockets import gem_nodes
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
@@ -23,11 +25,11 @@ from bake.shared import solver, vocab
 from bake.shared import paths as store_paths
 from bake.shared.common import TOOLS, WATERY
 from bake.shared.grid import FINE, rects_overlap, rects_touch
-from bake.room_heights import flat_clusters
-from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
+from bake.land.room_heights import flat_clusters
+from bake.land.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/land/set_in.py)
 from bake.inputs.rect_points import rect_of
 from bake.inputs.spaces import cut_off_ways
-from bake.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/water_falls.py)
+from bake.land.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/land/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
 
@@ -68,7 +70,7 @@ STEP_HOLD_TOLERANCE = 0.01            # a kept step over its limit by more than 
 
 def floor_quantum(*floors):
     """The float16 spacing at the highest of `floors`: heights.json and the fine field store a floor as float16 (SPEC section 3,
-    bake/fine_stage.py), so a step held at its limit in floats reads up to one spacing over it there (0.0625 between 64 and 128: the
+    bake/land/fine_stage.py), so a step held at its limit in floats reads up to one spacing over it there (0.0625 between 64 and 128: the
     Redhorn road's 15267-15275, held at 4.604, written 108.375 over 103.6875, 4.69 against rough_step_max 4.6, redhorn_pass_smoke)."""
     return float(np.spacing(np.float16(max(abs(f) for f in floors))))
 STORY_WEIGHT = 40.0                   # an inequality's weight against the anchors (0.22) and the exits' wires (0.25 to 1)
@@ -807,7 +809,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     # the deck and its banks with it, where the hand's way is to lower what stands under it (HS.9, the coordinator 2026-10-17)
     decks = story.get("settle_floors") or set()
     inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
-    water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/water_falls.py (rooms of water are held: the water stage keeps them)
+    water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/land/water_falls.py (rooms of water are held: the water stage keeps them)
     # a standing fall, hill face, canyon wall, sea cliff, hand drop; a hand face line (FIX.798 call C: side_hand.faces_across()) whatever the
     # first solve gave, its two rooms a hand statement's (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
     face_rows = [(u, l, by) for u, l, by in solve.get("faces_across") or () if u in base and l in base]

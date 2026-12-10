@@ -6,7 +6,7 @@ stage lays that land where the game once asked "does the land rise here?" (CaveM
 after the word cliffs and before the join (tools/planes_faces_stage.py), it raises
 
   rock_face  the rock across the whole side: a cut face on a wandering foot line, held, its back falling away, its ends easing out
-             and its top broken (joins the word cliffs round it: the same line, bake/face_line.py);
+             and its top broken (joins the word cliffs round it: the same line, bake/land/face_line.py);
   outcrop    a knob of rock, an ellipse warped by a noise, a steep cut front, a broken top;
   fissure    the same, narrower and taller;
   hump       a grassy knoll, the same outline, rounded, rock only round the opening (no cut, no rock paint).
@@ -46,7 +46,8 @@ import os
 
 import numpy as np
 
-from bake import abrupt_face, building_fronts, face_line, mouth_frames, mouth_relief, mouth_water
+from bake import abrupt_face, building_fronts, mouth_frames, mouth_relief, mouth_water
+from bake.land import face_line
 from bake.sockets import gem_fronts
 from bake.shared import land_codecs, vocab
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
@@ -292,7 +293,7 @@ def floor_at(plate, letter, ex, ny):
 
 
 def foot_at(letter, ex, ny):
-    """The foot line past the side, in units, on the natural face line (bake/face_line.py: the one line the word cliffs and the sides
+    """The foot line past the side, in units, on the natural face line (bake/land/face_line.py: the one line the word cliffs and the sides
     round the corner read too), kept FOOT_LEAST or more from the side."""
     return np.maximum(FOOT_MID + FOOT_SHARE * face_line.toward(ex * CELL, ny * CELL, letter), FOOT_LEAST)
 
@@ -908,7 +909,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         held |= floor_points(plate, box, win)      # the room's floor point: no mouth moves it (contract() refloors to it; E22, 111644 N)
     drain = parts.get("water") if parts.get("water") is not None else np.zeros(hd.shape, bool)
     for s_ in stands:
-        drain = drain | s_[0]                   # the rooms' stand areas and the water drain a hollow (bake/pits.py held_mask())
+        drain = drain | s_[0]                   # the rooms' stand areas and the water drain a hollow (bake/land/pits.py held_mask())
     sx, sy = {"e": (1, 0), "w": (-1, 0), "n": (0, 1), "s": (0, -1)}[letter]
     half = (plate.get("part") or [CELL, CELL])[0 if letter in "ew" else 1] / 2.0
     cx, cy = middle(plate)

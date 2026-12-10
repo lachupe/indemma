@@ -23,9 +23,11 @@ PROJECT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(PROJECT, "tools"))
 
 import world_bake  # noqa: E402
-from bake import horns, knowledge, land_lay
+from bake.land import land_lay
+from bake.land import knowledge
+from bake.land import horns
 from bake.shared import snapshots  # noqa: E402
-from bake.relief_land import AREA_PIECE  # noqa: E402
+from bake.land.relief_land import AREA_PIECE  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests import test_land_lay  # noqa: E402
 

@@ -2,7 +2,7 @@
 
 `world_bake.py --story-passes N` (a release's stage 1: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
 only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
-rooms' floors (bake/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
+rooms' floors (bake/land/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
 the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
 matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway and compares the bytes.
 
@@ -22,7 +22,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
 its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (Recorder: their files through the record's spool), and a height window read back from the store
-(bake/solve_regions.py) hands the record the files its solve ran (saw()). A record made while a pass ran code the record does not see is
+(bake/land/solve_regions.py) hands the record the files its solve ran (saw()). A record made while a pass ran code the record does not see is
 not kept (unseen()): a window read back from a piece that holds no such list."""
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cac
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
-IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.shared.native_cache")
+IN_PASS_CACHES = ("bake.land.arda", "bake.land.arda_cache", "bake.shared.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
 KEY_MACHINERY = ("bake/shared/manifest.py", "bake/needs.py")
 # this module is the cache's code
@@ -109,7 +109,7 @@ def files_now():
 
 
 def saw(files):
-    """Code that shaped a result without running here (a window read back from the store, bake/solve_regions.py): `files`, the code
+    """Code that shaped a result without running here (a window read back from the store, bake/land/solve_regions.py): `files`, the code
     files its making ran, join the running record."""
     if _RECORDING:
         _RECORDING[-1].files.update(files)

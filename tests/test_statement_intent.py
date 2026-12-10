@@ -1,5 +1,5 @@
-"""FIX.798 step 5's rest: a bridge deck's ends within a walkable step of the rooms they lead to (bake/settle.py deck_ends(), one rule for every
-bridge), and a hand statement `held` only when every part of it holds (bake/story.py statement_held()). Rules on made-up rooms, no map.
+"""FIX.798 step 5's rest: a bridge deck's ends within a walkable step of the rooms they lead to (bake/land/settle.py deck_ends(), one rule for every
+bridge), and a hand statement `held` only when every part of it holds (bake/land/story.py statement_held()). Rules on made-up rooms, no map.
 (The level's anchor, `above`'s by_at_most and kind `top` themselves: tests/test_hand_statement_asks.py.)
 
     python3 -m unittest tests.test_statement_intent
@@ -11,8 +11,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared.grid import STEP_MAX  # noqa: E402
-from bake.settle import Settling, deck_ends, settle_surface  # noqa: E402
-from bake.story import statement_held
+from bake.land.settle import Settling, deck_ends, settle_surface  # noqa: E402
+from bake.land.story import statement_held
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE  # noqa: E402
 
 

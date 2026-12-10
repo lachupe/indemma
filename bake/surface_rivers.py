@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from bake.shared.common import log
-from bake import valleys
+from bake.land import valleys
 from bake.shared import ctx, surface_pieces
 from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
@@ -163,7 +163,7 @@ def _finish_course(C, h, rv, keep):
     bed_core = (dm <= (canyon["half"] if canyon else 2.0) + 1.0)
     bank = np.where(bed_core, bank, np.maximum(bank, skirt.ravel()))
     h[Y0:Y1, X0:X1] = np.where(free, np.minimum(sub, bank), sub).reshape(X.shape)
-    if not canyon:      # then the gentle bank away from the rooms (FIX.372, bake/valleys.py), the cut above left as it was
+    if not canyon:      # then the gentle bank away from the rooms (FIX.372, bake/land/valleys.py), the cut above left as it was
         keep = gentle_bank(C, h, path, level, keep)
     after = bilinear_pts(h, path)
     row = {"id": rv["id"], "bed_start": round(float(level[0]), 2), "bed_end": round(float(level[-1]), 2), "max_rise_before": round(rise_before, 2),
@@ -172,7 +172,7 @@ def _finish_course(C, h, rv, keep):
 
 
 def gentle_bank(C, h, path, level, keep=None):
-    """A hand course's gentle bank (bake/valleys.py profile()), in place on h: the land within valleys.LIMIT of its line let down to its bed
+    """A hand course's gentle bank (bake/land/valleys.py profile()), in place on h: the land within valleys.LIMIT of its line let down to its bed
     `level` (per point of `path`) by valleys.SLOPE a unit, off the rooms' plates and walked corridors and off the land within
     valleys.ROOM_KEEP of a room's cell (`keep`, made once and returned: the rooms shape that land, finish_rivers()' own cut stands there)."""
     if keep is None:

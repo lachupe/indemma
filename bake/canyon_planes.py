@@ -1,7 +1,7 @@
 """The canyons' walls in the planes stage (FEAT.227 round R2; storage-notes canyons/canyon-design-2026-11-12.md section 3; the user:
 "an actual crevice, not a smooth hill-like function").
 
-A canyon body (tools/land_trench.py, the solve sank its members: bake/landform_field.py canyon_sinks()) is drawn across its line, the
+A canyon body (tools/land_trench.py, the solve sank its members: bake/land/landform_field.py canyon_sinks()) is drawn across its line, the
 axis: its members' centres joined along the chain (and to the side of each exit and of each side shared with a member it has no axis
 step to), fall cells by their cells. At o units off the axis (bake/abrupt_face.py sweep()):
   - the bed for o <= the member's bed half (BED), at the members' floors along the axis (a fall cell's bed: the floor below it, at

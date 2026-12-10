@@ -32,7 +32,9 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, footprint_levels, house_solve, landform_field, marsh as marsh_rule, surface_bake as sb, surface_plates
+from bake import abrupt_face, footprint_levels, marsh as marsh_rule, surface_bake as sb, surface_plates
+from bake.land import landform_field
+from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.shared.common import env, is_deck  # noqa: E402
@@ -41,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
 
 
-# the story's guarantee kinds that are the hand's statements (bake/story.py story_enforce()): their rooms keep the story's floors in the planes
+# the story's guarantee kinds that are the hand's statements (bake/land/story.py story_enforce()): their rooms keep the story's floors in the planes
 HAND_BOUNDS = ("hand_face_line", "hand_drop")
 
 
@@ -228,15 +230,15 @@ def _windows_ahead(jobs):
 
 
 def write_sea_mask(world, cspec):
-    """The sea's mask (bake/sea.py, FEAT.54) of `world`'s classes.bin as it is now: sea_mask.bin and sea_mask.json. Returns its
+    """The sea's mask (bake/land/sea.py, FEAT.54) of `world`'s classes.bin as it is now: sea_mask.bin and sea_mask.json. Returns its
     sea texels. `world`: its path or a WorldFolder."""
-    from bake import sea as sea_mask
+    from bake.land import sea as sea_mask
     world = as_folder(world)
     packed = world.read_bytes(cspec["file"])
     mask = sea_mask.sea_mask(zlib.decompress(packed), int(cspec["width"]), int(cspec["height"]))
     world.write_bytes("sea_mask.bin", zlib.compress(bytes(mask), 9))
     sm = world.load("sea_mask.json") if world.exists("sea_mask.json") else {"file": "sea_mask.bin"}
-    sm.update({"tool": "bake/sea.py", "width": int(cspec["width"]), "height": int(cspec["height"]), "classes_sha256": hashlib.sha256(packed).hexdigest(),
+    sm.update({"tool": "bake/land/sea.py", "width": int(cspec["width"]), "height": int(cspec["height"]), "classes_sha256": hashlib.sha256(packed).hexdigest(),
                "sea_texels": sum(1 for b in mask if b)})
     world.dump("sea_mask.json", sm, end="\n", indent=1)
     return sm["sea_texels"]
@@ -750,7 +752,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake.shared.common import durations_line
     say("planes and faces:" + durations_line("planes_faces_stage (parts, seconds each; the tiles' lap holds the replay and the solve)", parts, cpu=cpu.cpu))
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
-    from bake.settle import arch_verdicts
+    from bake.land.settle import arch_verdicts
     hdoc = folder.load("heights.json")
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}
 
@@ -833,7 +835,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     stepped = surface_plates.refloor_unheld_steps(plates, (surface.get("terraces") or {}).get("list") or (), hdoc["rooms"], read, box)
     if stepped:
         world.dump("heights.json", hdoc)
-    house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/house_solve.py)
+    house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/land/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
     # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
     # lake when the plane solve held it at its plate's floor, not its water's level): listed, not mended here

@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.join(PROJECT, "tools")
 # Where the bake's modules are found, as on sys.path: its commands in tools/ (world_bake.py ...) and the package
-# `bake` in the project. A module's name in a code key is its path under the root it was found in (world_bake.py, bake/story.py).
+# `bake` in the project. A module's name in a code key is its path under the root it was found in (world_bake.py, bake/land/story.py).
 ROOTS = (TOOLS, PROJECT)
 VERSION = b"bake-manifest 2"
 SCHEMA = 1
@@ -286,7 +286,7 @@ OUTPUTS = {
     "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/mouth_land.py, FEAT.224):
                                                 # its own file, not the edge table's (one writer a file); read by CaveMouth.seat_of()
     "landform_groups.json": ("world", True),    # land_compile's objects (FEAT.226), compiled at the bake's start (world_bake.py land_objects()):
-    "room_land.json.gz": ("world", True),       # bake/landform_field.py reads them (the solve's hills, the sides' hill land); in the world pack, read by the room record and card
+    "room_land.json.gz": ("world", True),       # bake/land/landform_field.py reads them (the solve's hills, the sides' hill land); in the world pack, read by the room record and card
     "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
     "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
     "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_land.py, P1.8): their treads' stones go into side_pieces.bin

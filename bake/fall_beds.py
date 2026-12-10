@@ -83,7 +83,7 @@ def lip_beds(h, final, doc, parted, count, origin=(0, 0)):
 
 
 def under_water_bed(land, C, wet, raster, lev, stats):
-    """`land` let down to the bed under the rooms under the water (C.under_water, bake/fine.py under_water_of(): 110719 Sunken Wreck on
+    """`land` let down to the bed under the rooms under the water (C.under_water, bake/land/fine.py under_water_of(): 110719 Sunken Wreck on
     110683 Shallow Gulf): on the water's points inside each one's rect (`raster`(rects) > 0) no higher than its stand, the water's level `lev`
     and its lift (water_bake.water_reaches(), after the wading). Counts the points into stats["under_water_bed"]."""
     bed = np.full(wet.shape, np.inf, np.float32)

@@ -13,8 +13,9 @@ SHARE = 0.6                 # face_line.SHARES' second: the root's bays 0 to 2 *
 
 
 def keep_mask(shape, box, plates):
-    """The points a dock's root never lets down: every land plate's stand (bake/pits.py held_mask()) and the built cells."""
-    from bake import pits, straight_faces
+    """The points a dock's root never lets down: every land plate's stand (bake/land/pits.py held_mask()) and the built cells."""
+    from bake import straight_faces
+    from bake.land import pits
     land_plates = {k: p for k, p in plates.items() if "water" not in p and p.get("class") != "water" and not is_deck(p)}
     keep = pits.held_mask(shape, box, land_plates, (), None, FINE)
     built, _water, _room = straight_faces.cell_classes(box, plates)
@@ -24,7 +25,7 @@ def keep_mask(shape, box, plates):
 
 def reach_points():
     """How many points past a dock's footprint wander() reads and lets down (and reads `bank` at)."""
-    from bake import face_line
+    from bake.land import face_line
     return int(np.ceil(2.0 * SHARE * face_line.WANDER / UNIT)) + 1
 
 
@@ -57,7 +58,7 @@ def wander(land, wet, box, j0, j1, i0, i1, top, keep, land_sides, bank=None):
     deck's top out to SHARE * WANDER plus the line's own offset there, never at a `keep` point, and never under `bank` (same shape as `land`,
     NaN where there is none: the height the bank rule, banks.py, raised the land beside water to; q2 of 2026-11-03: the root let 105294's bank
     from 5.3 down to the top 4.25, under the sheet beside it). `land` changed in place; returns the points let down."""
-    from bake import face_line
+    from bake.land import face_line
     rows, columns = land.shape
     reach = reach_points()
     level = f16_down(np.float32(top))

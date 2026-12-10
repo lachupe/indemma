@@ -13,7 +13,7 @@ import unittest
 
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
-from bake.story import read_elevation_entries
+from bake.land.story import read_elevation_entries
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAKED = os.path.join(ROOT, "data", "world", hand_receipts.FILE)

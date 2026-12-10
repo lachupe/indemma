@@ -79,8 +79,8 @@ class NoBytes(unittest.TestCase):
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
-        for name, entries in (("surface", ("bake.surface_bake", "bake.water_bake", "bake.fine_stage")), ("mountain", ("bake.mountain.field",)),
-                              ("arda", ("bake.arda", "bake.arda_cache")), ("tile", ("bake.surface_tile",))):
+        for name, entries in (("surface", ("bake.surface_bake", "bake.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
+                              ("arda", ("bake.land.arda", "bake.land.arda_cache")), ("tile", ("bake.surface_tile",))):
             graphs[name] = manifest.code_files(*entries, stop=manifest.NO_BYTES)
         return graphs
 

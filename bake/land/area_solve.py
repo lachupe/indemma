@@ -8,12 +8,12 @@ import math
 import sys
 from types import SimpleNamespace
 
-from bake import water_rules
+from bake.land import water_rules
 from bake.shared import solver
 from bake.shared.common import ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.shared.grid import cell_texels
-from bake.knowledge import RANGE_NOT_A_TOP, SOURCE_RANK, sign_of
-from bake.relief_land import exit_verdict
+from bake.land.knowledge import RANGE_NOT_A_TOP, SOURCE_RANK, sign_of
+from bake.land.relief_land import exit_verdict
 
 
 def tie_rooms(ties, fixed, key_of):

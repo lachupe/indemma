@@ -1,5 +1,5 @@
 """The canyon bodies (FEAT.227 round R1): land_compile's canyon compiler (tools/land_trench.py) and the solve's sink
-(bake/landform_field.py canyon_sinks()), on made-up maps. Rules only: a canyon goes down into the land and the plain stays, its walls
+(bake/land/landform_field.py canyon_sinks()), on made-up maps. Rules only: a canyon goes down into the land and the plain stays, its walls
 stand its depth, the inside is smooth, exits stay walkable, a deathtrap's drop is deep, water is never under the bed."""
 import os
 import sys
@@ -11,7 +11,7 @@ import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 import land_trench  # noqa: E402
 from land_world import Room  # noqa: E402
-from bake import landform_field as lf  # noqa: E402
+from bake.land import landform_field as lf  # noqa: E402
 from bake.shared import solver  # noqa: E402
 from bake.shared.grid import STEP_MAX  # noqa: E402
 
@@ -267,7 +267,7 @@ class Solve(unittest.TestCase):
     def test_a_deck_clears_the_member_under_it(self):
         # a deck over c2 standing at its banks f1, f3 (not solved itself): c2 at least settle.BRIDGE_CLEARANCE under the lower bank,
         # the banks and the deck never moved for it
-        from bake.settle import BRIDGE_CLEARANCE
+        from bake.land.settle import BRIDGE_CLEARANCE
         the_land, height, limits = self.made(depth=1.0)
         the_land.canyons[0].update(spans={'d': ['c2']}, banks={'d': ['f1', 'f3']})
         height['f1'] = 12.0
@@ -287,7 +287,7 @@ class Solve(unittest.TestCase):
 
 
 class SlopeWords(unittest.TestCase):
-    # bake/room_heights.py slope_cues(): a sentence naming one direction says its slope; one naming more under a slope's verb is read
+    # bake/land/room_heights.py slope_cues(): a sentence naming one direction says its slope; one naming more under a slope's verb is read
     # clause by clause; a view (SEEN) says nothing of the ground
     def cues(self, text):
         from bake.shared.slope_words import slope_cues
@@ -318,7 +318,7 @@ class StoryOwnsNoCanyonFloor(unittest.TestCase):
     def test_a_share_over_a_body_is_not_held(self):
         import json
         import tempfile
-        from bake import story
+        from bake.land import story
         room = lambda x: {'x': x, 'y': 0, 'z': 0, 'name': 'A Canyon', 'desc': '', 'terrain': 'HILLS', 'exits': []}
         rooms = {str(i): room(i) for i in range(1, 5)}
         rows = [{'id': 'HS.1', 'kind': 'share', 'rooms': ['1', '2'], 'reason': 'one floor', 'author': 'the user', 'made': '2026-10-18'},

@@ -114,7 +114,7 @@ FLOW = {"river": fk.RUNNING, "lake": fk.STILL, "sea": fk.SEA}
 CHANNEL_WAYS = ("north", "east", "south", "west")    # the ways a body runs on to the land's edge by (not up or down)
 BANK_RISE = SHAPE_OVER       # R4: a river's or a lake's bank past its rooms stands this far over its level (the world's: land this far over
                              # the water's level is dry, bake/water_bake.py SHAPE_OVER)
-COURSE_TAPER = 1.0           # R5: cells past its room a course's banks take to wander their whole (bake/face_line.py WANDER)
+COURSE_TAPER = 1.0           # R5: cells past its room a course's banks take to wander their whole (bake/land/face_line.py WANDER)
 ROW = ("west", "south", "width", "height", "storey", "floor", "scale", "walls", "sky", "terrain", "water", "opens")
 
 
@@ -198,10 +198,10 @@ def faces_of_frame(lines, rows):
 
 def lay_faces(faces, rows, rects, tops, kind, height, px, py):
     """FIX.798 call C: past each hand face line's side of a frame room (`faces`, faces_of_frame()) the open land stands the line's height over
-    the room's floor (`up`) or under it (`down`), from the natural face line (bake/face_line.py toward(): the lip wanders, never on the cell
+    the room's floor (`up`) or under it (`down`), from the natural face line (bake/land/face_line.py toward(): the lip wanders, never on the cell
     line) out FACE_HOLD units, then eases back at FACE_BACK; a room's own points and water are never moved, and the land is only raised
     (up) or only let down (down). In place."""
-    from bake import face_line
+    from bake.land import face_line
     from bake.shared import vocab
     letter_of = vocab.letters(4)
     gx, gy = np.meshgrid(px, py)
@@ -501,10 +501,10 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
 def course(rect, way, px, py):
     """R5 of the instance study: the points of the course a body runs on by from its room's side `way` (CHANNEL_WAYS) to the land's edge,
     bool (py.size, px.size). The room's width, its two banks the natural face line laid from the room's two sides along the way
-    (bake/face_line.py toward(): it wanders, never on the cell line; the user's rule, "no straight lines in nature"), taking their whole
+    (bake/land/face_line.py toward(): it wanders, never on the cell line; the user's rule, "no straight lines in nature"), taking their whole
     wander over COURSE_TAPER cells past the room so the course leaves the room's side where it lies. Before it ran a box the room's width,
     ruler-straight to the edge (Tharbad's Greyflood a 16-unit canal west and east)."""
-    from bake import face_line
+    from bake.land import face_line
     x0, y0, x1, y1 = rect
     gx, gy = np.meshgrid(px, py)
     cell = grid.FINE * grid.UNIT

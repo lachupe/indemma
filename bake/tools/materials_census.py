@@ -193,7 +193,7 @@ def totals(out: dict) -> dict:
 
 def bands(out: dict) -> list:
     """The report-only band lines of data/count_bands.json (B9), one a material: never a failure."""
-    from bake import count_bands
+    from bake.land import count_bands
     n = totals(out)
     say = "materials census: %d rooms whose words state %s that nothing draws"
     return [count_bands.check("materials_ice_not_drawn", n["ice"], say % (n["ice"], "ice"))[1],

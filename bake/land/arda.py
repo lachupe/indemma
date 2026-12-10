@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageMath
 
 from bake.shared.shapefile import layer
-from bake.warp import DEM_EXTENT, DEM_LEFT, DEM_TOP, SEA_STEPS, WarpGrid
+from bake.land.warp import DEM_EXTENT, DEM_LEFT, DEM_TOP, SEA_STEPS, WarpGrid
 
 
 # --- Arda as pictures: the heightmap, and the ground in the world's colours ----------------------

@@ -293,7 +293,7 @@
       "bake/side_checks.py",
       "bake/side_compose.py",
       "bake/side_plan/side_facts.py",
-      "bake/story.py",
+      "bake/land/story.py",
       "bake/surface_io.py",
       "bake/surface_plates.py",
       "src/runtime/rooms/map_room_view.gd",
@@ -418,7 +418,7 @@
     "bake/side_frames.py",
     "bake/side_plan/side_hand.py",
     "bake/side_pieces.py",
-    "bake/story.py",
+    "bake/land/story.py",
     "tools/world_bake.py"
    ],
    "mirrors": [],
@@ -639,11 +639,11 @@
    "id": "room.floor",
    "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
    "stage": "3 bake Python",
-   "owner": "bake/story.py",
+   "owner": "bake/land/story.py",
    "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/tools/verify.py guarantee_faults())",
    "readers": [
-    "bake/fine_stage.py",
-    "bake/hand.py",
+    "bake/land/fine_stage.py",
+    "bake/land/hand.py",
     "bake/water_bake.py",
     "bake/frame_land.py",
     "bake/surface_io.py",
@@ -686,8 +686,8 @@
    "owner": "bake/side_plan/side_hand.py:face_lines",
    "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by tools/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
    "readers": [
-    "bake/room_heights.py",
-    "bake/story.py",
+    "bake/land/room_heights.py",
+    "bake/land/story.py",
     "bake/side_plan/side_facts.py",
     "bake/frame_land.py",
     "bake/side_compose.py"
@@ -705,10 +705,10 @@
    "id": "bridge.deck_end",
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
-   "owner": "bake/settle.py:deck_ends",
-   "record": "settle_surface()'s `deck_ends` (bank: [was, now]) and `deck_ends_unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/fine_stage.py",
+   "owner": "bake/land/settle.py:deck_ends",
+   "record": "settle_surface()'s `deck_ends` (bank: [was, now]) and `deck_ends_unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
-    "bake/fine_stage.py"
+    "bake/land/fine_stage.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -745,7 +745,7 @@
     "bake/side_plan/side_record.py",
     "bake/side_plan/closed_sides.py",
     "bake/edges/doorways.py",
-    "bake/settle.py",
+    "bake/land/settle.py",
     "bake/shared/keys.py",
     "bake/inputs/pandora_match.py",
     "bake/inputs/room_reading.py"
@@ -1701,7 +1701,7 @@
   },
   {
    "id": "land.cell",
-   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/land/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
    "stage": "5 land",
    "owner": "bake/land_cells.py:LandCells",
    "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
@@ -2185,7 +2185,7 @@
    "owner": "bake/inputs/core_claims.py",
    "record": "surface.json plates (rim, c), the planes stage's owner grid",
    "readers": [
-    "bake/fine.py",
+    "bake/land/fine.py",
     "bake/planes_region.py",
     "bake/planes_faces.py"
    ],
@@ -2505,7 +2505,7 @@
    "owner": "data/course_heights.json",
    "record": "data/course_heights.json",
    "readers": [
-    "bake/course_heights.py",
+    "bake/land/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces.py",
     "bake/side_bodies.py",
@@ -2704,9 +2704,9 @@
       "bake/inputs/spaces.py",
       "bake/surface_io.py",
       "bake/fall_beds.py",
-      "bake/fine.py",
-      "bake/hand.py",
-      "bake/fine_stage.py",
+      "bake/land/fine.py",
+      "bake/land/hand.py",
+      "bake/land/fine_stage.py",
       "tools/room_planes.py",
       "tools/planes_join.py"
      ],
@@ -2817,7 +2817,7 @@
     "src/runtime/rooms/lid_placement.gd",
     "bake/steps/bake_answer.gd",
     "bake/inputs/spaces.py",
-    "bake/fine.py"
+    "bake/land/fine.py"
    ],
    "mirrors": [
     {
@@ -2849,8 +2849,8 @@
    "owner": "bake/inputs/rect_points.py:rect_of",
    "record": "",
    "readers": [
-    "bake/room_heights.py",
-    "bake/water_rules.py",
+    "bake/land/room_heights.py",
+    "bake/land/water_rules.py",
     "bake/crest_planes.py"
    ],
    "mirrors": [],
@@ -3669,7 +3669,7 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
+   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
    "readers": [
     "bake/water_verdict.py",
     "bake/water_bake.py",
@@ -4135,7 +4135,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; the settle file's house_floors (bake/steps/bake_facts.gd) lists only the rooms the layout stands on the land under a house (MapLayout.house_floor()), no model: bake/fine.py attach_house_floors marks them `house_floor`, bake/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; the settle file's house_floors (bake/steps/bake_facts.gd) lists only the rooms the layout stands on the land under a house (MapLayout.house_floor()), no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4170,7 +4170,7 @@
     {
      "pattern": "get\\(\"house_model\"\\)|\\[\"house_model\"\\]",
      "paths": [
-      "bake/fine.py",
+      "bake/land/fine.py",
       "bake/surface_io.py",
       "bake/surface_bake.py"
      ],
@@ -5504,9 +5504,9 @@
    "owner": "bake/facts/terrain_facts.py:reading_facts",
    "record": "data/world/reading_facts.json facts",
    "readers": [
-    "bake/readings.py:read_reading_facts",
+    "bake/land/readings.py:read_reading_facts",
     "tools/world_bake.py",
-    "bake/room_heights.py",
+    "bake/land/room_heights.py",
     "tools/room_planes.py",
     "tools/planes_faces_stage.py"
    ],
@@ -7712,13 +7712,13 @@
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",
-   "owner": "bake/solve_regions.py:window_keys",
+   "owner": "bake/land/solve_regions.py:window_keys",
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
    "readers": [
     "tools/world_bake.py",
     "bake/inputs/hand_layers.py",
-    "bake/story.py",
-    "bake/water_falls.py",
+    "bake/land/story.py",
+    "bake/land/water_falls.py",
     "bake/side_plan/side_hand.py"
    ],
    "mirrors": [],
@@ -8012,7 +8012,7 @@
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/bake_facts.gd",
-    "bake/story.py",
+    "bake/land/story.py",
     "src/shared/map/height_story.gd"
    ],
    "mirrors": [],
@@ -8566,11 +8566,11 @@
    "bake/cave_shell/checks.py",
    "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
-   "bake/hand.py",
+   "bake/land/hand.py",
    "bake/held_over_drops.py",
-   "bake/landform_field.py",
+   "bake/land/landform_field.py",
    "bake/mouth_setin.py",
-   "bake/story.py",
+   "bake/land/story.py",
    "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",

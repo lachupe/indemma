@@ -1,4 +1,4 @@
-"""bake/solve_regions.py: a window's key moves only with what its window reads; the merge takes each room from its own block's window;
+"""bake/land/solve_regions.py: a window's key moves only with what its window reads; the merge takes each room from its own block's window;
 each pass of a bake keeps its windows as its own pieces, read back by the same pass of the next bake."""
 import argparse
 import os
@@ -8,10 +8,11 @@ import types
 import unittest
 from unittest import mock
 
-from bake import land_pieces, solve_regions as sr
+from bake.land import solve_regions as sr
+from bake.land import land_pieces
 from bake.shared import reads, story_cache
 from bake.shared.store import Store
-from bake.landform_field import Land
+from bake.land.landform_field import Land
 
 
 def room(x, y, terrain="FIELD"):

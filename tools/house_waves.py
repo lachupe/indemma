@@ -399,7 +399,7 @@ def moved_under(found_rooms, room):
 
 def stacked_on_land(members, rooms, positions):
     """Why a building whose room the layout stands on another storey, over or under a room of the land, stays where it stands, "" if none does.
-    `positions`: found.json bake `positions` (the layout's cell of each room it moved). bake/house_solve.py held() keeps a house's rooms in the
+    `positions`: found.json bake `positions` (the layout's cell of each room it moved). bake/land/house_solve.py held() keeps a house's rooms in the
     land solve at their MMapper cells and stands a room over or under only another room of the house (stand_over(), stand_under()): a cellar
     the layout stood under its way up from a field (11145 Dusty Cellar under 11110) would come down onto storey 0 on the cell beside it, a
     land node with a way up to its neighbour, and the story would lift the land a storey there (the trial of 2026-11-24)."""
@@ -447,7 +447,8 @@ def shire_listed():
 
 
 def run(world, shire=False):
-    from bake import mouth_land, story
+    from bake import mouth_land
+    from bake.land import story
     from bake.shared import mapxml, paths
     census = load_census()
     map_path = mapxml.default_map()

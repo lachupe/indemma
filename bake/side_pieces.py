@@ -33,7 +33,7 @@ from collections import Counter
 
 import numpy as np
 
-from bake import course_heights
+from bake.land import course_heights
 from bake.inputs import hand_receipts
 from bake import way_records
 from bake.room_rules import model_doors

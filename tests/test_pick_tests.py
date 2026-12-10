@@ -20,7 +20,7 @@ FILES = {
     "tests/test_top.py": "import sys\nsys.path.insert(0, 'tools')\nfrom bake.selfcheck import run\n",
     "bake/__init__.py": "",
     "bake/selfcheck.py": "from . import area_solve\n\ndef run():\n    return area_solve.solve()\n",
-    "bake/area_solve.py": "import noise\n\ndef solve():\n    return noise.n()\n",
+    "bake/land/area_solve.py": "import noise\n\ndef solve():\n    return noise.n()\n",
     "bake/shared/noise.py": "def n():\n    return 1\n",
     # Words, a docstring and a table of paths reach nothing.
     "tests/test_words.py": '"""area_solve and noise, in words; bake/shared/noise.py in a docstring."""\n'
@@ -54,12 +54,12 @@ class PythonPicks(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), self.root)]
 
     def test_an_import_chain_a_word_match_would_miss(self):
-        for changed in ("bake/shared/noise.py", "bake/area_solve.py", "bake/selfcheck.py"):
+        for changed in ("bake/shared/noise.py", "bake/land/area_solve.py", "bake/selfcheck.py"):
             with self.subTest(changed=changed):
                 self.assertEqual(self.pick(changed), ["test_top"])
 
     def test_a_word_a_docstring_or_a_table_of_paths_picks_nothing(self):
-        self.assertNotIn("test_words", self.pick("bake/area_solve.py"))
+        self.assertNotIn("test_words", self.pick("bake/land/area_solve.py"))
         self.assertNotIn("test_table", self.pick("bake/shared/noise.py"), "a tool's tuple of paths runs none of them")
         self.assertEqual(self.pick("tools/table.py"), ["test_table"])
 
@@ -96,7 +96,7 @@ class RealTree(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), REAL, self.graph)]
 
     def test_the_bake_files_pick_the_test_that_runs_them(self):
-        for changed in ("bake/edges/door_sites.py", "bake/area_solve.py"):
+        for changed in ("bake/edges/door_sites.py", "bake/land/area_solve.py"):
             with self.subTest(changed=changed):
                 self.assertIn("test_world_bake", self.pick(changed))
 
@@ -104,7 +104,7 @@ class RealTree(unittest.TestCase):
         self.assertIn("test_mob_sides", self.pick("data/mobs/sides_hand.json"))
 
     def test_a_word_in_a_test_picks_nothing(self):
-        self.assertNotIn("test_agent_cost", self.pick("bake/pits.py"), "picked for the word `pits` before")
+        self.assertNotIn("test_agent_cost", self.pick("bake/land/pits.py"), "picked for the word `pits` before")
 
     def test_a_new_script_picks_the_whole_tree_ratchets(self):
         """A ratchet that reads every script by path (the folder split, file sizes) imports none of

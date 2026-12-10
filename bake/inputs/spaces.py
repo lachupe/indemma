@@ -178,7 +178,7 @@ def spaces_of(answer, rooms, source=None):
                             # A hand stood the space on its front Portal's outside room's floor (LayoutPlacement's floor_by).
                             "stands_front": bool(front) and front.get("stands") == "room",
                             # who made the space (a hand or the rules) and where its front Portal's model stands (cells), for
-                            # the warp's anchors in a space drawn away from its rooms' MMapper cells (bake/warp.py with_stand_cells())
+                            # the warp's anchors in a space drawn away from its rooms' MMapper cells (bake/land/warp.py with_stand_cells())
                             "origin": str(entry.get("origin", "")),
                             "front_at": (float(front["at"][0]), float(front["at"][1])) if front and len(front.get("at") or []) >= 2 else None,
                             "portals": portals if "portals" in entry else None}
@@ -200,7 +200,7 @@ def land_cells(spaces):
     return [list(c) for c in sorted(out)]
 
 
-WAY_IN_REACH = 3        # cells: a space's front room stands for it to a room this near (a raised pair's reach, bake/room_heights.py)
+WAY_IN_REACH = 3        # cells: a space's front room stands for it to a room this near (a raised pair's reach, bake/land/room_heights.py)
 
 
 def way_in_of(spaces):
@@ -212,7 +212,7 @@ def cut_off_ways(rooms, inside, way_in):
     """The ways of the rooms of `inside` that the spaces cut off from it, every exit of the room leading into a space the land leaves out, heard
     through each space's front room (way_in_of()) where it stands within WAY_IN_REACH cells: {room: [(direction, front room, flags)]}. The Rock
     Top 14719, whose one way is down into the Crevice in the Rock 14720 (a cave instance since FEAT.212 step 2), heard no room in the height
-    solve or the story and stood on the bare prior, 8.9 under the land round it (bake/pits.py's ringed stand; package s1126a's verify,
+    solve or the story and stood on the bare prior, 8.9 under the land round it (bake/land/pits.py's ringed stand; package s1126a's verify,
     2026-11-26). One rule for the solve (room_heights()) and the story (story_links()). A room any exit joins to `inside` has none."""
     out = {}
     for i in inside if way_in else ():
@@ -363,14 +363,14 @@ def drawn_floors(rows, levels=None, fixed=None):
 
 
 def off_land(rows):
-    """The rooms of heights.json's `rows` the story keeps off storey 0 (bake/story.py story_document(): a `storey`), drawn a storey over or under
+    """The rooms of heights.json's `rows` the story keeps off storey 0 (bake/land/story.py story_document(): a `storey`), drawn a storey over or under
     the land of their cell, which is not their floor (story_floors()): the land's side passes lay none of their sides on the land but a tree
     room's canopy at its own platform (side_compose.land_world(); FIX.411: 99388 Thorny Cavern's cave walls stood on the Old East Road's land)."""
     return {str(rid) for rid, row in rows.items() if int(row.get("storey") or 0) != 0}
 
 
 def story_rows(fine_rooms, story, finished, realised_rows=None):
-    """heights.json's rows as bake/story.py story_document() will write them, for a pass that runs before the file (the side plan, FIX.411): the stamped
+    """heights.json's rows as bake/land/story.py story_document() will write them, for a pass that runs before the file (the side plan, FIX.411): the stamped
     rooms' and each room off storey 0 with its `floor` and `storey`."""
     rows = dict(fine_rooms)
     for i, entry in (story["storeys"].items() if finished else ()):

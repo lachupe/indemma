@@ -16,7 +16,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.side_plan import side_facts  # noqa: E402
-from bake import falls, story  # noqa: E402
+from bake import falls
+from bake.land import story  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 
 FALL = "En route to the ground far below, your mind leaves your body."
@@ -97,7 +98,7 @@ class RaiseStopsAtFall(unittest.TestCase):
     naming a fall is refused and reported. And no raise in data/world/bake.json names a room `through` (the rule leaves no use)."""
 
     def test_wall_stops_at_the_fall(self):
-        from bake.area_solve import raise_land
+        from bake.land.area_solve import raise_land
         from bake.shared.grid import cell_texels
         box = {"west": 0, "east": 3, "south": 0, "north": 0}
         texels = 4

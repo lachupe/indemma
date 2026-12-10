@@ -1,5 +1,5 @@
 """The gentle bank of a river that runs where no room is (FIX.372; the user, 2026-11-05, through the coordinator: "gentle sloped banks, not
-steep cuts"): a hand course (rivers_hand.json) and a far river (bake/arda_rivers.py) lie in a shallow valley, not in a trench.
+steep cuts"): a hand course (rivers_hand.json) and a far river (bake/land/arda_rivers.py) lie in a shallow valley, not in a trench.
 
 One rule, one number: beside such water the land stands at most SLOPE a unit over the water for each unit away from it, out to REACH;
 past it the slope it may keep steepens over FADE to 45 degrees (bank()), so the cut meets the land on a slope, never in a wall, by LIMIT at

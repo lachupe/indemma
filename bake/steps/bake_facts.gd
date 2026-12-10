@@ -10,7 +10,7 @@ extends RefCounted
 # settle(): which rooms stand on the world's land, the rivers run under bridges and the banks of their bridges (_under), the bridges drawn
 # in their river's own cell (_decks), the bridges and the vessels afloat, the bridges a hand stood over a dry room, the deathtraps, the
 # water rooms whose words say the sea's, and the spaces that hold a bank of a bridge (their footprint's cells, their anchor and floor).
-# census(): {"map", "rooms": {id: {"frame", "cell", "rect"}}}, what bake/settle.py rect_parity() reads.
+# census(): {"map", "rooms": {id: {"frame", "cell", "rect"}}}, what bake/land/settle.py rect_parity() reads.
 
 ## The settle file's text of a laid-out map, written to `out` (compact JSON, as it always was). False where it cannot be written.
 static func write(answer: Dictionary, out: String) -> bool:
@@ -95,7 +95,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 			var said: Array = ((catalogue.rooms[id] as Dictionary).get("fields", {}) as Dictionary).get("description", [])
 			if SeaLevel.sea_words(str(catalogue.rooms[id].get("name", "")), str(said[0]) if not said.is_empty() else "") > 0:
 				sea_rooms.append(id)
-	# The banks of a bridge that stand in a space (bake/settle.py held_bank()): the space each is in, and what the layout knows of it.
+	# The banks of a bridge that stand in a space (bake/land/settle.py held_bank()): the space each is in, and what the layout knows of it.
 	var frames: Dictionary = {}
 	var spaces: Dictionary = {}
 	for bridge: String in asked:
@@ -127,7 +127,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 		var cell: Vector3i = layout.cell_of(id)
 		cells_of[id] = [cell.x, cell.y, cell.z]
 	# The rooms the bake stands over water as a deck (MapPresentation.deck_over_water(), the one owner of room.deck, FIX.807): {map id:
-	# the waterfront's kind, or "wharf"}. The bake reads this (bake/fine.py attach_deck_fronts(), water_verdict.is_deck_room()), never a
+	# the waterfront's kind, or "wharf"}. The bake reads this (bake/land/fine.py attach_deck_fronts(), water_verdict.is_deck_room()), never a
 	# name's words.
 	var deck_fronts: Dictionary = {}
 	for id: String in catalogue.rooms:

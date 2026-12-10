@@ -21,7 +21,10 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake import arda_cache, solve_regions, story, water_falls
+from bake.land import water_falls
+from bake.land import story
+from bake.land import solve_regions
+from bake.land import arda_cache
 from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import reads  # noqa: E402

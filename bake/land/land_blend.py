@@ -1,6 +1,6 @@
 """The land stage's reads of Arda: the blend of the rooms' heights into the heightmap (blend, clear_footprint_classes) and the hand's coast (wander, carve_coast).
 
-Moved verbatim out of bake/arda.py (BAKE.21), which holds the read kernels (what the Arda cache is keyed by) alone: tuning the
+Moved verbatim out of bake/land/arda.py (BAKE.21), which holds the read kernels (what the Arda cache is keyed by) alone: tuning the
 coast carve no longer invalidates the warp."""
 from __future__ import annotations
 

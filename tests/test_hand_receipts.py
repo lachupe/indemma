@@ -11,7 +11,7 @@ import unittest
 
 from bake.side_plan import side_hand
 from bake.inputs import hand_receipts as hr
-from bake.story import story_clues
+from bake.land.story import story_clues
 
 
 class Note(unittest.TestCase):

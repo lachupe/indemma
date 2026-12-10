@@ -1,5 +1,5 @@
 """The landform field's rules (FEAT.226, the user's rule 1: the land's shape follows passability), on made-up rooms compiled by
-tools/land_compile.py and read by bake/landform_field.py: a hill beside the plain with no exit stands a face over it; an exit
+tools/land_compile.py and read by bake/land/landform_field.py: a hill beside the plain with no exit stands a face over it; an exit
 between them stays walkable once the solve's clamps run; two rooms of one hilltop stand at one height; inside a hill no step is
 over STEP_MAX; two hills never chase each other up. Rules, not map state.
 
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 from land_world import Room  # noqa: E402
-from bake import landform_field as lf  # noqa: E402
+from bake.land import landform_field as lf  # noqa: E402
 from bake.shared import solver  # noqa: E402
 
 OPP = {"n": "s", "s": "n", "e": "w", "w": "e"}
@@ -176,7 +176,7 @@ class ReadingDecides(unittest.TestCase):
     def test_the_reading_cap_is_over_every_flag_lift(self):
         # FEAT.226 item 3: the reading's own heights may move a room further than any terrain flag lifts it (the cap was 2.3 under +6)
         import json
-        from bake.readings import readings_settings
+        from bake.land.readings import readings_settings
         with open(os.path.join(ROOT, "data", "world", "bake.json"), encoding="utf-8") as handle:
             heights = json.load(handle)["heights"]
         cap = float(readings_settings(heights)["cap"])
@@ -187,7 +187,7 @@ class ReadingDecides(unittest.TestCase):
 class WalksFirst(unittest.TestCase):
     def test_a_walk_between_two_lifted_hills_stays_within_its_step(self):
         """Two hills each held at a face's lift, three walks apart, asking more than three steps: the walks win, the face goes short."""
-        from bake.room_heights import room_heights
+        from bake.land.room_heights import room_heights
         cells = {1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD"), 3: ("A Grassy Plain", 2, 0, "FIELD"),
                  4: ("Top of a Low Hill", 3, 0, "HILLS"), 5: ("A Grassy Plain", 0, 1, "FIELD"), 6: ("A Grassy Plain", 3, 1, "FIELD")}
         ways = [(1, "e", 2), (2, "e", 3), (3, "e", 4)]

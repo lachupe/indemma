@@ -13,7 +13,7 @@ import numpy as np
 
 from bake.shared import exit_rule, vocab
 from bake.shared.common import WATER_TERRAINS
-from bake.fine import stamped_rooms
+from bake.land.fine import stamped_rooms
 from bake.shared.grid import STEP_MAX
 from bake.inputs.rect_points import rect_of
 
@@ -520,7 +520,7 @@ def rect_parity(rooms, in_spaces, realised, census_path, restoried=frozenset()):
 
 def settling_of(path, rooms, coarse, box, texels, width, held=()):
     """The Settling over the bake's rooms and final coarse surface, from a bake/steps/bake_facts.gd file (`--settle`). `held`: the rooms of a
-    house model (bake/house_solve.py), which the layout draws as an instance and the land still settles as its own."""
+    house model (bake/land/house_solve.py), which the layout draws as an instance and the land still settles as its own."""
     with open(path) as handle:
         facts = json.load(handle)
     facts["surface_ids"] = sorted({str(i) for i in facts["surface_ids"] if str(i) in rooms} | {str(i) for i in held if str(i) in rooms}, key=int)

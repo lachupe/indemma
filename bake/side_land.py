@@ -646,7 +646,7 @@ def ways_of_folder(world, map_path=None):
 
 def middles_mask(shape, box, plates):
     """Bool: every plate's middle, MIDDLE units about its centre (pits.held_mask()'s disc): where a room's floor is read, never notched."""
-    from bake import pits
+    from bake.land import pits
     return pits.held_mask(shape, box, {k: {"c": p["c"], "rim": [MIDDLE]} for k, p in plates.items()}, (), None, PER)
 
 

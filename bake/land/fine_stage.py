@@ -10,10 +10,10 @@ import re
 
 import numpy as np
 
-from bake.fine import fine_field, stamped_rooms
+from bake.land.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
-from bake.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
-from bake.settle import HORIZONTAL, deck_held, settle_surface, settling_of
+from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
+from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
 from bake.shared import hand_layer_files
 from bake.shared import vocab
 from bake.surface_io import surface_stage
@@ -126,7 +126,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             spec["f"] = next((float(np.float16(row["height"])) for row in at_rows if row["rooms"][0] == spec["id"]), spec["f"])
         clock.lap("settle_bridges_and_reads")
         # FIX.798 step 5: the rooms a `level` names to stay, and each `above`'s bound from over (story_hand(): the statements as the story took them)
-        from bake.story import story_hand
+        from bake.land.story import story_hand
         taken, _ = story_hand((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
         anchors = {e["anchor"] for e in taken if e["kind"] == "level" and e.get("anchor")}
         caps = {e["id"]: e["by_at_most"] for e in taken if e.get("by_at_most") is not None}
@@ -210,7 +210,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "waded": sorted(settling.waded, key=int) if settling_file else []}
     # The mountains' shape (bake/mountain/field.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
-    from bake.fine import natural_places
+    from bake.land.fine import natural_places
     from bake.edges import door_sites as doors_
     from bake.mountain.field import MountainField
     # a lake's, a pool's room is no river's (its shore keeps its wander, FEAT.87); the rest of the open water runs (FIX.263)

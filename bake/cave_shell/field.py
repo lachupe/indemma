@@ -6,7 +6,7 @@
   ways     along each walking line: a round tube in natural rock, a straight box in dug rock
   stairs   a way whose anchor stays (way_records.shell_spots() `stays`: a front stair) never moves: the hollow opens round where it stands (kept_seats())
   blocks   four rooms joined all round are one cave: their middle is hollow, no rock island
-  wander   the plan is read through the land's natural face line (bake/face_line.py) and a finer noise. It fades to nothing on the
+  wander   the plan is read through the land's natural face line (bake/land/face_line.py) and a finer noise. It fades to nothing on the
            walking lines, so a way can never be bent into the rock
   reach    a vast place runs on past its rooms into free rock, round every room not of it: seen, never walked
   ribs     touching rooms with no exit keep a rock rib: the last word over the hollow
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake import face_line
+from bake.land import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL

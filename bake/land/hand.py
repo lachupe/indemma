@@ -13,14 +13,14 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageMath
 
-from bake.land_blend import wander
+from bake.land.land_blend import wander
 from bake.inputs import hand_layers
 from bake.inputs.hand_readers import read_hand_summits
 from bake.shared.world_io import read_coarse
 from bake.shared.common import f16_at_least, f16_at_most, flow_order
-from bake.fine import natural_places, water_of_the_land
+from bake.land.fine import natural_places, water_of_the_land
 from bake.shared.grid import east_cells, north_cells, rects_touch
-from bake.room_heights import RIVER_TOLERANCE
+from bake.land.room_heights import RIVER_TOLERANCE
 from bake.inputs.rect_points import rect_of
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE
 
@@ -227,7 +227,7 @@ def hand_floors(specs, rooms, statements_path, land_extras):
     tops, refused_tops = read_top_statements(statements_path, rooms)
     rows.extend(refused_tops)
     rows.extend(top_floors(specs, tops, {entry["rooms"][0] for entry in valid}))
-    from bake import horns as horns_
+    from bake.land import horns as horns_
     hand_horns = horns_.read_hand_horns()        # (a horn's seat stands its room at its height: 38005 on Celebdil's, FEAT.227 Ridges B)
     rows.extend(summit_floors(specs, read_hand_summits() + horns_.seat_summits(hand_horns)))
     for lake in land_extras.get("lakes") or []:
@@ -405,7 +405,7 @@ def hold_summits(fine, box, summits, per_cell, keep=None):
     height: within SUMMIT_HELD cells of its point, easing out over SUMMIT_HELD_FADE. Never lowers the land. The land's detail and the
     stages after the stamp (the mountains' field, the planes) shaved a sharp horn's top (MAPEDIT.126, LH.3 Caradhras: 225.9 of 230);
     applied with the doors' hold as the last steps that write the land, so that `--verify` reads the top the hand states. Returns the
-    number of points raised. `keep` (bool, the grid's shape): the points a plate stands on (bake/pits.py held_mask()), never raised: the plates
+    number of points raised. `keep` (bool, the grid's shape): the points a plate stands on (bake/land/pits.py held_mask()), never raised: the plates
     are final (water track 4b), so a summit's skirt rises round a room's floor, not under it; the value of a summit's `height` is its top
     on free land, as before."""
     raised = 0

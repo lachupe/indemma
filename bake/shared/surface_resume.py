@@ -9,7 +9,7 @@ runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stampe
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
 
-The key is the sha256 of the surface's code (the import graph of surface_bake, water_bake and bake.fine_stage, BAKE.2), the Python and
+The key is the sha256 of the surface's code (the import graph of surface_bake, water_bake and bake.land.fine_stage, BAKE.2), the Python and
 numpy versions, the mode, the tiles asked for, and the inputs (a pickle) without `ledges`.
 Any change makes a new entry; the folder keeps the newest KEEP. The values are keyed as canonical() reads them (a set by its members,
 not its order, which a stage snapshot's restore changes), part by part (key_parts()): an entry keeps its parts beside it, and a miss
@@ -84,7 +84,7 @@ def _pickled(value):
 
 
 # The entry modules a state of the surface (and of the stamp) is made by: their import graph is its code (bake/shared/manifest.py, BAKE.2).
-SURFACE_CODE = ("bake.surface_bake", "bake.water_bake", "bake.fine_stage")
+SURFACE_CODE = ("bake.surface_bake", "bake.water_bake", "bake.land.fine_stage")
 
 
 def surface_code():

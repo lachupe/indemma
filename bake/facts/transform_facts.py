@@ -1,5 +1,5 @@
 """Transformer `facts`: the room readings' height facts of the whole map (data/world/reading_facts.json, read by the bake's first solve
-through bake/readings.py) on the piece store (option A, ADR 0256). The rules stay bake/facts/terrain_facts.py reading_facts(); this step runs
+through bake/land/readings.py) on the piece store (option A, ADR 0256). The rules stay bake/facts/terrain_facts.py reading_facts(); this step runs
 them and exports the file.
 
     python3 -m bake.facts.transform_facts --map=M [--out=FILE] [--readings=DIR] [--store=P]

@@ -89,7 +89,7 @@ def water_links(rooms, bridges):
 
 
 def fall_links(falls, levels):
-    """The falls ({top, foot}, bake/water_falls.py: the hand's readings and the registry's facts) between two rooms of water of `levels`
+    """The falls ({top, foot}, bake/land/water_falls.py: the hand's readings and the registry's facts) between two rooms of water of `levels`
     ({room: level}) as links (top, foot): the planes stage runs a channel along each, top to foot, as along a compass exit, so that the two
     waters meet at a lip (a step real_fall() names) where their only way is up or down (the Bruinen's 15666 to 15667, the Glanduin's 12354
     to 12353, the Dimrill Stair's 16476 to 16477). Along it, and along a compass exit's channel between a fall's rooms, the level is the top's

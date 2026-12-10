@@ -42,7 +42,7 @@ from bake.shared import exit_rule  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.common import log  # noqa: E402
-from bake import knowledge
+from bake.land import knowledge
 from bake.shared import mapxml, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
@@ -584,8 +584,8 @@ def bake_heightmap(map_path, arda, spaces_path, recipe_path, found_path=None, al
     """The bake's heightmap over its whole box, in world units at its texels: the Arda stage the bake runs (arda_cache.prepared(), through
     the same spaces, found.json and positions as world_bake.read_stage()), its `level` through the height curve (arda.heights_of())."""
     import world_bake as wb
-    from bake import arda_cache
-    from bake.arda import heights_of
+    from bake.land import arda_cache
+    from bake.land.arda import heights_of
     with open(recipe_path) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)

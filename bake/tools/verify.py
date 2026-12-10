@@ -17,17 +17,17 @@ import zlib
 
 import numpy as np
 
-from bake import count_bands
+from bake.land import count_bands
 from bake.shared import reads
 from bake.shared.common import PROJECT, is_deck, log
-from bake import landform_field
+from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import FINE
 from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.mouth_faults import mouth_faults
-from bake.story import ground_at
+from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
@@ -245,7 +245,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
         records.append({"check": check, "ok": bool(condition), "count": count, "line": message})
 
     def counted(check, value, message):
-        """A counting check (data/count_bands.json `counting`, bake/count_bands.py): ok, a warn line, or FAIL past its fail band."""
+        """A counting check (data/count_bands.json `counting`, bake/land/count_bands.py): ok, a warn line, or FAIL past its fail band."""
         verdict, line = count_bands.check(check, value, message)
         say(line)
         records.append({"check": check, "ok": verdict != "fail", "count": value, "line": line, "band": verdict})
@@ -416,7 +416,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
     run("surface_floors", surface_floors)
     run("ledges_parity", ledges_parity)
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
-    from bake.land_pieces import StepPieces
+    from bake.land.land_pieces import StepPieces
     from bake.water_verdict import WindowSheets
     sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if pieces is not None else None)
     if w.world().get("surface"):
@@ -605,7 +605,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
             (held if ok else faults).append("%s lake at %s, neighbours from %s" % (row["id"], level[:1], min(near) if near else None))
         elif row.get("kind") == "kept" and row.get("held") is False:
             faults.append("%s %s: %s" % (row["id"], row.get("rooms"), row.get("why")))
-    from bake import horns as horns_
+    from bake.land import horns as horns_
     hand_horns = horns_.read_hand_horns()
     summits = read_hand_summits()
     if summits or hand_horns:
@@ -622,7 +622,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
                 continue
             ok = got >= float(summit["height"]) - tolerance
             (held if ok else faults).append("%s summit at %.2f, wants %.2f" % (summit["id"], got, float(summit["height"])))
-        # the horns (FEAT.227 Ridges B, Fable R8): its summit at its height, no other top in its reach (bake/horns.py land_census())
+        # the horns (FEAT.227 Ridges B, Fable R8): its summit at its height, no other top in its reach (bake/land/horns.py land_census())
         floors = {k: float(r["floor"]) for k, r in json.load(open(os.path.join(folder, "heights.json")))["rooms"].items() if "floor" in r}
         plates = json.load(open(os.path.join(folder, "surface.json")))["plates"] if os.path.exists(os.path.join(folder, "surface.json")) else {}
         cells = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values() if "c" in p}
@@ -643,7 +643,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
 
 def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
     """room.floor's read-back (docs/contracts/facts.json, Fable's review 2026-12-03): every bound the heights' story gave (heights.json
-    story.guarantees, bake/story.py story_enforce(): [kind, upper, lower, need]) read back from the floors the bake wrote last. A bound is
+    story.guarantees, bake/land/story.py story_enforce(): [kind, upper, lower, need]) read back from the floors the bake wrote last. A bound is
     held where upper stands at least `need` over lower (a `kept_step`: within `need` of each other), `tolerance` short at most. One check
     for every pass that gives a floor a guarantee, so that a later pass undoing an earlier one is a line here, not a smoke two packages
     later (FIX.533, FIX.607, FIX.618, FIX.366 are kinds of this list). Returns {kind: (held, [broken lines])}; {} for a bake whose story
@@ -980,7 +980,7 @@ def verify_land_faces(folder, world, expect):
 
 def verify_straight_faces(folder, fine, expect):
     """--verify's natural faces on a cell line (bake/straight_faces.py; the user: nothing natural on a cell line): none runs a cell's whole
-    side on its line (the makers stand their faces on bake/face_line.py's wandering line); the half-cell runs and the off-line runs, for
+    side on its line (the makers stand their faces on bake/land/face_line.py's wandering line); the half-cell runs and the off-line runs, for
     scale, are listed."""
     from bake import straight_faces as sf
     with open(os.path.join(folder, "world.json")) as handle:
@@ -992,7 +992,7 @@ def verify_straight_faces(folder, fine, expect):
     if os.path.exists(os.path.join(folder, "side_probes.json")):
         with open(os.path.join(folder, "side_probes.json")) as handle:
             facts = json.load(handle).get("facts", [])
-    from bake import landform_field
+    from bake.land import landform_field
     sf.said(found, plates, facts, landform_field.canyon_rooms(landform_field.load(folder)))
     for r in [r for r in found["cell"] if r.get("said") and r["points"] >= sf.RUN_FAIL]:
         say("      a face on a cell line between rooms, said: %s, %d points: %s" % (r["cells"], r["points"], r["said"]))
@@ -1011,10 +1011,10 @@ def verify_straight_faces(folder, fine, expect):
 
 
 def verify_pits(folder, fine, expect):
-    """--verify's pits (bake/pits.py, 2026-10-22, the user: "rooms are pressed in"): no closed hollow among the rooms deeper than
+    """--verify's pits (bake/land/pits.py, 2026-10-22, the user: "rooms are pressed in"): no closed hollow among the rooms deeper than
     PIT_DEPTH and no stand ringed by land rising round it, unless the words of a room beside it state a wall or a drop there (each such
     one is listed with its reason)."""
-    from bake.pits import PIT_DEPTH, PIT_REACH, VERIFY_REACH, straight_banks, world_rows
+    from bake.land.pits import PIT_DEPTH, PIT_REACH, VERIFY_REACH, straight_banks, world_rows
     rows = world_rows(folder, fine, VERIFY_REACH)
     if rows is None:
         return

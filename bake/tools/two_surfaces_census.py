@@ -420,7 +420,7 @@ def d_other(d, room):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake import count_bands
+    from bake.land import count_bands
     say = "two surfaces %s: %d rooms"
     return [count_bands.check("two_surfaces_deck_vs_land", counts["deck_vs_land"], say % ("deck_vs_land", counts["deck_vs_land"]))[1],
             count_bands.check("two_surfaces_deck_vs_water", counts["deck_vs_water"], say % ("deck_vs_water", counts["deck_vs_water"]))[1],

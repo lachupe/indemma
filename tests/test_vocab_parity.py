@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import story
+from bake.land import story
 from bake.shared import story_levels
 from bake.shared import common, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
@@ -146,7 +146,7 @@ class StepWords(unittest.TestCase):
         # a pattern of the file written out in a source: as a Python raw string, or as a GDScript string (backslashes doubled)
         spec = raw("step_words")
         patterns = [row["pattern"] for row in spec["elevation"]["rows"]] + [row["pattern"] for row in spec["planes_faces"]["rows"]]
-        for path in ("bake/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
+        for path in ("bake/land/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
             text = source(path)
             for pattern in patterns:
                 self.assertNotIn(pattern, text, path + " copies a step pattern")
@@ -231,7 +231,7 @@ class HashNoise(unittest.TestCase):
     def test_one_definition_per_language(self):
         # no other source of the client or the bake writes a hash this spec holds
         pairs = (("1597334677", "3812015801"), ("374761393", "668265263"))
-        allowed = {"src/shared/core/value_hash.gd", "bake/shared/noise.py", "bake/land_blend.py"}
+        allowed = {"src/shared/core/value_hash.gd", "bake/shared/noise.py", "bake/land/land_blend.py"}
         for folder in ("src", "bake", "tools"):
             for base, _dirs, files in os.walk(os.path.join(ROOT, folder)):
                 for name in files:

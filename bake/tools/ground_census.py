@@ -258,7 +258,7 @@ def set_in_unmet(fine, rooms, statements, slack=0.5, walked=frozenset()):
     room as asked: the land half a cell beyond the side (the middle half of that line, its median; the points nearer are the face's own
     foot, which climbs from the floor) stands less than `by_at_least` (less `slack`) over the room's floor. A rule the hand stated, read
     on the land made, whichever stage was meant to make it. A side `walked` names (walked_sides(): an exit on the level) is no set-in
-    side: the walk decides the land there (exits decide passage; the story's set_in rows skip a plain walk too, bake/set_in.py)."""
+    side: the walk decides the land there (exits decide passage; the story's set_in rows skip a plain walk too, bake/land/set_in.py)."""
     out = []
     h, q = CELL // 2, CELL // 4
     cells = {k: c for c, ks in room_cells(rooms).items() for k in ks}
