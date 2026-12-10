@@ -307,9 +307,7 @@ func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:
 	var point := Vector3.ZERO
 	if not anchor.is_empty():
 		point = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) if anchor.has("way") else WayShape.point(anchor)
-		point.y = 0.0
-		if window.views.has(id) and _catalogue.layout.ground.has_land():
-			point.y = float(window.views[id].get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
+		point.y = float(anchor.get(WayShape.FLOOR_RISE, 0.0))
 	if not window.views.has(id):
 		_wells[key] = point
 	return point

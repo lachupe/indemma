@@ -24,7 +24,7 @@ extends "res://tests/test_support.gd"
 #   e  the real map with a grid made of today's heights, four times finer: floor_of() of a room is at() at its middle and
 #      heights.json's floor off storey 0 (a made-up entry); 50 rooms' floor meshes (MapTerrain.relief_arrays() over
 #      TerrainFacts.relief_of() and land_edge()) have each vertex at at(); the ways up and down of the block stand
-#      within 0.3 of the ground under them (RoomWaysBuilder.way_floor()).
+#      within 0.3 of the ground under them (their recorded foot, WayShape.foot_of(), against GroundHeight.drawn_floor()).
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -636,7 +636,9 @@ func part_e(map_path: String) -> void:
 			surface.room_heights = (heights as Dictionary).get("rooms", {}) if heights is Dictionary else {}
 			surface.room_fixed = (heights as Dictionary).get("fixed", {}) if heights is Dictionary else {}
 			baked = true
-	if not baked:
+	if not baked and surface.fine != null:
+		print("  (no trial bake at hand: the data's own fine grid)")
+	elif not baked:
 		print("  (no bake at hand: today's heights made four times finer)")
 		surface.fine = upsampled(surface)
 	layout.ground.attach(surface)
@@ -658,7 +660,8 @@ func part_e(map_path: String) -> void:
 	check(floors_ok == sample.size(), "floor_of() is at() at the room's middle on storey 0, a room of water its reach's level (%d rooms): %s" % [floors_ok, floors_off])
 	var upstairs: String = ""
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0:
+		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0 \
+				and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
 			upstairs = id
 			break
 	if not upstairs.is_empty():
@@ -673,8 +676,8 @@ func part_e(map_path: String) -> void:
 		check(is_nan(layout.ground.baked_floor(upstairs)), "nor with an entry naming another storey")
 		surface.room_fixed = kept_fixed
 		surface.room_heights = {upstairs: {"floor": 91.25, "storey": layout.storey_of(upstairs)}}
-		check(is_equal_approx(layout.ground.room_floor(upstairs) + layout.storey_of(upstairs) * Grid.LEVEL_HEIGHT, 91.25),
-			"and with one, its floor (with its storeys, as room_transform() adds them) is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
+		check(is_equal_approx(layout.ground.baked_floor(upstairs), 91.25),
+			"and with one naming its storey, its floor is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
 	# The floor meshes.
 	var vertices: int = 0
 	var worst: float = 0.0
@@ -721,11 +724,8 @@ func part_e(map_path: String) -> void:
 			if way.is_empty() or WayShape.arrow_only(way) or way.has("border") \
 					or str(way.get("way", "")) == "water" or (way.get("at", []) as Array).size() >= 3:
 				continue
-			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
-			var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
-			var ground: Callable = func(at: Vector2) -> float: return GroundHeight.room_drawn_at(relief, edge, at)
-			var floor_y: float = RoomWaysBuilder.way_floor(direction, way, ground, true)
-			if not RoomWaysBuilder.sunk(direction, way, true):
+			var floor_y: float = WayShape.foot_of(way)
+			if str(way.get(WayShape.FOOT_BY, "")) != WayShape.FOOT_LAND:
 				other += 1
 				continue
 			var rect: Rect2 = WayShape.hole(way) if direction == "down" else WayShape.footprint(way)
@@ -734,7 +734,7 @@ func part_e(map_path: String) -> void:
 				for j: int in range(5):
 					var local := Vector3(rect.position.x + rect.size.x * i / 4.0, 0.0, rect.position.y + rect.size.y * j / 4.0)
 					var at: Vector3 = WayShape.in_room(direction, way, local)
-					low = minf(low, GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z)))
+					low = minf(low, layout.ground.drawn_floor(id, at))
 			ways += 1
 			if absf(floor_y - low) > 0.3:
 				out_of.append("%s %s %.2f" % [id, direction, floor_y - low])

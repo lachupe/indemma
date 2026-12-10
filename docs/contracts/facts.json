@@ -1477,16 +1477,21 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
-   "stage": "6 game",
-   "owner": "src/shared/map/way_shape.gd:reach_of",
-   "record": "",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
+   "stage": "4 ways (bake)",
+   "owner": "bake/ways/way_heights.gd:row_of",
+   "record": "ways.json.gz: floor_rise, reach, foot_by, reach_by (bake/steps/bake_ways.gd file_of and --seat=ground, bake/way_records.py put_heights)",
    "readers": [
-    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
-    "bake/cave_shell/ways.py:floor_rises",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_ceiling.gd",
     "src/runtime/rooms/room_exits.gd",
+    "src/runtime/world/exit_lines.gd",
+    "src/runtime/features/far_ways.gd",
+    "src/runtime/app/walker.gd",
+    "bake/cave_shell/ways.py:floor_rises",
     "bake/cave_shell/mesh.py:ramped"
    ],
    "mirrors": [],
@@ -1513,13 +1518,25 @@
      ],
      "known": [],
      "removed_by": "hunt ways 2026-12-09 (FIX.795 step 2: the bake's cave shell writes a way up's floor_rise into its record, bake/cave_shell/ways.py floor_rises(); the game's re-seat on its own floor read, CaveShellWays, deleted)"
+    },
+    {
+     "pattern": "WAY_SINK|way_floor\\(|RoomWaysBuilder\\.sunk\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 one height per pair (2026-12-10): the game's sink onto the land under the opening and WayRules' own reach writers deleted; WayHeights.row_of() is the one writer"
     }
    ],
    "guards": [
     "tests/stairs_smoke.gd"
    ],
-   "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
-   "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
+   "drawn_check": "tests/stairs_smoke.gd (every drawn way on the real map: its built pieces reach from its recorded foot to its far end's foot)",
+   "ticket": "FIX.795 one height per pair (FIX.1047, FIX.725)",
    "state": "settled"
   },
   {
