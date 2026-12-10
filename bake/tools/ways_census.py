@@ -32,7 +32,7 @@ Columns (FEAT.272's list), per vertical edge of edges.json.gz:
   footprint                     the B10 classes (bake/tools/vertical_ways_census.py) of either end: opening_off_plate, arrow_buried,
                                 piece_into_neighbour; Caves owns their fixes (B10a FIX.606, B10b)
 
-Who reads the ways today (bake/side_plan/side_facts.py, bake/trail_rooms.py, bake/surface_paint.py) is a code fact; summary.txt lists it by grep.
+Who reads the ways today (bake/side_plan/side_facts.py, bake/rooms/trail_rooms.py, bake/surface_paint.py) is a code fact; summary.txt lists it by grep.
 
     python3 -m bake.tools.ways_census [--world=DIR] [--out=DIR] [--no-footprint]
 
@@ -61,7 +61,7 @@ BRIDGE = re.compile(r"\bbridge\b", re.I)
 # the kind's installed pieces, by words in their names (S6 starts from these: reuse first)
 MODEL_WORDS = {"ladder": ("ladder",), "rope_ladder": ("ladder",), "trapdoor": ("trapdoor", "hatch"), "rope": ("rope_ladder",),
                "stairs": ("stair",), "winding": ("spiral",), "hole": ("well",), "slope": ("ramp",), "climb": ("climb",), "tree": ("tree_stair",)}
-READERS = ("bake/side_plan/side_facts.py", "bake/trail_rooms.py", "bake/surface_paint.py")
+READERS = ("bake/side_plan/side_facts.py", "bake/rooms/trail_rooms.py", "bake/surface_paint.py")
 COLUMNS = ("key", "a", "b", "dir_a", "dir_b", "kind", "material", "kind_source", "disagree", "door", "hidden", "one_way", "stacked", "rise",
            "terrain_a", "terrain_b", "in_a", "in_b", "place_a", "place_b", "culture", "age_a", "age_b", "ways_a", "ways_b", "drawn", "model",
            "bridge", "footprint")

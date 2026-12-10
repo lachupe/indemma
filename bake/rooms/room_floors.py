@@ -12,7 +12,7 @@ plus flagstones, the paving every plate already lays): a stated floor with no te
 listed under `no_texture` and keeps today's paint, never invented.
 
 decide() answers one room, the first that holds:
-  shell     the room is owned by the cave shell (bake/cave_shell/rooms.py FINISHES): the shell draws its own floor, rock in a vertex colour
+  shell     the room is drawn by the cave shell (bake/cave_shell/rooms.py floor_rooms()): the shell draws its own floor, rock in a vertex colour
             with no texture and no material; the room is left to it and listed
   water     the terrain is water (WATER, SHALLOW, RAPIDS): the water is drawn, not a floor under it (UNDERWATER keeps its bottom)
   hand      a CITY street whose hand entry (data/overlays/regions.json rooms) says its own `streets`: the hand outranks the words; the
@@ -22,18 +22,15 @@ decide() answers one room, the first that holds:
             game laid them before), a CITY room the kinds a street takes (the built kinds and earth, sand) and rock (FIX.738: a smithy or mine in a dwarven hall), any other terrain the built
             kinds (BUILT: earth, sand and rock there are what the paint says already)
 The record, per room id: the floor's name (a key of FLOOR_KINDS, or "flagstones").
-
-    python3 -m bake.room_floors --out=DIR      write DIR/room_floors.json
 """
 from __future__ import annotations
 
-import argparse
 import collections
 import json
 import os
 
 from bake.shared import keys as room_keys
-from bake.shared import paths
+from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
 
 FILE = "room_floors.json"
@@ -73,12 +70,12 @@ def stated_floor(said: dict | None, terrain: str = "", every: bool = False) -> s
     return ""
 
 
-def decide(floor: str, terrain: str, owner: str, tables: dict, hand_streets: bool = False, finishes=("natural", "rough", "finished")) -> tuple:
-    """(floor name or "", why) of one room: `floor` stated_floor()'s, `terrain` MMapper's, `owner` the cave shell's (frame_rooms(): natural,
-    rough, finished, built) or "land", `hand_streets` whether a hand entry gives a CITY street its own `streets`."""
+def decide(floor: str, terrain: str, shell: bool, tables: dict, hand_streets: bool = False) -> tuple:
+    """(floor name or "", why) of one room: `floor` stated_floor()'s, `terrain` MMapper's, `shell` whether the cave shell draws the room's
+    floor (cave_shell.rooms.floor_rooms()), `hand_streets` whether a hand entry gives a CITY street its own `streets`."""
     if not floor:
         return "", ""
-    if owner in finishes:
+    if shell:
         return "", "shell"
     if terrain in WATER:
         return "", "water"
@@ -92,8 +89,6 @@ def decide(floor: str, terrain: str, owner: str, tables: dict, hand_streets: boo
         return floor, "floor"
     return "", ""
 
-
-# --- reading the map and the shell's owners (shared with bake/tools/materials_census.py) ---------------------------------------------------
 
 def readings_materials(map_path: str) -> tuple:
     """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/shared/keys.py)."""
@@ -121,33 +116,18 @@ def hand_street_rooms(key_of: dict) -> set:
     return {i for i, k in key_of.items() if isinstance(hand.get(k), dict) and "streets" in hand[k]}
 
 
-def owners(table: dict, names: dict, pilot: dict) -> dict:
-    """{room id: (frame, Room)} of the first frame that owns each room (the cave shell's frame_rooms())."""
-    from bake.cave_shell import rooms as R
-    owned = {}
-    for frame, body in table["frames"].items():
-        for k, room in R.frame_rooms(table, body["rooms"], names, pilot).items():
-            owned.setdefault(k, (frame, room))
-    return owned
-
-
-def build(map_path: str, edges_path: str) -> dict:
-    """The document: {"schema", "tool", "census", "rooms": {id: floor}, "left": {why: [ids]}}."""
-    from bake.cave_shell import rooms as R
-    table, names = R.sources(edges_path, map_path)
-    with open(os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
-        pilot = json.load(handle)
+def build(map_path: str, shell_rooms: set) -> dict:
+    """The document: {"schema", "tool", "census", "rooms": {id: floor}, "left": {why: [ids]}}. `shell_rooms`: the ids the cave shell draws."""
+    names = read_map(map_path)
     tables = game_tables()
     said, key_of = readings_materials(map_path)
-    owned = owners(table, names, pilot)
     hand = hand_street_rooms(key_of)
     rooms, left = {}, collections.defaultdict(list)
     by = collections.Counter()
     for k, room in names.items():
         terrain = room.get("terrain", "")
         floor = stated_floor(said.get(k), terrain, True)
-        owner = owned[k][1].owner if k in owned else "land"
-        laid, why = decide(floor, terrain, owner, tables, k in hand, R.FINISHES)
+        laid, why = decide(floor, terrain, k in shell_rooms, tables, k in hand)
         if laid:
             rooms[k] = laid
             by[(laid, terrain)] += 1
@@ -155,18 +135,18 @@ def build(map_path: str, edges_path: str) -> dict:
             left[why].append(k)
     census = {"rooms": len(rooms), "by_floor": dict(collections.Counter(rooms.values())),
               "by_terrain": dict(collections.Counter(t for _f, t in by.elements())), "left": {w: len(v) for w, v in left.items()}}
-    return {"schema": 1, "tool": "bake/room_floors.py", "census": census,
+    return {"schema": 1, "tool": "bake/rooms/room_floors.py", "census": census,
             "rooms": dict(sorted(rooms.items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 0)),
             "left": {w: sorted(v, key=lambda s: int(s) if s.isdigit() else 0) for w, v in sorted(left.items())}}
 
 
-def write(map_path, edges_path, out, say=print):
-    """OUT/room_floors.json from the map and the edge table at `edges_path`; an empty record where there is no edge table."""
-    if os.path.exists(edges_path):
-        document = build(map_path, edges_path)
+def write(map_path, shell_rooms, out, say=print):
+    """OUT/room_floors.json from the map and the ids the cave shell draws; an empty record where `shell_rooms` is None (no edge table)."""
+    if shell_rooms is not None:
+        document = build(map_path, shell_rooms)
     else:
-        say("  warning: no %s: room_floors.json holds no floor" % edges_path)
-        document = {"schema": 1, "tool": "bake/room_floors.py", "census": {"rooms": 0}, "rooms": {}, "left": {}}
+        say("  warning: no edge table: room_floors.json holds no floor")
+        document = {"schema": 1, "tool": "bake/rooms/room_floors.py", "census": {"rooms": 0}, "rooms": {}, "left": {}}
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
@@ -175,16 +155,3 @@ def write(map_path, edges_path, out, say=print):
         ", ".join("%s %d" % kv for kv in sorted(document["census"].get("left", {}).items())) or "none"))
     return document
 
-
-def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--out", required=True, help="the bake folder")
-    p.add_argument("--map", default=paths.map_path())
-    p.add_argument("--edges", default=os.path.join(ROOT, "data", "world", "edges.json.gz"))
-    a = p.parse_args(argv)
-    write(a.map, a.edges, a.out)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

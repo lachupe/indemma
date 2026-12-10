@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from bake import trail_rooms
+from bake.rooms import trail_rooms
 from bake.shared import ctx
 from bake.shared.common import log
 from bake.shared import piece_runner

@@ -182,7 +182,7 @@ def load(map_path=None, readings_dir=READINGS):
     return rooms
 
 
-# --- The drawn layout (route A of the land faces, 2026-11-29; bake/drawn_sides.py) ----------------------------------------------
+# --- The drawn layout (route A of the land faces, 2026-11-29; bake/rooms/drawn_sides.py) ----------------------------------------------
 # Every reading of the land compiler that asks who stands beside a room, or where a room stands, asks the drawn layout: the rooms
 # where the client draws them (a hand's moves, a squeezed strip's rectangle), never MMapper's cells. A room the hand moved has its
 # faces read at its new place and toward its new neighbours; a room of a local space (drawn in its own frame) has no cell on the land.
@@ -190,7 +190,7 @@ def load(map_path=None, readings_dir=READINGS):
 def layout_of(rooms, rects=None):
     """A bake/drawn_sides.DrawnLayout of `rooms` ({id: Room}) as their cells stand (x, y, z), with `rects` {id: rect} where given:
     the layout of rooms already on their drawn cells (drawn()), or of rooms a test lays by hand."""
-    from bake.drawn_sides import DrawnLayout
+    from bake.rooms.drawn_sides import DrawnLayout
     return DrawnLayout({i: (r.x, r.y, r.z) for i, r in rooms.items() if r.x is not None and r.y is not None}, rects)
 
 
@@ -215,6 +215,6 @@ def on_layout(rooms, layout=None):
 def read_drawn(map_path=None, spaces=None, found=None, allow_stale=True):
     """The drawn layout of the map (found.json's `bake`, or `spaces`: a `found bake-input` file, as the bake reads them), ids as
     int: what the bake stamps (bake/drawn_sides.read_drawn())."""
-    from bake import drawn_sides
+    from bake.rooms import drawn_sides
     layout, _rooms = drawn_sides.read_drawn(map_path or store_paths.map_path(), found, spaces, allow_stale)
     return layout.with_ids(int)

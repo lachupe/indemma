@@ -5,7 +5,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import transform_rooms
+from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
 from bake.shared import manifest  # noqa: E402
 

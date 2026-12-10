@@ -14,7 +14,7 @@ from bake.shared import solver
 from bake.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
-from bake.room_graph import RoomGraph
+from bake.rooms.room_graph import RoomGraph
 from bake.inputs.spaces import cut_off_ways
 from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.shared.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)

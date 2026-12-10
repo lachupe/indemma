@@ -44,7 +44,7 @@ CODE = {
     "people": ("bake.people.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
-    "rooms": ("bake.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
+    "rooms": ("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
     "edges": ("bake.transform_edges",),
     "ground_owners": ("bake.ground_owners",),
     "land_inputs": ("bake.land_inputs",),
@@ -282,7 +282,7 @@ OUTPUTS = {
                                                 # release's people step before any Godot step (--people), held and copied here by the world bake;
                                                 # read by bake/inputs/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
-    "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/room_floors.py, B9 FIX.444): read by RoomFloors
+    "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/rooms/room_floors.py, B9 FIX.444): read by RoomFloors
     "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/mouth_land.py, FEAT.224):
                                                 # its own file, not the edge table's (one writer a file); read by CaveMouth.seat_of()
     "landform_groups.json": ("world", True),    # land_compile's objects (FEAT.226), compiled at the bake's start (world_bake.py land_objects()):

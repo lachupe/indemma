@@ -2,7 +2,7 @@
 (bake/room_rules/room_facts/), one `room_fact` piece a room, and the one writer of rooms.json.gz and its binary twin rooms.var, the only file the
 game reads (src/runtime/map/baked_rooms.gd).
 
-    python3 -m bake.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.rooms.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
 Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `entry` pieces are their change queue), the people
 (`people` pieces, bake/people/transform_people.py) and the layout (`layout_room` pieces, bake/transform_layout_rooms.py). Per edit: a room is

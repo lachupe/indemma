@@ -1,4 +1,4 @@
-"""Room facts in Python (bake/room_rules/room_facts/, bake/transform_rooms.py) on a made-up map: the rules (one sky, one maze, the water bodies, a
+"""Room facts in Python (bake/room_rules/room_facts/, bake/rooms/transform_rooms.py) on a made-up map: the rules (one sky, one maze, the water bodies, a
 room's reads), and the step on the piece store: an edit run on the base store == the cold run of the edited map, byte for byte, and one
 worker == twelve.
 
@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import transform_rooms
+from bake.rooms import transform_rooms
 from bake.inputs import transform  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402

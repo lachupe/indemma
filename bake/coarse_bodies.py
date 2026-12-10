@@ -32,7 +32,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from bake import desolation, drawn_sides, landform_field
+from bake import desolation, landform_field
+from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
 from bake.shared import call_cache, grid
 from bake.shared import vocab

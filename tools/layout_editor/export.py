@@ -13,7 +13,7 @@ if not __package__:
 
 from bake.inputs import overlay_layer
 from bake.shared import exit_rule, map_seed, paths, vocab
-from bake.drawn_sides import EPS, DrawnLayout
+from bake.rooms.drawn_sides import EPS, DrawnLayout
 from tools.accept import request_block, rooms_in_text
 from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 from tools.task_index import read_title

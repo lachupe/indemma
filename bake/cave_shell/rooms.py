@@ -16,6 +16,7 @@ from dataclasses import dataclass, field, replace
 
 from bake.cave_shell import space, tone, ways
 from bake.shared.mapxml import default_map, read_map
+from bake.shared.paths import ROOT
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 
@@ -506,6 +507,23 @@ def sources(edges_path, map_path):
     """The edge table and the map, read once for a run over many caves."""
     with gzip.open(edges_path, "rt") as handle:
         return json.load(handle), read_map(map_path)
+
+
+def owners(table: dict, names: dict, pilot: dict) -> dict:
+    """{room id: (frame, Room)} of the first frame that owns each room (frame_rooms())."""
+    owned = {}
+    for frame, body in table["frames"].items():
+        for k, room in frame_rooms(table, body["rooms"], names, pilot).items():
+            owned.setdefault(k, (frame, room))
+    return owned
+
+
+def floor_rooms(edges_path, map_path, pilot_path=None) -> set:
+    """The ids of the rooms whose floor the shell draws itself (a finish of FINISHES): the room floors leave them to it."""
+    table, names = sources(edges_path, map_path)
+    with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
+        pilot = json.load(handle)
+    return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
 
 
 def open_shafts():

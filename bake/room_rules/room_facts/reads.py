@@ -1,5 +1,5 @@
 """What one room's facts read: every room (and map cell) a rule looks at while it decides for the room, kept with the piece so that an
-edit wakes exactly the rooms that read what it changed (bake/transform_rooms.py wakes()). A memo keeps what its value read and
+edit wakes exactly the rooms that read what it changed (bake/rooms/transform_rooms.py wakes()). A memo keeps what its value read and
 gives it again on a hit, so a room's reads do not depend on which room asked first.
 
 A derived fact of a room (its sky, its floor's terrain) is asked through the world's `facts`: Poured gives the asker everything the

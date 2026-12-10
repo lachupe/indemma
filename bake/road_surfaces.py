@@ -2,7 +2,7 @@
 made of underfoot and how it is kept, decided once here and drawn by the land shader (road_surface.gdshaderinc), which decides nothing.
 
 A road room is a room the land holds that carries a way: ROAD terrain, an exit with MUME's ROAD flag, a trail by its name
-(bake/trail_rooms.py trail_name()), a city's street, or a room whose words say what its way is. Its surface (cover_codecs.ROAD_SURFACES)
+(bake/rooms/trail_rooms.py trail_name()), a city's street, or a room whose words say what its way is. Its surface (cover_codecs.ROAD_SURFACES)
 and condition (ROAD_CONDITIONS), by the first rule that says one:
 
   1. "reading": the land reading's lc-3 `road.surface` (tools/land_fields.py check_road(): a surface whose word is not in its quote is
@@ -211,7 +211,7 @@ def stated_floor(materials):
 
 def is_road_room(room, stored, reading):
     """Whether a room carries a way the land draws: ROAD terrain, a ROAD-flagged exit, a trail name, a city street, or words of its way."""
-    from bake import trail_rooms
+    from bake.rooms import trail_rooms
     if room["terrain"] not in ROAD_TERRAINS:
         return False
     if room["terrain"] in ("ROAD", "CITY") or room.get("road_exit") or trail_rooms.trail_name(room.get("name")):

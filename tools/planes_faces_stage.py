@@ -691,8 +691,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         "%(most).2f)" % report["joined"]["doors"])
     measure("joined")
     lap("join")
-    # no cut through a floor (B7, bake/floor_cuts.py): after every cut writer of the join, before the contract records the files
-    from bake import fall_cliff, floor_cuts
+    # no cut through a floor (B7, bake/rooms/floor_cuts.py): after every cut writer of the join, before the contract records the files
+    from bake import fall_cliff
+    from bake.rooms import floor_cuts
     from bake.shared.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
     levelled = folder.load("heights.json")

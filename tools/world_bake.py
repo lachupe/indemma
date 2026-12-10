@@ -243,7 +243,7 @@ def argument_parser():
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
     parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
-    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.transform_rooms`) wrote: every "
+    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.rooms.transform_rooms`) wrote: every "
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
@@ -1287,7 +1287,13 @@ def write_stage(ctx):
 def planes_stage(ctx):
     """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
-    from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, shipped_edges(args), args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, shipped_edges(args), args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
+    from bake import sites as site_step, play_zones
+    from bake.cave_shell import rooms as shell_rooms
+    from bake.rooms import room_floors
+    edges = shipped_edges(args)
+    site_step.write(args.map, edges, args.out, log)
+    play_zones.write(args.out, log)
+    room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         # The planes-and-faces stage (tools/planes_faces_stage.py): the land solved again tile by tile from the rooms' planes, the faces and the water, the world's files rewritten in place.

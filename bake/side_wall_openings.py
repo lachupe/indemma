@@ -12,7 +12,7 @@ import re
 from collections import defaultdict
 
 from bake import coarse_bodies as cb
-from bake import drawn_sides
+from bake.rooms import drawn_sides
 from bake.shared import vocab
 
 SAID = re.compile(r"\b(openings?|gaps?|breach(?:es)?|arch(?:es|way)?|holes?)\s+(?:in|through)\s+(?:a|an|the|its|this)\s+((?:[\w-]+\s+){0,3})walls?\b")

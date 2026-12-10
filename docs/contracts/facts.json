@@ -2603,7 +2603,7 @@
    "record": "data/floor_kinds.json",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
-    "bake/room_floors.py"
+    "bake/rooms/room_floors.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -3115,7 +3115,7 @@
       "bake/cover_stage.py",
       "bake/instance_rules.py",
       "bake/inputs/readings_sides.py",
-      "bake/room_floors.py",
+      "bake/rooms/room_floors.py",
       "src/runtime/rooms/prop_land.gd",
       "src/runtime/rooms/prop_slots.gd",
       "src/runtime/world/place_cover.gd",
@@ -3786,7 +3786,7 @@
      "paths": [
       "bake/cave_shell/*.py",
       "bake/frame_land.py",
-      "bake/room_floors.py",
+      "bake/rooms/room_floors.py",
       "bake/masonry.py"
      ],
      "allow": [],

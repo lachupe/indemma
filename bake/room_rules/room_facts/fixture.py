@@ -1,5 +1,5 @@
 """The rooms step on a map a Godot test builds in memory (tools/lib/baked_fixture.gd BakedFixture.rooms): its rooms, overlay, layout
-pieces and found facts in, the rooms table out, made by the rooms transformer's own per-room function (bake/transform_rooms.py one())
+pieces and found facts in, the rooms table out, made by the rooms transformer's own per-room function (bake/rooms/transform_rooms.py one())
 on a catalogue read as Catalogue.read() reads a seed.
 
     python3 -m bake.room_rules.room_facts.fixture --in=MAP.json --out=FACTS.json
@@ -16,7 +16,8 @@ import argparse
 import json
 import os
 
-from bake import coarse_bodies, edge_pieces, edges, side_pieces, transform_edges, transform_rooms, way_records
+from bake import coarse_bodies, edge_pieces, edges, side_pieces, transform_edges, way_records
+from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_rows, godot_variant
 from bake.edges import per_room
 from bake.room_rules.room_facts import overlay as overlay_mod

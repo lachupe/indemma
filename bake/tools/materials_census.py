@@ -18,7 +18,7 @@ What the bake and the game DRAW, by who owns the room (bake/cave_shell/rooms.py 
            no hewn texture, no floor but rock;
   kit      a people's wall kit (the built room): its masonry, no ice;
   land     the open land: the face family of a side (bake/face_kinds.py edge_kind(): ICE_FACE words give the `ice` family) and the terrain's
-           paint; the stated floor of every terrain (bake/room_floors.py decide(): the bake writes room_floors.json, the game lays it; the shell's and water's left out;
+           paint; the stated floor of every terrain (bake/rooms/room_floors.py decide(): the bake writes room_floors.json, the game lays it; the shell's and water's left out;
            that file) only on terrain INDOORS and on a CITY street.
 
 Classes (a room once a class per material; each row names the room, its frame, owner, terrain and what it said):
@@ -48,7 +48,7 @@ from bake.shared.paths import ROOT
 from bake.shared import words as W
 from bake.cave_shell import rooms as R
 from bake.cave_shell import tone as T
-from bake import room_floors as RF
+from bake.rooms import room_floors as RF
 
 ICE_ROOM = re.compile(r"\b(?:ice|icy|icicles?|frozen|glaciers?|permafrost|frost\w*|rime)\b", re.I)
 FROZEN_WATER = re.compile(r"\b(?:frozen (?:pools?|ponds?|lakes?|streams?|rivers?|water|brooks?|puddles?|surface)"
@@ -67,7 +67,7 @@ NO_CLASS = {   # materials the game has no class or texture for at all: a model/
 }
 
 
-game_tables = RF.game_tables   # the game's one table of floors it has a texture for (bake/room_floors.py reads it from the file)
+game_tables = RF.game_tables   # the game's one table of floors it has a texture for (bake/rooms/room_floors.py reads it from the file)
 
 
 # --- the rules (pure: tests/test_materials_census.py) ---------------------------------------------------------------------------------
@@ -129,7 +129,7 @@ def classify(said: dict, owner: str, kit: str, terrain: str, tone: str, tables: 
                 out.append(("stated_not_drawn", "pale_rock", "shell tone " + (tone or "none")))
         elif base == "floor":
             kind = material.split(":")[1]
-            laid, why = RF.decide(kind, terrain, owner, tables, hand_streets, R.FINISHES)
+            laid, why = RF.decide(kind, terrain, owner in R.FINISHES, tables, hand_streets)
             if laid:
                 out.append(("met", material, "bake floor " + terrain))
             else:

@@ -6,7 +6,7 @@ Per room and compass side n/e/s/w one entry:
   {"edge": "face", "by": level, "why": text, "nb": id}   closed side, the neighbour is different land: an abrupt face
   {"edge": "open", "why": "no neighbour"}   closed side with no room across
   {"edge": "wall", "why": text}          closed side of a canyon member with no room across (FEAT.227): the canyon's wall, not open land
-The neighbour across a closed side is a room the DRAWN layout puts against that side (bake/drawn_sides.py: where the client draws
+The neighbour across a closed side is a room the DRAWN layout puts against that side (bake/rooms/drawn_sides.py: where the client draws
 the rooms, a hand's moves and squeezed rectangles included, never MMapper's cells; route A, 2026-11-29): a room whose one-way exit
 reaches this side when it stands there, else the one of the same area sharing the longest stretch of the side, else any. A room the
 hand moved away is no neighbour; a side no drawn room touches has none. "What land is it" takes the first level that has both rooms:

@@ -161,12 +161,12 @@
   },
   "rooms": {
    "modules": [
-    "bake.drawn_sides",
-    "bake.floor_cuts",
-    "bake.room_floors",
-    "bake.room_graph",
-    "bake.trail_rooms",
-    "bake.transform_rooms"
+    "bake.rooms.drawn_sides",
+    "bake.rooms.floor_cuts",
+    "bake.rooms.room_floors",
+    "bake.rooms.room_graph",
+    "bake.rooms.trail_rooms",
+    "bake.rooms.transform_rooms"
    ],
    "imports": {}
   },
@@ -282,7 +282,7 @@
     "land_compile"
    ],
    "imports": {
-    "bake.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule"
+    "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule"
    }
   },
   "water": {
@@ -433,7 +433,7 @@
     "bake.surface_paint"
    ],
    "imports": {
-    "bake.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule"
+    "bake.rooms.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule"
    }
   },
   "land_inputs": {

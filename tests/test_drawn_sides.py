@@ -1,4 +1,4 @@
-"""Route A of the land faces (2026-11-29; bake/drawn_sides.py): the land readings and the sides' composition read who stands beside a
+"""Route A of the land faces (2026-11-29; bake/rooms/drawn_sides.py): the land readings and the sides' composition read who stands beside a
 room where the client DRAWS it, never MMapper's cells. Rules on made-up layouts:
   - several narrow rooms drawn against one wide side all stand beside it, and the wide room beside each of them;
   - a room the hand moved stands beside its new neighbours, not its old ones; a local space's rooms touch only each other;
@@ -12,7 +12,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import drawn_sides, side_compose  # noqa: E402
+from bake import side_compose
+from bake.rooms import drawn_sides  # noqa: E402
 import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 from land_world import Room  # noqa: E402

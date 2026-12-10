@@ -947,12 +947,12 @@ def wayin_unrecorded(folder):
 
 
 def verify_land_faces(folder, world, expect):
-    """--verify's land faces census (bake/drawn_sides.py census(), route A 2026-11-29): closed sides with "nothing across" that a drawn
+    """--verify's land faces census (bake/rooms/drawn_sides.py census(), route A 2026-11-29): closed sides with "nothing across" that a drawn
     room touches, room_land neighbours not beside their side where the rooms are drawn, crest members read off their drawn cell. The
     drawn layout is found.json's `bake` (a world baked from a --spaces file is not read: noted). Report only until a bake on route A
     confirms them at 0 (data/count_bands.json land_*)."""
     import gzip
-    from bake import drawn_sides
+    from bake.rooms import drawn_sides
     if world.get("spaces_from", "found") != "found":
         expect.note("land_faces", "land faces: not read (the world was baked from a --spaces file, not found.json)")
         return

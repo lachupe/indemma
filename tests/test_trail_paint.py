@@ -1,5 +1,5 @@
 """FIX.500: a trail room is painted with a trail, whatever its terrain and its exits' ROAD flags; a way between two trail rooms that do not
-meet is painted over the land between; a HILLS room whose words say grass shows grass (bake/trail_rooms.py, surface_paint._edge_lines()).
+meet is painted over the land between; a HILLS room whose words say grass shows grass (bake/rooms/trail_rooms.py, surface_paint._edge_lines()).
 
 Rules on made-up rooms, and one contract over the map when it is on this machine: no trail-named room of the land without a trail painted
 at its end of a walked way (the map's grid, the bake's own pairing; no baked file is read)."""
@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from bake.shared import paths as store_paths  # noqa: E402
 from bake import surface_paint as sp  # noqa: E402
-from bake import trail_rooms as tr  # noqa: E402
+from bake.rooms import trail_rooms as tr  # noqa: E402
 from bake.surface_corridors import walked_pairs  # noqa: E402
 from bake.surface_plates import RectIndex  # noqa: E402
 from bake.shared.surface_recipe import CLASS_OF  # noqa: E402

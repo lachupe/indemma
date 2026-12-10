@@ -98,10 +98,10 @@ def inputs(map, work, facts_out=None):
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
     layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
                     "--front-stairs=%s" % front_stairs_file(work)]
-    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
+    rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/inputs/folk.py)", people),
             ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms), ("edges: every side one edge with its kind", edges),
-            ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),
             ("bake facts: settle input and census (story off)", godot)]
 
 
