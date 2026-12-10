@@ -1,4 +1,5 @@
 """A file a run writes before it reads it is its own output, not an input (bake/shared/reads.py, PERF.91 B4): reading it back is not a read."""
+import importlib
 import os
 import sys
 import tempfile
@@ -39,3 +40,19 @@ class Created(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ImportListings(unittest.TestCase):
+    def test_the_listing_of_a_namespace_packages_folder_is_no_read(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = os.path.realpath(root)
+            name = "nsfix_%d" % os.getpid()
+            os.makedirs(os.path.join(root, name))
+            with open(os.path.join(root, name, "leaf.py"), "w") as handle:
+                handle.write("VALUE = 1\n")
+            sys.path.insert(0, root)
+            self.addCleanup(sys.path.remove, root)
+            self.addCleanup(lambda: [sys.modules.pop(n) for n in list(sys.modules) if n.startswith(name)])
+            importlib.import_module(name + ".leaf")
+            self.assertTrue(reads.ignored(os.path.join(root, name), "l"))
+            self.assertFalse(reads.ignored(os.path.join(root, name), "f"))

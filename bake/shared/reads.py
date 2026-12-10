@@ -166,7 +166,9 @@ def machinery():
 
 
 def _imports_from(path):
-    return path in sys.path or os.path.isfile(os.path.join(path, "__init__.py"))
+    if path in sys.path or os.path.isfile(os.path.join(path, "__init__.py")):
+        return True
+    return any(path in list(getattr(module, "__path__", None) or ()) for module in list(sys.modules.values()))
 
 
 def ignored(path, kind="f", held=None):
