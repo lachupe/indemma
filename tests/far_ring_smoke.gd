@@ -194,7 +194,7 @@ func either_or_none(window: MapWindow) -> Array[String]:
 		return wrong
 	for id: String in horizon.indices:
 		var rung: int = window.ladder.rung_of(id)
-		if horizon.draws(id) == window.views.has(id) or (window.views.has(id) and rung < RoomLadder.SHELL):
+		if horizon.draws(id) == window.views.has(id) or (window.views.has(id) and rung < MapRoomView.RUNG_SHELL):
 			wrong.append("%s:%s%s%d" % [id, "d" if horizon.draws(id) else "-", "v" if window.views.has(id) else "-", rung])
 	return wrong
 

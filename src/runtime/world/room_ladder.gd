@@ -1,10 +1,6 @@
 class_name RoomLadder
 extends RefCounted
 
-const NONE: int = 0
-const FAR: int = 1
-const SHELL: int = 2
-const PROPS: int = 3
 
 const PROPS_PIECES: int = 3
 const AHEAD_ORDER: float = 1.0e9
@@ -31,7 +27,7 @@ class Tail:
 
 	func _process(_delta: float) -> void:
 		var window: MapWindow = ladder.window
-		if window.layout_pending or window.catalogue == null or window._refreshed_frame == Engine.get_process_frames():
+		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
 		var left: int = window.budget.take(MapWindow.FILL, MapWindow.PRIORITY_FILL)
@@ -42,6 +38,8 @@ class Tail:
 		window.budget.close_spent()
 
 var window: MapWindow
+var resting_pool: RestingPool
+var reach_preload: ReachPreload
 var _building: Dictionary[String, Piecework] = {}
 var _ahead: Array[Piecework] = []
 var _props: Array[int] = []
@@ -53,11 +51,15 @@ var cancelled: int = 0
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
+func unlink() -> void:
+	resting_pool = null
+	reach_preload = null
+
 func rung_of(id: String) -> int:
 	var view: MapRoomView = window.views.get(id)
 	if view != null and is_instance_valid(view):
 		return view.rung
-	return FAR if window.horizon.draws(id) else NONE
+	return MapRoomView.RUNG_FAR if window.horizon.draws(id) else MapRoomView.RUNG_NONE
 
 func building(id: String) -> bool:
 	return _building.has(id)
@@ -83,11 +85,11 @@ func props_waiting() -> int:
 func step(until: int) -> Array[String]:
 	var woken: Array[String] = []
 	while until < 0 or Time.get_ticks_usec() < until:
-		var wake_now: Array[String] = window.resting_pool.wake_some(until)
+		var wake_now: Array[String] = resting_pool.wake_some(until)
 		woken.append_array(wake_now)
 		if not wake_now.is_empty():
 			continue
-		if (not window.resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
+		if (not resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
 		if _build_piece(false):
 			continue
@@ -114,7 +116,7 @@ func settle() -> Array[String]:
 		while _build_piece(true):
 			pass
 		window.plans.finish_all()
-		woken.append_array(window.resting_pool.wake_some(-1, true))
+		woken.append_array(resting_pool.wake_some(-1, true))
 		while _props_piece(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
@@ -132,7 +134,7 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	window.finish_shell(job.view)
 	for piece: int in range(PROPS_PIECES):
 		window.props_piece(job.view, piece)
-	job.view.rung = PROPS
+	job.view.rung = MapRoomView.RUNG_PROPS
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:
@@ -198,7 +200,7 @@ func _next_job(ahead: bool) -> Piecework:
 		return job
 	while ahead and not _ahead.is_empty():
 		var job: Piecework = _ahead[0]
-		if job.made or window.reach_preload.wants_ahead(job.id) or job.view != null:
+		if job.made or reach_preload.wants_ahead(job.id) or job.view != null:
 			return job
 		_ahead.pop_front()
 		cancelled += 1
@@ -223,14 +225,14 @@ func _build_piece(ahead: bool) -> bool:
 			_made(job)
 		else:
 			plans.leave()
-	_note_piece(job.id, SHELL, started)
+	_note_piece(job.id, MapRoomView.RUNG_SHELL, started)
 	return true
 
 func _make(job: Piecework, collect: bool) -> void:
 	var view: MapRoomView = window.make_view(job.id, job.frame)
 	job.view = view
 	if collect:
-		view.soil_near = window.resting_pool.soil_shared()
+		view.soil_near = resting_pool.soil_shared()
 		window.plans.begin(view, not job.ahead, job.first)
 		window.plans.enter(view)
 	view.begin_build(window.catalogue, window.overlay, job.id, window.buildings)
@@ -261,7 +263,7 @@ func _props_piece(window_only: bool) -> bool:
 	while not _props.is_empty():
 		var key: int = _nearest_props()
 		var view: MapRoomView = instance_from_id(key) as MapRoomView
-		if view == null or view.rung != SHELL or not view.is_inside_tree():
+		if view == null or view.rung != MapRoomView.RUNG_SHELL or not view.is_inside_tree():
 			_props.erase(key)
 			_props_step.erase(key)
 			continue
@@ -270,9 +272,9 @@ func _props_piece(window_only: bool) -> bool:
 		var started: int = Time.get_ticks_usec()
 		var piece: int = _props_step[key]
 		window.props_piece(view, piece)
-		_note_piece(view.id, PROPS, started)
+		_note_piece(view.id, MapRoomView.RUNG_PROPS, started)
 		if piece + 1 >= PROPS_PIECES:
-			view.rung = PROPS
+			view.rung = MapRoomView.RUNG_PROPS
 			_props.erase(key)
 			_props_step.erase(key)
 		else:

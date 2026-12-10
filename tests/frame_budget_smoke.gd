@@ -508,7 +508,7 @@ func check_gradual_reload() -> void:
 	var fewest: int = count
 	var lids_fewest: int = lids
 	for _frame: int in range(600):
-		if window.drawn_whole() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty():
+		if window.drawn_whole() and window.stale_count() == 0 and window.roofing.stale_roofs.is_empty():
 			break
 		await process_frame
 		var shown: int = 0
@@ -534,7 +534,7 @@ func check_gradual_reload() -> void:
 	window.reload_visuals(false, true)
 	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
 	window.reload_visuals()
-	check(window.views.is_empty() and window._stale.is_empty() and window.pending[0] == window.current,
+	check(window.views.is_empty() and window.stale_count() == 0 and window.pending[0] == window.current,
 		"the whole reload takes the rooms down at once, the body's room first to be built again (%d)" % window.views.size())
 	window.queue_free()
 	await process_frame

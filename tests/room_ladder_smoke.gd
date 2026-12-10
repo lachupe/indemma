@@ -27,7 +27,7 @@ func check_order(window: MapWindow) -> void:
 		before[id] = true
 	window.refresh(body)
 	check(window.pending.size() > 1 and window.pending[0] == body, "the body's room leads the ladder's queue: %s" % [window.pending.slice(0, 3)])
-	check(not window.views.has(body) or window.ladder.rung_of(body) >= RoomLadder.SHELL,
+	check(not window.views.has(body) or window.ladder.rung_of(body) >= MapRoomView.RUNG_SHELL,
 		"the step frame builds no room whole: the body's room is drawn only once its shell is laid")
 	var first_shell: String = ""
 	var props_early: Array[String] = []
@@ -41,9 +41,9 @@ func check_order(window: MapWindow) -> void:
 			if before.has(id):
 				continue
 			var rung: int = window.ladder.rung_of(id)
-			if first_shell.is_empty() and rung >= RoomLadder.SHELL:
+			if first_shell.is_empty() and rung >= MapRoomView.RUNG_SHELL:
 				first_shell = id
-			if rung >= RoomLadder.PROPS and not at_props.has(id):
+			if rung >= MapRoomView.RUNG_PROPS and not at_props.has(id):
 				at_props[id] = true
 				if not window.pending.is_empty():
 					props_early.append(id)
@@ -76,11 +76,11 @@ func check_cancel(window: MapWindow) -> void:
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []
 	for id: String in window.views:
-		if window.ladder.rung_of(id) != RoomLadder.PROPS:
+		if window.ladder.rung_of(id) != MapRoomView.RUNG_PROPS:
 			wrong.append(id)
 	check(wrong.is_empty(), "a settled window holds every room at its props rung: %s" % [wrong])
 	var far: Array[String] = []
 	for id: String in window.horizon.indices:
-		if not window.views.has(id) and window.horizon.draws(id) and window.ladder.rung_of(id) != RoomLadder.FAR:
+		if not window.views.has(id) and window.horizon.draws(id) and window.ladder.rung_of(id) != MapRoomView.RUNG_FAR:
 			far.append(id)
 	check(far.is_empty(), "a room the distant map draws is at the far rung: %s" % [far])

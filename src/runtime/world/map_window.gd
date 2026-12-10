@@ -180,6 +180,8 @@ func take_budget(handed: FrameBudget) -> void:
 		mark.budget = handed
 
 func link_subsystems() -> void:
+	ladder.resting_pool = resting_pool
+	ladder.reach_preload = reach_preload
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -194,7 +196,7 @@ func link_subsystems() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for sub: Variant in [reach_preload, resting_pool, local_spaces, roofing, wall_fade]:
+		for sub: Variant in [reach_preload, resting_pool, local_spaces, roofing, wall_fade, ladder]:
 			sub.unlink()
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
@@ -510,7 +512,7 @@ func stream(delta: float) -> void:
 	_budget_wait -= delta
 	if _budget_wait <= 0.0 and follow_memory and catalogue != null:
 		follow_budget()
-	var stepped: bool = _refreshed_frame == Engine.get_process_frames()
+	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
 	budget.begin_frame(frame_mode(stepped))
 	var changed: Array[String] = []
@@ -714,6 +716,12 @@ var _stale: Dictionary[String, bool] = {}
 
 func stale(id: String) -> bool:
 	return _stale.has(id)
+
+func stale_count() -> int:
+	return _stale.size()
+
+func stepped_now() -> bool:
+	return _refreshed_frame == Engine.get_process_frames()
 
 func erase_view(id: String) -> void:
 	views.erase(id)
@@ -1369,7 +1377,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 	return mass
 
 func retire(view: MapRoomView) -> void:
-	view.rung = RoomLadder.NONE
+	view.rung = MapRoomView.RUNG_NONE
 	plans.forget(view)
 	local_spaces.room_retired()
 	view.visible = false
@@ -1445,7 +1453,7 @@ func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
 	view.overhead = over_head(view.id)
-	view.rung = RoomLadder.SHELL
+	view.rung = MapRoomView.RUNG_SHELL
 	FrameBudget.end(&"room.shell")
 	if queue_props:
 		ladder.add_props(view)
