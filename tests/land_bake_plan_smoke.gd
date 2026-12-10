@@ -20,7 +20,7 @@ func levels_at(detail_texels: int, only: int = -1) -> Array[LandBakePlan.LevelSt
 			for i: int in range(chunks):
 				queue[FIRST + Vector2i(i, j)] = true
 		made.append(LandBakePlan.LevelState.new(queue, Vector2(FIRST) + Vector2(chunks, chunks) * 0.37, chunks,
-			LandBakeScript.CHUNK, LandBakeScript.chunk_subdivisions(index, detail_texels) + 1, LandBakeScript.level_passes(index),
+			LandBakeScript.CHUNK, LandBakeScript.chunk_segments(index, detail_texels), LandBakeScript.PASSES,
 			LandBakePlan.Cost.new()))
 	return made
 
@@ -203,7 +203,6 @@ func region_rules() -> void:
 	near_rules()
 	order_rules()
 	conversion_rules()
-	far_near_rules()
 
 func square_round(centre: Vector2, units: float, unit: float) -> Vector2i:
 	return Vector2i(floori((centre.x - units / 2.0) / unit), floori((centre.y - units / 2.0) / unit))
@@ -243,43 +242,12 @@ func conversion_rules() -> void:
 				var got: Array[Vector2i] = LandBakePlan.units_touched(first, across, unit, held, region, LandBakePlan.CHANGE_REACH)
 				check(got.has(unit_of(middle, unit)), "a level %.0f units across: the unit holding a changed room's middle is queued" % units)
 
-func far_near_rules() -> void:
-	var far: int = LandBakeScript.NEAR_LEVELS
-	var units: float = LandBakeScript.LEVEL_UNITS[far]
-	var across: int = LandBakeScript.level_chunks(far, 1024)
-	var unit: float = units * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(far, 1024))
-	var origin := Vector3i(30, 40, 0)
-	var before := Vector4(-18.0, 88.0, 96.0, 1.0)
-	var after := Vector4(7.0, 88.0, 96.0, 1.0)
-	var camera_cell := Vector2(after.x + 48.0, after.y - 48.0)
-	var camera := Vector2((camera_cell.x - origin.x) * Grid.SIZE, -(camera_cell.y - origin.y) * Grid.SIZE)
-	var first: Vector2i = square_round(camera, units, unit)
-	var held: Array[Vector2i] = square_units(first, across)
-	var region: Array[Rect2] = []
-	for cells: Rect2 in LandHeight.near_changed(before, after):
-		region.append(WorldTerrainScript.cells_xz(cells, origin))
-	var got: Array[Vector2i] = LandBakePlan.units_touched(first, across, unit, held, region, LandBakePlan.CHANGE_REACH)
-	var missed: int = 0
-	for j: int in range(200):
-		for i: int in range(200):
-			var cell := Vector2(camera_cell.x - 64.0 + float(i) * 0.64, camera_cell.y - 64.0 + float(j) * 0.64) + Vector2(0.07, 0.11)
-			if is_equal_approx(LandHeight.near_weight(before, cell), LandHeight.near_weight(after, cell)):
-				continue
-			var xz := Vector2((cell.x - origin.x) * Grid.SIZE, -(cell.y - origin.y) * Grid.SIZE)
-			var at: Vector2i = unit_of(xz, unit)
-			if Rect2i(first, Vector2i(across, across)).has_point(at) and not got.has(at):
-				missed += 1
-	check(missed == 0, "a level larger than the near window: every unit holding a point whose near weight changed is queued (%d missed)" % missed)
-	check(not got.is_empty() and got.size() < held.size(),
-		"a level larger than the near window: a re-centre queues the strips' units (%d), not the level (%d)" % [got.size(), held.size()])
-	check(not got.has(unit_of(camera, unit)), "the unit under the camera, deep inside both windows, is not queued")
-
 func measured_levels(queues: Array[Dictionary]) -> Array[LandBakePlan.LevelState]:
 	var made: Array[LandBakePlan.LevelState] = []
 	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 		var queue: Dictionary = queues[index] if index < queues.size() else {}
 		var level := LandBakePlan.LevelState.new(queue, Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
-			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakeScript.level_passes(index), LandBakePlan.Cost.new())
+			LandBakeScript.chunk_segments(index, 1024), LandBakeScript.PASSES, LandBakePlan.Cost.new())
 		LandBakePlan.measured(level, 1, 0.5)
 		LandBakePlan.measured(level, 1, 0.5)
 		made.append(level)

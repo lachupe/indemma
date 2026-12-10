@@ -152,3 +152,35 @@ class Records(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Queue(unittest.TestCase):
+    def test_the_kind_of_a_job_comes_from_its_command(self):
+        for command, kind in (("tools/land_package.sh s1", "bake"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "tests"),
+                              ("python3 -m unittest tests.x", "tests"), ("tools/verify_tickets.py capture", "screenshots"),
+                              ("tools/release.sh", "bake"), ("du -sh", "other")):
+            self.assertEqual(status_board.kind_of(command), kind, command)
+
+    def board(self, events: list[dict], jobs: list[dict]) -> dict:
+        goals = "| Goal | Tickets |\n|---|---|\n| **Stabilize** | FIX.1 |\n"
+        return {"records": [record("FIX.1"), record("FIX.2")], "branches": [], "goals": goals, "bake_track": "FIX.2",
+                "events": events, "machines": [{"machine": "one", "at": ago(0), "sessions": [{"id": "s1", "name": "Caves"}], "jobs": jobs}]}
+
+    def test_running_and_waiting_are_longest_first_and_a_job_without_a_session_is_unknown(self):
+        jobs = [{"name": "a", "minutes": 5, "what": "tools/quick_gate.sh", "session": "s1", "branch": "fix/FIX.1-x"},
+                {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
+                {"name": "c", "minutes": 9, "what": "tools/land_package.sh p", "branch": "fix/FIX.2-y", "waiting": True}]
+        found = status_board.queue(self.board([], jobs), NOW)
+        self.assertEqual([i["what"].split(":")[0] for i in found["in progress"]], ["b", "a"])
+        first, second = found["in progress"]
+        self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
+        self.assertEqual((second["session"], second["kind"], second["tickets"], second["track"], second["about"]),
+                         ("Caves", "tests", ["FIX.1"], "Stabilize", "a title"))
+        self.assertEqual([(i["kind"], i["track"]) for i in found["waiting"]], [("bake", "bake track")])
+
+    def test_only_the_last_landings_are_shown_newest_first(self):
+        events = [event("landed", 10 - n, branch=f"fix/FIX.{n}", landed="b" * 40) for n in range(8)]
+        found = status_board.queue(self.board(events, []), NOW)["landed"]
+        self.assertEqual(len(found), status_board.LANDED_SHOWN)
+        self.assertEqual(found[0]["tickets"], ["FIX.7"])
+        self.assertEqual([i["hours"] for i in found], sorted(i["hours"] for i in found))

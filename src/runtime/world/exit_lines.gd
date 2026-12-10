@@ -307,9 +307,7 @@ func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:
 	var point := Vector3.ZERO
 	if not anchor.is_empty():
 		point = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) if anchor.has("way") else WayShape.point(anchor)
-		point.y = 0.0
-		if window.views.has(id) and _catalogue.layout.ground.has_land():
-			point.y = float(window.views[id].get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
+		point.y = float(anchor.get(WayShape.FLOOR_RISE, 0.0))
 	if not window.views.has(id):
 		_wells[key] = point
 	return point
@@ -435,6 +433,8 @@ func vertex(point: Vector3, along: Vector3, offset: Vector2, alpha: float, side:
 static func shader_code(through: bool) -> String:
 	return """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled%s;
+
+#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 colour : source_color = vec4(0.86, 0.73, 0.47, 1.0);
 uniform vec4 edge_colour : source_color = vec4(0.16, 0.13, 0.09, 0.5);

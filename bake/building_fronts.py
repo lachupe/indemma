@@ -1257,7 +1257,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     surface = world.load(world.load("world.json")["surface"]["document"])
     built = house_faults.built_houses(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("models") or {}, plates)
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
-    rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.records_of(heights["rooms"]),
+    rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.states(desolation.record()[0]),
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses, people)
     rows, unseated = entrance_fronts.split_unseated(rows)       # a look way no seat holds keeps its piece but gets no row: the game draws it as it did
     doc = write(world.load(ml.SEATS), rows)

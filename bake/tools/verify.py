@@ -423,6 +423,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
         run("open_sides", lambda: verify_open_sides(folder, w.fine(), w.world(), expect))
         run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect))
         run("water_verdict", lambda: verify_water_verdict(folder, expect, sheets))
+        run("far_levels", lambda: verify_far_levels(folder, expect))
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
@@ -683,6 +684,21 @@ def verify_planes_tiles(folder, expect):
         return
     solved, failed = status
     expect(not failed, "planes tiles: %d solved, %d failed (kept the land they had) %s" % (solved, len(failed), failed[:12]), "planes_tiles")
+
+
+def verify_far_levels(folder, expect, store_file=None):
+    from bake import far_levels_file as flf
+    from bake import far_packed, tile_pieces
+    from bake.store import store_path
+    present = os.path.exists(os.path.join(folder, flf.PART_NAME % 0))
+    expect(present, "far levels: no %s: the game draws open sea past the near levels (python3 -m bake.far_levels RELEASE)" % (flf.PART_NAME % 0), "far_levels")
+    if not present:
+        return
+    _levels, blobs = flf.read(folder)
+    path = store_file or store_path()
+    kind = "%s.tile" % far_packed.PACKED
+    astray = [far_packed.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, far_packed.tile_name(key)) != blobs[key]]
+    expect(not astray, "far levels: %d tiles, %d not the store's %s pieces %s" % (len(blobs), len(astray), kind, astray[:8]), "far_levels")
 
 
 def verify_canyon_exits(folder, expect):

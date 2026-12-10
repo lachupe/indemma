@@ -83,7 +83,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 2 and (y == 0 or y == 4) else 10.0 if (x == 40 or x == 60 or x == 70) and y == 0 else 0.0)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 20.0 if x == 2 and (y == 0 or y == 4) else 10.0 if (x == 40 or x == 60 or x == 70) and y == 0 else 0.0)
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var steep: PathRecord = layout.path_of("500", "east")
@@ -153,7 +153,7 @@ func run() -> void:
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),
 		"on: the sideways climb's arms on the sides its course crosses: %s %s" % [MapPresentation.roads(map, overlay, "520"), MapPresentation.roads(map, overlay, "521")])
 	var cells: Array[Vector2i] = []
-	for row: GroundPath in GroundPath.rows(map, layout):
+	for row: GroundPath in GroundPath.rows(layout.room_rows):
 		cells.append_array(row.cells)
 	check(Vector2i(1, 0) in cells and Vector2i(1, 4) in cells and Vector2i(41, 0) in cells, "on: the land paints their free cells: %s" % [cells])
 	var pieces: Array[Dictionary] = PathClimbPieces.pieces(map, overlay, "500")

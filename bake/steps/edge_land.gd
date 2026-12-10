@@ -46,21 +46,7 @@ func run() -> void:
 	done(0)
 
 static func answer_of(catalogue: MapCatalogue, question: String) -> Variant:
-	var layout: MapLayout = catalogue.layout
 	var parts: PackedStringArray = question.split("|")
-	if parts.size() != 4 or not parts[2].is_valid_int() or not catalogue.rooms.has(parts[1]):
+	if parts.size() != 4 or parts[0] != LandAsk.FACE or not parts[2].is_valid_int() or not catalogue.rooms.has(parts[1]):
 		return null
-	var id: String = parts[1]
-	var side: int = int(parts[2])
-	match parts[0]:
-		LandAsk.BANK:
-			return LandAsk.land_bank(layout, id, side, Array(parts[3].split(",", false)))
-		LandAsk.FACE:
-			return MapPresentation.raised_face(catalogue, id, side, layout)
-		LandAsk.LAND, LandAsk.SEA:
-			var xy: PackedStringArray = parts[3].split(",")
-			if xy.size() != 2:
-				return null
-			var cell := Vector3i(int(xy[0]), int(xy[1]), 0)
-			return LandAsk.land_land_at(layout, cell) if parts[0] == LandAsk.LAND else LandAsk.land_sea_at(layout, cell)
-	return null
+	return MapPresentation.raised_face(catalogue, parts[1], int(parts[2]), catalogue.layout)

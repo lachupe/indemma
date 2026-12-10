@@ -71,7 +71,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 			if taken.any(func(shared: Vector2) -> bool: return shared.x <= middle and middle <= shared.y):
 				continue
 			var across: Vector3i = RectIndex.cell_at((Vector2(line, middle) if side % 2 == 0 else Vector2(middle, line)) + normal * ElevationRead.PROBE, storey)
-			if layout.covered(MapLayout.WORLD, across) or layout.ground.at_cell(across) <= 0.5:
+			if layout.covered(MapLayout.WORLD, across) or not LandRead.cell_land(layout, across):
 				continue
 			if not open.is_empty() and absf(open.back().y - cuts[k]) <= MapLayout.RECT_EPSILON:
 				open[open.size() - 1] = Vector2(open.back().x, cuts[k + 1])
@@ -100,7 +100,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 		var beyond: Vector2 = point + Vector2(corner) * ElevationRead.PROBE
 		var there: Vector3i = RectIndex.cell_at(beyond, storey)
 		if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, storey, beyond).is_empty() \
-				or layout.covered(MapLayout.WORLD, there) or layout.ground.at_cell(there) <= 0.5:
+				or layout.covered(MapLayout.WORLD, there) or not LandRead.cell_land(layout, there):
 			continue
 		var across_x: bool = not open_land(layout, storey, point + Vector2(corner.x, -corner.y) * ElevationRead.PROBE)
 		var across_y: bool = not open_land(layout, storey, point + Vector2(-corner.x, corner.y) * ElevationRead.PROBE)
@@ -143,7 +143,7 @@ static func open_land(layout: MapLayout, storey: int, at: Vector2) -> bool:
 	if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, storey, at).is_empty():
 		return false
 	var cell: Vector3i = RectIndex.cell_at(at, storey)
-	return not layout.covered(MapLayout.WORLD, cell) and layout.ground.at_cell(cell) > 0.5
+	return not layout.covered(MapLayout.WORLD, cell) and LandRead.cell_land(layout, cell)
 
 static func cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedColorArray:
 	if not BuildClock.on:
@@ -347,7 +347,7 @@ static func land_sides_of(layout: MapLayout, cell: Vector3i, claimed: Dictionary
 		for share: float in [-0.25, 0.0, 0.25]:
 			var at: Vector2 = Vector2(cell.x, cell.y) + normal * (0.5 + ElevationRead.PROBE) + along * share
 			if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, cell.z, at).is_empty() \
-					or layout.ground.at_cell(RectIndex.cell_at(at, cell.z)) <= 0.5:
+					or not LandRead.cell_land(layout, RectIndex.cell_at(at, cell.z)):
 				open = false
 				break
 		if open:
@@ -396,7 +396,7 @@ static func owner(catalogue: MapCatalogue, cell: Vector3i, memo: Dictionary = {}
 	var room: String = ground_room(layout, MapLayout.WORLD, cell)
 	if not room.is_empty():
 		return [GroundKinds.ROOM, room]
-	if layout.has_land() and layout.ground.at_cell(cell) > 0.5:
+	if LandRead.cell_land(layout, cell):
 		return [GroundKinds.OPEN, ""]
 	return [GroundKinds.NONE, ""]
 

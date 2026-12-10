@@ -44,7 +44,7 @@ func made_up() -> Array:
 	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
 	var overlay := MapOverlay.new()
 	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
-	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return 3.0 + (2.0 * DROP if Vector2i(x, y) in upper else 0.0))
+	BakedFixture.land(map.layout, func(x: int, y: int) -> float: return 3.0 + (2.0 * DROP if Vector2i(x, y) in upper else 0.0))
 	overlay.set_room_entry("1", fall_entry())
 	overlay.set_room_entry("3", fall_entry())
 	overlay.set_room_entry("5", fall_entry())

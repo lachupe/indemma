@@ -1,57 +1,6 @@
 # ticket: P.15
 extends SceneTree
 
-# Where a frame goes (TODO P.15, the frame-cost round of 2026-10-07): at a fixed room and the play camera, once the
-# view has settled, the frame's time (wall, the renderer's CPU, the GPU), primitives, draw calls and objects, then
-# the same with one class of thing switched off at a time, as a table. Run off screen on the real GPU, never on the
-# user's display:
-#
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=DIR --method=mobile --size=1920x1080 --expect=Intel \
-#       --done='^FC done' -- --script res://tools/frame_cost_probe.gd -- --map=$(tools/store_paths.py map) \
-#       --rooms=117089,118141 [--settle=4] [--measure=3] [--only=base,sun_shadow_off,...] [--census=40] [--zoom=150]
-#       [--enter=117184] [--fps] [--limit=900] [--render-scale=0.75] [--alpha]
-#       [--alt-shader=res://a.gdshader[,res://b.gdshader]] [--shot=DIR] [--props=near|normal|far]
-#
-# --render-scale=S: the root viewport's 3D drawn at the share S (RenderScale.choose(): FSR 1 below 1.0 on
-# Forward+, bilinear on Mobile and Compatibility), the game's own flag; without it the probe draws at 1.0 (its
-# user:// is the run's own, so no saved choice reaches it). The `FC project` line gives the scale and the mode.
-#
-# --rooms: local room ids, each measured in turn (the body relocated there). --enter=<id>: after the LAST room of
-# --rooms has settled, a step into that room (an instance's room from its door room) which is then what is measured.
-# --zoom: the orbit camera's size instead of the play zoom. --fps: first person. --census=N: the N heaviest groups
-# of what is drawn, by the scripts above each node and its name.
-# --alt-shader: another version of the floor's shader (TODO P.16): every material drawn with terrain.gdshader or
-# terrain_land.gdshader (and with
-# terrain_cliff.gdshader, the second path) is switched to it for the row `alt_shader`, A-B-A as the others, so that two
-# versions of the shader are timed in one run under one GPU clock; both are compiled before the base is measured.
-# --alt-repeat=N: that row N times, for a median of the pairs when the clock moves.
-# --alt-land=res://x.gdshader: the same for the land's rings (world_terrain.gdshader), in the row `alt_shader`.
-# --bake: the game's own land bake at --bake-detail=low|medium|high (Graphics > Land detail; without --bake the probe sets
-# it off), the rows live_ring0 (ring 0 held live, rings 1-7 baked), baked_ring0, live_far (rings 1-7 held live, ring 0
-# baked) and baked_far (all from the bake) alternating, --bake-repeat=N times.
-# surf_mountain_off, surf_ground_off, surf_both_off: the land's picture surfaces off (land_surfaces()), every run.
-# fine_off: Graphics > Fine ground off for the row (fine_ground()), --fine-repeat=N times; with --shot also DIR/<room>-fine_off.png.
-# The shots are taken with the HUD hidden.
-# --land-mesh=4|adaptive|2|1: ring 0's cut (Graphics > Land mesh).
-# --sky-clouds=flat|volumetric: Graphics > Sky clouds for the run (FEAT.378); one run each, the rows compared across runs.
-# --sky=clear|cloudy|rain|storm|...: the Sky menu's weather preview the run is measured under (clear unless given).
-# --mesh-rows [--mesh-repeat=N]: rows mesh_4 and mesh_2, Land mesh switched from --land-mesh for the row (land_mesh()).
-# borders_off: the natural barrier sides (hedges, banks, rocks, growth: the nodes under a frame in the group RoomBorders.BARRIER, the
-# class `borders`) hidden for the row; the census line class=borders gives their nodes, instances and triangles, and the row's
-# draws / vis_draws against the base's give the draw calls (FEAT.91 package 1, docs/tasks/natural-separators/BASELINE.md).
-# --wireframe: with --shot, also DIR/<room>-wire.png, the view drawn as wireframe.
-# --shot=DIR: the view saved as DIR/<room>-base.png after the base, DIR/<room>-alt.png with --alt-shader or --alt-land,
-# DIR/<room>-baked.png with --bake.
-#
-# Every switch works on the RenderingServer's instance (hidden, or casting no shadow) and is put back from the node,
-# so nothing in the tree changes and no class of thing drags its children along. The classes are told by the scripts
-# above a node and by its name (classify()): keep it in step with the scene. `base` is measured first, in the middle
-# and last; the spread between the three is the noise the other rows must beat (the GPU's clock moves under the
-# balanced power profile). A row's cost is base minus the row: what the frame gets back with the class gone, which
-# is not the same as what it costs alone (a class hidden uncovers what was behind it).
-#
-# Lines: `FC room=... row=... wall=.. cpu=.. gpu=.. prims=.. vis_prims=.. shadow_prims=.. draws=.. vis_draws=..
-# shadow_draws=.. objects=.. n=..` (medians over the frames of --measure seconds), `FC census ...`, `FC levels ...`, `FC done`.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -393,7 +342,7 @@ func find_alt() -> void:
 	if paths.size() > 1:
 		alts["res://src/runtime/world/shaders/terrain_cliff.gdshader"] = load(paths[1])
 	if not HeadlessWorld.argument("alt-land", "").is_empty():
-		alts["res://src/runtime/world/shaders/world_terrain.gdshader"] = load(HeadlessWorld.argument("alt-land"))
+		alts["res://src/runtime/world/shaders/world_terrain_sampled.gdshader"] = load(HeadlessWorld.argument("alt-land"))
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
@@ -526,11 +475,6 @@ func land_mesh(cut: String) -> void:
 		await bake_land()
 	print("FC land_mesh %s" % cut)
 
-## Ring 0 from the bake (true) or held live (false, for the rows beside it: base_pair), until the next call.
-func baked_rings(near: bool, far: bool) -> void:
-	app.world_terrain.land_bake.held_live = not (near and far)
-	app.world_terrain.land_bake.draw_from_levels(near, far)
-
 ## Graphics > Fine ground, as the dialog sets it (WorldTerrain hands it to the rings each frame).
 func fine_ground(on: bool) -> void:
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY], on)
@@ -656,11 +600,6 @@ func measure_room() -> void:
 					rows.append(["mesh_%s" % cut, land_mesh.bind(cut), land_mesh.bind(was)])
 	if HeadlessWorld.flag("bake"):
 		await bake_land()
-		for repeat: int in range(int(HeadlessWorld.argument("bake-repeat", "1"))):
-			rows.append(["live_ring0", baked_rings.bind(false, true), baked_rings.bind(true, true)])
-			rows.append(["baked_ring0", func() -> void: pass, func() -> void: pass])
-			rows.append(["live_far", baked_rings.bind(true, false), baked_rings.bind(true, true)])
-			rows.append(["baked_far", func() -> void: pass, func() -> void: pass])
 	rows.append(["rings_outer_hidden", land_rings.bind(false, false), land_rings.bind(false, true)])
 	rows.append(["hud_hidden", func() -> void: set_canvas(false), func() -> void: set_canvas(true)])
 	rows.append(["all_geometry_hidden", func() -> void:
@@ -713,12 +652,6 @@ func measure_room() -> void:
 		await shot("fine_off")
 		fine_ground(true)
 		await wait(1.0)
-		if app.world_terrain.land_bake != null:
-			baked_rings(true, true)
-			await wait(1.0)
-			await shot("baked")
-			baked_rings(false, false)
-			await wait(1.0)
 	for row: Array in rows:
 		var label: String = row[0]
 		if not only.is_empty() and not (label.get_slice("(", 0) in only):

@@ -116,6 +116,23 @@ fi
 mkdir -p "$dir/queue"
 dir="$(cd "$dir" && pwd)"
 
+nested=() inside=0
+if (( $# && ! show_limit && ! package_status )) && [[ "${GODOT_SLOT_HELD:-}" =~ ^[0-9]+(\ [0-9]+)*$ ]]; then
+  inside=1
+  for i in $GODOT_SLOT_HELD; do
+    exec {fd}>> "$dir/slot.$i"
+    flock -n "$fd" && inside=0
+    exec {fd}>&-
+  done
+  if (( inside )); then
+    if (( ! exclusive )) || [[ -n "$package" ]]; then
+      echo "godot_slot.sh: command already holds a slot; run ${GODOT_SLOT_COMMAND:-the outer command} directly, without tools/godot_slot.sh" >&2
+      exit 2
+    fi
+    nested=($GODOT_SLOT_HELD)
+  fi
+fi
+
 # PACKAGES FIRST (the user, 2026-11-07: a landing package must not wait behind trials and light jobs). `--package=NAME
 # COMMAND` runs COMMAND (a package runner: merge, bake, gate, land) without a slot of its own and writes
 # `godot-slots/package` (pid, start time, NAME) while it runs; everything it starts carries GODOT_SLOT_PACKAGE=<its pid>.
@@ -139,12 +156,21 @@ dir="$(cd "$dir" && pwd)"
 # (LANDING_QUEUE_HELD=1, tools/land.sh). A package's land.sh waits in that queue, so holding the landing's import back
 # deadlocked them for 40 min (feat/landscape-view and m1115ba).
 package_file="$dir/package" pkg_pid="" pkg_name=""
-package_live() {
-  local at
+read_package() {
+  local at=""
   pkg_pid="" pkg_name=""
-  { read -r pkg_pid at pkg_name < "$package_file"; } 2>/dev/null || return 1
-  if [[ -n "$pkg_pid" && -n "$at" && "$(proc_start "$pkg_pid")" == "$at" ]]; then return 0; fi
+  [[ -f "$package_file" ]] || return 1
+  { read -r pkg_pid at pkg_name < "$package_file"; } 2>/dev/null
+  if [[ "$pkg_pid" =~ ^[0-9]+$ && -n "$at" && "$(proc_start "$pkg_pid")" == "$at" ]]; then return 0; fi
   rm -f "$package_file"; pkg_pid="" pkg_name=""; return 1
+}
+package_live() {
+  local lock live=1
+  [[ -f "$package_file" ]] || return 1
+  exec {lock}>> "$dir/package.lock" || return 1
+  flock "$lock" && read_package && live=0
+  exec {lock}>&-
+  return "$live"
 }
 member=0
 package_live && [[ "${GODOT_SLOT_PACKAGE:-}" == "$pkg_pid" ]] && member=1
@@ -162,13 +188,19 @@ if [[ -n "$package_wait" ]]; then
   (( $# )) || exit 0
 fi
 if [[ -n "$package" ]]; then
-  # One package at a time: the next waits for the one before to end (tools/land_package.sh starts the next as it ends).
   waited_for=""
-  while package_live && [[ "$pkg_pid" != "$$" ]]; do
+  exec {package_lock}>> "$dir/package.lock" || exit 1
+  while true; do
+    flock "$package_lock" || exit 1
+    if ! read_package; then
+      echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
+      break
+    fi
+    flock -u "$package_lock"
     [[ "$waited_for" == "$pkg_pid" ]] || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid); $package waits for its end" >&2; waited_for="$pkg_pid"; }
     sleep "${GODOT_SLOT_POLL:-2}"
   done
-  echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file"
+  exec {package_lock}>&-
   trap 'rm -f "$package_file"' EXIT
   GODOT_SLOT_PACKAGE=$$ "$@"
   exit $?
@@ -329,18 +361,6 @@ stagger_ok() {
 # The kernel's start time of a process, which tells a pid from a later process given the same (proc_start, the lib).
 born() { proc_start "$1"; }
 
-# Called from inside a slot (GODOT_SLOT_HELD names the slots this helper's caller runs in, and they are taken)?
-nested=() inside=0
-if (( exclusive )) && [[ "${GODOT_SLOT_HELD:-}" =~ ^[0-9]+(\ [0-9]+)*$ ]]; then
-  inside=1
-  for i in $GODOT_SLOT_HELD; do
-    exec {fd}>> "$dir/slot.$i"
-    flock -n "$fd" && inside=0
-    exec {fd}>&-
-  done
-  (( inside )) && nested=($GODOT_SLOT_HELD)
-fi
-
 ticket=""
 yield=0
 [[ "${GODOT_SLOT_YIELD:-0}" == 1 ]] && (( ! exclusive )) && yield=1
@@ -436,6 +456,15 @@ stop_hangs() {
 
 held=() why="" hot_from=-1 hot_said=0
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
+admit_charges() {
+  local charges=("$dir"/charge.*)
+  if [[ -z "$budget_gb" ]] || (( exclusive || ! $# )); then
+    [[ -e "${charges[0]}" ]] || return 0
+    python3 -I "$(dirname "$0")/lib/slot_charge.py" sweep "$dir"
+    return
+  fi
+  python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
+}
 attempt() {
   local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=()
   exec {lock}>> "$dir/start.lock"
@@ -457,10 +486,12 @@ attempt() {
     if (( busy >= count_limit )); then why="$busy of $count_limit slots taken$limit_why"; ok=0
     elif (( beside && busy >= count_limit - package_reserve )); then
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
-    elif (( busy > 0 )) && [[ -n "$budget_gb" ]] \
-        && ! room="$(python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "${busy_slots[@]}")"; then
-      why="$what: $room"; ok=0; refused=1
     fi
+  fi
+  if (( ok )) && ! room="$(admit_charges "${busy_slots[@]}")"; then
+    why="$what: $room"; ok=0; refused=1
+  fi
+  if (( ! exclusive )); then
     for i in "${!held[@]}"; do
       if (( first && ok )); then first=0; else fd="${held[$i]}"; exec {fd}>&-; unset "held[$i]"; fi
     done
@@ -563,8 +594,10 @@ waited="$(seconds_since "$asked")"
 started_s=$EPOCHSECONDS
 micros
 began=$now
-export GODOT_SLOT_HELD="${!held[*]}"
-[[ -n "$GODOT_SLOT_HELD" ]] || unset GODOT_SLOT_HELD
+slots=("${nested[@]}" "${!held[@]}")
+export GODOT_SLOT_HELD="${slots[*]}"
+printf -v GODOT_SLOT_COMMAND '%q' "$1"
+export GODOT_SLOT_COMMAND
 run "$@"
 code=$?
 ran="$(seconds_since "$began")"

@@ -97,7 +97,7 @@ if [[ "$command" == list || "$command" == clean ]]; then
       printf '%-34s %-14s %5s min  %s\n' "$name" "$state" "$age" "${what:0:90}"
     elif [[ "$state" != RUNNING* ]] && (( age >= older * 60 )); then
       # Moved aside, not deleted: <storage>/jobs/old is the user's to empty.
-      mkdir -p "$old" && for f in "$record" "$dir/$name.status" "$dir/$name.status.old" "$dir/$name.log"; do [[ ! -e "$f" ]] || mv -f "$f" "$old/"; done
+      mkdir -p "$old" && for f in "$record" "$dir/$name.status" "$dir/$name.status.old" "$dir/$name.log" "$dir/$name.who"; do [[ ! -e "$f" ]] || mv -f "$f" "$old/"; done
       echo "job.sh: the record of $name ($state, $age min old) moved to $old"
     fi
   done

@@ -56,10 +56,10 @@ def stages_line(stage_marks, title="of the bake's stages"):
     return durations_line(title, seconds, cpu=cpu)
 
 
-def cover_map(out, map_path, say):
+def cover_map(out, map_path, say, field_step=None):
     """The cover map (bake/cover_stage.py, FEAT.290) on the final land's rooms; imported here, so its code is the planes stage's alone."""
     from bake import cover_stage
-    cover_stage.run(out, map_path, say=say)
+    cover_stage.run(out, map_path, say=say, field_step=field_step)
 
 
 def after_planes(parts, lean, paint, side_pieces, cover=None, ways=None):

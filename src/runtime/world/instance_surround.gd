@@ -58,7 +58,7 @@ const WEDGE_DROP: float = 30.0
 const VIEW_DROP: float = 32.0
 const ROUND_LIP: float = 0.5
 const LAND_UNIFORMS: Array[String] = ["world_height", "world_box", "world_origin", "world_classes", "world_sea_mask",
-	"world_country", "noise_map"]
+	"noise_map"]
 const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdshader")
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
 const CACHE_MOST: int = 16
