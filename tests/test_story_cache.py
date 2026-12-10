@@ -131,6 +131,13 @@ class Key(Fixture):
             key = self.fill(folder)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
 
+    def test_a_hit_hands_the_passes_code_to_the_records_running(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fill(folder)
+            with code_ran.span("release step", self.root) as running:
+                self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
+            self.assertLessEqual({"steps.py", "story.py"}, {os.path.basename(p) for p in running.files})
+
     def test_a_data_file_the_passes_read_misses_when_it_changes(self):
         from bake.shared import reads
         data = os.path.join(self.root, "words.json")

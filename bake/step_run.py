@@ -67,7 +67,8 @@ def _said(work, tag, line):
 
 
 def handed(words, work):
-    """{name: sha256} of the files and folders the command was handed (its words or the value of a `--name=value` word) that are no code."""
+    """{name: sha256} of the files and folders the command was handed (its words or the value of a `--name=value` word) that are no code; of a
+    folder inside the work folder only the files a kept copy restores (step_keep.wanted(): of a snapshot run, what a later stage loads)."""
     out, machinery = {}, reads.machinery()
     for word in words:
         for candidate in (word, word.partition("=")[2]):
@@ -79,7 +80,9 @@ def handed(words, work):
                     dirs.sort()
                     for name in sorted(files):
                         path = os.path.join(base, name)
-                        out[normalize(path, work)] = reads.file_sha(path)
+                        inside = os.path.relpath(path, work).replace(os.sep, "/")
+                        if inside.startswith("../") or step_keep.wanted(inside):
+                            out[normalize(path, work)] = reads.file_sha(path)
             else:
                 out[normalize(full, work)] = reads.file_sha(full)
     return out
@@ -108,6 +111,27 @@ def current(row, now, code, work, reader):
         return False, "its static code changed: %s" % ", ".join(differs(old["static"], now["static"])[:4])
     if old["handed"] != now["handed"]:
         return False, "a file it was handed changed: %s" % ", ".join(differs(old["handed"], now["handed"])[:4])
+    return _recorded(row, code, work, reader)
+
+
+def still(tag, row, work, reader):
+    """(whether the last run of step `tag` still holds, why not) where its command is not at hand (a resume, bake/release_resume.py check()):
+    current()'s rule but the arguments, the files it was handed inside the work folder (the run's own folder) and the snapshot run's name."""
+    code = recipe.RELEASE_STEPS[tag]
+    old = row["now"]
+    knobs = manifest.knobs()
+    if old["knobs"] != knobs:
+        return False, "a knob changed: %s" % ", ".join(differs(old["knobs"], knobs))
+    static = release_resume.step_sums(tag, python=not code.entry)
+    if old["static"] != static:
+        return False, "its static code changed: %s" % ", ".join(differs(old["static"], static)[:4])
+    moved = sorted(name for name, held in old["handed"].items() if not name.startswith("<work>") and reads.file_sha(name) != held)
+    if moved:
+        return False, "a file it was handed changed: %s" % ", ".join(moved[:4])
+    return _recorded(row, code, work, reader)
+
+
+def _recorded(row, code, work, reader):
     record = row.get("record")
     if code.entry:
         if not record or not record["code"]:
@@ -122,6 +146,19 @@ def current(row, now, code, work, reader):
         if now_seqs != record["kinds"]:
             return False, "piece kinds it read or wrote changed: %s" % ", ".join(differs(record["kinds"], now_seqs)[:4])
     return True, ""
+
+
+def resumed(work, tag):
+    """Why step `tag` may be neither restored nor kept in `work`: a failed run's folder (a resume) where it ran before, whose leftovers its copy
+    could not tell from its output ("Steps start clean"); "" otherwise."""
+    path = os.path.join(work, release_resume.FAILED)
+    if not os.path.isfile(path):
+        return ""
+    with open(path) as handle:
+        failed = json.load(handle)
+    if tag == failed.get("tag") or tag in failed.get("done", []):
+        return "it ran in the failed run kept in this folder: its leftovers are not told from its output"
+    return ""
 
 
 def say(text):
@@ -150,8 +187,11 @@ def run(tag, work, log, command):
     ok, why = current(row, now, code, work, reader)
     if held is not None:
         held.close()
+    again = resumed(work, tag)
+    if again:
+        ok, why = False, again
     if ok:
-        kept = step_keep.held(step_name(tag), row["key"])
+        kept, why = step_keep.held(step_name(tag), row["key"])
         if kept is not None:
             began = time.time()
             text = step_keep.restore(step_name(tag), kept, work)
@@ -162,7 +202,6 @@ def run(tag, work, log, command):
             say("%s kept: nothing it read or ran changed (%d files back in %.1f s)" % (tag, len(kept["files"]), time.time() - began))
             _said(work, tag, "kept")
             return 0
-        why = "its kept files are gone"
     say("%s runs: %s" % (tag, why))
     _said(work, tag, why)
     before = step_keep.snapshot(work)
@@ -187,8 +226,15 @@ def run(tag, work, log, command):
     changed, removed = step_keep.changes(before, step_keep.snapshot(work))
     key = code_ran.set_key({"now": now, "record": record})
     row = {"key": key, "now": now, "record": record}
-    keepable = not code.entry or (record is not None and not record["rewritten"] and bool(record["code"]))
-    if keepable:
+    if again:
+        refused = again
+    elif code.entry and (record is None or not record["code"]):
+        refused = "its run wrote no record"
+    elif code.entry and record["rewritten"]:
+        refused = "it reads what it rewrites: " + ", ".join(record["rewritten"][:3])
+    else:
+        refused = ""
+    if not refused:
         kept = step_keep.keep(step_name(tag), key, work, changed, removed, _log(log))
         if "refused" in kept:
             say("%s is not kept: %s" % (tag, kept["refused"]))
@@ -197,8 +243,7 @@ def run(tag, work, log, command):
             say("%s kept: %d files, %.0f MB, copied in %.1f s" % (tag, kept["files"], kept["bytes"] / 2 ** 20, kept["seconds"]))
     else:
         step_keep.drop(step_name(tag))
-        say("%s cannot be kept: %s" % (tag, "reads what it rewrites: " + ", ".join(record["rewritten"][:3]) if record and record["rewritten"] else
-                                       "its run cannot be recorded"))
+        say("%s cannot be kept: %s" % (tag, refused))
     kept_in = store.Store(path)
     try:
         with kept_in.tx() as tx:

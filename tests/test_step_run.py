@@ -5,6 +5,7 @@ a data file) hold what a record begun late or a child unrecorded would miss."""
 import contextlib
 import importlib
 import io
+import json
 import os
 import shutil
 import sys
@@ -15,7 +16,7 @@ import unittest.mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe, step_run  # noqa: E402
+from bake import recipe, release_resume, step_run  # noqa: E402
 from bake.shared import paths, store as store_mod  # noqa: E402
 
 A = '''import sys
@@ -295,6 +296,53 @@ class Skips(Release):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(step_run.run("z", self.base, os.path.join(self.base, "z.log"), [sys.executable, "-c", "pass"]), 0)
         self.assertFalse(os.path.exists(os.path.join(paths.bake_steps(), "release_z")))
+
+    def test_a_damaged_kept_copy_runs_the_step_and_says_why(self):
+        self.release()
+        kept = os.path.join(paths.bake_steps(), "release_b", "files", "inputs", "b.txt")
+        with open(kept) as handle:
+            text = handle.read()
+        self.write(os.path.dirname(kept), "b.txt", text.replace("!", "?"))
+        ran, kept_tags, work = self.release()
+        self.assertEqual((ran, kept_tags), (["b"], ["a", "c"]))
+        self.assertEqual(self.text(work, "b.txt"), "ONE!")
+        self.assertEqual(self.why(work, "b"), "its kept copy is damaged: inputs/b.txt")
+
+    def test_a_handed_snapshot_run_counts_only_what_the_kept_copy_restores(self):
+        work = os.path.join(self.base, "work")
+        run = os.path.join(work, "runs", "r1")
+        os.makedirs(os.path.join(run, "a-land"))
+        self.write(run, "run.json", "{}")
+        self.write(os.path.join(run, "a-land"), "h.bin", "h")
+        self.write(run, "trace.txt", "one")
+        before = step_run.handed(["--snapshot-run=" + run], work)
+        self.write(run, "trace.txt", "two")
+        self.assertEqual(step_run.handed(["--snapshot-run=" + run], work), before)
+        self.assertEqual(sorted(before), ["<work>/runs/<run>/a-land/h.bin", "<work>/runs/<run>/run.json"])
+
+    def test_a_step_run_again_in_a_failed_runs_folder_is_neither_restored_nor_kept(self):
+        self.release()
+        work = os.path.join(self.base, "resumed")
+        os.makedirs(os.path.join(work, "inputs"))
+        self.write(work, release_resume.FAILED, '{"tag": "b", "done": ["a"]}')
+        self.write(os.path.join(work, "inputs"), "a.txt", "ONE")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(step_run.run("b", work, os.path.join(work, "stepb.log"), self.commands(work)["b"]), 0)
+        self.assertFalse(os.path.exists(os.path.join(work, step_run.MARKER % "b")))
+        self.assertEqual(self.why(work, "b"), step_run.resumed(work, "b"))
+        self.assertFalse(os.path.exists(os.path.join(paths.bake_steps(), "release_b")))
+
+    def test_a_resume_checks_the_steps_before_it_by_their_records(self):
+        _, _, work = self.release()
+        map_file = os.path.join(self.base, "map.xml")
+        self.write(self.base, "map.xml", "<map/>")
+        failed = {"tag": "c", "done": ["a", "b"], "left_out": [], "code": release_resume.code_sums(), "code_error": "",
+                  "inputs": release_resume.input_sums(map_file), "records": release_resume.step_records(["a", "b"])}
+        self.write(work, release_resume.FAILED, json.dumps(failed))
+        self.assertEqual(release_resume.check(work, "c", map_file, []), ("c", None))
+        self.write(self.data, "d.txt", "uno")
+        start, why = release_resume.check(work, "c", map_file, [])
+        self.assertEqual(start, "a", why)
 
     def test_a_kept_copy_replaces_the_step_s_last_one(self):
         self.release()

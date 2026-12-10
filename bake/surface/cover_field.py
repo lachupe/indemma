@@ -1,4 +1,3 @@
-import multiprocessing
 import struct
 import zlib
 
@@ -8,7 +7,7 @@ from bake.shared import cover_codecs as cc
 from bake.shared import grid
 from bake.surface import land_table
 from bake.shared.noise import cell_hash
-from bake.shared import tile_pieces
+from bake.shared import piece_runner, tile_pieces
 from bake.shared.tile_pieces import digest_of
 
 CELL = int(grid.CELL_UNITS)
@@ -461,10 +460,7 @@ def solve(window, todo, workers):
         return {}
     SOLVING["window"] = window
     try:
-        if workers <= 1 or len(todo) == 1:
-            return dict(map(solve_one, todo))
-        with multiprocessing.get_context("fork").Pool(min(workers, len(todo))) as pool:
-            return dict(pool.imap_unordered(solve_one, todo, 4))
+        return dict(piece_runner.imap(solve_one, todo, workers, step="cover_field", min_items=2))
     finally:
         SOLVING.clear()
 

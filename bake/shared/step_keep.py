@@ -103,24 +103,25 @@ def keep(step, key, work, changed, removed, log_text, project=None):
 
 
 def held(step, key, project=None):
-    """The manifest of the step's copy when it is the copy of `key` and every file of it is there with its size, else None."""
+    """(the manifest of the step's copy, "") when it is the copy of `key` and every file of it is there with its size and sum, else (None, why)."""
     base = folder(step, project)
     try:
         with open(os.path.join(base, MANIFEST)) as handle:
             record = json.load(handle)
     except (OSError, ValueError):
-        return None
+        return None, "its kept files are gone"
     if record.get("key") != key:
-        return None
-    for rel, (size, _sha_) in record["files"].items():
+        return None, "its kept files are another run's"
+    for rel, (size, want) in sorted(record["files"].items()):
         path = os.path.join(base, FILES, rel)
-        if not os.path.isfile(path) or os.path.getsize(path) != size:
-            return None
-    return record
+        if not os.path.isfile(path) or os.path.getsize(path) != size or _sha(path) != want:
+            return None, "its kept copy is damaged: %s" % rel
+    return record, ""
 
 
 def restore(step, record, work, project=None):
-    """Put the step's copy into `work`: its files copied, its removals made; the log text, with the folder the copy was made in named as `work`."""
+    """Put the step's copy (held(): its sums checked) into `work`: its files copied, its removals made; the log text, with the folder the copy was
+    made in named as `work`."""
     base = folder(step, project)
     for rel in record["removed"]:
         try:
@@ -128,8 +129,5 @@ def restore(step, record, work, project=None):
         except OSError:
             pass
     _copy(sorted(record["files"]), os.path.join(base, FILES), work)
-    for rel, (_size, want) in record["files"].items():
-        if _sha(os.path.join(work, rel)) != want:
-            raise OSError("the kept copy of %s changed under %s" % (rel, base))
     with open(os.path.join(base, LOG)) as handle:
         return handle.read().replace(record["work"], os.path.realpath(work))

@@ -415,3 +415,29 @@ class Memos(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Pools(unittest.TestCase):
+    """A forked worker's code reaches its step's record only when the worker settles it (code_ran.settle()): bake/shared/piece_runner.py does for
+    every part, and the cave shell's own pool through call_cache.recorded(). No other pool in the bake."""
+
+    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py"}
+
+    def test_no_fork_pool_outside_the_piece_runner(self):
+        found = []
+        for base in (os.path.join(ROOT, "bake"), os.path.join(ROOT, "tools")):
+            for folder, dirs, files in os.walk(base):
+                dirs[:] = [d for d in dirs if d != "__pycache__"]
+                for name in files:
+                    path = os.path.join(folder, name)
+                    rel = os.path.relpath(path, ROOT)
+                    if not name.endswith(".py") or rel in self.OWN or not (rel.startswith("bake/") or rel == "tools/world_bake.py"):
+                        continue
+                    with open(path, encoding="utf-8") as handle:
+                        tree = ast.parse(handle.read())
+                    for node in ast.walk(tree):
+                        if isinstance(node, ast.Call):
+                            called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+                            if called in ("Pool", "ProcessPoolExecutor"):
+                                found.append("%s:%d" % (rel, node.lineno))
+        self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")

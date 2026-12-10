@@ -126,7 +126,8 @@ def _reads_hold(folder, key):
 
 
 def lookup(folder, base, root=ROOTS):
-    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now), or (None, parts)
+    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they join the records
+    running, code_ran.saw()), or (None, parts)
     with the parts as the newest entry's code list makes them (for the miss's log)."""
     from bake.shared import surface_resume
     newest = None
@@ -136,7 +137,9 @@ def lookup(folder, base, root=ROOTS):
         newest = newest or parts
         if surface_resume.key_of_parts(parts) == key and _reads_hold(folder, key):
             with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
-                return key, pickle.load(handle)["shifts"]
+                shifts = pickle.load(handle)["shifts"]
+            code_ran.saw([os.path.realpath(path) for path in files])
+            return key, shifts
     return None, newest if newest is not None else dict(base)
 
 

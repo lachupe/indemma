@@ -651,9 +651,35 @@ def godot_file_sums(scripts, skip=(), project=PROJECT):
     return {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
 
 
+NATIVE_PLATFORM = {"linux": "linux.x86_64", "win32": "windows.x86_64", "darwin": "macos"}
+
+
+def native_builds(rels, project=PROJECT):
+    """{library under the project: sha256} of the built native library each `.gdextension` of `rels` loads on this platform ("missing" where it
+    is not built): the descriptor names a library, the library is the code."""
+    platform = NATIVE_PLATFORM.get(sys.platform, sys.platform)
+    out = {}
+    for rel in rels:
+        if not rel.endswith(".gdextension") or not os.path.isfile(os.path.join(project, rel)):
+            continue
+        with open(os.path.join(project, rel), encoding="utf-8") as handle:
+            for line in handle:
+                name, _, value = line.partition("=")
+                if name.strip() == platform:
+                    library = value.strip().strip('"').replace("res://", "", 1)
+                    path = os.path.join(project, library)
+                    out[library] = "missing"
+                    if os.path.isfile(path):
+                        with open(path, "rb") as built:
+                            out[library] = hashlib.sha256(built.read()).hexdigest()
+    return out
+
+
 def godot_sums(scripts, skip=(), project=PROJECT):
-    """godot_file_sums() and the engine (GODOT_ENGINE): what every Godot step's key and code sums hold."""
+    """godot_file_sums(), the native libraries their extensions load (native_builds()) and the engine (GODOT_ENGINE): what every Godot step's key
+    and code sums hold."""
     sums = godot_file_sums(scripts, skip, project)
+    sums.update(native_builds(sorted(sums), project))
     sums[GODOT_ENGINE] = godot_engine()
     return sums
 
