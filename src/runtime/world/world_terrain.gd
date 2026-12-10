@@ -313,6 +313,7 @@ func process_frame_work(_delta: float) -> void:
 	if not _preparing.is_empty():
 		prepare_mask()
 	follow_way_holes()
+	follow_held_floors()
 	if not visible:
 		LandBakeScript.frame(self, true)
 		return
@@ -573,6 +574,18 @@ func follow_way_holes() -> void:
 		set_cuts(&"ways", plan, true)
 	else:
 		push_cuts()
+
+func follow_held_floors() -> void:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	if window == null or land_inputs == null:
+		return
+	var drawn: Array[Rect2] = []
+	for id: String in land_inputs.held_cuts:
+		var view: MapRoomView = window.view_of(id)
+		if view != null and view.ground != null and is_instance_valid(view.ground) and view.ground.is_visible_in_tree():
+			drawn.append(land_inputs.held_cuts[id])
+	if drawn != cuts_of(&"held"):
+		set_cuts(&"held", drawn)
 
 func _secret_found(_id: String, _direction: String) -> void:
 	_holes_key = []

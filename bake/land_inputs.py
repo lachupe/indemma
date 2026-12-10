@@ -17,7 +17,7 @@ from bake.tile_pieces import digest_of
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
 FORMAT = "land_inputs"
-VERSION = 1
+VERSION = 2
 TILE = 64
 WORLD = ""
 COUNTRY_INNER = 1.5
@@ -284,8 +284,9 @@ def cut(array, box, part):
 
 
 class Inputs:
-    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates):
+    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates, held=None):
         self.box, self.rooms, self.overlay, self.ranges, self.spots, self.mask, self.plates = box, rooms, overlay, ranges, spots, mask, plates
+        self.held = held or {}
         self.palette = palette(overlay)
         self.whole, self.partial = plate_cut(plates)
         self.said = rock_said(rooms, ranges, spots_reaching(spots, box), overlay)
@@ -372,6 +373,7 @@ def game_value(inputs, images):
         "rock": bytes(images["rock"].tobytes()) if "rock" in images else b"",
         "owned": bytes(images["owned"].tobytes()),
         "plate_cuts": [game_file.Rect(x0, y0, x1 - x0, y1 - y0) for x0, y0, x1, y1 in inputs.partial],
+        "held_cuts": {rid: game_file.Rect(x0, y0, x1 - x0, y1 - y0) for rid, (x0, y0, x1, y1) in sorted(inputs.held.items())},
     }
 
 
@@ -382,8 +384,8 @@ def file_bytes(inputs, images):
 
 def export(world, inputs, images, say=print):
     world.write_bytes(FILE, file_bytes(inputs, images))
-    say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts)" % (FILE, inputs.box.wide, inputs.box.deep,
-                                                                        "yes" if inputs.said else "none", len(inputs.partial)))
+    say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts, %d held under house models)" % (
+        FILE, inputs.box.wide, inputs.box.deep, "yes" if inputs.said else "none", len(inputs.partial), len(inputs.held)))
 
 
 def hand_reads():
@@ -442,8 +444,16 @@ def world_rooms(layout, mm, keys, overlay):
 
 def plates_of(owners):
     from bake import ground_owners
-    return {rid: rect for rid, (frame, storey, rect) in owners.rooms.items()
-            if frame == WORLD and storey == 0 and not ground_owners.land_draws(owners, rid)}
+    plates, held = {}, {}
+    for rid, (frame, storey, rect) in owners.rooms.items():
+        if frame != WORLD or storey != 0 or ground_owners.land_draws(owners, rid):
+            continue
+        when = ground_owners.drawn_when(owners, rid)
+        if when.startswith(ground_owners.INSIDE + ground_owners.HOUSE):
+            held[rid] = rect
+        elif when:
+            plates[rid] = rect
+    return plates, held
 
 
 def read_inputs(release, store, map_path):
@@ -458,8 +468,8 @@ def read_inputs(release, store, map_path):
     overlay = regions.load()
     ranges, spots = hand_reads()
     mask = world_io.read_mask(world, meta["surface"]["mask"])
-    plates = plates_of(ground_owners.read(release, store))
-    return world, Inputs(box, world_rooms(layout, mm, keys, overlay), overlay, ranges, spots, mask, plates)
+    plates, held = plates_of(ground_owners.read(release, store))
+    return world, Inputs(box, world_rooms(layout, mm, keys, overlay), overlay, ranges, spots, mask, plates, held)
 
 
 def from_pieces(release, store, map_path):

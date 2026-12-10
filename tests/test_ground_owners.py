@@ -22,6 +22,12 @@ def fixture():
         "21": ("space:town", 0, (1.6, -0.4, 2.4, 0.4)),
         "30": ("space:bare", 0, cell_rect(0, 0)),
         "31": ("space:bare", 0, (0.7, -0.3, 1.3, 0.3)),
+        "40": ("", 0, cell_rect(40, 0)),
+        "41": ("", 0, (49.5, -0.5, 49.833, -0.167)),
+        "42": ("", 0, (49.833, -0.5, 50.167, -0.167)),
+        "43": ("", 0, (50.167, -0.5, 50.5, -0.167)),
+        "44": ("", 0, (49.5, -0.167, 50.5, 0.5)),
+        "45": ("space:bare", 0, cell_rect(4, 0)),
     }
     space_of = {"10": "space:tower", "11": "space:tower", "20": "space:town", "21": "space:hut", "30": "space:bare", "31": "space:shed"}
     spaces = {
@@ -43,10 +49,13 @@ def fixture():
         "space:town": {(2, 0, 0): "space:hut"},
         "space:bare": {(1, 0, 0): "space:shed"},
     }
-    owned = {(0, 0), (1, 0), (2, 0), (3, 0), (5, 5), (6, 5), (10, 10), (20, 0), (-3, 0)}
+    owned = {(0, 0), (1, 0), (2, 0), (3, 0), (5, 5), (6, 5), (10, 10), (20, 0), (-3, 0), (40, 0), (50, 0)}
     grounds = {"space:tower": {"taken": [(10, 10)]}, "space:shed": {"taken": [(1, 0)]}}
     return owners.Inputs(rooms, space_of, spaces, claims, holds=["1"], fixed=["5"], lifted=["6"], owned=lambda cell: tuple(cell) in owned,
-                         frame_lands=["space:town"], space_grounds=grounds)
+                         frame_lands=["space:town"], space_grounds=grounds, modelled=MODELLED)
+
+
+MODELLED = {"40": ("40", False), "41": ("41", False), "43": ("43", True), "45": ("45", False)}
 
 
 def whens_of(record):
@@ -115,8 +124,70 @@ class OneOwner(unittest.TestCase):
         self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (21.0, 0.0)), {"shown:space:town"}), "foot:space:town")
         self.assertEqual(owners.chain_at(self.record, "", 0, (-3.0, 0.0)), [["land", ""]])
 
+    def test_under_a_house_model_the_land_draws_until_the_body_is_inside(self):
+        chain = owners.chain_at(self.record, "", 0, (40.0, 0.0))
+        self.assertEqual(owners.owner(chain, {"seen:40"}), "land")
+        self.assertEqual(owners.owner(chain, {"seen:40", "inside:house:40"}), "room:40")
+
+    def test_in_a_group_of_rooms_only_the_modelled_ones_wait_for_the_body(self):
+        seen = {"seen:%d" % n for n in range(41, 45)}
+        self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (49.6, -0.4)), seen), "land")
+        self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (49.6, -0.4)), seen | {"inside:house:41"}), "room:41")
+        self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (50.0, -0.4)), seen), "room:42")
+        self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (50.0, 0.2)), seen), "room:44")
+
+    def test_a_model_that_keeps_the_body_outside_leaves_its_rooms_to_the_land(self):
+        chain = owners.chain_at(self.record, "", 0, (50.4, -0.4))
+        self.assertEqual(owners.owner(chain, set(whens_of(self.record))), "land")
+
+    def test_a_house_model_in_a_frame_leaves_its_room_to_the_frame_until_the_body_is_inside(self):
+        chain = owners.chain_at(self.record, "space:bare", 0, (4.0, 0.0))
+        self.assertEqual(owners.owner(chain, {"seen:45"}), "surround")
+        self.assertEqual(owners.owner(chain, {"seen:45", "inside:house:45"}), "room:45")
+
     def test_a_storey_over_the_land_is_not_the_grounds(self):
         self.assertNotIn("1", self.record["frames"][""]["storeys"])
+
+
+class TheLandFollowsTheOwners(unittest.TestCase):
+
+    def setUp(self):
+        from bake import land_inputs
+        self.inputs = fixture()
+        self.record = owners.compose(self.inputs)
+        plates, self.held = land_inputs.plates_of(self.inputs)
+        self.whole, self.partial = land_inputs.plate_cut(plates)
+
+    def cut(self, point, holds):
+        cell = (int(round(point[0])), int(round(point[1])))
+        if cell in self.whole or any(x0 < point[0] < x1 and y0 < point[1] < y1 for x0, y0, x1, y1 in self.partial):
+            return True
+        return any(rect[0] < point[0] < rect[2] and rect[1] < point[1] < rect[3] and owners.owner(owners.chain_at(self.record, "", 0, point), holds) == "room:" + rid
+                   for rid, rect in self.held.items())
+
+    def states(self):
+        whens = whens_of(self.record)
+        everything_seen = {when for when in whens if not when.startswith(owners.INSIDE)}
+        yield everything_seen
+        for when in whens:
+            if when.startswith(owners.INSIDE):
+                yield everything_seen | {when}
+
+    def test_no_point_the_land_owns_is_cut_from_it_in_any_state(self):
+        cells = [tuple(int(part) for part in key.split(",")) for key in self.record["frames"][""]["storeys"]["0"]]
+        points = [(x + dx, y + dy) for x, y in cells for dx in (-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45) for dy in (-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45)]
+        holes = []
+        for holds in self.states():
+            for point in points:
+                if self.cut(point, holds) and owners.owner(owners.chain_at(self.record, "", 0, point), holds) == "land":
+                    holes.append((point, sorted(holds)))
+        self.assertEqual(holes, [])
+
+    def test_a_house_models_rooms_are_cut_by_the_game_and_a_closed_ones_never(self):
+        self.assertEqual(sorted(self.held), ["40", "41"])
+        self.assertNotIn((40, 0), self.whole)
+        self.assertNotIn("43", self.held)
+        self.assertFalse(any(rect[0] >= 50.167 - 1e-6 and rect[2] <= 50.5 + 1e-6 and rect[3] <= -0.167 + 1e-6 for rect in self.partial))
 
 
 class Faults(unittest.TestCase):

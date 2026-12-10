@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE: String = "land_inputs.bin"
 const FORMAT: String = "land_inputs"
-const VERSION: int = 1
+const VERSION: int = 2
 
 var west: int = 0
 var north: int = 0
@@ -11,6 +11,7 @@ var width: int = 0
 var height: int = 0
 var palette: Dictionary = {}
 var plate_cuts: Array[Rect2] = []
+var held_cuts: Dictionary[String, Rect2] = {}
 var _country := PackedByteArray()
 var _rock := PackedByteArray()
 var _owned := PackedByteArray()
@@ -38,6 +39,7 @@ func read(path: String) -> String:
 	height = roundi(box.size.y)
 	palette = made["palette"]
 	plate_cuts.assign(made["plate_cuts"])
+	held_cuts.assign(made["held_cuts"])
 	_country = made["country"]
 	_rock = made["rock"]
 	_owned = made["owned"]

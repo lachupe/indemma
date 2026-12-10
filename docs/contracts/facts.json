@@ -8763,10 +8763,10 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when()); a room under a house model (its building's roof house model, MapRoof's turf model) draws it only while the body is inside the house, so the land keeps its cells and the game cuts its rect (land_inputs.bin `held_cuts`) only while the room's own ground is drawn (WorldTerrain.follow_held_floors()); under a model that keeps the body outside, never",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs.py:owned_image",
-   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin and `plate_cuts`",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin with `plate_cuts` and `held_cuts`",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
     "src/runtime/world/world_terrain.gd"
@@ -8774,10 +8774,11 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_land_inputs.py"
+    "tests/test_land_inputs.py",
+    "tests/test_ground_owners.py"
    ],
-   "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
-   "ticket": "PERF.62 (piece A, inputs baked)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn, a room under a house model counted as drawn only while the body is inside its house; on the stored world 104 points before FIX.998, 0 after)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms under a house model: the land keeps them until the body is inside)",
    "state": "open"
   }
  ],

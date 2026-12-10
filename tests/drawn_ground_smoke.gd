@@ -13,6 +13,7 @@ var layout: MapLayout
 var inputs: LandInputsFile
 var roots: Dictionary[StringName, LocalSpaceRoot] = {}
 var hidden: Dictionary[String, StringName] = {}
+var housed: Dictionary[String, bool] = {}
 var ground_rects: Array[Rect2] = []
 var shell_plates: Array[Rect2] = []
 
@@ -34,6 +35,7 @@ func run() -> void:
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	stand_shells(catalogue, world["overlay"], holder)
+	gather_houses()
 	for state: String in ["shells standing", "body under every shell"]:
 		var standing: bool = state == "shells standing"
 		for root: LocalSpaceRoot in roots.values():
@@ -64,6 +66,16 @@ func stand_shells(catalogue: MapCatalogue, overlay: MapOverlay, holder: Node3D) 
 			hidden[id] = space
 	print("drawn_ground_smoke: %d places stand a model over their rooms (%d rooms under them)" % [roots.size(), hidden.size()])
 
+func gather_houses() -> void:
+	var clusters: Dictionary = TypedRead.dict(layout.buildings, "clusters")
+	for key: Variant in clusters:
+		var roof: Dictionary = TypedRead.dict(clusters[key] as Dictionary, "roof")
+		if str(TypedRead.dict(roof, "house").get("model", "")).is_empty():
+			continue
+		for id: Variant in (clusters[key] as Dictionary).get("rooms", []):
+			housed[str(id)] = TypedRead.flag(roof, "keeps_inside")
+	print("drawn_ground_smoke: %d rooms stand under a house model (the window hides their ground while the body is outside)" % housed.size())
+
 static func first_room(root: LocalSpaceRoot) -> String:
 	return root.wanted[0] if not root.wanted.is_empty() else ""
 
@@ -87,6 +99,18 @@ static func plan_rect(mesh: MeshInstance3D) -> Rect2:
 func plate_drawn(id: String, standing: bool) -> bool:
 	return not (standing and hidden.has(id))
 
+func world_plate_drawn(id: String, standing: bool) -> bool:
+	if housed.has(id) and (standing or housed[id]):
+		return false
+	return plate_drawn(id, standing)
+
+func held_drawn(standing: bool) -> Array[Rect2]:
+	var cuts: Array[Rect2] = []
+	for id: String in inputs.held_cuts:
+		if world_plate_drawn(id, standing):
+			cuts.append(inputs.held_cuts[id])
+	return cuts
+
 static func points_of(cell: Vector3i) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for j: int in range(SAMPLES):
@@ -94,11 +118,11 @@ static func points_of(cell: Vector3i) -> Array[Vector2]:
 			found.append(Vector2(cell.x - 0.5 + (i + 0.5) / SAMPLES, cell.y - 0.5 + (j + 0.5) / SAMPLES))
 	return found
 
-func cut_at(owned: Image, point: Vector2) -> bool:
+func cut_at(owned: Image, held: Array[Rect2], point: Vector2) -> bool:
 	var cell := Vector2i(roundi(point.x) - inputs.west, inputs.north - roundi(point.y))
 	if cell.x >= 0 and cell.y >= 0 and cell.x < inputs.width and cell.y < inputs.height and owned.get_pixelv(cell).r8 == 0:
 		return true
-	return inside_any(inputs.plate_cuts, point)
+	return inside_any(inputs.plate_cuts, point) or inside_any(held, point)
 
 static func inside_any(rects: Array[Rect2], point: Vector2) -> bool:
 	for rect: Rect2 in rects:
@@ -112,14 +136,18 @@ func world_holes(standing: bool, state: String) -> int:
 		return 0
 	var plates: Dictionary[String, Rect2] = layout.ground.plate_rects()
 	var owned: Image = inputs.owned()
+	var held: Array[Rect2] = held_drawn(standing)
 	var drawn: Array[Rect2] = []
 	for id: String in plates:
-		if plate_drawn(id, standing):
+		if world_plate_drawn(id, standing):
 			drawn.append(plates[id])
 	var seen: Dictionary = {}
 	var points: int = 0
 	var shell_only: int = 0
 	var shown: int = 0
+	for id: String in inputs.held_cuts:
+		if not plates.has(id):
+			plates[id] = inputs.held_cuts[id]
 	for id: String in plates:
 		for cell: Vector3i in RectIndex.rect_cells(plates[id], 0):
 			if seen.has(cell) or not layout.ground.owns(Vector2i(cell.x, cell.y)):
@@ -127,7 +155,7 @@ func world_holes(standing: bool, state: String) -> int:
 			seen[cell] = true
 			var holes: int = 0
 			for point: Vector2 in points_of(cell):
-				if not cut_at(owned, point) or inside_any(drawn, point) or inside_any(ground_rects, point):
+				if not cut_at(owned, held, point) or inside_any(drawn, point) or inside_any(ground_rects, point):
 					continue
 				holes += 1
 				shell_only += int(inside_any(shell_plates, point))
@@ -136,7 +164,7 @@ func world_holes(standing: bool, state: String) -> int:
 				if shown < SHOWN_MOST:
 					shown += 1
 					print("drawn_ground_smoke: HOLE world (%s) room %s cell %d,%d: %d of %d points (under %s)" % [state, id, cell.x, cell.y,
-						holes, SAMPLES * SAMPLES, hidden.get(id, "no shell")])
+						holes, SAMPLES * SAMPLES, hidden.get(id, "a house model" if housed.has(id) else "no shell")])
 	print("drawn_ground_smoke: world (%s): %d cells of the land under plates, %d points cut with nothing drawn, %d of them only under a shell's flat plate"
 		% [state, seen.size(), points, shell_only])
 	return points
