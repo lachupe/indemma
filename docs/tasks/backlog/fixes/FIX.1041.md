@@ -1,13 +1,15 @@
 ---
 id: "FIX.1041"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "1115f6b1cfec 2026-12-10"
+stage: "shots"
 branch: "fix/1041-hidden-way-out"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1041 — A found hidden way out of a cave frame still ends in rock: its patch stops 1.8 units past the side

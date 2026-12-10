@@ -1,11 +1,14 @@
 ---
 id: "FIX.1052"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes"
+owner: "unassigned"
+landed: "0d1619fcee07 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1052 — Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands on room 118054

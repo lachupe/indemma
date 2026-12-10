@@ -1,11 +1,14 @@
 ---
 id: "FIX.1054"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes"
+owner: "unassigned"
+landed: "d6125f362da4 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1054 — Main red: upper_storey_town_smoke: surround at storey 1 and 22047's earth wall top 3.50 over its floor

@@ -1,11 +1,13 @@
 ---
 id: "FIX.1050"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes"
+owner: "unassigned"
+landed: "e7171e117e94 2026-12-10"
+proven: "26e6b84f4c7c 2026-12-10 spaces_index_smoke"
 ---
 
 # FIX.1050 — Main red: spaces_index_smoke: ceilings of 117697 and 117641 hidden 5 frames into first person

@@ -6,9 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "491e194ccea7 2026-12-10"
 stage: "shots"
 stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "a9205338bbbd 2026-12-10"
 ---
 
 # FIX.1056 — ground_jobs_stress_smoke: no room of level 0 in the box round 4657 has a road width in the baked ground table (after pkg16's layout through the store?)
