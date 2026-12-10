@@ -385,10 +385,10 @@ func step_target(from: String, direction: String) -> String:
 		var known: Array[String] = targets.filter(func(target: String) -> bool: return ports.map.catalogue().mapped(target))
 		if known.size() == 1 or (not known.is_empty() and not taken in known):
 			return known[0]
-		if known.size() > 1 and TypedRead.flag_of(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
+		if known.size() > 1 and BakedRooms.exit_flag(ports.map.catalogue(), from, direction, "tied"):
 			ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [known.size(), direction])
 		return taken
-	if TypedRead.flag_of(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
+	if BakedRooms.exit_flag(ports.map.catalogue(), from, direction, "tied"):
 		ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [targets.size(), direction])
 	return taken
 

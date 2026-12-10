@@ -53,6 +53,9 @@ static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3)
 		return 0.0
 	return 1.0 - smoothstep(CORE * cone.y, cone.y, cone.x)
 
+static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector3, in_the_way: float) -> float:
+	return amount(eye, figure, radius, point) * (1.0 - in_the_way)
+
 ## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
 ## (never up or down), tested along the line every couple of units, from the eye itself (a lid the camera is under or inside
 ## always counts) to the figure. A lid behind the figure or beside the cone is not in it (MapRoof.blocks()).

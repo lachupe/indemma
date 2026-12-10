@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # The last teller (FEAT.41, LastTeller) in the explorer, with no map (a link that records what would be sent):
 #   - a tell received sets $tell from MUME's own markup of it (its <character>) or from GMCP Comm.Channel.Text on the
 #     tells channel (its talker); a keeper's quote, the player's own tell and other channels leave it alone;
-#   - Alt+R (a shipped binding, pressed as a real key) opens the Prompted field labelled "tell <name>:" and Enter tells them; the Core profile's `te` alias
+#   - R (a shipped binding, pressed as a real key) opens the Prompted field labelled "tell <name>:" and Enter tells them; the Core profile's `te` alias
 #     (`tell $tell $0`, the user's own) tells them too.
 #
 #   ./run.sh --headless --script tests/last_teller_smoke.gd
@@ -67,9 +67,9 @@ func run() -> void:
 	var prompt: PromptField = app.commands.prompt
 
 	link.sent.clear()
-	await press("Alt+R")
+	await press("R")
 	check(prompt.visible and prompt.whom_row.visible and prompt.whom.text == "" and prompt.whom_pick.disabled,
-		"Alt+R before any tell: the tell field with an empty name box and nobody to pick")
+		"R before any tell: the tell field with an empty name box and nobody to pick")
 	prompt.field.text = "hello"
 	prompt.submit(prompt.field.text)
 	await settle()
@@ -95,17 +95,30 @@ func run() -> void:
 	await settle(1)
 	check(engine.vars.get("tell") == "Ellara", "GMCP Comm.Channel.Text sets it too: %s" % [engine.vars.get("tell")])
 
-	# Alt+R: the field labelled with the teller; Enter tells them.
+	# R: the field labelled with the teller; Enter tells them.
 	link.sent.clear()
-	await press("Alt+R")
-	check(prompt.visible and prompt.whom.text == "Ellara", "Alt+R fills in the last teller: '%s'" % prompt.whom.text)
+	await press("R")
+	check(prompt.visible and prompt.whom.text == "Ellara", "R fills in the last teller: '%s'" % prompt.whom.text)
 	var picks: PopupMenu = prompt.whom_pick.get_popup()
 	check(picks.item_count == 2 and picks.get_item_text(0) == "Ellara" and picks.get_item_text(1) == "Kili",
 		"the pick lists who told you something, newest first, never the keeper: %d" % picks.item_count)
+	await press("Down")
+	check(prompt.whom.text == "Kili", "Down in the reply field takes the teller before: '%s'" % prompt.whom.text)
+	await press("Down")
+	check(prompt.whom.text == "Kili", "Down at the oldest stays: '%s'" % prompt.whom.text)
+	await press("Up")
+	check(prompt.whom.text == "Ellara", "Up takes the newer one: '%s'" % prompt.whom.text)
+	link.sent.clear()
+	await press("F")
+	await press("R")
+	check(link.sent.is_empty() and prompt.visible, "F and R are letters while the field has the focus: %s" % [link.sent])
 	prompt.field.text = "yes, at the ford"
 	prompt.submit(prompt.field.text)
 	await settle()
 	check(link.sent == ["tell Ellara yes, at the ford"], "Enter tells them: %s" % [link.sent])
+	link.sent.clear()
+	await press("F")
+	check(link.sent == ["flee"], "F flees: %s" % [link.sent])
 
 	# G: group tell, the same field as the gtell button (FEAT.42).
 	link.sent.clear()
@@ -123,5 +136,5 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets $tell from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); Alt+R opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; Alt+T has a name box and a words box; G opens 'gtell:'")
+		print("PASS: a tell received sets $tell from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; Alt+T has a name box and a words box; G opens 'gtell:'")
 	end_test(1 if failed else 0)

@@ -1,8 +1,3 @@
-"""The room steps' layout against the game's (bake/tools/layout_pieces.py): a room of the world's frame whose `world` row and layout.json
-differ in storey or rectangle is a difference, one with no row stands on its MMapper cell in both, a frame's or a realised room has no row.
-
-    python3 -m unittest tests.test_layout_as_drawn
-"""
 import os
 import sys
 import unittest

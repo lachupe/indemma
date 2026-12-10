@@ -47,6 +47,7 @@
 #bind Shift+Keypad 6=escape east
 #bind Shift+Keypad 7=escape up
 #bind Shift+Keypad 1=escape down
+#bind F=flee
 #bind Keypad 0=flee
 #bind Shift+Keypad 0=flee
 #bind Alt+Keypad 0=flee
@@ -169,7 +170,7 @@
 #bind Left on door=#var door=$door $dir
 # Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
 #bind Alt+T=#tellto
-#bind Alt+R=#reply
+#bind R=#reply
 #bind G=#prompt gtell: tell group $0
 #bind Alt+N=#prompt narrate: narrate $0
 #bind Alt+G=#prompt target: #var target=$0

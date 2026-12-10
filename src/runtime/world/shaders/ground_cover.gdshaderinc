@@ -14,7 +14,9 @@
 #ifndef GROUND_COVER_INCLUDED
 #define GROUND_COVER_INCLUDED
 
+#ifndef LAND_BAKE
 global uniform sampler2D cover_land;
+#endif
 global uniform vec2 cover_origin;
 global uniform float cover_cell;
 global uniform float cover_level;
@@ -23,6 +25,7 @@ global uniform float cover_strength;
 // GroundCover.COVER_REACH: the most a floor may stand above or below the body's on the map.
 const float COVER_REACH = 64.0;
 
+#ifndef LAND_BAKE
 vec4 cover_land_at(ivec2 t, ivec2 size) {
 	if (t.x < 0 || t.y < 0 || t.x >= size.x || t.y >= size.y) {
 		return vec4(0.0);
@@ -46,6 +49,7 @@ vec4 land_cover(vec2 xz) {
 	vec4 b = mix(cover_land_at(c + ivec2(0, 1), size), cover_land_at(c + ivec2(1, 1), size), f.x);
 	return mix(a, b, f.y) * cover_strength;
 }
+#endif
 
 // Value noise on an integer lattice hash, which every compilation and renderer rounds alike at any distance from the
 // origin (terrain_body.gdshaderinc's noise(), the same values: cell_hash() of the corner moved by (7919, 4099)).
