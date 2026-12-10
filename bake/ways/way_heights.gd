@@ -132,13 +132,12 @@ static func on_land(direction: String, anchor: Dictionary) -> bool:
 	return direction == "down" and str(anchor.get("way", "")) in LAND_KINDS and not WayShape.arrow_only(anchor)
 
 static func lowest_ground(catalogue: MapCatalogue, id: String, direction: String, anchor: Dictionary) -> float:
-	var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
-	if relief.is_empty():
+	var ground: GroundHeight = catalogue.layout.ground
+	if ground.relief(id).is_empty():
 		return INF
-	var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 	var low: float = INF
 	for point: Vector3 in samples(direction, anchor):
-		var y: float = GroundHeight.room_drawn_at(relief, edge, Vector2(point.x, point.z))
+		var y: float = ground.drawn_floor(id, point)
 		if is_nan(y):
 			return INF
 		low = minf(low, y)

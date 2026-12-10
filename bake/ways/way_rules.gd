@@ -388,7 +388,7 @@ const STAND_LEAN: float = 4.0
 const STAND_NEAR: float = 2.0
 const STAND_EDGE: float = 2.5
 
-static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String, _direction: String, placed: Dictionary, side: int) -> Dictionary:
+static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String, direction: String, placed: Dictionary, side: int) -> Dictionary:
 	if placed.is_empty() or not placed.has("at") or not layout.ground.land_holds(id):
 		return placed
 	var result: Dictionary = placed.duplicate()
@@ -403,6 +403,8 @@ static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String,
 	var keep: float = Grid.SIZE * 0.5 - STAND_EDGE
 	spot = Vector2(clampf(spot.x, -keep, keep), clampf(spot.y, -keep, keep))
 	result["at"] = [snappedf(spot.x, 0.01), snappedf(spot.y, 0.01)]
+	if not feature_way(catalogue, id) and not RoomWays.clear_of_people(WayShape.stairwell_rect(direction, result)):
+		return placed
 	return result
 
 static func feature_way(catalogue: MapCatalogue, id: String) -> bool:
