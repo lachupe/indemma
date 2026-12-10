@@ -73,8 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
-- … 68 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 73 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3125 records; blocked=7; done=1487; needs-decision=8; needs-review=6; needs-verification=86; open=1341; parked=19; superseded=171.
+Accounting: 3130 records; blocked=7; done=1487; needs-decision=8; needs-review=6; needs-verification=86; open=1346; parked=19; superseded=171.
