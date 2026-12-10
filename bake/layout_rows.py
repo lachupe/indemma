@@ -3,7 +3,7 @@ from __future__ import annotations
 import array
 import struct
 
-from bake import godot_variant as gv
+from bake import game_file
 
 FIELDS, GROUNDS, OBJECTS = "fields", "grounds", "objects"
 REFERENCE = "@"
@@ -39,35 +39,35 @@ def _floats(items, single):
 
 
 def _transform(v):
-    return gv.Transform(v[0], v[3], v[6], v[1], v[4], v[7], v[2], v[5], v[8], v[9], v[10], v[11])
+    return game_file.Transform(v[0], v[3], v[6], v[1], v[4], v[7], v[2], v[5], v[8], v[9], v[10], v[11])
 
 
 TAGGED = {
     "i": lambda v, single: int(v),
-    "n": lambda v, single: gv.Name(v),
+    "n": lambda v, single: game_file.Name(v),
     "f": lambda v, single: _number(v),
-    "v2": lambda v, single: gv.Vec2(*v),
-    "v2i": lambda v, single: gv.Vec2i(*(int(n) for n in v)),
-    "v3": lambda v, single: gv.Vec3(*v),
-    "v3i": lambda v, single: gv.Vec3i(*(int(n) for n in v)),
-    "v4": lambda v, single: gv.Vec4(*v),
-    "c": lambda v, single: gv.Colour(*v),
-    "r2": lambda v, single: gv.Rect(*v),
+    "v2": lambda v, single: game_file.Vec2(*v),
+    "v2i": lambda v, single: game_file.Vec2i(*(int(n) for n in v)),
+    "v3": lambda v, single: game_file.Vec3(*v),
+    "v3i": lambda v, single: game_file.Vec3i(*(int(n) for n in v)),
+    "v4": lambda v, single: game_file.Vec4(*v),
+    "c": lambda v, single: game_file.Colour(*v),
+    "r2": lambda v, single: game_file.Rect(*v),
     "t3": lambda v, single: _transform(v),
     "pb": lambda v, single: bytes(int(n) for n in v),
-    "pc": lambda v, single: gv.Colours(v),
-    "pv2": lambda v, single: gv.Vec2s(v),
-    "pv3": lambda v, single: gv.Vec3s(v),
-    "ps": lambda v, single: gv.Strings(v),
+    "pc": lambda v, single: game_file.Colours(v),
+    "pv2": lambda v, single: game_file.Vec2s(v),
+    "pv3": lambda v, single: game_file.Vec3s(v),
+    "ps": lambda v, single: game_file.Strings(v),
     "pi": lambda v, single: array.array("q", (int(n) for n in v)),
     "pf": _floats,
 }
 
 
 def _key(key):
-    if isinstance(key, bool) or not isinstance(key, (str, int, gv.Fixed)):
+    if isinstance(key, bool) or not isinstance(key, (str, int, game_file.Fixed)):
         raise NotNative("a dictionary key of kind %s" % type(key).__name__)
-    return gv.Int(key) if isinstance(key, int) else key
+    return game_file.Int(key) if isinstance(key, int) else key
 
 
 def native(node, objects, single=False):
@@ -106,7 +106,7 @@ def world_cells(tagged):
         cells.extend(int(n) for n in key["v"])
         rooms.extend(held)
         starts.append(len(rooms))
-    return {"cells": cells, "starts": starts, "rooms": gv.Strings(rooms)}
+    return {"cells": cells, "starts": starts, "rooms": game_file.Strings(rooms)}
 
 
 def document(state):
@@ -123,7 +123,7 @@ def document(state):
                 cells = world_cells(value)
             else:
                 fields[field] = {VALUE: native(value, objects)}
-    head = {"rooms": int(state["rooms"]), "room_ids": gv.Strings(str(room) for room in state["room_ids"]), "world_cells": cells}
+    head = {"rooms": int(state["rooms"]), "room_ids": game_file.Strings(str(room) for room in state["room_ids"]), "world_cells": cells}
     return head, {}, {
         FIELDS: _table(fields),
         GROUNDS: dict(_table(grounds), packed=PACKED),
@@ -137,4 +137,4 @@ def _table(records):
 
 
 def file_of(state):
-    return gv.rows_file(*document(state))
+    return game_file.rows_file(*document(state))

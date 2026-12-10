@@ -6,7 +6,6 @@ const TWINNED: Array[String] = ["world.json", "heights.json", "ledges.json", "ma
 	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz"]
 const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"
-
 const NATIVE_FIXTURE: String = "res://tests/fixtures/world_pack/native_fixture.bin"
 
 func _initialize() -> void: call_deferred("run")
@@ -37,7 +36,7 @@ func run() -> void:
 		native_out.close()
 		print("  wrote %s" % NATIVE_FIXTURE)
 	check(var_to_bytes(native_fixture()) == FileAccess.get_file_as_bytes(NATIVE_FIXTURE),
-		"the native fixture's bytes are Godot's var_to_bytes() of native_fixture() (tests/test_world_pack_twins.py holds the encoder's native kinds to them)")
+		"the native fixture's bytes are Godot's var_to_bytes() of native_fixture() (tests/test_game_file.py holds bake/game_file.py's native kinds to them)")
 
 	var folder: String = BakeFolder.folder()
 	var compared: int = 0

@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from bake import baked_layout, godot_variant, layout_rows
+from bake import baked_layout, game_file, layout_rows
 from bake.common import PROJECT
 
 NAME = "layout"
@@ -39,7 +39,7 @@ def produce(map_path, world, verb="land", scratch=None, project=PROJECT):
     try:
         if status != 0 or not os.path.isfile(emit):
             raise ProducerFailed(status or 1)
-        return godot_variant.read_file(emit)
+        return game_file.read_file(emit)
     finally:
         if os.path.exists(emit):
             os.remove(emit)
@@ -72,7 +72,7 @@ def export(store, world, say=print):
     with store.tx() as tx:
         data = layout_rows.file_of(baked_layout.read(tx))
         os.makedirs(world, exist_ok=True)
-        godot_variant.write_file(out, data)
+        game_file.write_file(out, data)
         tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
     say("layout: the game's layout from the pieces -> %s (%d bytes)" % (out, len(data)))
     return out
@@ -92,9 +92,9 @@ def exported(tx, world):
 
 def pack(emit, out):
     from bake.store import canon, load
-    pieces = baked_layout.split(godot_variant.read_file(emit))
+    pieces = baked_layout.split(game_file.read_file(emit))
     state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
-    return godot_variant.write_file(out, layout_rows.file_of(state))
+    return game_file.write_file(out, layout_rows.file_of(state))
 
 
 def main(argv=None):
@@ -125,7 +125,7 @@ def main(argv=None):
             run_step(store, a.map or paths.map_path(), a.world, a.verb)
         else:
             export(store, a.world)
-    except (ProducerFailed, baked_layout.NotALayout, godot_variant.NotDecoded, layout_rows.NotNative) as error:
+    except (ProducerFailed, baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

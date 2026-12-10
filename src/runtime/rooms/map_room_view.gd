@@ -117,7 +117,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
 	lidded = index != null and not index.key_of(id).is_empty()
-	biome_density = float(BakedRooms.value(catalogue, id, "biome_density"))
+	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)

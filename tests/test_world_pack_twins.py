@@ -2,7 +2,7 @@
 
 - The encoder (bake/godot_variant.py) writes Godot's Variant encoding: the bytes of a fixture are the ones var_to_bytes() gives in Godot
   (tests/fixtures/world_pack/variant_fixture.bin, written by tests/world_pack_twins_smoke.gd --fixture), and the file is FileAccess's
-  compressed file holding store_var()'s layout. Same input, same bytes.
+  compressed file holding store_var()'s layout. Same input, same bytes. The game's row files and native kinds: tests/test_game_file.py.
 - The forbid (ratchet 0): no src/ GDScript parses a twinned file's JSON. A src file that names a twinned file (its literal name, or a
   BakeFolder constant of one) reads it through WorldPack, never JsonFile, JSON.parse or a gzip unpack.
 - Every twinned file is a world-pack output the manifest names with its twin.
@@ -10,6 +10,7 @@
 # reads: world
 from __future__ import annotations
 
+import ast
 import gzip
 import json
 import os
@@ -23,7 +24,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import godot_variant, manifest  # noqa: E402
+from bake import godot_bytes, godot_variant, manifest  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 
@@ -90,10 +91,30 @@ def offenders(root: str = ROOT) -> list:
     return found
 
 
+def bake_imports(module: str) -> set:
+    """The bake modules `module` imports, at any depth."""
+    seen, todo = set(), [module]
+    while todo:
+        path = os.path.join(ROOT, *todo.pop().split(".")) + ".py"
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "bake":
+                names = [node.module] + ["%s.%s" % (node.module, alias.name) for alias in node.names]
+            for name in names:
+                if name.startswith("bake.") and name not in seen and os.path.exists(os.path.join(ROOT, *name.split(".")) + ".py"):
+                    seen.add(name)
+                    todo.append(name)
+    return seen
+
+
 def _decompress_gcpf(data: bytes) -> bytes:
     assert data[:4] == b"GCPF"
     mode, block, total = struct.unpack("<III", data[4:16])
-    assert mode == godot_variant.MODE_DEFLATE
+    assert mode == godot_bytes.MODE_DEFLATE
     count = total // block + 1
     sizes = struct.unpack("<%dI" % count, data[16:16 + 4 * count])
     at, out = 16 + 4 * count, b""
@@ -120,7 +141,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_blocks_past_one(self):
         """A payload of several blocks, and one of exactly a block: the reader's count is whole blocks plus one."""
-        for size in (godot_variant.BLOCK * 2 + 7, godot_variant.BLOCK - 8):
+        for size in (godot_bytes.BLOCK * 2 + 7, godot_bytes.BLOCK - 8):
             value = "x" * size
             payload = _decompress_gcpf(godot_variant.file_bytes(value))
             self.assertEqual(payload[4:], godot_variant.encode(value))
@@ -137,69 +158,6 @@ class WorldPackTwins(unittest.TestCase):
         self.assertEqual(godot_variant.encode(2 ** 40 + 1), struct.pack("<Id", 3 | 1 << 16, float(2 ** 40 + 1)))
         self.assertEqual(godot_variant.encode(True), struct.pack("<Ii", 1, 1))
 
-    def test_native_kinds_are_godots_bytes(self):
-        import array
-        value = {
-            "vec3i": godot_variant.Vec3i(1, -2, 3), "vec3": godot_variant.Vec3(0.5, -1.25, 3.0), "vec2": godot_variant.Vec2(0.5, 2.0),
-            "vec2i": godot_variant.Vec2i(4, -5), "vec4": godot_variant.Vec4(1.0, 2.0, 3.0, 4.0), "rect": godot_variant.Rect(1.0, 2.0, 3.0, 4.0),
-            "colour": godot_variant.Colour(0.5, 0.25, 1.0, 1.0),
-            "transform": godot_variant.Transform(1.0, 4.0, 7.0, 2.0, 5.0, 8.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0),
-            "name": godot_variant.Name("space:inn"), "strings": godot_variant.Strings(["", "abc", "\u00e9", "abcd"]),
-            "vec2s": godot_variant.Vec2s([1.0, 2.0, 3.0, 4.0]), "vec3s": godot_variant.Vec3s([1.0, 2.0, 3.0]),
-            "colours": godot_variant.Colours([0.5, 0.25, 1.0, 1.0]),
-            "cells": {godot_variant.Vec3i(1, 2, 3): ["7"], godot_variant.Vec2i(4, 5): 2},
-            "ints": array.array("q", [1, -2]), "doubles": array.array("d", [0.1, 2.0]), "count": 7,
-            "singles": array.array("f", [0.5, -1.25]), "ints32": array.array("i", [1, -2]), "bytes": bytes([0, 1, 255]),
-            "by_int": {godot_variant.Int(7): True},
-        }
-        with open(os.path.join(FIXTURE, "native_fixture.bin"), "rb") as handle:
-            godots = handle.read()
-        self.assertEqual(godot_variant.encode(value, native=True), godots)
-        decoded = godot_variant.decode(godots)
-        self.assertEqual(decoded, value)
-        self.assertEqual([type(decoded[name]) for name in value], [type(item) for item in value.values()])
-
-    def test_a_native_value_is_no_list_of_its_numbers(self):
-        self.assertFalse(godot_variant.same(godot_variant.Vec2(0.0, 0.0), [0.0, 0.0]))
-        self.assertFalse(godot_variant.same(godot_variant.Vec3(1.0, 2.0, 3.0), godot_variant.Vec3s([1.0, 2.0, 3.0])))
-        self.assertTrue(godot_variant.same(godot_variant.Colour(0.0, 0.0, 0.0, 1.0), godot_variant.Colour(0.0, 0.0, 0.0, 1.0)))
-        self.assertEqual(godot_variant.encode({godot_variant.Int(7): True}, native=True), struct.pack("<IIIiIi", 27, 1, 2, 7, 1, 1))
-
-    def test_native_values(self):
-        import array
-        self.assertEqual(godot_variant.encode(3, native=True), struct.pack("<Ii", 2, 3))
-        self.assertEqual(godot_variant.encode(2 ** 40, native=True), struct.pack("<Iq", 2 | 1 << 16, 2 ** 40))
-        self.assertEqual(godot_variant.encode(1.5, native=True), struct.pack("<If", 3, 1.5))
-        self.assertEqual(godot_variant.encode(b"abcde", native=True), struct.pack("<II", 29, 5) + b"abcde\0\0\0")
-        self.assertEqual(godot_variant.encode(array.array("q", [1, -2]), native=True), struct.pack("<IIqq", 31, 2, 1, -2))
-        self.assertEqual(godot_variant.encode(array.array("f", [0.5]), native=True), struct.pack("<IIf", 32, 1, 0.5))
-
-    def test_rows_file_drops_what_the_defaults_say(self):
-        defaults = {"room": {"indoor": False, "depth": 0.0, "exits": {}, "tint": [1.0, 1.0]}, "exit": {"visible": False, "target": ""}}
-        rows = [{"indoor": False, "depth": 0.0, "exits": {}, "tint": [1.0, 1.0]},
-                {"indoor": 0.0, "depth": False, "exits": {"north": {"visible": True, "target": ""}}, "tint": [1.0, 2.0], "more": None}]
-        table = {"rows": rows, "keys": {"1": 0, "2": 1}, "defaults": "room", "nested": {"exits": "exit"}}
-        payload = _decompress_gcpf(godot_variant.rows_file({"n": 2}, defaults, {"rooms": table}))[4:]
-        sparse = [{}, {"indoor": 0.0, "depth": False, "exits": {"north": {"visible": True}}, "tint": [1.0, 2.0], "more": None}]
-        encoded = [godot_variant.encode(row, native=True) for row in sparse]
-        import array
-        starts = array.array("q", [0, len(encoded[0]), len(encoded[0]) + len(encoded[1])])
-        self.assertEqual(payload, godot_variant.encode({"format": "rows", "version": 1, "head": {"n": 2}, "defaults": defaults, "tables": {
-            "rooms": {"index": {"1": 0, "2": 1}, "starts": starts, "bytes": b"".join(encoded), "defaults": "room", "nested": {"exits": "exit"}, "packed": ""}}},
-            native=True))
-        packed = _decompress_gcpf(godot_variant.rows_file({"n": 2}, defaults, {"rooms": dict(table, packed="deflate")}))[4:]
-        at = packed.index(struct.pack("<II", 29, 0)[:4], packed.index(b"bytes")) + 8
-        (size,) = struct.unpack("<I", packed[at:at + 4])
-        self.assertEqual(zlib.decompressobj().decompress(packed[at + 4:])[:size], encoded[0])
-        with self.assertRaises(ValueError):
-            godot_variant.rows_file({}, defaults, {"rooms": dict(table, keys={"9": 2})})
-
-    def test_rows_fixture_is_current(self):
-        with open(os.path.join(FIXTURE, "rows_fixture.var"), "rb") as handle:
-            held = _decompress_gcpf(handle.read())
-        doc = godot_variant.json_value(os.path.join(FIXTURE, "rows_fixture.json"))
-        self.assertEqual(held, _decompress_gcpf(godot_variant.rows_document_file(doc)))
-
     def test_twin_names(self):
         self.assertEqual(godot_variant.twin_name("edges.json.gz"), "edges.var")
         self.assertEqual(godot_variant.twin_name("data/world/world.json"), "world.var")
@@ -209,9 +167,9 @@ class WorldPackTwins(unittest.TestCase):
             path = os.path.join(folder, "ways.json.gz")
             with gzip.open(path, "wt", encoding="utf-8") as handle:
                 json.dump({"schema": 1, "ends": {}}, handle)
-            self.assertEqual(godot_variant.main(["check", path]), 1)
+            self.assertFalse(godot_variant.twin_holds(path))
             self.assertEqual(godot_variant.twin_all(folder), [os.path.join(folder, "ways.var")])
-            self.assertEqual(godot_variant.main(["check", path]), 0)
+            self.assertTrue(godot_variant.twin_holds(path))
 
     def test_manifest_names_the_twins(self):
         for name in godot_variant.TWINNED:
@@ -224,6 +182,10 @@ class WorldPackTwins(unittest.TestCase):
             text = handle.read()
         listed = re.search(r"const TWINNED: Array\[String\] = \[(.*?)\]", text, re.S).group(1)
         self.assertEqual(re.findall(r'"([^"]+)"', listed), list(godot_variant.TWINNED))
+
+    def test_the_twin_writer_holds_no_row_file_encoder(self):
+        """A step that writes only twins does not move with the row file's encoder (bake/game_file.py)."""
+        self.assertFalse(bake_imports("bake.godot_variant") & {"bake.game_file", "bake.game_rows"})
 
     def test_no_twin_written_in_gdscript(self):
         allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "bake/layout/layout_emit.gd"}

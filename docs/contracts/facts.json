@@ -6278,7 +6278,7 @@
    "sees": "what a room and an edge of the map answer in the game (a room's sky, kit, exits and look; an edge's closures, door and runs; a face's door; an exit's secret door and label), and what fills a value the bake left out of a row: the bake's defaults tables, written into the row file",
    "stage": "release world pack",
    "owner": "bake/game_rows.py:file_of",
-   "record": "data/world/rooms.var and edges.var: row files (bake/godot_variant.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
+   "record": "data/world/rooms.var and edges.var: row files (bake/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
    "readers": [
     "src/shared/map/world_rows.gd",
     "src/runtime/map/baked_rooms.gd",

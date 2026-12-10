@@ -389,9 +389,6 @@ OUTPUTS = {
     "steps.json": ("git", True),
     "manifest.json": ("git", False),
 }
-# The binary twins (FEAT.519, ADR 0262): each JSON output the game reads (bake/godot_variant.py TWINNED) has NAME.var beside it, Godot's
-# Variant encoding of the same value, written by bake/godot_variant.py alone (world_bake.py before each manifest, bake/transform_edges.py,
-# bake/transform_people.py); the game reads only the twin (WorldPack). A file of the world pack, whether its JSON is kept in git or not.
 from bake import godot_variant  # noqa: E402
 
 for _name in godot_variant.TWINNED:

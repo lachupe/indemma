@@ -7,6 +7,7 @@ const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from ba
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
+const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_defaults.py", "res://bake/game_file.py", "res://bake/godot_bytes.py", "res://bake/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
@@ -113,17 +114,31 @@ static func rows_of(name: String, table: Dictionary) -> WorldRows:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + name + "\n" + text).to_utf8_buffer())
-	var folder: String = OS.get_user_data_dir().path_join(CACHE)
-	var made: String = folder.path_join("rows-" + hashing.finish().hex_encode() + ".var")
-	if not FileAccess.file_exists(made):
-		DirAccess.make_dir_recursive_absolute(folder)
-		var input: String = made.get_basename() + "-%d.in.json" % OS.get_process_id()
-		var file := FileAccess.open(input, FileAccess.WRITE)
-		file.store_string(text)
-		file.close()
-		_python(TWIN_STEP, ["game", name, input, made])
-		DirAccess.remove_absolute(input)
+	var made: String = OS.get_user_data_dir().path_join(CACHE).path_join("rows-" + hashing.finish().hex_encode() + ".var")
+	_write_rows(name, text, made)
 	return WorldRows.open(made)
+
+
+static func _write_rows(name: String, text: String, made: String) -> void:
+	if FileAccess.file_exists(made):
+		return
+	DirAccess.make_dir_recursive_absolute(made.get_base_dir())
+	var input: String = made.get_basename() + "-%d.in.json" % OS.get_process_id()
+	var file := FileAccess.open(input, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	var output: String = made.get_basename() + "-%d.out.var" % OS.get_process_id()
+	_python(TWIN_STEP, ["game", name, input, output])
+	DirAccess.remove_absolute(input)
+	DirAccess.rename_absolute(output, made)
+
+
+static func unbaked_folder() -> String:
+	var files: Array[String] = []
+	files.assign(ROWS_CODE)
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("unbaked-" + _key_of(files))
+	_write_rows(BakedRooms.NAME, JSON.stringify({BakedRooms.TABLE: {}}), WorldPack.twin_of(folder.path_join(BakedRooms.NAME)))
+	return folder
 
 
 static func room_rows(catalogue: MapCatalogue, rooms_table: Dictionary) -> BakedRooms:

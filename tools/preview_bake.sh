@@ -331,7 +331,7 @@ else
   link_world
 fi
 
-python3 -m bake.godot_variant twin --all "$out" > /dev/null || fail "the binary twins of $out (python3 -m bake.godot_variant twin --all)"
+python3 -m bake.game_rows twin --all "$out" > /dev/null || fail "the files the game reads of $out (python3 -m bake.game_rows twin --all)"
 
 # --- one look --------------------------------------------------------------------------------------------------------------
 verdict="baked"

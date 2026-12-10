@@ -13,6 +13,7 @@ const EXIT_DOORS: String = "exit_doors"
 const KEPT: int = 4096
 
 var rows: WorldRows = null
+var refused: String = ""
 var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
 var hung: Dictionary = {}
@@ -51,8 +52,12 @@ func read(path: String) -> bool:
 	var catalogue: MapCatalogue = catalogue_of()
 	if catalogue == null or not WorldPack.exists(path):
 		return false
-	var table: WorldRows = WorldRows.open(WorldPack.twin_of(path))
-	if table == null or TypedRead.int_val(table.head("rooms")) != catalogue.rooms.size():
+	var table: WorldRows = WorldRows.read(WorldPack.twin_of(path))
+	if not table.error.is_empty():
+		refused = table.error
+		push_error(refused)
+		return false
+	if TypedRead.int_val(table.head("rooms")) != catalogue.rooms.size():
 		return false
 	take(table)
 	return true

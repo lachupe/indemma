@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import baked_layout, godot_variant, layout_rows, manifest, transform_layout as T  # noqa: E402
+from bake import baked_layout, game_file, godot_variant, layout_rows, manifest, transform_layout as T  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 FORBIDDEN = re.compile(r"(?<![\w.-])layout\.json")
@@ -51,32 +51,6 @@ def state(rooms=("1", "2", "9"), moved=None):
 def stored(pieces):
     from bake.store import canon, load
     return {key: load(canon(value)) for key, value in pieces.items()}
-
-
-class Variant(unittest.TestCase):
-    def test_decode_reads_what_encode_writes(self):
-        value = {"b": [1.0, 2.5, None, True, "é", 0.1, float(2 ** 40 + 1)], "a": {"x": "abc", "": []}}
-        self.assertEqual(godot_variant.decode(godot_variant.encode(value)), value)
-
-    def test_decode_reads_godots_own_bytes(self):
-        folder = os.path.join(ROOT, "tests", "fixtures", "world_pack")
-        with open(os.path.join(folder, "variant_fixture.bin"), "rb") as handle:
-            made = godot_variant.decode(handle.read())
-        with open(os.path.join(folder, "variant_fixture.json"), encoding="utf-8") as handle:
-            self.assertEqual(made, json.load(handle, parse_int=float))
-
-    def test_a_file_written_is_the_file_read(self):
-        value = {"k": ["x" * (godot_variant.BLOCK + 9), 3.0]}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = godot_variant.write_file(os.path.join(tmp, "a.var"), godot_variant.file_bytes(value))
-            self.assertEqual(godot_variant.read_file(path), value)
-
-    def test_a_kind_the_hand_over_never_holds_stops_the_read(self):
-        import struct
-        with self.assertRaises(godot_variant.NotDecoded):
-            godot_variant.decode(struct.pack("<Ii", 24, 0))
-        with self.assertRaises(godot_variant.NotDecoded):
-            godot_variant.decode(struct.pack("<II", godot_variant.ARRAY | 1 << 16, 0))
 
 
 class Pieces(unittest.TestCase):
@@ -164,7 +138,7 @@ class Step(unittest.TestCase):
         self.assertEqual(os.listdir(self.world), [T.OUT])
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
-        doc = godot_variant.read_file(out)
+        doc = game_file.read_file(out)
         self.assertEqual((doc["format"], doc["version"], sorted(doc["tables"])), ("rows", 1, ["fields", "grounds", "objects"]))
 
     def test_a_folder_is_the_stores_export_until_either_moves(self):
@@ -178,13 +152,13 @@ class Step(unittest.TestCase):
         with self.store.tx() as tx:
             self.assertFalse(T.exported(tx, self.world))
         T.export(self.store, self.world, say=self.said.append)
-        godot_variant.write_file(out, godot_variant.file_bytes(state()))
+        game_file.write_file(out, godot_variant.file_bytes(state()))
         with self.store.tx() as tx:
             self.assertFalse(T.exported(tx, self.world))
 
     def test_a_fixture_is_packed_through_the_pieces(self):
         emit = os.path.join(self.tmp.name, "layout.emit")
-        godot_variant.write_file(emit, godot_variant.file_bytes(state()))
+        game_file.write_file(emit, godot_variant.file_bytes(state()))
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
@@ -208,21 +182,21 @@ class Rows(unittest.TestCase):
 
     def opened(self):
         head, defaults, tables = layout_rows.document(self.laid())
-        doc = godot_variant.decode(godot_variant.rows_payload(head, defaults, tables))
+        doc = game_file.decode(game_file.rows_payload(head, defaults, tables))
 
         def row(table, key):
             held = doc["tables"][table]
             at = held["index"][key]
-            return godot_variant.decode(bytes(held["bytes"][held["starts"][at]:held["starts"][at + 1]]))
+            return game_file.decode(bytes(held["bytes"][held["starts"][at]:held["starts"][at + 1]]))
         return doc, row
 
     def test_values_are_native_and_none_is_tagged(self):
         doc, row = self.opened()
         ground = row("grounds", "1")
         self.assertEqual(ground["ed"], array.array("f", [0.5, 0.25]))
-        self.assertEqual(type(ground["gc"]), godot_variant.Colour)
+        self.assertEqual(type(ground["gc"]), game_file.Colour)
         self.assertIs(type(ground["gt"]), int)
-        self.assertEqual(ground["cr"], godot_variant.Strings(["", "2"]))
+        self.assertEqual(ground["cr"], game_file.Strings(["", "2"]))
         self.assertEqual(row("fields", "layout/places"), {"value": {"@": 2}})
         self.assertEqual(row("fields", "layout/version"), {"value": 7})
 
@@ -246,17 +220,17 @@ class Rows(unittest.TestCase):
         self.assertEqual(row("fields", "layout/paths"), {"value": {"1|north": {"@": 5}, "2|south": {"@": 5}}})
         self.assertEqual(row("objects", "5")["class"], "PathRecord")
         self.assertEqual(row("objects", "5")["crossings"], [{"@": 6}])
-        self.assertEqual(row("objects", "6"), {"class": "PathRecord.Crossing", "at": godot_variant.Vec3(1.0, 2.0, 3.0)})
-        self.assertEqual(row("objects", "5")["points"], godot_variant.Vec3s([0.0, 1.0, 2.0]))
+        self.assertEqual(row("objects", "6"), {"class": "PathRecord.Crossing", "at": game_file.Vec3(1.0, 2.0, 3.0)})
+        self.assertEqual(row("objects", "5")["points"], game_file.Vec3s([0.0, 1.0, 2.0]))
 
     def test_the_worlds_cells_are_columns_of_the_head_and_small_tables_keep_their_keys(self):
         doc, row = self.opened()
         cells = doc["head"]["world_cells"]
-        self.assertEqual((list(cells["cells"]), list(cells["starts"]), cells["rooms"]), ([1, 0, 0], [0, 1], godot_variant.Strings(["1"])))
+        self.assertEqual((list(cells["cells"]), list(cells["starts"]), cells["rooms"]), ([1, 0, 0], [0, 1], game_file.Strings(["1"])))
         self.assertNotIn("layout/_world_cells", doc["tables"]["fields"]["index"])
         self.assertNotIn("layout/grounds", doc["tables"]["fields"]["index"])
         self.assertEqual(row("objects", "3"), {"class": "SpaceDoors", "side_doors": {7: True}})
-        self.assertEqual(doc["head"]["room_ids"], godot_variant.Strings(["1", "2", "9"]))
+        self.assertEqual(doc["head"]["room_ids"], game_file.Strings(["1", "2", "9"]))
         self.assertEqual(doc["head"]["rooms"], 3)
 
     def test_a_value_with_no_native_kind_stops_the_export(self):
