@@ -114,7 +114,8 @@ static func faces(map: MapCatalogue, id: String, direction: String) -> Array[Arr
 	return out
 
 func learn(id: String, direction: String) -> bool:
-	var map: MapCatalogue = _map.get_ref() as MapCatalogue if _map != null else null
+	var held: Object = _map.get_ref() if _map != null else null
+	var map: MapCatalogue = held as MapCatalogue
 	var learnt: Array[Array] = []
 	for face: Array in faces(map, id, direction):
 		var found: Dictionary = secrets.get(face[0], {})
