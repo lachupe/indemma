@@ -55,6 +55,11 @@ Proposed TODO / changelog text: <outcome, reason and remaining check>
 
 Capture rooms: 97453
 
+Slice closer-fade (landed 6791bdf15a, 2026-12-10): the cause was the camera cone, not the bake. A thicket that closes
+a side was drawn as leaves, and leaves between camera and figure were removed outright, so with the camera south the south
+closer vanished. Now a closing piece fades like a wall (screen-door at FADE_OPACITY) and is never removed (ADR 0311, the
+user's "Fade like walls"); fact row side.closer_sight; test closer_sight_smoke.
+
 ## Verification 2026-12-01: failed
 
 The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
