@@ -11,6 +11,7 @@ var decode: bool = false
 
 static func open(folder: String) -> FarLevelsWindow:
 	if not FarLevelsFile.exists(folder):
+		push_error("FarLevelsWindow: no %s in %s: past the near levels the land draws as open sea (%s)" % [FarLevelsFile.PART_NAME % 0, folder, FarLevelsFile.WRITER])
 		return null
 	var read: FarLevelsFile = FarLevelsFile.open(folder)
 	if read == null:
@@ -27,7 +28,7 @@ static func open(folder: String) -> FarLevelsWindow:
 		if shape.side() != shapes[0].side() or shape.passes != shapes[0].passes:
 			why = "levels of differing sides or passes"
 	if not why.is_empty():
-		push_warning("FarLevelsWindow: %s holds no far levels to draw: %s" % [folder, why])
+		push_error("FarLevelsWindow: %s holds no far levels to draw: %s (%s)" % [folder, why, FarLevelsFile.WRITER])
 		return null
 	var passes: int = shapes[0].passes
 	var window := FarLevelsWindow.new()

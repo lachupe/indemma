@@ -49,7 +49,8 @@ instead, so the placer reads them from the release and the full land shader stop
   test holds them to one synthetic file (`tests/far_levels_file_smoke.gd`, `tests/test_far_levels_file.py`).
 - The far levels are discovery-free: every room is drawn as visited but the secret rooms and the rooms behind a secret
   way (room rows' `b`, feet's `hidden`), which are drawn as plain land (`GroundSight.far()`). The near levels follow
-  live discovery as before.
+  live discovery as before. With Discovery off the near levels draw the secret rooms and the far levels still hide them,
+  so their ground appears at the near/far line: accepted, the user's "cheaper solution" (review F8).
 - The harness binds the producer through the one binder the game uses (`LandBind`, `src/shared/map/land_bind.gd`); the
   view state it fixes is `LandTable.FAR_SET` / `FAR_GLOBALS` (`bake/land_table.py` and its GDScript twin).
 - Mobile keeps LandBake for the near levels as it is; its marsh and mountain shares are read from the maps
@@ -72,6 +73,10 @@ The 100 MB bound is the user's.
   levels, judged with piece A's picture pair.
 - The far step (`bake/far_levels.py`, fact `land.far_texels`) writes these files; the store keeps the drawn tiles
   and the encoded ones as their own pieces.
+- Only a machine with `FAR_TILES=on` (machine.conf) draws far tiles; `bake/release.sh --run` refuses before its first
+  step where it is off, so no release or trial ends at step 8f without far levels. A world folder without them is not
+  playable: `FarLevelsWindow.open` says so in one error line naming the writer, and `bake/tools/verify.py` fails it.
+- The drawn tiles are recorded as far as the harness got: a run that stops keeps them, and the rerun draws the rest.
 
 ## Sources
 PERF.62; `<storage>/bake-model/switch/LAND-16-DESIGN.md` ("A, sized", "A, decided"); `BRIEF-A-1210.md`.

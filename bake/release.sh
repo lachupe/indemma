@@ -45,6 +45,7 @@ trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 target="${out:-data/world}"
+if (( run )) && ! refusal="$(python3 -m bake.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi

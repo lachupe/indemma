@@ -4,6 +4,7 @@ extends RefCounted
 const MAGIC: String = "FARL"
 const VERSION: int = 2
 const PART_NAME: String = "far_levels.%d.bin"
+const WRITER: String = "python3 -m bake.far_levels RELEASE, on a machine with FAR_TILES=on"
 const HEAD: int = 24
 const LEVEL: int = 16
 const ENTRY: int = 24
@@ -38,7 +39,7 @@ static func open(folder: String) -> FarLevelsFile:
 	var file := FarLevelsFile.new()
 	var why: String = file.read(folder)
 	if not why.is_empty():
-		push_warning("FarLevelsFile: %s holds no far levels: %s" % [folder, why])
+		push_error("FarLevelsFile: %s holds no far levels: %s (%s)" % [folder, why, WRITER])
 		return null
 	return file
 

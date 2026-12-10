@@ -422,8 +422,8 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
         run("open_sides", lambda: verify_open_sides(folder, w.fine(), w.world(), expect))
         run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect))
         run("water_verdict", lambda: verify_water_verdict(folder, expect, sheets))
+        run("far_levels", lambda: verify_far_levels(folder, expect))
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
-    run("far_levels", lambda: verify_far_levels(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
     run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
@@ -690,6 +690,7 @@ def verify_far_levels(folder, expect, store_file=None):
     from bake import far_packed, tile_pieces
     from bake.store import store_path
     if not os.path.exists(os.path.join(folder, flf.PART_NAME % 0)):
+        expect(False, "far levels: no %s: the game draws open sea past the near levels (python3 -m bake.far_levels RELEASE)" % (flf.PART_NAME % 0), "far_levels")
         return
     _levels, blobs = flf.read(folder)
     path = store_file or store_path()
