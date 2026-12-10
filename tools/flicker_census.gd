@@ -14,6 +14,7 @@ const BUCKET: float = 2.0
 const LAND: String = "land"
 ## Least area (square units) of a pair worth reporting: a sliver at a seam does not read as a flicker.
 const LEAST_AREA: float = 0.05
+const EXAMPLES: int = 6
 ## The land's own meshes are displaced by their shader: their arrays are not what is drawn (the LAND layer stands for them).
 const SHADER_DRAWN: Array[String] = ["world_terrain", "horizon"]
 
@@ -78,7 +79,7 @@ func census(room: String) -> Dictionary:
 	var window: MapWindow = app.window
 	var layout: MapLayout = app.catalogue.layout
 	var middle: Vector3 = RectIndex.room_transform(layout, room, window.active_frame, window.origin).origin
-	var tris: Array = []        # [a, b, c, mesh key, layer, material id]
+	var tris: Array = []
 	var buckets: Dictionary = {}
 	var reach := AABB(Vector3(middle.x - RADIUS, -100000.0, middle.z - RADIUS), Vector3(RADIUS * 2.0, 200000.0, RADIUS * 2.0))
 	for node: Node in window.find_children("*", "MeshInstance3D", true, false):
@@ -107,7 +108,7 @@ func census(room: String) -> Dictionary:
 				if Vector2(mid.x - middle.x, mid.z - middle.z).length() > RADIUS:
 					continue
 				var k: int = tris.size()
-				tris.append([a, b, c, "%d#%d" % [g.get_instance_id(), s], layer, material.get_instance_id() if material != null else 0])
+				tris.append([a, b, c, "%d#%d" % [g.get_instance_id(), s], layer, material.get_instance_id() if material != null else 0, path])
 				var lo := Vector2i(floori(minf(a.x, minf(b.x, c.x)) / BUCKET), floori(minf(a.z, minf(b.z, c.z)) / BUCKET))
 				var hi := Vector2i(floori(maxf(a.x, maxf(b.x, c.x)) / BUCKET), floori(maxf(a.z, maxf(b.z, c.z)) / BUCKET))
 				for bx: int in range(lo.x, hi.x + 1):
@@ -131,7 +132,7 @@ func census(room: String) -> Dictionary:
 			if is_nan(h) or absf(h - mid.y) >= CLEAR:
 				continue
 			seen[o[3]] = true
-			add(pairs, t[4], o[4], area, absf(h - mid.y), t[5] == o[5])
+			add(pairs, t[4], o[4], area, absf(h - mid.y), t[5] == o[5], [t[6], o[6]])
 		if on_land:
 			var cell := Vector2i(roundi(mid.x / Grid.SIZE) + window.origin.x, roundi(-mid.z / Grid.SIZE) + window.origin.y)
 			if layout.ground.owns(cell):
@@ -145,11 +146,14 @@ func census(room: String) -> Dictionary:
 	return kept
 
 ## One face's fight into its pair (the two layers in one order; each face of a pair counts once for each side it lies on).
-static func add(pairs: Dictionary, a: String, b: String, area: float, gap: float, same: bool) -> void:
+static func add(pairs: Dictionary, a: String, b: String, area: float, gap: float, same: bool, paths: Array = []) -> void:
 	var key: String = "%s | %s" % [a, b] if a <= b else "%s | %s" % [b, a]
 	if not pairs.has(key):
-		pairs[key] = {"faces": 0, "area": 0.0, "gap": gap, "same_material": 0}
+		pairs[key] = {"faces": 0, "area": 0.0, "gap": gap, "same_material": 0, "drawn_by": []}
 	var entry: Dictionary = pairs[key]
+	for path: Variant in paths:
+		if (entry["drawn_by"] as Array).size() < EXAMPLES and not (entry["drawn_by"] as Array).has(path):
+			(entry["drawn_by"] as Array).append(path)
 	entry["faces"] = int(entry["faces"]) + 1
 	entry["area"] = snappedf(float(entry["area"]) + area, 0.01)
 	entry["gap"] = snappedf(minf(float(entry["gap"]), gap), 0.0001)

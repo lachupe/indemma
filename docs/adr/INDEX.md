@@ -139,6 +139,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0298 — Old GPUs and the release: first preset by a launcher table, crash reports asked each time, 20 fps floor and one frame of input delay, dates](0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md) · accepted · release, render, perf, start-up, launcher
 - [0300 — A room's storey is decided once, in the layout](0300-a-room-s-storey-is-decided-once-in-the-layout.md) · accepted · bake, layout, architecture
 - [0310 — The game reads tables of records as binary row files](0310-the-game-reads-tables-of-records-as-binary-row-files.md) · accepted · bake, release, store, perf, architecture
+- [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
 - [0313 — Rooms build in small pieces on a readiness ladder, and drawing never stops the game's input and output](0313-rooms-build-in-small-pieces-on-a-readiness-ladder-and-drawing-never-st.md) · accepted · perf, streaming, rooms, link, architecture
 - [0314 — Each bake step owns a code folder, and each kept piece is keyed by the code it ran](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md) · accepted · bake, store, perf, architecture
 
@@ -343,7 +344,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0314
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -415,7 +416,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0313, 0314
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -428,7 +429,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312
 - **render**: 0242, 0243, 0269, 0292, 0298
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
@@ -440,7 +441,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **security**: 0207
 - **sessions**: 0306
 - **settings**: 0301
-- **shaders**: 0293
+- **shaders**: 0293, 0312
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253
@@ -450,7 +451,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309
-- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0314
+- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314
 - **streaming**: 0244, 0313
 - **studies**: 0204
 - **surface**: 0261

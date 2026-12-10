@@ -3,8 +3,9 @@ extends "res://tests/test_support.gd"
 
 
 const TWINNED: Array[String] = ["world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
-	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz"]
-const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES]
+	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz",
+	"side_banks.json"]
+const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES, LandRead.SIDE_BANKS]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"
 const NATIVE_FIXTURE: String = "res://tests/fixtures/world_pack/native_fixture.bin"
 
@@ -56,7 +57,8 @@ func run() -> void:
 			var rows: WorldRows = WorldRows.open(WorldPack.twin_of(path))
 			check(rows != null and parsed is Dictionary, "%s: its row file opens" % name)
 			if rows != null and parsed is Dictionary:
-				var held: int = rooms_hold(rows, parsed, diffs) if name == BakeFolder.ROOMS else edges_hold(rows, parsed, diffs)
+				var held: int = rooms_hold(rows, parsed, diffs) if name == BakeFolder.ROOMS else edges_hold(rows, parsed, diffs) \
+					if name == BakeFolder.EDGES else banks_hold(rows, parsed, diffs)
 				check(diffs.is_empty(), "%s: each of its %d rows, filled with the file's defaults, is its JSON row (%s)" % [name, held,
 					"; ".join(diffs.slice(0, 5)) if not diffs.is_empty() else "equal"])
 		else:
@@ -194,3 +196,13 @@ static func same(a: Variant, b: Variant, at: String, diffs: Array[String]) -> vo
 			diffs.append("%s: %s against %s (bits %s, %s)" % [at, var_to_str(fa), var_to_str(fb), var_to_bytes(fa).hex_encode(), var_to_bytes(fb).hex_encode()])
 	elif a != b:
 		diffs.append("%s: %s against %s" % [at, str(a), str(b)])
+
+static func banks_hold(rows: WorldRows, parsed: Dictionary, diffs: Array[String]) -> int:
+	var table: Dictionary = parsed.get(LandRead.BANKS, {})
+	if rows.count(LandRead.BANKS) != table.size():
+		diffs.append("%d rows, the JSON %d" % [rows.count(LandRead.BANKS), table.size()])
+	for room: Variant in table:
+		var sides: Variant = rows.value(LandRead.BANKS, str(room), "sides")
+		if sides == null or Array(sides) != table[room]:
+			diffs.append("%s: %s, the JSON %s" % [room, str(sides), str(table[room])])
+	return table.size()

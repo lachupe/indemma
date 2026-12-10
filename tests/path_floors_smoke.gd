@@ -70,7 +70,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 102 and y == 0 else 0.0)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 20.0 if x == 102 and y == 0 else 0.0)
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")

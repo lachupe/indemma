@@ -42,6 +42,20 @@ def planes_keep_of(args):
     return {"store": "planes." + stage, "base": "planes.land" if stage != "land" else None}
 
 
+PLAIN = "bake"
+
+
+def stage_of(keep):
+    """The release stage (`land`, `world`) of planes_keep_of()'s `keep` as the planes stage receives it, or None."""
+    step = (keep or {}).get("store")
+    return step.split(".", 1)[1] if step else None
+
+
+def stage_name(keep):
+    """The key stage of the pieces a planes stage puts (stage_of(), or PLAIN for the tiers with no tile pieces: quick, baseline-full)."""
+    return stage_of(keep) or PLAIN
+
+
 def planes_flags(args):
     """planes_faces_stage.py's flags of planes_keep_of()."""
     keep = planes_keep_of(args)

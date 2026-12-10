@@ -30,9 +30,13 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
 | `bake/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
-| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera |
+| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera by the placer, which reads the near levels (LandBake, Forward+ and Mobile with Land detail on) and the far levels (shipped, `FarLevelsWindow`) |
+| `src/shared/map/land_bind.gd` | `LandBind`: the one binder of the land producer's inputs, used by the game (`WorldTerrain`, `GroundTextures`, `LandPaint`) and by the bake's far harness |
+| `src/runtime/world/ground_field_window.gd`, `tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | The rings of tiles: the ground field's 3 x 3 (`GroundFieldWindow`, one tile a frame), the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`), both on the generic `TileRing`; `FarLevelsFile` reads the shipped parts |
+| `bake/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far_levels_file.py`, `bake/bc3.py` | The far step: the land producer drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
 | `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
+| `bake/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
 | `src/runtime/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
 | `src/runtime/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
 | `src/runtime/rooms/soil_skirt.gd` | `SoilSkirt`: the curtain of soil under a plate's edge |
@@ -129,8 +133,8 @@ itself (`GRID_FINE` quads, `FINEST` = 2 units apart, cut as `GroundHeight.triang
 `NEXT_SPACING` (8), each later ring twice the last; the coarsest covers the box. The shader raises each vertex to the
 surface and colours it by class, height and steepness. A mask of `MASK_TEXELS` (2) texels a cell marks the rectangles of
 level-0 rooms and footprints (`mark_rect()`); the land gives way only to rooms built in detail with a plate and draws
-the rest itself, including their roads (the roads and offsets layers of `room_fields`). `world_owned` tells the shader which cells are the
-land's own ground (`show_owned()`). It is visible on level 0 and the levels over it (`visible = active and level >= 0`),
+the rest itself, including their roads (the roads and offsets layers of `room_fields`). The owned layer of `world_land` (country, owned cells and regions' rock from `land_inputs.bin`, one array) tells the
+shader which cells are the land's own ground (`show_owned()`). It is visible on level 0 and the levels over it (`visible = active and level >= 0`),
 never underground or inside a local space. The cutaway leaves out land over the line of sight to the character in the
 orbit views. `LandPaint` hands the shader the bake's paint (`paint.bin`, `paint_classes.bin`, `paint_ways.bin`), cut into
 the same near window as the heights.
@@ -148,7 +152,30 @@ mud) and condition (kept, worn, overgrown, ruined): the land reading's lc-3 `roa
 floor, the nearest along the road, the area's sure vote, the terrain's. They ride in `cover.bin`'s region texel (A bits 4-7 the surface,
 0 none; R bits 5-6 the condition) of the room's cell and the two rings of cells round it, so the corridors between plates carry them.
 
-The land draws no second road: the paint's routes (`land_paint()`, marked ways) and the rooms' road_line roads (`world_terrain.gdshader`)
+### The land's ground field, far levels and baked inputs (PERF.62, piece A)
+
+The land's look is worked out from the ground field, not per pixel from `cover.bin`: `bake/cover_field.py` writes
+`ground_field.bin` (kinds and weights, states, bloom, accents a unit apart, in tiles of 16 x 16 cells) and the game keeps
+a ring of 3 x 3 tiles round the camera (`GroundFieldWindow`; at most three tiles a side reach any texel, so the ring
+never holds more). The producer reads it through `ground_field.gdshaderinc` (`texelFetch` on a `sampler2DArray`, four
+corners blended by entry, the level's fade from `LandTable`: 0 on the near levels, 0.5 on the far ones). A chunk waits
+for its tile; a tile is loaded one a frame on a worker.
+
+The land past the near levels (2, 8 and 32 units a texel, three passes each) is not drawn in play. The bake's far step
+draws it once with the same producer (`LandBind` binds both) and ships it as `far_levels.0.bin` .. `far_levels.3.bin`:
+BC3 tiles, 256 texels a side plus a 4-texel apron so linear filtering has no seam, keyed in absolute world units, each
+part under 95 MB (ADR 0312). The alpha of pass 0 holds the marsh share and the alpha of pass 1 the mountain share, so the
+placer reads them from the levels and the full land shader is gone: with Land detail off, and on Compatibility, the
+placer draws from the shipped levels alone. Mobile keeps LandBake for the near levels (the user, after the pictures: "Looks
+good to me, i do not recognise the difference") and reads marsh and mountain from the maps (`LAND_SHARES_FROM_MAPS`).
+
+The far levels are drawn with every room visited except the secret rooms and the rooms behind a secret way, which are
+drawn as plain land (`GroundSight.far()`, from `room_rows.bin`); the near levels follow live discovery. The land's other
+pictures (country, the regions' rock, owned cells, plate cuts, the palette) are `land_inputs.bin`, read by
+`LandInputsFile` on the loader's thread; nothing in the game computes them again. The placer declares 16 texture inputs
+on Forward+, 18 on Mobile and 13 on Compatibility; the producer 18, 18 and 16 (`tools/shader_inputs.py`).
+
+The land draws no second road: the paint's routes (`land_paint()`, marked ways) and the rooms' road_line roads (`world_terrain_body.gdshaderinc`, the land producer)
 keep their lines and hand the distance from the middle to `road_paint()` (`road_surface.gdshaderinc`), which lays the surface's layer of
 the ground array (ruts, a grass crown, broken paving's gaps), the condition (a bare shoulder, grass creeping in, gaps), the edge (soft
 on earth, hard on paving, gravel spilling), the land's verge (a trodden verge into grass, sand drifting over, mud in a marsh, leaf
@@ -279,7 +306,7 @@ the banks and run an UNDER path's water at river level.
 | `tests/ground_height_smoke.gd` | `at()` on the triangles, room floors, edge points | map |
 | `tests/ground_field_smoke.gd` | The query against the mesh; the shader water copy's constants | map |
 | `tests/ground_edges_smoke.gd` | No edge whose join differs between its sides | map |
-| `tests/ground_model_fixture_smoke.gd`, `tests/ground_model_smoke.gd` | The level-0 ground table on a fixture map; live digests as a report | fast; map |
+| `tests/ground_model_fixture_smoke.gd`, `tests/ground_model_smoke.gd` | The level-0 ground base on a fixture map and the live map: the base kept is the base worked out afresh, the paths turned on change only their own free cells (no recorded digests since PERF.62) | fast; map |
 | `tests/ground_audit_smoke.gd` | The ground audit (piece feet, floor edges, figures and water) | map |
 | `tests/soil_skirt_smoke.gd`, `tests/relief_scale_smoke.gd` | Skirts; mild miniatures | fast (relief_scale `own`) |
 | `tests/elevation_frames_smoke.gd`, `tests/miniature_ground_smoke.gd` | The spaces' solve, no world room raised; the classes under miniatures on the land | map |

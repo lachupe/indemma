@@ -45,7 +45,6 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 ## The places edge_pieces_once_smoke builds: Woodhall, and the woods and fields round Staddle; Paddock in an elven village's frame; a hall
 ## of Moria (a frame of kit walls and kit doorways, its halls raised and sunk off their storey's floor, where (e) looks at doors); the
 ## Commander's Tent, a miniature's ground floor in an instance with floors over and under it (f).
@@ -243,11 +242,6 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	check(EdgeWays.of(map, app.window.overlay).baked_current(),
 		"(l) the bake's edge table read on the loader's thread answers under the committed map's stamp, not the loader's")
-	var terrain: WorldTerrainScript = app.world_terrain
-	if map.layout.has_land() and terrain.surface != null and terrain.surface.loaded:
-		var drawn_now: Image = WorldTerrainScript.country_image(map, terrain.surface, map.layout)
-		check(terrain.country != null and terrain.country.get_data() == drawn_now.get_data(),
-			"(m) the land's country picture shown is the committed layout's (stamp %s), not one made on the loader's thread before commit()" % WorldTerrainScript.layout_stamp(map.layout))
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
 		if not map.rooms.has(id):

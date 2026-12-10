@@ -87,14 +87,14 @@ class Recipe(unittest.TestCase):
         done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
                               cwd=ROOT, capture_output=True, text=True, check=True)
         runs = {}
-        number = None
+        tag = None
         for line in done.stdout.splitlines():
             if line.startswith("["):
-                number = int(line[1:line.index("]")])
+                tag = line[1:line.index("]")]
             elif line.startswith("    nice -n") and "world_bake.py" in line:
-                runs[number] = line.split()
-        self.assertIn("--lean-land", runs[5])
-        self.assertNotIn("--lean-land", runs[7])
+                runs[tag] = line.split()
+        self.assertIn("--lean-land", runs["5"])
+        self.assertNotIn("--lean-land", runs["7"])
 
 
 class StageTwoReplay(unittest.TestCase):

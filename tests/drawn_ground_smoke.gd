@@ -3,13 +3,14 @@ extends "res://tests/test_support.gd"
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const LandSignatures = preload("res://tools/land_signatures.gd")
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const SAMPLES: int = 4
 const SHOWN_MOST: int = 12
 
 var failed: bool = false
 var layout: MapLayout
+var inputs: LandInputsFile
 var roots: Dictionary[StringName, LocalSpaceRoot] = {}
 var hidden: Dictionary[String, StringName] = {}
 var ground_rects: Array[Rect2] = []
@@ -28,6 +29,8 @@ func run() -> void:
 		return
 	var catalogue: MapCatalogue = world["catalogue"]
 	layout = catalogue.layout
+	var surface: WorldSurfaceScript = world["surface"]
+	inputs = LandInputsFile.open(surface.bake_dir) if surface != null else null
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	stand_shells(catalogue, world["overlay"], holder)
@@ -91,6 +94,12 @@ static func points_of(cell: Vector3i) -> Array[Vector2]:
 			found.append(Vector2(cell.x - 0.5 + (i + 0.5) / SAMPLES, cell.y - 0.5 + (j + 0.5) / SAMPLES))
 	return found
 
+func cut_at(owned: Image, point: Vector2) -> bool:
+	var cell := Vector2i(roundi(point.x) - inputs.west, inputs.north - roundi(point.y))
+	if cell.x >= 0 and cell.y >= 0 and cell.x < inputs.width and cell.y < inputs.height and owned.get_pixelv(cell).r8 == 0:
+		return true
+	return inside_any(inputs.plate_cuts, point)
+
 static func inside_any(rects: Array[Rect2], point: Vector2) -> bool:
 	for rect: Rect2 in rects:
 		if rect.grow(MapLayout.RECT_EPSILON).has_point(point):
@@ -98,11 +107,11 @@ static func inside_any(rects: Array[Rect2], point: Vector2) -> bool:
 	return false
 
 func world_holes(standing: bool, state: String) -> int:
-	if layout.ground == null or not layout.ground.owns_any():
-		print("drawn_ground_smoke: no solved land; the world part not judged")
+	if layout.ground == null or not layout.ground.owns_any() or inputs == null:
+		print("drawn_ground_smoke: no solved land or no land inputs; the world part not judged")
 		return 0
 	var plates: Dictionary[String, Rect2] = layout.ground.plate_rects()
-	var cut: Array = WorldTerrainScript.plate_cut(plates)
+	var owned: Image = inputs.owned()
 	var drawn: Array[Rect2] = []
 	for id: String in plates:
 		if plate_drawn(id, standing):
@@ -118,7 +127,7 @@ func world_holes(standing: bool, state: String) -> int:
 			seen[cell] = true
 			var holes: int = 0
 			for point: Vector2 in points_of(cell):
-				if not WorldTerrainScript.cut_at(cut, point) or inside_any(drawn, point) or inside_any(ground_rects, point):
+				if not cut_at(owned, point) or inside_any(drawn, point) or inside_any(ground_rects, point):
 					continue
 				holes += 1
 				shell_only += int(inside_any(shell_plates, point))

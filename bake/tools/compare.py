@@ -21,6 +21,7 @@ import json
 import os
 import sys
 
+from bake import far_levels_file as flf
 from bake import needs
 from bake.volatile import canonical, normalise
 
@@ -91,6 +92,7 @@ def compare(a, b):
     """[(name, kind, status, detail)] for every file of either dir."""
     roots = sorted({os.path.abspath(a), os.path.realpath(a), os.path.abspath(b), os.path.realpath(b)}, key=len, reverse=True)
     rows = []
+    drawn = None
     in_a, in_b = files_of(a), files_of(b)
     for name in sorted(in_a | in_b):
         kind = kind_of(name)
@@ -104,6 +106,8 @@ def compare(a, b):
         if kind == "json":
             try:
                 va, vb = normalise(load_json(pa), roots), normalise(load_json(pb), roots)
+                if name == "manifest.json":
+                    va, vb = flf.without_drawn(va), flf.without_drawn(vb)
             except (ValueError, OSError) as error:
                 rows.append((name, kind, "DIFF", "unreadable: %s" % error))
                 continue
@@ -114,6 +118,11 @@ def compare(a, b):
                 rows.append((name, kind, "DIFF", "%s: %s != %s" % (where, short(x, 40), short(y, 40))))
         else:
             ha, hb = sha256(pa), sha256(pb)
+            if ha != hb and flf.is_drawn(name):
+                if drawn is None:
+                    drawn = flf.hold(os.path.dirname(pa), os.path.dirname(pb))
+                rows.append((name, kind, "same" if drawn[0] else "DIFF", "drawn: " + drawn[1]))
+                continue
             rows.append((name, kind, "same" if ha == hb else "DIFF", ha[:12] if ha == hb else "%s != %s" % (ha[:12], hb[:12])))
     return rows
 

@@ -678,6 +678,17 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertFalse(Path(self.tmp.name, "gate-ran").exists())
         self.assertFalse(moved)
 
+    def test_a_kept_bake_is_passed_on_to_the_release(self):
+        kept, record = Path(self.tmp.name, "kept"), Path(self.tmp.name, "bake-kept")
+        done, moved = self.land_with(4, "--bake", f"--bake-resume={kept}", "--bake-from=6e", f"--bake-record={record}")
+        self.assertIn(f"stub release --run --no-found --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_bake_resume_goes_with_bake(self):
+        done, moved = self.land_with(4, "--bake-resume=" + str(Path(self.tmp.name, "kept")))
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
     def test_a_verified_world_the_store_does_not_record_yet_is_refused(self):
         done, moved = self.land_with(0)
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
