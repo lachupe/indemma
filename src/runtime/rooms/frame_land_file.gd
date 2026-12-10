@@ -242,6 +242,14 @@ static func sheet_room(layout: MapLayout, id: String) -> bool:
 	var file: FrameLandFile = of(layout.catalogue())
 	return file.has_frame(frame) and file.sheet_of(frame, id, layout.rect_of(id))
 
+static func under_deck(layout: MapLayout, id: String) -> bool:
+	var frame: StringName = layout.frame_of(id)
+	var file: FrameLandFile = of(layout.catalogue())
+	return file.has_frame(frame) and file.water_under(frame, layout.rect_of(id))
+
+func water_under(frame: StringName, rect: Rect2) -> bool:
+	return not body_at(frame, rect.get_center()).is_empty()
+
 ## Whether room `id` of `frame` with layout rectangle `rect` stands in its own body (sheet_room()).
 func sheet_of(frame: StringName, id: String, rect: Rect2) -> bool:
 	return (body_at(frame, rect.position + rect.size * 0.5).get("rooms", []) as Array).has(id)

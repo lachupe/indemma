@@ -206,6 +206,16 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice 1 (2026-12-10, bug fixes session, branch fix/796-deck-water): the deck's own water under a frame's land. tools/flicker_census.gd
+(now naming up to six nodes per fight in `drawn_by`) on the 14 Covers rooms found one big class: "FrameLand/Water | floor", 712 m² at the
+Light Jetty 1647/1646 and 512 m² at the Fishing Pier 1618, gap 0.0. The piers are decks (bridge rooms) in the Grey Havens' sea body;
+MapTerrain.build()'s bridge branch laid each its own water sheet at deck_water() (the body's level, -1.2) under the FrameLand sheet at the
+same level. The world had the rule (GroundHeight.land_under_deck(): the land draws the water, the deck lays none); a frame with a land had
+not. FrameLandFile.under_deck() (a deck whose middle lies in one of its frame land's bodies) joins it in the bridge branch; the
+frame_land_made_up smoke checks water_under() both ways. Census after: no water fight at 1647 or 1618; left there only prop seams under
+0.2 m² (the jetty's own pieces, the land at its posts). Other classes the census saw are small (< 2 m²: floor|land, bridge props,
+flowers, door leaves) and stay open. Still open in this ticket: step 4 (surface registry), step 5 (one water).
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
