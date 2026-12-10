@@ -74,9 +74,11 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		doorways.append(MapPresentation.visible_exit(exits.get(side, {})))
 	var hand: Dictionary = overlay.room_places(catalogue, id) if overlay != null else {}
 	var depths_of: Dictionary = {}
+	var fars: Dictionary = {}
 	for direction: String in directions:
 		var way: Dictionary = RoomWays.way_of(catalogue, overlay, id, direction)
 		var far: String = RoomWays.far_end(catalogue, id, direction)
+		fars[direction] = far
 		way = aloft_climb(catalogue, overlay, layout, id, direction, far, way)
 		var kind: String = str(way["kind"])
 		var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
@@ -224,7 +226,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			keep = Vector2.ONE * (Grid.SIZE * 0.5 - STAND_EDGE)
 		arrange(result, depths_of, doorways, keep)
 	if layout != null:
-		clear_of_rooms(layout, id, result, depths_of, doorways)
+		clear_of_rooms(layout, id, result, depths_of, doorways, fars)
 	if layout != null:
 		lean(catalogue, overlay, layout, id, result, depths_of, doorways, cache)
 	cache[key] = result
@@ -868,27 +870,30 @@ static func piece_rect(layout: MapLayout, id: String, direction: String, anchor:
 	var low := Vector2(box.position.x - east, -box.end.y - north) * scale
 	return Rect2((spot + low) / Grid.SIZE, box.size * scale / Grid.SIZE)
 
-static func crossed_rooms(layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Array[String]:
+static func crossed_rooms(layout: MapLayout, id: String, direction: String, anchor: Dictionary, far: String = "") -> Array[String]:
 	var found: Array[String] = []
 	var piece: Rect2 = piece_rect(layout, id, direction, anchor)
 	var own: Rect2 = layout.rect_of(id)
 	var least: float = PIECE_CROSS / Grid.SIZE
+	var column: String = far if stacked(layout, id, far, direction) else ""
 	for other: String in RectIndex.near_point(layout, piece.get_center(), maxf(piece.size.x, piece.size.y) + 1.0, layout.frame_of(id),
 			layout.storey_of(id)):
-		if other == id or layout.rect_of(other).grow(ENCLOSE_SLACK).encloses(own):
+		if other == id or other == column or layout.rect_of(other).grow(ENCLOSE_SLACK).encloses(own):
 			continue
 		var shared: Rect2 = piece.intersection(layout.rect_of(other))
 		if shared.size.x > least and shared.size.y > least:
 			found.append(other)
 	return found
 
-static func clear_of_rooms(layout: MapLayout, id: String, ways: Dictionary, depths_of: Dictionary, doorways: Array[bool]) -> void:
+static func clear_of_rooms(layout: MapLayout, id: String, ways: Dictionary, depths_of: Dictionary, doorways: Array[bool],
+		fars: Dictionary = {}) -> void:
 	for direction: String in ways:
+		var far: String = str(fars.get(direction, ""))
 		var anchor: Dictionary = ways[direction]
 		if not anchor.has("at") or str(anchor.get("placed_by", "")) in ["hand", "linked", "shell"] or shelled(anchor) \
 				or bool(anchor.get("fit_plate", false)) or WayShape.arrow_only(anchor) or anchor.has("ground_way") or bool(anchor.get("well", false)):
 			continue
-		var crossed: Array[String] = crossed_rooms(layout, id, direction, anchor)
+		var crossed: Array[String] = crossed_rooms(layout, id, direction, anchor, far)
 		if crossed.is_empty():
 			continue
 		var other_direction: String = "down" if direction == "up" else "up"
@@ -904,7 +909,7 @@ static func clear_of_rooms(layout: MapLayout, id: String, ways: Dictionary, dept
 			candidate.merge(RoomWays.place_in_slot(str(anchor.get("way", "")), direction, slot, depths, doorways), true)
 			var rect: Rect2 = WayShape.stairwell_rect(direction, candidate)
 			if (other_rect.has_area() and rect.intersects(other_rect)) or not RoomWays.fits(rect, depths) \
-					or not crossed_rooms(layout, id, direction, candidate).is_empty():
+					or not crossed_rooms(layout, id, direction, candidate, far).is_empty():
 				continue
 			anchor.merge(candidate, true)
 			anchor["stepped"] = slot
@@ -1027,8 +1032,12 @@ static func under(layout: MapLayout, id: String, far: String, above: Array[float
 static func stacked(layout: MapLayout, id: String, far: String, direction: String) -> bool:
 	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):
 		return false
+	var rise: int = 1 if direction == "up" else -1
 	var offset: Vector3i = layout.cell_of(far) - layout.cell_of(id)
-	return offset.x == 0 and offset.y == 0 and offset.z == (1 if direction == "up" else -1)
+	if offset.x == 0 and offset.y == 0 and offset.z == rise:
+		return true
+	return offset.z == 0 and RectIndex.rects_overlap(layout.rect_of(id), layout.rect_of(far)) \
+		and float(rise) * layout.ground.floor_gap(far, id) >= Grid.LEVEL_HEIGHT * 0.5
 
 static func toward_side(layout: MapLayout, id: String, far: String) -> int:
 	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):
