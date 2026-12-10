@@ -148,8 +148,8 @@
  "steps": {
   "facts": {
    "modules": [
-    "terrain_facts",
-    "transform_facts"
+    "bake.facts.terrain_facts",
+    "bake.facts.transform_facts"
    ],
    "imports": {}
   },

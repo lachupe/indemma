@@ -6,7 +6,7 @@
 A side fact says: on this side of this room the land goes UP (a wall, a cliff, mountains rising) or DOWN (a drop, a chasm, an
 edge), by about this much, this steeply, and why (the quote). Until 2026-10-21 nothing made the land from such words: the bake's
 cliff letters and the client's rock sides (tools/readings_sides.py) only marked a step the land already had, and the readings'
-side cues (tools/terrain_facts.py `cues`) were measured, never applied. The stage now holds the land beyond a free side to the
+side cues (bake/facts/terrain_facts.py `cues`) were measured, never applied. The stage now holds the land beyond a free side to the
 fact, and orders two rooms whose shared side carries one (bake/planes_faces.py, SIDE_FACTS).
 
 Where a fact comes from, strongest first:

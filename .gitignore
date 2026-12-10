@@ -1,7 +1,7 @@
 .godot/
 __pycache__/
 build/
-# The readings' facts map-wide (tools/terrain_facts.py --readings-everywhere, 27 MB, TODO Y.1): made again before
+# The readings' facts map-wide (bake/facts/terrain_facts.py --readings-everywhere, 27 MB, TODO Y.1): made again before
 # every bake (bake.json heights.readings.mode soft reads it), never committed.
 data/world/reading_facts.json
 

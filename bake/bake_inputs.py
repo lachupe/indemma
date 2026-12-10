@@ -35,7 +35,7 @@ INPUTS = {
     "data/vocab/step_words.json": "read",                  # bake/shared/vocab.py, read when bake/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/shared/vocab.py (bake/shared/common.py WATER_TERRAINS, at import)
     "data/vocab/directions.json": "read",                  # bake/shared/vocab.py, at import: the compass of most bake modules and the reading facts'
-                                                           # rules (tools/terrain_facts.py; tests/test_transform_rules.py's open() audit)
+                                                           # rules (bake/facts/terrain_facts.py; tests/test_transform_rules.py's open() audit)
     "data/vocab/landform_words.json": "read",              # bake/shared/lexicon.py, the one landform lexicon (FEAT.226): land_compile at the bake's
                                                            # start (world_bake.py land_objects()), the sides' hill words
     "data/overlays/readings_ceilings.json": "read",        # land_compile's inputs (land_world.load(): ceilings, places, the readings),
@@ -53,7 +53,7 @@ INPUTS = {
     "data/world/terrain_facts.json": "solve",
     "data/world/relief.json": "solve",                     # bake/knowledge.py (an area's relief reading)
     "data/world/readings/": "read",                        # land_compile (the bake's start), the side kinds' readings, and the reading facts
-                                                           # step (tools/transform_facts.py) before the bake -> reading_facts.json (arg:readings)
+                                                           # step (bake/facts/transform_facts.py) before the bake -> reading_facts.json (arg:readings)
     "data/overlays/*.json": "planes",                      # the side kinds' hand sides: every overlay's rooms' `boundaries` but
                                                            # readings_sides.json (PART_SUMS: readings_sides.hand_sides())
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)

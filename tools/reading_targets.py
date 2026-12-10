@@ -371,7 +371,7 @@ def group(reasons):
 def context(map_path, readings_dir):
     import gzip
     from bake.inputs import pandora_match as pm
-    import terrain_facts as tf
+    from bake.facts import terrain_facts as tf
     mm = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mm)
     rkeys = pm.overlay_keys(mm)

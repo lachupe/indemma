@@ -32,7 +32,7 @@ ENTRY_ALIASES = {"bake.tools.verify": "bake.verify"}
 _SIDE_MEMO = (("bake.side_keys", "Memo"), ("bake.side_pieces", "candidates"))
 _SIDE_CENSUS = (("bake.side_pieces", "open_gaps"), ("bake.side_pieces", "census_view"))
 ENTRY_FUNCTIONS = {
-    "facts": (("transform_facts", MAIN),),
+    "facts": (("bake.facts.transform_facts", MAIN),),
     "people": (("bake.transform_people", MAIN),),
     "edges": (("bake.transform_edges", MAIN),),
     "edge_land": (("bake.transform_edge_land", MAIN),),

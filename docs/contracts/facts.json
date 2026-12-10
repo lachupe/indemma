@@ -5500,8 +5500,8 @@
   {
    "id": "reading.facts",
    "sees": "how the land rises between rooms where a room's reading says so (a hill to the north, a cliff below, a place named far off): the height facts the bake's first solve holds, so the drawn floors follow what MUME's text says",
-   "stage": "3 bake Python (the release's reading facts step, before the people step and the bake's first solve; its one writer the piece store's export, tools/transform_facts.py, ADR 0256: whole map, per-piece compare)",
-   "owner": "tools/terrain_facts.py:reading_facts",
+   "stage": "3 bake Python (the release's reading facts step, before the people step and the bake's first solve; its one writer the piece store's export, bake/facts/transform_facts.py, ADR 0256: whole map, per-piece compare)",
+   "owner": "bake/facts/terrain_facts.py:reading_facts",
    "record": "data/world/reading_facts.json facts",
    "readers": [
     "bake/readings.py:read_reading_facts",

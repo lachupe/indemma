@@ -25,8 +25,8 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake.tools import pieces_proof  # noqa: E402
-import terrain_facts  # noqa: E402
-import transform_facts  # noqa: E402
+from bake.facts import terrain_facts  # noqa: E402
+from bake.facts import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
 from bake import transform_people
 from bake.inputs import landform_facts
@@ -229,10 +229,10 @@ class Rules(unittest.TestCase):
         os.makedirs(d)
         script = ("import os, sys\nopened = []\n"
                   "sys.addaudithook(lambda ev, a: opened.append(a[0]) if ev == 'open' and isinstance(a[0], str) else None)\n"
-                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake.inputs import transform\nfrom bake.shared.store import Store\n"
+                  "sys.path[:0] = [%r]\nfrom bake.facts import transform_facts\nfrom bake.inputs import transform\nfrom bake.shared.store import Store\n"
                   "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
                   "print('\\n'.join(sorted(set(os.path.abspath(p) for p in opened))))\n") % (
-            ROOT, os.path.join(ROOT, "tools"), os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),
+            ROOT, os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),
             self.base[1], self.base[2])
         out = subprocess.run([sys.executable, "-c", script], cwd=d, capture_output=True, text=True, check=True).stdout.split()
         data = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out if p.startswith(os.path.join(ROOT, "data") + os.sep)]
@@ -303,7 +303,7 @@ class OneWriter(unittest.TestCase):
     """Principle 1 (ratchet 0): people.json and reading_facts.json are written by the transformers' exports only; the old whole-map
     writers stay deleted. By the syntax tree: a call to write_people or readings_everywhere, or an open() for writing of a path
     naming either file, outside the two transformers."""
-    WRITERS = {os.path.join("bake", "transform_people.py"), os.path.join("tools", "transform_facts.py")}
+    WRITERS = {os.path.join("bake", "transform_people.py"), os.path.join("bake", "facts", "transform_facts.py")}
     OLD = ("write_people", "readings_everywhere")
 
     def offenders(self):

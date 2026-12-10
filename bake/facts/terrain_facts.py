@@ -8,18 +8,18 @@ The tool turns what its sources know into
 facts about MMapper's rooms and writes data/world/terrain_facts.json (generated, never edited by hand); the user's
 file data/world/terrain_facts_hand.json is only read, never written.
 
-  tools/terrain_facts.py --area=noc            one area; the other areas already in the output are kept
-  tools/terrain_facts.py --all                 every area of pandora_areas.json that pandora_match.json holds
-  tools/terrain_facts.py --area=noc --report   also print the counts, the sign conflicts and the validation
-  tools/terrain_facts.py --selftest            a made-up map and match; needs no file
+  python3 -m bake.facts.terrain_facts --area=noc            one area; the other areas already in the output are kept
+  python3 -m bake.facts.terrain_facts --all                 every area of pandora_areas.json that pandora_match.json holds
+  python3 -m bake.facts.terrain_facts --area=noc --report   also print the counts, the sign conflicts and the validation
+  python3 -m bake.facts.terrain_facts --selftest            a made-up map and match; needs no file
   The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
-  tools/transform_facts.py (ADR 0256).
+  bake/facts/transform_facts.py (ADR 0256).
   options: --map=adra.xml --match=... --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
            --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
                                       skip them, or read a dump already made
 
 Sources (sigma in units; the owner of each vertical fact is in docs/current/map-knowledge.md, "Terrain facts"):
-  room_desc  (sigma 1.5) the bake's slope_cues() (tools/world_bake.py, imported) as `rise`; the word lists for `peak`, `valley` and `river`
+  room_desc  (sigma 1.5) the bake's slope_cues() (bake/shared/slope_words.py) as `rise`; the word lists for `peak`, `valley` and `river`
              (plan 3.1); MapElevation's word records (tools/terrain_facts.gd) as `rise` and `storey`.
   reading    (TODO Y.1, docs/readings-proposals/heights.md; only in an area whose entry says "readings": "soft",
              none today) the room readings' `rises`, `elevation` and `height.drop_below` as `rise`, `peak`,
@@ -37,13 +37,10 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
 from bake.shared import exit_rule  # noqa: E402
 from bake.inputs import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake.shared import vocab  # noqa: E402
+from bake.shared import slope_words, vocab  # noqa: E402
 from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
 
 ROOT = pm.ROOT
@@ -68,12 +65,6 @@ WORDS = {
     'river': re.compile(r'\b(?:river|stream|waterfall|ford)\b', re.I),
 }
 EXIT_LETTER = vocab.names()
-
-
-def world_bake():
-    """tools/world_bake.py as a module: slope_cues() and SEEN are used, not copied."""
-    import importlib
-    return importlib.import_module('world_bake')
 
 
 # --- Facts -----------------------------------------------------------------------------------------------
@@ -129,14 +120,14 @@ def word_facts(area, mm, keys, rev, seen):
     return list(facts.values())
 
 
-def cue_facts(area, mm, keys, bake, rev):
+def cue_facts(area, mm, keys, rev):
     """slope_cues() of the bake: a sentence naming one direction and saying the ground rises or falls that way."""
     facts = {}
     mask = set(area['mask'])
     for i, room in sorted(mm.items()):
         if keys[i] not in mask:
             continue
-        for word, rise in bake.slope_cues(room):
+        for word, rise in slope_words.slope_cues(room):
             letter = FULL[word]
             for letter_exit, target in exits_of(room):
                 if letter_exit != letter or target not in mm:
@@ -875,7 +866,6 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
     Returns (data, report) where report carries counts, conflicts and the validation. `readings` ({MMapper id:
     reading}, load_readings()) is used only for an area whose entry says "readings": "soft" (TODO Y.1); every other
     area's output is what it was without the source."""
-    bake = world_bake()
     facts, areas, report = [], {}, {'areas': {}, 'problems': [], 'notes': []}
     seen_ids = {}
     if previous:
@@ -896,8 +886,8 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
             continue
         rev_m = 'map sha1:%s' % rev_map[:8]
         skipped = {}
-        mine = cue_facts(area, mm, keys, bake, rev_m)
-        mine += word_facts(area, mm, keys, rev_m, bake.SEEN)
+        mine = cue_facts(area, mm, keys, rev_m)
+        mine += word_facts(area, mm, keys, rev_m, slope_words.SEEN)
         if records is not None:
             mine += elevation_facts(records, area, mm, keys, rev_m)
         reading_info = None
@@ -948,7 +938,7 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
     bad, notes = check_hand(hand, {f['id'] for f in facts}, keyset)
     report['problems'] += bad
     report['notes'] += notes
-    data = {'schema': SCHEMA, 'generated_by': 'tools/terrain_facts.py', 'map': {'sha1': rev_map},
+    data = {'schema': SCHEMA, 'generated_by': 'bake/facts/terrain_facts.py', 'map': {'sha1': rev_map},
             'areas': {n: areas[n] for n in sorted(areas)}, 'facts': facts}
     return data, report
 

@@ -48,7 +48,7 @@ DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']"
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
 STAMPED = (("data/world/pandora_match.json", ("map", "sha1"), "tools/pandora_match.py"),
-           ("data/world/terrain_facts.json", ("map", "sha1"), "tools/terrain_facts.py --all"))
+           ("data/world/terrain_facts.json", ("map", "sha1"), "python3 -m bake.facts.terrain_facts --all"))
 RELIEF = "data/world/relief.json"
 KEYED = (("data/door_reads.json", "tools/readings_exits.py"),
          ("data/sides/barrier_words.json", "tools/barrier_words.py"),

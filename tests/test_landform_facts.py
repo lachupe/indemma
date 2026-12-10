@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake.inputs import landform_facts as lf  # noqa: E402
 from bake.inputs import readings_sides as rs  # noqa: E402
-import terrain_facts as tf  # noqa: E402
+from bake.facts import terrain_facts as tf  # noqa: E402
 
 
 def room(name, terrain, x, y, exs):

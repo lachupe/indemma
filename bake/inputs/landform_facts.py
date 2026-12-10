@@ -1,7 +1,7 @@
 """The readings' relief rows and landform verdicts as height hints (landform audit 2026-10-31, fixes C1 and F2).
 
 Two readers take what is here, so the rules live once:
-  - tools/terrain_facts.py reading_facts(): a `relief` cliff or drop row on a compass side WITH a way that side is a
+  - bake/facts/terrain_facts.py reading_facts(): a `relief` cliff or drop row on a compass side WITH a way that side is a
     rise across that exit (side_rows()); a room's `verdicts.landform` (ravine, valley floor, ridge...) or, without one,
     its low or high `elevation`, is a rise from the room to each compass neighbour on the land (ring_of(), ring_rows()).
   - tools/readings_sides.py plan(): a `relief` cliff or drop row on a compass side with NO way that side is read as a

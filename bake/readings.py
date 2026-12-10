@@ -50,7 +50,7 @@ def readings_settings(heights, overrides=None):
 
 
 def read_reading_facts(map_path, path, hand_path=None):
-    """The one reader of the reading facts (tools/transform_facts.py's export, the bake's --readings FILE) and the hand's facts
+    """The one reader of the reading facts (bake/facts/transform_facts.py's export, the bake's --readings FILE) and the hand's facts
     (terrain_facts_hand.json, through bake.inputs.hand_layers: a broken one stops the bake): (data, hand, veto, id_of), id_of the map's
     overlay keys to room ids. The file carries no map stamp: a fact naming a room not on the map is skipped and counted."""
     with open(path, encoding="utf-8") as handle:
@@ -80,7 +80,7 @@ def exit_orders(map_path, path, hand_path=None):
 
 
 def load_reading_facts(rooms, map_path, path, hand_path, settings):
-    """The readings' facts of the whole map (tools/transform_facts.py's export) as the first solve takes
+    """The readings' facts of the whole map (bake/facts/transform_facts.py's export) as the first solve takes
     them: the unheld rises and exit orders, rooms as ids, sorted by id; the hand's `veto` (terrain_facts_hand.json)
     applies to them too. Returns {"settings", "facts", "veto", "report"}."""
     data, _hand, veto, id_all = read_reading_facts(map_path, path, hand_path)

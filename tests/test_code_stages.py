@@ -120,7 +120,7 @@ class MadeUpGraph(unittest.TestCase):
 class RealGraph(unittest.TestCase):
     # files of the keys' graphs that the name walk does not reach: they count from their step (read for the world step, planes for the planes step)
     UNREACHED = {
-        "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
+        "bake/facts/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {

@@ -187,6 +187,5 @@
 ["bake.way_records", "bake.masonry", "present at S0 (ways imports side_pieces); resolved in S5 by one of PLAN-A1's four rules"],
 ["bake.way_records", "bake.side_frame", "present at S0 (ways imports side_pieces); resolved in S5 by one of PLAN-A1's four rules"],
 ["bake.way_records", "bake.side_takers", "present at S0 (ways imports side_pieces); resolved in S5 by one of PLAN-A1's four rules"],
-["land_compile", "bake.landform_field", "present at S0 (surface imports land); resolved in S4 by one of PLAN-A1's four rules"],
-["terrain_facts", "a dynamic import", "importlib.import_module('world_bake'): the facts step loads the world bake's module for its helpers; S2 moves the helpers it takes into a library"]
+["land_compile", "bake.landform_field", "present at S0 (surface imports land); resolved in S4 by one of PLAN-A1's four rules"]
 ]

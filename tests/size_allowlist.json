@@ -62,7 +62,7 @@
   "src/runtime/editor/props/overlay_editor.gd": 1178,
   "bake/ground/ground_edges.gd": 1161,
   "tests/doors_smoke.gd": 961,
-  "tools/terrain_facts.py": 1197,
+  "bake/facts/terrain_facts.py": 1197,
   "src/runtime/rooms/room_cliffs.gd": 1301,
   "tests/combat_smoke.gd": 2340,
   "src/runtime/hud/group_frames.gd": 1725,

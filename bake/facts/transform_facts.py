@@ -1,10 +1,8 @@
 """Transformer `facts`: the room readings' height facts of the whole map (data/world/reading_facts.json, read by the bake's first solve
-through bake/readings.py) on the piece store (option A, ADR 0256). The rules stay tools/terrain_facts.py reading_facts(); this step runs
+through bake/readings.py) on the piece store (option A, ADR 0256). The rules stay bake/facts/terrain_facts.py reading_facts(); this step runs
 them and exports the file.
 
-    python3 tools/transform_facts.py --map=M [--out=FILE] [--readings=DIR] [--store=P]
-
-In tools/ beside its rules (bake/ imports no tools/ module: tests/test_bake_layering.py).
+    python3 -m bake.facts.transform_facts --map=M [--out=FILE] [--readings=DIR] [--store=P]
 
 Reach: the whole map (ADR 0256; Fable's review of slice 1, F1 and F2). Every run computes every room's facts (about 4 s) and puts them per
 piece, read-on-write, so the facts that really changed are the only ones that move and later steps see only those. A per-room reach would
@@ -20,13 +18,11 @@ import json
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
+from bake.facts import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
 from bake.shared.common import PROJECT  # noqa: E402
 from bake.inputs.transform import WHOLE_MAP  # noqa: E402
 
-BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
+BY = 'bake/facts/terrain_facts.py reading_facts(), every room the mask, area "*"'
 WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
         'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
         'heights.readings.mode is not "off". Generated, never edited by hand.')

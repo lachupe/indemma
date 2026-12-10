@@ -263,7 +263,7 @@ def argument_parser():
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")
     parser.add_argument("--readings", default=None, metavar="off|FILE",
                         help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'off', or the "
-                             "facts of tools/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
+                             "facts of bake/facts/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
                              "where bake.json's heights.readings.mode is off). Left out: bake.json's mode, with "
                              "data/world/reading_facts.json")
     parser.add_argument("--readings-set", action="append", default=[], metavar="KEY=VALUE",

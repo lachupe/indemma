@@ -27,7 +27,7 @@ from typing import NamedTuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.join(PROJECT, "tools")
-# Where the bake's modules are found, as on sys.path: its commands in tools/ (world_bake.py, terrain_facts.py ...) and the package
+# Where the bake's modules are found, as on sys.path: its commands in tools/ (world_bake.py ...) and the package
 # `bake` in the project. A module's name in a code key is its path under the root it was found in (world_bake.py, bake/story.py).
 ROOTS = (TOOLS, PROJECT)
 VERSION = b"bake-manifest 2"
@@ -40,7 +40,7 @@ from bake.shared import common, hand_layer_files  # noqa: E402
 
 # step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
 CODE = {
-    "facts": ("transform_facts",),           # the reading facts on the piece store (ADR 0256); its rules tools/terrain_facts.py reading_facts()
+    "facts": ("bake.facts.transform_facts",),         # the reading facts on the piece store (ADR 0256); its rules bake/facts/terrain_facts.py reading_facts()
     "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),

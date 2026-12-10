@@ -81,13 +81,13 @@ def front_stairs_file(work):
 
 def inputs(map, work, facts_out=None):
     """The steps that make the bake's inputs, in order: [(name, argv)]. The readings' facts (into `facts_out`; its default,
-    data/world/reading_facts.json, when None; tools/transform_facts.py on the piece store, ADR 0256), the people of every room
+    data/world/reading_facts.json, when None; bake/facts/transform_facts.py on the piece store, ADR 0256), the people of every room
     (bake/transform_people.py on the piece store, the rules bake/inputs/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
     BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
     the settle input and the rect census (`work`/settle_input.json, `work`/census_storyoff.json; BakeFacts) beside the bake's own list
     (`work`/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
     It is its own start, not part of the found pass 1: that pass runs on the last bake's story, these facts must not (the story off)."""
-    facts = [PYTHON, "tools/transform_facts.py", "--map=%s" % map]
+    facts = [PYTHON, "-m", "bake.facts.transform_facts", "--map=%s" % map]
     if facts_out:
         facts.append("--out=%s" % facts_out)
     godot = [

@@ -80,7 +80,7 @@ class ReleaseDryRun(unittest.TestCase):
                     value = word.split("=", 1)[1] if "=" in word else word
                     path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
                     self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
-        writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "bake.transform_layout": "--world="}
+        writers = {"tools/world_bake.py": "--out", "bake.facts.transform_facts": "--out=", "bake.transform_layout": "--world="}
         for number, commands in self.every.items():
             for words in commands:
                 for script, flag in writers.items():
@@ -98,7 +98,7 @@ class ReleaseDryRun(unittest.TestCase):
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for title, argv in made}
         self.assertEqual(by["people"][:3], ["python3", "-m", "bake.transform_people"])
-        self.assertEqual(by["reading facts"][:2], ["python3", "tools/transform_facts.py"])
+        self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertIn("--out=%s" % recipe.people_file(inputs), by["people"])
         self.assertNotIn("--people=%s" % recipe.people_file(inputs), by["edges"])
         self.assertIn("--people=%s" % recipe.people_file(inputs), by["bake facts"])

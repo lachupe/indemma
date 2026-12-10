@@ -46,7 +46,7 @@ class TerrainKinds(unittest.TestCase):
     def test_tools_hold_the_file(self):
         from bake.inputs import room_reading
         import special_places
-        import terrain_facts
+        from bake.facts import terrain_facts
         import relief_read
         import updown_steps
         self.assertEqual(room_reading.ENCLOSED, vocab.terrain("enclosed"))
@@ -57,7 +57,7 @@ class TerrainKinds(unittest.TestCase):
         self.assertEqual(updown_steps.WATER, vocab.terrain("water_and_under"))
 
     def test_no_local_copy_left(self):
-        for path in ("bake/shared/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "tools/terrain_facts.py"):
+        for path in ("bake/shared/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "bake/facts/terrain_facts.py"):
             self.assertIsNone(re.search(r"['\"]INDOORS['\"], ['\"]TUNNEL['\"]", source(path)), path + " copies ENCLOSED")
 
 

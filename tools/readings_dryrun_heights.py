@@ -5,7 +5,7 @@ written but the tables.
 What it lists (the user's decision D, 2026-10-03: "use the height data based on descriptions, as a well used hint. If
 there is big mismatch, may be manual labor is needed or additional analysis"):
 
-1. The E-13 facts a `reading` source would add to tools/terrain_facts.py's output (data/world/terrain_facts.json's
+1. The E-13 facts a `reading` source would add to bake/facts/terrain_facts.py's output (data/world/terrain_facts.json's
    form): one `rise` fact per exit pair from the `rises` rows (+ 1.5, ++ 4.6 units, = 0; - and -- the same downward),
    both rooms' rows of one exit counted once; sigma by basis (stated 0.8, implied 1.2, context 1.5); a `peak` or
    `valley` fact from `elevation` peak/high and sunken/pit/low when quoted. Decision D's tiering: quoted rows

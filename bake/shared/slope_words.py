@@ -1,5 +1,5 @@
 """The ground's slope in a room's words (moved from bake/room_heights.py, which re-exports it): slope_cues() reads each sentence that
-says the ground rises or falls one way; the solve's word edges (room_heights()) and tools/terrain_facts.py read it."""
+says the ground rises or falls one way; the solve's word edges (room_heights()) and bake/facts/terrain_facts.py read it."""
 from __future__ import annotations
 
 import re

@@ -437,7 +437,7 @@ def load_props_layer(path):
 
 def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props_path=None):
     from bake.inputs import pandora_match as pm
-    import terrain_facts as tf
+    from bake.facts import terrain_facts as tf
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     features_hand = features_hand or os.path.join(ROOT, "data", "world", "features_hand.json")
