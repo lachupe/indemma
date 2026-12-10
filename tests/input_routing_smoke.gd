@@ -580,9 +580,7 @@ func retired_keys() -> void:
 ## Keypad 0 flees, 5 escapes and Shift with a direction escapes that way: with nothing open, then
 ## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
-	# F1 kill, F2 bash, F3 bash the target as they were: the "classic" preset (HUD v1 round 3 gives F1-F12 to
-	# the twelve cells by default; hud_round3_smoke checks those).
-	app.hud.bindings.lay([], "classic")
+	app.hud.bindings.lay([shipped_include("keys-classic")])
 	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/Interface/Key hints"), app.room_context]
 	for menu: PopupMenu in menus:
 		var where: String = "with nothing open" if menu == null else "with %s open" % menu.name
