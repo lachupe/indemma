@@ -343,12 +343,10 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
-	var top: float = WayShape.top_of(anchor, direction)
-	var foot: float = float(anchor.get(WayShape.FLOOR_RISE, 0.0)) - WayShape.reach_of(anchor, direction)
-	if not ruin and direction == "up" and (box.end.y < top - 0.25 or box.end.y > top + 0.05):
-		problems.append("reaches %.2f, not its floor above at %.2f" % [box.end.y, top])
-	if not ruin and direction == "down" and absf(box.position.y - foot) > 0.1:
-		problems.append("goes down to %.2f, not its floor below at %.2f" % [box.position.y, foot])
+	if not ruin and direction == "up" and (box.end.y < h - 0.25 or box.end.y > h + 0.05):
+		problems.append("reaches %.2f, not a storey" % box.end.y)
+	if not ruin and direction == "down" and absf(box.position.y + h) > 0.1:
+		problems.append("goes down to %.2f, not a storey" % box.position.y)
 	var nearest_wall: float = INF
 	for side: int in range(view.wall_groups.size()):
 		for wall: AABB in boxes_under(view, view.wall_groups[side]):
