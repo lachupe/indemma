@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-from bake import game_file, layout_rows
+from bake import baked_layout, game_file, layout_rows
 
 OUT = "room_rows.bin"
 SECTION = "room_rows"
@@ -27,6 +27,10 @@ def document(section):
 
 def file_of(state):
     return game_file.rows_file(*document(state.get(SECTION) or {}))
+
+
+def read(tx):
+    return {SECTION: baked_layout.read_section(tx, SECTION, (ROOMS, FEET, PATHS) + HEAD)}
 
 
 def write(state, world):

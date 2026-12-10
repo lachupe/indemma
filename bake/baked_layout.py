@@ -167,6 +167,17 @@ def read(tx, fields=None):
     return {"layout": {field.split("/", 1)[1]: value for field, value in _joined(held, tx.all).items()}}
 
 
+def read_section(tx, section, names):
+    held = {}
+    for name in names:
+        value = tx.get(FIELD, "%s/%s" % (section, name))
+        if value is not None:
+            held["%s/%s" % (section, name)] = value
+    if not held:
+        raise NotALayout("the store's layout holds no %s (python3 -m bake.transform_layout step)" % section)
+    return {field.split("/", 1)[1]: value for field, value in _joined(held, tx.all).items()}
+
+
 def digest(tx):
     sha = hashlib.sha256()
     marks = ",".join("?" * len(KINDS))

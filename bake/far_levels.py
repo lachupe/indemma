@@ -18,6 +18,7 @@ from bake import cover_field
 from bake import far_levels_file as flf
 from bake import far_packed
 from bake import land_table
+from bake import room_rows
 from bake import tile_pieces
 from bake import world_io
 from bake.tile_pieces import digest_of
@@ -152,12 +153,23 @@ def machine_allows():
     return paths.machine(MACHINE_KEY, "off") == "on"
 
 
-def godot_draw(release, say=print):
+def piece_inputs(store):
+    from bake.store import Store, store_path
+    store = store or Store(store_path())
+    with store.tx() as tx:
+        rows = room_rows.file_of(room_rows.read(tx))
+    return {room_rows.OUT: rows}
+
+
+def godot_draw(release, inputs, say=print):
     def draw(window, todo):
         if not machine_allows():
             raise SystemExit("far levels: this machine does not draw far tiles (machine.conf %s=on on a capture-class GPU)" % MACHINE_KEY)
         from bake import paths
         with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
+            for name, data in inputs.items():
+                with open(os.path.join(jobs, name), "wb") as handle:
+                    handle.write(data)
             rows = []
             for key in todo:
                 name = far_packed.tile_name(key)
@@ -254,7 +266,9 @@ class Handed:
 def run(release, store=None, say=print):
     world = world_io.WorldFolder(release)
     handed = Handed(world)
-    blobs = build(handed.cover(), handed.grids(), handed.land(), godot_draw(release, say), handed.sums(), store=store, say=say)
+    inputs = piece_inputs(store)
+    sums = dict(handed.sums(), **{"piece." + name: digest_of(data) for name, data in inputs.items()})
+    blobs = build(handed.cover(), handed.grids(), handed.land(), godot_draw(release, inputs, say), sums, store=store, say=say)
     export(world, blobs, say)
     world.flush()
 

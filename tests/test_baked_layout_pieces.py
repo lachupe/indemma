@@ -136,6 +136,14 @@ class Step(unittest.TestCase):
             with self.assertRaises(baked_layout.NotALayout):
                 baked_layout.read(tx)
 
+    def test_the_room_rows_read_from_the_pieces_are_the_exported_file(self):
+        self.step(state())
+        T.export(self.store, self.world, say=self.said.append)
+        with self.store.tx() as tx:
+            read = room_rows.file_of(room_rows.read(tx))
+        with open(os.path.join(self.world, room_rows.OUT), "rb") as handle:
+            self.assertEqual(read, handle.read())
+
     def test_the_export_is_the_games_binaries_of_the_pieces_and_nothing_beside_them(self):
         self.step(state())
         out = T.export(self.store, self.world, say=self.said.append)
