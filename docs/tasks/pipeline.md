@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 84, live 0, user 23 (233 in flight).
+Counts: fixing 98, gate 28, package 0, baking 0, shots 86, live 0, user 23 (235 in flight).
 
 ## fixing (98) — a worker is on it
 
@@ -146,7 +146,7 @@ none
 
 none
 
-## shots (84) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (86) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -218,10 +218,12 @@ none
 - [FIX.1015](../../docs/tasks/backlog/fixes/FIX.1015.md) A MUME login always plays the character's profile, made from MUME's d… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1016](../../docs/tasks/backlog/fixes/FIX.1016.md) Room card: no row for a mount another character rides (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1017](../../docs/tasks/backlog/fixes/FIX.1017.md) Shipped keys: R replies, F flees; the reply field picks the name with… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1023](../../docs/tasks/backlog/fixes/FIX.1023.md) A river's bank does not take the slope and shade of the floor across… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1036](../../docs/tasks/backlog/fixes/FIX.1036.md) door_ways_down_smoke: 12926's hidden way down is checked with discove… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1041](../../docs/tasks/backlog/fixes/FIX.1041.md) A found hidden way out of a cave frame still ends in rock: its patch… (needs-verification, P2) — fix/1041-hidden-way-out — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1044](../../docs/tasks/backlog/fixes/FIX.1044.md) ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' pri… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1048](../../docs/tasks/backlog/fixes/FIX.1048.md) A player's own '#bind Middle on mob' no longer works on a people row… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1049](../../docs/tasks/backlog/fixes/FIX.1049.md) Removing a worktree leaves its bake store and kept states behind (<st… (needs-verification, P2) — fix/1049-worktree-store — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1049 (no pictures)
 - [FIX.1056](../../docs/tasks/backlog/fixes/FIX.1056.md) ground_jobs_stress_smoke: no room of level 0 in the box round 4657 ha… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
