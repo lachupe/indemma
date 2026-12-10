@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 87, live 0, user 23 (236 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 92, live 0, user 23 (240 in flight).
 
 ## fixing (98) — a worker is on it
 
@@ -107,12 +107,11 @@ Counts: fixing 98, gate 28, package 0, baking 0, shots 87, live 0, user 23 (236 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (28) — branch pushed, waiting for or in the quick gate
+## gate (27) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
-- [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
 - [FIX.802](../../docs/tasks/backlog/fixes/FIX.802.md) Release builds are not reproducible: rebuilt DLLs and unchanged packs… (open, P1) — fix/repro-builds-802 — no note
 - [FIX.821](../../docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swa… (open, P1) — fix/821-start-round1 — no note
@@ -146,7 +145,7 @@ none
 
 none
 
-## shots (87) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (92) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -155,11 +154,15 @@ none
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.573](../../docs/tasks/backlog/features/FEAT.573.md) The launcher picks the first start's preset from a rough hardware tab… (needs-verification, P1) — feat/573-launcher-hardware-table — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.645](../../docs/tasks/backlog/fixes/FIX.645.md) Cave entered up out of a river: cut its mouth seat into the bank's cl… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.725](../../docs/tasks/backlog/fixes/FIX.725.md) stairs_smoke red on main: ways up in tunnels and caverns reach about… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (needs-verification, P1) — fix/way-openings-795-ab — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.960](../../docs/tasks/backlog/fixes/FIX.960.md) 13065 Below a Crumbling Tower: its way down to 13066 is planned off t… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.960 (no pictures)
+- [FIX.993](../../docs/tasks/backlog/fixes/FIX.993.md) The HUD's action buttons and target bar rebuild on the main thread: 1… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1001](../../docs/tasks/backlog/fixes/FIX.1001.md) GPU readbacks left after FIX.994: meshes made without a kept CPU copy… (needs-verification, P1) — fix/1001-no-readbacks — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1009](../../docs/tasks/backlog/fixes/FIX.1009.md) Fresh install: the game lets the player log in while the first shader… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1010](../../docs/tasks/backlog/fixes/FIX.1010.md) Music stutters while shaders compile, and still after loading (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1035](../../docs/tasks/backlog/fixes/FIX.1035.md) Kit walls stand on open land at the tent camp (14415, 14417): the tow… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1037](../../docs/tasks/backlog/fixes/FIX.1037.md) The slot queue stalls on a command that wraps a slot-taking run in a… (needs-verification, P1) — fix/1037-slot-queue — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1037 (no pictures)
 - [FIX.1043](../../docs/tasks/backlog/fixes/FIX.1043.md) Discovery on: the ground worker hides a secret road found from the wa… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1052](../../docs/tasks/backlog/fixes/FIX.1052.md) Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1053](../../docs/tasks/backlog/fixes/FIX.1053.md) Main red: smial_roofs_smoke: turf lids come out thatch, shingles or s… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)
@@ -223,6 +226,7 @@ none
 - [FIX.1036](../../docs/tasks/backlog/fixes/FIX.1036.md) door_ways_down_smoke: 12926's hidden way down is checked with discove… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1041](../../docs/tasks/backlog/fixes/FIX.1041.md) A found hidden way out of a cave frame still ends in rock: its patch… (needs-verification, P2) — fix/1041-hidden-way-out — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1044](../../docs/tasks/backlog/fixes/FIX.1044.md) ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' pri… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1047](../../docs/tasks/backlog/fixes/FIX.1047.md) stairs_smoke on the real map: 11 ways end off a storey, outside their… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1048](../../docs/tasks/backlog/fixes/FIX.1048.md) A player's own '#bind Middle on mob' no longer works on a people row… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1049](../../docs/tasks/backlog/fixes/FIX.1049.md) Removing a worktree leaves its bake store and kept states behind (<st… (needs-verification, P2) — fix/1049-worktree-store — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1049 (no pictures)
 - [FIX.1056](../../docs/tasks/backlog/fixes/FIX.1056.md) ground_jobs_stress_smoke: no room of level 0 in the box round 4657 ha… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

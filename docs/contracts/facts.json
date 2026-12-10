@@ -1462,16 +1462,21 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
-   "stage": "6 game",
-   "owner": "src/shared/map/way_shape.gd:reach_of",
-   "record": "",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
+   "stage": "4 ways (bake)",
+   "owner": "bake/ways/way_heights.gd:row_of",
+   "record": "ways.json.gz: floor_rise, reach, foot_by, reach_by (bake/steps/bake_ways.gd file_of and --seat=ground, bake/way_records.py put_heights)",
    "readers": [
-    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
-    "bake/cave_shell/ways.py:floor_rises",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_ceiling.gd",
     "src/runtime/rooms/room_exits.gd",
+    "src/runtime/world/exit_lines.gd",
+    "src/runtime/features/far_ways.gd",
+    "src/runtime/app/walker.gd",
+    "bake/cave_shell/ways.py:floor_rises",
     "bake/cave_shell/mesh.py:ramped"
    ],
    "mirrors": [],
@@ -1498,13 +1503,25 @@
      ],
      "known": [],
      "removed_by": "hunt ways 2026-12-09 (FIX.795 step 2: the bake's cave shell writes a way up's floor_rise into its record, bake/cave_shell/ways.py floor_rises(); the game's re-seat on its own floor read, CaveShellWays, deleted)"
+    },
+    {
+     "pattern": "WAY_SINK|way_floor\\(|RoomWaysBuilder\\.sunk\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 one height per pair (2026-12-10): the game's sink onto the land under the opening and WayRules' own reach writers deleted; WayHeights.row_of() is the one writer"
     }
    ],
    "guards": [
     "tests/stairs_smoke.gd"
    ],
-   "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
-   "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
+   "drawn_check": "tests/stairs_smoke.gd (every drawn way on the real map: its built pieces reach from its recorded foot to its far end's foot)",
+   "ticket": "FIX.795 one height per pair (FIX.1047, FIX.725)",
    "state": "settled"
   },
   {
@@ -8432,6 +8449,89 @@
    ],
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
+   "state": "settled"
+  },
+  {
+   "id": "hud.repaint",
+   "sees": "when a HUD piece redoes its words, looks and layout: only when an input it reads changed (a source's signal, or one of the few O(1) facts without one), at most once a frame, and while a timed part runs (a cast's ring, a lit press, a wait, a fold); never on a frame where nothing changed (FIX.993; the user, 2026-12-10: \"Shall we build sort of dirty flags?\")",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud_inputs.gd:look",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/action_buttons.gd",
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^func _process\\(",
+     "paths": [
+      "src/runtime/hud/*.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/hud_inputs.gd"
+     ],
+     "known": [
+      "src/runtime/hud/account_screen.gd",
+      "src/runtime/hud/action_bar.gd",
+      "src/runtime/hud/action_notice.gd",
+      "src/runtime/hud/action_receipt.gd",
+      "src/runtime/hud/alias_buttons.gd",
+      "src/runtime/hud/character_effects.gd",
+      "src/runtime/hud/character_sheet.gd",
+      "src/runtime/hud/collector_pill.gd",
+      "src/runtime/hud/door_row.gd",
+      "src/runtime/hud/edge_menu.gd",
+      "src/runtime/hud/effect_notices.gd",
+      "src/runtime/hud/effects_strip.gd",
+      "src/runtime/hud/examine_popup.gd",
+      "src/runtime/hud/fight_keys.gd",
+      "src/runtime/hud/floating_messages.gd",
+      "src/runtime/hud/frame_stats.gd",
+      "src/runtime/hud/game_clock_label.gd",
+      "src/runtime/hud/ground_loot.gd",
+      "src/runtime/hud/group_asks.gd",
+      "src/runtime/hud/group_calls.gd",
+      "src/runtime/hud/group_frames.gd",
+      "src/runtime/hud/guide/guide.gd",
+      "src/runtime/hud/highlight_notice.gd",
+      "src/runtime/hud/hover_card.gd",
+      "src/runtime/hud/hud.gd",
+      "src/runtime/hud/hud_corners.gd",
+      "src/runtime/hud/info_bar.gd",
+      "src/runtime/hud/inventory.gd",
+      "src/runtime/hud/key_hints.gd",
+      "src/runtime/hud/live_capture.gd",
+      "src/runtime/hud/loading_panel.gd",
+      "src/runtime/hud/login_dialog.gd",
+      "src/runtime/hud/minimap.gd",
+      "src/runtime/hud/mode_letters.gd",
+      "src/runtime/hud/order_bar.gd",
+      "src/runtime/hud/peeks.gd",
+      "src/runtime/hud/quick_buttons.gd",
+      "src/runtime/hud/quick_strip.gd",
+      "src/runtime/hud/room_list.gd",
+      "src/runtime/hud/settings_window.gd",
+      "src/runtime/hud/smart_panel.gd",
+      "src/runtime/hud/stats_bar.gd",
+      "src/runtime/hud/system_buttons.gd",
+      "src/runtime/hud/target_marker.gd",
+      "src/runtime/hud/thing_card.gd",
+      "src/runtime/hud/trade_windows.gd",
+      "src/runtime/hud/variables_line.gd",
+      "src/runtime/hud/vital_bar.gd",
+      "src/runtime/hud/zone_notice.gd"
+     ],
+     "removed_by": "PERF.92"
+    }
+   ],
+   "guards": [
+    "tests/hud_on_change_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_on_change_smoke.gd (the whole HUD bound to a fight: the fight line shows the picked figure; 30 frames with no input changed repaint none of the fight line and the three action rows; a frame in which the vitals, the room's people and the pick all changed repaints each once, and the line shows the new pick)",
+   "ticket": "FIX.993",
    "state": "settled"
   }
  ],

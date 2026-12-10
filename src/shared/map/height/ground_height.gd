@@ -938,6 +938,19 @@ func own_ground(id: String) -> bool:
 func surfaced(id: String) -> bool:
 	return bool(_record(id).get("S", false))
 
+func surfaced_floor(id: String, local: Vector3) -> float:
+	var placed: Transform3D = RectIndex.room_transform(layout(), id)
+	var world: Vector3 = placed * Vector3(local.x, 0.0, local.z)
+	return at(world.x, world.z) - placed.origin.y
+
+func drawn_floor(id: String, local: Vector3) -> float:
+	if surfaced(id):
+		return surfaced_floor(id, local)
+	var shape: PackedFloat32Array = relief(id)
+	if shape.is_empty():
+		return 0.0
+	return ReliefHeight.drawn_height(shape, edge(id), Vector2(local.x, local.z) * minf(relief_scale(id), 1.0))
+
 var _unbaked_told: bool = false
 
 func _record(id: String) -> Dictionary:
