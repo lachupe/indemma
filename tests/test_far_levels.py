@@ -17,6 +17,10 @@ SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
 BOX = {"west": -23, "east": 46, "north": 9, "south": -44}
 
 
+def all_land(box=BOX):
+    return fl.Grid(np.ones((box["north"] - box["south"] + 1, box["east"] - box["west"] + 1), bool), box["west"], -box["north"])
+
+
 def includes(path):
     found, todo = {path}, [path]
     while todo:
@@ -57,17 +61,30 @@ class FarLevels(unittest.TestCase):
         self.tmp.cleanup()
 
     def build(self, window, draw):
-        return fl.build(window, {}, BOX, draw, store=self.store, say=lambda line: None)
+        return fl.build(window, {}, all_land(), draw, store=self.store, say=lambda line: None)
 
     def test_tiles_cover_the_box_in_absolute_keys(self):
-        e0, e1, s0, s1 = fl.unit_range(BOX)
+        e0, e1 = fl.CELL * BOX["west"] - fl.CELL / 2, fl.CELL * (BOX["east"] + 1) - fl.CELL / 2
+        s0 = fl.CELL * -BOX["north"] - fl.CELL / 2
         for index, level in enumerate(SMALL):
             span = fl.span_of(level)
-            keys = [k for k in fl.tiles_of(BOX) if k[0] == index]
+            keys = [k for k in fl.tiles_of(all_land()) if k[0] == index]
             self.assertEqual(min(k[1] for k in keys), int(np.floor(e0 / span)))
             self.assertEqual(max(k[1] for k in keys), int(np.ceil(e1 / span)) - 1)
             self.assertEqual(min(k[2] for k in keys), int(np.floor(s0 / span)))
             self.assertLess(min(k[2] for k in keys), 0)
+
+    def test_a_tile_of_sea_alone_is_not_drawn(self):
+        land = all_land()
+        land.array[:] = False
+        land.array[20, 30] = True
+        keys = fl.tiles_of(land)
+        self.assertTrue(keys)
+        cell = (BOX["west"] + 30, -BOX["north"] + 20)
+        for key in keys:
+            c0, c1, r0, r1 = fl.cell_rect(SMALL[key[0]], key[1], key[2], 1)
+            self.assertTrue(c0 <= cell[0] < c1 and r0 <= cell[1] < r1)
+        self.assertLess(len(keys), len(fl.tiles_of(all_land())))
 
     def test_the_far_cover_is_the_field_at_the_far_fade_on_texel_middles(self):
         key = (0, -1, 0)
@@ -83,7 +100,7 @@ class FarLevels(unittest.TestCase):
         draw = Drawer()
         first = self.build(self.window, draw)
         self.assertEqual(len(draw.calls), 1)
-        self.assertEqual(sorted(first), sorted(fl.tiles_of(BOX)))
+        self.assertEqual(sorted(first), sorted(fl.tiles_of(all_land())))
         again = Drawer()
         self.assertEqual(self.build(self.window, again), first)
         self.assertEqual(again.calls, [])
@@ -92,7 +109,7 @@ class FarLevels(unittest.TestCase):
         once = Drawer()
         self.build(edited, once)
         self.assertEqual(len(once.calls), 1)
-        self.assertLess(len(once.calls[0]), len(fl.tiles_of(BOX)))
+        self.assertLess(len(once.calls[0]), len(fl.tiles_of(all_land())))
 
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.build(self.window, Drawer())

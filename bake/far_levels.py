@@ -33,6 +33,7 @@ MARGIN_TEXELS = 2
 HARNESS = "bake/steps/far_tiles.gd"
 MACHINE_KEY = "FAR_TILES"
 CELL = cover_field.CELL
+SEA_MASK = "sea_mask.json"
 
 
 class Grid:
@@ -55,19 +56,17 @@ def span_of(level):
     return level["texel"] * level["tile"]
 
 
-def unit_range(box):
-    return (CELL * box["west"] - CELL / 2, CELL * (box["east"] + 1) - CELL / 2,
-            CELL * -box["north"] - CELL / 2, CELL * (-box["south"] + 1) - CELL / 2)
-
-
-def tiles_of(box):
-    e0, e1, s0, s1 = unit_range(box)
+def tiles_of(land):
+    rows, cols = land.array.shape[:2]
+    e0, e1 = CELL * land.left - CELL / 2, CELL * (land.left + cols) - CELL / 2
+    s0, s1 = CELL * land.top - CELL / 2, CELL * (land.top + rows) - CELL / 2
     keys = []
     for index, level in enumerate(LEVELS):
         span = span_of(level)
         for s in range(math.floor(s0 / span), math.ceil(s1 / span)):
             for x in range(math.floor(e0 / span), math.ceil(e1 / span)):
-                keys.append((index, x, s))
+                if land.cut(cell_rect(level, x, s, 1)).any():
+                    keys.append((index, x, s))
     return keys
 
 
@@ -139,8 +138,8 @@ def draw_step(window, grids, keys, draw, ctx, store=None, say=print):
         record.close()
 
 
-def build(window, grids, box, draw, pictures=None, store=None, say=print):
-    keys = tiles_of(box)
+def build(window, grids, land, draw, pictures=None, store=None, say=print):
+    keys = tiles_of(land)
     ctx = {"levels": digest_of([sorted(level.items()) for level in LEVELS]), "fade": land_table.FAR_FADE,
            "field": digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)), **(pictures or {})}
     drawn = draw_step(window, grids, keys, draw, ctx, store, say)
@@ -196,13 +195,51 @@ def cover_of(world):
     tex = world_io.read_raster(world, meta["surface"]["cover"], depth=4)
     T = cc.TEXELS_PER_CELL
     box = meta["box"]
-    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"]), box
+    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+
+
+def land_of(world):
+    box = world.meta()["box"]
+    sea = world_io.read_raster(world, world.json(SEA_MASK))
+    rows, cols = box["north"] - box["south"] + 1, box["east"] - box["west"] + 1
+    per = sea.shape[0] // rows
+    land = (sea.reshape(rows, per, cols, per) < 255).any(axis=(1, 3))
+    return Grid(land, box["west"], -box["north"])
+
+
+def grids_of(world):
+    meta = world.meta()
+    box, surface = meta["box"], meta["surface"]
+    left, top = box["west"], -box["north"]
+    paint = surface["paint"]
+    paint_left, paint_top = paint["cells"][0], -paint["cells"][3]
+    grids = {
+        "height": Grid(world_io.read_coarse(world, meta), left, top, meta["height"]["texels_per_room"]),
+        "classes": Grid(world.raster("classes", depth=4), left, top, meta["classes"]["texels_per_room"]),
+        "sea": Grid(world_io.read_raster(world, world.json(SEA_MASK)), left, top, meta["classes"]["texels_per_room"]),
+        "faces": Grid(world.raster(surface["faces"], depth=2), left, top, surface["faces"]["per_cell"]),
+        "owned": Grid(world_io.read_mask(world, surface["mask"]), left, top),
+        "water": Grid(world.labels, left, top, meta["height_fine"]["points_per_cell"]),
+        "paint_classes": Grid(world.raster(paint["classes"], depth=4), paint_left, paint_top, paint["classes"]["per_cell"]),
+        "paint_points": Grid(world.raster(paint["points"], depth=4), paint_left, paint_top, paint["points"]["per_cell"]),
+        "paint_ways": Grid(world.raster(paint["ways"], depth=4), paint_left, paint_top, paint["ways"]["per_cell"]),
+    }
+    return grids
+
+
+def pictures_of(world):
+    meta = world.meta()
+    surface = meta["surface"]
+    named = {"height": meta["height"], "classes": meta["classes"], "sea": world.json(SEA_MASK), "faces": surface["faces"],
+             "owned": surface["mask"], "water": surface["water"], "water_sheet": surface["water_sheet"],
+             "paint_classes": surface["paint"]["classes"], "paint_points": surface["paint"]["points"],
+             "paint_ways": surface["paint"]["ways"], "cover": surface["cover"]}
+    return {"picture." + name: digest_of(world.read_bytes(spec.get("runs") or spec["file"])) for name, spec in sorted(named.items())}
 
 
 def run(release, store=None, say=print):
     world = world_io.WorldFolder(release)
-    window, box = cover_of(world)
-    blobs = build(window, {}, box, godot_draw(release, say), store=store, say=say)
+    blobs = build(cover_of(world), grids_of(world), land_of(world), godot_draw(release, say), pictures_of(world), store=store, say=say)
     meta = world.load("world.json")
     meta["surface"]["far_levels"] = export(world, blobs, say)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
