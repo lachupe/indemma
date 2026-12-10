@@ -34,12 +34,13 @@ Tour runs: storage/perf/tour/runs/ (arch, labels standins-*/perf3-14a-*).
 
 ## Handoff / resume
 
-Updated: 2026-12-07 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: read where hud.action_buttons and hud.target_bar open their scopes and what they rebuild per frame
-Blockers / unverified: whether the time is the HUD's own or a slow frame charged to it (the laptop notes owners= can charge whole frames)
+Updated: 2026-12-10 CET
+Commit: branch fix/993-hud-on-change
+Implemented: HudInputs (one dirty-flag mechanism); the action rows, the fight line and the Log's scroll-bar mirror on it;
+InputBindings indexes its chords by command once per lay (the repaint's real cost); facts row hud.repaint with its forbid
+Validation: six HUD smokes, bindings and log smokes green; laptop tours and a fake-feed probe before/after (below)
+Next action: land; PERF.92 moves the other pieces (known list of hud.repaint)
+Blockers / unverified: one fight-line repaint still costs ~1.1-1.4 ms (its seen key and six model answers), on change only
 
 ### 2026-12-08: handed back (arch worker winds down)
 
@@ -77,3 +78,15 @@ mechanism (HudInputs); only an animation in progress ticks, and only while it ru
 heartbeat smoke's kind) streaming prompts, room changes, chars and combat lines, UI owners per frame with and without
 the feed, before and after; and the Log/transcript fed a burst of text. Coordinator's tour figures: quick_strip 0.008,
 quick_buttons 0.004, console_panel 0.017 ms a long frame (fine); the Log under live text is unmeasured.
+
+### 2026-12-10: measured (continuation worker)
+
+Fake feed (headless, the whole HUD in a fight, us per frame): idle 7787 -> 551 (action rows 4067 -> 43, fight line 3067 -> 34).
+Under a prompt every frame the repaints themselves dominated: a timing probe found InputBindings.chords_of scanning and
+normalising every binding per key asked (hint_of 137 us, key_of 151 us; ~20 per fight-line repaint, 2 per cell). Indexed
+once per lay: a row's repaint 2.1 ms -> 0.1 ms, the fight line's 4.1 -> 1.4 ms. Laptop tour (gpu, warm, second run, without
+the index): action_buttons 5.61 -> 1.50 ms per long frame, target_bar 3.20 -> 0.77; total median frame 75.6 -> 62.5 ms.
+Figures and probes: <storage>/perf/hud-1210/NOTES.md.
+With the index (same tour, second run): action_buttons 0.19 and target_bar 0.17 ms per long frame; over the whole tour
+action_buttons 0.43 s on the RAN line and target_bar below it (both under 1 s: the acceptance). Feed: under a prompt every
+frame 9.3 -> 3.1 ms of HUD (rows 3.5 -> 0.3, fight line 4.4 -> 1.8); the Log fed 20 lines a frame 20.7 -> 10.0 ms in all.
