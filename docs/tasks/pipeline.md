@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 97, gate 27, package 0, baking 0, shots 91, live 0, user 23 (238 in flight).
+Counts: fixing 96, gate 27, package 0, baking 0, shots 91, live 0, user 23 (237 in flight).
 
-## fixing (97) — a worker is on it
+## fixing (96) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -80,7 +80,6 @@ Counts: fixing 97, gate 27, package 0, baking 0, shots 91, live 0, user 23 (238 
 - [MAPEDIT.1159](../../docs/tasks/backlog/mapedits/MAPEDIT.1159.md) room name say this is a peak, forested. I see none of this (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1162](../../docs/tasks/backlog/mapedits/MAPEDIT.1162.md) dense and nearly impassable undergrown. I see none (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1174](../../docs/tasks/backlog/mapedits/MAPEDIT.1174.md) west is actually a door, normal door, not rockslab (open, P2) — mapedit/simple-1127@a2a945f06 — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1187](../../docs/tasks/backlog/mapedits/MAPEDIT.1187.md) and west exit hier may as well be covered by the chapel side. Chapel… (open, P2) — mapedit/land-300-1201 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1242](../../docs/tasks/backlog/mapedits/MAPEDIT.1242.md) exit north has no walls, only an arch (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1247](../../docs/tasks/backlog/mapedits/MAPEDIT.1247.md) no walls in this room and also wall to the north with an opening and… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1250](../../docs/tasks/backlog/mapedits/MAPEDIT.1250.md) east is broken. No wall, ground missing (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
