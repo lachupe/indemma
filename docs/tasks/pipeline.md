@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 83, live 0, user 22 (231 in flight).
+Counts: fixing 98, gate 28, package 0, baking 0, shots 83, live 0, user 23 (232 in flight).
 
 ## fixing (98) — a worker is on it
 
@@ -207,7 +207,7 @@ none
 - [FIX.314](../../docs/tasks/backlog/fixes/FIX.314.md) A closed side must read as closed from the camera: Valley Side's sout… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.314 (no pictures)
 - [FIX.672](../../docs/tasks/backlog/fixes/FIX.672.md) See-through lens: smaller, clears only what stands between camera and… (needs-verification, P2) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.768](../../docs/tasks/backlog/fixes/FIX.768.md) A neighbour house room seen from inside draws its house model inside… (needs-verification, P2) — fix/building-walls-768 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.951](../../docs/tasks/backlog/fixes/FIX.951.md) A named house model's walls are not drawn from inside: in 118096 (Log… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.769](../../docs/tasks/backlog/fixes/FIX.769.md) store.sh pull leaves files a new pack version dropped: take them away… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.769 (no pictures)
 - [FIX.954](../../docs/tasks/backlog/fixes/FIX.954.md) Straight edges at cave ways and walls: 119854 square slope plate with… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.954 (no pictures)
 - [FIX.1002](../../docs/tasks/backlog/fixes/FIX.1002.md) The land bake stays off after two ceiling trips, across starts (needs-verification, P2) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1004](../../docs/tasks/backlog/fixes/FIX.1004.md) The land bake is never told when the detail mask changes (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -236,7 +236,7 @@ none
 
 none
 
-## user (22) — waiting for the user's own check
+## user (23) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
@@ -256,6 +256,7 @@ none
 - [FIX.608](../../docs/tasks/backlog/fixes/FIX.608.md) Riders on the Tripo steeds sit on the withers: the saddle finder took… (open, P2) — fix/reds-a@2bcd7fbde — verified by shots 2026-11-25: the saddle finder fix is a rule-tested code fix (rider_combat_smoke); no room look
 - [FIX.724](../../docs/tasks/backlog/fixes/FIX.724.md) An instance's way-out ground plate is laid on every storey (instance_… (needs-verification, P2) — no branch — no note
 - [FIX.874](../../docs/tasks/backlog/fixes/FIX.874.md) A keeper's last fallback spot skips the floor rule and may stand in a… (needs-verification, P2) — no branch — verified by shots 2026-12-07: yes: 3926-close.png. 3926 is the middle yard of the Crown of Arnor Inn, with ways north and east and no doors. Its Innkeeper stands against the west wall beside
+- [FIX.951](../../docs/tasks/backlog/fixes/FIX.951.md) A named house model's walls are not drawn from inside: in 118096 (Log… (needs-verification, P2) — no branch — Walk into a building whose model comes off (e.g. rooms 118096, 2431, 97154): are its inside walls and doorways right on every side and round its exits?
 - [FIX.987](../../docs/tasks/backlog/fixes/FIX.987.md) Ladders' tops stored on an older ground: the bake plans the ways' sta… (needs-verification, P2) — no branch — no note
 - [FIX.995](../../docs/tasks/backlog/fixes/FIX.995.md) A hand reading that moves no height re-solves every height window (needs-verification, P2) — fix/height-window-key — no note
 - [PERF.41](../../docs/tasks/backlog/perf/PERF.41.md) one rule for visibility ranges: by size, by preset, following the zoo… (needs-verification, P2) — perf/41-visibility — acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?
