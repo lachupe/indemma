@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1044,
+ "count": 1047,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -9881,6 +9881,63 @@
    "used_by": [],
    "kept_at": [
     "/home/db/mume/storage/meshy/elven-wall-and-pillar-cut/piece00.png"
+   ]
+  },
+  {
+   "id": "evil/floors/east-temple-floor-flags",
+   "file": "east-temple-floor-flags.png",
+   "sha256": "c4dcb4808a9d9ad74531f6c91e1d4a101fc33a37a66fc77f44875a06286c4552",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "Seamless tileable game floor texture, seen straight down from above, flat even light, no perspective, no shadows of objects, no people, no text, fills the square image edge to edge and tiles on all four sides. Hand-painted, sober, weathered grey granite of an ancient temple of a forgotten faith in Middle-earth, matte, worn and dusty. No trees, no Gondor symbols, no stars of Elendil, no blood, no moss.  Large dressed granite flagstones laid in straight courses of long rectangles, tight thin joints, slightly uneven grey tones, a few hairline cracks and chips; no ornament on the slabs.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/floor-flags.png"
+   ]
+  },
+  {
+   "id": "evil/floors/east-temple-floor-panels",
+   "file": "east-temple-floor-panels.png",
+   "sha256": "9970ca4877bb13e8f498296286e6780e23b88ffbf9a548e77cdddaeec0a0be28",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "Seamless tileable game floor texture, seen straight down from above, flat even light, no perspective, no shadows of objects, no people, no text, fills the square image edge to edge and tiles on all four sides. Hand-painted, sober, weathered grey granite of an ancient temple of a forgotten faith in Middle-earth, matte, worn and dusty. No trees, no Gondor symbols, no stars of Elendil, no blood, no moss.  Square stone floor panels in a regular grid, about one metre each, each panel engraved with the same ornament: 'a square with chipped corners cut into four parts', cut shallow and crisp, the joints thin and dark. Exactly four by four panels in the image.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/floor-panels.png"
+   ]
+  },
+  {
+   "id": "evil/murals/east-temple-alloy-band",
+   "file": "east-temple-alloy-band.png",
+   "sha256": "fdcd20da064ab55fb4efa7a66820da08828eb0bd12ef6cebf4a3ee0f23b79984",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "Seamless horizontal game texture strip, front view, flat even light, wide 3:1, tiles left to right, no people, no text. A band of an unfamiliar bluish metal alloy, dull blue-grey with a faint cold sheen, fixed into grey dressed granite: plain, smooth, riveted at long intervals, with a thin engraved line of the temple's ornament, a square with chipped corners cut into four parts, repeated along it. Weathered, matte, hand-painted game art, sober. No trees, no Gondor symbols, no glow.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/wall-band.png"
    ]
   },
   {

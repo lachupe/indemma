@@ -640,7 +640,7 @@
 		"mume:10014878": {
 			"ceiling_rise": 8.0,
 			"local": {"at": [330.0, -66.0, 0.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10: \"make some rooms much bigger\"). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -66.0, 0.0]},
-			"materials": {"evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
 			"size": {"cells": [1.5, 1.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:10020295": {
@@ -3267,7 +3267,7 @@
 		"mume:14284122": {
 			"ceiling_rise": 1.0,
 			"local": {"at": [330.0, -67.0, 0.0], "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\": half a cell wide (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -67.0, 0.0]},
-			"materials": {"evidence": "5621 a hallway with a low arch at its end: a plain stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"evidence": "5621 a hallway with a low arch at its end: a plain stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
 			"size": {"cells": [0.5, 1.0], "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:14295948": {
@@ -4042,7 +4042,7 @@
 		"mume:1543841": {
 			"ceiling_rise": 4.0,
 			"local": {"at": [329.125, -67.0, 0.0], "evidence": "Domed Chamber, \"greater in width than in height\": a quarter cell wider, into the hallway's side (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [329.0, -67.0, 0.0]},
-			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\": a shallow dome over a wide room, its crown about 7 m up, not a cellar (the user, 2026-12-10: \"its the widest, but lowest?\") (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\": a shallow dome over a wide room, its crown about 7 m up, not a cellar (the user, 2026-12-10: \"its the widest, but lowest?\") (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
 			"size": {"cells": [1.25, 1.0], "evidence": "Domed Chamber, \"greater in width than in height\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:15442027": {
@@ -4504,7 +4504,7 @@
 		},
 		"mume:16208868": {
 			"ceiling_rise": 0.5,
-			"materials": {"evidence": "5620 \"The floor is covered with square panels, each of them engraved with the same ornament of a square with chipped corners cut into four parts\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "tiles", "how": {"roof": "stated"}, "roof": "stone"}
+			"materials": {"evidence": "5620 \"The floor is covered with square panels, each of them engraved with the same ornament of a square with chipped corners cut into four parts\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple_panels", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:1621070": {
 			"local": {"at": [400.0, -29.0, -2.0], "evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [403.0, -29.0, -2.0]}
@@ -4982,7 +4982,7 @@
 		},
 		"mume:1934200": {
 			"ceiling_rise": 6.0,
-			"materials": {"evidence": "5617 \"The high ceiling of the small dark study is lost in the gloom\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"}
+			"materials": {"evidence": "5617 \"The high ceiling of the small dark study is lost in the gloom\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:1938621": {
 			"elevation": 2.0,
@@ -5559,7 +5559,7 @@
 		},
 		"mume:3018430": {
 			"ceiling_rise": 1.0,
-			"materials": {"evidence": "5616 the hidden passage, carved walls under a stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"}
+			"materials": {"evidence": "5616 the hidden passage, carved walls under a stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:302509": {
 			"house_in_place": {"icon": "house", "with": "mume:14056024"}

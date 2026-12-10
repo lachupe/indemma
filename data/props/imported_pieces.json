@@ -12145,6 +12145,15 @@
 			"kit": "feat17-murals",
 			"what": "reliefs of burial rites and darker rituals, the east priest's temple (5616)",
 			"picture": "evil/murals/east-temple-relief-burial"
+		},
+		"mural_east-temple-alloy-band": {
+			"path": "res://assets/murals/east-temple-alloy-band.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "a band of a bluish alloy where wall meets ceiling, the east priest's temple (5620)",
+			"picture": "evil/murals/east-temple-alloy-band"
 		}
 	}
 }

@@ -7471,6 +7471,22 @@
 					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
 				}
 			]
+		},
+		"mume:16208868": {
+			"room": "5620 Small Chamber (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "upper",
+					"culture": "other",
+					"picture": "east-temple-alloy-band",
+					"sides": [
+						"all"
+					],
+					"quote": "two bands of some unfamiliar bluish alloy which are fixed to the walls where the walls join the floor and the ceiling"
+				}
+			]
 		}
 	},
 	"walls_comment": "TODO FEAT.17 review by the words (the user, 2026-10-17: \"go over all rooms, where murals / pictures etc are assigned and check according to the room description: placement, size, type, culture\"): each room's wall art as its words have it, read room by room (storage/feat17-murals-by-words/), drawn by MapProps.read_wall_art()/place_wall_art(). pieces: medium, sides (named; all; any), cover (whole_wall, large, panel, small, band, between_columns), height, culture, picture (assets/murals; '' = the culture's look, a wish for a picture to make), the words; props_off: items the words did not mean or the art replaces; props_to: items moved to the side the words give or off the art's wall; none: no art on the walls; ceiling: a dome picture."

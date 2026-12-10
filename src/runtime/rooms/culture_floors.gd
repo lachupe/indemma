@@ -20,6 +20,8 @@ const LOOKS: Dictionary = {
 		"homes": {"look": 1, "picture": "res://assets/dwarven_floors/homes.jpg", "tile": 4.0, "level": 0.95},
 		"shrine": {"look": 1, "picture": "res://assets/dwarven_floors/shrine.jpg", "tile": 2.5, "level": 1.1},
 		"market": {"look": 1, "picture": "res://assets/dwarven_floors/market.jpg", "tile": 1.6, "level": 0.75}},
+	"mannish": {"temple": {"look": 1, "picture": "res://assets/murals/east-temple-floor-flags.jpg", "tile": 4.0, "level": 1.0},
+		"temple_panels": {"look": 1, "picture": "res://assets/murals/east-temple-floor-panels.jpg", "tile": 4.0, "level": 1.0}},
 }
 
 static func _row(culture: String, variant: String) -> Dictionary:
