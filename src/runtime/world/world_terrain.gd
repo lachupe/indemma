@@ -1270,7 +1270,7 @@ func open_far_levels() -> void:
 	_far_bound = ""
 	if far_levels == null:
 		for each: ShaderMaterial in materials:
-			each.set_shader_parameter("far_ring", PackedInt32Array([0, 0, 0]))
+			each.set_shader_parameter("far_tiles", PackedInt32Array([0, 0, 0]))
 
 func follow_far_levels(centre: Vector2) -> void:
 	if far_levels == null:

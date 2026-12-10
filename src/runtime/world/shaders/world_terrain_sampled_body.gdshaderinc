@@ -15,7 +15,7 @@ uniform int bake_held[96];
 uniform sampler2DArray far_levels : filter_linear, repeat_disable;
 uniform vec2 far_first[3];
 uniform int far_held[3];
-uniform int far_ring[3];
+uniform int far_tiles[3];
 uniform vec4 far_shape[3];
 
 const int FAR_LEVELS = 3;
@@ -40,7 +40,7 @@ vec4 bake_read(int slot, int pass_index, vec2 xz) {
 
 float far_use(int level, vec2 field, float pixel, out vec3 at) {
 	vec4 shape = far_shape[level];
-	int ring = far_ring[level];
+	int ring = far_tiles[level];
 	if (ring <= 0) {
 		return 0.0;
 	}
@@ -59,7 +59,7 @@ float far_use(int level, vec2 field, float pixel, out vec3 at) {
 	at = vec3(((field - tile * span) / shape.x + shape.z) / side, shape.w + float(index * FAR_PASSES));
 	vec2 inside = (field - far_first[level] * span) / (span * float(ring));
 	vec2 edge = min(inside, 1.0 - inside);
-	float last = level == FAR_LEVELS - 1 || far_ring[level + 1] <= 0 ? 1.0 : 0.0;
+	float last = level == FAR_LEVELS - 1 || far_tiles[min(level + 1, FAR_LEVELS - 1)] <= 0 ? 1.0 : 0.0;
 	return max(last, smoothstep(0.0, 0.04, min(edge.x, edge.y)) * (1.0 - smoothstep(1.5, 3.0, pixel / shape.x)));
 }
 

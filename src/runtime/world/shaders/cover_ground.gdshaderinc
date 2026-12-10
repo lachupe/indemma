@@ -148,17 +148,17 @@ CoverMix cover_empty() {
 	return m;
 }
 
-vec4 cover_cell(ivec2 c, int layer) {
+vec4 cover_cell_texel(ivec2 c, int layer) {
 	ivec2 cells = textureSize(room_fields, 0).xy;
 	return (c.x < 0 || c.y < 0 || c.x >= cells.x || c.y >= cells.y) ? vec4(0.0) : texelFetch(room_fields, ivec3(c, layer), 0);
 }
 
 ivec2 cover_cell_road(ivec2 c) {
-	return cover_road(cover_cell(c, ROOM_COVER_REGION_LAYER));
+	return cover_road(cover_cell_texel(c, ROOM_COVER_REGION_LAYER));
 }
 
 vec2 cover_cell_rows(ivec2 c) {
-	return cover_row_dir(cover_cell(c, ROOM_COVER_BASE_LAYER));
+	return cover_row_dir(cover_cell_texel(c, ROOM_COVER_BASE_LAYER));
 }
 
 vec2 cover_abs(vec2 xz) {
