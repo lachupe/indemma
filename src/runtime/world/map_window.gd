@@ -801,7 +801,7 @@ var _stale: Dictionary[String, bool] = {}
 
 func erase_view(id: String) -> void:
 	views.erase(id)
-	guides.dirty = true
+	guides.forget(id)
 	_stale.erase(id)
 	_side_stale.erase(id)
 
@@ -966,8 +966,9 @@ func put_away(same_frame: bool = false) -> void:
 func take_down() -> void:
 	flush_stale()
 	resting_pool.flush_resting()
-	for view: MapRoomView in views.values():
-		retire(view)
+	for id: String in views:
+		guides.forget(id)
+		retire(views[id])
 	views.clear()
 	for roof: MapRoof in roofing.roofs.values():
 		remove_child(roof)
@@ -1621,9 +1622,10 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			_welcomed = ""
 	else:
 		flush_stale()
-		for view: MapRoomView in views.values():
-			remove_child(view)
-			view.queue_free()
+		for id: String in views:
+			guides.forget(id)
+			remove_child(views[id])
+			views[id].queue_free()
 		views.clear()
 		for roof: MapRoof in roofing.roofs.values():
 			remove_child(roof)

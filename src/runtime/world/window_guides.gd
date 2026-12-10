@@ -26,6 +26,10 @@ func set_side(id: String, side: int, shown: bool) -> void:
 		sides[id] = now
 		dirty = true
 
+func forget(id: String) -> void:
+	sides.erase(id)
+	dirty = true
+
 func shows(id: String, side: int) -> bool:
 	return window.grid_enabled and (int(sides.get(id, 0)) & (1 << side)) != 0
 
