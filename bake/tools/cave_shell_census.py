@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A read-only census of the shipped cave shell's defects (FIX.655, MAPEDIT.1218, block B1), room by room, in eleven classes:
+"""A read-only census of the shipped cave shell's defects (FIX.655, MAPEDIT.1218, block B1), room by room, in these classes:
 
   no_hollow   a shell room with no hollow over its walked area: no floor under it or no ceiling over it (the room open to the sky, or
               sunk in rock);
@@ -50,6 +50,10 @@
               (rooms.side_point()) and FRAME_BACK inside the room (the rock closing a way out's side stands inside it, field.necks()),
               along the side at EYE over the ground, the hollow runs on more than FRAME_GAP past the window's edge on either side
               before a wall meets it, at both (not a way into a built room);
+  way_out_rock a way out of the frame (bake/frame_land.py frame_ways_out(): a level way into a room the frame does not hold, with an
+              outside cell past its side) whose walking line from the room's middle to OUT_PAST past the side (onto the outside cell, where
+              the game's surround lays its ground: InstanceSurround.way_tiles()) meets the shell's wall (MAPEDIT.1417, A Damp Cave 986:
+              "exit out of the cave is full solid, there should be opening out": the way ended in a flat rock face past the side);
   over_jamb   the void over the jambs of a side a way crosses from the shell into a built room (MAPEDIT.1294, 119144 Shattered Forge:
               "tearing, broken connection" under its vault): level lines out of the built room at JAMB_EYES over its floor, above
               cut_end_gap's GAP_EYES and under the built room's ceiling, that meet no face and end out of the hollow or over its roof, or
@@ -75,10 +79,10 @@ import numpy as np
 
 from bake.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R
-from bake.cave_shell.field import STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
+from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
-           "water_tunnel", "over_jamb", "way_seam", "way_covered", "frame_gap")
+           "water_tunnel", "over_jamb", "way_seam", "way_covered", "frame_gap", "way_out_rock")
 SEAM_ROUND = 1.0
 COVER_MOST = 0.1
 COVER_UP = 3.0
@@ -129,6 +133,7 @@ LID_ROOF = 4.0              # units past the highest room a lid over a line's en
 LID_LEAST = 3               # lines through the lid a room needs to count (one may graze a seam)
 LID_SEEN = (FLOOR, WALLS, RIM_CAP, HIGH, DARK)
 EXIT_PAST = 0.5             # units past the side it ends
+OUT_PAST = MOUTH_REACH + 0.5
 WATER_OPEN = 0.6            # share of a side between a cave and its water the hollow spans, at least
 JAMB_EYES = (3.0, 3.6, 4.2)  # units over a built room's floor of the level lines over the jambs: up to its ceiling (the kit wall's top and a
                              # vault's rise, RoomCeiling.standard_edge() and RISE)
@@ -737,6 +742,17 @@ def exits_uncut(place, storey, view, exits):
     return out
 
 
+def ways_out_rock(place, storey, view):
+    """{shell room id: [{side}]} (the class way_out_rock) of the storey's ways out of the frame with an outside cell (rooms.Place.outside)
+    whose walking line to OUT_PAST past the side meets the shell's wall."""
+    out = {}
+    for (k, step), _cell in sorted(place.outside.items()):
+        r = place.rooms[k]
+        if r.storey == storey and way_blocked(r, reaching(R.way_leg(r, step), OUT_PAST), view):
+            out.setdefault(k, []).append({"side": side_of(step)})
+    return out
+
+
 def water_tunnels(place, storey, view):
     """{shell room id: {to, open}} (the class water_tunnel): a way between a cave room and a room of water beside it whose hollow spans less
     than WATER_OPEN of their shared side."""
@@ -1159,6 +1175,7 @@ def classify(place, storey, view, patches=(), lid=False, exits=None):
     found["way_seam"].update(way_seams(place, storey, view))
     found["way_covered"].update(ways_covered(place, storey, view))
     found["frame_gap"].update(frame_gaps(place, storey, shown))
+    found["way_out_rock"].update(ways_out_rock(place, storey, shown))
     if exits is not None:
         found["exit_uncut"].update(exits_uncut(place, storey, shown, exits))
     if lid:
@@ -1268,7 +1285,7 @@ def bands(counts):
            count_bands.check("cave_shell_exit_uncut", counts["exit_uncut"], say % ("exit_uncut", counts["exit_uncut"]))[1],
            count_bands.check("cave_shell_water_tunnel", counts["water_tunnel"], say % ("water_tunnel", counts["water_tunnel"]))[1],
            count_bands.check("cave_shell_over_jamb", counts["over_jamb"], say % ("over_jamb", counts["over_jamb"]))[1]] \
-        + [say % (c, counts[c]) for c in ("way_seam", "way_covered", "frame_gap")]
+        + [say % (c, counts[c]) for c in ("way_seam", "way_covered", "frame_gap", "way_out_rock")]
 
 
 def main(argv=None):

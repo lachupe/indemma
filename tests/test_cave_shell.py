@@ -35,6 +35,23 @@ def place(rooms, ways=()):
     return p
 
 
+def frame_row(r):
+    """{id: its frame row} (FrameGeometry.of()) of made-up room `r`."""
+    return {r.id: [r.west, r.south, r.width, r.height, r.storey, r.floor, 1.0, "kkkk", "underground" if r.shell else (r.sky or "roofed"),
+                   r.terrain, "", ""]}
+
+
+def way_edge(room, side, far):
+    """An edge table row of a level way out of `room` across its `side` into room `far`."""
+    back = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
+    return {"a": room, "b": far, "dir_a": side, "dir_b": back, "exit_a": True, "exit_b": True, "kind": "drawn", "passage": "into-space"}
+
+
+def segment_hits(p0, p1, v, tri):
+    from bake.tools import cave_shell_census as C
+    return C.segment_hits(p0, p1, v, tri)
+
+
 def broken(f):
     xs, ys = f.grid()
     X, Y = np.meshgrid(xs, ys)
@@ -635,6 +652,66 @@ class Rules(unittest.TestCase):
                                 v, _n, tri = parts[name]
                                 hit = C.segment_hits((cx, eye, -cy), (cx, lift + eye, -(side - 3.0)), v, tri)
                                 self.assertFalse(hit.any(), "%s: the %s closes the mouth at %.1f up" % (what, name, eye))
+
+    def test_a_way_into_another_frames_room_opens_onto_its_outside_cell(self):
+        from bake import frame_land
+        from bake.cave_shell import field as fields
+        for owner in ("natural", "rough", "finished"):
+            for side in ("east", "north", "west", "south"):
+                cave = room(1, 10, 10, owner=owner)
+                p = place([cave])
+                p.stubs.append(("1", R.STEP[side], "portal", "99"))
+                R.stand_outside(p, frame_row(cave), [way_edge("1", side, "99")])
+                what = "%s, out %s" % (owner, side)
+                self.assertEqual(R.end_of(p, "1", "99", R.STEP[side]), R.OPEN_END, what)
+                parts = mesh.build(StoreyField(p, 0))
+                dx, dy = R.STEP[side]
+                (cx, cy), (hx, hy) = cave.centre, cave.half
+                reach = (hx if dx else hy) + fields.MOUTH_REACH + 0.5
+                for eye in (0.4, 1.2, 2.4):
+                    for name in ("walls", "walls_high", "rim", "cap"):
+                        if name not in parts:
+                            continue
+                        v, _n, tri = parts[name]
+                        hit = segment_hits((cx, eye, -cy), (cx + dx * reach, eye, -(cy + dy * reach)), v, tri)
+                        self.assertFalse(hit.any(), "%s: the %s closes the way out at %.1f up" % (what, name, eye))
+                x0, y0, x1, y1 = frame_land.outside_box((cave.west, cave.south, cave.west + 1.0, cave.south + 1.0), side)
+                for name, (v, _n, tri) in parts.items():
+                    middle = v[tri].mean(axis=1)
+                    over = (middle[:, 0] > (x0 + 0.25) * R.CELL) & (middle[:, 0] < (x1 - 0.25) * R.CELL) \
+                        & (-middle[:, 2] > (y0 + 0.25) * R.CELL) & (-middle[:, 2] < (y1 - 0.25) * R.CELL) & (middle[:, 1] > 0.15)
+                    self.assertFalse(over.any(), "%s: the shell's %s stands over the outside cell" % (what, name))
+
+    def test_a_way_with_nothing_across_stays_blind(self):
+        cave, kept = room(1, 10, 10), R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
+        hidden = dict(way_edge("1", "west", "98"), discovery={"secret": True})
+        p = place([cave, kept])
+        p.stubs += [("1", R.STEP["east"], "portal", "99"), ("1", R.STEP["south"], "open", "97")]
+        R.stand_outside(p, dict(frame_row(cave), **frame_row(kept)), [way_edge("1", "east", "99"), hidden])
+        self.assertEqual(p.outside, {}, "a way out whose outside cell a room of the frame holds, a hidden way: no outside cell")
+        for other, side in (("99", "east"), ("97", "south"), ("98", "west")):
+            self.assertEqual(R.end_of(p, "1", other, R.STEP[side]), R.OUT_END, side)
+        f = StoreyField(p, 0)
+        (cx, cy), (hx, hy) = cave.centre, cave.half
+        self.assertGreater(float(f(np.array([cx]), np.array([cy - hy - STUB_PAST - 1.0]))[0]), 0.0, "the blind way south ends in rock")
+
+    def test_an_outside_cell_never_overlaps_a_frame_room(self):
+        from bake import frame_land
+        rng = np.random.default_rng(7)
+        for _ in range(40):
+            cells = {(int(x), int(y), int(z)) for x, y, z in rng.integers(0, 4, size=(9, 3))}
+            rows = {str(n): [x - 0.5, y - 0.5, 1.0, 1.0, z, 0.0, 1.0, "kkkk", "underground", "CAVERN", "", ""]
+                    for n, (x, y, z) in enumerate(sorted(cells))}
+            edges = [way_edge(k, side, "out%s" % k) for k in rows for side in ("north", "east", "south", "west")]
+            for k, side in frame_land.frame_ways_out(rows, edges):
+                r = rows[k]
+                box = frame_land.outside_box(frame_land.lattice_rect(r), side)
+                for o, q in rows.items():
+                    if o == k or q[4] != r[4]:
+                        continue
+                    x0, y0, x1, y1 = frame_land.lattice_rect(q)
+                    self.assertFalse(min(box[2], x1) - max(box[0], x0) > 0.01 and min(box[3], y1) - max(box[1], y0) > 0.01,
+                                     "%s %s's outside cell lies on room %s" % (k, side, o))
 
     def test_a_far_exit_cuts_no_tunnel_through_the_rooms_between(self):
         a, mid, b = room(1, 10, 10), room(2, 12, 10), room(3, 14, 10)

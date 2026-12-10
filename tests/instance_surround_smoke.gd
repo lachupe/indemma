@@ -276,10 +276,14 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(app.layout.space(&"inst:test").get("display", "") == "portal", "The made-up instance is a portal: %s" % [app.layout.space(&"inst:test")])
 	var entrance_storey: int = RectIndex.authored_cell(app.layout, "60").z
 	var none: Array[Dictionary] = []
-	check(not InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey, none).is_empty()
-		and InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey - 1, none).is_empty()
-		and InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey + 1, none).is_empty(),
+	var leaving: Array = [["60", "south"]]
+	check(InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, none, leaving).size() == 1
+		and InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey - 1, none, leaving).is_empty()
+		and InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey + 1, none, leaving).is_empty(),
 		"The way out's ground lies on the entrance's storey (%d) and on no other" % entrance_storey)
+	var tile: Array[Dictionary] = InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, none, leaving)
+	check(InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, tile, leaving).is_empty(),
+		"and none where a hole already covers it")
 	app.navigator.request_room("2", true)
 	await settle_scene()
 	check(window.active_frame == MapLayout.WORLD and not window.surround.visible and not lighting.in_instance,
