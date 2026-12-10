@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1417"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "392021a8a3ce7d20c32653d18aa05700"
 requested_at: "2026-12-09T23:24:05Z"
+landed: "9785608c9fbf 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1417 — exit out of the cave is full solid, there should be opening out
