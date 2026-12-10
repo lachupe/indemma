@@ -1,11 +1,14 @@
 ---
 id: "FIX.882"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "c120318a39c2 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.882 — world_bake.py names its snapshot run when it creates it: a second failure inside planes otherwise costs stage 2 from fine_field
@@ -32,9 +35,13 @@ Found by the Fable review of FIX.880 (fix/resume-after-verify, 2026-12-04; <stor
 
 ## Handoff / resume
 
-Updated: 2026-12-04 CET
+Updated: 2026-12-10 CET
 Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: build it as its own branch
-Blockers / unverified: none
+Implemented: `world_bake.py` logs the run folder once after creation and before running any stage. `release.sh` reads that
+line in `run_of()`. A simulated failure at the start of `planes` checks that the logged child can be reopened through
+`snapshots.find()` using its linked `write` snapshot.
+Validation: `python3 -m unittest tests.test_bake_snapshots` passed (6 tests). The new test reproduced the missing log line
+before the fix. `python3 -m unittest tests.test_bake_stale` could not import the removed test module.
+Next action: Review the snapshot naming fix and reconcile the planner acceptance with the piece-store release pipeline.
+Blockers / unverified: The piece-store pipeline removed `bake/stale.py` and its failed-attempt planner. The planner acceptance
+cannot be exercised on this branch.

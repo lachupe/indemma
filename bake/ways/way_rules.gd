@@ -20,13 +20,6 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 			arrow["facing_way"] = "arrow"
 			arrow["drawn_here"] = false
 			result[direction] = arrow
-		elif role == "draws":
-			var far: String = RoomWays.far_end(catalogue, id, direction)
-			var rise: float = absf(layout.ground.stand_height(far) - layout.ground.stand_height(id))
-			if not (own[direction] as Dictionary).has("reach") and rise >= 0.3 and rise < Grid.LEVEL_HEIGHT:
-				var reaching: Dictionary = (own[direction] as Dictionary).duplicate()
-				reaching["reach"] = snappedf(rise, 0.01)
-				result[direction] = reaching
 	SpiralStair.lay_ways(catalogue, id, result)
 	cache[key] = result
 	return result
@@ -121,7 +114,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				if passing:
 					planned = through
 				else:
-					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, planned, way, doorways)
+					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
 					if not climbing.is_empty():
 						result[direction] = climbing
 						depths_of[direction] = depths
@@ -395,7 +388,7 @@ const STAND_LEAN: float = 4.0
 const STAND_NEAR: float = 2.0
 const STAND_EDGE: float = 2.5
 
-static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String, _direction: String, placed: Dictionary, side: int) -> Dictionary:
+static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String, direction: String, placed: Dictionary, side: int) -> Dictionary:
 	if placed.is_empty() or not placed.has("at") or not layout.ground.land_holds(id):
 		return placed
 	var result: Dictionary = placed.duplicate()
@@ -410,6 +403,8 @@ static func inside_stand(layout: MapLayout, catalogue: MapCatalogue, id: String,
 	var keep: float = Grid.SIZE * 0.5 - STAND_EDGE
 	spot = Vector2(clampf(spot.x, -keep, keep), clampf(spot.y, -keep, keep))
 	result["at"] = [snappedf(spot.x, 0.01), snappedf(spot.y, 0.01)]
+	if not feature_way(catalogue, id) and not RoomWays.clear_of_people(WayShape.stairwell_rect(direction, result)):
+		return placed
 	return result
 
 static func feature_way(catalogue: MapCatalogue, id: String) -> bool:
@@ -555,7 +550,7 @@ static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 	return climbed
 
 static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
-		planned: Dictionary, way: Dictionary, doorways: Array[bool]) -> Dictionary:
+		way: Dictionary, doorways: Array[bool]) -> Dictionary:
 	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
 		or not id in ExitRule.of_room(catalogue.rooms, far, MapPresentation.opposite(direction))
@@ -572,7 +567,6 @@ static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	anchor["way_said"] = way["said"]
 	anchor["placed_by"] = "shell"
 	anchor["branch"] = "climb at side"
-	anchor["reach"] = snappedf(maxf(absf(float(planned.get("rise", Grid.LEVEL_HEIGHT))), 0.3), 0.01)
 	if not lower:
 		anchor["facing_way"] = "arrow"
 		anchor["drawn_here"] = false
@@ -1115,9 +1109,9 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 		var room: float = max_radius(plate) - reach - PlateRim.HOLE_MARGIN
 		how = NOWHERE
 		if room >= 0.0:
-			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0)
+			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0, placed)
 			if found == null:
-				found = nearest_opening(plate, outline, spot, room, 0.0)
+				found = nearest_opening(plate, outline, spot, room, 0.0, placed)
 			if found != null:
 				spot = found
 				how = "moved"
@@ -1139,7 +1133,7 @@ static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
-static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float) -> Variant:
+static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float, placed: Dictionary) -> Variant:
 	var c: Vector2 = plate["c"]
 	var inward: float = (c - spot).angle()
 	var reach: float = c.distance_to(spot) + room
@@ -1151,10 +1145,16 @@ static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, ro
 			var p: Vector2 = (spot + Vector2.from_angle(inward + turn) * ring).snappedf(0.01)
 			if half != 0.0 and p.y * half < 0.0:
 				continue
-			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)):
+			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)) \
+					and clear_at(placed, p):
 				return p
 		ring += HOLE_STEP
 	return null
+
+static func clear_at(placed: Dictionary, p: Vector2) -> bool:
+	var moved: Dictionary = placed.duplicate()
+	moved["at"] = [p.x, p.y]
+	return RoomWays.clear_of_people(WayShape.stairwell_rect("down", moved))
 
 static var _rules: bool = false
 

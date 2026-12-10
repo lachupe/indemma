@@ -176,7 +176,9 @@ GODOT_CODE = {
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
-    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
+    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py",
+                  "bake/edge_land/answers.py", "bake/land_cells.py", "bake/land_cells_step.py", "bake/side_banks.py", "bake/shape_checks.py", "bake/land_codecs.py", "bake/world_io.py",
+                  "bake/fineio.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
@@ -229,6 +231,8 @@ STEP_CODE = {
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
+    "land_cells": StepCode(("bake.land_cells_step",)),
+    "side_bank": StepCode(("bake.side_banks",)),
     "cover_field": StepCode(("bake.cover_field",)),
     "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
     "far_packed": StepCode(("bake.far_packed",)),
@@ -380,6 +384,8 @@ OUTPUTS = {
     "paint_ways.bin": ("world", True),
     "planes_faces.json": ("world", False),
     "sea_mask.bin": ("world", True),
+    "land_cells.bin": ("world", True),
+    "side_banks.json": ("world", True),
     "far_rivers.bin": ("bake", False),           # the far rivers' own blue for the planes tiles (bake/arda_rivers.far_blue(), FIX.372)
     "sea_mask.json": ("world", True),
     "side_probes.json": ("world", False),
@@ -790,10 +796,14 @@ def godot_engine():
     return _ENGINE[engine]
 
 
+def godot_file_sums(scripts, skip=(), project=PROJECT):
+    """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`."""
+    return {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
+
+
 def godot_sums(scripts, skip=(), project=PROJECT):
-    """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`, and the engine (GODOT_ENGINE): what
-    every Godot step's key and code sums hold."""
-    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
+    """godot_file_sums() and the engine (GODOT_ENGINE): what every Godot step's key and code sums hold."""
+    sums = godot_file_sums(scripts, skip, project)
     sums[GODOT_ENGINE] = godot_engine()
     return sums
 
@@ -824,14 +834,16 @@ def stamp_code(project=PROJECT):
     return keys
 
 
+def python_file_sums(*entries, stop=()):
+    """{path under the project: sha256 of what a code key holds of it} of every file of code_and_kernels(entries)."""
+    return {os.path.relpath(f, PROJECT).replace(os.sep, "/"): hashlib.sha256(source_bytes(f)).hexdigest()
+            for f in code_and_kernels(*entries, stop=stop)}
+
+
 def code_file_sums():
     """{step: {path under the project: sha256 of what its key holds of it}} of every step: bake/needs.py names the code files
     that changed since a bake by these."""
-    out = {}
-    for step, entries in CODE.items():
-        files = code_files(*entries, stop=CODE_STOP.get(step, ()))
-        out[step] = {os.path.relpath(f, PROJECT).replace(os.sep, "/"): hashlib.sha256(source_bytes(f)).hexdigest()
-                     for f in files + _kernels(files)}
+    out = {step: python_file_sums(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
     for step, scripts in GODOT_CODE.items():
         out[step] = godot_sums(scripts)
     return out

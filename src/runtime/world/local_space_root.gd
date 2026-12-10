@@ -604,13 +604,8 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 	var mobs := view.get_node_or_null("Mobs") as Node3D
 	if mobs != null:
 		mobs.set_meta("back", back)
-	if relief >= 1.0:
-		for direction: String in view.stair_frames:
-			things.append(view.stair_frames[direction])
 	for child: Node in view.get_children():
 		var name: String = str(child.name)
-		if child is Node3D and name.begins_with("Hatch_") and relief >= 1.0:
-			things.append(child as Node3D)
 		if name.begins_with("ExitWarning_") or name.begins_with("ExitManner_") or name.begins_with("ExitSign_"):
 			var post := child.get_node_or_null(RoomExits.POST_NAME) as Node3D
 			if post != null:
@@ -631,10 +626,7 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 			if walk is Node3D:
 				carry = (walk as Node3D).basis * carry
 			walk = walk.get_parent()
-		var way := thing.get_node_or_null("Way") as Node3D
-		var pivot: Vector3 = thing.position + thing.basis * way.position if way != null else Vector3.ZERO
 		thing.basis = carry.inverse() * (DeckShape.turned(thing, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
-		if way != null: thing.position = pivot - thing.basis * way.position
 	for child: Node in view.get_children():
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:

@@ -25,7 +25,7 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
            "method", "scale_median", "scale_changes", "stay_changes", "display",
            "send_n", "send_median", "send_p95", "send_worst", "send_late", "show_n", "show_median", "show_p95",
-           "show_worst"]
+           "show_worst", "heartbeat_gap_worst"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).

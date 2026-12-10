@@ -291,8 +291,10 @@ push); `--no-found` and `--no-push` leave steps out.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
-   `bake/transform_edge_land.py` (release step 6, `bake/steps/edge_land.gd`) asks stage 1's land the questions with the same LandAsk code
-   and writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
+   `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
+   stage 1 (the planes stage's end puts both, `bake/land_cells_step.py` and `bake/side_banks.py`, once a stage; `tools/preview_bake.sh`,
+   which runs no planes stage, runs `bake.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
+   it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
    `bake/steps/ledge_input.gd` plans the ledges' zigzags on that land; stage 2 bakes the same inputs again with `--ledges` (a notch under each
@@ -330,10 +332,35 @@ settle input, the census, the ledges, the ways), `land/` (stage 1), `runs/` (the
 found land and the manifest fill. Nothing under `data/world` is written while the bake runs; after the verify passed on the release
 folder, `bake/place.py` copies its outputs (manifest.OUTPUTS) into a `.next` folder inside `data/world` (emptied first) and renames them in one by one, `manifest.json`
 and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
-`tools/store_check.py world-pending` refuses. The scratch folder goes at the end, a failed run's too: every step runs in every release
-and replays from the piece store what its inputs did not move, so a failed release needs no keep. Every step's log is kept in
+`tools/store_check.py world-pending` refuses. A run that ends well removes its scratch folder; a failed one is kept for its resume
+(below), and never places or pushes. Every step's log is kept in
 `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success and failure; a run the kernel killed leaves its scratch
 folder, which the next release removes under the bake lock before it starts.
+
+### Resume of a failed bake
+
+The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE". Each step has a tag, `[TAG]` in the dry run and `stepTAG.log`
+(1, 1s, 2, 2p, 3l, 3, 3r, 4, 5, 6e, 6c, 6w, 6m, 7, 8s, 8r, 8, 8o, 8i, 8x, 8f, 9, 10, 11, 12): `bake/recipe.py` `RELEASE_STEPS`, the one table,
+in run order, each tag with the code its command runs (Python entries, Godot scripts, other files, and `manifest.STEP_CODE` rows: 8i `land_inputs`, 8f `far_levels` and `far_packed` with the far harness and its shaders).
+
+- **Kept.** A failed `release.sh --run` moves its work folder (`inputs/`, `land/`, `runs/`, `world/`, the step logs) out of the scratch
+  into `<scratch>/bake-failed/<when>-<target>/` (`release_resume.bake_failed()`; inside the scratch, so the bake's reads key it as the run's own) and writes `failed.json` there: the failed step's tag and
+  title, the commit, the argv, the steps done, the steps left out, and the sha256 of every code file of every step (the Python entries'
+  import graph by `manifest.code_and_kernels()`, the Godot scripts' reach by `manifest.gd_files()`) and of every input (`data/` but
+  `data/world`, and the map). Its last line prints the resume command. `--kept-record=FILE` also writes the folder's path into FILE.
+  Kept runs older than three days, and all but the newest three, go at the next `--run`.
+- **Resumed.** `bake/release.sh --run --resume=DIR [--from=TAG] [the same options]` continues in DIR on its kept inputs and world:
+  the steps before the failed one (or before TAG, which must not be after it) are printed as kept and not run; the rest run, then the
+  verify, the place and the push as in any release. A resume that fails again updates `failed.json` in place. The ingest
+  (`bake_store_driver begin`) runs again, so the store's change log counts from the resume.
+- **Refused (exit 4).** A resume is refused, naming the step to start from, when an input changed (the first step: `start from 2: an
+  input changed: data/...` in a `--no-found` release), when a code file of a step before its start changed (the earliest such step:
+  `start from 6e: bake/x.py changed`), or when the options leave out other steps than the failed run did. A file changed only in later
+  steps' code is fine. The check is per file: one shared file (an autoload in the Godot reach) refuses every step that reaches it;
+  PERF.91 makes it per piece.
+
+`tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG]` passes the resume on, `--bake-record=FILE` the record;
+`tools/land_package.sh --resume` uses both (docs/manual/landing.md, "Resume").
 
 **A step's code key (A4).** Every step of the piece store takes its code key from one table, `manifest.STEP_CODE` (`step_code()`:
 the import graph of its entry modules, docstrings and comments left out, its Godot reach and data files where it has them); `Dirty`

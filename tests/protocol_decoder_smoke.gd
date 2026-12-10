@@ -228,18 +228,20 @@ func core_flood() -> void:
 		heard.append(int((payload as Dictionary).get("hp", -1))))
 	router.on_every(func(package: String, _payload: Variant) -> void: every.append(package))
 	link.open()
-	check(transport.core != null, "the core is made: %s" % link.last_error)
+	transport.flush()
+	check(transport.has_core(), "the core is made: %s" % link.last_error)
 	transport.feed_from_mud(Bytes.will_gmcp())
-	transport.pump()
+	transport.flush()
 	var stream := PackedByteArray()
 	for i: int in 1000:
 		stream.append_array(Bytes.gmcp('Char.Vitals {"hp": %d}' % i))
 	stream.append_array(Bytes.gmcp('Char.Bogus {"x": 1}'))
 	transport.feed_from_mud(stream)
+	transport.settle()
 	var most: int = 0
 	for _frame: int in 20:
 		var before: int = heard.size()
-		transport.pump()
+		transport.poll()
 		most = maxi(most, heard.size() - before)
 	var in_order: bool = heard.size() == 1000
 	for i: int in heard.size():
@@ -256,13 +258,14 @@ func core_flood() -> void:
 		transport.hold(Protocol.MMAPPER_TERMINAL_OUTPUT, '{"text":"%d"}' % i)
 		if i % 10 == 0:
 			transport.hold(Protocol.CHAR_VITALS, '{"hp": %d}' % i)
-	var queued: int = transport.waiting()
-	transport.pump()
+	var queued: int = LinkLimits.QUEUE_CAP + 500 + ceili((LinkLimits.QUEUE_CAP + 500) / 10.0)
+	transport.settle()
 	check(transport.waiting() <= LinkLimits.QUEUE_CAP, "the queue is bounded: %d" % transport.waiting())
+	transport.poll()
 	check(link.decoder.drops.get(ProtocolDecoder.DROP_FLOOD, 0) == queued - LinkLimits.QUEUE_CAP,
 		"the dropped are counted: %s of %d" % [link.decoder.drops, queued])
 	for _frame: int in 40:
-		transport.pump()
+		transport.poll()
 	check(heard.size() == ceili((LinkLimits.QUEUE_CAP + 500) / 10.0), "every Char.Vitals was kept: %d" % heard.size())
 	var sorted: Array[int] = heard.duplicate()
 	sorted.sort()

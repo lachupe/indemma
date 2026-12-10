@@ -26,7 +26,7 @@ extends PanelContainer
 # resized, and folds again as needed (fold_to_fit()).
 #
 # The keys on the buttons are the keys bound exactly to each button's command (InputBindings.hint(), FEAT.365; the
-# command of each in COMMANDS), read every frame, so that a rebinding
+# command of each in COMMANDS), read again whenever the key table is laid, so that a rebinding
 # shows at once: "Space: Flee" from `flee.hold` (else `flee`'s key, keypad 0), "F1: Hit" from `attack`, "F4:
 # Assist Gandalf" from `assist` (plain "Assist" with nobody to name), and "· F9" after the buffer while the `rescue` key would rescue the one it
 # names. An action with no key is only its word, as is every button of a line that was given no key table.
@@ -136,7 +136,11 @@ var gate: SessionGate
 ## The player's group, for who is an ally and who leads; null for none.
 var group: GroupState
 ## The resolver the buttons' keys are read from; null for none, and then the buttons carry no key.
-var bindings: InputBindings
+var bindings: InputBindings:
+	set(value):
+		bindings = value
+		if inputs != null:
+			inputs.touch()
 ## The command each button's key is bound to (spec rule 5: a button shows the key whose binding is exactly its
 ## command). `flee.hold` is Space's flee, read by its key (Space flees on release).
 const COMMANDS: Dictionary[StringName, String] = {
@@ -201,6 +205,8 @@ var own_health := VitalBar.new()
 ## How many of FOLD_ORDER are folded now (fold_to_fit()).
 var folded: int = 0
 var _shown: String = ""
+var _target_id: int = -1
+var inputs: HudInputs
 var _ground: StyleBox
 var _fight_ground: StyleBoxFlat
 
@@ -232,6 +238,16 @@ func _init() -> void:
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
+	inputs = HudInputs.on(self, &"hud.target_bar", refresh)
+	inputs.follow_fight(func() -> Object: return targets)
+	inputs.follow(func() -> Object: return model, ["changed"])
+	inputs.fact(func() -> bool: return gate != null and gate.playing())
+	inputs.fact(func() -> int: return model.revision if model != null else -1)
+	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
+	inputs.fact(func() -> Variant: return [moods.mood_now(), moods.waiting("mood")] if moods != null else null)
+	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
+	inputs.fact(target_view_state)
+	resized.connect(start_folding)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
 	flee.pressed.connect(press_flee)
@@ -720,17 +736,26 @@ func rescue_word() -> String:
 func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
-## Read afresh every frame rather than on a signal: the target's word changes whenever anyone
-## before it in the room comes or goes, since MUME renumbers them, not only when the target does.
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
-func _process(_delta: float) -> void:
-	FrameBudget.begin(&"hud.target_bar")
-	process_frame_work(_delta)
-	FrameBudget.end(&"hud.target_bar")
+func target_view_state() -> Variant:
+	var view: EntityView = targets.occupants.view_of(_target_id) if targets != null and targets.occupants != null and _target_id >= 0 else null
+	return [view.target(), view.casting] if view != null else null
 
-func process_frame_work(_delta: float) -> void:
+func timed() -> bool:
+	return not pending.is_empty() or (targets != null and not targets.label_pending.is_empty()) \
+		or (not saving.is_empty() and now() - _saving_since < SAVE_HOLD)
+
+func wait_step(_delta: float) -> bool:
 	refresh()
+	return timed()
+
+func fold_step(_delta: float) -> bool:
+	var before: int = folded
 	fold_to_fit()
+	return folded != before
+
+func start_folding() -> void:
+	if inputs != null:
+		inputs.animate(fold_step)
 
 func refresh() -> void:
 	if targets == null:
@@ -740,6 +765,7 @@ func refresh() -> void:
 	var engaged: bool = in_fight()
 	var aim: String = targets.target_word() if playing else ""
 	var id: int = targets.target_id() if playing else -1
+	_target_id = id
 	var opponent: int = targets.opponent_id() if playing and engaged else -1
 	var name_text: String = target_name(id)
 	var condition: String = ""
@@ -758,11 +784,9 @@ func refresh() -> void:
 		pinned = "Free to leave"
 	var doing: String = target_state(id)
 	settle_pending()
-	# Whom the opponent is on, shown beside the opponent's health only.
 	var held: String = buffer_name() if playing and engaged and (id < 0 or id == opponent) else ""
 	var held_self: bool = is_self(held)
 	var held_text: String = ""
-	# The player's own hit points, first of the prompt's pieces: the figures where MUME gave them, else its word.
 	var own_shown: bool = playing and engaged and vitals != null and vitals.fraction("hp") >= 0.0
 	var own_figures: String = vitals.figures("hp") if own_shown else ""
 	var own_word: String = vitals.word("hp") if own_shown and own_figures.is_empty() else ""
@@ -772,37 +796,29 @@ func refresh() -> void:
 	elif not held.is_empty():
 		held_text = ("→ %s %s" % [RoomChars.title({"name": held}), vitals.buffer_condition().to_lower()]).strip_edges()
 	var rescuable: bool = not held.is_empty() and not rescue_word().is_empty()
-	# The rescue key beside the buffer only while the key would rescue the one the pill names.
 	var rescue_key: String = key_of(&"rescue") if rescuable and key_rescue_word() == rescue_word() else ""
 	var ally: Dictionary = assist_ally() if playing else {}
 	var helping: bool = not ally.is_empty() and ally_fighting(ally)
-	# A friend, or one not to be angered: the button says so, and a press is the model's to stop.
 	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
 	var friendly: bool = not spared.is_empty()
 	var lost: bool = playing and targets.lost and id < 0
 	var flee_text: String = with_key(flee_action(), FLEE_TEXT)
 	var hit_text: String = spared if friendly else with_key(&"attack", HIT_TEXT)
-	# The very words a press sends.
 	var sends: String = TargetState.NO_TARGET_WORDS if lost else ("%s %s" % [TargetState.ATTACK_VERB, aim] if not aim.is_empty() else "")
 	var beside: bool = playing and not aim.is_empty() and targets.aim_beside_friend()
 	var labels: Dictionary[String, int] = {}
 	if playing:
 		labels = targets.room_labels()
-	# A friend wants no label: nobody means to hit him by it.
 	var can_label: bool = playing and not targets.label_command().is_empty() and not spared.begins_with(FriendRules.WORDS[FriendRules.FRIEND])
 	var labelling: bool = playing and targets.label_waiting()
 	var assist_words: String = "%s %s" % [ASSIST_TEXT, ally["title"]] if not ally.is_empty() else ASSIST_TEXT
-	# The key only where it would do something: with nobody to assist the button is plain, and shorter.
 	var assist_text: String = with_key(&"assist", assist_words) if not ally.is_empty() else assist_words
-	# What Space held does, in a fight, where Space is the key and the window has the room.
-	# The words over Flee were a hint, and are one now: the flee key's bubble says them.
 	var gesture: String = ""
 	var escape_note: String = ESCAPE_TEXT % key_of(&"flee.hold") if playing and engaged and not key_of(&"flee.hold").is_empty() else ""
 	var dying: Dictionary = save_candidate() if playing else {}
 	var save_text: String = with_key(&"save", "%s %s" % [SAVE_TEXT, dying["title"]]) if not dying.is_empty() else ""
 	var company: bool = playing and _hud != null and has_company()
 	var mood_pills: Dictionary[String, Array] = mood_state(playing and engaged)
-	# What the model says of each button's action now: how lit it is.
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))
 	var hit_alpha: float = ActionNotice.alpha_of(answer_of(&"attack", about(id))) if playing and not aim.is_empty() and not friendly else 1.0
@@ -821,14 +837,16 @@ func refresh() -> void:
 		sends, str(lost), str(beside), ",".join(PackedStringArray(labels.keys())), str(can_label), str(labelling),
 		",".join(label_keys), str(mood_pills), key_of(&"mood.aggressive"), key_of(&"mood.wimpy"),
 		str(own_shown), own_figures, own_word, str(own_share), str(vitals.estimated("hp") if own_shown else false), str(folded)]))
+	if timed():
+		inputs.animate(wait_step)
 	if seen == _shown:
 		return
 	_shown = seen
+	start_folding()
 	KeyHints.set_hint(label_it, label_keys[0])
 	label_it.visible = can_label or labelling
 	label_it.disabled = labelling
 	label_it.modulate.a = WAITING_ALPHA if labelling else 1.0
-	# Beside a friend of the same keyword the label is the safe way: the button is lit.
 	HudStyle.tint(label_it, &"warning" if beside else &"text")
 	var number: int = 0
 	for label: String in label_buttons:
@@ -840,7 +858,6 @@ func refresh() -> void:
 			hit.add_theme_color_override(which, HudStyle.ink(hit, &"warning"))
 		else:
 			hit.remove_theme_color_override(which)
-	# The keys, as hints (KeyHints): each only where the key would do something.
 	KeyHints.set_hint(flee, escape_note if not escape_note.is_empty() else key_of(flee_action()))
 	KeyHints.set_hint(hit, key_of(&"attack"))
 	KeyHints.set_hint(assist, key_of(&"assist") if not ally.is_empty() else "")
@@ -869,7 +886,6 @@ func refresh() -> void:
 	buffer.visible = not held_text.is_empty()
 	buffer.disabled = not rescuable or waiting("rescue")
 	buffer.modulate.a = WAITING_ALPHA if waiting("rescue") else rescue_alpha
-	# A pill only where a click does something; otherwise the words alone, taking no click.
 	buffer.mouse_filter = Control.MOUSE_FILTER_STOP if rescuable else Control.MOUSE_FILTER_IGNORE
 	buffer.add_theme_stylebox_override("normal", _buffer_pill if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("disabled", _buffer_pill if rescuable else _buffer_plain)
@@ -884,7 +900,6 @@ func refresh() -> void:
 	word.visible = not sends.is_empty()
 	HudStyle.tint(word, &"warning" if lost or beside else &"text_dim")
 	health.visible = not name_text.is_empty()
-	# In steps, one segment for each of MUME's words from Awful to Healthy, always in the hit points' red (FIX.137).
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
 	health.set_state(share, condition.capitalize(), "", false, "")
 	health.set_danger(false)
@@ -895,21 +910,19 @@ func refresh() -> void:
 	state.visible = not doing.is_empty() and not is_folded(state)
 	fight.text = pinned
 	fight.visible = not pinned.is_empty() and not is_folded(fight)
-	# Warm while the player is pinned: that is the state in which moving does not work.
 	HudStyle.tint(fight, &"warning" if on_you > 0 else &"text_dim")
 	pose.text = own
 	pose.visible = not own.is_empty() and not is_folded(pose)
-	# Lit while the player's own pick is gone, so that a click says "No target: Tab or click".
 	hit.disabled = aim.is_empty() and not lost
 	var show: bool = playing and (engaged or not aim.is_empty() or not own.is_empty() or helping or not dying.is_empty()
 		or lost or not labels.is_empty())
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)
-	# A fold holds for one fight.
 	if not (show and engaged) and folded > 0:
 		folded = 0
 		_shown = ""
+		inputs.touch()
 
 ## Whether `part` is folded away now (FOLD_ORDER, fold_to_fit()).
 func is_folded(part: Control) -> bool:
@@ -928,11 +941,11 @@ func fold_to_fit() -> void:
 		_shown = ""
 		refresh()
 
-## The window resized: the line unfolds, and folds again as the new width needs.
 func unfold() -> void:
 	if folded > 0:
 		folded = 0
 		_shown = ""
+		inputs.touch()
 
 ## The player's state words less "Riding", which the mode letters show all the time: a
 ## rider with no fight and no target has nothing for this line to say.

@@ -140,6 +140,7 @@ proc_start() {
   { s="$(< "/proc/$1/stat")"; } 2>/dev/null || return 0
   s="${s##*) }"
   set -- $s
+  [[ "${1:-}" == Z || "${1:-}" == X ]] && return 0
   echo "${20}"
 }
 thermal_zones() {

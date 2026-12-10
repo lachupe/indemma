@@ -23,7 +23,17 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   package step, and the tickets staged from it.
 - **machines and sessions**: each machine's last snapshot (memory, disk, the running package, the queue, the recorded
   jobs) and the sessions alive on it, with the role and topics a session gave.
-- **last landings**.
+- **landings and queue**: three parts. *In progress*: each recorded job running now (a package is its `package-NAME`
+  job), longest first, with how long it runs. *Waiting*: jobs waiting in the machine's job queue (`job.sh --when-free`),
+  queued packages (`landing-queue.txt`, with the `queue` event that put them there) and branches whose hand-over check
+  passed that nobody took, longest first, with how long they wait. *Landed*: the last 5 landings (`landed` and package
+  `LANDED` events), newest first. Each item names the session that sent it (`unknown` for a job recorded before
+  `NAME.who` existed or started outside a session), its kind from the command (`bake`: land_package, release and preview
+  or props bakes; `landing`: land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
+  verify_tickets; else `other`), its tickets (ids in the command or branch, `fix1037-...` read as FIX.1037, and the
+  tickets the branch's events named), the first ticket's title from its record, and its track: the goal or topic row of
+  docs/plan/goals.md that lists the ticket, else `bake track` when docs/plan/bake-track.md names it, else `none`.
+  The session and folder of a job are written by `tools/lib/job.sh` into `<storage>/jobs/NAME.who` as it starts.
 - **lost?**: see below.
 - **since**: the events since the last look.
 
@@ -36,8 +46,9 @@ Drawn, from the top: a strip per machine (load, memory, disk and Godot slots, wi
 or the machine is silent, and what occupies it: each running Godot as tests, screenshots, bake, import or game, the
 recorded jobs and the package); tiles with the main counts; what waits on the user, with each question's text; the tickets in
 flight by kind and phase; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line,
-each ticket opening into its priority, stage, creation date, owner, slices and goal; the landing glass (landing now at
-the bottom, the queue above it, checked branches nobody took on top); the sessions with their role and last event; the
+each ticket opening into its priority, stage, creation date, owner, slices and goal; landings and queue (in progress, waiting, the last
+5 landed, as in the board block; each item's left edge shows its kind: bake orange, landing blue, screenshots
+purple, tests teal, other grey; waiting items in italics); the sessions with their role and last event; the
 branches landed per day and the last landings with their changelog lines and tickets, read from main's history.
 Below, the board's remaining text blocks. Read-only; it fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
 Refresh now reads everything again at once). The machine it runs on is read live at each reload; tickets, branches

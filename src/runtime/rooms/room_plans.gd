@@ -39,17 +39,30 @@ var waiting_most: int = 0
 static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
 	if plans != null:
 		plans.begin(view, urgent)
+		plans.enter(view)
 	body.call()
-	if plans != null and plans.end(view):
-		plans.waiting[view.get_instance_id()]["tail"] = tail
+	if plans != null and plans.end(view, tail):
 		return true
 	tail.call()
 	return false
 
-func begin(view: MapRoomView, urgent: bool = false) -> void:
-	deferring = true
+var _open: Dictionary[int, Dictionary] = {}
+
+func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void:
 	var jobs: Array[PlanJob] = []
-	_collecting = {"view": view, "jobs": jobs, "urgent": urgent}
+	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent, "first": first}
+
+func enter(view: MapRoomView) -> void:
+	deferring = true
+	_collecting = _open[view.get_instance_id()]
+
+func leave() -> void:
+	deferring = false
+	_collecting = {}
+
+func cancel(view: MapRoomView) -> void:
+	leave()
+	_open.erase(view.get_instance_id())
 
 static func plan(view: MapRoomView, job: PlanJob) -> bool:
 	var plans: RoomPlans = view.plans
@@ -70,13 +83,16 @@ func defer_floor(inputs: Array) -> ArrayMesh:
 	collect(job)
 	return job.mesh
 
-func end(view: MapRoomView) -> bool:
-	deferring = false
-	var entry: Dictionary = _collecting
-	_collecting = {}
+func end(view: MapRoomView, tail: Callable) -> bool:
+	leave()
+	var entry: Dictionary = _open.get(view.get_instance_id(), {})
+	_open.erase(view.get_instance_id())
+	if entry.is_empty():
+		return false
 	var jobs: Array[PlanJob] = entry["jobs"]
 	if jobs.is_empty():
 		return false
+	entry["tail"] = tail
 	var work: Array[PlanJob] = []
 	var bands: Array[BandSite] = []
 	var floor: FloorJob = null
@@ -125,7 +141,9 @@ func end(view: MapRoomView) -> bool:
 		return true
 	started += 1
 	waiting_most = maxi(waiting_most, waiting.size())
-	if bool(entry["urgent"]):
+	if bool(entry["first"]):
+		_urgent.push_front(id)
+	elif bool(entry["urgent"]):
 		_urgent.append(id)
 	else:
 		_queued.append(id)
@@ -199,11 +217,9 @@ func poll(most: int = 8) -> void:
 	if queue.pending() > 0:
 		queue.poll(most)
 
-const SKIRT_SLICE_USEC: int = 3000
-
 func finish_ready(until: int = -1) -> int:
 	var done: int = 0
-	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() + lay_usec < until):
+	while not ready.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
 		var id: int = ready.pop_front()
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
@@ -213,19 +229,12 @@ func finish_ready(until: int = -1) -> int:
 			dropped += 1
 			continue
 		var skirt: SkirtJob = entry.get("skirt", null)
-		if skirt != null and until >= 0:
-			var slice_end: int = until if done > 0 else maxi(until, Time.get_ticks_usec() + SKIRT_SLICE_USEC)
-			if not skirt.step(slice_end):
-				ready.push_front(id)
-				break
-		var from: int = Time.get_ticks_usec()
+		if skirt != null and until >= 0 and not skirt.step(until):
+			ready.push_front(id)
+			break
 		if finish(entry["view"], false):
 			done += 1
-			var cost: int = Time.get_ticks_usec() - from
-			lay_usec = cost if cost > lay_usec else (lay_usec * 7 + cost) / 8
 	return done
-
-var lay_usec: int = 2000
 
 func finish(view: MapRoomView, now: bool = true) -> bool:
 	var id: int = view.get_instance_id()
@@ -311,6 +320,7 @@ func finish_all() -> void:
 			waiting.erase(id)
 
 func forget(view: MapRoomView) -> void:
+	_open.erase(view.get_instance_id())
 	if view.plan_pending:
 		waiting.erase(view.get_instance_id())
 		view.plan_pending = false

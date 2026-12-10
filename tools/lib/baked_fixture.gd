@@ -5,6 +5,17 @@ const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
+const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
+const LAND_MARGIN: int = 16
+
+
+class SampledLand extends RefCounted:
+	var reads: Callable = Callable()
+	var land_cells: LandCellFacts = null
+	var side_banks: WorldRows = null
+
+	func height_at(x: int, y: int) -> float:
+		return float(reads.call(x, y))
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_defaults.py", "res://bake/game_file.py", "res://bake/godot_bytes.py", "res://bake/godot_variant.py"]
@@ -112,14 +123,69 @@ static func _json(path: String) -> Variant:
 		else bytes.get_string_from_utf8())
 
 
+static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = [], banks: Dictionary = {}) -> void:
+	var box: Array[int] = land_box(layout)
+	var rows: Array = []
+	for y: int in range(box[3], box[2] - 1, -1):
+		var row: Array = []
+		for x: int in range(box[0], box[1] + 1):
+			row.append(float(sampler.call(x, y)))
+		rows.append(row)
+	var seas: Array = []
+	for cell: Vector2i in sea:
+		seas.append([cell.x, cell.y])
+	var text: String = JSON.stringify({"box": box, "rows": rows, "sea": seas})
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((code_key() + "\n" + text).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("land-" + hashing.finish().hex_encode())
+	if not FileAccess.file_exists(folder.path_join(LandCellFacts.FILE)):
+		var making: String = folder + "-%d" % OS.get_process_id()
+		DirAccess.make_dir_recursive_absolute(making)
+		var input: String = making.path_join("cells.json")
+		var file := FileAccess.open(input, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		_python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)])
+		_settle(making, folder)
+	var spec: Dictionary = {"file": LandCellFacts.FILE, "width": box[1] - box[0] + 1, "height": box[3] - box[2] + 1}
+	var read: Dictionary = LandCellFacts.read(folder, spec, {"west": box[0], "east": box[1], "south": box[2], "north": box[3]})
+	assert(read["facts"] != null, str(read["reason"]))
+	var held := SampledLand.new()
+	held.reads = sampler
+	held.land_cells = read["facts"]
+	held.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
+	LayoutLand.set_land(layout, held.height_at)
+
+
+static func land_box(layout: MapLayout) -> Array[int]:
+	var low := Vector2i(0, 0)
+	var high := Vector2i(0, 0)
+	var first: bool = true
+	for key: Variant in layout.rooms:
+		var id: String = str(key)
+		if layout.frame_of(id) != MapLayout.WORLD:
+			continue
+		var cell := Vector2i(layout.cell_of(id).x, layout.cell_of(id).y)
+		low = cell if first else low.min(cell)
+		high = cell if first else high.max(cell)
+		first = false
+	var box: Array[int] = [low.x - LAND_MARGIN, high.x + LAND_MARGIN, low.y - LAND_MARGIN, high.y + LAND_MARGIN]
+	return box
+
+
 static func rows_of(name: String, table: Dictionary) -> WorldRows:
+	return WorldRows.open(rows_file(name, table))
+
+
+static func rows_file(name: String, table: Dictionary) -> String:
 	var text: String = JSON.stringify(table)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + name + "\n" + text).to_utf8_buffer())
 	var made: String = OS.get_user_data_dir().path_join(CACHE).path_join("rows-" + hashing.finish().hex_encode() + ".var")
 	_write_rows(name, text, made)
-	return WorldRows.open(made)
+	return made
 
 
 static func _write_rows(name: String, text: String, made: String) -> void:
