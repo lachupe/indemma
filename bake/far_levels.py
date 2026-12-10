@@ -347,6 +347,10 @@ def picture_sums(project=PROJECT):
 def link_handed(release, jobs):
     for name in sorted(FILE_READS):
         os.symlink(os.path.join(os.path.abspath(release), name), os.path.join(jobs, name))
+    for name in sorted(LOADED_UNDRAWN):
+        path = os.path.join(os.path.abspath(release), name)
+        if os.path.exists(path):
+            os.symlink(path, os.path.join(jobs, name))
 
 
 def harness_seconds(tiles):
@@ -427,6 +431,22 @@ FILE_READS = {
     "sea_mask.var": "sea_mask.json's twin (bake/sea.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
     "water.var": "water.json's twin (bake/water_model.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
     "water.json": "bake/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
+}
+
+
+LOADED_UNDRAWN = {
+    "land_cells.bin": "WorldSurface.load_land_cells; load_file refuses without it",
+    "side_banks.var": "WorldSurface.load_side_banks; load_file refuses without it",
+    "side_banks.json": "side_banks.var's twin",
+    "cuts.bin": "bake/surface_io.py; WorldSurface.load_cuts",
+    "ledges.json": "WorldSurface.load_ledges",
+    "ledges.var": "ledges.json's twin",
+    "heights.json": "WorldSurface.load_fine (BakeFolder.heights_path)",
+    "heights.var": "heights.json's twin",
+    "massifs.json": "WorldSurface.load_massifs",
+    "massifs.var": "massifs.json's twin",
+    "surface.json": "WorldSurface.load_ownership",
+    "surface.var": "surface.json's twin",
 }
 
 
