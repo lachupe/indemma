@@ -81,6 +81,26 @@ static func lays_piece(kind: String, anchor: Dictionary, hewn: bool) -> bool:
 static func stand_in_lid(anchor: Dictionary) -> bool:
 	return not WayShape.shell_cut(anchor)
 
+static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
+	var out: Dictionary = anchor.duplicate()
+	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
+	out[SEED] = seed_of(view.id, direction)
+	return out
+
+static func cover(anchor: Dictionary, direction: String) -> Dictionary:
+	var place: Dictionary = WayShape.hatch(anchor, direction)
+	if direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
+		return place
+	var size: Vector2 = place["size"]
+	var centre: Vector3 = place["center"]
+	var box := Rect2(Vector2(centre.x, centre.z) - size / 2.0, size)
+	for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
+		box = box.expand(p)
+	var covered: Dictionary = place.duplicate()
+	covered["center"] = Vector3(box.get_center().x, centre.y, box.get_center().y)
+	covered["size"] = box.size
+	return covered
+
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:
 	return absi(hash(id + ":" + direction)) % SEEDS

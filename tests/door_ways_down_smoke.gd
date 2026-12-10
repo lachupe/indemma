@@ -68,7 +68,9 @@ func covers_opening(view: MapRoomView, named: String) -> void:
 	if piece == null:
 		check(false, "%s's way down has its %s" % [view.id, named])
 		return
-	var hole: Rect2 = WayShape.hole(view.anchors.get("exit:down", {}))
+	var covered: Dictionary = WayMouth.cover(WayMouth.stamped(view, "down", view.anchors.get("exit:down", {})), "down")
+	var middle: Vector3 = covered["center"]
+	var hole := Rect2(Vector2(middle.x, middle.z) - (covered["size"] as Vector2) / 2.0, covered["size"])
 	var box: AABB = piece.transform * piece.mesh.get_aabb()
 	var flat := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
 	var plank: bool = not piece.has_meta("made")

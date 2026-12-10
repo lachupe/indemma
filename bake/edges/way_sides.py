@@ -23,6 +23,7 @@ CARVED = ("slab", "furniture")
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
+HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
 
 def part(e, name):
@@ -87,9 +88,20 @@ def cover_of(wear, door):
             "cover": str(door.get("cover", ""))}
 
 
+def hand_along(e, f):
+    portal = part(e, "portal")
+    front = part(portal, "hand_front")
+    if str(portal.get("face", "")) != f or "along" not in front:
+        return None
+    return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+
+
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
     east, south = geometry.door_local(step, rid, SIDES.index(direction))
+    along = hand_along(e, f)
+    if along is not None:
+        east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
     covered = secret and not bool(door.get("described", False))

@@ -237,7 +237,7 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 			"tree":
 				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
 		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
-	var cut: Rect2 = hole(anchor).grow(OPENING_MARGIN) if shell_cut(anchor) else hole(anchor)
+	var cut: Rect2 = hole(anchor).grow(OPENING_MARGIN)
 	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
 
 const FINISH_NATURAL: String = "natural"
