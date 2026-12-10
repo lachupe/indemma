@@ -72,6 +72,10 @@ def to_byte(values):
     return np.clip(np.floor(np.asarray(values, np.float64) * 255.0 + 0.5), 0, 255).astype(np.uint8)
 
 
+def pixel_byte(values):
+    return np.clip(np.floor(np.asarray(values, np.float32).astype(np.float64) * 255.0), 0, 255).astype(np.uint8)
+
+
 def smoothstep(edge0, edge1, x):
     t = np.clip((np.asarray(x, np.float64) - edge0) / (edge1 - edge0), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -211,7 +215,7 @@ def region_rock(rooms, ranges, spots, overlay, box, rock):
     weight = (1.0 - smoothstep(REGION_WHOLE, float(REGION_REACH), distance.astype(np.float64))).astype(F32)
     mixed = neutral + (table[np.maximum(owner, 0)] - neutral) * weight[..., None]
     image[coloured] = mixed[coloured]
-    out = to_byte(image)
+    out = pixel_byte(image)
     paint_spots(out, box, spots_reaching(spots, box))
     return out
 
@@ -228,7 +232,7 @@ def paint_spots(image, box, spots):
                 if weight <= 0.0:
                     continue
                 was = image[row, col, :3].astype(F32) / F32(255.0)
-                image[row, col, :3] = to_byte(was + (own - was) * weight)
+                image[row, col, :3] = pixel_byte(was + (own - was) * weight)
 
 
 def plate_cut(plates):

@@ -69,15 +69,16 @@ func run() -> void:
 			"palette %s: GDScript %s, Python %s" % [key, ours, theirs])
 	var country: PackedByteArray = WorldTerrainScript.country_image(map, surface).get_data()
 	compare(country, FileAccess.get_file_as_bytes(folder.path_join("country.bin")), 0, "country")
-	compare(region_rock_with_spots(map, overlay, surface, palette["rock_color"], ranges, spots), FileAccess.get_file_as_bytes(folder.path_join("rock.bin")), 1, "region rock")
+	compare(region_rock_with_spots(map, overlay, surface, palette["rock_color"], ranges, spots), FileAccess.get_file_as_bytes(folder.path_join("rock.bin")), 0, "region rock")
 	var plate_rects: Dictionary[String, Rect2] = {}
 	for n: int in range(plates.size()):
 		var p: Array = plates[n]
 		plate_rects[str(n)] = Rect2(p[0], p[1], p[2] - p[0], p[3] - p[1])
 	var cut: Array = WorldTerrainScript.plate_cut(plate_rects)
-	var whole: Array = (cut[0] as Dictionary).keys().map(func(at: Vector2i) -> Array: return [at.x, at.y])
+	var whole: Array = (cut[0] as Dictionary).keys().map(func(at: Vector2i) -> Vector2i: return at)
 	whole.sort()
-	check(str(whole) == str(python["whole"]), "plate cut whole cells: GDScript %s, Python %s" % [whole, python["whole"]])
+	var python_whole: Array = (python["whole"] as Array).map(func(at: Array) -> Vector2i: return Vector2i(int(at[0]), int(at[1])))
+	check(whole == python_whole, "plate cut whole cells: GDScript %s, Python %s" % [whole, python["whole"]])
 	check((cut[1] as Array).size() == (python["partial"] as Array).size(), "plate cut partial rects")
 	print("Land inputs port smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
