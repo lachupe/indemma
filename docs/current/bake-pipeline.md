@@ -421,6 +421,16 @@ each room's band bodies and floor arrays; the game reads them with `-- --bake=DI
 counts the plans that differ. The bake is not keyed by overlay or code, so any change makes it stale. Measured
 within noise of building live; nothing ships it.
 
+## Steps start clean
+
+Steps start clean, from clean inputs (the user, 2026-12-05: "we always start clean, from clean inputs"): no solve starts from an earlier
+bake's answer as a first guess. A result read back under an exact key of all its true inputs (the code that makes it, every input value
+and file it reads, the knobs) is no warm start: it is the result the step would compute, so a bake of unchanged inputs replays in
+seconds (PERF.79) and an edit re-runs only what its key holds. The kept results: the store's pieces (`bake/store.py`), the story cache
+(`bake/story_cache.py`), the call cache (`bake/call_cache.py`), the stamp, the surface before the notch and the constraints beside the
+piece store (`surface_resume.keep_dir()`), the land's answers of the edges (`bake/transform_edge_land.py`). A key that leaves out a true
+input is a bug of that key, never a reason to start a step from the last bake.
+
 ## Determinism and the baseline harness
 
 - `world_bake.py` re-executes itself with `PYTHONHASHSEED=0`; `surface_bake.py` pins it too (`pin_hash_seed()`), and the

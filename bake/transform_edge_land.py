@@ -9,8 +9,8 @@ stage 1's land, by the same LandAsk code (bake/steps/edge_land.gd, Godot, outsid
 record's alternative whose answers are the land's replaces it and its side row; a record whose answers are all "no land" stays. The
 answers are pieces of this step's own kind `land_answer` (question -> answer): the change log names the questions whose answer moved,
 and the records they pick are the only ones that change (pick()). The export: the edge step's table so answered, without `land_if`.
-The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, every file of the land
-folder and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
+The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, the land's content files
+and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
 """
 from __future__ import annotations
 
@@ -111,11 +111,19 @@ def answered(table, answers):
     return out, changed
 
 
-def asked_key(code, map_path, land, questions):
-    """What the land's answers are answers of: the step's code key, the bake's input sums with the map's, the sums of every file of the land
-    folder `land`, and the questions."""
+def land_sums(land):
+    """{name: sha256} of the land folder's content: the files a load of the land reads (manifest.OUTPUTS' client-loaded files), never a
+    record of the run that made them (manifest.json, planes_faces.json's clocks)."""
     from bake import manifest
-    return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": manifest._tree(land), "questions": questions})
+    return {name: manifest._file_sha(os.path.join(land, name)) for name in sorted(os.listdir(land))
+            if manifest.OUTPUTS.get(name, (None, False))[1] and os.path.isfile(os.path.join(land, name))}
+
+
+def asked_key(code, map_path, land, questions):
+    """What the land's answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
+    (land_sums()), and the questions."""
+    from bake import manifest
+    return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
 
 
 def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):

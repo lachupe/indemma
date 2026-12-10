@@ -47,21 +47,25 @@ inputs, 0 of 62 planes tiles dirty) and from the piece store's height-window pie
 | story passes 1-2 (stage 1) | ~80 | ~75 | the story cache never kept: "a pass forked a worker" (the height windows solve on forked workers) | the Recorder sees forked workers (each child's first-run code files through the record's spool); a window read back hands the record its solve's code (kept in the window piece) |
 | height windows, 3 passes x 11 | ~70 | ~70 | every window piece missed: its reads named `rooms.var`, the twin beside the handed rooms file, by its scratch path (gone next release); the story cache's folder was a read too | reads name a scratch file beside a handed file by the handed name (`arg:edges/../rooms.var`); the keyed caches, the store and the keeps are no reads; an import folder's listing is no read |
 | fine stamp, surface before notch, constraints | 23 + 67 + 10 | the same | "no state kept ... nothing kept before": the keep folder was the release's scratch (`$work/surface`), removed with it; KEEP=1 let stage 2's paint evict stage 1's constraints | states kept beside the piece store (`surface_resume.keep_dir()`), `--surface-resume` and the recipe's `resume` removed; constraints keep 2 |
-| edges on the land (Godot) | 234 | 211 | every question asked of Godot each run, no key | answers kept under the key of what they answer (step code, input sums with the map, stage 1's land files, the questions); same key: no Godot. Each step-6 command logs to its own file (step6.log was overwritten) |
-| side plan / coarse bodies (call cache) | 19+16 / 13+10 | the same | call_cache keys files by absolute scratch paths; coarse bodies rewrite edges.json.gz they read: never kept | open |
-| planes stage (s1 169-181 replayed, s2 164-174), side_pieces.after_planes 99-119, paint 25, cover 12, cave shell 47 | | the same | tiles and pieces replay, but each stage's global passes (join 83 s, word cliffs, face kinds) have no key | open: a stage-level key (its inputs, reads and code) |
+| edges on the land (Godot) | 234 | 211 | every question asked of Godot each run, no key | answers kept under the key of what they answer (step code, input sums with the map, the land's content files, i.e. manifest.OUTPUTS' client-loaded files, never manifest.json or planes_faces.json's clocks, and the questions); same key: no Godot. Each step-6 command logs to its own file (step6.log was overwritten) |
+| side plan / coarse bodies (call cache) | 19+16 / 13+10 | the same | call_cache keyed every file by its absolute path, and the plans read the release's scratch (`$work/inputs/edges*.json.gz`, `$work/land`): no entry matched the next release. (Coarse bodies do not rewrite a file they read: they read the edge table and write out/edges.json.gz, which the side plan reads; the earlier note was wrong.) | the call cache names a file by its role (map, edges, overlays, out, record) and its bytes, a scratch file beside a role by `role/../name`; a plan kept in one release reads back in the next |
+| planes stage (s1 169-181 replayed, s2 164-174), side_pieces.after_planes 99-119, paint 25, cover 12, cave shell 47 | | the same | tiles and pieces replay, but each stage's global passes (join 83 s, word cliffs, face kinds) have no key | PERF.76/77 |
 | Godot steps: bake input 52, ways 78-93, seat 76-82, found land 83-88 | | the same | no key | FEAT.586 |
 
 Expected replay of two release bakes with the same inputs once this lands (the landing's cold + warm bake proves it): story passes 0
-(read back), windows 11/11 read back, stamp/surface/constraints read back, edges on the land read back (no Godot); stage 1 about
-75 + 70 + 100 + 200 s shorter, the rest unchanged until the open rows are keyed. A change to `bake/tools/verify.py` alone moves no
+(read back), windows 11/11 read back, stamp/surface/constraints read back, coarse bodies and side plan read back from the call cache
+in both stages, edges on the land read back (no Godot); about 75 + 70 + 100 s off stage 1, 45 s off the two stages' plans, 200 s off
+step 6. The planes stage and the after-planes passes are PERF.76/77; the Godot steps FEAT.586.
+
+Steps start clean, from clean inputs: a read back under an exact key of all true inputs is no warm start (docs/current/bake-pipeline.md,
+"Steps start clean"; the coordinator, 2026-12-10). A change to `bake/tools/verify.py` alone moves no
 step key (no step graph holds a bake tool: tests/test_bake_manifest.py) and no window or story key.
 
 ## Handoff / resume
 
 Updated: 2026-12-10
 Commit: branch perf/79-replay
-Implemented: keeps beside the store; story cache sees forked workers and read-back windows; window reads named by role; edge-land answers keyed
-Validation: tests/test_bake_replay_keeps.py, test_warm_read_back.py (Replay), test_story_cache.py, test_transform_edge_land.py, test_bake_manifest.py
-Next action: the landing's cold + warm release bake shows the table's expected replay; then key the open rows (call cache by role, a stage-level key for planes and after-planes)
-Blockers / unverified: no bake run (workers do not bake); the edge-land key holds stage 1's land files, so it reads back only if stage 1's land is byte-identical on a replay
+Implemented: keeps beside the store; story cache sees forked workers and read-back windows; window reads and call-cache files named by role; edge-land answers keyed on the land's content
+Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_back.py (Replay), test_story_cache.py, test_transform_edge_land.py, test_bake_manifest.py
+Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to PERF.76/77
+Blockers / unverified: no bake run (workers do not bake); the edge-land key holds the land's client-loaded files: a bake-only file Godot's load reads would be outside it

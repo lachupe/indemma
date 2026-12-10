@@ -161,6 +161,22 @@ class Step(unittest.TestCase):
         with open(self.out, "rb") as handle:
             self.assertEqual(handle.read(), written)
 
+    def test_the_runs_records_in_the_land_move_no_key(self):
+        other = os.path.join(self.tmp.name, "other_land")
+        os.makedirs(other)
+        for folder, seconds in ((self.land, 1.5), (other, 9.25)):
+            with open(os.path.join(folder, "manifest.json"), "w") as handle:
+                json.dump({"made": seconds, "work": folder}, handle)
+            with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
+                json.dump({"timing": {"solve_seconds": seconds}}, handle)
+        with open(os.path.join(other, "height_fine.bin"), "wb") as handle:
+            handle.write(b"stage 1")
+        key = tel.asked_key("code", self.inputs[0], self.land, [SEA])
+        self.assertEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key)
+        with open(os.path.join(other, "height_fine.bin"), "wb") as handle:
+            handle.write(b"stage 1 moved")
+        self.assertNotEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key)
+
     def test_a_changed_land_file_asks_the_land_again(self):
         asked = []
         self.run_step(given({SEA: True, BANK: ""}, asked))
