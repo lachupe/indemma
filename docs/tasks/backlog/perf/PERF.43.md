@@ -117,3 +117,21 @@ Review fixes (2026-12-10): F5, F8, F6, F2, F22, F3, F4, F17, F19, F20, F23, F25 
 Godot tests owed beyond the list above: far_ring_smoke now in the map tier with its streamed leg (check_streamed()),
 graphics_settings_smoke check_follow() (the square moves, Full, a layer leaving and coming back), horizon_smoke
 (HorizonView.follow_reach()), and the probe at a step on the laptop for `far.bias` in the long-frame log.
+Godot run 2026-12-10 (one at a time, --jobs=1, on the merge with main 146e2f17b6):
+- far_ring_smoke was red by its reading: it read MapHorizon's rows back with get_instance_transform(), which the
+  headless renderer does not keep (the identity comes back), and FIX.1001 forbids the read. Fixed at the owner:
+  MapHorizon.draws(id) is the one answer, show_pose(id) the one writer of a room's row from it (1235279220). Passes, 15 s.
+- filler_dial_smoke: the old rule "no range on a band layer" against PERF.85's DrawReach.ring(); the rule is now "no
+  range but DrawReach's" (9ee33ce377). spaces_index_smoke: the far ring's spaces were read as extra; the rule adds them
+  by the test's own walk (468a65349d). Both to rerun.
+- Red on main, not this branch, left as found (no file either test reads is changed by the branch:
+  `git diff origin/main HEAD -- bake/ src/runtime/rooms/map_roof.gd src/runtime/world/instance_surround.gd` is empty):
+  smial_roofs_smoke (44 "has a turf lid: thatch/slate/shingles", "0 models, 44 hills"): the test builds each MapRoof
+  from MapBuildings.building(key), whose record has had no "roof" facts since rip-out cut 14 (200ac41a6e, roof facts
+  only in MapBuildings.records()), so MapRoof.build() never sees roof.smial or roof.house and no lid is turf.
+  upper_storey_town_smoke: "22047 earth wall top 3.50" reads BuildState.wall_top_by_bake(), the bake's number; "the
+  surround is ... storey 1" follows MapWindow.surround_storey()/shown_storey(), neither changed by the branch. No other
+  session's run of either since main 146e2f17b6 was found in storage.
+- Passed: scripts_compile, reach_preload, instance_cache, local_spaces_synthetic, architecture, menu, window_reach,
+  bank_storey, wall_settle, graphics_settings, frame_budget, side_dial, forest_filler, horizon, discovery, side_draw,
+  portal_icons, map_smoke. Still owed: local_spaces_smoke; reruns of filler_dial_smoke and spaces_index_smoke.
