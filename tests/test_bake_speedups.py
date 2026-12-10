@@ -405,7 +405,7 @@ class HeightsOfIsLiftOf(unittest.TestCase):
 
     def test_relief_read_reads_the_level_the_bake_does(self):
         import relief_read
-        from bake.land import fit_stage, read_stage
+        import world_bake
         recipe = dict(a_recipe(), heights=self.curve_recipe()["heights"], sources={"dem": {"path": "dem.jpg"}, "gis": {"path": "gis"}})
         level = Image.fromarray(np.random.default_rng(2).uniform(0.0, 255.0, (8, 6)).astype(np.float32), "F")
         calls = []
@@ -414,9 +414,9 @@ class HeightsOfIsLiftOf(unittest.TestCase):
             calls.append((cells, fitted, dem, gis, margin))
             return {"level": level}, "made"
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(arda_cache, "prepared", prepared), \
-                mock.patch.object(read_stage, "read_map", lambda path: some_rooms()), \
-                mock.patch.object(read_stage, "client_spaces", lambda *a: ({}, {"1": (3, 4, 0)}, {})), \
-                mock.patch.object(fit_stage, "read_hand_summits", lambda: []):
+                mock.patch.object(world_bake, "read_map", lambda path: some_rooms()), \
+                mock.patch.object(world_bake, "client_spaces", lambda *a: ({}, {"1": (3, 4, 0)}, {})), \
+                mock.patch.object(world_bake, "read_hand_summits", lambda: []):
             path = os.path.join(folder, "bake.json")
             with open(path, "w") as handle:
                 json.dump(recipe, handle)

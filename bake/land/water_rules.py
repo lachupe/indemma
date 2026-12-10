@@ -5,11 +5,20 @@ downstream."""
 from __future__ import annotations
 
 import collections
+import re
 
 from bake.inputs.rect_points import drawn_at
 from bake.shared.common import WATERY, flow_order
 
 ROUGH = frozenset({"HILLS", "MOUNTAINS"})
+SAME_LEVEL, HELD_SHORT = 0.3, 0.02
+LAKE_SPREAD = 4.0
+LAKE_NAMES = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
+BANK_UNDER = 0.1
+BANK_DROP_MOST = 1.0
+SEA_SHORE_GAP = 0.25
+WATER_GAP = 0.25
+BRIDGE_GAP = 0.5
 
 
 def step_limit(a, b, edge, rooms, settings, hand_climbs=None):

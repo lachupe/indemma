@@ -661,7 +661,7 @@ def floating_report(world, ctx, map_path):
 
 def floating_bands(pieces, masses):
     """The report-only band lines of data/count_bands.json: floating pieces' edges and hole boxes off their room's floor. Never a failure."""
-    from bake.land import count_bands
+    from bake.tools import count_bands
     return [count_bands.check("floating_piece_edges", len(pieces), "world pieces hanging over land and floor: %d edges" % len(pieces))[1],
             count_bands.check("stand_in_mass_off_floor", len(masses), "hole boxes a face step off the floor of the room that left: %d" % len(masses))[1]]
 
@@ -685,7 +685,7 @@ def explain(ctx, ids):
 
 def bands(counts):
     """The report-only band line of data/count_bands.json for the census's counts (census()["sides_by_class"]): never a failure (ADR 0149)."""
-    from bake.land import count_bands
+    from bake.tools import count_bands
     n = counts["closed_no_closer"]
     return [count_bands.check("side_closers_closed_no_closer", n, "side closers closed_no_closer: %d sides" % n)[1]]
 

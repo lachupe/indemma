@@ -13,7 +13,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.mountain import field  # noqa: E402
+from bake.mountain import field as mountain  # noqa: E402
 
 BOX = {"west": 0, "east": 99, "south": 0, "north": 69}
 T = 2

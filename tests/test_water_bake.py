@@ -22,7 +22,8 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import surface_bake as sb  # noqa: E402
-from bake import water_bake as wb  # noqa: E402
+from bake import water_bake as wb
+from bake.land import sea_rules
 from bake import water_ends as we  # noqa: E402
 from bake import water_verdict as wv  # noqa: E402
 
@@ -510,7 +511,7 @@ class TheSea(unittest.TestCase):
                    {"level": 20.0, "rooms": ["4"]}, {"level": 19.0, "rooms": ["5"]}]
         reach_of = {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4}
         links = {("1", "2"), ("2", "3"), ("3", "4"), ("5", "9")}
-        self.assertEqual(wb.sea_reaches(reaches, reach_of, links, {"1"}, 21.0), [0, 1])
+        self.assertEqual(sea_rules.sea_reaches(reaches, reach_of, links, {"1"}, 21.0), [0, 1])
         self.assertEqual([r["level"] for r in reaches], [21.0, 21.0, 23.0, 20.0, 19.0], "on up the river while under the sea, never past land over it")
         self.assertEqual([bool(r.get("sea")) for r in reaches], [True, True, False, False, False])
 
@@ -520,7 +521,7 @@ class TheSea(unittest.TestCase):
                 "102": {"rect": (-0.5, 0.5, 1.0, 1.0), "cx": 0.0, "cy": 1.0, "f": 22.0},        # over the sea already
                 "103": {"rect": (0.5, 2.0, 1.0, 1.0), "cx": 1.0, "cy": 2.5, "f": 20.0},         # half a cell off: not the shore
                 "104": {"rect": (0.5, -0.5, 1.0, 1.0), "cx": 1.0, "cy": 0.0, "f": 20.0}}        # the hand's floor
-        raised = wb.sea_shore_floors(water, land, {"1"}, 21.0, held={"104"})
+        raised = sea_rules.sea_shore_floors(water, land, {"1"}, 21.0, held={"104"})
         self.assertEqual(sorted(raised), ["101"])
         self.assertGreaterEqual(raised["101"], 21.0 + wb.BANK_UNDER)
 

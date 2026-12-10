@@ -62,7 +62,7 @@ from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm
 from props_looks import corpse_look, y13_look  # noqa: E402,F401
 from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
 from bake import town_houses
-from bake.land import count_bands
+from bake.tools import count_bands
 from bake.room_rules import model_pool
 from bake.shared import paths as store_paths, vocab  # noqa: E402
 

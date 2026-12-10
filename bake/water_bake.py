@@ -56,14 +56,17 @@ from bake.land.water_falls import HAND_FALL, HAND_RISE, fall_pairs, hand_fall_le
 from bake.shared.grid import east_cells, north_cells, shift, side_touch
 from bake import water_model  # noqa: E402
 from bake.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
-from bake.water_joins import FALL_NAMES, real_fall, water_links  # noqa: F401
+from bake.land.bank_levels import bank_floors, land_beside
+from bake.land.room_reaches import room_reaches
+from bake.land.water_links import water_links
+from bake.shared.rect_faces import faces_across
+from bake.land.water_rules import WATER_GAP, BANK_DROP_MOST, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
+from bake.water_joins import FALL_NAMES, real_fall  # noqa: F401
 from bake.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402
 from bake.water_model import CASCADE_LEAST, FALL_CURTAIN, FALL_LEAST, is_fall, step_kind  # noqa: F401
 
 FINE = S.FINE
 UNIT = S.UNIT
-## A river's rooms side by side whose floors all lie this close are one reach, at the lowest of them, never a floor the hand holds this far under.
-SAME_LEVEL, HELD_SHORT = 0.3, 0.02
 ## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch: bake/water_courses.py.
 from bake.water_courses import COURSE_DEPTH, DROP_SPAN, REACH_MIN, STEP_Q, TREAD_MIN, absorb_treads, across_ground, course_stretches, step_rivers  # noqa: E402,F401
 ## A river's half width (units) by kind (a cell is 16 units: about 0.5 to 0.65 of it wide, swelling by a fifth either way): a room of water
@@ -85,9 +88,6 @@ SWAY_SCALE = 13.0
 ## A hand course's half width (units): a canyon's own half width plus CANYON_EDGE, else COURSE_HALF.
 COURSE_HALF = 2.6
 CANYON_EDGE = 0.3
-## Lakes: a block of water rooms whose floors spread more than this is a river's rooms unless its words name a lake.
-LAKE_SPREAD = 4.0
-LAKE_NAMES = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 ## A lake's shore: inset from its rooms' outer sides (units) at the least and the noise on top; the blur's box radius (points, three passes).
 LAKE_INSET = 1.5
 LAKE_INSET_NOISE = 4.5
@@ -297,110 +297,6 @@ def _walk_profile(P, from_hi, hi, lo, rec):
     return out
 
 
-def lake_bodies(rooms, floor, links, hand, held=None):
-    """The lakes: the hand's (`hand`, a set of rooms), 2x2 blocks of water, a room of water alone (a pond), joined side by side into one flat body
-    each, unless its floors spread more than LAKE_SPREAD and its words name no lake (a wide river down a slope: a river's rooms), or its lowest
-    floor lies more than HELD_SHORT under a floor the hand holds (`held`) and no hand names it a lake: a river's rooms then too, which the river
-    rule keeps at the hand's floors (FIX.308; MAPEDIT.903: Rivendell's Bruinen stated at 2.8 above its next fall spread 3.2 with the reach
-    under it, and the block's lake took the stated rooms down to -0.37). Returns [(members sorted, kind "lake" or "shallow")]; a body's level
-    is its lowest floor (room_reaches())."""
-    ids = sorted(rooms, key=int)
-    nbrs = collections.defaultdict(set)
-    for a, b in links:
-        nbrs[a].add(b)
-        nbrs[b].add(a)
-    cand = {m for m in hand if m in rooms}
-    cells = {}
-    for i in ids:
-        cells[(int(math.floor(rooms[i]["cx"] + 0.5)), int(math.floor(rooms[i]["cy"] + 0.5)))] = i
-    for (x, y), i in cells.items():
-        for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-            if (x + dx, y) in cells and (x, y + dy) in cells and (x + dx, y + dy) in cells:
-                cand.add(i)
-    cand.update(i for i in ids if not nbrs[i])
-    union = UnionFind()
-    for i in cand:
-        union.find(i)
-        for j in nbrs[i]:
-            if j in cand:
-                union.join(i, j)
-    comps = collections.defaultdict(list)
-    for i in cand:
-        comps[union.find(i)].append(i)
-    out = []
-    for root in sorted(comps, key=int):
-        m = sorted(comps[root], key=int)
-        f = [floor[i] for i in m]
-        named = any(LAKE_NAMES.search(rooms[i].get("name", "")) for i in m) or any(i in hand for i in m)
-        if len(m) > 1 and max(f) - min(f) > LAKE_SPREAD and not named:
-            continue
-        if not any(i in hand for i in m) and any(floor[i] - min(f) > HELD_SHORT for i in m if i in (held or ())):
-            continue
-        out.append((m, "shallow" if all(rooms[i]["terrain"] == "SHALLOW" for i in m) else "lake"))
-    return out
-
-
-## A reach stands at least BANK_UNDER under the floor of every land room beside its rooms (the water never over its bank: 3366,1935 lay 0.25 over
-## a coastal room, held off it on the plate's straight edge), when that takes it down by BANK_DROP_MOST at the most (a deeper room beside a
-## river on a slope is a drop the water stays off).
-BANK_UNDER = 0.1
-BANK_DROP_MOST = 1.0
-
-
-def bank_floors(water, land):
-    """{room of water: the lowest floor of the land rooms ({id: {rect, cx, cy, f}}) whose rects share a side with its rect}."""
-    index = S.RectIndex(land)
-    out = {}
-    for i, r in water.items():
-        fs = [land[j]["f"] for j in index.near(r["cx"], r["cy"], 1) if side_touch(r["rect"], land[j]["rect"])]
-        if fs:
-            out[i] = min(fs)
-    return out
-
-
-def land_beside(rooms_all, water):
-    """The land rooms a bank is read from: plated rooms that are no room of water, no marsh (marsh.is_marshy), not realised ({id: {rect, cx, cy, f}})."""
-    return {i: r for i, r in rooms_all.items() if i not in water and not r.get("realised") and r.get("terrain") not in WATER_TERRAINS + ("UNDERWATER",)
-            and not marsh.is_marshy(r)}
-
-
-def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
-    """The banks (BANK_UNDER, BANK_DROP_MOST), in place on the reaches: a reach is let down to BANK_UNDER under the lowest land room
-    beside its rooms (`banks` {room of water: floor}), and every reach downstream of it (joined by `links`, no higher than it was before
-    the banks) is let down to it in turn, as hand_fall_levels() lets the reaches below a fall down: the water never rises downstream
-    (FIX.316 WB-3: an upstream reach let down alone ended under the reach downstream of it). A reach holding a room of the hand's floors
-    (`held`, its floor in `floor`) is never let down more than HELD_SHORT under that floor, by its bank or by a reach upstream: the hand's
-    floors, no reach of water takes them down, as room_reaches() joins no reach under them (HS.706: Wet Grasslands 4296, a lone reach
-    of shallows the statement kept at 2.96, went to 1.97 under its bank 3484 when the story raised 3484 by 0.5, the statement 0.69 short)."""
-    least = [max((floor[i] - HELD_SHORT for i in r["rooms"] if i in (held or ()) and floor and i in floor), default=-math.inf) for r in reaches]
-    nbrs = collections.defaultdict(set)
-    for a, b in links:
-        if a in reach_of and b in reach_of and reach_of[a] != reach_of[b]:
-            nbrs[reach_of[a]].add(reach_of[b])
-            nbrs[reach_of[b]].add(reach_of[a])
-    orig = [r["level"] for r in reaches]
-    lowered = []
-    for k, r in enumerate(reaches):
-        b = min((banks[i] for i in r["rooms"] if i in banks), default=None)
-        if b is not None and r["level"] > b - BANK_UNDER and r["level"] - (b - BANK_UNDER) <= BANK_DROP_MOST and b - BANK_UNDER >= least[k]:
-            r["level"] = float(f16_down(b - BANK_UNDER))
-            lowered.append(k)
-    todo = sorted(lowered, key=lambda k: reaches[k]["level"], reverse=True)
-    while todo:
-        k = todo.pop()
-        for n in sorted(nbrs[k]):
-            if orig[n] <= orig[k] and reaches[n]["level"] > reaches[k]["level"] and reaches[k]["level"] >= least[n]:
-                reaches[n]["level"] = reaches[k]["level"]
-                todo.append(n)
-
-
-## A reach's key (FEAT.517 water): made of rooms, never of a position in a list, so that one more rapid or one merge renumbers nothing
-## stored. The dense number the client reads (water.bin's label, water.json `id`) is number_reaches()'s, at the document step only.
-def roomed_key(members):
-    """The key of a reach holding rooms of water: "r" and its lowest room id."""
-    return "r%s" % min(members, key=int)
-
-
 def rapid_key(a, b, m):
     """The key of the m-th rapid (counted from the higher end) on the line between nodes a and b (rooms, or bridge nodes "b<id>")."""
     return "s%s-%s.%d" % (a, b, m)
@@ -491,129 +387,6 @@ def reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea
         for k, r in enumerate(reaches):
             if k not in near:
                 r["slack"].pop("sea", None)
-
-
-def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=None, held=None):
-    """The reaches of the rooms of water by their floors (one rule for the bake's floors, water_levels(), and the water stage, plan()): every
-    lake body (lake_bodies()) one reach at its lowest floor; a river's rooms side by side whose floors all lie within SAME_LEVEL one reach at
-    the lowest of them (closest pairs first), never across a fall (`falls`, (top, foot)) nor HELD_SHORT under a hand's floor (`held`, FIX.308);
-    then the falls' levels (hand_fall_levels(), each foot `drops` under its top), the banks (BANK_UNDER) and the sea (`sea`: sea_reaches()).
-    Returns (reaches [{level, rooms, kind ("shallow_lake" for a lake of shallows), course, flow, sea (the sea's water)}], reach_of)."""
-    ids = sorted(rooms, key=int)
-    reaches, reach_of = [], {}
-    for m, kind in lake_bodies(rooms, floor, links, hand, held):
-        reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": "shallow_lake" if kind == "shallow" else "lake",
-                        "course": None, "flow": np.zeros(2), "key": roomed_key(m)})
-        for i in m:
-            reach_of[i] = len(reaches) - 1
-    river = [i for i in ids if i not in reach_of]
-    river_set = set(river)
-    union = UnionFind()
-    lo, hi = {}, {}
-    for i in river:
-        union.find(i)
-        lo[i] = hi[i] = floor[i]
-    rlinks = [ab for ab in links if ab[0] in river_set and ab[1] in river_set]
-    river_falls = [(t, f) for t, f in falls if t in river_set and f in river_set]
-    members = {i: {i} for i in river}
-    for a, b in sorted(rlinks, key=lambda ab: (abs(floor[ab[0]] - floor[ab[1]]), int(ab[0]), int(ab[1]))):
-        ra, rb = union.find(a), union.find(b)
-        if ra == rb:
-            continue
-        low, high = min(lo[ra], lo[rb]), max(hi[ra], hi[rb])
-        if any((t in members[ra] and f in members[rb]) or (t in members[rb] and f in members[ra]) for t, f in river_falls):
-            continue
-        if high - low <= SAME_LEVEL and not any(floor[i] - low > HELD_SHORT for i in (members[ra] | members[rb]) & (held or set())):
-            union.join(ra, rb)
-            r = union.find(ra)
-            lo[r], hi[r] = low, high
-            members[r] = members[ra] | members[rb]
-    groups = collections.defaultdict(list)
-    for i in river:
-        groups[union.find(i)].append(i)
-    for root in sorted(groups, key=int):
-        m = sorted(groups[root], key=int)
-        kind = "shallow" if all(rooms[i]["terrain"] == "SHALLOW" for i in m) else "river"
-        reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": kind, "course": None, "flow": np.zeros(2),
-                        "key": roomed_key(m)})
-        for i in m:
-            reach_of[i] = len(reaches) - 1
-    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held)
-    bank_levels(reaches, reach_of, links, banks or {}, floor, held)
-    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False, held=held)      # a bank took a top down: its foot keeps the drop
-    if sea:
-        sea_reaches(reaches, reach_of, links, sea[0], sea[1])
-    return reaches, reach_of
-
-
-## The sea (FIX.271). The bake's heights are world units above the sea (height_fine.bin's units): the sea's level is the height of ME-DEM's
-## sea, bake.json heights.height_curve[0] (lift_of(0); world_bake passes it, OS.SEA_LEVEL where it does not), the height the box beyond the
-## DEM is filled at. The rooms of the sea are the hand's (sea_sides_hand.json open_sea: their sides open on the sea, MAPEDIT.5; the user's
-## answer 18 of 2026-10-15 for River Lhun 104393 and 104394).
-## A land room this near (cells between the rects) a room of the sea's water is its shore (sea_shore_floors()).
-SEA_SHORE_GAP = 0.25
-
-
-def sea_reaches(reaches, reach_of, links, sea_rooms, sea_level):
-    """The sea's water (FIX.271; the user at River Lhun 104394, 2026-10-25: "It does not look like water. It still has this 'there is a western
-    bank of earthwall' on the west"): a reach holding a room of the sea (`sea_rooms`) stands at the sea's level whatever its floors say (the
-    gulf's 28 rooms were one lake at their lowest floor, -1.85, under the sea at 0 beyond their open sides, held off it by a slope of land),
-    and so does every reach of water joined to one (`links`) that lies under the sea's level, on up the river while it stays under it (a tidal
-    river: no water joined to the sea lies under the sea). Marks them `sea`, in place; returns their indexes."""
-    level = float(f16(sea_level))
-    nbrs = collections.defaultdict(set)
-    for a, b in links:
-        if a in reach_of and b in reach_of and reach_of[a] != reach_of[b]:
-            nbrs[reach_of[a]].add(reach_of[b])
-            nbrs[reach_of[b]].add(reach_of[a])
-    seen = {reach_of[i] for i in sea_rooms if i in reach_of}
-    todo = sorted(seen)
-    while todo:
-        k = todo.pop()
-        for q in sorted(nbrs[k]):
-            if q not in seen and reaches[q]["level"] < level:
-                seen.add(q)
-                todo.append(q)
-    for k in seen:
-        reaches[k]["level"] = level
-        reaches[k]["sea"] = True
-    return sorted(seen)
-
-
-def sea_shore_floors(water, land, sea_water, sea_level, held=()):
-    """The shore of the sea's water (FIX.271): every land room ({id: {rect, cx, cy, f}}, land_beside()) within SEA_SHORE_GAP of a room of water
-    (`water` {id: {rect, cx, cy}}) in `sea_water` stands at least BANK_UNDER over the sea's level, as every bank stands over its water (the Grey
-    Havens' trails at -0.4 to 0 and the island's 104368 at -1.4 beside the gulf lay under the sea); a room in `held` (the hand's floors) is
-    never moved. Returns {land room: its floor}, the rooms raised only."""
-    least = float(f16_up(sea_level + BANK_UNDER))
-    index = S.RectIndex(land)
-    out = {}
-    for i in sorted(sea_water, key=int):
-        r = water.get(i)
-        if r is None:
-            continue
-        w0, s0, ww, hh = r["rect"]
-        for j in index.near(r["cx"], r["cy"], 2):
-            if j in held or j in out or land[j]["f"] >= least:
-                continue
-            w1, s1, w2, h2 = land[j]["rect"]
-            if max(w1 - (w0 + ww), w0 - (w1 + w2), s1 - (s0 + hh), s0 - (s1 + h2)) <= SEA_SHORE_GAP:
-                out[j] = least
-    return out
-
-
-def water_levels(rooms, floor, bridges, hand, falls, land=None, sea=None, sea_out=None, drops=None, held=None):
-    """The level of every room of water ({id: {rect, cx, cy, name, terrain}}, floors `floor`): its reach's (room_reaches()). The bake stands each
-    room of water no higher than it before the surface is solved (world_bake.water_floors()), so that the plates, the walked corridors and the
-    water agree: bake4 let a lake lie at its lowest floor under rooms the solve left up to 10 higher (Mirrormere 16466 at 65.3 in a lake at
-    55.75, the Festering Lake 14742 at 63.3 in one at 53.4: walked cliffs at their shores), a river's room 0.3 over its reach, a hand fall's foot
-    1.3 under its floor (the Glanduin's 12353). `land`: the land rooms beside ({id: {rect, cx, cy, f}}, land_beside()) for the banks; `sea`
-    (rooms of the sea, its level) for sea_reaches(); `sea_out`: a set the sea's rooms of water join; `held`: room_reaches(). Returns {room: level}."""
-    links, _, _ = water_links(rooms, bridges)
-    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, bank_floors(rooms, land) if land else None, sea, drops, held)
-    if sea_out is not None:
-        sea_out.update(i for i, k in reach_of.items() if reaches[k].get("sea"))
-    return {i: reaches[k]["level"] for i, k in reach_of.items()}
 
 
 def _node_order(n):
@@ -948,7 +721,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
         # (the room across the side itself may take the bank: it stands there CLOSED_BANK over the water, the plane solve's inequality, so the
         # bank eases into its plate and no lip is left at its rect line)
         rect_taken = OS.in_rects(I, J, [dry_rects[k] for k in OS.over_extent(I, J, dry_arr, box, FINE)
-                                        if not water_verdict._faces(z["rect"], z["side"], dry_rects[k], water_verdict.WATER_GAP)], box, FINE)
+                                        if not faces_across(z["rect"], z["side"], dry_rects[k], WATER_GAP)], box, FINE)
         kept = np.zeros(I.shape, bool)                  # a dry room's stand, an open side's apron: never touched
         for a, b, c_, d_ in stands:
             if a <= i1 and b >= i0 and c_ <= j1 and d_ >= j0:
@@ -1101,7 +874,6 @@ def nearest_shapes(seeds, columns, rows):
 CLOSE_WIDTH = 2                 # points either way: a dry strip up to 2 * this - 1 wide inside one body's water, along a row or a column, is
 CLOSE_DIAGONAL = 1              # that water (M1; ... along a diagonal). Wider (3 and 2, the census's reach) took 17 more fins but straightened
                                 # the shores (straight_shores 307 -> 506); unblade_all's fin pass takes the rest (FIN_WAYS)
-
 
 
 def protected_window(C, win, rooms, docks):

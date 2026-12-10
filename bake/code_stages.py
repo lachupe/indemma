@@ -152,6 +152,8 @@ class Walk:
                     skip.add(id(sub.value))
                     out.append(self.resolve(local[sub.value.id][0], sub.attr))
                 elif isinstance(sub, ast.Name) and id(sub) not in skip:
+                    if module == self.entry and sub.id in self.stage_fns:
+                        continue
                     if sub.id in symbols and not (module == self.entry and sub.id in self.stage_fns):
                         out.append((module, sub.id))
                     if sub.id in local:
@@ -214,7 +216,7 @@ def _walk_stages(entry, root, stop, run_by_path):
         called.update(n.id for n in ast.walk(statement) if isinstance(n, ast.Name))
     walk.run(FIRST, [(entry, TOP)] + [(entry, n) for n in info[1] if n not in walk.stage_fns and (n == "main" or n not in called)])
     for stage, fn in order:
-        walk.run(stage, [(entry, fn)])
+        walk.run(stage, [walk.resolve(entry, fn)])
     for module, (stage, _why) in (RUN_BY_PATH if run_by_path is None else run_by_path).items():
         file = manifest.module_file(module, root)
         if file:

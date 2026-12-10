@@ -231,7 +231,7 @@ class OneReader(unittest.TestCase):
 
     def test_no_swallowed_errors(self):
         for module in ("hand.py", "story.py"):
-            with open(os.path.join(ROOT, "bake", module), encoding="utf-8") as handle:
+            with open(os.path.join(ROOT, "bake", "land", module), encoding="utf-8") as handle:
                 self.assertNotIn("except (OSError, ValueError)", handle.read(), module)
 
 

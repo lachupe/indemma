@@ -19,6 +19,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import water_bake as wb  # noqa: E402
+from bake.land import deck_floor  # noqa: E402
 from bake import bridges_under as BU  # noqa: E402
 from bake.shared import land_codecs as LC  # noqa: E402
 from bake import water_verdict as WV  # noqa: E402
@@ -160,7 +161,7 @@ class StoneBridge(unittest.TestCase):
         rooms = {"115363": {"name": "Stone Bridge", "desc": "A rough, stone bridge leads east across the canyon.",
                             "exits": [("east", ["115420"], []), ("west", ["115361"], [])]},
                  "238": {"name": "Iron Bridge", "desc": "From below you comes the murmur of moving water.", "exits": [("north", ["237"], [])]}}
-        raised = BU.rim_decks(fixed, rooms, {"115361": 11.2708, "115420": 12.9, "237": 3.0})
+        raised = deck_floor.rim_decks(fixed, rooms, {"115361": 11.2708, "115420": 12.9, "237": 3.0})
         self.assertEqual(list(raised), ["115363"], "a deck over a cut only")
         self.assertAlmostEqual(raised["115363"][1], 11.2708, places=2, msg="at the lower rim, 115361's floor")
 
@@ -170,8 +171,8 @@ class StoneBridge(unittest.TestCase):
         fixed = {"113774": {"floor": 11.96, "kind": "bridge"}}
         rooms = {"113774": {"name": "Narrow, Wooden Rope-bridge", "desc": "constructed over a shallow but steep chasm",
                             "exits": [("east", ["113155"], []), ("west", ["113156"], [])]}}
-        raised = BU.rim_decks(fixed, rooms, {"113155": 11.0, "113156": 11.5}, {"113774": [12.37]})
-        self.assertAlmostEqual(raised["113774"][1], 12.37 + BU.UNDER_CLEAR, places=2)
+        raised = deck_floor.rim_decks(fixed, rooms, {"113155": 11.0, "113156": 11.5}, {"113774": [12.37]})
+        self.assertAlmostEqual(raised["113774"][1], 12.37 + deck_floor.UNDER_CLEAR, places=2)
 
 
 class Check(unittest.TestCase):

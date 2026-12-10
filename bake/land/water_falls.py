@@ -13,6 +13,7 @@ from __future__ import annotations
 import collections
 
 from bake.inputs import hand_layers
+from bake.land.water_rules import SAME_LEVEL
 from bake.shared.common import f16, f16_down
 
 ## A fall's drop where it gives none (every hand waterfall reading, the one rule: the user, 2026-10-29), and how far the top's water may
@@ -141,7 +142,6 @@ def hand_fall_levels(falls, reaches, reach_of, links, floor, drops=None, rise=Tr
     rises downstream (the Glanduin, 12354 to 12353: floors 1.90 and 2.04), but never a reach holding a hand's floor (`held`) nor one past it
     (MAPEDIT.903: Rivendell's Bruinen stated at 2.8 beside the great fall's foot went down to -0.37 with it). water_bake.room_reaches() calls it again with `rise` false after
     the banks, which may take a top's reach down (the Bruinen's 15666 under its bank at the Basin): the drop holds."""
-    from bake.water_bake import SAME_LEVEL
     nbrs = collections.defaultdict(set)
     for a, b in links:
         if a in reach_of and b in reach_of and reach_of[a] != reach_of[b]:

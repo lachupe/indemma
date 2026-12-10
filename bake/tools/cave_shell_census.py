@@ -1271,7 +1271,7 @@ def census(world, frames=None, say=None, lid=False):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake.land import count_bands
+    from bake.tools import count_bands
     say = "cave shell %s: %d rooms"
     return [count_bands.check("cave_shell_no_hollow", counts["no_hollow"], say % ("no_hollow", counts["no_hollow"]))[1],
             count_bands.check("cave_shell_open_edge", counts["open_edge"], say % ("open_edge", counts["open_edge"]))[1],

@@ -1,6 +1,6 @@
 """The hand's horns (FEAT.227 Ridges A; design: storage-notes canyons/canyon-design-2026-11-12.md section Ridges; Fable R1-R3, R8, R10):
 data/overlays/land_hand.json `horns`, one row per mountain drawn as one summit with knife-edge aretes (Caradhras, Celebdil, Fanuidhol).
-Round B lays them (lay_horns()): the horn's land is bake/abrupt_face.py horn() (the max of its aretes' wedges and its seat) over the land
+Round B lays them (lay_horns()): the horn's land is bake/land/horn_rule.py horn() (the max of its aretes' wedges and its seat) over the land
 the mountain stands on, the mountain field's own relief only cutting gullies into the faces below it, nothing in the reach standing
 over the horn's gentle cap (no new top), laid in the coarse land (world_bake.py, before the rooms and their bands), on the fine land
 (the write stage) and again at the planes' join, where its points off the rooms are held (abrupt_face.Guard). A room's cell and the
@@ -33,7 +33,7 @@ import math
 
 import numpy as np
 
-from bake import abrupt_face
+from bake.land import horn_rule
 from bake.inputs import hand_layers
 from bake.shared.grid import east_cells, north_cells
 from bake.shared.noise import smoothstep
@@ -164,7 +164,7 @@ def _spur(row, cx, cy, height, why):
     where the arete there stands no higher (an arete only falls) or passes over the place itself."""
     best = None
     for arete in row.get("aretes") or ():
-        pts = abrupt_face.arete_heights(arete, None)
+        pts = horn_rule.arete_heights(arete, None)
         for (ax, ay, ah), (bx, by, bh) in zip(pts, pts[1:]):
             vx, vy = bx - ax, by - ay
             t = min(1.0, max(0.0, ((cx - ax) * vx + (cy - ay) * vy) / max(vx * vx + vy * vy, 1e-12)))
@@ -213,8 +213,8 @@ def lay(land, east, north, row, floors=None, room_cells=(), keep=None, clear=Non
     x0, y0 = row["at"]
     reach = float(row["reach"])
     d = np.hypot(px - x0, py - y0)
-    env, parts, o = abrupt_face.horn(px, py, row, floors)
-    cap = abrupt_face.horn(px, py, dict(row, face_angle=CAP_ANGLE, faces={}), floors)[0]
+    env, parts, o = horn_rule.horn(px, py, row, floors)
+    cap = horn_rule.horn(px, py, dict(row, face_angle=CAP_ANGLE, faces={}), floors)[0]
     per = max(1, int(round(1.0 / abs(float(east[1]) - float(east[0]))))) if len(east) > 1 else 1
     smooth = box_blur(land, max(1, per // 2))
     theta = np.arctan2(py - y0, px - x0)
@@ -222,7 +222,7 @@ def lay(land, east, north, row, floors=None, room_cells=(), keep=None, clear=Non
     rj = np.clip(np.rint((y0 + reach * np.sin(theta) - float(north[0])) / (float(north[1]) - float(north[0]))), 0, land.shape[0] - 1)
     base = smooth[rj.astype(np.int64), ri.astype(np.int64)]
     shaped = np.minimum(np.maximum(env, base), cap)
-    shaped += np.clip(land - smooth, -CARVE_MOST, 0.0) * smoothstep(abrupt_face.CREST_HALF, CARVE_FULL, o)
+    shaped += np.clip(land - smooth, -CARVE_MOST, 0.0) * smoothstep(horn_rule.CREST_HALF, CARVE_FULL, o)
     w_room, w = _weights(px, py, row, room_cells, clear, walks)
     out = land + w * (shaped - land)
     ease = np.where(d <= reach, 0.0, np.where(d <= reach + CAP_EXTRA, (d - reach) / CAP_EXTRA * CAP_EASE, np.inf))
@@ -461,7 +461,7 @@ def land_census(grid, box, per_cell, row, floors=None, room_cells=()):
              and math.hypot(px[t[0], t[1]] - row["at"][0], py[t[0], t[1]] - row["at"][1]) > summit_reach]
     sharp = samples = 0
     for arete in row.get("aretes") or ():
-        pts = abrupt_face.arete_heights(arete, floors)
+        pts = horn_rule.arete_heights(arete, floors)
         for (ax, ay, _), (bx, by, _) in zip(pts[:-1], pts[1:]):
             n = max(2, int(math.hypot(bx - ax, by - ay) * 4))
             for t in np.linspace(0.0, 1.0, n):
@@ -480,7 +480,7 @@ def land_census(grid, box, per_cell, row, floors=None, room_cells=()):
                     far_ = _sample(grid, box, per_cell, x + s * nx * 6 / 16, y + s * ny * 6 / 16)
                     if crest - float(far_) > 4.0:      # (a side the land beside buries is no face: a rim, one side sharp)
                         proud = True
-                        ang = float(abrupt_face.horn_face_angle(row, np.array([x + s * nx * 4 / 16]), np.array([y + s * ny * 4 / 16]))[0])
+                        ang = float(horn_rule.horn_face_angle(row, np.array([x + s * nx * 4 / 16]), np.array([y + s * ny * 4 / 16]))[0])
                         ok &= math.degrees(math.atan2(float(near_ - far_), 4.0)) >= ang - SHARP_SLACK
                 if not proud:
                     continue        # (the arete buried in the land it runs down onto: no edge to read)

@@ -211,7 +211,7 @@ def over(out, held):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake.land import count_bands
+    from bake.tools import count_bands
     say = "vertical ways %s: %d rooms"
     return [count_bands.check("vertical_ways_opening_off_plate", counts["opening_off_plate"], say % ("opening_off_plate", counts["opening_off_plate"]))[1],
             count_bands.check("vertical_ways_arrow_buried", counts["arrow_buried"], say % ("arrow_buried", counts["arrow_buried"]))[1],

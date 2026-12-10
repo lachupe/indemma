@@ -14,6 +14,8 @@ import re
 
 import numpy as np
 
+from bake.land.water_rules import WATER_GAP
+from bake.shared.rect_faces import faces_across
 from bake.shared.common import WATERY
 from bake.shared import vocab
 
@@ -59,7 +61,6 @@ def story_rows(solve, rooms, base):
 def feet(C, rooms, reach_of, box, fine):
     """The sides of the rooms of water (`rooms`, plated, in `reach_of`) at a sea cliff's foot (C.sea_cliffs: {(cliff room, side)}):
     [{room, side, reach, rect, cliff, bbox}], the room of water's own side that faces the cliff, in the cliffs' order."""
-    from bake import water_verdict
     from bake.side_plan import open_sides as OS
     out = []
     for rid, side in sorted(getattr(C, "sea_cliffs", None) or (), key=_order):
@@ -67,7 +68,7 @@ def feet(C, rooms, reach_of, box, fine):
         if cliff is None or "rect" not in cliff or side not in OPPOSITE:
             continue
         for wid in sorted(rooms, key=int):
-            if wid in reach_of and water_verdict._faces(tuple(cliff["rect"]), side, tuple(rooms[wid]["rect"]), water_verdict.WATER_GAP):
+            if wid in reach_of and faces_across(tuple(cliff["rect"]), side, tuple(rooms[wid]["rect"]), WATER_GAP):
                 rect = tuple(rooms[wid]["rect"])
                 out.append({"room": wid, "side": OPPOSITE[side], "reach": reach_of[wid], "rect": rect, "cliff": rid,
                             "bbox": OS.side_bbox(rect, OPPOSITE[side], box, fine, 2.0)})

@@ -11,6 +11,8 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.exit_rule",
+    "bake.shared.face_angles",
+    "bake.shared.face_parts",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
     "bake.shared.game_file",
@@ -32,6 +34,8 @@
     "bake.shared.paths",
     "bake.shared.piece_runner",
     "bake.shared.reads",
+    "bake.shared.rect_faces",
+    "bake.shared.rect_index",
     "bake.shared.shapefile",
     "bake.shared.slope_words",
     "bake.shared.snapshots",
@@ -222,18 +226,21 @@
     "bake.land.arda_cache",
     "bake.land.arda_rivers",
     "bake.land.area_solve",
-    "bake.land.count_bands",
+    "bake.land.bank_levels",
     "bake.land.course_heights",
     "bake.land.course_joins",
+    "bake.land.deck_floor",
     "bake.land.face_line",
     "bake.land.fine",
     "bake.land.fine_stage",
     "bake.land.fit_stage",
     "bake.land.hand",
     "bake.land.handed_paths",
+    "bake.land.horn_rule",
     "bake.land.horns",
     "bake.land.house_solve",
     "bake.land.knowledge",
+    "bake.land.lake_bodies",
     "bake.land.land_blend",
     "bake.land.land_lay",
     "bake.land.land_pieces",
@@ -246,8 +253,10 @@
     "bake.land.relief_land",
     "bake.land.room_heights",
     "bake.land.room_land",
+    "bake.land.room_reaches",
     "bake.land.sea",
     "bake.land.sea_cliffs",
+    "bake.land.sea_rules",
     "bake.land.set_in",
     "bake.land.settle",
     "bake.land.solve_regions",
@@ -256,13 +265,19 @@
     "bake.land.valleys",
     "bake.land.warp",
     "bake.land.water_falls",
+    "bake.land.water_levels",
+    "bake.land.water_links",
     "bake.land.water_rules",
     "bake.land.window_leave",
     "bake.land.window_regions",
     "bake.land.window_shared"
    ],
    "imports": {
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
+    "bake.edges.door_sites": "the one place a door stands: the fine stage keeps the mountain's field clear of each portal's door",
+    "bake.rooms.room_graph": "the rooms' graph rule: the height solve walks the rooms by it",
+    "bake.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it"
    }
   },
   "coarse_plan": {
@@ -329,7 +344,11 @@
     "bake.water_verdict"
    ],
    "imports": {
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.land.bank_levels": "the banks' rule of the room-height solve (bank_floors, land_beside), which the water stage reads for its reaches",
+    "bake.land.room_reaches": "the reaches of the rooms of water by their floors: one rule for the floor stage and the water stage",
+    "bake.land.water_links": "the rooms of water side by side and joined under the bridges: one rule for the floor stage, the water stage and the planes",
+    "bake.land.water_rules": "the water's constants of the room-height solve (SAME_LEVEL, LAKE_SPREAD, BANK_UNDER, WATER_GAP, BRIDGE_GAP, ...), read by the water stage's reaches and verdict"
    }
   },
   "planes": {
@@ -370,7 +389,9 @@
    ],
    "imports": {
     "bake.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
+    "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes"
    }
   },
   "ways": {
@@ -518,6 +539,7 @@
   "bake.tools.cave_shell_census",
   "bake.tools.closed_opened_census",
   "bake.tools.compare",
+  "bake.tools.count_bands",
   "bake.tools.door_shapes_check",
   "bake.tools.doors_census",
   "bake.tools.edges_proof",

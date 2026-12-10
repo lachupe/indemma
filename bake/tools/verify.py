@@ -17,7 +17,7 @@ import zlib
 
 import numpy as np
 
-from bake.land import count_bands
+from bake.tools import count_bands
 from bake.shared import reads
 from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
@@ -245,7 +245,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
         records.append({"check": check, "ok": bool(condition), "count": count, "line": message})
 
     def counted(check, value, message):
-        """A counting check (data/count_bands.json `counting`, bake/land/count_bands.py): ok, a warn line, or FAIL past its fail band."""
+        """A counting check (data/count_bands.json `counting`, bake/tools/count_bands.py): ok, a warn line, or FAIL past its fail band."""
         verdict, line = count_bands.check(check, value, message)
         say(line)
         records.append({"check": check, "ok": verdict != "fail", "count": value, "line": line, "band": verdict})

@@ -15,7 +15,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
 from bake.inputs import regions  # noqa: E402
-from bake.mountain import field  # noqa: E402
+from bake.mountain import field as mountain  # noqa: E402
 
 DATA = {
     "regions": {"high": {"land": {"rock": "5d6064", "strata_dip": 0.6, "form": {"ridge": 1.2, "terrace": 0.0}}}, "plain": {}},

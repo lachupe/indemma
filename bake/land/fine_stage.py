@@ -167,7 +167,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         if flows and levelled:
             settled["flow_floors_lowered_after_water"] = flows_let_down(specs, flows)
         # a deck over a cut sits at its rims (FIX.271, bake/bridges_under.rim_decks()); its banks' ramps rise to it
-        from bake.bridges_under import rim_decks
+        from bake.land.deck_floor import rim_decks
         spec_of = {spec["id"]: spec for spec in specs}
         # the land rooms under a deck (their rect under the bridge's, a storey below it on the map: a ravine's floor)
         from bake.inputs.rect_points import rect_of as _rect_of

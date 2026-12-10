@@ -13,7 +13,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.mountain import field
+from bake.mountain import field as mountain
 from bake.shared import native  # noqa: E402
 from bake.shared.native_cache import status  # noqa: E402
 

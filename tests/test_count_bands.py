@@ -1,4 +1,4 @@
-"""FEAT.358: counting checks warn in a band and fail only past it; rule checks fail on the first item (bake/land/count_bands.py,
+"""FEAT.358: counting checks warn in a band and fail only past it; rule checks fail on the first item (bake/tools/count_bands.py,
 data/count_bands.json). Rules, not today's numbers: the bands on made-up counts, and every check of the release verify declared
 either rule or counting (a check that is neither fails here, so a new check has to choose)."""
 import ast
@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.land import count_bands as cb  # noqa: E402
+from bake.tools import count_bands as cb  # noqa: E402
 
 VERIFY = os.path.join(ROOT, "bake", "tools", "verify.py")
 # the other places a counting row is judged: the package's found step (the command line), the props bake with its registry test,

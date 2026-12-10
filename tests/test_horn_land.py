@@ -11,6 +11,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import abrupt_face
+from bake.land import horn_rule
 from bake.land import horns  # noqa: E402
 from bake.shared.surface_math import box_blur  # noqa: E402
 
@@ -79,7 +80,7 @@ class HornShape(unittest.TestCase):
         east = BOX['west'] - 0.5 + (np.arange(SIZE) + 0.5) / PER
         north = BOX['north'] + 0.5 - (np.arange(SIZE) + 0.5) / PER
         px, py = np.meshgrid(east, north)
-        cap = abrupt_face.horn(px, py, dict(row, face_angle=horns.CAP_ANGLE, faces={}), FLOORS)[0]
+        cap = horn_rule.horn(px, py, dict(row, face_angle=horns.CAP_ANGLE, faces={}), FLOORS)[0]
         inside = np.hypot(px, py) <= row['reach']
         self.assertTrue((laid[inside] <= cap[inside] + 1e-3).all())
 

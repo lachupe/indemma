@@ -1137,7 +1137,7 @@ def miniature_report(minis, rows, examples):
 
 def bands(rows):
     """The report-only band lines of data/count_bands.json (FEAT.361), one a class over its rows with no held reason: never a failure."""
-    from bake.land import count_bands
+    from bake.tools import count_bands
     n = {c: sum(1 for r in rows if r["class"] == c and not r.get("held")) for c in MINI_CLASSES}
     say = "miniature %s: %d unnamed findings"
     return [count_bands.check("miniature_land_sides", n["land_sides"], say % ("land_sides", n["land_sides"]))[1],

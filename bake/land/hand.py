@@ -13,11 +13,16 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageMath
 
+from bake.land.bank_levels import land_beside
 from bake.land.land_blend import wander
+from bake.land.sea_rules import sea_shore_floors
+from bake.land.water_falls import fall_pairs
+from bake.land.water_levels import water_levels
 from bake.inputs import hand_layers
 from bake.inputs.hand_readers import read_hand_summits
 from bake.shared.world_io import read_coarse
-from bake.shared.common import f16_at_least, f16_at_most, flow_order
+from bake.shared.common import WATER_TERRAINS, f16_at_least, f16_at_most, flow_order
+from bake.shared.surface_recipe import MARSH_WORDS
 from bake.land.fine import natural_places, water_of_the_land
 from bake.shared.grid import east_cells, north_cells, rects_touch
 from bake.land.room_heights import RIVER_TOLERANCE
@@ -151,13 +156,12 @@ def flows_let_down(specs, flows):
 
 def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, sea=None, held=None, offsets=None):
     """The floors of the rooms of water the surface plates (not realised on storey 0 but on their ground, no deathtrap, no marsh by its name): each no higher than its
-    reach's level as the water stage finds it (water_bake.water_levels(); a fall's top is raised there, never here, its foot let down its drop). `sea` (FIX.271):
+    reach's level as the water stage finds it (water_levels(); a fall's top is raised there, never here, its foot let down its drop). `sea` (FIX.271):
     {rooms (the hand's rooms of the sea), level, held (rooms never moved), water, raised}: the reaches of the sea stand at its level
-    (water_bake.sea_reaches()), their rooms go into `water`, and the land beside them is raised over the sea (water_bake.sea_shore_floors(),
-    {room: the floor it had} into `raised`). `held`: the rooms the hand's floors hold (no reach takes them down, water_bake.room_reaches()).
+    (sea_rules.sea_reaches()), their rooms go into `water`, and the land beside them is raised over the sea (sea_shore_floors(),
+    {room: the floor it had} into `raised`). `held`: the rooms the hand's floors hold (no reach takes them down, room_reaches()).
     `offsets`: the realised rooms' offsets from their space's ground (fine.water_of_the_land(): a room of water on it is levelled here).
     Returns how many floors of water moved."""
-    from bake import surface_bake, water_bake
     natural = natural_places(rooms)
     # a realised room of storey 0 is its miniature's floor, but a room of water on its space's ground (`offsets` found.json `levels`): the water's
     on_storey0 = {i for i, r in realised.items() if int(r[4]) == 0} - water_of_the_land(rooms, realised, offsets or {})
@@ -167,7 +171,7 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
         room = rooms.get(i)
         if room is None or i in on_storey0 or i in deathtraps:
             continue
-        if natural.get(i, room["terrain"]) not in water_bake.WATER_TERRAINS or surface_bake.MARSH_WORDS.search(room.get("name", "")):
+        if natural.get(i, room["terrain"]) not in WATER_TERRAINS or MARSH_WORDS.search(room.get("name", "")):
             continue
         w, s_, ww, hh = spec["rect"]
         water[i] = {"rect": tuple(spec["rect"]), "cx": w + ww / 2.0, "cy": s_ + hh / 2.0, "name": room.get("name", ""), "terrain": room["terrain"],
@@ -180,7 +184,7 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
     by_id = {spec["id"]: spec for spec in specs}
     hand = {m for lake in land_extras.get("lakes") or [] for m in lake.get("rooms") or []}
     moved = 0
-    pairs, drops = water_bake.fall_pairs(falls, water)
+    pairs, drops = fall_pairs(falls, water)
     plated = {}
     for spec in specs:
         i = spec["id"]
@@ -190,9 +194,9 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
         w, s_, ww, hh = spec["rect"]
         plated[i] = {"rect": tuple(spec["rect"]), "cx": w + ww / 2.0, "cy": s_ + hh / 2.0, "f": spec["f"], "realised": i in on_storey0,
                      "terrain": natural.get(i, room["terrain"]), "name": room.get("name", "")}
-    land = water_bake.land_beside(plated, water)
+    land = land_beside(plated, water)
     sea_water = set()
-    levels = water_bake.water_levels(water, {i: by_id[i]["f"] for i in water}, bridges, hand, pairs, land,
+    levels = water_levels(water, {i: by_id[i]["f"] for i in water}, bridges, hand, pairs, land,
                                      (sea["rooms"], sea["level"]) if sea else None, sea_water, drops, held)
     for i, level in levels.items():
         if level < by_id[i]["f"]:
@@ -201,7 +205,7 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
     if sea is not None:
         sea["water"].update(sea_water)
         shore = {i: r for i, r in land.items() if i not in on_storey0 and i not in deathtraps}
-        for i, f in water_bake.sea_shore_floors(water, shore, sea_water, sea["level"], sea.get("held") or ()).items():
+        for i, f in sea_shore_floors(water, shore, sea_water, sea["level"], sea.get("held") or ()).items():
             sea["raised"][i] = by_id[i]["f"]
             by_id[i]["f"] = f
     return moved

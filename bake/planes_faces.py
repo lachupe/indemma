@@ -45,6 +45,7 @@ from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402
 from bake import wade, water_joins, water_verdict  # noqa: E402
+from bake.land.water_links import gap_touch, water_links
 from bake.side_plan import side_record  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
 from bake import water_model
@@ -973,7 +974,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
                 if b not in lvl or (b, a) in seen or (a, b) in seen:
                     continue
                 # (a little apart is joined too, as the water stage joins them: water_bake.WATER_GAP, FIX.271)
-                if rects_meet(rooms[a]["rect"], rooms[b]["rect"]) is False and not water_joins.gap_touch(rooms[a]["rect"], rooms[b]["rect"]):
+                if rects_meet(rooms[a]["rect"], rooms[b]["rect"]) is False and not gap_touch(rooms[a]["rect"], rooms[b]["rect"]):
                     continue
                 seen.add((a, b))
                 up, dn = (a, b)
@@ -993,7 +994,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
                      "cy": rooms[i]["rect"][1] + rooms[i]["rect"][3] / 2.0} for i in water_ids if rooms[i].get("rect") is not None}
     decks = {i: {"rect": tuple(rooms[i]["rect"]), "cx": rooms[i]["rect"][0] + rooms[i]["rect"][2] / 2.0,
                  "cy": rooms[i]["rect"][1] + rooms[i]["rect"][3] / 2.0} for i in win_ids if klass.get(i) == "bridge" and rooms[i].get("rect") is not None}
-    joins, nodes = (water_joins.water_links(wet_rooms, decks)[1:] if wet_rooms and decks else ({}, {}))
+    joins, nodes = (water_links(wet_rooms, decks)[1:] if wet_rooms and decks else ({}, {}))
     # ... and with water on one side of the deck only, the water runs from the room beside to under the deck's middle (water_bake's
     # bridge_nodes: 3474, 20238, 21517, 116934 and 118835 were dry under their decks after the tiles, FIX.271's trial of 2026-10-25)
     for bid, near in sorted(nodes.items(), key=lambda kv: int(kv[0])):

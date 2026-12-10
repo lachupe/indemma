@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.land.water_rules import BRIDGE_GAP
+from bake.shared.rect_faces import faces_across
+
 ## A hand course (rivers_hand.json) leaves a room's side when its end lies this far (cells) off the side's line, inside the side's span.
 COURSE_LEAVES = 0.75
 ## R6 leaves this much (cells) of a closed side's strip out at a corner an open river end joins: there the river's own channel and its bank
@@ -43,7 +46,7 @@ def open_river_end(rid, side, water, ends):
     # so the order changes nothing but the time: bake-speed 4c, 39 M rect tests a stage before)
     if not _course_leaves(rect, side, ends["hand"]):
         return False
-    return not any(V._faces(rect, side, o, V.BRIDGE_GAP) for o in ends.get("rects", ()))
+    return not any(faces_across(rect, side, o, BRIDGE_GAP) for o in ends.get("rects", ()))
 
 
 def _course_leaves(rect, side, hand):

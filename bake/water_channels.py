@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.land.water_rules import WATER_GAP
+from bake.shared.rect_faces import faces_across
+
 
 ## Rooms of water side by side are one water (closed_sides(): no bank between them): their water stays joined, through a channel at least
 ## CHANNEL_LEAST points across where both rooms' own water is that wide (a rill narrower than that is joined at its own width). The outline
@@ -35,7 +38,7 @@ def water_links(plates, box, shape):
                     if m <= k:
                         continue
                     other = rooms[m]
-                    if any(V._faces(rect, side, other[1], V.WATER_GAP) for side in V.SIDES):
+                    if any(faces_across(rect, side, other[1], WATER_GAP) for side in V.SIDES):
                         out.append((pid, other[0], pts, other[2]))
     return sorted(out, key=lambda t: (int(t[0]), int(t[1])))
 

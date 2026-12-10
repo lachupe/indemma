@@ -17,6 +17,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import water_bake as wb  # noqa: E402
+from bake.land.room_reaches import roomed_key  # noqa: E402
 
 CHILD = r"""
 import hashlib, sys
@@ -62,7 +63,7 @@ class Keys(unittest.TestCase):
         self.assertEqual(wb.number_reaches(["s3-4.1", "r12", "r3", "s3-4.0"]), {"r3": 1, "r12": 2, "s3-4.0": 3, "s3-4.1": 4})
 
     def test_keys(self):
-        self.assertEqual(wb.roomed_key(["12", "9", "100"]), "r9")
+        self.assertEqual(roomed_key(["12", "9", "100"]), "r9")
         self.assertEqual(wb.rapid_key("3", "b17", 2), "s3-b17.2")
         self.assertEqual(wb.course_key("GB.5", 0), "cGB.5.0")
 
@@ -172,7 +173,7 @@ class FlipCensus(unittest.TestCase):
 
     def test_one_grid_step_flips_only_near_ties(self):
         from bake import surface_bake as sb
-        from bake.water_joins import water_links
+        from bake.land.water_links import water_links
         C = sb.constraints(made_up(), 1, lambda m: None, "surface")
         rooms = wb.water_rooms(C)
         floor = {i: float(C.plate_by_id[i]["f"]) for i in rooms}

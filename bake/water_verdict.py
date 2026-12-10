@@ -39,6 +39,9 @@ from bake.side_plan import side_record
 from bake.shared import land_codecs, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
+from bake.land.water_rules import BRIDGE_GAP, WATER_GAP
+from bake.shared.rect_faces import faces_across
+from bake.shared.rect_index import RectIndex
 
 ## ---- The thresholds. Each is one number here; the user's taste answers (design section 5) are one-line changes. ----
 ## How far from water the land may not stand under the water's surface (units; a point is POINT_UNITS across).
@@ -490,8 +493,6 @@ def listed_sides(doc):
 
 
 ## Rooms of water this far apart (cells) along a side are one water; a bridge or dock this far off a side lies across it.
-WATER_GAP = 0.25
-BRIDGE_GAP = 0.5
 
 
 def is_deck_room(room):
@@ -502,19 +503,6 @@ def is_deck_room(room):
     return bool((room or {}).get("deck_front"))
 
 LETTER_SIDE = vocab.names(4)        # the compass letter of a plate pair (planes_faces.shared_side) -> the side's name
-
-
-def _faces(rect, side, other, gap):
-    """Whether the rect `other` lies across `rect`'s `side` (at most `gap` cells off it, over a stretch of it)."""
-    w, s, ww, hh = rect[:4]
-    ow, os_, oww, ohh = other[:4]
-    if side in ("west", "east"):
-        edge = w if side == "west" else w + ww
-        far = ow + oww if side == "west" else ow
-        return abs(far - edge) <= gap + 1e-6 and min(s + hh, os_ + ohh) - max(s, os_) > 0.1
-    edge = s if side == "south" else s + hh
-    far = os_ + ohh if side == "south" else os_
-    return abs(far - edge) <= gap + 1e-6 and min(w + ww, ow + oww) - max(w, ow) > 0.1
 
 
 def shut_sides(rooms, open_sides):
@@ -538,7 +526,6 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
     across it. join: whether the side's low and high ends run on (the bank pass: an end beside a closed side of the room's own or of the room
     along on the same line has no taper). Run before the plane solve (room_planes: the land across stands CLOSED_BANK over the water) and
     after it (water_bake.closed_side_banks(): the bank itself): the same answer for the same rooms. `ends` (water_ends): the facts that tell an open river end, no closed side; None: none."""
-    from bake.surface_plates import RectIndex
     from bake import water_ends
     from bake.side_plan import open_sides as OS
     shut = set(shut)
@@ -555,7 +542,7 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
         for side in OS.SIDES:
             if side in ways or (rid, side) in shut:
                 continue
-            if any(_faces(rect, side, o, WATER_GAP) for o in near) or any(_faces(rect, side, o, BRIDGE_GAP) for o in others) or water_ends.open_river_end(rid, side, water, ends):
+            if any(faces_across(rect, side, o, WATER_GAP) for o in near) or any(faces_across(rect, side, o, BRIDGE_GAP) for o in others) or water_ends.open_river_end(rid, side, water, ends):
                 continue
             out.append({"room": rid, "side": side, "rect": rect, "join": (False, False)})
     have = {(z["room"], z["side"]): z for z in out}
@@ -571,7 +558,7 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
             if not joined:
                 for j in index.near(water[rid]["cx"], water[rid]["cy"], 2):
                     z2 = have.get((j, side))
-                    if z2 is None or j == rid or not _faces(rect, perp, z2["rect"], WATER_GAP):
+                    if z2 is None or j == rid or not faces_across(rect, perp, z2["rect"], WATER_GAP):
                         continue
                     line = (0, 2) if side in ("west", "east") else (1, 3)
                     k = 0 if side in ("west", "south") else 1
