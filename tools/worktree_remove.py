@@ -6,9 +6,11 @@ import shutil
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import paths as store_paths  # noqa: E402
 from bake.paths import STORE_ENV, bake_store  # noqa: E402
+
+ROOT = Path(store_paths.ROOT)
 
 
 def private_store(worktree: Path, other_checkouts: list[Path]) -> Path | None:
