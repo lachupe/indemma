@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import cover_codecs as cc  # noqa: E402
+from bake import cover_field as cf  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "runtime", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
@@ -119,7 +120,9 @@ def consts():
             ("ACCENT_SEEDED", cc.ACCENT_SEEDED), ("ACCENT_SLOTS", cc.ACCENT_SLOTS),
             ("ROAD_SURFACE_SHIFT", cc.ROAD_SURFACE_SHIFT), ("ROAD_SURFACE_MASK", cc.ROAD_SURFACE_MASK), ("ROAD_SURFACE_COUNT", len(cc.ROAD_SURFACES)),
             ("ROAD_CONDITION_SHIFT", cc.ROAD_CONDITION_SHIFT), ("ROAD_CONDITION_MASK", cc.ROAD_CONDITION_MASK), ("EDGE_SHIFT", cc.EDGE_SHIFT),
-            ("EDGE_KIND_SHIFT", cc.EDGE_KIND_SHIFT), ("EDGE_KIND_MASK", cc.EDGE_KIND_MASK)] \
+            ("EDGE_KIND_SHIFT", cc.EDGE_KIND_SHIFT), ("EDGE_KIND_MASK", cc.EDGE_KIND_MASK),
+            ("FIELD_PICTURES", cf.LAYERS), ("FIELD_ENTRIES", cf.ENTRIES), ("FIELD_VARIANT_SHIFT", cf.VARIANT_AT),
+            ("FIELD_STATE_B_SHIFT", cf.STATE_B_AT), ("FIELD_FEW_BIT", cf.FEW_BIT)] \
         + [("EDGE_" + n.upper(), i) for i, n in enumerate(cc.EDGE_KINDS)] \
         + [("ROAD_" + n.upper(), cc.ROAD_SURFACES.index(n)) for n in cc.ROAD_SURFACES] + [("ROAD_" + n.upper(), cc.ROAD_CONDITIONS.index(n)) for n in cc.ROAD_CONDITIONS] \
         + [("LAYER_" + n.upper(), i) for i, n in enumerate(cc.LAYERS)]

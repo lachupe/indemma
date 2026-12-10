@@ -6,6 +6,7 @@ uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
 const int ROOM_GROUNDS_LAYER = 0;
 const int ROOM_ROADS_LAYER = 1;
 const int ROOM_OFFSETS_LAYER = 2;
+const int ROOM_COVER_LAYER = 3;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
@@ -201,11 +202,7 @@ void fragment() {
 	vec3 wood = srgb_in(forest_color) * mix(0.74, 1.12, smoothstep(0.25, 0.7, crowns));
 	vec2 ground_dx = dFdx(world_xz);
 	vec2 ground_dy = dFdy(world_xz);
-#ifdef LAND_BAKE
-	CoverMix cover = cover_read(world_xz, distance(world_xz, focus));
-#else
-	CoverMix cover = cover_read(world_xz, length(CAMERA_POSITION_WORLD - world_at));
-#endif
+	CoverMix cover = cover_read(world_xz);
 	float cover_near = cover.hold * (1.0 - smoothstep(0.15, 0.6, length(fwidth(world_xz))));
 	float wood_blend = smoothstep(0.25, 0.6, kind.r) * (1.0 - cover_near) * (1.0 - cover.open);
 	float wood_share = wood_blend;
