@@ -184,9 +184,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("owned_on", false)
 	textures.mask_texture = null
-	textures.grounds_texture = null
-	textures.roads_texture = null
-	textures.offsets_texture = null
+	textures.room_fields = null
 	textures.detail_texture = null
 	textures.sight_texture = null
 	for each: ShaderMaterial in materials:
