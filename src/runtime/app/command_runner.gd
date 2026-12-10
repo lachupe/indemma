@@ -977,8 +977,11 @@ func take_preset(preset: String) -> void:
 
 func on_changed(_kind: String, layer: InputProfile) -> void:
 	save(layer)
+	if _kind == "includes":
+		for line: String in engine.restack():
+			ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if _kind in ["bindings", "includes"]:
-		main_menu.load_key_layers()
+		main_menu.lay_keys(main_menu.key_profile())
 
 func save(layer: InputProfile) -> void:
 	for line: String in engine.tree.save(layer):
@@ -1053,7 +1056,7 @@ func import_file(args: String) -> void:
 	engine.rules_edited()
 	save(into)
 	engine.start_vars()
-	main_menu.load_key_layers()
+	main_menu.lay_keys(main_menu.key_profile())
 	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions into %s from %s.%s" % [trial.aliases.size(), trial.bindings.size(),
 		trial.vars.size(), trial.actions.size(), into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
 
@@ -1118,5 +1121,5 @@ func reset_bindings() -> void:
 	if not engine.character.character.is_empty():
 		engine.character.bindings.clear()
 		save(engine.character)
-	main_menu.load_key_layers()
+	main_menu.lay_keys(main_menu.key_profile())
 	engine.said.emit("Keys and clicks back to their defaults.", false)
