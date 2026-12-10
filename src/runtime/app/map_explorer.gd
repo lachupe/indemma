@@ -715,7 +715,7 @@ func process_frame_work(delta: float) -> void:
 		FrameBudget.end(&"explorer.fade")
 		FrameBudget.begin(&"explorer.light")
 		lighting.carry(actor.global_position if actor.visible else focus)
-		lighting.frame(framing, camera.global_position.distance_to(focus), first_person)
+		lighting.frame(framing, camera.global_position.distance_to(focus), first_person, camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
 		window.horizon.set_darkness(lighting.darkness(), focus, reach)
 		window.horizon.set_tint(lighting.tint())
 		world_terrain.set_darkness(lighting.darkness(), focus, reach)

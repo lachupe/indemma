@@ -305,14 +305,14 @@ func check_detail() -> void:
 		pot.add_child(piece)
 	var found: int = PropDetail.apply(pot, MapProps.extent_of(pot))
 	var quiet: bool = found == 2
-	var pot_end: float = DrawReach.camera_range(DrawReach.reach_of(0.42))
+	var pot_end: float = DrawReach.sized_range(0.42)
 	for child: Node in pot.get_children():
 		var piece := child as MeshInstance3D
 		quiet = quiet and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 			and is_equal_approx(piece.visibility_range_end, pot_end) and piece.visibility_range_end_margin == DrawReach.FADE_MARGIN \
 			and piece.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	check(quiet and pot_end > 0.0, "a pot (0.42 m tall) casts no shadow and fades out beyond %.0f m (DrawReach, by its size)" % pot_end)
-	var small_end: float = DrawReach.camera_range(DrawReach.reach_of(PropDetail.PIECE))
+	var small_end: float = DrawReach.sized_range(PropDetail.PIECE)
 	# Furniture and landmarks keep their shadows; only their small pieces (a lock plate, a ring) lose theirs.
 	for kind: String in ["chest", "well", "cart", "statue", "bench", "shelf"]:
 		var view := RoomObjectView.new()

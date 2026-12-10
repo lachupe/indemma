@@ -1,0 +1,71 @@
+---
+id: "PERF.90"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.90 — Heartbeat: MUME's socket and the core run on the link's own thread, the transcript is fed first in every frame; drawing never stops input or output
+## Goal and scope
+
+The user, 2026-12-10 (ADR 0313): "I'd like to go for this proposal of yours. This solves my issue with the network being pulled and transcript lagging behind, possibly. This make sure we have a heartbeat and none of the graphics slowness completely freezes the UI, log & transcript and input/output."
+
+Today the socket read, MMapper's embedded core (`feed_from_mud`, `tick`), decode, dispatch and the transcript's append all
+run on the main thread, in `MumeLink._process`. That runs after the window's streaming and the HUD in the frame. A long
+frame (2635 ms on a relocation) is 2.6 s with no socket read, no core tick and no transcript, and the link-quality ping
+measures frames instead of the network (PERF.63). The play log file is already off the main thread (IoQueue).
+
+1. **LinkThread** (new, src/runtime/session/link_thread.gd): one dedicated thread owns MUME's socket (or the WebSocket)
+   and the embedded core. It waits on the socket with a short timeout, reads, feeds and ticks the core, writes the core's
+   bytes to MUME, queues the core's packages with their arrival stamps, and writes the lines the main thread queued (woken
+   at once). It never touches a Node; the core leaves the tree.
+2. **Transcript first**: MumeLink runs first in every frame (lowest process_priority), and drains under LinkLimits (ADR
+   0223) before the window, the HUD and any streaming scope.
+3. **The ceiling**: room streaming takes no more of a frame than `FrameBudget.stream_slice()` (PERF.88), and nothing is
+   forced.
+
+Owned paths: src/runtime/session/ (mume_link.gd, core_transport.gd, websocket_transport.gd, link_thread.gd new),
+src/runtime/core/frame_budget.gd (heartbeat gap), src/runtime/core/delay_meter.gd (stamps from the thread).
+The MMapper side: a read of `MumeCoreGodot` for main-thread assumptions first. If it must become an Object, or be safe off the
+main thread, that is a small change on branch `indemma`, named here.
+
+Fact and owner: new: `link.heartbeat`, owner `src/runtime/session/link_thread.gd:LinkThread`: "the game's link reads and
+writes MUME and runs the core on its own thread whatever the frames do; the frame's first work is the link's drain to the
+transcript; room streaming never takes more of a frame than the stream slice". Readers mume_link.gd, core_transport.gd,
+websocket_transport.gd, frame_budget.gd. Forbid: `get_partial_data(`, `put_data(`, `core.call(&"feed_from_mud"` and
+`core.call(&"tick"` outside link_thread.gd. The `link.edge_limits` allow list moves with them. drawn_check:
+tests/heartbeat_smoke.gd.
+
+## Acceptance
+
+- While a frame holds the main thread for 500 ms, MUME's bytes are read and the core's replies are written; a line typed
+  before it is on the wire before the frame ends.
+- In the frame after, every waiting package reaches the Log before the first streaming scope opens.
+- input.send_delay and output.show_delay (PERF.64) hold their 33 ms 95th on the tour; the heartbeat gap is reported (warn).
+- The link-quality ping (PERF.63) reads the network's round trip, not the frame's.
+
+## Validation
+
+tests/heartbeat_smoke.gd (the fake MUME of session_live_smoke; a held frame; scope order), the process-order check, forbid
+rows at 0, the link smokes (link_transports_smoke, protocol_decoder_smoke, input_output_delay_smoke, offline_link_smoke,
+mumecore_godot_smoke, main_thread_waits_smoke); quick gate; the tour's show_* and heartbeat gap; a live check only when
+the user asks.
+
+## Decisions and evidence
+
+- ADR 0313; ADR 0298 decision 7 (no more than a 30 fps frame of delay); PERF.64's path map ("What can still add a frame":
+  "reading the socket on a thread: a new ticket if the figures ask for it"); this is that ticket, asked by the user.
+- Design: storage `perf/room-build-1210/DESIGN.md` (study `STUDY.md` beside it), section 3.
+- Session 1 of 3 (it is independent of PERF.88's files); 7-9 Opus hours.
+
+## Handoff / resume
+
+Updated: 2026-12-10 CET
+Commit: none (design only)
+Implemented: nothing yet
+Validation: none
+Next action: read MumeCoreGodot (MMapper, branch indemma) for thread assumptions, then write LinkThread and heartbeat_smoke
+Blockers / unverified: the core's thread safety; the web export has no threads for this (WebSocket there stays on the main thread)
