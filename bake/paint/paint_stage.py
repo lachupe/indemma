@@ -24,7 +24,7 @@ import zlib
 
 import numpy as np
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
 from bake.shared import ctx  # noqa: E402

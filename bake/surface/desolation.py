@@ -20,7 +20,7 @@ import json
 import os
 import re
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "desolation_words.json")
 STATES = ("kept", "worn", "overgrown", "ruined", "razed")
 MARKS = ("burned", "blighted")

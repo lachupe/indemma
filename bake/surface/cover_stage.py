@@ -64,7 +64,7 @@ from bake.shared.common import log
 from bake.water.falls import is_fall
 from bake.shared.grid import FINE
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 READINGS = os.path.join(PROJECT, "data", "overlays", "readings_land.json.gz")
 AREAS = os.path.join(PROJECT, "data", "vocab", "cover_areas.json")

@@ -1267,7 +1267,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["carry"]:
         return carry(argv[1:])
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the coarse pass over data/world/edges.json.gz: a report (and, with --masses, masses.json)")
     parser.add_argument("--map", required=True)
     parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))

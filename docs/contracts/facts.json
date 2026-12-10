@@ -1183,10 +1183,14 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/coarse_plan/coarse_bodies.py"
+      "bake/frame_land.py",
+      "bake/side_compose.py",
+      "bake/side_frames.py",
+      "bake/side_pieces.py",
+      "bake/tools/place_walls_census.py"
      ],
      "known": [],
-     "removed_by": "w7a (FIX.793): the kit table is kept by the one edge loader (coarse_bodies.read_edges()), never by a stage after the plan"
+     "removed_by": "w7a (FIX.793), PERF.91 S4: the kit table is handed to side_kits by each entry that reads the edge file (coarse_bodies.read_edges() returns the document and sets nothing: no hidden process state); never by a stage after the plan"
     }
    ],
    "guards": [

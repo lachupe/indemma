@@ -47,7 +47,7 @@ def waterfalls(doc):
 def falls_sides(root=None, rooms=None):
     """{room id: side letter} of every room whose overlay `waterfall` comes down on a side (`side`): the overlays OVERLAYS, keyed
     "mume:<server>", the room ids from the map (`rooms`: {id: server}; default the map ./run.sh loads)."""
-    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sides = {}
     for name in OVERLAYS:
         path = os.path.join(root, name)
