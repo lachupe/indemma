@@ -1,5 +1,5 @@
 # 0262 — World pack files the game reads are Godot binary twins
-Status: accepted
+Status: accepted; for the tables of records (rooms.var, edges.var) superseded by 0310
 Date: 2026-12-05   Decided by: the user
 Tags: bake, release, store, perf, architecture   Tickets: FEAT.519
 

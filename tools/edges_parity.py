@@ -33,7 +33,7 @@ def reference_path(name):
 
 
 def layout_path(name):
-    return os.path.join(folder_of(name), "layout.json")
+    return os.path.join(folder_of(name), "rooms_layout.emit.json")
 
 
 def looks_path(name):
