@@ -6,7 +6,6 @@ const MapSource = preload("res://tests/map_source.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const PassProbe = preload("res://tools/pass_ground_probe.gd")
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const APART_MORE: float = 0.3
@@ -138,7 +137,10 @@ func falls_and_gates(map: MapCatalogue) -> void:
 	check(held.is_empty(), "No room round it has a side the fall holds: %s" % [held])
 	check(stone.is_empty(), "nor a wall of dressed stone towards it: %s" % [stone])
 	var surface: Object = app.world_surface
-	var image: Image = WorldTerrainScript.country_image(map, surface)
+	var image: Image = app.world_terrain.country
+	if image == null:
+		check(false, "The land's country is shown")
+		return
 	var cell: Vector3i = layout.cell_of(fall)
 	var share: float = image.get_pixel(cell.x - int(surface.get("west")), int(surface.get("north")) - cell.y).r
 	check(share > 0.95, "The fall's cell is the mountains' ground, as the land round the pass is: %.2f" % share)
@@ -309,7 +311,10 @@ func country(map: MapCatalogue) -> void:
 	if surface == null or not bool(surface.get("loaded")):
 		check(false, "The world surface is loaded")
 		return
-	var image: Image = WorldTerrainScript.country_image(map, surface)
+	var image: Image = app.world_terrain.country
+	if image == null:
+		check(false, "The land's country is shown")
+		return
 	var layout: MapLayout = map.layout
 	var at := func(cell: Vector3i) -> float:
 		return image.get_pixel(cell.x - int(surface.get("west")), int(surface.get("north")) - cell.y).r

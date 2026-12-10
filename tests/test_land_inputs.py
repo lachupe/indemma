@@ -122,5 +122,89 @@ class LandInputsTest(unittest.TestCase):
         self.assertEqual(colours["rock_color"], li.html(li.PALETTE["rock_color"]))
 
 
+ROCK = li.html("62625e")
+ROCK_OVERLAY = {
+    "regions": {"high": {"land": {"rock": "5d6064", "strata_dip": 0.6}}},
+    "areas": {"Peaks": {"region": "high"}, "Red Pass": {"region": "high", "land": {"rock": "6a5651"}}, "Fields": {},
+              "Blue Range": {"region": "high", "land": {"rock": "5a6068"}}},
+    "rooms": {"mume:5": {"land": {"rock": "6a5651"}}},
+}
+
+
+def rock_room(rid, x, y, terrain, area):
+    return {"id": rid, "x": x, "y": y, "terrain": terrain, "land": li.regions.land_of_room(area, "mume:" + rid, ROCK_OVERLAY)}
+
+
+ROCK_ROOMS = [rock_room("1", 2, 2, "MOUNTAINS", "Peaks"), rock_room("2", 12, 2, "HILLS", "Red Pass"),
+              rock_room("3", 20, 2, "MOUNTAINS", "Fields"), rock_room("4", 2, 6, "FIELD", "Peaks"),
+              rock_room("5", 26, 2, "MOUNTAINS", "Peaks")]
+ROCK_BOX = li.Box(0, 10, 30, 12)
+
+
+def texel(image, box, x, y):
+    col, row = box.at(x, y)
+    return image[row, col].astype(np.float64) / 255.0
+
+
+def near(a, colour, alpha):
+    return np.allclose(a, list(li.html(colour)) + [alpha], atol=0.01)
+
+
+class RegionRockTest(unittest.TestCase):
+    def rock(self, rooms=ROCK_ROOMS, ranges=(), spots=(), overlay=ROCK_OVERLAY):
+        return li.region_rock(list(rooms), list(ranges), list(spots), overlay, ROCK_BOX, ROCK)
+
+    def test_a_region_hill_or_mountain_cell_is_its_rock_and_eases_into_the_palette_rock(self):
+        image = self.rock()
+        self.assertEqual(image.shape, (12, 30, 4))
+        peaks = texel(image, ROCK_BOX, 2, 2)
+        self.assertTrue(near(peaks, "5d6064", 0.3), peaks)
+        red = texel(image, ROCK_BOX, 12, 2)
+        self.assertTrue(red[0] > red[2] + 0.03 and abs(red[3] - 0.3) < 0.01, red)
+        self.assertTrue(np.allclose(texel(image, ROCK_BOX, 3, 2), peaks, atol=0.01))
+        far = texel(image, ROCK_BOX, 2, 10)
+        self.assertTrue(np.allclose(far, list(ROCK) + [0.5], atol=0.01), far)
+        mid = texel(image, ROCK_BOX, 6, 2)
+        self.assertTrue(peaks[2] - 0.004 > mid[2] > ROCK[2] + 0.004, mid)
+        own = texel(image, ROCK_BOX, 26, 2)
+        self.assertTrue(own[0] > own[2] + 0.03 and abs(own[3] - 0.3) < 0.01, own)
+
+    def test_nothing_is_said_where_no_region_says(self):
+        self.assertFalse(li.rock_said([rock_room("1", 2, 2, "MOUNTAINS", "Fields")], [], [], ROCK_OVERLAY))
+        self.assertTrue(li.rock_said(ROCK_ROOMS, [], [], ROCK_OVERLAY))
+
+    def test_a_range_is_whole_over_its_summits_whatever_room_stands_there(self):
+        ranges = [{"area": "Blue Range", "summits": [{"at": [12.0, 2.0], "radius": 1.5}, {"at": [16.0, 2.0], "radius": 1.0}]}]
+        image = self.rock(ranges=ranges)
+        for x, y in ((12, 2), (11, 2), (13, 3), (16, 2), (14, 2)):
+            self.assertTrue(near(texel(image, ROCK_BOX, x, y), "5a6068", 0.3), (x, y))
+        self.assertEqual(len(li.range_cells([{"at": [3.0, 2.0], "radius": 1.0}], ROCK_BOX)), 5)
+
+    def test_a_spot_needs_its_colour_a_reach_over_its_whole_and_who_said_it_and_paints_whole_near_its_middle(self):
+        spot = {"id": "RH.0", "at": [10.0, 5.0], "rock": "b8b8b3", "whole": 2.0, "reach": 6.0, "reason": "a test",
+                "author": "the test", "made": "2026-10-26"}
+        self.assertTrue(li.valid_spot(spot))
+        self.assertFalse(li.valid_spot({"at": [1.0, 2.0], "rock": "b8b8b3", "whole": 2.0, "reach": 6.0}))
+        self.assertFalse(li.valid_spot(dict(spot, reach=1.0)))
+        canvas = np.empty((12, 30, 4), np.uint8)
+        canvas[:] = li.pixel_byte(list(li.html("665b54")) + [0.75])
+        li.paint_spots(canvas, ROCK_BOX, [spot])
+        self.assertTrue(near(texel(canvas, ROCK_BOX, 11, 6), "b8b8b3", 0.75))
+        eased = texel(canvas, ROCK_BOX, 14, 5)
+        self.assertTrue(li.html("665b54")[0] + 0.02 < eased[0] < li.html("b8b8b3")[0] - 0.02, eased)
+        self.assertTrue(near(texel(canvas, ROCK_BOX, 17, 5), "665b54", 0.75))
+
+    def test_the_rooms_start_the_walk_in_one_order_whatever_order_they_come_in(self):
+        rng = random.Random(5)
+        rooms = [rock_room(str(n), rng.randrange(30), 10 - rng.randrange(12), rng.choice(("MOUNTAINS", "HILLS")),
+                           rng.choice(("Peaks", "Red Pass"))) for n in range(60)]
+        first = self.rock(rooms)
+        for _ in range(5):
+            rng.shuffle(rooms)
+            self.assertTrue(np.array_equal(self.rock(rooms), first))
+        ordered = sorted(rooms, key=li.rock_start_order)
+        self.assertEqual([(-r["y"], r["x"]) for r in ordered], sorted((-r["y"], r["x"]) for r in rooms))
+
+
 if __name__ == "__main__":
     unittest.main()

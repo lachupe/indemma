@@ -207,7 +207,8 @@ func check_wet_ground() -> void:
 	check(not land_code.contains("lit_as_rooms(color, vec3(0.0, 1.0, 0.0))"), "The land takes the sun on its slope's own normal, as a room's slope does")
 	var field_patch: Dictionary = app.overlay.data.get("terrain", {}).get("FIELD", {})
 	if field_patch.has("ground_color"):
-		check((WorldTerrain.palette_for(app.overlay)["grass_color"] as Color).is_equal_approx(Color(str(field_patch["ground_color"]))),
+		var inputs: LandInputsFile = app.world_terrain.land_inputs
+		check(inputs != null and (inputs.palette["grass_color"] as Color).is_equal_approx(Color(str(field_patch["ground_color"]))),
 			"The land's grass is a field's own colour")
 	print("wet ground: bog %s, river %s, bank slopes %s" % [str(bog[4]), str(kinds), str(MapTerrain.bank_slopes(catalogue, app.window.views.get("2398")))])
 

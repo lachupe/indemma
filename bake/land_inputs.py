@@ -161,6 +161,10 @@ def rock_said(rooms, ranges, spots, overlay):
     return bool(spots)
 
 
+def rock_start_order(room):
+    return (-room["y"], room["x"], len(str(room["id"])), str(room["id"]))
+
+
 def region_rock(rooms, ranges, spots, overlay, box, rock):
     lands = [np.array(list(rock) + [F32(0.5)], F32)]
     index = {}
@@ -184,7 +188,7 @@ def region_rock(rooms, ranges, spots, overlay, box, rock):
             if owner[row, col] < 0:
                 owner[row, col] = which
                 queue.append((row, col))
-    for room in rooms:
+    for room in sorted(rooms, key=rock_start_order):
         if room["terrain"] not in REGION_ROCK_TERRAINS or not box.holds(room["x"], room["y"]):
             continue
         col, row = box.at(room["x"], room["y"])
