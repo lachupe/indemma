@@ -175,6 +175,51 @@ the layout's pieces (`python3 -m bake.transform_layout step` puts them); a check
 
 Not run after these fixes: any Godot (compile included).
 
+### Slice 2: the edges on the land, the land's answers in Python (branch `feat/edge-land-python`, 2026-12-10)
+
+Decided (the coordinator, on the design note `<storage>/bake-model/switch/EDGE-LAND-PYTHON.md`): bank, sea and land answered from the
+land in Python now; the rock face stays the one Godot question until the layout on the land is pieces (part c below).
+
+Implemented:
+- `bake/land_cells.py` `LandCells.sea()` / `.land()`: the one owner of the cell facts "is this cell sea" (the mean blue of its classes.bin
+  texels, summed in float32, at or over `land_codecs.READ_SEA`) and "is this cell land" (`shape_checks.sample_drawn_many()` at its middle
+  over 0.5), equal by construction to `LandAsk.land_sea_at` / `land_land_at` (facts.json row `land.cell`).
+- `bake/edge_land/answers.py` `of_land()`: the bank (surface.json `borders.banks`: the room's own row, else a neighbour's back row),
+  land and sea questions read from the land folder, every run (under a second on the whole map).
+- `bake/transform_edge_land.py`: Godot (`bake/steps/edge_land.gd`, now face only) runs only when the face questions or the land moved
+  (`faces_key()`, piece `land_asked/faces`); no face question, no Godot.
+
+Slice 2b (same branch, lands with 2a):
+- The cell facts as pieces: `bake/land_cells_step.py` puts kind `land_cells` (keyed `<stage>:tx,ty`, 32-cell world tiles) and exports
+  `land_cells.bin` (bit 0 sea, bit 1 land; world.json `land_cells`) at the planes stage's end, beside the sea mask.
+- The banks resolved once: `bake/side_banks.py` (rule bank(): own row of borders.banks, else the first room beside's back row; beside
+  from the layout_room pieces) puts kind `side_bank` (keyed `<stage>:room`) and exports side_banks.json with its row file side_banks.var.
+- The edge step's land, sea and bank answers read those files. The game reads them through LandCellFacts / WorldRows held by GroundLand
+  (from the WorldSurface, or BakedFixture.SampledLand in smokes): LandRead.cell_sea, cell_land, side_bank.
+- Redirected and their own cell computation deleted: LandAsk (land_bank, land_land_at, land_sea_at gone), map_terrain sea_look,
+  water_reaches, path_rules, forest_band, GroundHeight.open_cell, ground_edges, terrain_facts; WorldSurface.banks and
+  tools/edge_land_parity gone. facts rows land.cell and land.side_bank forbid the old reads (ratchet 0).
+- Proof: on a copy of the shipped land, 0 of 536,976 land cells, 0 of 270,043 sea cells and 0 of 3,245 bank sides differ from the old
+  GDScript readers; beside() on the no-land and land layouts equal for all 30,035 rooms.
+"A release bake starts no Godot" waits for part c: the face question's inputs (elevation solve, ground records on the land) as pieces.
+
+Slice 2b, pre-landing review fixes (Fable's review of 2a+2b, `<storage>/bake-model/switch/FABLE-REVIEW-EDGE-LAND.md`):
+- A world without land_cells.bin or side_banks.var is refused once by WorldSurface.load_file (`error`, `loaded` false), like a missing fine
+  grid; LandRead no longer logs per call; WorldSurface.cell_sea / cell_land and LandClasses.is_sea are gone (water_reaches reads LandRead).
+- side_bank is a step of its own (`python3 -m bake.side_banks --map --land --stage`, release.sh 6s, preview_bake.sh --steps=edges): it reads
+  the layout_room pieces through a Dirty that declares them (a changed layout wakes it) and puts pieces only; the planes stage exports the files.
+  A layout_room piece of a room the map lacks is an error (NoRoom).
+- The edge step reads the `land_cells` and `side_bank` pieces of `--stage` (release: land; preview: world, the shipped land's), declared as its
+  inputs; a stage without them is refused (NoLand / NoBanks). Tiers with no tile pieces put under stage `bake` (tile_keep.stage_name()).
+- side_banks.json joins the other twinned JSON files in packs.json `never` and the preset exclude filters (tests/test_export_filters.py holds all).
+- tests/bake_folder_smoke.gd loads a small bake through WorldSurface.load_file and reads cells and a bank through LandRead; each missing file refuses.
+- The sea mask's three cell reductions beside land.cell's `sea`: FIX.1059 (the cuts raster that does not fit now raises).
+- The parity scripts (cells_parity.gd, beside_dump.gd) are not kept: they compared against the readers deleted here, which they would have to
+  bring back as a second decider (forbidden by land.cell). Method and numbers stand above.
+- beside: the no-land layout (layout_room) and the land layout are not equal by construction (beside reads lifts and ground bands, which the
+  land decides); 30,035 rooms equal today is a measurement, the rule test (tests/test_land_cells.py BankStep) holds that the table's beside
+  is the layout_room pieces' and a changed layout wakes the step.
+
 ### Slice (planned, from PERF.62 piece A, 2026-12-10): land outputs as tile pieces: height, classes, sea mask, faces, water, cover
 Bake reshaping schedules it after the edge_land port. The far step (`bake/far_levels.py`, PERF.62) was cleared to read six
 existing land outputs as files until their owners put them as tile-sized pieces (one owner each, keyed by their true inputs,

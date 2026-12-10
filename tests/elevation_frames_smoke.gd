@@ -33,7 +33,7 @@ func check_made_up() -> void:
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "FIELD", {}, {}, "A Field")
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, land)
+	BakedFixture.land(layout, land)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	var solved: Dictionary = SpaceElevation.solve(map, overlay)
 	check((solved["heights"] as Dictionary).is_empty(), "The solve raises no room of the world's frame: %s" % [solved["heights"]])

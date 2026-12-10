@@ -103,7 +103,7 @@ func check_channel() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("1", {"waterfall": {"side": "east", "partner": "across", "role": "top",
 		"basis": "test", "origin": "reading", "evidence": "test"}})
-	LayoutLand.set_land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (2.0 * DROP if x == 0 else 0.0))
+	BakedFixture.land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (2.0 * DROP if x == 0 else 0.0))
 	var window := MapWindow.new()
 	root.add_child(window)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
