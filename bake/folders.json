@@ -3,6 +3,7 @@
   {
    "name": "shared",
    "modules": [
+    "bake.bc3",
     "bake.call_cache",
     "bake.common",
     "bake.cover_codecs",
@@ -411,8 +412,29 @@
    ],
    "imports": {}
   },
+  "land_inputs": {
+   "modules": [
+    "bake.cover_field",
+    "bake.land_inputs",
+    "bake.land_table"
+   ],
+   "imports": {}
+  },
+  "far": {
+   "modules": [
+    "bake.far_levels",
+    "bake.far_levels_file",
+    "bake.far_packed"
+   ],
+   "imports": {}
+  },
   "edge_land": {
    "modules": [
+    "bake.edge_land",
+    "bake.edge_land.answers",
+    "bake.land_cells",
+    "bake.land_cells_step",
+    "bake.side_banks",
     "bake.transform_edge_land"
    ],
    "imports": {}
@@ -421,6 +443,7 @@
    "modules": [
     "bake.baked_layout",
     "bake.layout_rows",
+    "bake.room_rows",
     "bake.transform_layout"
    ],
    "imports": {}
@@ -437,6 +460,7 @@
   "bake.bake_store_driver",
   "bake.code_stages",
   "bake.held_over_drops",
+  "bake.land_fixture",
   "bake.needles",
   "bake.needs",
   "bake.pandora_survey",
