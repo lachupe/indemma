@@ -1,11 +1,14 @@
 ---
 id: "FIX.1044"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "211c67cc1a82 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1044 — ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' private caches (stale _sensitive, red on main)
