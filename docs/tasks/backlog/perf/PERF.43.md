@@ -1,14 +1,12 @@
 ---
 id: "PERF.43"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.43 — the far ring past the window: lids, spaces' models, coarser far meshes, the town window (run time)
@@ -101,6 +99,10 @@ Godot smokes on the test machine (listed in the Handoff), then M1-M3 on the lapt
     would be a new rule for the user to weigh, not a fix.
   - F24 (no test of real side tiles and layer plans against the square): needs a map with side pieces; the map tier's
     side_draw_smoke is the place.
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 

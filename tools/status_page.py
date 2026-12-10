@@ -17,14 +17,13 @@ FRESH_SECONDS = 60
 RELOAD_SECONDS = 15
 LIVE_SECONDS = 5
 STALL_MINUTES = 3
-SINCE_HOURS = 24
 STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
           "for the user's look": ("user",)}
 FLIGHT_DAYS = 14
 STYLE = """
 :root { color-scheme: light dark; --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7;
-  --axis: #c2c2c2; --idle: #d4d4d4; --done: #0aac23; --warn: #dc3c3d; --bar: #257de0;
+  --axis: #c2c2c2; --idle: #d4d4d4; --done: #0aac23; --warn: #dc3c3d; --caution: #f18a59; --bar: #257de0;
   --s0: #d97706; --s1: #2563eb; --s2: #9333ea; --s3: #0d9488; --k-other: #8a8a8a; }
 @media (prefers-color-scheme: dark) { :root { --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
   --grid: #303030; --axis: #474747; --idle: #474747; --bar: #338ced;
@@ -45,12 +44,11 @@ pre { font: 13px/1.4 ui-monospace, monospace; margin: 0; overflow-x: auto; white
 .tile span { color: var(--ink2); font-size: 0.85rem; }
 .row { display: grid; grid-template-columns: 6.5rem 4rem 1fr 4.5rem; gap: 0.6rem; align-items: center; margin: 0.35rem 0; }
 .row .n { text-align: right; font-variant-numeric: tabular-nums; }
+.unstarted { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.3rem; background: var(--idle); }
 .bar { display: flex; gap: 2px; height: 1.1rem; }
 .bar i { display: block; border-radius: 4px; min-width: 3px; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--ink2); margin-top: 0.5rem; }
 .legend i { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; margin-right: 0.3rem; vertical-align: -1px; }
-.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 0.75rem; align-items: start; }
-.split section { margin: 0; }
 details > summary { cursor: pointer; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details > summary::before { content: "▸ "; color: var(--ink2); }
@@ -71,7 +69,7 @@ details[open] > summary::before { content: "▾ "; }
 .meter { display: grid; grid-template-columns: 3rem 1fr 7.5rem; gap: 0.5rem; align-items: center; font-size: 0.82rem; margin: 0.2rem 0; }
 .meter .track2 { height: 0.55rem; background: var(--grid); border-radius: 4px; overflow: hidden; }
 .meter .track2 i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
-.meter.warn .track2 i { background: #f18a59; }
+.meter.warn .track2 i { background: var(--caution); }
 .meter.crit .track2 i { background: var(--warn); }
 .alert { color: var(--warn); font-weight: 600; }
 button { font: inherit; padding: 0.15rem 0.6rem; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -92,31 +90,36 @@ button { font: inherit; padding: 0.15rem 0.6rem; border: 1px solid var(--axis); 
 .dates span { flex: 1; text-align: center; }
 table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 td { border-top: 1px solid var(--grid); padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
-@media (max-width: 56rem) { .split { grid-template-columns: 1fr; } }
 @media (max-width: 40rem) { .track { grid-template-columns: 1fr; } .lane { grid-template-columns: 1fr; } .row { grid-template-columns: 4.5rem 3rem 1fr 3.5rem; } }
 """
 SCRIPT = """
 const key = "indemma-status-open";
 const open = new Set(JSON.parse(sessionStorage.getItem(key) || "[]"));
-const all = [...document.querySelectorAll("details")];
-all.forEach((d, i) => { if (open.has(i)) d.open = true;
-  d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
-const y = sessionStorage.getItem(key + "-y"); if (y) window.scrollTo(0, +y);
-const again = (full) => { sessionStorage.setItem(key + "-y", window.scrollY); location.replace(full ? "/?now" : "/"); };
-document.getElementById("refresh").addEventListener("click", () => again(true));
+const bind = () => {
+  [...document.querySelectorAll("details")].forEach((d, i) => { d.open = open.has(i);
+    d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
+  document.getElementById("refresh").addEventListener("click", () => again(true));
+};
 let left = %d;
-const told = document.getElementById("fresh");
-setInterval(() => { left -= 1; told.textContent = "refreshes in " + Math.max(left, 0) + " s";
+const again = async (full) => {
+  left = %d;
+  const reply = await fetch(full ? "/?now" : "/", { cache: "no-store" });
+  if (!reply.ok) return;
+  const fresh = new DOMParser().parseFromString(await reply.text(), "text/html");
+  const x = window.scrollX, y = window.scrollY;
+  document.body.replaceChildren(...[...fresh.body.childNodes].filter((n) => n.nodeName !== "SCRIPT"));
+  bind();
+  window.scrollTo(x, y);
+};
+bind();
+setInterval(() => { left -= 1; const told = document.getElementById("fresh");
+  if (told) told.textContent = "refreshes in " + Math.max(left, 0) + " s";
   if (left <= 0) again(false); }, 1000);
 """
 
 
 def e(text) -> str:
     return html.escape(str(text))
-
-
-def anchor(title: str) -> str:
-    return "".join(c if c.isalnum() else "-" for c in title.split("(")[0].split(":")[0].strip().lower()).strip("-")
 
 
 def fill(column: str) -> str:
@@ -129,28 +132,27 @@ def fill(column: str) -> str:
 def tiles(board: dict, now: datetime.datetime) -> str:
     counted = status_board.counts(board["records"])
     total = {c: sum(row[c] for row in counted.values()) for c in status_board.COLUMNS}
-    missing = status_board.lost(board, now)
-    lost = sum(len(v) if isinstance(v, list) else 0 for v in missing.values())
     waits = sum(len(v) for v in status_board.waits_on_user(board["records"]).values())
     week = now.timestamp() - 7 * 86400
     landed = sum(len(p["branches"]) for p in board.get("landings", []) if p["at"] >= week)
     said = [(waits, "wait on you"), (total["fixing"] + total["gate"], "tickets in work"),
             (total["package"] + total["baking"], "in a landing"), (total["shots"] + total["live"], "landed, to verify"),
-            (total["user"], "for your look"), (landed, "branches landed, 7 days"), (lost, "lost items")]
+            (total["user"], "for your look"), (landed, "branches landed, 7 days")]
     return '<div class="tiles">' + "".join(f'<div class="tile"><b>{n}</b><span>{e(label)}</span></div>' for n, label in said) + "</div>"
 
 
 def tickets(board: dict) -> str:
     counted = status_board.counts(board["records"])
     most = max((sum(row[c] for c in STAGES) for row in counted.values()), default=0) or 1
-    out = ['<section id="tickets"><h2>Tickets in flight, by stage</h2>',
-           '<div class="row dim"><span></span><span class="n">open</span><span></span><span class="n">closed</span></div>']
+    out = ['<section id="tickets"><h2>Tickets by stage</h2>',
+           '<p class="dim">In flight: only tickets with a pipeline stage. Not started: open, no stage yet.</p>',
+           '<div class="row dim"><span></span><span class="n">not started</span><span>in flight</span><span class="n">closed</span></div>']
     for kind, row in counted.items():
-        flying = sum(row[c] for c in STAGES)
+        flying = sum(1 for r in board["records"] if r["kind"] == kind and status_board.in_flight(r))
         marks = "".join(f'<i style="flex:{sum(row[c] for c in stages)};background:{fill(phase)}" title="{e(status_board.KINDS[kind])}, '
                         f'{e(phase)}: {e(", ".join(f"{c} {row[c]}" for c in stages))}"></i>'
                         for phase, stages in PHASES.items() if sum(row[c] for c in stages))
-        out.append(f'<div class="row"><span>{e(status_board.KINDS[kind])}</span><span class="n">{row["open"]}</span>'
+        out.append(f'<div class="row"><span>{e(status_board.KINDS[kind])}</span><span class="n"><i class="unstarted"></i>{row["open"]}</span>'
                    f'<div style="display:flex;align-items:center;gap:0.5rem"><div class="bar" style="width:{flying / most * 88:.1f}%">{marks}</div>'
                    f'<span class="dim">{flying}</span></div><span class="n">{row["closed"]}</span></div>')
     out.append('<div class="legend">' + "".join(
@@ -180,7 +182,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
         alerts = [f"silent for {status_board.span(minutes / 60)}"] if silent else []
         alerts += ["memory low"] if free is not None and free < MEMORY_LOW_GB else []
         alerts += ["disk nearly full: clean up (skill indemma-cleanup)"] if disk is not None and disk < DISK_LOW_GB else []
-        out.append(f'<div class="machine"><b>{e(one["machine"])}</b> <span class="dim">seen {e(status_board.span(minutes / 60))} ago; '
+        out.append(f'<div class="machine"><b>{e(one["machine"])}</b> {e(one.get("place") or "unknown")} <span class="dim">seen {e(status_board.span(minutes / 60))} ago; '
                    f'{len(one.get("sessions", []))} session(s), {len(one.get("jobs", []))} job(s)</span>')
         out.append(meter("CPU", None if load is None or not cores else load / cores * 100,
                          "no data yet" if load is None else f"load {load} of {cores} cores"))
@@ -204,12 +206,16 @@ def machines(board: dict, now: datetime.datetime) -> str:
             waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
             out.append(f'<div class="meter"><span>Godot</span><div class="track2"><i style="width:{min(100, len(godots) / limit * 100) if limit else 0:.0f}%"></i></div>'
                        f'<span class="dim">{len(godots)}{f" of {limit} slots" if limit else " running"}{e(waiting)}</span></div>')
-            out += [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
-                    for g in godots]
-        out += [f'<div class="busy-line"><b>job</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(status_board.brief(j.get("what", ""), 60))}</span></div>'
-                for j in one.get("jobs", [])]
-        if one.get("package"):
-            out.append(f'<div class="busy-line"><b>package</b> {e(status_board.brief(one["package"], 90))}</div>')
+        inside = [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
+                  for g in godots or []]
+        inside += [f'<div class="busy-line"><b>job</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(j.get("what", ""))}</span></div>'
+                   for j in one.get("jobs", [])]
+        inside += [f'<div class="busy-line"><b>package</b> {e(one["package"])}</div>'] if one.get("package") else []
+        inside += [f'<div class="busy-line"><b>queue</b> {e(line)}</div>' for line in one.get("queue", [])]
+        inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
+                   for w in one.get("worktrees", []) if w.get("dirty")]
+        out.append(f'<details><summary class="dim">{len(godots or [])} Godot(s), {len(one.get("jobs", []))} job(s), '
+                   f'{len(one.get("queue", []))} queued{", a package" if one.get("package") else ""}</summary>{"".join(inside) or "nothing running"}</details>')
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
@@ -217,18 +223,31 @@ def machines(board: dict, now: datetime.datetime) -> str:
     return "".join(out)
 
 
+def backlog_item(ticket: dict) -> str:
+    return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{e(ticket["id"])}</span> '
+            f'<b>{e(ticket.get("priority", "?"))}</b> {e(status_board.brief(ticket.get("title", "").removeprefix(ticket["id"]).lstrip(" —:"), 90))} '
+            f'<span class="dim">· {e(ticket["column"])}</span></div>')
+
+
 def sessions(board: dict, now: datetime.datetime) -> str:
     found = status_board.sessions_of(board)
     busy = sum(1 for one in found if one.get("status") == "busy")
-    out = [f'<section id="sessions"><h2>Sessions: {len(found)} open, {busy} working</h2><div class="cards">']
-    for one in sorted(found, key=lambda s: (s.get("status") != "busy", s.get("name") or "")):
+    out = [f'<section id="sessions"><h2>Sessions: {len(found)} open, {busy} working</h2>',
+           '<p class="dim">Topic from the session\'s hello, else the goals page\'s Who column; backlog: its open tickets '
+           '(owner field, else the tracks whose Who names it), by priority then stage. Open one for the whole backlog.</p><div class="cards">']
+    for one in sorted(found, key=lambda s: (s.get("status") != "busy", s["place"], s.get("name") or "")):
+        items, shown = one["backlog"], status_board.BACKLOG_SHOWN
         last, note = one.get("last"), one.get("note")
-        role = " ".join(x for x in (one.get("role", ""), ", ".join(one.get("topics", []))) if x) or "role not said (tools/status.py hello)"
-        doing = (f'{last["kind"]} {last.get("ticket") or ""} {last.get("branch") or ""} ({status_board.clock(last["at"])})'
-                 if last else "no event from its tools yet")
-        out.append(f'<div class="card"><span class="dot {e(one.get("status", ""))}"></span><b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
-                   f'<span class="dim">{e(one.get("status", "?"))}, {e(one["machine"])}</span><br><span class="dim">{e(role)}</span><br>'
-                   f'last: {e(doing)}' + (f'<br>note: {e(status_board.brief(note.get("text", ""), 140))}' if note else "") + "</div>")
+        more = f'<div class="dim">+{len(items) - shown} more</div>' if len(items) > shown else ""
+        whole = "".join(backlog_item(t) for t in items) or '<div class="dim">backlog unknown</div>'
+        extra = ([f'last event: {e(last["kind"])} {e(last.get("branch") or "")} ({e(status_board.clock(last["at"]))})'] if last else []) + \
+                ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
+                [f'role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
+        out.append(f'<details class="card"><summary><span class="dot {e(one.get("status", ""))}"></span><b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
+                   f'<span class="dim">{e(one.get("status", "?"))} · {e(one["place"])} ({e(one["machine"])})</span>'
+                   f'<div><b>topic</b> {e(one["topic"])}</div><div><b>now</b> {e(status_board.brief(one["current"], 100))}</div>'
+                   f'<div><b>backlog</b> {len(items) if items else "unknown"}</div>{"".join(backlog_item(t) for t in items[:shown])}{more}</summary>'
+                   f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}</div></details>')
     if not found:
         out.append('<div class="card dim">no session in a snapshot yet</div>')
     out.append("</div></section>")
@@ -282,16 +301,16 @@ def tracks(board: dict, now: datetime.datetime) -> str:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
     if not goals:
         out += [line(topic) for topic in topics]
-    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
+    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e("not started" if c == "open" else c)}</span>' for c in ("open", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
 
 
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
-    out = ['<section id="landing"><h2>Landings and queue</h2><p class="dim">In progress with how long it runs, waiting with how long '
-           f'it waits, the last {status_board.LANDED_SHOWN} landed.</p>']
-    for part, css in (("in progress", "now"), ("waiting", "waiting"), ("landed", "landed")):
+    out = ['<section id="landing"><h2>Landings and queue</h2><p class="dim">Waiting with how long it waits, in progress with how long '
+           f'it runs, the last {status_board.LANDED_SHOWN} landed.</p>']
+    for part, css in (("waiting", "waiting"), ("in progress", "now"), ("landed", "landed")):
         out.append(f'<h3>{e(part)}: {len(found[part])}</h3><div class="glass">')
         out += [f'<div class="{css} {e(one["kind"])}"><b>{e(status_board.span(one["hours"]))}</b> {e(one["kind"])} · {e(one["session"])} · '
                 f'{e(" ".join(one["tickets"]) or "no ticket")} <span class="dim">{e(one["about"])} · track {e(one["track"])} · '
@@ -341,37 +360,33 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     out.append("<h3>The last landings: what changed, and the tickets</h3><table>")
     for package in reversed(found[-rows:]):
         when = datetime.datetime.fromtimestamp(package["at"]).astimezone().strftime("%m-%d %H:%M")
+        changes = package.get("changes", [])
         out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "text")}</b> <span class="dim">{e(package["sha"][:10])}</span></td>'
-                   f'<td>{"<br>".join(e(c) for c in package.get("changes", [])) or e(", ".join(package["branches"]))}'
-                   f'<br><span class="dim">{e(" ".join(package["tickets"]))}</span></td></tr>')
+                   f'<td><details><summary>{e(changes[0] if changes else ", ".join(package["branches"]))}'
+                   f'{f" <span class=dim>+{len(changes) - 1} more</span>" if len(changes) > 1 else ""}</summary>'
+                   f'<div class="info">{"<br>".join(e(c) for c in changes[1:])}<br><b>branches</b> {e(", ".join(package["branches"]))}'
+                   f'<br><b>tickets</b> {e(" ".join(package["tickets"]) or "none")}</div></details></td></tr>')
     if not found:
         out.append('<tr><td class="dim">no landing in this time</td></tr>')
     out.append("</table></section>")
     return "".join(out)
 
 
-def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 12,
-         collected: datetime.datetime | None = None) -> str:
-    found = status_board.blocks(board, now, since, rows)
-    head, rest = found[0][1], found[1:]
-    drawn = ("machines", "waits-on-you", "tickets", "tracks", "landing", "sessions", "landings")
-    rest = [(title, said) for title, said in rest if not title.startswith(("waits on you", "tickets", "machines"))]
+def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None) -> str:
+    head = status_board.lines(board, now, rows)[:1 + len(board["notes"])]
+    drawn = ("machines", "waits-on-you", "tickets", "landing", "sessions", "tracks", "landings")
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            "<title>Indemma status</title>", f"<style>{STYLE}</style></head><body>",
-           f"<header><h1>{e(head[0]) if head else 'Indemma status'}</h1><nav>"]
+           f"<header><h1>{e(head[0])}</h1><nav>"]
     out += [f'<a href="#{name}">{name}</a>' for name in drawn]
-    out += [f'<a href="#{anchor(title)}">{e(title.split("(")[0].split(":")[0].strip())}</a>' for title, _ in rest]
     age = f"tickets and branches read {int((now - collected).total_seconds())} s ago; " if collected else ""
     out.append(f'</nav><span class="dim">{age}<span id="fresh">refreshes every {RELOAD_SECONDS} s</span></span> '
                '<button id="refresh" type="button">Refresh now</button></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
-    out += [machines(board, now), tiles(board, now), waits(board), tickets(board),
-            f'<div class="split">{tracks(board, now)}{glass(board, now)}</div>', sessions(board, now), landings(board, now, rows)]
-    for title, said in rest:
-        kind = ' class="lost"' if title.startswith("lost") else ""
-        out.append(f'<section id="{anchor(title)}"{kind}><h2>{e(title)}</h2><pre>{e(chr(10).join(said))}</pre></section>')
-    out.append(f"<script>{SCRIPT % RELOAD_SECONDS}</script></body></html>")
+    out += [machines(board, now), tiles(board, now), waits(board), tickets(board), glass(board, now), sessions(board, now), tracks(board, now),
+            landings(board, now, rows)]
+    out.append(f"<script>{SCRIPT % (RELOAD_SECONDS, RELOAD_SECONDS)}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
@@ -389,7 +404,7 @@ class Source:
                 self.board, self.made = (now, self.collect()), None
             if not self.made or (now - self.made[0]).total_seconds() >= self.quick:
                 board = self.live(self.board[1]) if self.live else self.board[1]
-                self.made = (now, page(board, now, now - datetime.timedelta(hours=SINCE_HOURS), self.rows, collected=self.board[0]))
+                self.made = (now, page(board, now, self.rows, collected=self.board[0]))
             return self.made[1]
 
 

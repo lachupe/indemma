@@ -74,7 +74,8 @@ static func room_fields(materials: Array[ShaderMaterial], fields: Texture2DArray
 
 static func fields_of(grounds: Image, roads: Image, offsets: Image, loaded: WorldSurfaceScript) -> Texture2DArray:
 	var layers: Array[Image] = [grounds, roads, offsets]
-	layers.append_array(CoverCells.of(loaded.cover_image, loaded.width, loaded.height))
+	var cells: Array[Image] = loaded.cover_cells if not loaded.cover_cells.is_empty() else CoverCells.of(null, loaded.width, loaded.height)
+	layers.append_array([cells[CoverCells.BASE], cells[CoverCells.REGION]])
 	var fields := Texture2DArray.new()
 	fields.create_from_images(layers)
 	return fields
