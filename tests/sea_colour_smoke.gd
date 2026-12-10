@@ -146,8 +146,8 @@ func sea_beside_checks(catalogue: MapCatalogue) -> void:
 				cell, water, sea])
 
 func palette_checks(catalogue: MapCatalogue) -> void:
-	var inputs: LandInputsFile = LandInputsFile.open(BakeFolder.of_map(catalogue))
-	if inputs == null:
+	var inputs: LandInputsFile = LandInputsFile.of(catalogue)
+	if not inputs.loaded():
 		check(false, "the map's release has its land inputs")
 		return
 	var world: Color = inputs.palette["deep_sea_color"]

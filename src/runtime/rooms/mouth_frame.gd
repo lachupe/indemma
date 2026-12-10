@@ -24,12 +24,7 @@ const FRAME_DARK_SHARE: float = 0.45
 const FRAME_DARK_LEAST: float = 0.25
 ## How far under the door's floor the dark panel reaches, so that no land or sill between floor points shows under it (a raised sill).
 const DARK_UNDER: float = 0.4
-## The pale faces whose own stone a frame model takes (the land shader's face colours, world_terrain.gdshader face_families(): chalk,
-## ice); every other face (clay, sandstone, cut bank, rock) gives the rock of the place, ROCK_TONE or the region's (FIX.517: a mouth cut
-## into a sandstone or clay side was drawn in that face's ochre, 68 of 176 mouths orange or brown in grey rock; the user, 2026-11-14:
-## "We do not have orange mountains"). A frame model is the rock round the opening, whatever earth the side round it is.
 const PALE_TONES: Dictionary = {"chalk": Color(0.76, 0.75, 0.70), "ice": Color(0.74, 0.82, 0.87)}
-const ROCK_TONE: Color = Color(0.384, 0.384, 0.369)
 ## The most saturation (HSV) a mouth's tone keeps: muted, as the region rocks are (data/overlays/regions.json, 0.03 to 0.18); a region
 ## rock past it is pulled toward its own brightness until it is within (muted()). The frame and its dark take it.
 const MUTED_MOST: float = 0.2
@@ -72,15 +67,11 @@ static func mouth_model(path: String) -> bool:
 ## The kind of the frame models of dressed stone (bake/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
 
-## The colour a mouth's frame and its dark are drawn in: the rock of the place (the region's, MapOverlay.land_of() "rock",
-## FEAT.91 package 14, else ROCK_TONE), or the pale stone of a chalk or ice face (`frame`'s "family", CaveMouth.frame_of(): heights.json
-## `faces` of the room outside at the way's side); a dressed frame (DRESSED_KIND) always the rock. Never past MUTED_MOST. An earth body's
-## mouth (`_rocky` false) has the same rock round its opening: the frame model is rock.
 static func tone_of(frame: Dictionary, _rocky: bool, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
 	var family: String = str(frame.get("family", ""))
 	if DRESSED_KIND in (row_of(str(frame.get("model", ""))).get("kinds", []) as Array):
-		family = "rock"     # dressed granite stays stone grey on a bank or a sandstone knoll (71268 W came out orange)
-	var tone: Color = PALE_TONES.get(family, ROCK_TONE)
+		family = "rock"
+	var tone: Color = PALE_TONES[family] if PALE_TONES.has(family) else LandInputsFile.rock_of(catalogue)
 	var room: String = str(frame.get("room", ""))
 	if not PALE_TONES.has(family) and catalogue != null and overlay != null and catalogue.rooms.has(room):
 		var land: Dictionary = overlay.land_of(catalogue, room)

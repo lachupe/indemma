@@ -141,7 +141,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_land_catalogue = window.catalogue
 	var made: Dictionary = _pictures if not _pictures.is_empty() and _pictures["surface"] == surface else {}
 	_pictures = {}
-	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.open(surface.bake_dir)
+	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.loaded_of(window.catalogue)
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
 	FrameBudget.begin(&"terrain.settled")
@@ -765,10 +765,10 @@ var land_texture: Texture2DArray
 var country: Image
 var _pictures: Dictionary = {}
 
-static func land_pictures(loaded: WorldSurfaceScript) -> Dictionary:
+static func land_pictures(loaded: WorldSurfaceScript, catalogue: MapCatalogue) -> Dictionary:
 	if loaded == null or not loaded.loaded:
 		return {}
-	return {"surface": loaded, "inputs": LandInputsFile.open(loaded.bake_dir), "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
+	return {"surface": loaded, "inputs": LandInputsFile.loaded_of(catalogue), "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made

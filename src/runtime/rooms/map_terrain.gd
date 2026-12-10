@@ -420,7 +420,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		if cliff_sides != Vector4.ZERO:
 			material.set_shader_parameter("cliff_sides", cliff_sides)
 			material.set_shader_parameter("cliff_spans", span_vectors(cliff[1]))
-			material.set_shader_parameter("cliff_rock", CLIFF_ROCK)
+			material.set_shader_parameter("cliff_rock", LandInputsFile.rock_of(catalogue))
 	if height == 0.0 and roads and not room.ground_across.is_empty():
 		material.set_shader_parameter("cell_blend", true)
 		material.set_shader_parameter("cell_grounds", room.ground_across)
@@ -828,8 +828,6 @@ static func with_skirt(parts: Array[Rect2], dims: Vector2) -> Array[Rect2]:
 	return grown
 
 const INNER_LEVEL: float = 0.5
-
-const CLIFF_ROCK := Color("62625e")
 
 static func inner_floors(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var layout: MapLayout = catalogue.layout

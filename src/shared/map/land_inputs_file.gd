@@ -4,6 +4,9 @@ extends RefCounted
 const FILE: String = "land_inputs.bin"
 const FORMAT: String = "land_inputs"
 const VERSION: int = 1
+const HELD: StringName = &"land_inputs"
+const ROCK: String = "rock_color"
+const WRITER: String = "bake/land_inputs.py"
 
 var west: int = 0
 var north: int = 0
@@ -15,13 +18,32 @@ var _country := PackedByteArray()
 var _rock := PackedByteArray()
 var _owned := PackedByteArray()
 
+static func of(catalogue: MapCatalogue) -> LandInputsFile:
+	if catalogue == null:
+		return LandInputsFile.new()
+	var held: Variant = catalogue.derived_get(HELD, 0)
+	if held is LandInputsFile:
+		return held
+	var made: LandInputsFile = open(BakeFolder.of_map(catalogue))
+	return catalogue.derived_keep(HELD, 0, made if made != null else LandInputsFile.new()) as LandInputsFile
+
+static func rock_of(catalogue: MapCatalogue) -> Color:
+	return of(catalogue).palette.get(ROCK, Color.BLACK) as Color
+
+static func loaded_of(catalogue: MapCatalogue) -> LandInputsFile:
+	var held: LandInputsFile = of(catalogue)
+	return held if held.loaded() else null
+
 static func open(folder: String) -> LandInputsFile:
 	var made := LandInputsFile.new()
-	var why: String = made.read(folder.path_join(FILE))
+	var why: String = made.read(folder.path_join(FILE)) if not folder.is_empty() else "the map has no bake folder"
 	if not why.is_empty():
-		push_warning("LandInputsFile: %s: %s" % [folder.path_join(FILE), why])
+		push_error("LandInputsFile: %s: %s (%s)" % [folder.path_join(FILE), why, WRITER])
 		return null
 	return made
+
+func loaded() -> bool:
+	return width > 0 and height > 0
 
 func read(path: String) -> String:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)

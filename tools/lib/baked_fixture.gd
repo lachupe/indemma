@@ -11,6 +11,8 @@ const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_de
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
+const UNBAKED_CODE: Array[String] = ["res://tools/lib/baked_fixture.gd", "res://src/shared/map/land_inputs_file.gd"]
+const MADE_UP_ROCK := Color(0.45, 0.41, 0.36)
 
 
 static func folder_for(name: String) -> String:
@@ -25,6 +27,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	var laid_out: String = layout_file(laid.catalogue, folder)
 	if not laid_out.is_empty():
 		return laid_out
+	_write_land_inputs(folder.path_join(LandInputsFile.FILE))
 	var wrote: String = OverlayBake.write(laid.overlay, laid.catalogue, folder)
 	if not wrote.is_empty():
 		return wrote
@@ -135,10 +138,24 @@ static func _write_rows(name: String, text: String, made: String) -> void:
 
 static func unbaked_folder() -> String:
 	var files: Array[String] = []
-	files.assign(ROWS_CODE)
+	files.assign(ROWS_CODE + UNBAKED_CODE)
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("unbaked-" + _key_of(files))
 	_write_rows(BakedRooms.NAME, JSON.stringify({BakedRooms.TABLE: {}}), WorldPack.twin_of(folder.path_join(BakedRooms.NAME)))
+	_write_land_inputs(folder.path_join(LandInputsFile.FILE))
 	return folder
+
+
+static func _write_land_inputs(made: String) -> void:
+	if FileAccess.file_exists(made):
+		return
+	DirAccess.make_dir_recursive_absolute(made.get_base_dir())
+	var making: String = made + "-%d" % OS.get_process_id()
+	var file := FileAccess.open_compressed(making, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(),
+		"palette": {LandInputsFile.ROCK: MADE_UP_ROCK}, "country": PackedByteArray(), "rock": PackedByteArray(),
+		"owned": PackedByteArray(), "plate_cuts": []})
+	file.close()
+	DirAccess.rename_absolute(making, made)
 
 
 static func room_rows(catalogue: MapCatalogue, rooms_table: Dictionary) -> BakedRooms:
@@ -240,6 +257,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if not table is Dictionary or edge_file == null:
 		return "the made-up map's edge table cannot be read: " + edge_folder
 	catalogue.bake_folder = edge_folder
+	_write_land_inputs(edge_folder.path_join(LandInputsFile.FILE))
 	BakedEdges.install(catalogue, edge_file)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -257,6 +275,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		_settle(making, folder)
 	WorldPack.forget()
 	catalogue.bake_folder = folder
+	_write_land_inputs(folder.path_join(LandInputsFile.FILE))
 	BakedEdges.install(catalogue, edge_file)
 	WayRecords.forget(catalogue)
 	if catalogue.has_meta(WayRecords.OURS):

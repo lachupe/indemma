@@ -36,8 +36,15 @@ hold no LandInputsFile).
 ## Handoff / resume
 
 Updated: 2026-12-10
-Commit: feat/land-inputs-baked
-Implemented: nothing (record only)
-Validation: none
-Next action: give tone_of() the palette (LandInputsFile or a shared palette holder set at load), delete ROCK_TONE
-Blockers / unverified: none
+Commit: fix/1057-rock-tone
+Implemented: LandInputsFile.of(catalogue) is the one opener of land_inputs.bin for a map, held in the catalogue's memo and read once
+per map load (on the loader's thread through WorldTerrain.land_pictures(surface, catalogue)); WorldTerrain takes that same object.
+LandInputsFile.rock_of(catalogue) gives the palette's region-less rock; MouthFrame.tone_of() and MapTerrain's cliff rock read it,
+MouthFrame.ROCK_TONE and MapTerrain.CLIFF_ROCK deleted. A missing file is one error line per map load naming bake/land_inputs.py, the
+rock then black. Made-up maps read a made-up land_inputs.bin the test fixture writes into their bake folder (BakedFixture: the unbaked
+folder, the ways and baked folders). land.palette forbids the rock's literal in src/ and LandInputsFile.open() outside its file.
+Validation: tests/test_fact_owners.py, tests/test_land_inputs.py pass; Godot smokes not run yet (cave_mouths_smoke, scripts_compile_smoke,
+architecture_smoke, terrain_smoke, drawn_ground_smoke, sea_colour_smoke, entrances_smoke, local_spaces_synthetic_smoke, demo_studio_smoke).
+Next action: run the smokes, land.
+Blockers / unverified: shader uniform defaults (land_vertex.gdshaderinc rock_color, horizon_relief.gdshader RELIEF_ROCK) still hold the
+rock's value; facts.py scans no shaders. The demo studio's made-up map has no bake folder: its cliffs or mouths, if any, draw black with the error line.

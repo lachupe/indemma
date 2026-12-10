@@ -268,14 +268,27 @@ func tones_muted() -> void:
 	var doc: Variant = JsonFile.cached(MouthFrame.MOUTH_FRAMES)
 	for row: Variant in ((doc as Dictionary).get("frames", []) as Array) if doc is Dictionary else []:
 		models.append(str((row as Dictionary).get("id", "")))
+	var map := MapCatalogue.new()
+	var rock: Color = LandInputsFile.rock_of(map)
+	check(LandInputsFile.of(map).palette.has(LandInputsFile.ROCK), "the made-up map's land inputs carry the palette's rock")
 	var loud: Array[String] = []
 	for family: String in ["", "rock", "clay", "sandstone", "bank", "chalk", "ice", "unknown"]:
 		for model: String in models:
 			for rocky: bool in [true, false]:
-				var tone: Color = MouthFrame.tone_of({"family": family, "model": model}, rocky, null, null)
+				var tone: Color = MouthFrame.tone_of({"family": family, "model": model}, rocky, map, null)
 				if tone.s > MouthFrame.MUTED_MOST + 0.005:
 					loud.append("%s/%s/%s %s" % [family, model, rocky, tone.to_html(false)])
 	check(loud.is_empty(), "every cave mouth's tone is muted rock, never a face's ochre: %s" % [loud.slice(0, 6)])
+	var shade: Color = MouthFrame.muted(rock) * MouthFrame.TONE_SHADE
+	var drawn: Color = MouthFrame.tone_of({"family": "rock"}, true, map, null)
+	check(drawn.is_equal_approx(Color(shade.r, shade.g, shade.b)), "a rock face's mouth takes the palette's rock: %s from %s" % [drawn.to_html(false), rock.to_html(false)])
+	var other := MapCatalogue.new()
+	var given := LandInputsFile.new()
+	given.palette = {LandInputsFile.ROCK: Color(0.30, 0.34, 0.31)}
+	other.derived_keep(LandInputsFile.HELD, 0, given)
+	var moved: Color = MouthFrame.tone_of({"family": "sandstone"}, true, other, null)
+	var wanted: Color = MouthFrame.muted(given.palette[LandInputsFile.ROCK] as Color) * MouthFrame.TONE_SHADE
+	check(moved.is_equal_approx(Color(wanted.r, wanted.g, wanted.b)), "another palette's rock moves the mouths with it: %s" % [moved.to_html(false)])
 	var rocks: Array[String] = ["#b5652e", "#a0522d"]
 	var regions: Variant = JsonFile.cached("res://data/overlays/regions.json")
 	for kind: String in ["regions", "areas"]:

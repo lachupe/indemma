@@ -30,7 +30,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = world["catalogue"]
 	layout = catalogue.layout
 	var surface: WorldSurfaceScript = world["surface"]
-	inputs = LandInputsFile.open(surface.bake_dir) if surface != null else null
+	inputs = LandInputsFile.loaded_of(catalogue)
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	stand_shells(catalogue, world["overlay"], holder)

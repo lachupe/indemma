@@ -8435,16 +8435,42 @@
    "owner": "bake/land_inputs.py:palette",
    "record": "land_inputs.bin `palette`",
    "readers": [
-    "src/shared/map/land_inputs_file.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/mouth_frame.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/shared/map/land_inputs_file.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "62625e|0\\.384, ?0\\.384, ?0\\.369",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1057 (the mouths' ROCK_TONE and the cliffs' CLIFF_ROCK read the shipped palette's rock, LandInputsFile.rock_of())"
+    },
+    {
+     "pattern": "LandInputsFile\\.open\\(",
+     "allow": [
+      "src/shared/map/land_inputs_file.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1057 (LandInputsFile.of(catalogue): the one opener of land_inputs.bin, held in the catalogue's memo)",
+     "paths": [
+      "src/*",
+      "tools/*.gd",
+      "tools/*/*.gd"
+     ]
+    }
+   ],
    "guards": [
+    "tests/cave_mouths_smoke.gd",
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/test_land_inputs.py (the overlay colour and its turn reach the palette)",
-   "ticket": "PERF.62 (piece A, inputs baked)",
+   "drawn_check": "tests/test_land_inputs.py (the overlay colour and its turn reach the palette) and tests/cave_mouths_smoke.gd (a mouth's rock tone follows the palette in the map's land inputs)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.1057",
    "state": "open"
   },
   {
