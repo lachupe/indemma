@@ -24,7 +24,7 @@ extends "res://tests/test_support.gd"
 #   e  the real map with a grid made of today's heights, four times finer: floor_of() of a room is at() at its middle and
 #      heights.json's floor off storey 0 (a made-up entry); 50 rooms' floor meshes (MapTerrain.relief_arrays() over
 #      TerrainFacts.relief_of() and land_edge()) have each vertex at at(); the ways up and down of the block stand
-#      within 0.3 of the ground under them (their recorded foot, WayShape.foot_of()).
+#      within 0.3 of the ground under them (their recorded foot, WayShape.foot_of(), against GroundHeight.drawn_floor()).
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -724,8 +724,6 @@ func part_e(map_path: String) -> void:
 			if way.is_empty() or WayShape.arrow_only(way) or way.has("border") \
 					or str(way.get("way", "")) == "water" or (way.get("at", []) as Array).size() >= 3:
 				continue
-			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
-			var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 			var floor_y: float = WayShape.foot_of(way)
 			if str(way.get(WayShape.FOOT_BY, "")) != WayShape.FOOT_LAND:
 				other += 1
@@ -736,7 +734,7 @@ func part_e(map_path: String) -> void:
 				for j: int in range(5):
 					var local := Vector3(rect.position.x + rect.size.x * i / 4.0, 0.0, rect.position.y + rect.size.y * j / 4.0)
 					var at: Vector3 = WayShape.in_room(direction, way, local)
-					low = minf(low, GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z)))
+					low = minf(low, layout.ground.drawn_floor(id, at))
 			ways += 1
 			if absf(floor_y - low) > 0.3:
 				out_of.append("%s %s %.2f" % [id, direction, floor_y - low])

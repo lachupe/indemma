@@ -10,8 +10,8 @@ extends "res://tests/test_support.gd"
 # On the real map, the shipped layers:
 #   - map-wide, every way up or down placed in a room of open country (not indoors, not a miniature's or a space's
 #     room; not open water, a slope, a ledge or a way on a side, which are laid on the ground by their own rules; not
-#     the upper end of a facing pair, an arrow only): the drawn ground (GroundHeight.room_drawn_at() over the room's
-#     relief and land edge, as DrawnGround.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
+#     the upper end of a facing pair, an arrow only): the drawn ground (GroundHeight.drawn_floor(), the one reader
+#     the bake seats a way's foot on and DrawnGround reads) sampled on a 5 by 5
 #     grid over the way's footprint (a way down: the opening it cuts, WayShape.hole(); a way up: WayShape.footprint()),
 #     against the floor the way is built on (its recorded foot, WayShape.foot_of()). PROUD: the floor more than PROUD over the
 #     lowest ground under it, so its lining or its frame stands out of the land. BURIED: the ground more than BURIED
@@ -50,7 +50,7 @@ func footprint(direction: String, way: Dictionary) -> Rect2:
 	return WayShape.hole(way) if direction == "down" else WayShape.footprint(way)
 
 ## The lowest and highest drawn ground over `rect` of the way's frame, in the room's frame.
-func ground_span(relief: PackedFloat32Array, edge: PackedFloat32Array, direction: String, way: Dictionary, rect: Rect2) -> Vector2:
+func ground_span(ground: GroundHeight, id: String, direction: String, way: Dictionary, rect: Rect2) -> Vector2:
 	var low: float = INF
 	var high: float = -INF
 	for i: int in range(SAMPLES):
@@ -58,7 +58,7 @@ func ground_span(relief: PackedFloat32Array, edge: PackedFloat32Array, direction
 			var local := Vector3(rect.position.x + rect.size.x * i / (SAMPLES - 1.0), 0.0,
 				rect.position.y + rect.size.y * j / (SAMPLES - 1.0))
 			var at: Vector3 = WayShape.in_room(direction, way, local)
-			var y: float = GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z))
+			var y: float = ground.drawn_floor(id, at)
 			low = minf(low, y)
 			high = maxf(high, y)
 	return Vector2(low, high)
@@ -101,9 +101,7 @@ func run() -> void:
 			if not held(catalogue, overlay, layout, id, way):
 				continue
 			ways += 1
-			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
-			var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
-			var span: Vector2 = ground_span(relief, edge, direction, way, footprint(direction, way))
+			var span: Vector2 = ground_span(layout.ground, id, direction, way, footprint(direction, way))
 			var floor_y: float = WayShape.foot_of(way)
 			var cell: Vector3i = layout.cell_of(id)
 			var row: Dictionary = {"id": id, "direction": direction, "kind": str(way.get("way", "")), "door": bool(way.get("way_door", false)),

@@ -224,6 +224,14 @@ six. ground_height_smoke part e: room floors now come from the baked layout (Gro
 trial bake the check reads the data's own fine grid (made-up only where the data has none), and the upstairs entry check reads
 baked_floor(), the function that reads the entry, on a room no atop, deck or fixed floor decides.
 
+Slice 5 (2026-12-10, pkg22-r3 reds): a way's land foot is seated on GroundHeight.drawn_floor(), the one reader of the drawn ground
+in a room (the world field for a surfaced room, its relief and land edge otherwise; DrawnGround's surfaced branch calls the same
+surfaced_floor()), and only where the room has relief, as the old runtime sink did. Before, the bake read TerrainFacts' relief, which
+is empty for the block's surfaced grid floors, so they got no land foot. ways_on_ground_smoke and ground_height_smoke part e read the
+same drawn_floor(). Probe on main's bake: 419 sunk ways get land feet, 757 stay on their plane; the block's holes are land, 112485
+(no relief) is not. 112485's stairwell overlapped the people spots: WayRules.inside_stand now keeps the spot RoomWays.clear_of_people()
+refuses, the check RoomWays.fits() already made.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
