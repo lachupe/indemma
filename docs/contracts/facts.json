@@ -8783,6 +8783,41 @@
    "state": "open"
   },
   {
+   "id": "cover.edge_pull",
+   "sees": "how a wood thins toward its soft sides: the pull at a point of the land (1 on the line, falling over the across edge kind's band, grained and wandered as the ground's own edge) and the edge kind it looks into (open, road, brush, water; a bank by the unwandered shore); trees and undergrowth stand by SideFalloff.keep() of it, so the pieces thin where the ground turns",
+   "stage": "bake: ground field",
+   "owner": "bake/cover_field.py:edge_pull",
+   "record": "ground_field.bin (the field's pull picture, FIELD_PULL_AT)",
+   "readers": [
+    "src/runtime/world/ground_field_file.gd",
+    "src/runtime/world/side_falloff.gd",
+    "src/runtime/rooms/side_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(WARP_TABLE|EDGE_GRAIN_AMP|EDGE_GRAIN_SCALE)\\b",
+     "allow": [
+      "src/shared/map/cover_codecs.gd",
+      "src/runtime/world/shaders/cover_codecs.gdshaderinc",
+      "bake/cover_codecs.py",
+      "bake/cover_field.py",
+      "tools/gen_cover_codecs.py"
+     ],
+     "known": [],
+     "removed_by": "PERF.94"
+    }
+   ],
+   "guards": [
+    "tests/test_cover_field.py",
+    "tests/side_falloff_smoke.gd",
+    "tests/test_cover_bin_readers.py"
+   ],
+   "drawn_check": "tests/side_falloff_smoke.gd room_reads_the_field() (a room beside a road reads the baked pull: it meets 1 at the soft side with the road's kind, 0 in its far corner, and on a field point the pull is the point's own)",
+   "ticket": "PERF.94",
+   "state": "settled"
+  },
+  {
    "id": "surface.rank",
    "sees": "two surfaces at one walked height never flicker: every layer that may lie there (the world's land, a frame's land, a space's foot ground, an instance's surround ground, a room's plate, a pad, a deck, a way's piece, a well's lining, a prop's base, water, the cave shell's floor, an instance's apron, the place cover, the trodden track) stands on one rank of one separation step over the walked floor, the world's land LAND_UNDER under every plate and a plate eased onto it EASE_OVER_LAND over it",
    "stage": "shared numbers",
