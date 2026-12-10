@@ -682,18 +682,63 @@ class Rules(unittest.TestCase):
                         & (-middle[:, 2] > (y0 + 0.25) * R.CELL) & (-middle[:, 2] < (y1 - 0.25) * R.CELL) & (middle[:, 1] > 0.15)
                     self.assertFalse(over.any(), "%s: the shell's %s stands over the outside cell" % (what, name))
 
+    def test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown(self):
+        from bake import frame_land
+        from bake.cave_shell.field import MOUTH_REACH
+        from bake.tools import cave_shell_census as C
+
+        for side, flag in (("east", "secret"), ("south", "hidden"), ("west", "secret"), ("north", "hidden")):
+            with self.subTest(side=side, flag=flag):
+                cave = room(1, 10, 10)
+                p = place([cave])
+                direction = R.STEP[side]
+                p.secrets = [(cave.id, direction, side, "99")]
+                rows = frame_row(cave)
+                edges = [dict(way_edge(cave.id, side, "99"), discovery={flag: True})]
+                self.assertEqual(frame_land.frame_ways_out(rows, edges), [(cave.id, side)])
+                R.stand_outside(p, rows, edges)
+
+                main = StoreyField(p, 0)
+                tiles = C.from_parts(mesh.build(main))
+                [(key, row, raw)] = secrets.patches(p, 0, main=main)
+                self.assertEqual(key, f"{cave.id}:{side}")
+                rect = row["rect"]
+                patch = {batch: (v, t.reshape(-1, 3)) for batch, (v, _, t, _) in packing.unpack_tile(raw).items()}
+                rest = C.keep(tiles, C.in_rects([rect]))
+                self.assertEqual(C.seam_gaps(rect, patch, rest), [])
+
+                dx, dy = direction
+                sx, sy = R.side_point(cave, direction)
+                cx, cy = cave.centre
+                x, z = sx + dx * MOUTH_REACH, -(sy + dy * MOUTH_REACH)
+                self.assertLessEqual(rect[0], x)
+                self.assertLessEqual(x, rect[2])
+                self.assertLessEqual(rect[1], z)
+                self.assertLessEqual(z, rect[3])
+                floor, _ = patch[C.FLOOR]
+                self.assertGreater(np.max((floor[:, 0] - sx) * dx + (-floor[:, 2] - sy) * dy), 0.0)
+
+                start = (cx, 1.2, -cy)
+                end = (x + dx, 1.2, z - dy)
+                walls = (C.WALLS, C.HIGH, C.RIM_CAP)
+                self.assertTrue(any(segment_hits(start, end, *tiles[name]).any() for name in walls if name in tiles))
+                for shown in (rest, patch):
+                    for name in walls:
+                        if name in shown:
+                            self.assertFalse(segment_hits(start, end, *shown[name]).any(), name)
+
     def test_a_way_with_nothing_across_stays_blind(self):
-        cave, kept = room(1, 10, 10), R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
-        hidden = dict(way_edge("1", "west", "98"), discovery={"secret": True})
+        cave, kept = room(1, 10, 10), R.Room("2", "Hall", "INDOORS", 10.25, 9.25, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
+        hidden = dict(way_edge("1", "south", "98"), discovery={"secret": True})
         p = place([cave, kept])
-        p.stubs += [("1", R.STEP["east"], "portal", "99"), ("1", R.STEP["south"], "open", "97")]
+        p.stubs += [("1", R.STEP["east"], "portal", "99"), ("1", R.STEP["west"], "open", "97")]
         R.stand_outside(p, dict(frame_row(cave), **frame_row(kept)), [way_edge("1", "east", "99"), hidden])
-        self.assertEqual(p.outside, {}, "a way out whose outside cell a room of the frame holds, a hidden way: no outside cell")
-        for other, side in (("99", "east"), ("97", "south"), ("98", "west")):
+        self.assertEqual(p.outside, {})
+        for other, side in (("99", "east"), ("97", "west"), ("98", "south")):
             self.assertEqual(R.end_of(p, "1", other, R.STEP[side]), R.OUT_END, side)
         f = StoreyField(p, 0)
         (cx, cy), (hx, hy) = cave.centre, cave.half
-        self.assertGreater(float(f(np.array([cx]), np.array([cy - hy - STUB_PAST - 1.0]))[0]), 0.0, "the blind way south ends in rock")
+        self.assertGreater(float(f(np.array([cx - hx - STUB_PAST - 1.0]), np.array([cy]))[0]), 0.0, "the blind way west ends in rock")
 
     def test_an_outside_cell_never_overlaps_a_frame_room(self):
         from bake import frame_land

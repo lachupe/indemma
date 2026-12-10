@@ -447,7 +447,6 @@ class StoreyField:
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
         self.stubs = [(place.rooms[k], d, w, o) for k, d, w, o in place.stubs if k in ids]
-        self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in self.stubs if R.end_of(place, r.id, o, d) == R.OPEN_END]
         self.ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
         self.blocks = blocks(place, self.members)
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
@@ -457,7 +456,7 @@ class StoreyField:
         self.collars = collars(place, storey)
         self.kept_collars = collars(place, storey, kept=True)
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
-        self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
+        self.lines += [mouth_line(r, d) for r, d, _w, o in self.stubs if self.end(r, o, d) == R.OPEN_END]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
@@ -469,6 +468,7 @@ class StoreyField:
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
+        self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
 

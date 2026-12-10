@@ -65,10 +65,6 @@ def clip_side(poly, axis, value, below):
 
 
 def crop(parts, box, far):
-    """`parts` cut exactly to `box`, run LAP past it but at its far edge (None: a way into a shell room, whose end's patch is cut from the
-    same field and laps back as far, so that no column's gap stands between the two at their shared side). Cut along the box's lines, not
-    triangle by triangle: the game cuts the tiles under it straight down there, so a long triangle (a rim's) left out by its middle left a
-    hole into the void at the patch's corners (FIX.655, 110035's north-east corner)."""
     edge = [box[0] - LAP, box[1] - LAP, box[2] + LAP, box[3] + LAP]
     if far is not None:
         edge[far] = box[far]
@@ -124,14 +120,13 @@ def meet_floor(part, f, main, box, far):
 
 
 def field_of(place, room, direction, other, main=None):
-    """(the field a patch is cut from, its box, which edge is its far end, whether its way meets a shell room beside it): the storey's own
-    field with the way cut, through to the other room's hollow where it meets one (as that end's patch), meshed round the box only.
-    `main`: the tiles' field, which sets how far in the box reaches (reach())."""
     r = place.rooms[room]
     o = place.rooms.get(other)
     side = R.shared_side(r, o) if o is not None and o.shell and o.storey == r.storey else None
     meets = side is not None and R.step_to(r, side) == (int(direction[0]), int(direction[1]))
-    box, far = bounds(r, direction, 0.0 if meets else END_PAST, reach(main, r, direction))
+    end = R.end_of(place, room, other, direction)
+    past = R.CELL if end == R.OPEN_END else END_PAST
+    box, far = bounds(r, direction, 0.0 if meets else past, reach(main, r, direction))
     ways = [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else [])
     f = StoreyField(place, r.storey, cut=(ways, box, far), window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
     return f, box, far, meets
@@ -148,7 +143,7 @@ def patches(place, storey, grown=(), main=None, which=None):
         o = place.rooms.get(other)
         f, box, far, meets = field_of(place, room, direction, other, main if main is not None else StoreyField(place, storey))
         f.aprons = grown
-        parts = crop(mesh.build(f), box, None if meets else far)
+        parts = crop(mesh.build(f), box, None if meets or f.end(r, other, direction) == R.OPEN_END else far)
         if main is not None and "floor" in parts:
             parts["floor"] = meet_floor(parts["floor"], f, main, box, far)
         if not parts:
