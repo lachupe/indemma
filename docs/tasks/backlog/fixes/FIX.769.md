@@ -1,11 +1,15 @@
 ---
 id: "FIX.769"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "92afcfbd3324 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.769 (no pictures)"
+prove_by: "test_release_closure.py,test_release_set.py,test_store_check.py,test_store_pack_push.py"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)
@@ -99,23 +103,15 @@ leftovers (restored from <storage>/tmp/kits-deleted-leftovers/).
 
 ## Handoff / resume
 
-Updated: 2026-12-01 CET
-Commit: see the branch fix/pull-removes-dropped-pack-files
-Implemented: tools/store_check.py: `dropped_files()` (the one rule), `store_history()` (every version of a pack's
-manifest in the store's history, all branches, one `git cat-file --batch`), the per-checkout record of what pull
-placed (`load_placed()`/`save_placed()`, `<the checkout's own git dir>/store-placed.json`), `pull_packs()` taking
-dropped files away after `keep_previous()` (the same dated set as the replaced files) and removing the folders they
-leave empty, and `pack_report()` noting "N files the current packs dropped are still here" (and no longer listing them
-as "new here: push sends the pack"). Six tests in tests/test_store_check.py (class Packs).
-Validation: tests/test_store_check.py + tests/test_release_set.py 80 passed. Real check in a scratch release-like
-checkout (tools/ and bake/ copied, data/store.json with the items and creatures packs, MUME_STORE_SET=release, its own
-MUME_STORAGE, `tools/store.sh pull --local` against the real store): the 139 leftovers of mume3d-landing copied in,
-one of them edited; check named 138 dropped files; the first pull (no record: the store's history decided) took 138
-away into a kept set and left and named the edited one; `tools/store.sh restore` put the 138 back with the same bytes;
-a second pull (record present) took them away again. 2.3 s for the pull.
-Next action: land. Then retire <storage>/tmp/move-deleted-kits.py; the moved-aside leftovers
-(<storage>/tmp/kits-deleted-leftovers/) are now only copies the store's history holds: delete after a look.
-Blockers / unverified: no pull in a real older checkout (not touched: other sessions' worktrees).
+Updated: 2026-12-10 CET
+Commit: fix/769-pull-drops-old (Codex, reviewed by the Bug Fixes session)
+Implemented: the rule itself, `dropped_files()` with the dated `before-pull` kept set, landed on main in 9d5c422717 (2026-12-01)
+without closing this record. This branch adds that a file the store never placed is not even read (the placed record and the
+store's history are asked before any hash) and the contract test: a dropped file is kept then taken away, a file both versions
+name and a local file are untouched, byte for byte and inode for inode.
+Validation: tests/test_store_check.py, tests/test_store_pack_push.py, tests/test_release_set.py: 179 passed.
+Next action: land; then retire the move-deleted-kits.py script in storage and, after a look, the moved-aside leftovers.
+Blockers / unverified: no pull in a real older checkout.
 
 ## Unstaged 2026-12-02 (FIX.791)
 
