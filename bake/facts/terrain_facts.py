@@ -40,8 +40,9 @@ import tempfile
 from bake.shared import exit_rule  # noqa: E402
 from bake.inputs import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake.shared import slope_words, vocab  # noqa: E402
+from bake.shared import lexicon, slope_words, vocab  # noqa: E402
 from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
+from bake.inputs.room_reading import STOREY_STANCES  # noqa: E402
 
 ROOT = pm.ROOT
 SCHEMA = 1
@@ -203,7 +204,6 @@ PHRASE_END = re.compile(r"\s+(?:to|and|which|that|where|is|as|with|from|in|on|of
 GRADE_UNITS = {'++': 4.6, '+': 1.5, '+~': 0.75, '=': 0.0, '-~': -0.75, '-': -1.5, '--': -4.6}
 STOREY_UNIT = 4.6                                # one storey, as a `++` way up
 DROP_STOREYS = {'small': 1, 'high': 2, 'very_high': 3}
-STOREY_STANCES = ('aloft_tree', 'aloft_built', 'upper_storey', 'rooftop', 'cellar')
 ELEVATION_KIND = {'peak': 'peak', 'high': 'peak', 'low': 'valley', 'sunken': 'valley', 'pit': 'valley'}
 SIDE_LETTER = vocab.letters()
 COMPASS8 = ('north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest')
@@ -216,9 +216,9 @@ HEIGHT_BLOCKS = {
     'hill': 'high', 'hills': 'high', 'hillside': 'high', 'steep_hill': 'high', 'mountain': 'high',
     'mountains': 'high', 'ridge': 'high', 'incline': 'high', 'rise': 'high', 'rising': 'high', 'mound': 'high',
     'outcrop': 'high', 'valley_walls': 'high', 'downs': 'high'}
-SAYS_LOW = re.compile(r'\b(drops?|dropping|falls?|falling|below|beneath|plunges?|depths?|overlooks?|abyss|down(?:wards?|hill)?|'
+SAYS_LOW = re.compile(r'\b(drops?|dropping|falls?|falling|below|beneath|plunges?|depths?|overlooks?|abyss|downhill|downwards?|down|'
                       r'deep|descends?|sinks?|bottom)\b', re.I)
-SAYS_HIGH = re.compile(r'\b(rises?|rising|towers?|towering|looms?|looming|above|up(?:wards?|hill)?|overhead|climbs?|tall|high|'
+SAYS_HIGH = re.compile(r'\b(rises?|rising|towers?|towering|looms?|looming|above|uphill|upwards?|up|overhead|climbs?|tall|high|'
                        r'soars?|steeply up|walls? of rock|sheer walls?)\b', re.I)
 FLOOR_WATER = WATER
 
@@ -238,8 +238,7 @@ _WAY = r'(?<![-\w])(north|south|east|west)(?![-\w]|\s?-\s?(?:east|west))'
 _SMALL = re.compile(r"\b(?:a bit|slightly|a little|gentl[ey]|gradual\w*|slowly|almost imperceptibl\w*)\b", re.I)
 _LARGE = re.compile(r"\b(?:steep\w*|sharp\w*|rapid\w*|substantial\w*|considerabl\w*|(?:far|much) (?:lower|higher))\b", re.I)
 _DOWN = re.compile(r"\b(?:descend\w*|dropp\w*|drops?|c[ao]m(?:e|ing) down|climb\w* down|slop\w* down\w*|pitch\w* down)\b", re.I)
-_GROUND = (r"(?:trail|path|road|track|ground|land|slopes?|hillside|valley|ridge(?:line)?|passage(?:way)?|tunnel|corridor|"
-           r"cavern|stair\w*|plains|scrubland|grassland|fields|streambed|floor|hills?)")
+_GROUND = lexicon.ground()
 _MOVE = r"(?:descend\w*|ascend\w*|climb\w*|slop(?:es?|ing) (?:down|up)\w*|pitch\w* down)"
 # "from the foothills to the west": the place the way comes from, no way's word in it ("from southwest to the north")
 _FROM = r"\bfrom\b(?:(?!\b(?:north|south|east|west)\w*)[^.;!?,]){0,30}?"
@@ -258,7 +257,7 @@ COMPARED_RULES = (
                        + r"(?:\s+to(?:wards?)?\s+(?:the\s+)?" + _WAY + r")?", re.I)),
 )
 # "The ground here is a bit lower than the grassy plains and meadows to the west and north"
-COMPARED_THAN = re.compile(r"(?:\b(?:here|ground|land|hills?|bank|ridge(?:line)?|marsh|peaks?|mountain|area|place|plains)\b"
+COMPARED_THAN = re.compile(r"(?:\b" + lexicon.compared() + r"\b"
                            r"[^.;!?]{0,50}?|^(?:\w+ ){0,2})\b(higher|lower)(?: here)? than\b[^.;!?,]{0,60}?" + _WAY
                            + r"(?:\s+and\s+(?:the\s+)?" + _WAY + r")?", re.I)
 

@@ -5,9 +5,9 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "d55b58e28ab103e258f5ab9342327cd5edb65cd29f50e1d3b9b190ceda65e67e",
+  "digest": "c12e5aa27b67931e50d72927e66e86c32f023a1fcd3f52dbc77ba1f39b403ff1",
   "files": {
-   "bake/inputs/room_reading.py": "893eb9f39621a1f4158049f9133fef512b99fcba35ef85ea598aac71d6369a3a",
+   "bake/inputs/room_reading.py": "d1a38efb0936e34f1da91449ff32f9ab85256c97620167765faced57c528becd",
    "bake/inputs/sky.py": "18359e0dc1dbb55a1b79668f8777b2e28c5b0e5b2471b4ae7de7153db28c2503",
    "data/overlays/readings_places.json": "1f980e6e80ba72d1d7358916af21ac5b971e4940f9bb0588ecc7f0979c2c64e4",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
@@ -60,7 +60,7 @@
    "data/world/readings/valinor.jsonl.gz": "3b2aa187b5a8c0576a014e88c361b13e50b0e793b2ff4f0108e65272166494fe",
    "data/world/readings/weathertop.jsonl.gz": "9fbc8823295e0884441580afab296b434c50ef8f48aef2eab06772d08f2d64e2",
    "map:map": "1653f686a3d9d01658ad0911276e0f0210cc2ee285cad770d03caf90dd3fcb53",
-   "tools/readings_materials.py": "6e97e1920f49e463c41e772facee52024590ff2efd323009c2390d4a7506aa30"
+   "tools/readings_materials.py": "ac47fb8c373b7918ba477b398b4bd2b7650af57033586befd79d1920fb2af4d5"
   }
  },
  "regions": {},

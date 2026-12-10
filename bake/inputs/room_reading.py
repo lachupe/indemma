@@ -84,6 +84,7 @@ PROMPT_FILE = os.path.join(READINGS, 'prompt.md')
 SUPPLEMENT_PROMPT = os.path.join(READINGS, 'prompt-supplement.md')
 DIRS = vocab.letters()
 WORD = {v: k for k, v in DIRS.items()}
+STOREY_STANCES = ('aloft_tree', 'aloft_built', 'upper_storey', 'rooftop', 'cellar')
 BASES = ('stated', 'implied', 'context', 'lore', 'guess')
 SCHEMA = 2
 VERDICTS = ('sky', 'stance', 'up_a_tree', 'storey', 'elevation', 'landform', 'ground', 'light', 'maze',

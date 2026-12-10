@@ -101,7 +101,7 @@ def shader_reach(path, project=PROJECT):
 
 
 STEP_CODE = {
-    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
+    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/vocab/landform_words.json", "data/world/bake.json")),
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
     "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
         "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",

@@ -54,6 +54,16 @@ def pattern(*names):
 HILL_FORMS = tuple(table()["hill_forms"])
 
 
+def ground():
+    """The nouns of the ground a way runs over, as a regex group (the facts step's reading of "the path descends to the west")."""
+    return "(?:" + "|".join(table()["ground_words"]) + ")"
+
+
+def compared():
+    """The nouns a sentence compares the room's height with ("The ground here is a bit lower than the grassy plains"), as a regex group."""
+    return "(?:" + "|".join(table()["compared_words"]) + ")"
+
+
 def hill_name():
     return pattern(*HILL_FORMS)
 
