@@ -1,12 +1,15 @@
 # tier: fast
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import shader_inputs  # noqa: E402
 SOURCES = (".gd", ".gdshader", ".gdshaderinc")
 FOLDERS = ("src", "tools", "tests")
-PLACER = "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+PLACERS = ("src/runtime/world/shaders/world_terrain_sampled.gdshader", "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader")
 PRODUCER_MATERIAL_USERS = {"src/runtime/world/land_bake.gd"}
 
 
@@ -35,10 +38,12 @@ class FarLevelsNotDrawnInPlay(unittest.TestCase):
         found = {path for path, text in sources() if producer.search(text) and path.startswith("src/")}
         self.assertEqual(found - PRODUCER_MATERIAL_USERS, set())
 
-    def test_the_placer_reads_no_classes_nor_country(self):
-        text = open(os.path.join(ROOT, PLACER), encoding="utf-8").read()
-        self.assertIsNone(re.search(r"\b(world_classes|world_country)\b", text))
-
+    def test_the_placer_reads_classes_and_country_on_mobile_only(self):
+        for name in PLACERS:
+            for family, reads in (("rd", False), ("compatibility", False), ("mobile", True)):
+                code = shader_inputs.preprocess(os.path.join(ROOT, name), {}, family)
+                found = bool(re.search(r"\b(world_classes|world_country)\b", code))
+                self.assertEqual(found, reads, (name, family))
 
 if __name__ == "__main__":
     unittest.main()

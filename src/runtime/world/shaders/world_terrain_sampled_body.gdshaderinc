@@ -6,6 +6,13 @@
 #include "res://src/runtime/world/shaders/land_finish.gdshaderinc"
 #include "res://src/runtime/world/shaders/mountain_rock.gdshaderinc"
 
+#if CURRENT_RENDERER == RENDERER_MOBILE
+#define LAND_SHARES_FROM_MAPS
+#endif
+#ifdef LAND_SHARES_FROM_MAPS
+uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
+uniform sampler2D world_country : filter_linear, repeat_disable;
+#endif
 uniform sampler2DArray bake_near_levels : filter_linear, repeat_enable;
 uniform vec4 bake_rect[3];
 uniform int bake_layer[3];
@@ -15,7 +22,7 @@ uniform int bake_held[96];
 uniform sampler2DArray far_levels : filter_linear, repeat_disable;
 uniform vec2 far_first[3];
 uniform int far_held[3];
-uniform int far_ring[3];
+uniform int far_tiles[3];
 uniform vec4 far_shape[3];
 
 const int FAR_LEVELS = 3;
@@ -40,7 +47,7 @@ vec4 bake_read(int slot, int pass_index, vec2 xz) {
 
 float far_use(int level, vec2 field, float pixel, out vec3 at) {
 	vec4 shape = far_shape[level];
-	int ring = far_ring[level];
+	int ring = far_tiles[level];
 	if (ring <= 0) {
 		return 0.0;
 	}
@@ -59,11 +66,11 @@ float far_use(int level, vec2 field, float pixel, out vec3 at) {
 	at = vec3(((field - tile * span) / shape.x + shape.z) / side, shape.w + float(index * FAR_PASSES));
 	vec2 inside = (field - far_first[level] * span) / (span * float(ring));
 	vec2 edge = min(inside, 1.0 - inside);
-	float last = level == FAR_LEVELS - 1 || far_ring[level + 1] <= 0 ? 1.0 : 0.0;
+	float last = level == FAR_LEVELS - 1 || far_tiles[min(level + 1, FAR_LEVELS - 1)] <= 0 ? 1.0 : 0.0;
 	return max(last, smoothstep(0.0, 0.04, min(edge.x, edge.y)) * (1.0 - smoothstep(1.5, 3.0, pixel / shape.x)));
 }
 
-void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out vec3 cover, out float marsh, out float country) {
+void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out float water, out vec3 cover, out float marsh, out float country) {
 	float pixel = length(fwidth(xz));
 	vec4 sums[3] = vec4[3](vec4(0.0), vec4(0.0), vec4(0.0));
 	float left = 1.0;
@@ -97,6 +104,10 @@ void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out ve
 	bump = vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.0)), n.y);
 	water = sums[1].b;
 	cover = sums[2].rgb;
+#ifdef LAND_SHARES_FROM_MAPS
+	marsh = smoothstep(0.2, 0.6, texture(world_classes, world_uv(xz + class_wander)).g);
+	country = country_on ? texture(world_country, world_uv(xz)).r : 0.0;
+#endif
 }
 
 #ifdef GROUND_SURFACE
@@ -198,7 +209,7 @@ void fragment() {
 	vec3 baked_cover;
 	float marsh_here;
 	float country;
-	land_baked(world_xz, color, lit_bump, sea, baked_cover, marsh_here, country);
+	land_baked(world_xz, class_wander, color, lit_bump, sea, baked_cover, marsh_here, country);
 	float baked_hold = baked_cover.r;
 	vec4 near = texture(noise_map, world_xz / 29.0);
 	vec4 far = texture(noise_map, world_xz / 260.0);
