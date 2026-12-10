@@ -32,8 +32,8 @@ func run() -> void:
 	material.shader = Shader.new()
 	material.shader.code = CODE
 	material.set_shader_parameter("expected", ImageTexture.create_from_image(expected))
-	var viewport: SubViewport = LandPass.viewport(material)
-	LandPass.aim(viewport, LandPass.quad(SIDE, LandPass.segments(SIDE, 1.0)), Vector2.ZERO, Vector2i(SIDE, SIDE))
+	var viewport: SubViewport = LandBind.pass_viewport(material)
+	LandBind.pass_aim(viewport, LandBind.pass_quad(SIDE, LandBind.pass_segments(SIDE, 1.0)), Vector2.ZERO, Vector2i(SIDE, SIDE))
 	root.add_child(viewport)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await settle(4)

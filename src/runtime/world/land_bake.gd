@@ -110,7 +110,7 @@ static func level_spacing(index: int, detail_texels: int) -> float:
 	return LandRingsScript.spacing(LandRingsScript.LEVELS - 1)
 
 static func chunk_segments(index: int, detail_texels: int) -> int:
-	return LandPass.segments(LEVEL_UNITS[index] * float(CHUNK) / float(level_texels(index, detail_texels)), level_texel(index, detail_texels))
+	return LandBind.pass_segments(LEVEL_UNITS[index] * float(CHUNK) / float(level_texels(index, detail_texels)), level_texel(index, detail_texels))
 
 static func slots_for(inner_half: float) -> PackedInt32Array:
 	var slots := PackedInt32Array()
@@ -217,7 +217,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	for bake_pass: int in range(PASSES):
 		var material := ShaderMaterial.new()
 		material.shader = _bake_shader
-		var viewport: SubViewport = LandPass.viewport(material)
+		var viewport: SubViewport = LandBind.pass_viewport(material)
 		viewport.size = Vector2i(CHUNK, CHUNK)
 		add_child(viewport)
 		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
@@ -427,7 +427,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	var level: Level = levels[tile.level]
 	var step: float = level.chunk_units() * float(tile.size)
 	var middle := (Vector2(tile.origin) + Vector2(tile.size, tile.size) * 0.5) * level.chunk_units()
-	var plane: PlaneMesh = LandPass.quad(step, tile.size * chunk_segments(tile.level, texels))
+	var plane: PlaneMesh = LandBind.pass_quad(step, tile.size * chunk_segments(tile.level, texels))
 	var pixels := Vector2i(tile.size * CHUNK, tile.size * CHUNK)
 	for bake_pass: int in range(PASSES):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
@@ -440,7 +440,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			field.bind(material)
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
-		LandPass.aim(_viewports[bake_pass], plane, middle, pixels)
+		LandBind.pass_aim(_viewports[bake_pass], plane, middle, pixels)
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
 	if tile.passes == PASSES:

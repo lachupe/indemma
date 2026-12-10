@@ -2,6 +2,7 @@ class_name LandBind
 extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const PASS_GRID_STEP: float = 0.5
 
 
 static func surface(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, origin: Vector2) -> void:
@@ -105,7 +106,7 @@ static func ground_maps() -> Dictionary[String, Texture]:
 	var maps: Dictionary[String, Texture] = {}
 	for parameter: String in LandTable.GROUND_MAPS:
 		var path: String = LandTable.GROUND_MAPS[parameter]
-		var texture: Texture = load(path) as Texture if ResourceLoader.exists(path) else null
+		var texture: Texture = LandTable.ground_picture(parameter)
 		if texture == null:
 			push_warning("LandBind: %s is missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood" % path)
 			return {}
@@ -183,3 +184,47 @@ static func noise_image(size: int = 256) -> Image:
 	var image := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
 	image.generate_mipmaps()
 	return image
+
+
+static func pass_viewport(material: ShaderMaterial) -> SubViewport:
+	var made := SubViewport.new()
+	made.own_world_3d = true
+	made.transparent_bg = true
+	made.msaa_3d = Viewport.MSAA_DISABLED
+	made.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.near = 1.0
+	camera.far = 4000.0
+	camera.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	made.add_child(camera)
+	var quad := MeshInstance3D.new()
+	quad.material_override = material
+	made.add_child(quad)
+	return made
+
+
+static func pass_segments(units: float, texel: float) -> int:
+	return maxi(2, ceili(units / maxf(PASS_GRID_STEP, texel)))
+
+
+static func pass_quad(units: float, across: int) -> PlaneMesh:
+	var made := PlaneMesh.new()
+	made.size = Vector2(units, units)
+	made.subdivide_width = across - 1
+	made.subdivide_depth = across - 1
+	return made
+
+
+static func pass_aim(target: SubViewport, mesh: PlaneMesh, middle: Vector2, pixels: Vector2i) -> void:
+	var units: float = mesh.size.x
+	var camera: Camera3D = target.get_child(0)
+	var shown: MeshInstance3D = target.get_child(1)
+	shown.mesh = mesh
+	shown.position = Vector3(middle.x, 0.0, middle.y)
+	shown.custom_aabb = AABB(Vector3(-units, -1000.0, -units), Vector3(units * 2.0, 2000.0, units * 2.0))
+	camera.size = units
+	camera.position = Vector3(middle.x, 2000.0, middle.y)
+	if target.size != pixels:
+		target.size = pixels

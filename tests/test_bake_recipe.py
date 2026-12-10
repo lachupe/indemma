@@ -143,6 +143,7 @@ class ReleaseScratchAndLogs(unittest.TestCase):
             "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
             "bake/__init__.py": "",
             "bake/bake_store_driver.py": "",
+            "bake/far_levels.py": "",
             "bake/recipe.py": "print('reading facts\\techo facts')\nprint('people\\techo people')\nprint('census\\tfalse')\n",
         }
         for name, text in files.items():
@@ -159,6 +160,15 @@ class ReleaseScratchAndLogs(unittest.TestCase):
         env.pop("LANDING_QUEUE_HELD", None)
         return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", "--no-found", "--no-push"],
                               capture_output=True, text=True, env=env, timeout=60)
+
+    def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
+        with open(os.path.join(self.project, "bake/far_levels.py"), "w") as handle:
+            handle.write("raise SystemExit('far levels: this machine draws no far tiles (machine.conf FAR_TILES=on)')\n")
+        done = self.release()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(len(done.stderr.strip().splitlines()), 1, done.stderr)
+        self.assertIn("FAR_TILES", done.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.storage, "bake-logs")))
 
     def test_a_dead_runs_scratch_is_removed_and_none_is_left(self):
         dead = os.path.join(self.scratch, "release-bake.dead01")

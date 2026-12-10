@@ -273,7 +273,11 @@ def table_source():
             "const NEAR_FADE: float = %s\nconst FAR_FADE: float = %s\nconst BAKE_SET: Dictionary = {%s}\n"
             "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\nconst GROUND_MAPS: Dictionary[String, String] = {%s}\n"
             % (gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), gd_dict(lt.BAKE_SET), gd_dict(lt.FAR_SET), gd_dict(lt.FAR_GLOBALS),
-               ", ".join('"%s": "res://%s"' % (name, path) for name, path in lt.GROUND_MAPS.items())))
+               ", ".join('"%s": "res://%s"' % (name, path) for name, path in lt.GROUND_MAPS.items()))
+            + "\nstatic func ground_picture(parameter: String) -> Texture:\n\tmatch parameter:\n"
+            + "".join('\t\t"%s":\n\t\t\treturn load("res://%s") as Texture if ResourceLoader.exists("res://%s") else null\n' % (name, path, path)
+                      for name, path in lt.GROUND_MAPS.items())
+            + "\treturn null\n")
 
 
 def files():

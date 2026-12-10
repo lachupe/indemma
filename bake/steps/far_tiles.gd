@@ -49,7 +49,7 @@ func make_viewports(passes: int) -> void:
 	for bake_pass: int in range(passes):
 		var material := ShaderMaterial.new()
 		material.shader = PRODUCER
-		var viewport: SubViewport = LandPass.viewport(material)
+		var viewport: SubViewport = LandBind.pass_viewport(material)
 		root.add_child(viewport)
 		viewports.append(viewport)
 		materials.append(material)
@@ -125,14 +125,14 @@ func draw_tile(jobs: String, row: Dictionary) -> PackedByteArray:
 	var field: Texture2DArray = field_of(jobs, row, side)
 	if field == null:
 		return PackedByteArray()
-	var plane: PlaneMesh = LandPass.quad(units, LandPass.segments(units, texel))
+	var plane: PlaneMesh = LandBind.pass_quad(units, LandBind.pass_segments(units, texel))
 	var out := PackedByteArray()
 	for bake_pass: int in range(int(row["passes"])):
 		var material: ShaderMaterial = materials[bake_pass]
 		LandBind.field(material, field, Vector2i.ZERO, 1, texel, corner + Vector2.ONE * texel * 0.5)
 		material.set_shader_parameter("spacing", texel)
 		material.set_shader_parameter("bake_pass", bake_pass)
-		LandPass.aim(viewports[bake_pass], plane, middle, Vector2i(side, side))
+		LandBind.pass_aim(viewports[bake_pass], plane, middle, Vector2i(side, side))
 		viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw

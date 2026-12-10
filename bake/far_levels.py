@@ -21,6 +21,7 @@ from bake import land_table
 from bake import room_rows
 from bake import tile_pieces
 from bake import world_io
+from bake.common import UnionFind
 from bake.tile_pieces import digest_of
 
 STEP = "far_levels"
@@ -197,24 +198,19 @@ class Water:
     def __init__(self, doc):
         reaches = {int(r["id"]): r for r in doc.get("reaches") or []}
         steps = list(doc.get("steps") or []) + list(doc.get("falls") or [])
-        parent = {r: r for r in reaches}
-
-        def root(r):
-            while parent.get(r, r) != r:
-                r = parent[r]
-            return r
+        sets = UnionFind()
         touching = {}
         for step in steps:
             ends = [int(step[k]) for k in ("upper", "lower") if k in step]
             for end in ends:
                 touching.setdefault(end, []).append(step)
-            if len(ends) == 2 and ends[0] in parent and ends[1] in parent:
-                parent[root(ends[0])] = root(ends[1])
+            if len(ends) == 2 and ends[0] in reaches and ends[1] in reaches:
+                sets.join(ends[0], ends[1])
         groups = {}
         for r in reaches:
-            groups.setdefault(root(r), []).append(r)
+            groups.setdefault(sets.find(r), []).append(r)
         group_sums = {g: digest_of([reaches[r] for r in sorted(members)]) for g, members in groups.items()}
-        self.per = {r: digest_of((reaches[r], touching.get(r, []), group_sums[root(r)])) for r in reaches}
+        self.per = {r: digest_of((reaches[r], touching.get(r, []), group_sums[sets.find(r)])) for r in reaches}
 
     def digest(self, ids):
         return digest_of([(int(r), self.per.get(int(r))) for r in sorted(set(int(i) for i in ids) - {0})])
