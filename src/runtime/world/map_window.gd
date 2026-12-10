@@ -475,16 +475,13 @@ func follow_reach() -> void:
 		return
 	refresh(current)
 
-func far_cells() -> int:
-	return DrawReach.far_cells("", regime == ViewRegime.EYES)
-
 func aim_far() -> void:
-	_far_cells = far_cells()
+	_far_cells = DrawReach.far_cells("", regime == ViewRegime.EYES)
 	far_rooms = rooms_within(_far_cells)
 	_far_stale = true
 
 func follow_far() -> void:
-	var cells: int = far_cells()
+	var cells: int = DrawReach.far_cells("", regime == ViewRegime.EYES)
 	if catalogue == null or (not _far_stale and cells == _far_cells):
 		return
 	_far_stale = false

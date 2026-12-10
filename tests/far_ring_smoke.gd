@@ -92,7 +92,7 @@ func run() -> void:
 	var past_key: String = key_of(window, PAST_HOUSE)
 	check(not key_of(window, NEAR_HOUSE).is_empty() and not far_key.is_empty() and not past_key.is_empty() and far_key != past_key,
 		"the made-up map has its three houses")
-	check(window.radius < window.far_cells(), "the laptop's far ring reaches past its window: %d < %d cells" % [window.radius, window.far_cells()])
+	check(window.radius < DrawReach.far_cells(), "the laptop's far ring reaches past its window: %d < %d cells" % [window.radius, DrawReach.far_cells()])
 	for word: String in GraphicsSettings.PROP_CHOICES:
 		set_word(word)
 		window.refresh(window.current)
