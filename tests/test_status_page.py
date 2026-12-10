@@ -88,6 +88,12 @@ class Drawn(unittest.TestCase):
         self.assertIn("Caves", inside[: inside.index("</details></div></details>") + 1])
         self.assertNotIn("Caves", text[: text.index("Finish the unfinished topics")])
 
+    def test_a_group_table_counts_as_topics_of_the_unfinished_goal(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 2 | **Finish the unfinished topics** | | b |\n\n" \
+                "| Group | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FEAT.3 | Caves |\n"
+        found = status_board.tracks(goals, [])
+        self.assertEqual([(t["level"], t["name"]) for t in found], [("goal", "Finish the unfinished topics"), ("topic", "Caves")])
+
     def test_the_landing_section_holds_what_runs_what_waits_and_what_landed(self):
         sha = "a" * 40
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},

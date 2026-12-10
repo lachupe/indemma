@@ -159,6 +159,9 @@ def cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
 
+TRACK_COLUMNS = ("goal", "topic", "group")
+
+
 def tracks(goals: str, records: list[dict]) -> list[dict]:
     state = {row["id"]: row for row in records}
     found: list[dict] = []
@@ -174,11 +177,12 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
         if set("".join(row)) <= set("-: ") or len(row) != len(head):
             continue
         said = dict(zip(head, row))
-        level = "goal" if "goal" in said else "topic" if "topic" in said else ""
-        if not level:
+        key = next((name for name in TRACK_COLUMNS if name in said), "")
+        if not key:
             continue
-        bold = re.search(r"\*\*(.+?)\*\*", said[level])
-        name = (bold.group(1) if bold else said[level]).split("(")[0].strip(" :*")
+        level = "goal" if key == "goal" else "topic"
+        bold = re.search(r"\*\*(.+?)\*\*", said[key])
+        name = (bold.group(1) if bold else said[key]).split("(")[0].strip(" :*")
         named = RANGE.sub(lambda m: " ".join(f"{m.group(1)}.{n}" for n in range(int(m.group(2)), int(m.group(3)) + 1))
                           if 0 < int(m.group(3)) - int(m.group(2)) <= 60 else m.group(0), said.get("tickets", ""))
         named = BARE.sub(lambda m: m.group(1) + m.group(2) + "".join(
