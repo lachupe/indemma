@@ -1,11 +1,14 @@
 ---
 id: "FIX.951"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "houses/models"
 renamed_from: []
 owner: "unassigned"
+landed: "cffb1a105154 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.951 — A named house model's walls are not drawn from inside: in 118096 (Log Collection Area, Village_Timber) a ceiling stands over open land
