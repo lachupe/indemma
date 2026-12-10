@@ -517,6 +517,9 @@ func stream(delta: float) -> void:
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
+	if horizon.building:
+		make_distant()
+		at = lap()
 	if not layout_pending and catalogue != null:
 		plans.poll()
 		left = budget.take(FILL, PRIORITY_FILL)
