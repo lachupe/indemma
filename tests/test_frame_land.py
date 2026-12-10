@@ -203,9 +203,26 @@ class ShellFrame(unittest.TestCase):
         caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "3": row(4, 0, 0, sky="roofed", terrain="INDOORS")}
         plane = fl.shell_plane(caves, {"1"})
         shells = {}
-        head, _ = fl.decode(fl.encode({}, {"f": plane}), shells)
+        head, _ = fl.decode(fl.encode({}, {"f": plane}, {"f": [("1", "west")]}), shells)
         self.assertEqual(head["shell_reach"], fl.SHELL_REACH)
         self.assertTrue(np.array_equal(shells["f"].plane, plane.plane))
+        self.assertEqual(head["ways_out"], {"f": [["1", "west"]]})
+
+    def test_a_way_outs_cell_is_never_the_shells(self):
+        """The shell's plane gives up the outside cell of each way out (frame_ways_out()) to the surround's ground, in an all-shell frame
+        too, whose plane then reaches a cell past its rooms; every other point of it stays the shell's."""
+        caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "2": row(1, 0, 0, sky="underground", terrain="CAVERN")}
+        edges = [{"a": "2", "b": "9", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "drawn", "passage": "into-space"},
+                 {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "open", "passage": "level"}]
+        ways = fl.frame_ways_out(caves, edges)
+        self.assertEqual(ways, [("2", "east")])
+        plane = fl.shell_plane(caves, {"1", "2"}, ways)
+        px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
+        x0, y0, x1, y1 = fl.outside_box(fl.lattice_rect(caves["2"]), "east")
+        cell = ((py > y0) & (py < y1))[:, None] & ((px > x0) & (px < x1))[None, :]
+        self.assertTrue(cell.any(), "the plane reaches the outside cell")
+        self.assertFalse(plane.plane[cell].any(), "the outside cell went to the shell")
+        self.assertTrue(plane.plane[~fl.outside({k: fl.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
 
 
 class Terraces(Rules, unittest.TestCase):
