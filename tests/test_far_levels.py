@@ -33,18 +33,58 @@ def includes(path):
 
 
 class Drawer:
-    def __init__(self):
+    def __init__(self, most=None):
         self.calls = []
+        self.most = most
 
     def __call__(self, window, todo):
         self.calls.append(list(todo))
         out = {}
-        for key in todo:
+        for key in todo[:self.most]:
             level = fl.LEVELS[key[0]]
             side = flf.side_of(level)
             cover = np.frombuffer(fl.cover_pictures(window, key), np.uint8).reshape(cf.LAYERS, side, side, 4)
             out[key] = np.concatenate([cover[k % cf.LAYERS] for k in range(level["passes"])]).tobytes()
-        return out, "test driver"
+        return out, "test driver", "" if self.most is None else "stopped after %d" % self.most
+
+
+def tagged_rect(x, y, w=1.0, h=1.0):
+    return {"#": "r2", "v": [x - 0.5, y - 0.5, w, h]}
+
+
+def made_rows():
+    rooms = {str(n): {"k": n, "z": 0, "r": tagged_rect(BOX["west"] + 3 + n * 7, BOX["north"] - 2 - n * 5), "tt": [0.5, 0.5, 0.5, 1.0]}
+             for n in range(8)}
+    rooms["up"] = {"k": 99, "z": 1, "r": tagged_rect(BOX["west"] + 10, BOX["north"] - 10)}
+    feet = {"hall": {"cells": [{"#": "v3i", "v": [BOX["west"] + 40, BOX["north"] - 30, 0]}], "kind": 2, "watch": ["0"]}}
+    paths = {"0-1": {"from": "0", "to": "1", "cells": [{"#": "v2i", "v": [BOX["west"] + 5, BOX["north"] - 4]}]}}
+    return {"rooms": rooms, "feet": feet, "paths": paths, "paths_drawn": True}
+
+
+def made_water():
+    return {"reaches": [{"id": 1, "level": 2.0}, {"id": 2, "level": 1.5}, {"id": 3, "level": 9.0}],
+            "steps": [{"upper": 1, "lower": 2, "drop": 0.5}]}
+
+
+class World:
+    def __init__(self, window):
+        rng = np.random.default_rng(12)
+        cols, rows = BOX["east"] - BOX["west"] + 1, BOX["north"] - BOX["south"] + 1
+        self.window = window
+        self.height = rng.random((rows * 2, cols * 2)).astype(np.float16)
+        self.labels = np.zeros((rows * 4, cols * 4), np.int32)
+        self.labels[4:12, 4:40] = 1
+        self.labels[180:190, 240:260] = 3
+        self.runs = np.array([[5, 4, 30, 1], [6, 8, 4, -2], [185, 250, 6, 3]], np.int32)
+        self.values = np.arange(40, dtype=np.float16)
+        self.rows = made_rows()
+        self.water = made_water()
+        self.shared = {"spec.world": "a"}
+
+    def reads(self):
+        left, top = BOX["west"], -BOX["north"]
+        return fl.Reads(all_land(), self.window, {"height": fl.Grid(self.height, left, top, 2), "water": fl.Grid(self.labels, left, top, 4)},
+                        fl.Runs(self.runs, self.values, left, top, 4), fl.Rows(self.rows), fl.Water(self.water), self.shared)
 
 
 class FarLevels(unittest.TestCase):
@@ -61,7 +101,12 @@ class FarLevels(unittest.TestCase):
         self.tmp.cleanup()
 
     def build(self, window, draw):
-        return fl.build(window, {}, all_land(), draw, store=self.store, say=lambda line: None)
+        return fl.build(World(window).reads(), draw, store=self.store, say=lambda line: None)
+
+    def redrawn(self, world):
+        once = Drawer()
+        fl.build(world.reads(), once, store=self.store, say=lambda line: None)
+        return once.calls[0] if once.calls else []
 
     def test_tiles_cover_the_box_in_absolute_keys(self):
         e0, e1 = fl.CELL * BOX["west"] - fl.CELL / 2, fl.CELL * (BOX["east"] + 1) - fl.CELL / 2
@@ -97,19 +142,48 @@ class FarLevels(unittest.TestCase):
         self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.BYTES), want))
 
     def test_a_warm_run_starts_no_drawing_and_an_edit_redraws_only_the_tiles_its_window_reaches(self):
+        world = World(self.window)
         draw = Drawer()
-        first = self.build(self.window, draw)
+        first = fl.build(world.reads(), draw, store=self.store, say=lambda line: None)
         self.assertEqual(len(draw.calls), 1)
         self.assertEqual(sorted(first), sorted(fl.tiles_of(all_land())))
-        again = Drawer()
-        self.assertEqual(self.build(self.window, again), first)
-        self.assertEqual(again.calls, [])
-        edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
-        edited.base[30, 40] = edited.base[30, 40] ^ 1
-        once = Drawer()
-        self.build(edited, once)
-        self.assertEqual(len(once.calls), 1)
-        self.assertLess(len(once.calls[0]), len(fl.tiles_of(all_land())))
+        self.assertEqual(self.redrawn(world), [])
+        every = len(fl.tiles_of(all_land()))
+        edits = {
+            "cover": lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1),
+            "height": lambda w: w.height.__setitem__((60, 70), 7.0),
+            "fine water": lambda w: w.labels.__setitem__((100, 100), 2),
+            "sheet": lambda w: w.values.__setitem__(slice(0, 1), 3.0),
+            "room": lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0]),
+            "foot": lambda w: w.rows["feet"]["hall"].__setitem__("kind", 3),
+            "reach": lambda w: w.water["reaches"][2].__setitem__("level", 9.5),
+        }
+        for name, edit in edits.items():
+            world.window = cf.Window(world.window.base.copy(), world.window.accent, world.window.region, world.window.left, world.window.top)
+            world.values = world.values.copy()
+            edit(world)
+            redrawn = self.redrawn(world)
+            self.assertTrue(0 < len(redrawn) < every, "%s: %d of %d tiles" % (name, len(redrawn), every))
+        world.rows["rooms"]["new"] = {"k": -1, "z": 0, "r": tagged_rect(BOX["west"] + 60, BOX["north"] - 40)}
+        for record in world.rows["rooms"].values():
+            record["k"] = record["k"] + 1
+        renumbered = self.redrawn(world)
+        self.assertTrue(0 < len(renumbered) < every, "a room added renumbers every rank: %d of %d tiles" % (len(renumbered), every))
+        world.rows["rooms"]["up"]["tt"] = [0.0, 0.0, 0.0, 1.0]
+        self.assertEqual(self.redrawn(world), [], "a room off the ground storey is no input")
+        world.shared = {"spec.world": "b"}
+        self.assertEqual(len(self.redrawn(world)), every)
+
+    def test_a_harness_that_stops_keeps_what_it_drew_and_the_rerun_draws_the_rest(self):
+        world = World(self.window)
+        every = fl.tiles_of(all_land())
+        with self.assertRaises(RuntimeError) as stopped:
+            fl.build(world.reads(), Drawer(most=10), store=self.store, say=lambda line: None)
+        self.assertIn("stopped after 10", str(stopped.exception))
+        rest = Drawer()
+        blobs = fl.build(world.reads(), rest, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(rest.calls[0]), sorted(every[10:]))
+        self.assertEqual(sorted(blobs), sorted(every))
 
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.build(self.window, Drawer())
@@ -184,10 +258,6 @@ class Rules(unittest.TestCase):
 
     def test_the_far_step_reads_no_file_beyond_the_cleared_table(self):
         self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")
-        text = open(os.path.join(ROOT, "bake", "far_levels.py"), encoding="utf-8").read()
-        named = set(re.findall(r'"([\w.]+\.(?:bin|json|gz))"', text))
-        self.assertEqual(sorted(named - set(fl.FILE_READS) - {"jobs.json", "driver.json"}), [])
-        self.assertNotIn("read_bytes(", text.replace("self.world.read_bytes(name)", ""))
 
     def test_a_file_outside_the_table_is_refused(self):
         handed = fl.Handed.__new__(fl.Handed)

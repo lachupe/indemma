@@ -470,7 +470,7 @@ def from_pieces(release, store, map_path):
         if data is None:
             raise RuntimeError("land inputs: no piece %s.tile %s in the store: the land_inputs step runs first" % (STEP, tile_name(tile)))
         pieces[tile] = zlib.decompress(data)
-    return file_bytes(inputs, assemble(inputs, pieces))
+    return inputs, assemble(inputs, pieces)
 
 
 def run(release, store=None, map_path=None, say=print):
