@@ -60,8 +60,6 @@ const CLOSED_MODEL: Dictionary[String, int] = {"thicket": 0}
 ## What joins a mesh name and its model's number in a layer's key (variant_of()).
 const VARIANT: String = "#"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
-## The file's meshes drawn with a model of leaves, which open where they stand in front of the room the figure is in as trees do (leaves()):
-## the forest edge's thicket stood round the Animal Pen's ridge and hid the figure (MAPEDIT.877).
 const LEAFY: PackedStringArray = ["thicket"]
 ## The forest's tree models a "tree" piece is drawn as: the broadleaves (BandGrowth.BAND_BROADLEAVES' first four) three times in four, a
 ## conifer of BAND_CONIFERS' first three the fourth. A tree has no hide distance of its own (ranged()): it is drawn as far as its tile is
@@ -645,11 +643,6 @@ func learn(names: PackedStringArray) -> void:
 				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
 				"palette": shape != null and DialRanks.palette_drawn(shape, null)}
 
-## A tile's drawn pieces posed, on a worker (JobQueue's rules: only the job's snapshots; tile_job()): one layer a mesh and closing mark
-## (variant_of()), each split into its PART parts as an instance buffer ready for MultiMesh.buffer (12 floats of the transform in the tile,
-## then the colour where it is not drawn in its own materials, then the distance dial's custom data where it is dialled: SideDial.custom_of(),
-## FEAT.296), and its far-level bias. {"missing": names the job had no facts for (learn(), then ask again), "layers": {key: {"own", "dialled",
-## "count", "parts": {Vector2i: [PackedFloat32Array, count, bias]}}}}.
 static func pose_tile(job: Dictionary) -> Dictionary:
 	var tile: Vector4i = job["tile"]
 	var table: SidePieces = job["pieces"]
@@ -662,18 +655,17 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 	var colours: Dictionary = {}
 	var customs: Dictionary = {}
 	var lines: Array = line_facts(table, tile)
-	var acrosses: Dictionary = {}   # edge -> its line's across direction in the tile (SideDial.across_of())
+	var acrosses: Dictionary = {}
 	var land: Callable = land_of(ground, tile)
 	for at: int in job["records"] as PackedInt32Array:
 		var edge: int = table.data.decode_u32(at * SidePieces.RECORD + 17)
 		var one: Dictionary = table.piece(Vector2i(tile.z, tile.w), at)
 		var mesh_name: String = one["mesh"]
-		var drawn: String = mesh_name   # the layer's mesh: mesh_name, or one of its models (variant_of())
+		var drawn: String = mesh_name
 		var local := Vector3(float(one["x"]) - tile.z * SidePieces.TILE, float(one["z"]), -(float(one["y"]) - tile.w * SidePieces.TILE))
 		var basis: Basis
 		var colour: Color = one["colour"]
 		if mesh_name == "tree":
-			# The classic tree of the place, or the kit's of its look while the kit-trees trial is on: the forest band's own swap.
 			var classic: String = tree_of(float(one["x"]), float(one["y"]))
 			mesh_name = NatureKit.trial_swap(looks, classic, int(floor(float(one["x"]) * 8.0)) * 7919 + int(floor(float(one["y"]) * 8.0)) * 104729)
 			drawn = mesh_name
@@ -700,18 +692,17 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			var fit: Vector2 = layer["fit"]
 			var across: float = float(one["w"]) * fit.x
 			var high: float = float(one["h"]) * fit.y
-			# A thin frame part (THIN) is its footprint long along its yaw and THIN deep; any other piece as wide as long.
 			var deep: float = float(THIN.get(mesh_name, 0.0)) * fit.x
 			if not low_tone(drawn).is_empty():
-				high = minf(across, high)   # LOW_LOOK: its own proportions
+				high = minf(across, high)
 			elif DEEPER.has(mesh_name):
 				deep = across * float(DEEPER[mesh_name])
 			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep if deep > 0.0 else across))
 			if bool(file["modelled"]):
-				local.y -= float(layer["foot"]) * high   # the model's foot on the piece's ground
+				local.y -= float(layer["foot"]) * high
 			elif mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
-		var closes: bool = bool(one.get("closes", false)) and mesh_name in SMALL
+		var closes: bool = bool(one.get("closes", false)) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
 		if not acrosses.has(edge):
 			acrosses[edge] = SideDial.across_of(lines[0].get(edge, []))
@@ -862,8 +853,6 @@ func posed_here(tile: Vector4i) -> Dictionary:
 		posed = pose_tile(job)
 	return posed
 
-## Makes tile `tile`'s node from its posed layers (pose_tile()): one MultiMesh a part of a layer, its buffer set once, then the earth
-## banks and the kit's walls, on the main thread.
 func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	FrameBudget.begin(&"side_draw.layers")
 	var node := Node3D.new()
@@ -873,15 +862,13 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	var made: Dictionary = posed["layers"]
 	for key: String in made:
 		var layer_facts: Dictionary = made[key]
-		var drawn: String = key.trim_suffix(CLOSING)
 		var mesh_name: String = base_of(key)
-		var own: bool = bool(layer_facts["own"])   # in its own materials (a lip crag model vanished from afar with a tree's range, trial 5)
+		var own: bool = bool(layer_facts["own"])
 		var dialled: bool = bool(layer_facts["dialled"])
-		var mesh: Mesh = mesh_of(drawn)
+		var mesh: Mesh = mesh_of(shape_of(key))
 		var layer_material: Material = null
 		if not own:
 			if mesh_name in CANOPY_PIECES:
-				# the crown's leaves light as one rounded mass (Palette.crowned()), the limb keeps its normals
 				layer_material = Palette.crowned(canopy_material(mesh), mesh, 0) if mesh_name == "crown" else canopy_material(mesh)
 			else:
 				layer_material = SideDial.material() if dialled else material()
@@ -1022,22 +1009,23 @@ func canopy_material(shape: Mesh) -> Material:
 func mesh_of(mesh_name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
 
-func _make_mesh(mesh_name: String) -> Mesh:
+func _make_mesh(key: String) -> Mesh:
+	var mesh_name: String = key.trim_suffix(CLOSING)
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
-		made = null   # an earth bank is one mesh a tile (bank_of()), no stand-in
+		made = null
 	elif NatureKit.is_tree(mesh_name):
-		made = tree_mesh(mesh_name)   # a classic tree or the kit's (trial_swap() names the kit's own models, no "tree_" prefix)
+		made = tree_mesh(mesh_name)
 	elif modelled(base_of(mesh_name)):
 		var models: Array = models_of(base_of(mesh_name))
 		var at: int = int(mesh_name.get_slice(VARIANT, 1)) if mesh_name.contains(VARIANT) else 0
 		made = NatureKit.mesh(str(models[clampi(at, 0, models.size() - 1)]))
 		if made != null and base_of(mesh_name) in LEAFY:
-			made = leaves(made)
+			made = leaves(made, key.ends_with(CLOSING))
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty()):
-			made = in_palette(made, low_tone(mesh_name))   # on the distance dial: its vertex() lowers the piece as a stand-in's does (SideDial)
+			made = in_palette(made, low_tone(mesh_name))
 	elif mesh_name == "crown":
-		made = TreeLeaves.crown(0)   # the model set's leaf crown (PERF.35), else the broadleaf crown of the Trees row (FIX.398)
+		made = TreeLeaves.crown(0)
 	elif mesh_name == "limb":
 		made = limb()
 	elif mesh_name == "block":
@@ -1090,17 +1078,18 @@ static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	var length: float = (facts["extent"] as Vector3).x if mesh_name in LINEAR else 2.0 * float(facts["radius"])
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
-## `source` drawn as leaves (Palette.foliage()): each of its surfaces through the palette in its own colours, left out where it stands
-## between the camera and the room the figure is in.
-static func leaves(source: Mesh) -> Mesh:
+static func leaves(source: Mesh, closes: bool = false) -> Mesh:
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, Color.WHITE, 1.0)), source, surface))
+			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, Color.WHITE, 1.0), closes), source, surface))
 		elif own is ShaderMaterial:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(own as ShaderMaterial), source, surface))
+			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(own as ShaderMaterial, closes), source, surface))
 	return copy
+
+static func shape_of(key: String) -> String:
+	return key if base_of(key) in LEAFY else key.trim_suffix(CLOSING)
 
 ## A copy of model `source` in palette materials of its own colours (Palette.shade(), white, its saturation kept): what a line's model
 ## (SideDial: a rock, stones, a tussock, a fence) needs to come down on the distance dial, which the palette's vertex() draws
