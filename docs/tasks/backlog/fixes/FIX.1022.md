@@ -59,12 +59,13 @@ Cause: bc0b60b0fe (MAPEDIT.1381, "no ground way through a third room") GroundWay
 Done on fix/after-bake-bake (NEEDS BAKE): crosses_room() measures the length of the line inside the third room, between where the line leaves the one room and enters the other; it is a crossing above WayRules.PIECE_CROSS, the least a piece into a neighbour is counted by. Rule test: tests/path_climbs_smoke.gd, a diagonal pair with rooms in both other cells of its corner stays a way over the ground, and the MAPEDIT.1381 case stays refused.
 
 Left: the test's made-up 170/171 case ("a room over the lower room leaves the pair a side passage: none": WayRules.shell_rooms set by hand, which BakedFixture.ways() does not read) and its "Every stacked pair's two ends stand at one point" (FIX.1032) keep way_placement_smoke parked.
+- 2026-12-10 Built on fix/after-bake-bake: GroundWays.crosses_room() measures the stretch of the run that lies inside a third room's rectangle (span_in(), between leaving the one room and entering the other) against WayRules.PIECE_CROSS, instead of probing points; a run that only touches a corner is a way over the ground again. Rule test: tests/path_climbs_smoke.gd (a diagonal pair with rooms at both corners), fast tier.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one look at the named rooms, then fix the cause or the check
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-10 Europe/Riga
+Commit: fix/after-bake-bake
+Implemented: crosses_room() and its rule test
+Validation: tests/path_climbs_smoke.gd green alone (2026-12-10); no bake
+Next action: the bake; then way_placement_smoke on the new world and un-park it if green
+Blockers / unverified: how many of the 154 lost ground ends come back is not measured without a bake; the stacked-pair lines of way_placement_smoke are FIX.1032

@@ -34,12 +34,19 @@ tests.test_way_supports, tests.test_vertical_ways_census, tests.test_way_columns
 - The ceiling of tests/way_plate_ratchet.json does not rise.
 
 - 2026-12-09 Diagnosis, second part (after-bake worker): two more Python tests are red on main from the same commit a379302a74. tests.test_way_arrive (3369 of 3374 ways say where the traveller arrives): the five without a spot are 104840 down, 118904 down, 17493 down and up, 95897 down, the ways standing outside their rooms. tests.test_way_columns (90 "lone"): 31 ways down name the column of a room below that has NO way up (a one-way drop: 17481 to 17482 "There is no way to get back up", 110064 to 17496, 110713 to 110704, 105888 to 105358; placed_own(far, ["up"]) places a way up that was only asked for, bake/ways/way_rules.gd:183, :264, :597), and 59 are the test's own fault: it looks rooms up in the frames of edges.json.gz only, and a room of the world frame is in `world` or at its whole map cell (tests/test_way_columns.py world()). Both are fixed on fix/after-bake-bake (needs the bake).
+- 2026-12-10 Built on fix/after-bake-bake (after-bake worker), unbaked:
+  - WayRules.under() carries the inner rectangle of the room above into this room's frame (the two rooms' transforms, as column_under() does); placed_own() and shell_placed() take it as the depths of a way up to a stacked room, so the way up stands under the room above and the way down linked to it stands on its own floor.
+  - arrange(): a well place (a shared post too) whose spot lies outside those depths is not taken (95897: the way up of 95818 joined the post of its way down, outside the quarter room above).
+  - WayRules.way_up_of(): a way down links to the way up of the room below only when that room has a visible way up back to it; a one-way drop is placed by its own room's rule and names no column (31 ways on today's world).
+  - Rule tests: tests/way_piece_rooms_smoke.gd stacked_rooms() (a half room over a whole one, four halves and the whole cell; a one-way drop), fast tier, made-up map. tests/test_way_columns.py: rooms of the world frame found (edges' `world`, else the map cell), plan() from the rectangle's centre with the world row's scale, and a new line: a way in a column stands on its own room's floor.
+  - Decision (Fable's, the user away): the 31 one-way drops lose the link to an asked-for way up that nobody draws; their way down moves to its own room's rule. Not seen on a bake.
+
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing (diagnosis only)
-Validation: none on a bake
-Next action: the ways lane builds the bound with a made-up rule test, then the next bake
-Blockers / unverified: the proposed fix is not built or tried; 21429 and 105221 (stairs at the default corner crossing into 21430, 105229) are older rows, not looked at
+Updated: 2026-12-10 Europe/Riga
+Commit: fix/after-bake-bake
+Implemented: the bound, the well check, the real-partner rule, the rule tests
+Validation: tests.test_way_columns on today's world: 31 lone, 5 outside, 0 apart (red until the bake, as it must be). tests/way_piece_rooms_smoke.gd green alone (2026-12-10).
+Next action: the bake; then tests.test_way_columns, test_way_arrive, test_way_supports, test_vertical_ways_census (piece_into_neighbour at or under 3)
+Blockers / unverified: no bake was run; 21429 and 105221 (stairs at the default corner crossing into 21430, 105229) are older rows with a different cause, not looked at: with them alone piece_into_neighbour is 2, under its ceiling
