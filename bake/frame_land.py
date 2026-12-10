@@ -20,6 +20,10 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one answer
                  (FrameLandFile.shell_plane()). In a land the same points, less a room's own and the strip past a mouth (the land's, FIX.640),
                  are the kind SHELL: no land there either.
+  ways out       a frame's ways out (frame_ways_out(), the fact frame.way_out): the outside cell past each level way into a room the frame
+                 does not hold is open ground, never the shell's rock, written for every frame in the header's `ways_out`: the game's
+                 surround lays the way's ground there (FrameLandFile.ways_out(), InstanceSurround.way_tiles()) and the cave shell opens
+                 its mouth onto it (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face)
   past the rooms each room's floor spreads SPREAD points past its rectangle (the lower of two wins, as side_frames.flat_ground(); a roofed
                  room's floor sunk under its storey spreads at the storey's level, spread_of()), then the
                  land falls in terraces, one storey every TERRACE points, down to the frame's base: the lowest spread, or the highest bank
@@ -100,6 +104,8 @@ KINDS = ("open", "room", "rock", "water", "shell")
 # Cells past a mixed shell frame's rooms its shell plane reaches (shell_plane()): at least the runtime surround's body, its MARGIN (64
 # units, 16 cells) and a TILE (16 units) of rounding; past the plane a shell frame's surround is open. rules_build_smoke holds the header's.
 SHELL_REACH = 20
+OUT_SIDES = ("north", "east", "south", "west")
+TAKEN = 0.05
 UNDERGROUND = "underground"   # RoomSky.UNDERGROUND
 ROOFED = "roofed"           # RoomSky.ROOFED: a room under its own roof
 POOL = "pool"                 # a row's water for a lone pool its floor draws (WaterRooms.POOL, WaterRooms.mark_pools()): no body
@@ -332,7 +338,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
     (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
     sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
-    frame's ways out to another space (mouths_of()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces())."""
+    frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces())."""
     if not needs_land(rows, faces):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
@@ -582,22 +588,24 @@ def water_faults(land, rows):
 def shell_rock(rects, shell, order, px, py):
     """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over every storey.
     The one rule for the surround's plane (shell_plane()) and the land's kind SHELL (make(), which leaves a room's own points and the strip
-    past a mouth to the land). The strip is no exception here: the surround's way out is its own hole there, the land draws the ground."""
+    past a way out to the land, as shell_plane() leaves it to the surround's way out)."""
     return nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
 
 
-def shell_plane(rows, shelled):
+def shell_plane(rows, shelled, ways=()):
     """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. Every room the shell's: the rooms' window and
-    nothing past it (past the plane all is open in a shell frame); kept rooms beside: SHELL_REACH cells past them, so the plane holds the
-    whole surround."""
+    nothing past it (past the plane all is open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells
+    past them, so the plane holds the whole surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the
+    shell's: the surround lays the way's ground there (InstanceSurround.way_tiles()), the shell's mouth opens onto it."""
     order = sorted(rows, key=str)
     shell = [rid for rid in order if rid in (shelled or ())]
     if not shell:
         return None
     rects = {rid: lattice_rect(rows[rid]) for rid in order}
-    west, north, wide, deep = window_of(rects.values(), 0 if len(shell) == len(order) else SHELL_REACH)
+    margin = SHELL_REACH if len(shell) < len(order) else (1 if ways else 0)
+    west, north, wide, deep = window_of(rects.values(), margin)
     px, py = point_axes(west, north, wide, deep)
-    return ShellPlane(west, north, wide, deep, shell_rock(rects, shell, order, px, py))
+    return ShellPlane(west, north, wide, deep, shell_rock(rects, shell, order, px, py) & ~outside(rects, ways, px, py))
 
 
 def nearer(rects, shell, others, px, py):
@@ -621,34 +629,64 @@ def nearer(rects, shell, others, px, py):
     return nearest(shell) < nearest(others)
 
 
-def outside(rects, mouths, px, py):
-    """The points of a cell's depth past each mouth's side, the room's width (InstanceSurround.way_out(): the strip of the front's ground
-    the game lays past the entrance): land, never the shell's rock. Goblin-town's Dark Dry Cave 8438 opens south on the mountainside; the
-    land round it went to rock, and the cave stood in an empty void (FIX.640)."""
+def outside_box(rect, side):
+    """The outside cell past side `side` of lattice rectangle `rect` (x0, y0, x1, y1): a cell deep, the side wide."""
+    x0, y0, x1, y1 = rect
+    return {"north": (x0, y1, x1, y1 + 1), "south": (x0, y0 - 1, x1, y0), "east": (x1, y0, x1 + 1, y1), "west": (x0 - 1, y0, x0, y1)}[side]
+
+
+def outside(rects, ways, px, py):
+    """The points of each way out's outside cell (outside_box(), frame_ways_out()): land, never the shell's rock. Goblin-town's Dark Dry
+    Cave 8438 opens south on the mountainside; the land round it went to rock, and the cave stood in an empty void (FIX.640)."""
     out = np.zeros((py.size, px.size), bool)
-    for rid, side in mouths:
-        if rid not in rects:
+    for rid, side in ways:
+        if rid not in rects or side not in OUT_SIDES:
             continue
-        x0, y0, x1, y1 = rects[rid]
-        box = {"north": (x0, y1, x1, y1 + 1), "south": (x0, y0 - 1, x1, y0), "east": (x1, y0, x1 + 1, y1), "west": (x0 - 1, y0, x0, y1)}.get(side)
-        if box:
-            out |= ((py >= box[1]) & (py <= box[3]))[:, None] & ((px >= box[0]) & (px <= box[2]))[None, :]
+        box = outside_box(rects[rid], side)
+        out |= ((py >= box[1]) & (py <= box[3]))[:, None] & ((px >= box[0]) & (px <= box[2]))[None, :]
     return out
 
 
-def mouths_of(table):
-    """{frame: [(room, side)]} of the frames' ways out to another space (the edge table's portal ways `into-space` with one end in the
-    frame): the room inside and the side it leaves by."""
-    frame_of = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    out = defaultdict(list)
-    for e in table.get("edges") or ():
-        if e.get("way_kind") != "portal" or e.get("passage") != "into-space":
+def frame_ways_out(rows, edges):
+    """[(room, side)] of a frame's ways out (the fact frame.way_out): every level way in sight (an exit, not closed, not up or down, not
+    hidden: a hidden way stays the rock it hides in) of a room of `rows` across its side into a room the frame does not hold (another
+    frame's, the world's), whose outside cell (outside(): a cell
+    deep past the side, the side wide) no room of the frame holds on its storey. The cave shell opens a mouth onto that cell
+    (cave_shell/rooms.py end_of()), the shell's plane gives it up (shell_plane()), the land keeps it (make()) and the game's surround
+    lays its ground there (the header's `ways_out`, InstanceSurround.way_tiles()). `edges`: the edges touching the frame's rooms."""
+    found = set()
+    for e in edges:
+        seen = e.get("discovery") or {}
+        if e.get("passage") == "vertical" or e.get("kind") == "closed" or not (e.get("exit_a") or e.get("exit_b")) \
+                or seen.get("secret") or seen.get("hidden"):
             continue
         for s, o in (("a", "b"), ("b", "a")):
-            fid = frame_of.get(e.get(s))
-            if fid and frame_of.get(e.get(o)) != fid:
-                out[fid].append((e[s], str(e.get("dir_" + s) or "")))
-    return {fid: sorted(v) for fid, v in out.items()}
+            rid, side, far = e.get(s), str(e.get("dir_" + s) or ""), e.get(o)
+            if rid in rows and far and far not in rows and side in OUT_SIDES:
+                found.add((rid, side))
+    rects = {rid: lattice_rect(r) for rid, r in rows.items()}
+    out = []
+    for rid, side in sorted(found):
+        box = outside_box(rects[rid], side)
+        storey = int(rows[rid][4])
+        if not any(int(r[4]) == storey and min(box[2], rects[k][2]) - max(box[0], rects[k][0]) > TAKEN
+                   and min(box[3], rects[k][3]) - max(box[1], rects[k][1]) > TAKEN for k, r in rows.items() if k != rid):
+            out.append((rid, side))
+    return out
+
+
+def ways_out(table):
+    """{frame: [(room, side)]} of every frame of the edge table with a way out (frame_ways_out())."""
+    from bake.cave_shell import rooms as shell_rooms
+    if not table.get("edges"):
+        return {}
+    index = shell_rooms.edges_by_room(table)
+    out = {}
+    for fid, f in sorted((table.get("frames") or {}).items()):
+        found = frame_ways_out(f["rooms"], shell_rooms.edges_of_rows(table, index, f["rooms"]))
+        if found:
+            out[fid] = found
+    return out
 
 
 def storey_plane(source, order, rows, lowest):
@@ -1104,17 +1142,18 @@ def said_of(fact):
     return {"name": str(fact.get("name") or ""), "desc": str(fact.get("text") or ""), "loadflags": "DEATHTRAP" if fact.get("deathtrap") else ""}
 
 
-def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None):
+def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
     (bake/side_hand.py face_lines()). `memo`: a bake.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
-    its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same."""
+    its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
+    here when None."""
     from bake import masonry
     from bake.cave_shell import rooms as shell_rooms, step as shell_step
     out = {}
     ends = sea_ends(table)
     waves = set(shell_step.wave_frames(table=table))
-    mouths = mouths_of(table)
+    ways = ways_out(table) if ways is None else ways
     facts, world_kind = facts or {}, world_kind or {}
     once = {}
     if waves:       # what every shelled() reads, read once (602 frames scanned the whole table each: 25 s)
@@ -1126,13 +1165,13 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             continue        # a ship's storeys stand on its hull, its sea is its mooring's (FIX.69/FIX.77; decided by Fable, 2026-11-21)
         rows = table["frames"][fid]["rooms"]
         shell = shelled(fid, rows, table, facts, waves, **once)
-        mouths_here = mouths.get(fid, ()) if fid in waves else ()
+        mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
         args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell, mouths_here, faces)
 
     def one(fid):       # a frame's land and its shell's plane (shell_plane())
         rows, shell = args[fid][0], args[fid][4]
-        return make(*args[fid]), (shell_plane(rows, shell) if shells is not None and shell else None)
+        return make(*args[fid]), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
     if memo is not None:
         from bake import side_keys
 
@@ -1140,7 +1179,8 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             rows, _, _, fronts, shell, mouths_here, faces = args[fid]
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
-                                    "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None})
+                                    "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None,
+                                    "ways": ways.get(fid, ())})
         made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, one)
     else:
         made = {fid: one(fid) for fid in args}
@@ -1153,8 +1193,9 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     return out
 
 
-def encode(lands, shells=None):
-    """frame_land.bin's bytes (the module's text): the lands, and the shell planes of `shells` ({frame id: ShellPlane})."""
+def encode(lands, shells=None, ways=None):
+    """frame_land.bin's bytes (the module's text): the lands, the shell planes of `shells` ({frame id: ShellPlane}) and the frames' ways
+    out `ways` (ways_out())."""
     frames, blobs, at = {}, [], 0
     for fid in sorted(lands):
         land = lands[fid]
@@ -1175,6 +1216,7 @@ def encode(lands, shells=None):
         blobs.append(bits)
         at += len(bits)
     head = json.dumps({"schema": SCHEMA, "what": "each local frame's own land and water (bake/frame_land.py, FEAT.231)", "per": PER,
+                       "ways_out": {fid: [list(w) for w in found] for fid, found in sorted((ways or {}).items())},
                        "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(fk.KINDS),
                        "record": "a frame's points (wide*per columns, deep*per rows, row 0 the north) from offset, planes: height i16 (/100, the frame's "
                                  "units: storey*level_height + floor), kind u8 (kinds), face u8 (0 none, else 1 + families index), water u8 (0 dry, "
@@ -1226,11 +1268,11 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
     facts = with_decks(facts, folder)
     kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
     from bake import hand_layers, side_hand
-    shells = {}
-    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layers.OVERLAYS)[0], memo)
+    shells, ways = {}, ways_out(table)
+    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layers.OVERLAYS)[0], memo, ways)
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
-            handle.write(encode(lands, shells))
+            handle.write(encode(lands, shells, ways))
     return lands
 
 

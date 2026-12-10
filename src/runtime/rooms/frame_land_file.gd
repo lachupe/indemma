@@ -205,6 +205,10 @@ func shell_plane(frame: StringName) -> Dictionary:
 		_caps.erase(_caps.keys()[0])
 	return said
 
+func way_out_cells(frame: StringName) -> Array:
+	var found: Variant = (header.get("ways_out", {}) as Dictionary).get(str(frame)) if loaded else null
+	return found as Array if found is Array else []
+
 ## The index of the point at a lattice position (the frame's cells, a room's rectangle plus 0.5), -1 off the land.
 func index_of(frame: StringName, lattice: Vector2) -> int:
 	var e: Dictionary = entry(frame)

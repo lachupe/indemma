@@ -511,9 +511,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	var way: Dictionary = way_out(catalogue, window, space, storey, holes)
-	if not way.is_empty():
-		holes.append(way)
+	holes.append_array(way_tiles(catalogue, window, space, storey, holes, FrameLandFile.of(catalogue).way_out_cells(space)))
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
@@ -572,34 +570,30 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	job["gathered"] = 0.0
 	take({}, job)
 
-static func way_out(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int,
-		holes: Array[Dictionary]) -> Dictionary:
+static func way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, holes: Array[Dictionary],
+		ways: Array) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
-	var front: Dictionary = layout.front_way(space)
-	var front_room: String = str(front.get("room", ""))
-	var entrance: String = str(front.get("to", ""))
-	if not catalogue.rooms.has(front_room) or not catalogue.drawn(entrance) or layout.frame_of(entrance) != space:
-		return {}
-	if RectIndex.authored_cell(layout, entrance).z != storey:
-		return {}
-	var sides: Array[String] = ["west", "north", "east", "south"]
-	var steps: Array[Vector2] = [Vector2(-1, 0), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)]
-	var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(entrance), window.origin)
-	for side: int in range(4):
-		if not front_room in ExitRule.of_room(catalogue.rooms, entrance, sides[side]):
+	var tiles: Array[Dictionary] = []
+	for way: Variant in ways:
+		var room: String = str((way as Array)[0])
+		var side: String = str((way as Array)[1])
+		if not catalogue.drawn(room) or layout.frame_of(room) != space or not SIDE_FACING.has(side):
 			continue
-		var there := Rect2(rect.position + steps[side] * TILE, Vector2(TILE, TILE))
-		if side % 2 == 0:
-			there = Rect2(Vector2(rect.position.x + (rect.size.x if side == 2 else -TILE), rect.position.y), Vector2(TILE, rect.size.y))
-		else:
-			there = Rect2(Vector2(rect.position.x, rect.position.y + (rect.size.y if side == 3 else -TILE)), Vector2(rect.size.x, TILE))
+		if RectIndex.authored_cell(layout, room).z != storey:
+			continue
+		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(room), window.origin)
+		var there: Rect2
+		match side:
+			"west": there = Rect2(Vector2(rect.position.x - TILE, rect.position.y), Vector2(TILE, rect.size.y))
+			"east": there = Rect2(Vector2(rect.end.x, rect.position.y), Vector2(TILE, rect.size.y))
+			"north": there = Rect2(Vector2(rect.position.x, rect.position.y - TILE), Vector2(rect.size.x, TILE))
+			_: there = Rect2(Vector2(rect.position.x, rect.end.y), Vector2(rect.size.x, TILE))
+		var covered: bool = false
 		for hole: Dictionary in holes:
-			if (hole["rect"] as Rect2).grow(-0.01).intersects(there):
-				return {}
-		var sky: String = BakedRooms.look_sky(catalogue, front_room)
-		return {"rect": there, "floor": RectIndex.room_transform(layout, entrance, space, window.origin).origin.y,
-			"sky": OPEN if sky == UNDERGROUND else sky, "virtual": true}
-	return {}
+			covered = covered or (hole["rect"] as Rect2).grow(-0.01).intersects(there)
+		if not covered:
+			tiles.append({"rect": there, "floor": RectIndex.room_transform(layout, room, space, window.origin).origin.y, "sky": OPEN, "virtual": true})
+	return tiles
 
 static func wedge_of(id: String, rect: Rect2, floor_y: float, side: String) -> Dictionary:
 	if side == "all":
