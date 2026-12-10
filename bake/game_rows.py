@@ -4,21 +4,24 @@ every other. The records' defaults are bake/game_defaults.py's; the game reads t
     python3 -m bake.game_rows twin FILE...       the file the game reads for each JSON FILE, beside it (a row file or a twin)
     python3 -m bake.game_rows twin --all DIR     every such file of a bake folder
     python3 -m bake.game_rows check FILE...      exit 1 where a FILE's game file is missing or stale
-    python3 -m bake.game_rows game NAME IN OUT   the JSON document IN as the bake's file NAME (a test's made-up table)"""
+    python3 -m bake.game_rows game NAME IN OUT   the JSON document IN as the bake's file NAME (a test's made-up table)
+    python3 -m bake.game_rows rows [--packed] IN OUT   the row file of a JSON document {head, defaults, tables} (a test's fixture)
+
+The row file's encoder is bake/game_file.py; the twins are bake/godot_variant.py's."""
 from __future__ import annotations
 
 import argparse
 import os
 import sys
 
-from bake import godot_variant
+from bake import game_file, godot_variant
 from bake.game_defaults import EDGE, EXIT, EXIT_DOOR, ROOM
 
 ROOMS = "rooms"
 EDGES = "edges"
 DOORS = "doors"
 EXIT_DOORS = "exit_doors"
-PACKED = "deflate"
+PACKED = game_file.DEFLATE
 FILES = {"rooms.json.gz": "rooms_rows", "edges.json.gz": "edges_rows"}
 
 
@@ -54,8 +57,13 @@ def edges_rows(doc: dict):
 
 def file_of(name: str, doc: dict) -> bytes:
     head, defaults, tables = globals()[FILES[name]](doc)
-    tables = {key: dict(table, rows=godot_variant.json_parsed(table["rows"])) for key, table in tables.items()}
-    return godot_variant.rows_file(godot_variant.json_parsed(head), godot_variant.json_parsed(defaults), tables)
+    tables = {key: dict(table, rows=game_file.json_parsed(table["rows"])) for key, table in tables.items()}
+    return game_file.rows_file(game_file.json_parsed(head), game_file.json_parsed(defaults), tables)
+
+
+def rows_document_file(doc: dict, packed: str = "") -> bytes:
+    tables = {name: dict(table, rows=game_file.json_parsed(table["rows"]), packed=packed) for name, table in doc["tables"].items()}
+    return game_file.rows_file(game_file.json_parsed(doc["head"]), game_file.json_parsed(doc["defaults"]), tables)
 
 
 def write(path: str, doc=None) -> str:
@@ -64,7 +72,7 @@ def write(path: str, doc=None) -> str:
     name = os.path.basename(path)
     if name not in FILES:
         return godot_variant.write_twin(path, doc)
-    return godot_variant.write_file(godot_variant.twin_path(path), file_of(name, doc if doc is not None else godot_variant.json_value(path)))
+    return game_file.write_file(godot_variant.twin_path(path), file_of(name, doc if doc is not None else godot_variant.json_value(path)))
 
 
 def write_all(folder: str) -> list:
@@ -95,9 +103,16 @@ def main(argv=None) -> int:
     game.add_argument("name")
     game.add_argument("source")
     game.add_argument("target")
+    rows = sub.add_parser("rows")
+    rows.add_argument("--packed", action="store_true", help="every table's rows deflated one by one")
+    rows.add_argument("source")
+    rows.add_argument("target")
     args = parser.parse_args(argv)
     if args.verb == "game":
-        print(godot_variant.write_file(args.target, file_of(args.name, godot_variant.json_value(args.source))))
+        print(game_file.write_file(args.target, file_of(args.name, godot_variant.json_value(args.source))))
+        return 0
+    if args.verb == "rows":
+        print(game_file.write_file(args.target, rows_document_file(godot_variant.json_value(args.source), game_file.DEFLATE if args.packed else "")))
         return 0
     if args.verb == "twin":
         for path in args.paths:

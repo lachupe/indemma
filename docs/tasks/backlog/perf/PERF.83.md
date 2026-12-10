@@ -18,7 +18,8 @@ The game's baked-layout load stage (`BakedMapLoad`, stage "layout") takes +5.9 G
 the baked layout (ADR 0266). Cause, measured: the baked tables are held as JSON-shaped Variant trees. Fix: a room row and
 an edge record are read one at a time, on demand; the layout is decoded without a second whole copy.
 
-Owned paths: `bake/godot_variant.py` (the encoder), `bake/game_rows.py`, `bake/game_defaults.py`, `src/shared/map/world_rows.gd`, `src/runtime/map/baked_rooms.gd`,
+Owned paths: `bake/game_file.py` (the row file's encoder and the decoder), `bake/godot_bytes.py` (the byte leaf),
+`bake/godot_variant.py` (the plain twins), `bake/game_rows.py`, `bake/game_defaults.py`, `src/shared/map/world_rows.gd`, `src/runtime/map/baked_rooms.gd`,
 `src/runtime/map/baked_edges.gd`, `src/shared/map/edge_way.gd`, `src/shared/map/baked_layout.gd`,
 `src/runtime/app/baked_map_load.gd`, `tests/world_pack_twins_smoke.gd`. ADR 0262 (the twins) gets a successor for the two
 row tables.
@@ -158,16 +159,31 @@ Stages `python3 -m bake.needs` names on this branch, all by code:
 |---|---|---|
 | census, settle | src/shared/map: bake_folder.gd, baked_layout.gd, edge_doors.gd, edge_way.gd, map_overlay.gd, world_pack.gd, world_rows.gd | shared readers: the layout's fill frees its sources, EdgeDoors answers from rows, EdgeWay fills from the file's defaults, the overlay's looks are a callable, the unbaked override, WorldPack's advice |
 | edge_land, layout_rooms, ledges, ways | src/shared/map: bake_folder.gd, edge_doors.gd, map_overlay.gd, world_pack.gd, world_rows.gd | the same shared readers, without the two those steps do not load |
-| edges | bake/edges/records.py, bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, bake/transform_edges.py | a new edge is made from the defaults' owner; the step writes edges.var through game_rows |
-| rooms | bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, bake/transform_rooms.py | the step writes rooms.var through game_rows |
-| world | bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, tools/world_bake.py | the manifest step writes every game file through game_rows |
-| ground_owners, people, planes | bake/godot_variant.py | they write twins with the encoder, which gained the row file and native values |
+| edges | bake/edges/records.py, bake/game_defaults.py, bake/game_file.py, bake/game_rows.py, bake/godot_bytes.py, bake/godot_variant.py, bake/transform_edges.py | a new edge is made from the defaults' owner; the step writes edges.var through game_rows |
+| rooms | bake/game_defaults.py, bake/game_file.py, bake/game_rows.py, bake/godot_bytes.py, bake/godot_variant.py, bake/transform_rooms.py | the step writes rooms.var through game_rows |
+| world | bake/game_defaults.py, bake/game_file.py, bake/game_rows.py, bake/godot_bytes.py, bake/godot_variant.py, tools/world_bake.py | the manifest step writes every game file through game_rows |
+| ground_owners, people, planes | bake/godot_bytes.py, bake/godot_variant.py | the twin writer was split once (its byte leaf moved out); they no longer hold the row file's encoder |
+
+The row file's encoder has a module of its own (2026-12-10, agreed with the Bake reshaping session): `bake/game_file.py` holds the
+native Variant encoder and its kinds (from feat/layout-pieces b9aec20168: Vector*, Rect2, Transform3D, Color, StringName, the
+packed arrays, int and Vector keys), `rows_payload`, `rows_file`, `decode`, `read_file` and `write_file`; `bake/godot_variant.py`
+keeps the plain twins; both import the leaf `bake/godot_bytes.py` (the one walk, the JSON kinds' bytes, the compressed file, the
+rename into place), which imports only the standard library. `godot_variant` imports neither `game_file` nor `game_rows`
+(tests/test_world_pack_twins.py). The `rows` fixture command moved to `python3 -m bake.game_rows rows [--packed] IN OUT`. Which
+step's code graph holds which (`bake/manifest.py step_files`, plus the world step from `python3 -m bake.needs`):
+
+| Stage | game_file (row-file encoder) | godot_variant (plain twins) | godot_bytes (leaf) |
+|---|---|---|---|
+| edges, rooms, world | yes | yes | yes |
+| land, surface | yes (through tools/world_bake.py, as before: they held game_rows already) | yes | yes |
+| ground_owners, people, planes | no | yes | yes |
+| frame_land, frame_land_view, frame_storeys, frame_storeys_view, layout_rooms, paint, side_census, side_census_view, side_first, side_laid, side_models, side_plan, side_view | no | yes | yes |
 
 The JSON outputs do not change by a byte; only rooms.var, edges.var and the manifest do. The leaf module took the room defaults and
 the encoder's importers out of no stage (the edge step still holds the encoder through transform_edges.py, which writes edges.var).
-An empty list would take three things, none of them in this ticket: the game's files written by one export step after the stages
-(FEAT.586), so no stage imports game_rows or the encoder; the row file's encoder in a module of its own, so a twin-writing step
-does not hold it; and the bake's Godot steps not loading the game's readers (EdgeDoors, EdgeWay, MapOverlay, BakedLayout are shared
+An empty list would take two more things, neither in this ticket (the third, the row file's encoder in a module of its own, is done:
+bake/game_file.py, below): the game's files written by one export step after the stages (FEAT.586), so no stage imports game_rows
+or the encoder; and the bake's Godot steps not loading the game's readers (EdgeDoors, EdgeWay, MapOverlay, BakedLayout are shared
 on purpose: one reader for the bake and the game).
 Blockers / unverified: no Godot test has run on the last four commits. To run on the final commit: scripts_compile_smoke,
 architecture_smoke, world_rows_smoke, world_pack_twins_smoke, baked_layout_smoke, baked_fixture_smoke, bake_folder_smoke,

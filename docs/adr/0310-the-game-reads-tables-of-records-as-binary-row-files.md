@@ -25,10 +25,12 @@ Supersedes: 0262 for the tables of records (rooms.var, edges.var); 0262 stands f
   file and the reader fills from the file, where they are read-only at every depth. The bake's edge step makes a new edge from the
   same table. The game holds no defaults table (`BakedRooms.PLAIN`, `NO_EXIT`, `BakedEdges.NO_DOOR` and `EdgeWay.from_dict`'s
   own defaults are deleted).
-- **One writer**: `bake/godot_variant.py rows_file(head, defaults, tables)` encodes a row file, and `bake/game_rows.py` is the one
+- **One writer**: `bake/game_file.py rows_file(head, defaults, tables)` encodes a row file (the game's binary files: the native
+  Variant encoder, the row file and the one decoder, a module apart from the plain twins of `bake/godot_variant.py` so a change to
+  it moves no twin-writing step; both share the byte leaf `bake/godot_bytes.py`), and `bake/game_rows.py` is the one
   place that knows which bake files are tables of records (`FILES`) and what their tables hold: `game_rows.write(path)` writes
-  the row file of rooms.json.gz or edges.json.gz from the JSON and the twin of any other file. The encoder imports neither
-  module. Until the store export writes these files itself (FEAT.586) the steps that write the two JSON files call
+  the row file of rooms.json.gz or edges.json.gz from the JSON and the twin of any other file. Neither encoder imports
+  `game_rows`, and `godot_variant` never holds `game_file`. Until the store export writes these files itself (FEAT.586) the steps that write the two JSON files call
   `game_rows.write()`, so every step and tool that reads the JSON is unchanged.
 - **Nothing walks a whole table at load.** A caller that needs one fact of every record asks the writer for a column in `head`;
   the overlay's looks are asked per room (`MapOverlay.looks` is a callable).

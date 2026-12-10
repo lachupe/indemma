@@ -6,8 +6,20 @@ const TWINNED: Array[String] = ["world.json", "heights.json", "ledges.json", "ma
 	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz", "layout.json"]
 const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"
+const NATIVE_FIXTURE: String = "res://tests/fixtures/world_pack/native_fixture.bin"
 
 func _initialize() -> void: call_deferred("run")
+
+static func native_fixture() -> Dictionary:
+	return {"vec3i": Vector3i(1, -2, 3), "vec3": Vector3(0.5, -1.25, 3.0), "vec2": Vector2(0.5, 2.0), "vec2i": Vector2i(4, -5),
+		"vec4": Vector4(1.0, 2.0, 3.0, 4.0), "rect": Rect2(1.0, 2.0, 3.0, 4.0), "colour": Color(0.5, 0.25, 1.0, 1.0),
+		"transform": Transform3D(Basis(Vector3(1.0, 2.0, 3.0), Vector3(4.0, 5.0, 6.0), Vector3(7.0, 8.0, 9.0)), Vector3(10.0, 11.0, 12.0)),
+		"name": &"space:inn", "strings": PackedStringArray(["", "abc", "\u00e9", "abcd"]),
+		"vec2s": PackedVector2Array([Vector2(1.0, 2.0), Vector2(3.0, 4.0)]), "vec3s": PackedVector3Array([Vector3(1.0, 2.0, 3.0)]),
+		"colours": PackedColorArray([Color(0.5, 0.25, 1.0, 1.0)]), "cells": {Vector3i(1, 2, 3): ["7"], Vector2i(4, 5): 2},
+		"ints": PackedInt64Array([1, -2]), "doubles": PackedFloat64Array([0.1, 2.0]), "count": 7,
+		"singles": PackedFloat32Array([0.5, -1.25]), "ints32": PackedInt32Array([1, -2]), "bytes": PackedByteArray([0, 1, 255]),
+		"by_int": {7: true}}
 
 func run() -> void:
 	var fixture: Variant = JsonFile.read(FIXTURE + ".json")
@@ -18,6 +30,13 @@ func run() -> void:
 		print("  wrote %s.bin" % FIXTURE)
 	check(var_to_bytes(fixture) == FileAccess.get_file_as_bytes(FIXTURE + ".bin"),
 		"the fixture's bytes are Godot's var_to_bytes() of its JSON (the encoder's test holds bake/godot_variant.py to them)")
+	if "--fixture" in OS.get_cmdline_user_args():
+		var native_out := FileAccess.open(NATIVE_FIXTURE, FileAccess.WRITE)
+		native_out.store_buffer(var_to_bytes(native_fixture()))
+		native_out.close()
+		print("  wrote %s" % NATIVE_FIXTURE)
+	check(var_to_bytes(native_fixture()) == FileAccess.get_file_as_bytes(NATIVE_FIXTURE),
+		"the native fixture's bytes are Godot's var_to_bytes() of native_fixture() (tests/test_game_file.py holds bake/game_file.py's native kinds to them)")
 
 	var folder: String = BakeFolder.folder()
 	var compared: int = 0
