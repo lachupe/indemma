@@ -346,8 +346,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
-		hatch.transform = (RoomGroundFrame.ground_node(view).transform * well.transform) \
-			.translated_local(Vector3.UP * float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0)))
+		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
 	if WayModel.is_way(view, direction):
 		var lid: Vector3 = place["center"]
 		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
@@ -379,8 +378,7 @@ const COVER_NODE: String = "WayCover"
 
 static func cover_until_found(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
 	var lid: Dictionary = WayLid.lid_of(view, direction)
-	var sink: float = float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
-	var cover := view.box(hatch, center + Vector3.UP * (0.01 - sink), Vector3(opening.x, 0.04, opening.y),
+	var cover := view.box(hatch, center + Vector3.UP * 0.01, Vector3(opening.x, 0.04, opening.y),
 		lid_material(view, catalogue, lid, direction, BakedEdges.seamless(catalogue, view.id, direction)))
 	cover.name = COVER_NODE
 	if catalogue == null:

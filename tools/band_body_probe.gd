@@ -107,7 +107,7 @@ func collect(window: MapWindow) -> void:
 	var gd_styled_usec: int = 0
 	for index: int in range(picked.size()):
 		var id: String = picked[index]
-		var view: MapRoomView = window.make_room(id, layout.frame_of(id), false, false, true)
+		var view: MapRoomView = window.ladder.build_planned(id, layout.frame_of(id))
 		if view == null:
 			continue
 		var entry: Dictionary = plans.waiting.get(view.get_instance_id(), {})

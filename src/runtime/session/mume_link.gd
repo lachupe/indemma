@@ -106,13 +106,19 @@ var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
 
+func _init() -> void:
+	FrameMarks.place(self, FrameMarks.LINK)
+
 func _ready() -> void:
 	set_process(true)
 
-## Gives the link its transport (LinkChoice.apply() at start; a test). The old one is closed.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and transport != null:
+		transport.release()
+
 func use_transport(next: LinkTransport) -> void:
-	if transport != null:
-		transport.close()
+	if transport != null and transport != next:
+		transport.release()
 		transport.link = null
 	transport = next
 	transport.link = self
@@ -169,9 +175,9 @@ func send_package(package: String, payload: Variant = null) -> void:
 		return
 	transport.send(package, payload)
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session")
+	DelayMeter.note_drain()
 	process_frame_work(_delta)
 	FrameBudget.end()
 

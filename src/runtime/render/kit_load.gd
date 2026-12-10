@@ -18,7 +18,7 @@ class Reader:
 const ENV: String = "INDEMMA_KIT_WARM"
 const RECORD: String = "res://data/render/model_stand_ins.json"
 const STAND_IN: StringName = &"kit_stand_in"
-const SWAP_USEC: int = 2000
+const SWAP: StringName = &"kit.swap"
 const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
 const SETTLE_USEC: int = 500
@@ -191,13 +191,13 @@ static func poll() -> void:
 		_sweep(now)
 	if _s.arrived.is_empty():
 		return
-	FrameBudget.begin(&"kit.swap")
-	var until: int = Time.get_ticks_usec() + SWAP_USEC
-	while not _s.arrived.is_empty():
+	var started: int = Time.get_ticks_usec()
+	var until: int = started + FrameBudget.left_now(SWAP)
+	FrameBudget.begin(SWAP)
+	while not _s.arrived.is_empty() and Time.get_ticks_usec() < until:
 		_deliver(_s.arrived.pop_front(), now)
-		if Time.get_ticks_usec() >= until:
-			break
-	FrameBudget.end(&"kit.swap")
+	FrameBudget.charge(SWAP, Time.get_ticks_usec() - started)
+	FrameBudget.end(SWAP)
 
 static func settle(deliver: bool = true) -> void:
 	while not _s.flight.is_empty():

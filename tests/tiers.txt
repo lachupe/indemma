@@ -356,8 +356,7 @@ upper_storey_town_smoke parked
 elostirion_roof_smoke map
 plain_roof_smoke fast
 # terrain_smoke: 388-600+ s under load (24,000 checks), 2026-10-04.
-# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake a river's bank does not take the slope or shade of the floor across its side (8556); its made-up checks are green; run by name when river banks change
-terrain_smoke parked
+terrain_smoke map timeout=1200
 room_materials_smoke fast
 masonry_rule_smoke fast
 wall_kits_smoke fast
@@ -864,3 +863,5 @@ closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
 detail_curve_smoke fast
+heartbeat_smoke fast own
+room_ladder_smoke map

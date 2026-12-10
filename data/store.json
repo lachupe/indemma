@@ -1,7 +1,7 @@
 {
 	"_comment": "tools/store.sh (tools/store_check.py): every file of the store repository indemma-store, by its path there, sha256 and bytes, as its commit `commit` holds them, but the packs' (packs/); and in `packs` the version of each pack this Indemma commit uses: the checkout folder, the store name, the sha256 of its manifest (packs/<store name>.json), its file count and bytes. pull and check compare this machine against it; push rewrites it. On a merge conflict here, take either side (in `packs`, the newer pack; for the world pack the one the world branch holds, which tools/store.sh check names), run tools/store.sh pull, then tools/store.sh record. A push writes only the entries of the packs it sent. FEAT.47, docs/setup.md",
 	"store": "https://github.com/lachupe/indemma-store",
-	"commit": "e70521a9a57cbcd1b767a841036259f0a8606d9e",
+	"commit": "d7e131507b166242d8e8bec49e8fb618ae649aef",
 	"files": {
 		"arda/arda-dem/2026-09-20-32k-dem.md": {"sha256": "de309bc820891dd65cfccd0c9da76af3a7de0f1ff37c3fc83c4dd7124c0b3bc0", "bytes": 5079},
 		"arda/arda-dem/README.md": {"sha256": "27f5adb08d36fc5ba01bb69aca93371ba6713e311e995ab90ed283b20a2f25cc", "bytes": 6472},
@@ -156,7 +156,7 @@
 		"town": {"folder": "assets/town", "store": "packs/town", "sha256": "bb691ec9baea17a17bb38179b89e2509f47ba034f187092efd325ff0a3f6fbb2", "files": 148, "bytes": 127031891},
 		"wallkits": {"folder": "assets/wallkits", "store": "packs/wallkits", "sha256": "af6209ab7623bd606fd943bedd585fb5203879e4ac5b1558b2864e8f4c3f604e", "files": 468, "bytes": 183258390},
 		"weapons": {"folder": "assets/weapons", "store": "packs/weapons", "sha256": "ecde2832a379df64d7bef935629e93309f6cfcc463a070cad4f502f0d73c7a82", "files": 141, "bytes": 15269952},
-		"world": {"folder": "data/world", "store": "packs/world-b25fb868", "sha256": "1852306a0fc6bbdf4518ddc5ce27899cbe514bd41f8ec1bb56968dd5cb2b5f74", "files": 51, "bytes": 278458212, "branch": "world", "commit": "4c25d94742a817ae4dceab6dc32554ec8488a652"},
+		"world": {"folder": "data/world", "store": "packs/world-492b46eb", "sha256": "17309a342ecb2cd649d4da19426979063d412883d3bb53b8495ba4bd98c8d666", "files": 51, "bytes": 278518122, "branch": "world", "commit": "ac95baea3d45789ce2957c9677de5deef5793f7f"},
 		"zones": {"folder": "assets/zones", "store": "packs/zones", "sha256": "fe52bc7a5aaf22d52aca926d7bf0d90100f8b78da1f0de09a6bddd2b735bc819", "files": 174, "bytes": 142035732}
 	}
 }

@@ -1,13 +1,15 @@
 ---
 id: "FIX.795"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "9f418fe199f6 2026-12-10"
+stage: "shots"
 branch: "fix/way-openings-795-ab"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
@@ -210,6 +212,28 @@ picture before assigning. MAPEDIT.199, 759, 772, 796 and FIX.371, 518, 523 are F
   can switch a way's branch, so they should be verified with the step-2 contract test.
 - MAPEDIT.1260's and 1296's arrival on the acceptance page unverified: the pipeline analyst's cause (the triage note).
 
+Slice 3 (2026-12-10, after pkg22bake's gate): the land foot is the old sink's rule, nothing wider. The first version put a foot on the
+land for every drawn way of a surfaced world room and sampled the world field (GroundHeight.at()); the game had sunk only openings down of
+the kinds hole, trapdoor, ladder, rope, rope ladder, stairs and winding stair, without a hand height, onto the room's drawn relief
+(TerrainFacts.relief_of() and land_edge(), GroundHeight.room_drawn_at()). The world field differs from the drawn relief by metres in places, so 15
+openings of the block stood off their ground (8469 down -7.88) and Shady Place's way 0.54 over it. WayHeights.on_land() and
+lowest_ground() now take exactly that rule. The seat step runs on the release folder after stage 2, so the relief it reads is the drawn one.
+Not from this branch (red on main too): stairs_smoke --map's six (112485, 2735, 111170, 100835, 100525, 101440; FIX.1047 listed 11 on
+main), ground_height_smoke's floor_of() of water rooms and room 761's storey -1 floor.
+
+Slice 4 (2026-12-10): stairs_smoke's six (FIX.1047) and ground_height_smoke's two main reds fixed on this branch. FIX.1047 has the
+six. ground_height_smoke part e: room floors now come from the baked layout (GroundHeight.room_floor() reads the record), so with no
+trial bake the check reads the data's own fine grid (made-up only where the data has none), and the upstairs entry check reads
+baked_floor(), the function that reads the entry, on a room no atop, deck or fixed floor decides.
+
+Slice 5 (2026-12-10, pkg22-r3 reds): a way's land foot is seated on GroundHeight.drawn_floor(), the one reader of the drawn ground
+in a room (the world field for a surfaced room, its relief and land edge otherwise; DrawnGround's surfaced branch calls the same
+surfaced_floor()), and only where the room has relief, as the old runtime sink did. Before, the bake read TerrainFacts' relief, which
+is empty for the block's surfaced grid floors, so they got no land foot. ways_on_ground_smoke and ground_height_smoke part e read the
+same drawn_floor(). Probe on main's bake: 419 sunk ways get land feet, 757 stay on their plane; the block's holes are land, 112485
+(no relief) is not. 112485's stairwell overlapped the people spots: WayRules.inside_stand now keeps the spot RoomWays.clear_of_people()
+refuses, the check RoomWays.fits() already made.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
@@ -262,6 +286,28 @@ opening (RoomWays.hatch() reads RoomWays.hole(), the throat's outline, uncapped;
 row way.opening). A hidden way down shows its cover over the same outline until found (RoomExits.cover_until_found()); found, the cover
 goes at once and the lid is hung. Tests: tests/way_openings_smoke.gd (fast), tests/door_ways_down_smoke.gd (map). Needs the package
 bake to show.
+
+Slice "one height per pair" (2026-12-10, branch fix/795-way-records, Bug Fixes session; covers FIX.1047, FIX.725). Design, Fable as
+adviser (its advice kept with the bug hunt's notes in storage): a way's foot is its own room's drawn floor at its spot, its top is the far end's foot;
+one number per pair, written on both ends by one late pass of the bake (bake_ways.gd beside --seat=ground, release.sh step 8, final
+land, after the cave shell's set_shell()), merged by bake/way_records.py. The record carries `floor_rise` (foot over the room's floor
+plane, signed, every drawn end) and `reach` (foot to the far foot); WayShape.reach_of()/top_of() only read them, no defaults. Cross
+frames: the far foot through RectIndex.room_transform of both rooms, never floor_gap; independent frames or a gap outside 0.3..2 storeys
+take the storey, recorded `reach_by: "storey"`. Deleted: the game's sink (RoomWaysBuilder.sunk/way_floor/view_ground, WAY_SINK and its
+readers), the LEVEL_HEIGHT fallbacks (far_ways.gd, walker.gd), WayRules' own reach writers. Step 1 (probe of FIX.1047's reds through
+the transforms) first.
+
+Slice "one height per pair", built (2026-12-10, fix/795-way-records): bake/ways/way_heights.gd (WayHeights.row_of) is the one writer
+of a drawn way end's `floor_rise` (foot over its room's floor plane: the shell's for a seated cave way, the land's lowest point under
+its opening for a surfaced world room, its spot's own height, else 0; `foot_by` names which) and `reach` (foot to the far end's foot,
+both measured in the near room's frame through RectIndex.frame_in, so a scaled miniature keeps its own units; `reach_by` pair, or
+storey when the frames are unrelated or the gap is outside 0.3..2 storeys, or hand). Written by bake_ways.gd file_of() (stage-1
+land) and again by --seat=ground on the final land (release.sh step 8, merged by way_records.put_heights()); the rules path
+(RoomLayout.placed_ways, made-up maps) runs the same row_of(). Deleted: RoomWaysBuilder.sunk/way_floor/SUNK_*, WAY_SINK and its
+three readers, the reach writers in WayRules, reach_of()'s defaults. Probe of FIX.1047's reds on main's bake through the pass:
+1055 up 6.56 (pair, was 4.50), 101440 up 2.30 (pair, a miniature), 100525 4.57 (pair), 2735 4.60 (pair); the rest are world rooms
+over a space set a fixed storey below zero (10 to 18 m under the land), which take the storey from their own foot. Not done: a cave
+way down's foot from the shell's floor (floor_rises() writes ways up only), FIX.1042's south half.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
