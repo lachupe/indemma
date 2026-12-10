@@ -6,6 +6,7 @@ import numpy as np
 
 from bake import cover_codecs as cc
 from bake import grid
+from bake import land_table
 from bake import tile_pieces
 from bake.tile_pieces import digest_of
 
@@ -362,7 +363,7 @@ def pack(mix):
     return out
 
 
-def at_points(window, pe, ps, fade=0.0):
+def at_points(window, pe, ps, fade):
     pe, ps = np.asarray(pe, np.float64).ravel(), np.asarray(ps, np.float64).ravel()
     r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
     home = np.floor(r_u).astype(np.int64)
@@ -384,7 +385,7 @@ def tile_window(window, tile_x, tile_s):
     return window.cut(tile_x * TILE_CELLS - REACH, tile_s * TILE_CELLS - REACH, side, side)
 
 
-def tile(window, tile_x, tile_s, fade=0.0):
+def tile(window, tile_x, tile_s, fade):
     pe, ps = tile_points(tile_x, tile_s)
     return at_points(tile_window(window, tile_x, tile_s), pe, ps, fade).reshape(TILE, TILE, BYTES)
 
@@ -473,7 +474,7 @@ SOLVING = {}
 
 
 def solve_one(at):
-    return at, blob_of(tile(SOLVING["window"], at[0], at[1]))
+    return at, blob_of(tile(SOLVING["window"], at[0], at[1], land_table.NEAR_FADE))
 
 
 def solve(window, todo, workers):

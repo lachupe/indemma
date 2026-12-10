@@ -25,8 +25,6 @@ const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
 const GRID_STEP: float = 0.5
 const WARM_LEAST_MS: int = 300
-const BAKE_SET: Dictionary = {"split_on": false, "ring_half": 1.0e7, "skirt_depth": 0.0, "inner": Vector4.ZERO,
-	"cutaway": 0.0}
 
 class Level:
 	var units: float
@@ -454,8 +452,8 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 		var material: ShaderMaterial = _bake_materials[bake_pass]
 		for name: String in _names:
 			material.set_shader_parameter(name, live.get_shader_parameter(name))
-		for name: String in BAKE_SET:
-			material.set_shader_parameter(name, BAKE_SET[name])
+		for name: String in LandTable.BAKE_SET:
+			material.set_shader_parameter(name, LandTable.BAKE_SET[name])
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
 		_quads[bake_pass].mesh = plane
