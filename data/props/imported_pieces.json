@@ -4494,7 +4494,18 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 44,
-			"what": "wooden shelf cabinet filled with books and bottles, carved top"
+			"what": "wooden shelf cabinet filled with books and bottles, carved top",
+			"gem": {
+				"size": [
+					0.16,
+					0.2004
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 0.16,
+				"doors": [],
+				"measured": "2026-12-10: 0.16 x 0.11 x 0.20 m on the installed model"
+			}
 		},
 		"temple_candelabra_double": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candelabra_Double.glb",
@@ -6063,7 +6074,18 @@
 			"centre": true,
 			"kit": "urgent-batch-2",
 			"item": 9,
-			"what": "a heap of dressed stone rubble about 3 m across, 1.2 m tall, bottom cut flat"
+			"what": "a heap of dressed stone rubble about 3 m across, 1.2 m tall, bottom cut flat",
+			"gem": {
+				"size": [
+					3.4,
+					1.2
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 3.4,
+				"doors": [],
+				"measured": "2026-12-10: 3.40 x 3.39 x 1.20 m on the installed model"
+			}
 		},
 		"urgent_stone_arch_elven": {
 			"path": "res://assets/props/meshy-urgent/Stone_Arch_Elven.glb",
@@ -10996,7 +11018,18 @@
 			"centre": true,
 			"kit": "cave-formations",
 			"item": 15,
-			"what": "a fall of broken rock with a flat back: a cave's shut rock door, and rubble on its floor"
+			"what": "a fall of broken rock with a flat back: a cave's shut rock door, and rubble on its floor",
+			"gem": {
+				"size": [
+					2.37,
+					1.5
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 2.37,
+				"doors": [],
+				"measured": "2026-12-10: 2.37 x 1.50 x 1.50 m on the installed model"
+			}
 		},
 		"cave_stalactite_cluster": {
 			"path": "res://assets/props/meshy-cave-formations/Cave_Stalactite_Cluster.glb",
@@ -11766,7 +11799,18 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 33,
-			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")"
+			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")",
+			"gem": {
+				"size": [
+					0.96,
+					0.8945
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 0.96,
+				"doors": [],
+				"measured": "2026-12-10: 0.96 x 0.66 x 0.89 m on the installed model"
+			}
 		},
 		"bmh_dwarven_great_clock": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Great_Clock.glb",

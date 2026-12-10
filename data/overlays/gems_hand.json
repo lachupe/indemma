@@ -248,7 +248,7 @@
 			"piece": "icons_ancient_black_altar",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [0.0, 0.0],
+			"at": [-4.0, 0.0],
 			"turn": 90,
 			"scale": 1.0,
 			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". By the Dark Altar 119746. Long axis along the north-south way through the room, set just east of it so both ways stay clear.",
@@ -780,7 +780,7 @@
 			"piece": "east_temple_marble_desk",
 			"rooms": {"mume:1934200": "on"},
 			"cells": [1, 1],
-			"at": [0.0, 0.0],
+			"at": [0.0, 3.5],
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "The Priest's Study 5617: \"A heavy marble desk in the centre of the room is littered with books and scrolls\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
@@ -907,8 +907,8 @@
 				1
 			],
 			"at": [
-				-2.0,
-				1.5
+				-4.0,
+				-4.0
 			],
 			"turn": 0,
 			"scale": 1.0,
@@ -930,8 +930,8 @@
 				1
 			],
 			"at": [
-				2.0,
-				-1.5
+				4.0,
+				-4.5
 			],
 			"turn": 90,
 			"scale": 1.0,
@@ -953,8 +953,8 @@
 				1
 			],
 			"at": [
-				0.0,
-				1.5
+				-4.0,
+				-4.0
 			],
 			"turn": 0,
 			"scale": 1.0,
@@ -976,8 +976,8 @@
 				1
 			],
 			"at": [
-				0.0,
-				-2.5
+				4.5,
+				-4.0
 			],
 			"turn": 90,
 			"scale": 1.0,
@@ -999,8 +999,8 @@
 				1
 			],
 			"at": [
-				1.5,
-				0.0
+				-4.0,
+				-4.0
 			],
 			"turn": 0,
 			"scale": 1.0,
@@ -1022,8 +1022,8 @@
 				1
 			],
 			"at": [
-				0.0,
-				0.0
+				4.0,
+				4.0
 			],
 			"turn": 0,
 			"scale": 1.0,
@@ -1039,7 +1039,7 @@
 			"piece": "east_temple_granite_column",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [-8, -4.5],
+			"at": [-7.0, -4.5],
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
@@ -1054,7 +1054,7 @@
 			"piece": "east_temple_granite_column",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [8, -4.5],
+			"at": [7.0, -4.5],
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
@@ -1069,7 +1069,7 @@
 			"piece": "east_temple_granite_column",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [-8, 4.5],
+			"at": [-7.0, 4.5],
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
@@ -1084,7 +1084,7 @@
 			"piece": "east_temple_granite_column",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [8, 4.5],
+			"at": [7.0, 4.5],
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",

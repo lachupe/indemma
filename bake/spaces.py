@@ -142,10 +142,10 @@ def spaces_of(answer, rooms, source=None):
                                                 "display": str(v.get("display", "")),
                                                 "footprint": [(int(c[0]), int(c[1])) for c in v.get("footprint") or () if int(c[2]) == 0],
                                                 "front_at": next((tuple(float(c) for c in p["at"][:2]) for p in v.get("portals") or ()
-                                                                  if p.get("front") and len(p.get("at") or ()) >= 2), None),
-                                                "ground_room": next((str(p.get("room", "")) for p in v.get("portals") or ()
-                                                                     if not p.get("front") and p.get("stands") == "room"), "")},
-                                               **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}))
+                                                                  if p.get("front") and len(p.get("at") or ()) >= 2), None)},
+                                               **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}),
+                                               **{"ground_room": str(p.get("room", "")) for p in v.get("portals") or ()
+                                                  if not p.get("front") and p.get("stands") == "room"})
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})
     placed = answer.get("positions", {})
