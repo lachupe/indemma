@@ -38,13 +38,19 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
 
+## Decisions and evidence
+
+Stacked pairs: tests/test_way_columns.py already holds the rule on the baked ends in plan units (room rectangle and
+scale); the smoke's copy compared the two rooms' own spots (the rule before a379302a74). The copy is deleted, one
+check of one rule. The south-half default ways (6600:down) wait for a probe of their anchors.
+
 ## Handoff / resume
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
+Implemented: stale stacked-pair copy deleted (test_way_columns.py holds the rule)
 Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
+Next action: probe 6600:down placed_by default in the south half; then the drawn-end checks.
 Blockers / unverified: <explicit, or none>
