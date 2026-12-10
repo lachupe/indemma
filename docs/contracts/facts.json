@@ -8779,6 +8779,41 @@
    "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
+  },
+  {
+   "id": "cover.edge_pull",
+   "sees": "how a wood thins toward its soft sides: the pull at a point of the land (1 on the line, falling over the across edge kind's band, grained and wandered as the ground's own edge) and the edge kind it looks into (open, road, brush, water; a bank by the unwandered shore); trees and undergrowth stand by SideFalloff.keep() of it, so the pieces thin where the ground turns",
+   "stage": "bake: ground field",
+   "owner": "bake/cover_field.py:edge_pull",
+   "record": "ground_field.bin (the field's pull picture, FIELD_PULL_AT)",
+   "readers": [
+    "src/runtime/world/ground_field_file.gd",
+    "src/runtime/world/side_falloff.gd",
+    "src/runtime/rooms/side_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(WARP_TABLE|EDGE_GRAIN_AMP|EDGE_GRAIN_SCALE)\\b",
+     "allow": [
+      "src/shared/map/cover_codecs.gd",
+      "src/runtime/world/shaders/cover_codecs.gdshaderinc",
+      "bake/cover_codecs.py",
+      "bake/cover_field.py",
+      "tools/gen_cover_codecs.py"
+     ],
+     "known": [],
+     "removed_by": "PERF.94"
+    }
+   ],
+   "guards": [
+    "tests/test_cover_field.py",
+    "tests/side_falloff_smoke.gd",
+    "tests/test_cover_bin_readers.py"
+   ],
+   "drawn_check": "tests/side_falloff_smoke.gd room_reads_the_field() (a room beside a road reads the baked pull: it meets 1 at the soft side with the road's kind, 0 in its far corner, and on a field point the pull is the point's own)",
+   "ticket": "PERF.94",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

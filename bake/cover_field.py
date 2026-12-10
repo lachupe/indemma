@@ -17,7 +17,8 @@ TILE = CELL * TILE_CELLS
 REACH = 2
 DRAWN_BYTES = 20
 GRASS_AT = 20
-BYTES = 24
+PULL_AT = 24
+BYTES = 28
 KEYS = 0
 WEIGHTS = 4
 STATES = 8
@@ -129,6 +130,8 @@ class Mix:
         self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int64)
         self.grass = np.zeros((count, len(GRASS)))
         self.grass_states = np.zeros((count, STATE_COUNT))
+        self.pull = np.zeros(count)
+        self.pull_kind = np.full(count, EDGE_OPEN, np.int64)
 
     def kind(self, key, weight):
         np.add.at(self.kinds, (self.at, key), weight)
@@ -243,6 +246,7 @@ def natural(window, pe, ps, r_u, fade):
     p_scale = np.where(p_sum > 1.0, 1.0 / np.maximum(p_sum, 1e-12), 1.0)
     region_w = (1.0 - p_sum * p_scale) / np.maximum(rw_sum, 1e-4)
     pull, toward, pull_kind = edge_pull(window, r, r_u, pe, ps)
+    mix.pull, mix.pull_kind = pull, pull_kind
     region_w = region_w * (1.0 - pull)
     p_scale = p_scale * (1.0 - pull)
     seen = Mix(count)
@@ -382,6 +386,8 @@ def pack(mix):
     out[:, GRASS_AT + 1] = second
     out[:, GRASS_AT + 2] = np.rint(255.0 * held[:, 0] / np.maximum(held.sum(axis=1), 1e-12))
     out[:, GRASS_AT + 3] = np.rint(255.0 * np.clip(mix.grass.sum(axis=1), 0.0, 1.0))
+    out[:, PULL_AT] = np.rint(255.0 * np.clip(mix.pull, 0.0, 1.0))
+    out[:, PULL_AT + 1] = mix.pull_kind
     return out
 
 
@@ -392,7 +398,7 @@ def at_points(window, pe, ps, fade):
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
     wild, field = natural(window, pe, ps, r_u, fade), planted(window, r_u)
     mix = Mix(len(pe))
-    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen", "grass", "grass_states"):
+    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen", "grass", "grass_states", "pull", "pull_kind"):
         setattr(mix, name, pick(crop, getattr(field, name), getattr(wild, name)))
     return pack(mix)
 
@@ -433,12 +439,14 @@ def split(points):
         "grass_a_share": p[..., GRASS_AT + 2] / 255.0,
         "grass": p[..., GRASS_AT + 3] / 255.0,
         "grass_state": (p[..., GRASS_AT] >> GRASS_STATE_AT) & cc.STATE_MASK,
+        "pull": p[..., PULL_AT] / 255.0,
+        "pull_kind": p[..., PULL_AT + 1],
     }
 
 
 MAGIC = b"GFLD"
 FILE = "ground_field.bin"
-VERSION = 2
+VERSION = 3
 HEAD = "<4sIIII"
 ENTRY = "<iiQI"
 
