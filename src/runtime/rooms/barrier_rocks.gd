@@ -254,7 +254,7 @@ static func _make(shape: String, depth: int) -> Mesh:
 			tool.add_vertex(q)
 	tool.generate_normals()
 	tool.set_material(MaterialLibrary.standard(Color.WHITE))
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## An icosphere of radius 1 divided `depth` times, into `points` and `faces` (three indices a face, counter-clockwise outward).
 static func _icosphere(points: PackedVector3Array, faces: PackedInt32Array, depth: int) -> void:

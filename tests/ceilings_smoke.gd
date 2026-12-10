@@ -361,9 +361,7 @@ func run() -> void:
 				roofless.append("%s %s" % [id, world.rooms[id].get("name", "")])
 				continue
 			var vaulted: Dictionary = RoomCeiling.outline_of(world, visuals, id)
-			var limit: float = float(vaulted["cap"]) - float(vaulted["edge"]) if vaulted["cap"] != INF else INF
-			# What is said is the whole of it since step 2: the edge's lift (the walls') and the form's own rise; boards
-			# take the walls' share alone.
+			var limit: float = float(vaulted["cap"]) - (float(vaulted["edge"]) - float(vaulted["lift"])) if vaulted["cap"] != INF else INF
 			var whole: float = float(vaulted["lift"]) + float(vaulted["rise"])
 			var most: float = minf(wanted, maxf(limit, 0.0))
 			if str(vaulted["kind"]) == RoomCeiling.TIMBER:

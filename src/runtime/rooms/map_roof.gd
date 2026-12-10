@@ -546,7 +546,7 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 			surfaces[drawn_as].begin(Mesh.PRIMITIVE_TRIANGLES)
 		GpuReadback.append(surfaces[drawn_as], meshes[piece], 0, placement)
 	for piece: String in surfaces:
-		var built: ArrayMesh = surfaces[piece].commit()
+		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
 		add_mesh(built, kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
@@ -706,7 +706,7 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	GpuReadback.append(surface, stack, 0, Transform3D(Basis(), Vector3(0.0, (top - bottom) * 0.5, 0.0)))
 	GpuReadback.append(surface, cap, 0, Transform3D(Basis(), Vector3(0.0, top - bottom, 0.0)))
-	var mesh: ArrayMesh = surface.commit()
+	var mesh: ArrayMesh = GpuReadback.made(surface)
 	var centre: Vector2 = footprint.get_center()
 	var place := Vector3(centre.x, 0.0, centre.y) + (Vector3(along, 0.0, across) if ridge_x else Vector3(across, 0.0, along))
 	var view := MeshInstance3D.new()
@@ -750,7 +750,7 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 			any = true
 	if not any:
 		return
-	var board: ArrayMesh = surface.commit()
+	var board: ArrayMesh = GpuReadback.made(surface)
 	var material: StandardMaterial3D = MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5,
 		0.95, MaterialLibrary.CULL_OFF)
 	add_mesh(board, material, "Fascia")
@@ -958,7 +958,7 @@ static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -
 		surface.add_vertex(point)
 
 func add_surface(surface: SurfaceTool, material: Material, label: String) -> void:
-	var mesh: ArrayMesh = surface.commit()
+	var mesh: ArrayMesh = GpuReadback.made(surface)
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
 	add_mesh(mesh, material, label)

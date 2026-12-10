@@ -57,6 +57,10 @@ baked world.
 - Evidence: the smoke with the surround's state printed at each point (storage tmp sr-sjf5.log), and nearer()'s rectangles read
   from edges.json.gz of the same world.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+- 13 of the reds were the test fixes of hunt/integ that never reached main (merged on fix/after-bake-faults). For the rest, not proven: the surround of a tilted room may leave out a neighbour's relief (InstanceSurround.gather_some, the `apart` gate). Nothing was run for it. Left: the rest.
+
 ## Handoff / resume
 
 Updated: 2026-12-07 Europe/Riga

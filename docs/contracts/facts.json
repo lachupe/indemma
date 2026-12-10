@@ -3118,6 +3118,123 @@
    "state": "settled"
   },
   {
+   "id": "mesh.levels",
+   "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/model_meshes.gd:leveled",
+   "record": "",
+   "readers": [
+    "src/runtime/render/far_levels.gd",
+    "src/runtime/world/barrier_preload.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FarLevels\\.with_levels\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/model_meshes.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.42"
+    },
+    {
+     "pattern": "KitLoad\\.(scene|instance)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/nature_kit.gd",
+      "src/runtime/rooms/town_kit.gd",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/wall_pieces.gd",
+      "src/runtime/features/container_view.gd",
+      "src/runtime/world/barrier_preload.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/bodies/object_bridges.gd",
+      "src/runtime/bodies/weapon_props.gd",
+      "src/runtime/rooms/gem_leaves.gd",
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/portal_icon.gd",
+      "src/runtime/rooms/ship_model.gd",
+      "src/runtime/rooms/smial_model.gd"
+     ],
+     "removed_by": "PERF.65"
+    }
+   ],
+   "guards": [
+    "tests/model_levels_smoke.gd",
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/model_levels_smoke.gd (the meshes the memo hands out carry levels over their own vertices, once, a mirrored copy its own; none is read back from the GPU for them) and tests/far_levels_smoke.gd (every heavy wall kit module, its mirrored copy and every prop kind's model as the kits hand them out)",
+   "ticket": "PERF.42",
+   "state": "settled"
+  },
+  {
+   "id": "mesh.arrays",
+   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/gpu_readback.gd:made",
+   "record": "",
+   "readers": [
+    "src/runtime/core/batch_poses.gd",
+    "src/runtime/render/model_meshes.gd",
+    "src/runtime/rooms/floor_clear.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*(?<!LayoutPipeline)(?<!BakedMapLoad)(?<!BarrierBatch)(?<!GpuReadback)(?<!batch)(?<!stones)(?<!rocks)(?<!editor)(?<!cycles)\\.commit\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1001"
+    },
+    {
+     "pattern": "^[^#]*\\.add_surface_from_arrays\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [
+      "src/shared/map/cave_shell_file.gd"
+     ],
+     "removed_by": "FIX.1001 (the cave shell's add_batch(), a bake input folder: with the next bake package)"
+    },
+    {
+     "pattern": "^[^#]*(\\.get_instance_(transform|color|custom_data)(_2d)?\\(|multimesh_get_buffer|multimesh_instance_get_|\\.buffer\\b(?!\\s*=(?!=))(?![.(]))",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/world/local_space_root.gd",
+      "src/runtime/world/map_horizon.gd"
+     ],
+     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)"
+    }
+   ],
+   "guards": [
+    "tests/gpu_readback_smoke.gd",
+    "tests/room_build_readback_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
+   "ticket": "FIX.1001",
+   "state": "open"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",
@@ -4081,11 +4198,53 @@
    "state": "settled"
   },
   {
+   "id": "client.config_layers",
+   "sees": "which config files a character reads and in what order: the shipped system files always, then the character's file (config/characters/NAME.txt) with each #include laid where its line stands (core.txt by `#include core`, config/include/NAME.txt, a shipped include file), a later line winning; with no character, core.txt alone over system. Also where a changed line is written back (in place, comments and order kept) and what a new character starts with",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/config_tree.gd:laid",
+   "record": "data/config/system/",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/alias_buttons.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "data/profiles|CLASS_STARTERS|seed_class\\(|ConfigIncludes|PRESETS_DIR|key_preset\\s*=",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.575: the shipped profile folders, the class starters' copy, the preset layer and the old include resolver deleted; ConfigTree reads data/config/"
+    },
+    {
+     "pattern": "\"(aliases|bindings|vars|buttons|actions)(-%s)?\\.txt\"|path_of\\(\"(aliases|bindings|vars|buttons|actions)\"",
+     "allow": [
+      "src/runtime/hud/config_move.gd",
+      "src/runtime/hud/rules_migration.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.575: the flat per-kind files are read only by the one-time move and the passes that run before it"
+    }
+   ],
+   "guards": [
+    "tests/config_include_smoke.gd",
+    "tests/profile_creation_smoke.gd",
+    "tests/command_engine_smoke.gd"
+   ],
+   "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
+   "ticket": "FEAT.575",
+   "state": "settled"
+  },
+  {
    "id": "input.binding",
    "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo once all its keys are up, or as its event word says (press:, release:, hold:)",
    "stage": "6 game",
    "owner": "src/runtime/hud/key_presses.gd:press",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/input_bindings.gd",
     "src/runtime/app/input_controller.gd",
@@ -4166,7 +4325,7 @@
    "sees": "which option a key bound to #cycle NAME chooses: a tap toggles the current option and the last other one chosen, the modifier held steps through the #list (a strip shows it, the candidate marked), its release commits, Escape cancels; the view, mood, spellcasting effort and alertness lists",
    "stage": "6 game",
    "owner": "src/runtime/hud/key_cycles.gd",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/key_presses.gd",
     "src/runtime/hud/input_bindings.gd",
@@ -4198,7 +4357,7 @@
    "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/key_hints.gd",
     "src/runtime/hud/stat_peek.gd",
@@ -5185,6 +5344,46 @@
    "state": "settled"
   },
   {
+   "id": "input.send_delay",
+   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the embedded core's bytes written to MUME's socket): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/input_output_delay_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/input_output_delay_smoke.gd (a typed line's commands reach the transport in the frame of its key press and are measured once; the meter's median, 95th, worst, late count and warning); tests/link_transports_smoke.gd (a command sent is MUME's bytes written in the same call)",
+   "ticket": "PERF.64",
+   "state": "settled"
+  },
+  {
+   "id": "output.show_delay",
+   "sees": "how long the client takes from the game's output read (MUME's bytes off the socket, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/input_output_delay_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/input_output_delay_smoke.gd (a package's text is set in the call that hands it in and drawn with that frame; a frame's sample runs from its first arrival to its drawing; a backlog counts from its arrival)",
+   "ticket": "PERF.64",
+   "state": "settled"
+  },
+  {
    "id": "render.scale",
    "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
    "stage": "game runtime",
@@ -5640,7 +5839,7 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
     "bake/city_ring.py",
     "bake/side_city.py",
@@ -5815,7 +6014,8 @@
     "tests/wall_kits_parity_smoke.gd",
     "tests/test_edges_checks.py",
     "tests/test_wall_kits_parity.py",
-    "tests/test_cave_shell_census.py"
+    "tests/test_cave_shell_census.py",
+    "tests/test_leaf_seat.py"
    ],
    "drawn_check": "tests/test_door_fit.py Ratchet: tools/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
    "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",
@@ -6447,7 +6647,7 @@
    "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain, only a fallback of its own kind (looped or not, the same emitter), else nothing; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/point_sounds.gd:chosen",
-   "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
+   "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings, and group_points from data/world/readings/groups: what a group of rooms hears, kept on top of a place bed); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
    "readers": [
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/audio/sound_engine.gd",
@@ -6547,7 +6747,7 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s; silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -6589,16 +6789,15 @@
    "state": "open"
   },
   {
-   "id": "sound.action",
-   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds",
+   "id": "sound.step",
+   "sees": "which step sounds and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
-    "src/runtime/bodies/entity_view.gd",
-    "src/runtime/audio/ui_sounds.gd"
+    "src/runtime/bodies/entity_view.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6613,12 +6812,53 @@
    ],
    "guards": [
     "tests/step_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride)",
+   "ticket": "FEAT.550",
+   "state": "open"
+  },
+  {
+   "id": "sound.ui",
+   "sees": "which sound the interface makes, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds.",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/ui_sounds.gd:watch",
+   "record": "data/audio/sound_catalogue.json ui.* (on); assets/sounds/ui (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_catalogue.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
     "tests/ui_sounds_smoke.gd",
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all)",
-   "ticket": "FEAT.532",
+   "drawn_check": "tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all)",
+   "ticket": "FEAT.550",
+   "state": "open"
+  },
+  {
+   "id": "sound.skill",
+   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
+   "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_catalogue.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/skill_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/skill_sounds_smoke.gd (each typed skill event has its sound, a skill with none of its own the rustle, phases that are not a use none; the player's own unplaced, others quieter and dropped when busy)",
+   "ticket": "FEAT.584",
    "state": "open"
   },
   {
@@ -6647,6 +6887,89 @@
    ],
    "drawn_check": "tests/room_acoustics_smoke.gd (the class of made terrains, skies and spaces; every class has its echo, none drowns the sound; the glide never jumps; one reverb on the World bus, none on music, ambience or notices)",
    "ticket": "FEAT.532",
+   "state": "open"
+  },
+  {
+   "id": "sound.place_bed",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name; a place the words call abandoned or ruined has none); the room's own place whole, a place one known exit away at three tenths, none further; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/place_bed.gd:heard",
+   "record": "data/audio/room_sounds.json.gz",
+   "readers": [
+    "src/runtime/audio/bed_player.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TypedRead\\.dict\\([a-z_]+, \"places\"\\)",
+     "allow": [
+      "src/runtime/audio/place_bed.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/place_bed_smoke.gd",
+    "tests/test_readings_sound.py"
+   ],
+   "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none)",
+   "ticket": "FEAT.564",
+   "state": "open"
+  },
+  {
+   "id": "sound.mob_voice",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never); played at the mob by FightSounds (sound.world_source)",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/mob_voices.gd:voice_of",
+   "record": "data/audio/mob_cries.json",
+   "readers": [
+    "src/runtime/audio/fight_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "mob_cries\\.json",
+     "allow": [
+      "src/runtime/audio/mob_voices.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/mob_voices_smoke.gd"
+   ],
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight)",
+   "ticket": "FEAT.551",
+   "state": "open"
+  },
+  {
+   "id": "sound.spell_touch",
+   "sees": "what a spell's landing does to the mix for a moment: by the spell's name in data/audio/spell_touches.json, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the master low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/spell_touches.gd:touch",
+   "record": "data/audio/spell_touches.json",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/audio/spell_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "AudioEffectLowPassFilter",
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/spell_touches_smoke.gd"
+   ],
+   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, closes the master low-pass and restores both)",
+   "ticket": "FEAT.581",
    "state": "open"
   },
   {
@@ -7118,13 +7441,13 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
-   "record": "data/render/adapter_rules.json",
+   "record": "",
    "readers": [
     "src/runtime/render/renderer_choice.gd",
-    "src/runtime/render/adapter_rule.gd",
+    "src/runtime/render/start_pick.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/launcher/launcher_graphics.gd",
     "tools/perf_tour.gd"
@@ -7144,30 +7467,96 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/adapter_rule_smoke.gd",
+    "tests/start_pick_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
+   "drawn_check": "tests/start_pick_smoke.gd check_first_start() (the bar Mac's file holds the lowest preset's rows, read back through the owners)",
    "ticket": "FEAT.556",
    "state": "settled"
   },
   {
-   "id": "start.safe_step",
-   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "id": "start.pick",
+   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter's name and kind, the memory, the OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, or by the game where it starts without the launcher, written once and marked with the row, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
-   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "owner": "src/runtime/render/start_pick.gd:pick",
+   "record": "data/render/adapter_rules.json",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/launcher/launcher_graphics.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bAdapterRule\\b",
+     "paths": [
+      "src/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.573"
+    }
+   ],
+   "guards": [
+    "tests/start_pick_smoke.gd",
+    "tests/launcher_graphics_smoke.gd",
+    "tests/renderer_choice_smoke.gd"
+   ],
+   "drawn_check": "tests/start_pick_smoke.gd check_first_start() (the picked renderer and the preset's rows read back from the file through RendererChoice and GraphicsSettings) and tests/launcher_graphics_smoke.gd check_first_start_on_an_unknown_card() (what Play writes, read back the same way)",
+   "ticket": "FEAT.573",
+   "state": "settled"
+  },
+  {
+   "id": "start.stage_record",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: without its heavy kinds, then off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",
    "readers": [
     "src/runtime/render/renderer_choice.gd",
-    "src/runtime/render/shader_warmup.gd"
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/render/start_pick.gd",
+    "src/runtime/world/land_bake.gd",
+    "src/runtime/launcher/launcher_graphics.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "warm_up\\.pending|warm_up\\.json|renderer\\.cfg\\.failed|\\bSafeStart\\b|safe_start_step",
+     "paths": [
+      "src/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.565"
+    }
+   ],
+   "guards": [
+    "tests/start_ladder_smoke.gd",
+    "tests/launcher_graphics_smoke.gd",
+    "tests/warmup_default_smoke.gd"
+   ],
+   "drawn_check": "tests/start_ladder_smoke.gd check_rows_written() and check_killed_at_each_stage() (each rung's rows read back through RendererChoice and GraphicsSettings, the stage read back from the record a start left)",
+   "ticket": "FEAT.565",
+   "state": "settled"
+  },
+  {
+   "id": "start.land_bake_allowed",
+   "sees": "whether the land bake may run in this start: not after its passes went over the ceiling (LandBake's BUDGET_CEILING_MS and BUDGET_HARD_MS) on two starts with no clean fill between them, until Graphics > Land detail, the adapter or the renderer changes; a clean fill resets the count, a start's trips count once; the land then draws live as with Land detail off and one log line says how to turn the bake on again; the count is a field of the start record",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/start_ladder.gd:land_verdict",
+   "record": "",
+   "readers": [
+    "src/runtime/world/land_bake.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/safe_start_smoke.gd"
+    "tests/start_ladder_smoke.gd"
    ],
-   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
-   "ticket": "FEAT.556",
+   "drawn_check": "tests/start_ladder_smoke.gd check_land_record() (the verdict the land bake asks for, read back from the record over consecutive starts)",
+   "ticket": "FIX.1002",
    "state": "settled"
   },
   {
@@ -7485,6 +7874,124 @@
    ],
    "drawn_check": "tests/test_status_board.py test_worktrees_and_machines (a dirty worktree and a silent machine are found from the snapshots)",
    "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "profile.mume_facts",
+   "sees": "what of a profile is MUME's: race, subrace, side, class and sex, taken from the account row and from Char.StatusVars when a character is named; a character with no profile gets one made from them (ADR 0309)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/profiles_controller.gd:mume_facts",
+   "record": "<profile folder>/profile.json race, subrace, side, class, sex, model; written by take_mume_facts() through ProfileStore.set_fields_now() only",
+   "readers": [
+    "src/runtime/app/profiles_controller.gd",
+    "src/runtime/profile/profile_store.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/connected_profile_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/connected_profile_smoke.gd (a character MUME names plays a profile made from MUME's race, side and sex; a stored profile takes the sex MUME says and keeps its own where MUME says none; the frame draws the played profile's portrait)",
+   "ticket": "FIX.1015",
+   "state": "settled"
+  },
+  {
+   "id": "profile.name",
+   "sees": "the one name of a profile: the MUME character's name (ADR 0307); a profile kept with the former `character` field has it moved into the name when it is loaded (ProfileStore.one_name(), the only place the old field is read)",
+   "stage": "game runtime",
+   "owner": "src/runtime/profile/profile_store.gd:plays_of",
+   "record": "<profile folder>/profile.json name",
+   "readers": [
+    "src/runtime/app/profiles_controller.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/account_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/profiles_smoke.gd",
+    "tests/offline_start_smoke.gd"
+   ],
+   "drawn_check": "tests/profiles_smoke.gd (the profile screen and the offline list draw one name and no character field or Role column; a name MUME would refuse is refused with its reason)",
+   "ticket": "FIX.1012",
+   "state": "settled"
+  },
+  {
+   "id": "hud.startup_details_place",
+   "sees": "where the start-up details stand: above every window, in the middle when nothing stands there, else at the right of the window in the middle",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/loading_panel.gd:details_corner",
+   "record": "not kept: computed from the windows on the screen at each place()",
+   "readers": [
+    "src/runtime/hud/loading_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/startup_monitor_smoke.gd"
+   ],
+   "drawn_check": "tests/startup_monitor_smoke.gd (the details draw above the windows and the line; with a window in the middle they stand to its right, clear of it, and return once it is gone)",
+   "ticket": "FIX.1013",
+   "state": "settled"
+  },
+  {
+   "id": "room.card_people_rows",
+   "sees": "which of the room's characters get a row on the room card: a mount ridden by another has none unless it fights the player (the rider's row says it)",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/info_bar.gd:ridden_by_another",
+   "record": "not kept: from RoomChars at each show_present_entries()",
+   "readers": [
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_card_smoke.gd"
+   ],
+   "drawn_check": "tests/room_card_smoke.gd (a steed another rides has no row, the rider and the player's own mount have theirs; one that fights the player is listed)",
+   "ticket": "FIX.1016",
+   "state": "settled"
+  },
+  {
+   "id": "char.per_character_state",
+   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply and the level floor",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_vitals.gd:drop_character",
+   "record": "not kept: CharVitals' status, level_reply, level_starts and the floor fields",
+   "readers": [
+    "src/runtime/session/char_vitals.gd",
+    "src/runtime/app/profiles_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/connected_profile_smoke.gd",
+    "tests/xp_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/connected_profile_smoke.gd (after a character with a sex, the next character named plays its own profile with its own portrait, not the one before's)",
+   "ticket": "FIX.1015",
+   "state": "settled"
+  },
+  {
+   "id": "hud.quick_buttons",
+   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line and the door row): which stand, in what order (priority, then newest), at most six, how long each stays, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/quick_buttons.gd:put",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/quick_buttons_smoke.gd"
+   ],
+   "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
+   "ticket": "FEAT.370",
    "state": "settled"
   }
  ],

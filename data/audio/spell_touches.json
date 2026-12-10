@@ -1,0 +1,8 @@
+{
+ "_about": "FEAT.581: what a spell's landing does to the buses for a moment, by the spell's name (spaces as underscores). `db` is added to the named buses, `cutoff_hz` closes the master low-pass, for `seconds`, starting `after_s` after the impact; each eases in and out. Reader: SpellTouches (fact sound.spell_touch).",
+ "touches": {
+  "black_breath": {"buses": ["music", "ambience"], "db": -3.0, "seconds": 2.0},
+  "darkness": {"cutoff_hz": 1800.0, "seconds": 2.0},
+  "hold": {"buses": ["music", "ambience", "world"], "db": -24.0, "seconds": 0.5, "after_s": 0.4}
+ }
+}

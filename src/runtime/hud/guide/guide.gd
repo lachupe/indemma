@@ -179,10 +179,19 @@ func back() -> void:
 
 
 func go_to(index: int) -> void:
-	if mode != MENU or index < 0 or index >= order.size():
+	if index < 0 or index >= order.size() or index == at:
 		return
-	at = index
-	show_at_page()
+	match mode:
+		MENU:
+			at = index
+			show_at_page()
+		SLIDES:
+			_flip(index - at)
+		WALK:
+			if index < at and not _on_question():
+				at = index
+				_reached()
+				show_at_page()
 
 
 func choose(group: int, index: int) -> void:
@@ -284,7 +293,7 @@ func _show(fade: bool) -> void:
 		"question": GuideBook.is_question(row),
 		"words": question_words() if GuideBook.is_question(row) else [],
 		"dots": _dots(id),
-		"dots_click": mode == MENU,
+		"dots_click": mode != &"",
 		"close": mode == MENU,
 		"back": mode != SLIDES and at > 0,
 		"next": mode != SLIDES,

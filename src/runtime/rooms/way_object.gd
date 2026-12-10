@@ -315,7 +315,7 @@ func free_frame(frame: Dictionary) -> void:
 	tool.generate_normals()
 	var posts := MeshInstance3D.new()
 	posts.name = "FreeFrame"
-	posts.mesh = tool.commit()
+	posts.mesh = GpuReadback.made(tool)
 	var material: Material = Palette.shade(null, MATERIAL_COLOURS["timber"].darkened(0.25), 1.0, 0.0, Palette.DETAIL_NONE)
 	posts.material_override = material
 	posts.set_meta("opaque_material", material)
@@ -670,7 +670,7 @@ static func hanging_sheet(width: float, height: float, make: String) -> Mesh:
 				tool.set_uv(Vector2(corner.x / width + 0.5, 0.5 - corner.y / height))
 				tool.add_vertex(corner)
 	tool.generate_normals()
-	var mesh: ArrayMesh = tool.commit()
+	var mesh: ArrayMesh = GpuReadback.made(tool)
 	_cloths[key] = mesh
 	return mesh
 
@@ -813,4 +813,4 @@ static func gate_mesh(width: float, height: float) -> Mesh:
 	for part: Transform3D in parts:
 		GpuReadback.append(tool, bar, 0, part)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)

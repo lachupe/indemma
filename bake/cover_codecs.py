@@ -33,7 +33,7 @@ import numpy as np
 LAYERS = ("grass_wild", "grass_short", "grass_lush", "worn_ground", "forest_floor", "leaf_drift", "packed_earth", "gravel", "mud", "sand",
           "heath_moss", "stony",
           "rock", "scree", "tilled_soil", "cracked_earth", "granite", "layered_rock", "dark_rock", "flagstones", "cobbles", "tiles",
-          "marble", "planks", "elven_paving", "cave_rock", "straw", "spare")
+          "marble", "planks", "elven_paving", "cave_rock", "straw", "snow")
 LAYER_COUNT = len(LAYERS)
 EXISTING_LAYERS = 12
 L = {name: n for n, name in enumerate(LAYERS)}
@@ -45,7 +45,7 @@ LAYER_MEAN = ((0.379, 0.426, 0.188), (0.267, 0.359, 0.158), (0.256, 0.287, 0.116
               (0.435, 0.359, 0.167), (0.492, 0.405, 0.244), (0.311, 0.301, 0.272), (0.388, 0.390, 0.360), (0.329, 0.245, 0.200),
               (0.478, 0.329, 0.217), (0.708, 0.695, 0.677), (0.461, 0.449, 0.382), (0.062, 0.102, 0.115), (0.627, 0.608, 0.556),
               (0.603, 0.610, 0.601), (0.714, 0.710, 0.697), (0.676, 0.681, 0.714), (0.574, 0.506, 0.391), (0.714, 0.695, 0.664),
-              (0.378, 0.357, 0.342), (0.430, 0.386, 0.329), (0.502, 0.502, 0.502))
+              (0.378, 0.357, 0.342), (0.430, 0.386, 0.329), (0.783, 0.787, 0.789))
 # How much of a layer's mean hue its cover colour keeps (the rest its grey): the ochre and orange pictures (heath moss, leaf drift, tilled soil,
 # cracked earth) kept whole read as paint, so they are muted most. The land's grass layers draw on the palette's grass instead (the shader).
 LAYER_CHROMA_DEFAULT = 0.75

@@ -143,7 +143,7 @@ static func build(piece: String, look: String) -> ArrayMesh:
 		build_cloth(st, rng, look, -half, half, 0.0, HEIGHT, -1.0, piece == "wall_detail")
 	else:
 		build_earth(st, rng, -half, half, HEIGHT, -1.0, piece == "wall_detail")
-	var made: ArrayMesh = st.commit()
+	var made: ArrayMesh = GpuReadback.made(st)
 	made.surface_set_material(0, MaterialLibrary.standard(Color.WHITE))
 	return made
 
