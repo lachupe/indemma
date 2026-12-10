@@ -28,7 +28,7 @@ func check_table() -> void:
 	for i: int in range(order.size() - 1):
 		var weak: String = order[i]
 		var strong: String = order[i + 1]
-		check(DrawReach.reach_of(1.0, weak) <= DrawReach.reach_of(1.0, strong), "%s draws a piece no farther than %s" % [weak, strong])
+		check(DrawReach.reach_of(0.3, weak) <= DrawReach.reach_of(0.3, strong), "%s draws a piece no farther than %s" % [weak, strong])
 		check(DrawReach.hold(weak) <= DrawReach.hold(strong), "%s keeps no more round the body than %s" % [weak, strong])
 		check(DrawReach.tree_pixels(weak) >= DrawReach.tree_pixels(strong), "%s takes the simple tree no later than %s" % [weak, strong])
 	check(is_equal_approx(DrawReach.hold(order[-1]), 1.0), "full keeps its look: a piece's reach is from the body")
@@ -72,7 +72,7 @@ func check_orthographic() -> void:
 			var depth: float = DrawReach.flat_depth_of(seen)
 			DrawReach.follow(self, 50.0, false, depth)
 			var pixels: float = 0.3 * DrawReach.SCREEN / seen
-			var shown: bool = piece.visibility_range_end > DrawReach.HIDDEN_END
+			var shown: bool = not is_equal_approx(piece.visibility_range_end, DrawReach.HIDDEN_END)
 			check(shown == (reach >= (1.0 - share) * depth), "%s, flat camera of %.0f: shown %s" % [word, seen, shown])
 			check(share > 0.0 or shown == (pixels >= DrawReach.PIXELS[word]),
 				"%s, flat camera of %.0f: a piece %.1f px tall is shown only from the row's pixels" % [word, seen, pixels])
