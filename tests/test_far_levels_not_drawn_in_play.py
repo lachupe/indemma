@@ -41,9 +41,12 @@ class FarLevelsNotDrawnInPlay(unittest.TestCase):
     def test_the_placer_reads_classes_and_country_on_mobile_only(self):
         for name in PLACERS:
             for family, reads in (("rd", False), ("compatibility", False), ("mobile", True)):
-                code = shader_inputs.preprocess(os.path.join(ROOT, name), {}, family)
-                found = bool(re.search(r"\b(world_classes|world_country)\b", code))
-                self.assertEqual(found, reads, (name, family))
+                functions = shader_inputs.functions_of(shader_inputs.preprocess(os.path.join(ROOT, name), {}, family))
+                words = set()
+                for reached in shader_inputs.reachable(functions):
+                    words.update(re.findall(r"[A-Za-z_]\w*", functions[reached]))
+                self.assertEqual(sorted(words & {"world_classes", "land_country"}), ["land_country", "world_classes"] if reads else [],
+                                 (name, family))
 
 if __name__ == "__main__":
     unittest.main()

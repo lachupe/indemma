@@ -168,9 +168,8 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var palette: Dictionary = land_inputs.palette if land_inputs != null else {}
 	open_far_levels()
 	LandBind.land(materials, surface, noise_texture, palette)
-	owned_texture = null
 	_owned_key = ""
-	LandBind.owned(materials, null)
+	LandBind.owned(materials, false)
 	textures.mask_texture = null
 	textures.room_fields = null
 	textures.detail_texture = null
@@ -597,17 +596,15 @@ func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 		_horizon.set_land_over(false)
 	push()
 
-var owned_texture: ImageTexture
 var owned_image: Image
 var _owned_key: String = ""
 func show_owned(catalogue: MapCatalogue) -> void:
 	var ground: GroundHeight = catalogue.layout.ground
 	if ground == null or not ground.owns_any() or land_inputs == null:
-		if owned_texture != null or not _owned_key.is_empty():
-			owned_texture = null
+		if not _owned_key.is_empty():
 			owned_image = null
 			_owned_key = ""
-			LandBind.owned(materials, null)
+			LandBind.owned(materials, false)
 		return
 	var key: String = str(land_inputs.get_instance_id())
 	if key == _owned_key:
@@ -617,11 +614,7 @@ func show_owned(catalogue: MapCatalogue) -> void:
 	set_cuts(&"plates", land_inputs.plate_cuts)
 	var image: Image = land_inputs.owned()
 	owned_image = image
-	if owned_texture == null:
-		owned_texture = ImageTexture.create_from_image(image)
-	else:
-		owned_texture.update(image)
-	LandBind.owned(materials, owned_texture)
+	LandBind.owned(materials, true)
 	stats["owned_cells"] = image.get_data().count(255)
 	stats["owned_us"] = Time.get_ticks_usec() - started
 
@@ -760,7 +753,7 @@ func show_settled() -> void:
 
 
 var land_inputs: LandInputsFile
-var country_texture: ImageTexture
+var land_texture: Texture2DArray
 var country: Image
 var _pictures: Dictionary = {}
 
@@ -773,16 +766,14 @@ func take_pictures(made: Dictionary) -> void:
 	_pictures = made
 
 func show_country() -> void:
-	var on: bool = land_inputs != null and _land_catalogue != null and _land_catalogue.layout != null and _land_catalogue.layout.has_land()
+	land_texture = LandBind.land_of(land_inputs) if land_inputs != null else null
+	if land_texture != null:
+		LandBind.land_inputs(materials, land_texture)
+	var on: bool = land_texture != null and _land_catalogue != null and _land_catalogue.layout != null and _land_catalogue.layout.has_land()
 	if on:
 		country = land_inputs.country()
-		country_texture = ImageTexture.create_from_image(country)
-		var rock: Image = land_inputs.region_rock()
-		region_rock_texture = ImageTexture.create_from_image(rock) if rock != null else null
-	LandBind.country(materials, country_texture if on else null, region_rock_texture if on else null)
+	LandBind.country(materials, on, on and land_inputs.has_rock())
 	land_changed()
-
-var region_rock_texture: ImageTexture
 
 func height_under(rect: Rect2) -> float:
 	var read: GroundHeight = _land_catalogue.layout.ground if _land_catalogue != null and _land_catalogue.layout != null else null

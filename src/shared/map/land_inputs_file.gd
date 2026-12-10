@@ -48,6 +48,9 @@ func read(path: String) -> String:
 func country() -> Image:
 	return Image.create_from_data(width, height, false, Image.FORMAT_L8, _country)
 
+func has_rock() -> bool:
+	return not _rock.is_empty()
+
 func region_rock() -> Image:
 	return null if _rock.is_empty() else Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, _rock)
 

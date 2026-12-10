@@ -92,18 +92,16 @@ func bind_inputs(jobs: String) -> String:
 	var mask := Image.create_from_data(surface.width * GroundRaster.MASK_TEXELS, surface.height * GroundRaster.MASK_TEXELS, true,
 		Image.FORMAT_R8, chain)
 	var noise := ImageTexture.create_from_image(LandBind.noise_image())
-	var country := ImageTexture.create_from_image(inputs.country())
-	var rock: Image = inputs.region_rock()
-	var rock_texture: ImageTexture = ImageTexture.create_from_image(rock) if rock != null else null
-	var owned := ImageTexture.create_from_image(inputs.owned())
+	var land: Texture2DArray = LandBind.land_of(inputs)
 	var mask_texture := ImageTexture.create_from_image(mask)
 	var fields: Texture2DArray = LandBind.fields_of(image_of(base.grounds, surface), image_of(base.roads, surface),
 		image_of(base.offsets, surface), surface)
-	held = [surface, noise, country, rock_texture, owned, mask_texture, fields]
+	held = [surface, noise, land, mask_texture, fields]
 	LandBind.surface(materials, surface, Vector2.ZERO)
 	LandBind.land(materials, surface, noise, inputs.palette)
-	LandBind.country(materials, country, rock_texture)
-	LandBind.owned(materials, owned)
+	LandBind.land_inputs(materials, land)
+	LandBind.country(materials, true, inputs.has_rock())
+	LandBind.owned(materials, true)
 	LandBind.room_mask(materials, mask_texture)
 	LandBind.rooms_drawn(materials, true)
 	LandBind.room_fields(materials, fields)

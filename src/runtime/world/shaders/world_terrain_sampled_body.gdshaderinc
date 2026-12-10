@@ -11,7 +11,6 @@
 #endif
 #ifdef LAND_SHARES_FROM_MAPS
 uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
-uniform sampler2D world_country : filter_linear, repeat_disable;
 #endif
 uniform sampler2DArray bake_near_levels : filter_linear, repeat_enable;
 uniform vec4 bake_rect[3];
@@ -106,7 +105,7 @@ void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out 
 	cover = sums[2].rgb;
 #ifdef LAND_SHARES_FROM_MAPS
 	marsh = smoothstep(0.2, 0.6, texture(world_classes, world_uv(xz + class_wander)).g);
-	country = country_on ? texture(world_country, world_uv(xz)).r : 0.0;
+	country = country_on ? land_country(world_uv(xz)) : 0.0;
 #endif
 }
 

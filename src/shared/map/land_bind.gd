@@ -6,8 +6,7 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const NAMES: PackedStringArray = [
 	"world_height", "world_box", "world_origin",
 	"world_classes", "world_sea_mask", "world_faces", "faces_on", "noise_map", "cover_held_tables", "cover_all_tables", "base",
-	"country_on", "world_country", "region_rock_on", "world_region_rock",
-	"world_owned", "owned_on",
+	"world_land", "country_on", "region_rock_on", "owned_on",
 	"room_mask", "rooms_drawn", "room_fields",
 	"sight_mask", "sight_on", "sight_box", "detail_mask", "detail_box",
 	"world_paint", "paint_on", "paint_ways_on",
@@ -36,21 +35,31 @@ static func land(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, n
 			each.set_shader_parameter(key, palette[key])
 
 
-static func country(materials: Array[ShaderMaterial], country_texture: Texture2D, rock: Texture2D) -> void:
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("country_on", country_texture != null)
-		if country_texture != null:
-			each.set_shader_parameter("world_country", country_texture)
-		each.set_shader_parameter("region_rock_on", country_texture != null and rock != null)
-		if country_texture != null and rock != null:
-			each.set_shader_parameter("world_region_rock", rock)
+static func land_of(inputs: LandInputsFile) -> Texture2DArray:
+	var rock: Image = inputs.region_rock()
+	var layers: Array[Image] = [inputs.country(), inputs.owned(),
+		rock if rock != null else Image.create_empty(inputs.width, inputs.height, false, Image.FORMAT_RGBA8)]
+	for layer: Image in layers:
+		layer.convert(Image.FORMAT_RGBA8)
+	var land := Texture2DArray.new()
+	land.create_from_images(layers)
+	return land
 
 
-static func owned(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
+static func land_inputs(materials: Array[ShaderMaterial], land: Texture2DArray) -> void:
 	for each: ShaderMaterial in materials:
-		if texture != null:
-			each.set_shader_parameter("world_owned", texture)
-		each.set_shader_parameter("owned_on", texture != null)
+		each.set_shader_parameter("world_land", land)
+
+
+static func country(materials: Array[ShaderMaterial], on: bool, rock: bool) -> void:
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("country_on", on)
+		each.set_shader_parameter("region_rock_on", on and rock)
+
+
+static func owned(materials: Array[ShaderMaterial], on: bool) -> void:
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("owned_on", on)
 
 
 static func room_mask(materials: Array[ShaderMaterial], texture: Texture2D) -> void:

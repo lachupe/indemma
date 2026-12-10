@@ -2,7 +2,6 @@
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
 
 uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
-uniform sampler2D world_country : filter_linear, repeat_disable;
 uniform sampler2D world_sea_mask : hint_default_white, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
 const int ROOM_GROUNDS_LAYER = 0;
@@ -224,7 +223,7 @@ void fragment() {
 	float stone_grain = texture(noise_map, world_xz / 17.0 + vec2(0.0, h * 0.02)).b;
 	float mountain = 0.0;
 	if (country_on) {
-		float country = texture(world_country, uv).r;
+		float country = land_country(uv);
 		mountain = smoothstep(0.3, 0.56, country + (near.g - 0.5) * 0.3 + (far.b - 0.5) * 0.24);
 	}
 	float ground_shown = 1.0;
@@ -244,7 +243,7 @@ void fragment() {
 	}
 	color = mix(color, wood, wood_blend);
 	float reach_level = water_level_at(world_xz, world_origin);
-	bool levels_here = water_level_rect.w > 0.5 && owned_on && textureLod(world_owned, uv, 0.0).r > 0.5;
+	bool levels_here = water_level_rect.w > 0.5 && owned_on && land_owned(uv) > 0.5;
 	bool under_water = reach_level > WATER_DRY + 1.0 && h < reach_level + 0.02;
 	vec3 wet = marsh_wet(gp.marsh, near, far, crowns);
 	vec3 marsh_ground = wet;
@@ -480,5 +479,5 @@ void fragment() {
 #endif
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
 		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
-	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? texture(world_country, uv).r : 0.0) : 1.0);
+	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? land_country(uv) : 0.0) : 1.0);
 }

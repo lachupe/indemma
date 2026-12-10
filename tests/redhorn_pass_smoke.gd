@@ -345,8 +345,8 @@ func country(map: MapCatalogue) -> void:
 	check(fields > 1000 and none == fields, "No room of fields takes the mountains' ground (but one sharing its cell with a mountain room): %d of %d at none" % [none, fields])
 	var rings: Array = app.world_terrain.materials
 	check(not rings.is_empty() and bool((rings[0] as ShaderMaterial).get_shader_parameter("country_on"))
-		and (rings[0] as ShaderMaterial).get_shader_parameter("world_country") is ImageTexture,
-		"The land's rings read the mountains' country (country_on, world_country)")
+		and (rings[0] as ShaderMaterial).get_shader_parameter("world_land") is Texture2DArray,
+		"The land's rings read the mountains' country (country_on, world_land)")
 
 func drawn(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
