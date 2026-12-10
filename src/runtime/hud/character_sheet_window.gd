@@ -476,11 +476,7 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	var about: Dictionary = sheet.who() if sheet != null else {}
 	who.append("Title %s" % text(about.get("title")))
 	set_part("who", who, "fresh" if not status_vars.is_empty() or not who_name.is_empty() else "never")
-	# Before MUME names the character, the profile's name (the character MUME knows, else the profile's own), never a
-	# bare dash beside the hollow dot (FIX.857 point 8): the dot says MUME has not said it yet.
-	var profile_name: String = str(profile.get("character", "")).strip_edges()
-	if profile_name.is_empty():
-		profile_name = str(profile.get("name", "")).strip_edges()
+	var profile_name: String = str(profile.get("name", "")).strip_edges()
 	lead.text = who_name if not who_name.is_empty() else (profile_name if not profile_name.is_empty() else NONE)
 	lead_line.text = lead_words(level, klass, race, subrace)
 	lead_line.visible = not lead_line.text.is_empty()

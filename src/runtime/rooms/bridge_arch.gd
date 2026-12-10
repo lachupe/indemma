@@ -146,7 +146,7 @@ static func bent_mesh(mesh: Mesh, frame: Transform3D, rise: float) -> ArrayMesh:
 		var primitive: int = Mesh.PRIMITIVE_TRIANGLES
 		if mesh is ArrayMesh:
 			primitive = (mesh as ArrayMesh).surface_get_primitive_type(surface)
-		result.add_surface_from_arrays(primitive, arrays)
+		GpuReadback.add_held(result, primitive, arrays)
 		var material: Material = mesh.surface_get_material(surface)
 		if material != null:
 			result.surface_set_material(result.get_surface_count() - 1, material)

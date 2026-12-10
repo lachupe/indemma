@@ -51,7 +51,7 @@ static func lift(node: Node3D, at: float) -> float:
 ## rolled onto its wheel): read face by face, as it is turned (rare: kept on nothing).
 static func turned_tops(mesh: Mesh, xform: Transform3D) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
-	var tris: PackedVector3Array = GpuReadback.triangles(mesh).get_faces()
+	var tris: PackedVector3Array = GpuReadback.faces(mesh)
 	for i: int in range(0, tris.size() - 2, 3):
 		var a: Vector3 = xform * tris[i]
 		var b: Vector3 = xform * tris[i + 1]
@@ -87,7 +87,7 @@ static func tops(mesh: Mesh) -> PackedFloat32Array:
 	if mesh.has_meta(META):
 		return mesh.get_meta(META)
 	var found: Dictionary = {}
-	var tris: PackedVector3Array = GpuReadback.triangles(mesh).get_faces()
+	var tris: PackedVector3Array = GpuReadback.faces(mesh)
 	for i: int in range(0, tris.size() - 2, 3):
 		var a: Vector3 = tris[i]
 		var b: Vector3 = tris[i + 1]

@@ -88,7 +88,7 @@ func tick() -> void:
 	for view: EntityView in all:
 		if view.saddle.mount != null:
 			mounts.append(view.saddle.mount)
-	var window: MapWindow = ports.map.window()
+	var window: MapWindow = null
 	var seen: Dictionary[int, float] = {}
 	for view: EntityView in all:
 		var key: int = view.get_instance_id()
@@ -96,7 +96,11 @@ func tick() -> void:
 		seen[key] = now
 		var hoofed: bool = mounts.has(view)
 		var count: int = contacts(phases[key] if phases.has(key) else -1.0, now, HOOVES if hoofed else FEET)
-		if count <= 0 or window == null:
+		if count <= 0:
+			continue
+		if window == null:
+			window = ports.map.window()
+		if window == null:
 			continue
 		var room: MapRoomView = window.view_of(window.room_of(view))
 		var own: bool = view == you or (you != null and you.saddle.mount == view)

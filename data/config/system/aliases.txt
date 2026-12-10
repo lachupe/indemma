@@ -1,0 +1,14 @@
+# The shipped aliases: the system level, always read, under every player's files; a few helpers every MUME player
+# gains from.
+#
+# Doors by direction: `oe n` opens the door north by its word (`${map.door.$1}`: the map's name by the Discovery
+# setting, else `exit`), as the Ctrl+keypad keys do: `open gate n`.
+#alias oe=open ${map.door.$1} $1
+#alias ce=close ${map.door.$1} $1
+#alias le=lock ${map.door.$1} $1
+#alias ue=unlock ${map.door.$1} $1
+#alias pe=pick ${map.door.$1} $1
+#
+# Talk and look: `gt TEXT` tells the group (as G does), `x` examines the target.
+#alias gt=tell group $0
+#alias x=examine $target

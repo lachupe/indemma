@@ -1,0 +1,215 @@
+class_name QuickButtons
+extends PanelContainer
+
+const MOST: int = 6
+const PRIORITY_LEAST: int = 0
+const PRIORITY_MOST: int = 9
+const PRIORITY_USUAL: int = 5
+const LABEL_LETTERS: int = 24
+const FOR_OPTION: String = "-for"
+const PRIORITY_OPTION: String = "-pri"
+const SAVED_OPTIONS: PackedStringArray = ["-room", "-mob", "-item"]
+const QUICK_HELP: String = "#quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells, beside the door" \
+	+ " buttons) for this session; a click runs COMMAND. -for: it leaves by itself after SECONDS, the polite form: without it the" \
+	+ " button stays until #unquick, the link's end, or until others push it out. -pri N, 0 to 9 (5 where none): the higher stands" \
+	+ " first, the newer first among equals. At most %d stand: one more pushes out the lowest priority, the oldest among equals." % MOST \
+	+ " The same LABEL again replaces the button and starts its time anew. Never saved (#button is the saved kind) · #quick lists them"
+const UNQUICK_HELP: String = "#unquick LABEL: take a #quick button off the quick action bar"
+
+class Entry:
+	var label: String = ""
+	var command: String = ""
+	var priority: int = PRIORITY_USUAL
+	var made: int = 0
+	var left: float = INF
+
+class Reply:
+	var text: String = ""
+	var bad: bool = false
+
+	func _init(said: String = "", wrong: bool = false) -> void:
+		text = said
+		bad = wrong
+
+var run: Callable = Callable()
+var entries: Array[Entry] = []
+var row := HBoxContainer.new()
+var buttons: Array[Button] = []
+var _made: int = 0
+
+func _init() -> void:
+	name = "QuickButtons"
+	add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 4.0, 2.0))
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(row)
+	visible = false
+
+func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.quick_buttons")
+	advance(delta)
+	FrameBudget.end(&"hud.quick_buttons")
+
+static func stands_before(one: Entry, other: Entry) -> bool:
+	return one.priority > other.priority or (one.priority == other.priority and one.made > other.made)
+
+func standing() -> Array[Entry]:
+	var order: Array[Entry] = entries.duplicate()
+	order.sort_custom(stands_before)
+	return order
+
+func labels() -> Array[String]:
+	var out: Array[String] = []
+	for entry: Entry in standing():
+		out.append(entry.label)
+	return out
+
+func drawn_labels() -> Array[String]:
+	var out: Array[String] = []
+	for button: Button in buttons:
+		if button.visible:
+			out.append(button.text)
+	return out
+
+func entry_of(label: String) -> Entry:
+	for entry: Entry in entries:
+		if entry.label == label:
+			return entry
+	return null
+
+func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF) -> bool:
+	var old: Entry = entry_of(label)
+	if old != null:
+		entries.erase(old)
+	var entry := Entry.new()
+	entry.label = label
+	entry.command = command
+	entry.priority = clampi(priority, PRIORITY_LEAST, PRIORITY_MOST)
+	entry.left = seconds
+	_made += 1
+	entry.made = _made
+	entries.append(entry)
+	var stays: bool = true
+	if entries.size() > MOST:
+		var last: Entry = standing()[-1]
+		entries.erase(last)
+		stays = last != entry
+	rebuild()
+	return stays
+
+func take(label: String) -> bool:
+	var entry: Entry = entry_of(label)
+	if entry == null:
+		return false
+	entries.erase(entry)
+	rebuild()
+	return true
+
+func clear() -> void:
+	if entries.is_empty():
+		return
+	entries.clear()
+	rebuild()
+
+func advance(delta: float) -> void:
+	var kept: Array[Entry] = []
+	for entry: Entry in entries:
+		entry.left -= delta
+		if entry.left > 0.0:
+			kept.append(entry)
+	if kept.size() != entries.size():
+		entries = kept
+		rebuild()
+
+func press(label: String) -> void:
+	var entry: Entry = entry_of(label)
+	if entry != null and run.is_valid():
+		run.call(entry.command)
+
+func rebuild() -> void:
+	for button: Button in buttons:
+		row.remove_child(button)
+		button.queue_free()
+	buttons.clear()
+	for entry: Entry in standing():
+		var button := Button.new()
+		HudStyle.soft_button(button, entry.label, HudStyle.TINY_SIZE)
+		button.name = "Quick_%d" % entry.made
+		KeyHints.set_hint(button, KeyHints.worded("", entry.command))
+		button.pressed.connect(press.bind(entry.label))
+		row.add_child(button)
+		buttons.append(button)
+	visible = not entries.is_empty()
+	update_minimum_size()
+
+func sides() -> float:
+	return get_theme_stylebox("panel").get_minimum_size().x
+
+func least_width() -> float:
+	return sides() + (buttons[0].get_combined_minimum_size().x if not buttons.is_empty() else 0.0)
+
+func fit(room: float) -> void:
+	var gap: float = float(row.get_theme_constant("separation"))
+	var used: float = sides()
+	var fits: bool = true
+	for index: int in range(buttons.size()):
+		var button: Button = buttons[index]
+		used += button.get_combined_minimum_size().x + (gap if index > 0 else 0.0)
+		fits = fits and (index == 0 or used <= room)
+		if button.visible != fits:
+			button.visible = fits
+
+static func valid_label(label: String) -> bool:
+	return not label.is_empty() and label.length() <= LABEL_LETTERS \
+		and not ("=" in label or "{" in label or "}" in label or ";" in label)
+
+func quick_command(args: String) -> Reply:
+	var rest: String = args.strip_edges()
+	if rest.is_empty():
+		return Reply.new(listing(), false)
+	var seconds: float = INF
+	var priority: int = PRIORITY_USUAL
+	while true:
+		var space: int = rest.find(" ")
+		var option: String = rest if space < 0 else rest.substr(0, space)
+		if option in SAVED_OPTIONS:
+			return Reply.new("#quick %s: the saved place buttons are not built yet; #quick [-for SECONDS] [-pri N] LABEL=COMMAND is." % option, true)
+		if option != FOR_OPTION and option != PRIORITY_OPTION:
+			break
+		var after: String = "" if space < 0 else rest.substr(space + 1).strip_edges()
+		var end: int = after.find(" ")
+		var value: String = after if end < 0 else after.substr(0, end)
+		rest = "" if end < 0 else after.substr(end + 1).strip_edges()
+		if option == FOR_OPTION:
+			if not value.is_valid_float() or value.to_float() <= 0.0:
+				return Reply.new("#quick -for wants a number of seconds over 0, not %s." % ("nothing" if value.is_empty() else value), true)
+			seconds = value.to_float()
+		else:
+			if not value.is_valid_int() or value.to_int() < PRIORITY_LEAST or value.to_int() > PRIORITY_MOST:
+				return Reply.new("#quick -pri wants %d to %d, not %s." % [PRIORITY_LEAST, PRIORITY_MOST, "nothing" if value.is_empty() else value], true)
+			priority = value.to_int()
+	var parts: Array[String] = CommandEngine.split_assignment(rest)
+	if parts.size() < 2 or parts[1].strip_edges().is_empty():
+		return Reply.new("#quick wants LABEL=COMMAND (#unquick LABEL takes it away).", true)
+	if not valid_label(parts[0]):
+		return Reply.new("#quick: %s is no label (at most %d letters, no = ; or braces)." % [parts[0], LABEL_LETTERS], true)
+	if not put(parts[0], parts[1], priority, seconds):
+		return Reply.new("#quick: %s is not shown: %d buttons of a higher priority stand." % [parts[0], MOST], false)
+	return Reply.new("", false)
+
+func unquick_command(args: String) -> Reply:
+	var label: String = args.strip_edges()
+	if label.is_empty():
+		return Reply.new("#unquick wants a LABEL (#quick lists them).", true)
+	if not take(label):
+		return Reply.new("No quick button %s." % label, false)
+	return Reply.new("", false)
+
+func listing() -> String:
+	var lines: PackedStringArray = []
+	for entry: Entry in standing():
+		lines.append("%s=%s (priority %d%s)" % [entry.label, entry.command, entry.priority,
+			"" if is_inf(entry.left) else ", %d s left" % ceili(entry.left)])
+	return "Quick buttons: " + ("none" if lines.is_empty() else "\n".join(lines))

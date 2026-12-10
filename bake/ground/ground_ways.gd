@@ -34,23 +34,36 @@ static func applies(layout: MapLayout, id: String, far: String, laid: bool = fal
 
 static func crosses_room(layout: MapLayout, id: String, far: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
-	var a: Rect2 = layout.rect_of(id)
-	var b: Rect2 = layout.rect_of(far)
+	var from: Vector2 = layout.rect_of(id).get_center()
+	var to: Vector2 = layout.rect_of(far).get_center()
+	var leaves: float = span_in(layout.rect_of(id), from, to).y
+	var enters: float = span_in(layout.rect_of(far), from, to).x
+	var least: float = WayRules.PIECE_CROSS / Grid.SIZE
+	var run: float = from.distance_to(to)
+	var reach: Rect2 = Rect2(from, Vector2.ZERO).expand(to).grow(least)
 	var lo: int = mini(layout.storey_of(id), layout.storey_of(far))
 	var hi: int = maxi(layout.storey_of(id), layout.storey_of(far))
-	var steps: int = maxi(ceili(a.get_center().distance_to(b.get_center()) / CROSS_STEP), 1)
-	for i: int in range(1, steps):
-		var point: Vector2 = a.get_center().lerp(b.get_center(), float(i) / float(steps))
-		if a.grow(-CROSS_PROBE).has_point(point) or b.grow(-CROSS_PROBE).has_point(point):
-			continue
-		var probe := Rect2(point - Vector2.ONE * CROSS_PROBE, Vector2.ONE * CROSS_PROBE * 2.0)
-		for storey: int in range(lo, hi + 1):
-			if not layout.taken_by(probe, frame, storey, [id, far]).is_empty():
+	for storey: int in range(lo, hi + 1):
+		for other: String in layout.taken_by(reach, frame, storey, [id, far]):
+			var inside: Vector2 = span_in(layout.rect_in(other, frame), from, to)
+			if (minf(inside.y, enters) - maxf(inside.x, leaves)) * run > least:
 				return true
 	return false
 
-const CROSS_STEP: float = 0.1
-const CROSS_PROBE: float = 0.05
+static func span_in(rect: Rect2, from: Vector2, to: Vector2) -> Vector2:
+	var first: float = 0.0
+	var last: float = 1.0
+	for axis: int in range(2):
+		var step: float = to[axis] - from[axis]
+		var low: float = rect.position[axis] - from[axis]
+		var high: float = rect.end[axis] - from[axis]
+		if is_zero_approx(step):
+			if low > 0.0 or high < 0.0:
+				return Vector2(1.0, 0.0)
+			continue
+		first = maxf(first, minf(low / step, high / step))
+		last = minf(last, maxf(low / step, high / step))
+	return Vector2(first, last)
 
 static func side_toward(layout: MapLayout, id: String, far: String) -> int:
 	var apart: Vector2 = layout.rect_of(far).get_center() - layout.rect_of(id).get_center()

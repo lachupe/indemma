@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # FIX.62: standing in Dense Grove of Trees (110643, east of the Grey Havens) only the body's own cell was drawn, the

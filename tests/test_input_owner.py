@@ -52,7 +52,7 @@ class TheBindingsOwner(unittest.TestCase):
     def test_no_new_file_reads_a_key(self) -> None:
         known = set(forbid().get("known", []))
         new = {rel: lines for rel, lines in copies().items() if rel not in known}
-        assert not new, ("a key read outside the bindings owner (bind the key in data/profiles/default/bindings.txt and give "
+        assert not new, ("a key read outside the bindings owner (bind the key in data/config/system/keys.txt and give "
                          "the command to whoever acts, or read HeldKeys): %s" % new)
 
     def test_the_copies_only_shrink(self) -> None:

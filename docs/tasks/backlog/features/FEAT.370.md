@@ -47,6 +47,25 @@ Validation: none
 Next action: claim after FEAT.366 lands
 Blockers / unverified: none
 
+Slice 1 (2026-12-09, branch feat/quick-from-action-370): the session form, for an action. The user, 2026-12-09: "We need
+a way to add quick action through #action! (communicate with builtin session)"; which panel: "I mean the quick action
+bar. which appears above the slots"; on the limit: "Do we have a sane limit for the amount of quick actions? some
+prioritues?". Decided by Fable the same day and built so:
+- `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` (the options in either order; N 0 to 9, 5 where none; a label of at most
+  24 letters) and `#unquick LABEL`; a bare `#quick` lists them. A click runs COMMAND as a `#button` does. The user's
+  example works as written: `#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`.
+- The bar is the band over the cells, `Hud.selected_row` (the fight line and the door row); the session buttons are its
+  third part, `QuickButtons` (src/runtime/hud/quick_buttons.gd), the one owner of the list, the order, the limit and
+  the time (fact `hud.quick_buttons`). Not the saved `#button` row (under the cells), not QuickStrip.
+- At most six stand; the higher priority first, the newer first among equals; a seventh pushes out the lowest priority,
+  the oldest among equals; a newcomer lower than all six is not shown. A narrow band leaves the last undrawn; no wrap.
+- Never written to a file; cleared when the link drops and when the character leaves the game (the session's one
+  forget). No timer: the node counts the seconds in its own frame, so nothing fires after a clear.
+- A `#quick` that puts its button says nothing in the Log (an action may fire it often); a refusal does.
+- Guard: tests/quick_buttons_smoke.gd.
+- Left of FEAT.370: the saved forms `#quick -room ID|-mob WORD|-item WORD` (refused with a plain line for now), a key
+  shown on an entry, the replacement of SmartPanel/QuickStrip, and the guide's separate slide for the example (the
+  user: "Mention this as a separate slide. action puts a name on quick panel bar.").
 
 ### 2026-12-09 (quick actions from an #action)
 

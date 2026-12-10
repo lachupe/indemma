@@ -48,6 +48,11 @@ Run ceilings_smoke by name on the current bake (map tier); the quick gate of the
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+- Class C for the 14 "a ceiling rises as its lift says" lines: the test took the cap minus the LIFTED edge, counting the lift twice (tests/ceilings_smoke.gd, the limit line). Done: the limit is cap - (edge - lift). The test has not been run again after the change (parked tier).
+- Left, not looked at: the hanging and void lines of rooms 34285 (side 1 of 34314), 37246 (side 2 of 38941, side 1 of 37217; void 37349). 34285 is the room over 38943, whose way down stands outside its room on this bake (FIX.1032), which may be the same fault.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

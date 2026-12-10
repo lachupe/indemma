@@ -1,7 +1,0 @@
-# Class starter: healer, copied once into a new healer profile's own buttons file; never overwritten.
-# Source: Spells from the powwow files baba, cleric and shaman (F2-F4, Alt+Y/Alt+X, bl/bll) and the old class seed healer.json.
-#button Burning hands=cast 'burning hands' $target
-#button Lightning bolt=cast 'lightning bolt' $target
-#button Harm=cast 'harm' $target
-#button Block door=cast 'block door' $door
-#button Flee=flee

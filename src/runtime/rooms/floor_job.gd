@@ -25,7 +25,7 @@ func lay_order() -> int:
 	return 0
 
 func lay(_view: MapRoomView, _shift: int) -> int:
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	RoomRelief.keep_grid(mesh, arrays)
 	mesh.remove_meta(RoomRelief.FLOOR_INPUTS)
 	return 0

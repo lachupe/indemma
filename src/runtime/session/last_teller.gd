@@ -3,7 +3,7 @@ extends RefCounted
 
 # Who last told the player something (FEAT.41; the user's Powwow `te`, 2026-10-15): the variable $tell, set as each
 # tell comes in, so that the Core profile's `#alias te=tell $tell $0` and Alt+R (the Prompted binding labelled
-# "tell <name>:", data/profiles/default/bindings.txt) answer them.
+# "tell <name>:", data/config/system/keys.txt) answer them.
 #
 # Two of MUME's own structured sources name the teller; neither is the client reading MUME's prose:
 #   - GMCP Comm.Channel.Text on the "tells" channel (Comm.Channel.List names it so), whose `talker` is who spoke;

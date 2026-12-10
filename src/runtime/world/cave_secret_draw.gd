@@ -102,7 +102,7 @@ func end_of(end: Array) -> MeshInstance3D:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([a, a + up, b, b, a + up, b + up, a, b, a + up, b, b + up, a + up])
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _draw.dark_material())
 	var part := MeshInstance3D.new()
 	part.name = "end"

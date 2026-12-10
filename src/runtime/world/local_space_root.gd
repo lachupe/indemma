@@ -1049,7 +1049,7 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 		for corner: Vector3 in [upper[side], under[side], under[next], upper[side], under[next], upper[next]]:
 			tool.add_vertex(corner)
 	tool.generate_normals()
-	icon.add_piece(tool.commit(), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
+	icon.add_piece(GpuReadback.made(tool), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
 
 const SEAT_LIMIT: float = Grid.LEVEL_HEIGHT
 
@@ -1157,7 +1157,7 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = null
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 const GROUND_TUCK: float = 0.05

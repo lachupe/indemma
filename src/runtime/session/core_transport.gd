@@ -68,6 +68,7 @@ var _tcp: StreamPeerTCP = null
 var _tls: StreamPeerTLS = null
 ## Whether the core was told connected() for the current stream.
 var _mud_open: bool = false
+var _write_error: Error = OK
 ## Whether the library reports core faults (take_fault(); an older libmumecore_godot.so has none).
 var _reports_faults: bool = false
 ## The position sync's map: "" none given, "writing", "loaded", else why it is not loaded.
@@ -159,6 +160,17 @@ func send(package: String, payload: Variant) -> void:
 	if core == null:
 		return
 	core.call(&"send_from_frontend", package, "" if payload == null else JSON.stringify(payload))
+	_write_to_mud()
+
+func _write_to_mud() -> void:
+	var out: PackedByteArray = core.call(&"take_to_mud")
+	if out.is_empty() or not _mud_open:
+		return
+	var peer: StreamPeer = _peer()
+	if peer == null:
+		written.append_array(out)
+	elif _write_error == OK:
+		_write_error = peer.put_data(out)
 
 func poll() -> void:
 	if _sync_job != null or not _sync_path.is_empty():
@@ -183,21 +195,14 @@ func mud_closed(why: String) -> void:
 	if core != null and _active:
 		_ended(why)
 
-## The core's side of a frame: its clock, its bytes to MUME, its close request and its packages.
 func pump() -> void:
 	if core == null:
 		return
 	core.call(&"tick", clock.msec())
-	var out: PackedByteArray = core.call(&"take_to_mud")
-	if not out.is_empty() and _mud_open:
-		var peer: StreamPeer = _peer()
-		if peer == null:
-			written.append_array(out)
-		else:
-			var sent: Error = peer.put_data(out)
-			if sent != OK:
-				_ended("the write to MUME failed (error %d)" % sent)
-				return
+	_write_to_mud()
+	if _write_error != OK:
+		_ended("the write to MUME failed (error %d)" % _write_error)
+		return
 	if _reports_faults:
 		var fault: String = str(core.call(&"take_fault"))
 		if not fault.is_empty():
@@ -236,8 +241,6 @@ func hold(package: String, body: String) -> void:
 func waiting() -> int:
 	return _waiting.size() - _head
 
-## The core's packages to the link, while it is open (a reader may close it on one: the rest are not for it): those
-## the core made since the last call join the queue, then a frame's budget of it goes (`budget`), or all of it.
 func _deliver(budget: bool) -> void:
 	for pair: Array in core.call(&"take_packages"):
 		_waiting.append([str(pair[0]), str(pair[1])])
@@ -260,7 +263,9 @@ func _deliver(budget: bool) -> void:
 	if _head >= _waiting.size():
 		_waiting.clear()
 		_head = 0
-	elif _head > LinkLimits.PACKAGES_PER_FRAME * 4:
+		return
+	DelayMeter.note_backlog()
+	if _head > LinkLimits.PACKAGES_PER_FRAME * 4:
 		_waiting = _waiting.slice(_head)
 		_head = 0
 
@@ -313,7 +318,6 @@ func _ended(why: String) -> void:
 		_active = false
 		link.transport_closed(link.last_error)
 
-## The stream's status into the core (connected / disconnected / failed) and its bytes into feed_from_mud().
 func _poll_stream() -> void:
 	if _tcp == null and _dialer != null:
 		_dialer.poll()
@@ -352,9 +356,10 @@ func _poll_stream() -> void:
 				return
 	if not _mud_open:
 		_mud_open = true
+		_tcp.set_no_delay(true)
 		core.call(&"connected")
 	if waiting() > LinkLimits.QUEUE_LOW:
-		return   # the readers are behind: MUME's bytes wait in the socket
+		return
 	var peer: StreamPeer = _peer()
 	var available: int = mini(peer.get_available_bytes(), LinkLimits.MUD_BYTES_PER_FRAME)
 	if available > 0:
@@ -362,6 +367,7 @@ func _poll_stream() -> void:
 		if int(got[0]) != OK:
 			_ended("the read from MUME failed (error %d)" % int(got[0]))
 			return
+		DelayMeter.note_read()
 		core.call(&"feed_from_mud", got[1] as PackedByteArray)
 
 func _peer() -> StreamPeer:
@@ -378,3 +384,4 @@ func _drop_stream() -> void:
 	_tls = null
 	_tcp = null
 	_mud_open = false
+	_write_error = OK

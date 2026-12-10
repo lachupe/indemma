@@ -160,7 +160,7 @@ static func block_mesh(share: Dictionary, n: int, rng: RandomNumberGenerator) ->
 		tri_uv(tool, [bottom_points[0], bottom_points[k], bottom_points[k + 1]], flat_uv)
 	tool.generate_normals()
 	tool.generate_tangents()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## A block's own stone: the rock's texture through the palette's shader drawn from both faces (Palette.BOTH_SHADER, its uniforms as
 ## Palette.shade() sets them for a textured piece), one shared material per tint (MaterialLibrary.shaded_with()); the tint varied by
@@ -222,7 +222,7 @@ static func bed_mesh(share: Dictionary) -> Mesh:
 		for k: int in range(ARC_PIECES):
 			quad(tool, [rim[k] - down, rim[k], rim[k + 1], rim[k + 1] - down], colour)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## The corner beyond the arc: rock from the arc to the cell's far corner, CORNER_OVER over the head, down to BASE.
 static func corner_mesh(share: Dictionary) -> Mesh:
@@ -243,7 +243,7 @@ static func corner_mesh(share: Dictionary) -> Mesh:
 		quad(tool, [arc[k], arc[k] - Vector3(0.0, top - bottom, 0.0), arc[k + 1] - Vector3(0.0, top - bottom, 0.0), arc[k + 1]],
 			shade_of(ROCK, 0.7))
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## The newel: DRUMS stacked drums at the corner from BASE under the foot to NEWEL_OVER over the head, a joint between each, each
 ## its own stone (its own mesh, material and texture place, as the steps' blocks).
@@ -283,7 +283,7 @@ static func build_newel(share: Dictionary) -> Node3D:
 		tool.generate_normals()
 		var drum := MeshInstance3D.new()
 		drum.name = "Drum%d" % d
-		drum.mesh = tool.commit()
+		drum.mesh = GpuReadback.made(tool)
 		drum.material_override = stone_material(DRUM_TINT, rng)
 		newel.add_child(drum)
 	return newel
@@ -320,7 +320,7 @@ static func wall_mesh(share: Dictionary) -> Mesh:
 				var mid: Vector3 = (points[0] + points[2]) * 0.5
 				quad(tool, points, shade_of(ROCK, 0.86 + 0.14 * noise.get_noise_3d(mid.x * 2.0, mid.y * 2.0, mid.z * 2.0)))
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 static func tri(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, colour: Color) -> void:
 	for p: Vector3 in [a, b, c]:

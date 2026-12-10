@@ -97,7 +97,7 @@ static func _finish(shape: String, tris: PackedVector3Array, saddle: Vector3) ->
 	tool.generate_normals()
 	tool.set_material(StandInMesh.material())
 	var made := StandInMesh.Shape.new()
-	tool.commit(made)
+	GpuReadback.made(tool, made)
 	made.facts = {"shape": shape, "extent": high - low, "triangles": tris.size() / 3}
 	if saddle != Vector3.INF:
 		made.facts["saddle"] = saddle - shift

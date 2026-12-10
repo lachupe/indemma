@@ -414,8 +414,7 @@ func character_name() -> String:
 	var vitals: CharVitals = ctx.session.vitals
 	var name: String = vitals.character if not vitals.character.is_empty() else str(vitals.status.get("name", ""))
 	if name.is_empty():
-		var profile: Dictionary = ctx.session.profile()
-		name = str(profile.get("character", "")) if not str(profile.get("character", "")).is_empty() else str(profile.get("name", ""))
+		name = str(ctx.session.profile().get("name", ""))
 	return name if name.length() <= 20 and only_of(name, LETTERS) else ""
 
 ## A new record goes in a few seconds, unless a send is backing off: then it waits with the rest (FIX.822: every learned
