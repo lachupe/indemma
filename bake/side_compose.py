@@ -1310,7 +1310,7 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None, rec
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
-    world["open_world"], world["over"], world["taken_off_kitted"] = True, small.table_over(table), small.taken_off_kitted(table)      # FEAT.271 step 5: no kit wall on the world's land but a model's inside (side_kits.model_inside())
+    world["open_world"], world["over"] = True, small.table_over(table)
     world["buildings"] = small.table_buildings(table)       # each model room's building (side_small.building_of()): its kit walls' inside_only rooms (FIX.768)
     side_miniature.load(world, table, overlays_dir)         # FEAT.216: the miniatures' footprints and in-place rooms (their own sides; the land's held)     # the hand's lines decide their sides (side_hand); the client's sea cliffs; the rooms no town row stands in
     for rid, row in (table.get("world") or {}).items():         # a room of the world's frame off the land stands where the game draws it, too

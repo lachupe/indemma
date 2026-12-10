@@ -563,7 +563,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     ids = {rid for f in frames.values() for rid in f["rooms"]}
     base = cb.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
-    base["over"], base["taken_off_kitted"] = side_small.table_over(table), side_small.taken_off_kitted(table)        # a frame's model rooms, as the land's (a portal's room may lie in another storey)
+    base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)      # their buildings, of the whole table (FIX.768: a storey's stair may lie in another part)
     base["model_paths"] = table.get("models") or {}     # their models' files: a model's drawn footprint (side_small.model_boxes(), decision 9 by spans)
     base["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows), as the land's plan reads them
@@ -777,7 +777,7 @@ def table_rooms(world, table, map_path, overlays_dir):
     cell, laid on their own rectangle at their scale; a plate of them stands there too, cb.drawn_at()), `frame_of` (side_city.frames_of()) and `town_edge` (side_city.town_edges(): a town's stated edge is its own)."""
     world.update(unframed=unframed_rooms(table, world["rooms"]), frame_of=side_city.frames_of(table), stands=side_city.stands_of(table),
                  town_edge=side_city.town_edges(map_path, overlays_dir), scales=side_small.scales_of(table),
-                 over=side_small.table_over(table), taken_off_kitted=side_small.taken_off_kitted(table),        # the rooms a model stands over (side_small.model_rooms()), laid in any storey or frame
+                 over=side_small.table_over(table),
                  buildings=side_small.table_buildings(table),      # their buildings (side_small.building_of()), of the whole table
                  model_paths=table.get("models") or {},     # their models' files (side_small.model_boxes(), decision 9 by spans)
                  hand_sides=side_hand.hand_sides(overlays_dir))      # the hand's lines: the land's town rings read them (city_ring.hand_open())

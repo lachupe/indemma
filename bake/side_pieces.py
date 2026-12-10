@@ -1613,7 +1613,7 @@ def unproven_holds(result, world, edges):
         if e is None or why not in chk.HOLDERS or pieces.get(key):
             continue
         if why == "model":
-            unseen = sm.model_unseen(world, e, over, sides.get(key)) if world.get("taken_off_kitted") else []
+            unseen = sm.model_unseen(world, e, over, sides.get(key))
             out += [(key, "held model, unseen in " + ",".join(unseen))] if unseen else []
             continue
         twin = (sides.get(key) or {}).get("same_as")

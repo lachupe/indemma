@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from bake import wall_kits
-from bake.edges import doors, doorway_openings
+from bake.edges import doors, doorway_openings, houses
 from bake.room_facts import look, wear as room_wear
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
@@ -116,9 +116,9 @@ def stated(step, rid, side, narrowed=False):
 
 
 def taken_off(step, rid):
-    if not step.layout.house_key(rid) or step.layout.keeps_inside(rid):
+    if step.layout.keeps_inside(rid):
         return False
-    return step.facts.of("taken_off", rid, lambda: bool(door_models.standing_model(step, rid)))
+    return step.facts.of("taken_off", rid, lambda: rid in houses.record_of(step, rid).get("rooms", ()))
 
 
 def model_face(step, rid):

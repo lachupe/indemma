@@ -7258,9 +7258,7 @@
    "owner": "bake/side_kits.py:inside_record",
    "record": "data/world/side_pieces.bin (the side's kit pieces, header inside_only)",
    "readers": [
-    "bake/side_small.py",
-    "bake/side_pieces.py",
-    "bake/side_frames.py"
+    "bake/side_pieces.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -7268,7 +7266,7 @@
     "tests/test_side_holds.py",
     "tests/test_leaf_seat.py"
    ],
-   "drawn_check": "bake/side_pieces.py unproven_holds() (T0, the bake stops on it once the edge table is schema 2: a side of a taken-off building room held \"model\" with no pieces)",
+   "drawn_check": "bake/side_pieces.py unproven_holds() (T0, the bake stops on it: a side of a taken-off building room held \"model\" with no pieces; the side stage refuses an edge table older than the edge stage's schema, side_small.table_over())",
    "ticket": "FIX.951",
    "state": "open"
   },

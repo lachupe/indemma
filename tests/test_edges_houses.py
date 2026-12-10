@@ -266,3 +266,9 @@ class TakenOffModels(Made):
         step = town(2)
         stood(step, ["1"], "1", FRONT)
         self.assertFalse(kit_face.taken_off(step, "1"))
+
+    def test_a_house_with_no_key_and_a_standing_model_is_taken_off_as_the_table_lists_it(self):
+        step = town(2, hand={"1": {"house_model": HALL}})
+        stood(step, ["1"], "", FRONT)
+        self.assertEqual(houses.models(houses.records(step)), {"1": HALL})
+        self.assertTrue(kit_face.taken_off(step, "1"))

@@ -307,10 +307,6 @@ def ruined_of(world, room, kit):
 
 
 def record(world, e):
-    """The plan's record of a kit edge (side_compose.compose()): the family, whether its rock is hewn, each face's look, kit and whether its room is
-    built, the kit of its corner posts and the storey (a corner's post is laid once a storey). A face with no kit facts of its own (nobody across,
-    or a room across whose side no kit walls: the yard before a building model's room) is the outer face of the other: plain, its kit's outside.
-    A battlement face (bake/battlements.py) keeps its `battlement` (run or kerb) and its `low`: parapet() lays it, never a room-high wall (FEAT.322)."""
     e = bl.with_facts(world, e)
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
     if not given:

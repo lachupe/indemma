@@ -332,8 +332,6 @@ class CededLine(unittest.TestCase):
 
 
 class TakenOffModel(unittest.TestCase):
-    """FIX.951: a way of a built room under a building model the client takes off with the body inside is that room's kit wall with the way's
-    doorway, shown inside only; the face outside keeps the model, which frames the door there, and the stage's own T0 sees no hold left."""
 
     def setUp(self):
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
@@ -375,9 +373,7 @@ class TakenOffModel(unittest.TestCase):
         result = sp.run(world, [way], doc, ground)
         self.assertEqual(result["held"].get(KEY), "model")
         self.assertNotIn(KEY, result.get("inside") or {})
-        self.assertEqual(sp.unproven_holds(result, world, [way]), [], "edges of an older table predate the rule: counted, not a gap")
-        world["taken_off_kitted"] = True
-        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY], "edges that promise kit faces: a gap the proof names")
+        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY], "a held way with no kit faces is a gap the proof names")
 
     def test_record_refuses_an_edge_with_no_kit_facts(self):
         with self.assertRaises(ValueError):

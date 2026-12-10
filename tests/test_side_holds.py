@@ -139,7 +139,7 @@ class Holds(unittest.TestCase):
 class Stage(unittest.TestCase):
     def world(self, over, terrain=None):
         rooms = {r: {"x": 0, "y": 0, "z": 0, "terrain": (terrain or {}).get(r, "INDOORS"), "floor": 0.0} for r in ("hut", "yard", "top", "low")}
-        return {"rooms": rooms, "over": over, "taken_off_kitted": True}
+        return {"rooms": rooms, "over": over}
 
     def test_a_built_rooms_model_side_with_no_exit_is_unseen_and_laid_as_its_inside_wall(self):
         world = self.world({"hut": "building"}, {"yard": "FIELD"})
