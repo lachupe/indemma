@@ -214,8 +214,8 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 			node.free()
 			return null
 		var rect: Rect2 = WayShape.stairwell_rect(direction, anchor)
-		var floor_y: float = WayShape.point(anchor).y
-		var reach: float = WayShape.reach_of(anchor, direction) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
+		var floor_y: float = WayShape.foot_of(anchor)
+		var reach: float = WayShape.reach_of(anchor, direction) if anchor.has(WayShape.REACH) else Grid.LEVEL_HEIGHT
 		var bottom: float = floor_y if direction == "up" else floor_y - reach
 		var top: float = floor_y + reach if direction == "up" else floor_y + 1.0
 		extent = AABB(Vector3(rect.position.x, bottom, rect.position.y), Vector3(rect.size.x, top - bottom, rect.size.y))

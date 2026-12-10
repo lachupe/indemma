@@ -1,11 +1,14 @@
 ---
 id: "FIX.1047"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "79f450773333 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1047 — stairs_smoke on the real map: 11 ways end off a storey, outside their room or into the void (main after pkg15bake)
@@ -26,6 +29,14 @@ Fact and owner: way.* rows (tools/facts.py who way); to be named with the cause.
 ## Validation
 
 stairs_smoke, way_placement_smoke (FIX.1042), test_way_supports; quick_gate.
+
+Slice (2026-12-10, bug fixes session, on fix/795-way-records with FIX.795): the six left after FIX.795's records, measured on
+main's bake with probes. (a) 112485, 2735 (rooms 0.5 wide) and 101440 (a miniature at 0.5): LocalSpaceRoot.unstretch_by() gave the way's
+pieces and lids the room's true proportions, so their height was scaled by the drawn scale (4.60 drawn 3.25, 2.30 drawn 1.15) and their
+width past the hole the bake cut. A way and its lid stand in the room's units, the hole's and the reach's; they are out of the unstretch.
+(b) 100835, 100525: shell-cut natural slopes, which the cave shell draws (WayMouth.lays_piece() false): stairs_smoke takes them as the
+shell's, nothing built here. (c) 111170: its rope ladder up is joined at the post of its way down's column (RoomWays.well_places(),
+"post", placed with no clearance by the bake on purpose); stairs_smoke's one-well rule takes a post join as one well.
 
 ## Handoff / resume
 

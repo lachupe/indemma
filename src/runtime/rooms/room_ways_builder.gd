@@ -48,20 +48,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if space_head(view, direction):
 		view.side_facts.model_way[direction] = true
 		return
-	var fine: bool = view._catalogue.layout.ground.has_land()
-	if sunk(direction, anchor, fine):
+	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND:
 		var ground: Callable = view_ground(view)
-		var floor_y: float = way_floor(direction, anchor, ground, fine)
-		var sink: float = floor_y - WayShape.point(anchor).y
-		if absf(sink) > 0.01:
-			var at_floor: Placement.Spot = Placement.spot(Callable())
-			at_floor.level = parent.position.y + sink
-			Placement.place(parent, at_floor, Placement.Footing.HANG)
-			view.set_meta(WAY_SINK + direction, sink)
-			anchor = anchor.duplicate()
-			if direction == "down":
-				anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y)
-			WayMouth.on_ground(anchor, direction, ground, floor_y)
+		var floor_y: float = WayShape.foot_of(anchor)
+		anchor = anchor.duplicate()
+		if direction == "down":
+			anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y)
+		WayMouth.on_ground(anchor, direction, ground, floor_y)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	if not model.is_empty():
@@ -165,34 +158,6 @@ const HEAD_SINK: float = 0.15
 const HEAD_INSET: float = 0.3
 const HEAD_SPOT: float = 0.45
 
-const SUNK_KINDS: Array[String] = ["hole", "trapdoor", "ladder", "rope", "rope_ladder", "stairs", "winding"]
-const SUNK_SAMPLES: int = 5
-
-static func sunk(direction: String, anchor: Dictionary, fine: bool = false) -> bool:
-	return (direction == "down" or (fine and direction == "up")) and str(anchor.get("way", "")) in SUNK_KINDS \
-		and not WayShape.arrow_only(anchor) and (anchor.get("at", []) as Array).size() < 3
-
-static func way_floor(direction: String, anchor: Dictionary, ground: Callable, fine: bool = false) -> float:
-	var own: float = WayShape.point(anchor).y
-	if not sunk(direction, anchor, fine):
-		return own
-	var low: float = INF
-	for at: Vector3 in opening_samples(direction, anchor):
-		var y: float = float(ground.call(Vector2(at.x, at.z)))
-		if is_nan(y):
-			return own
-		low = minf(low, y)
-	return low if is_finite(low) else own
-
-static func opening_samples(direction: String, anchor: Dictionary) -> Array[Vector3]:
-	var cut: Rect2 = WayShape.hole(anchor) if direction == "down" else WayShape.footprint(anchor)
-	var points: Array[Vector3] = []
-	for i: int in range(SUNK_SAMPLES):
-		for j: int in range(SUNK_SAMPLES):
-			points.append(WayShape.in_room(direction, anchor, Vector3(cut.position.x + cut.size.x * i / (SUNK_SAMPLES - 1.0), 0.0,
-				cut.position.y + cut.size.y * j / (SUNK_SAMPLES - 1.0))))
-	return points
-
 static func lining_tops(direction: String, anchor: Dictionary, ground: Callable, floor_y: float) -> PackedFloat32Array:
 	var cut: Rect2 = WayShape.hole(anchor)
 	var tops := PackedFloat32Array()
@@ -203,11 +168,7 @@ static func lining_tops(direction: String, anchor: Dictionary, ground: Callable,
 
 static func view_ground(view: MapRoomView) -> Callable:
 	return func(at: Vector2) -> float:
-		if not view.ground_facts.has_relief():
-			return NAN
 		return DrawnGround.in_room(view, RoomGroundFrame.from_ground(view, Vector3(at.x, 0.0, at.y)))
-
-const WAY_SINK: String = "way_sink_"
 
 static func head_model(view: MapRoomView, piece: String, direction: String, anchor: Dictionary) -> MeshInstance3D:
 	var mesh: Mesh = NatureKit.mesh(piece)
