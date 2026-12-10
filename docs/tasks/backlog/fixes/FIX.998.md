@@ -50,6 +50,8 @@ house room as drawn only while the body is inside: on a land_inputs.bin rebuilt 
 cut with nothing drawn before (old cuts), 0 after. Census: 26 world storey-0 plate rooms under house models (11 places).
 Next action: the bake (land_inputs.bin version 2; the old file is refused by the game until then), then views of 113197 and
 5942 from outside and inside a house.
+Not run: the window probe of the held cut and the detail mask in the game (outside the house and inside 6164): a package held
+the test machine; the bake's views decide (5942 orbit from the road, 6164 inside, 113197 top view).
 Blockers / unverified: the same class in frames (49 rooms under house models drawn in a frame: InstanceSurround/frame land cut
 them unconditionally) is not fixed here; with discovery on, a plate room not yet entered is not built and its land cut stays
 (another case of a cut that ignores whether the room draws). The flat olive rectangles of 113197's miniature (its rooms drawn as
