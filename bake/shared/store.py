@@ -108,7 +108,7 @@ class SecondWrite(RuntimeError):
 _RECORDING = []
 
 
-class Collector:
+class KindRecord:
     """The piece kinds one run read and wrote (Store.recording()): every Tx read or write notes its kind here, and a worker forked while it ran
     appends its kinds to the spool the process that began it reads at the end. What a step read of the store is its kinds, and a kind's state is its
     highest seq (Store.seqs()): a no-op put moves none."""
@@ -175,8 +175,8 @@ if hasattr(os, "register_at_fork"):
 
 @contextlib.contextmanager
 def recording():
-    """A Collector of every piece kind read or written from now until the block ends (nested recordings each hold the inner ones too)."""
-    collector = Collector()
+    """A KindRecord of every piece kind read or written from now until the block ends (nested recordings each hold the inner ones too)."""
+    collector = KindRecord()
     _RECORDING.append(collector)
     try:
         yield collector
