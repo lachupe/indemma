@@ -5801,7 +5801,7 @@
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
    "owner": "bake/layout/overlay_merge.gd:merge_layer",
-   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout write, beside layout.json; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
+   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout hand-over, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
     "bake/layout/overlay_bake.gd",
@@ -6213,7 +6213,7 @@
   },
   {
    "id": "shell.side_end",
-   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame as a way out's flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a way with nothing across its side (a hidden way out, a cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/rooms.py:end_of",
    "record": "the shell's tiles",
@@ -6244,7 +6244,42 @@
     "tests/side_one_drawer_smoke.gd"
    ],
    "drawn_check": "tests/test_cave_shell.py test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth (no straight edge on the open side's line, the mouth open at three heights, no rock over the open room's floor past the lap, no void seen from it) and test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit; tests/side_one_drawer_smoke.gd: where drawer_of() says `shell`, no side piece and no wall of the room's own stands",
-   "ticket": "FIX.954",
+   "ticket": "FIX.954; MAPEDIT.1417 (the way out of the frame)",
+   "state": "settled"
+  },
+  {
+   "id": "frame.way_out",
+   "sees": "where a frame's way out opens: every level way in sight (an exit, not closed, not up or down, not hidden) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only)",
+   "stage": "3 bake Python",
+   "owner": "bake/frame_land.py:frame_ways_out",
+   "record": "data/world/frame_land.bin#ways_out",
+   "readers": [
+    "bake/cave_shell/rooms.py:stand_outside",
+    "bake/frame_land.py:shell_plane",
+    "bake/frame_land.py:make",
+    "src/runtime/rooms/frame_land_file.gd:way_out_cells",
+    "src/runtime/world/instance_surround.gd:way_tiles",
+    "bake/tools/cave_shell_census.py:ways_out_rock"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "static func way_out\\(",
+     "paths": [
+      "src/runtime/world/instance_surround.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1417 (InstanceSurround.way_out() read the front way itself and laid one tile past it only)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_frame_land.py",
+    "tests/instance_surround_smoke.gd"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell); bake/tools/cave_shell_census.py way_out_rock",
+   "ticket": "MAPEDIT.1417",
    "state": "settled"
   },
   {
@@ -6493,6 +6528,61 @@
    ],
    "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
    "ticket": "FEAT.519",
+   "state": "settled"
+  },
+  {
+   "id": "world.row_tables",
+   "sees": "what a room and an edge of the map answer in the game (a room's sky, kit, exits and look; an edge's closures, door and runs; a face's door; an exit's secret door and label), and what fills a value the bake left out of a row: the bake's defaults tables, written into the row file",
+   "stage": "release world pack",
+   "owner": "bake/game_rows.py:file_of",
+   "record": "data/world/rooms.var and edges.var: row files (bake/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
+   "readers": [
+    "src/shared/map/world_rows.gd",
+    "src/runtime/map/baked_rooms.gd",
+    "src/runtime/map/baked_edges.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*WorldPack\\.(read|cached)\\([^#]*(BakedRooms\\.NAME|BakedEdges\\.NAME|BakeFolder\\.ROOMS|BakeFolder\\.EDGES|rooms\\.json|edges\\.json)",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    },
+    {
+     "pattern": "^[^#]*WorldPack\\.(read|cached)\\(",
+     "paths": [
+      "src/runtime/map/baked_rooms.gd",
+      "src/runtime/map/baked_edges.gd",
+      "src/shared/map/edge_way.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    },
+    {
+     "pattern": "^[^#]*const (PLAIN|NO_EXIT|NO_DOOR)\\b",
+     "paths": [
+      "src/runtime/map/baked_rooms.gd",
+      "src/runtime/map/baked_edges.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_rows_smoke.gd",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every room, edge, door face and exit door of the bake folder: the row the game decodes, filled with the file's defaults, is its JSON row, type by type)",
+   "ticket": "PERF.83",
    "state": "settled"
   },
   {
@@ -7201,7 +7291,7 @@
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -7563,8 +7653,8 @@
    "id": "layout.placement",
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
-   "owner": "bake/steps/found_tool.gd:write_layout",
-   "record": "data/world/layout.json and its twin layout.var (BakedLayout.state_of(), bake/godot_variant.py TWINNED)",
+   "owner": "bake/steps/found_tool.gd:hand_layout",
+   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/transform_layout.py step, the pieces' form bake/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
     "src/runtime/app/baked_map_load.gd"
@@ -7591,9 +7681,9 @@
   {
    "id": "room.storey",
    "sees": "which storey of the world's frame a room stands on and whether it shares its cell: a room the layers put off storey 0 keeps its storey only for a reason (stacked over or under the room its way up or down leads to, the upper end of a way up whose words say flet, tower, platform or tree, over rock of its own cell, a decision's keep, a hand statement, a group held by such a member), else it stands on storey 0; one dropped onto a held cell is halved with its occupant, or keeps its storey where no half fits",
-   "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout.json, a fixture)",
+   "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout pieces, a fixture)",
    "owner": "bake/layout/storey_rule.gd:decide",
-   "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; layout.json) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
+   "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/bake_facts.gd",
     "bake/story.py",
@@ -7618,7 +7708,7 @@
    "guards": [
     "tests/test_layout_as_drawn.py"
    ],
-   "drawn_check": "tests/storey_rule_smoke.gd (each reason keeps its room, a room without one stands on storey 0, a settled layout has none left to drop) and the bake's verify check layout_pieces (bake/tools/layout_pieces.py: no room of the world's frame whose storey or rectangle in the edge table's world rows is not layout.json's)",
+   "drawn_check": "tests/storey_rule_smoke.gd (each reason keeps its room, a room without one stands on storey 0, a settled layout has none left to drop) and the bake's verify check layout_pieces (bake/tools/layout_pieces.py: no room of the world's frame whose storey or rectangle in the edge table's world rows is not the baked layout's pieces')",
    "ticket": "",
    "state": "settled"
   },

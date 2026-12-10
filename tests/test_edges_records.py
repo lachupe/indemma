@@ -224,11 +224,12 @@ class Ways(unittest.TestCase):
         step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
         self.assertFalse(made_of(step)["1:east|2:west"]["through"])
 
-    def test_a_way_between_water_and_land_is_a_ford(self):
+    def test_a_way_between_water_and_land_is_open(self):
         self.assertTrue(kinds.crosses_water("WATER", "FIELD"))
         self.assertFalse(kinds.crosses_water("WATER", "WATER"))
         self.assertTrue(kinds.crosses_water("SHALLOW", "SHALLOW"))
-        self.assertEqual(kinds.way_kind_of("", True, ""), "ford")
+        self.assertEqual(kinds.way_kind_of("", True, ""), "open")
+        self.assertEqual(kinds.way_kind_of("rocks", True, ""), "open")
 
     def test_a_door_outranks_the_side_it_stands_in(self):
         self.assertEqual(kinds.way_kind_of("hedge", False, "door"), "door")

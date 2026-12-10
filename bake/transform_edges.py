@@ -20,7 +20,7 @@ from __future__ import annotations
 import os
 import sys
 
-from bake import edge_pieces, edges, godot_variant, transform
+from bake import edge_pieces, edges, game_rows, transform
 from bake.common import PROJECT
 from bake.edges import checks, per_room
 from bake.room_facts import reads
@@ -152,7 +152,7 @@ def write(data, out):
     with open(temporary, "wb") as handle:
         handle.write(data)
     os.replace(temporary, out)
-    godot_variant.write_twin(out)
+    game_rows.write(out)
 
 
 def table_pieces(tx):

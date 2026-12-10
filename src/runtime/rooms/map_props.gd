@@ -968,5 +968,5 @@ static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		if str(other) != id and int(str(other)) < int(id) and overlay.room_props(catalogue, str(other)).any(
 				func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == kind and PropNames.side_of(str(name)) == facing):
 			return true
-	var styles: Array = BakedRooms.value(catalogue, id, "edge_styles")
+	var styles: Array = BakedRooms.items(catalogue, id, "edge_styles")
 	return side < styles.size() and str(spec["edge"]) in (styles[side] as Array)

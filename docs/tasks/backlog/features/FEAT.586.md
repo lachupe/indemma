@@ -99,3 +99,78 @@ Implemented: nothing
 Validation: none
 Next action: the Bake reshaping session plans the slices (FEAT.517 is theirs) and starts with the edges on the land
 Blockers / unverified: why the edges on the land took 211 s with unchanged inputs is not read yet
+
+### Slice 1a: the baked layout through the store, no layout JSON (branch `feat/layout-pieces`, 2026-12-09)
+
+Implemented:
+- The found land producer hands its layout over as Godot binary (`LayoutEmit.write()`, `found.gd land|layout --emit=FILE`); the JSON
+  writer (`BakedLayout.write()`, `found_tool.gd write_layout()`) is deleted.
+- `bake/transform_layout.py step` (STEP_CODE row `layout`) runs the producer and puts the layout into the piece store, read-on-write:
+  kinds `baked_layout` (a field of the layout), `baked_room`, `baked_space`, `baked_ground` (the form: `bake/baked_layout.py`).
+  Measured on the shipped layout: 61,774 pieces; `grounds` is 113 of 137 MB.
+- `bake/ground_owners.py`, `bake/tools/layout_pieces.py` and the verify's layout check read the pieces.
+- `bake/transform_layout.py export` writes the game's `layout.var` from the pieces; the game reads only that (`BakeFolder.LAYOUT`,
+  `WorldPack.read_file()`). The file is out of `godot_variant.TWINNED`, `manifest.OUTPUTS` and `packs.json`.
+- Contract: `tests/test_baked_layout_pieces.py` (nothing in `bake/`, `tools/`, `src/` names the old file, ratchet 0).
+
+Open:
+- The step runs its Godot producer every time: its inputs (the bake folder's land, found.json, the overlay layers) are not pieces yet,
+  so it has no honest skip. The pieces are read-on-write, so the steps after it see only what moved.
+- `overlay.var` is still written by the producer straight into the bake folder (binary, but not through the store).
+- `tools/edges_parity.py` keeps the rooms-layout producer's JSON emit in its own scratch folder (renamed; `bake/transform_layout_rooms.py`'s
+  hand-over is JSON too).
+- The ADR for part 3 (ADR 0262's decision text superseded where it differs) is not written.
+- No bake was run: the first release bake with this branch is its proof (the pieces put together are byte for byte the layout.var of
+  today, measured on the shipped file).
+
+### Slice 1b, the bake's half: the layout as the game's row file (branch `feat/layout-pieces`, 2026-12-10)
+
+Implemented:
+- Merged `origin/perf/load-tables-by-row` @ c023945cb8 (WorldRows, rows_file); `bake/godot_variant.py` resolved by hand.
+- `bake/godot_variant.py`: the native kinds the layout needs (Vector2/2i/3/3i/4, Rect2, Transform3D, Color, StringName, packed
+  String/Vector2/Vector3/Color arrays, int keys, Vector keys), encoded and decoded; held to Godot's own bytes
+  (`tests/fixtures/world_pack/native_fixture.bin`, written and checked by `tests/world_pack_twins_smoke.gd`).
+- `bake/layout_rows.py`, the one owner of the layout's row form and of the ground records' defaults: table `grounds` (a row a room,
+  sparse against the defaults), table `fields` (a row a field), table `objects` (a row a script object, referenced as `{"@": id}`),
+  head `rooms`, `room_ids`, `world_cells` (three packed columns). No tagged value is in the file.
+- `python3 -m bake.transform_layout rows --out=FILE` writes it from the store's pieces.
+
+Not done: the game's reader. `bake/transform_layout.py export` still writes the interim layout.var and the game reads that; the row
+file is not the game's file yet. Next: `BakedLayout.fill()` over WorldRows (each of the 10 classes its `from_row`/`to_row`, the tagged
+decode deleted), `GroundHeight._record(id)` on the `grounds` table with the file's defaults, `export` and `pack` switched to
+`layout_rows.file_of()` and the interim deleted, then the `load.layout` measurement. PERF.84 holds what stays eager.
+
+### Slice 1c: the game reads the layout's row file (branch `feat/layout-pieces`, 2026-12-10)
+
+Implemented:
+- `BakedLayout.open(folder)` and `BakedLayout.fill(catalogue, rows)` over `WorldRows`: the fields from the `fields` table, the script objects
+  from the `objects` table by id (one generic builder over `BakedLayout.CLASSES`, the reverse of the one generic writer), the world's cells
+  from the head's columns. The tagged decode and the whole-file `read()` are deleted; `fields` and `objects` are dropped after the fill.
+- Ground records: `MapLayout.ground_record(id)` is the one read (`GroundHeight._record()`, `BakedLayout.baked_room()`): the game reads the
+  `grounds` table a room at a time, the bake's producer the records it has just made. A contract test forbids any other read.
+- `bake/transform_layout.py export` and `pack` write `layout_rows.file_of()`; the interim old-format export and the `rows` command are
+  deleted. The file is still named `layout.var`.
+- The `grounds` table carries no defaults table: the accessors of `ground_height.gd` run in the bake's producer too, on records with no
+  file, so they keep their defaults, and the Python copy of them is deleted (the file grows 20 KB).
+- Merged `origin/perf/load-tables-by-row` @ f47107b5a0 (`bake/game_rows.py` owns the row tables, one `write_file`).
+
+Not done: the Godot smokes beside `baked_layout_smoke`, `scripts_compile_smoke`, `architecture_smoke` and `found_land_smoke` (run before
+the merge), the quick gate and the `load.layout` measurement: stopped for a landing package. A bake folder made before this branch
+holds an old-format `layout.var`, which the game refuses with the remedy in its sentence: run the bake, or pull the world pack of a
+release made with this branch. `python3 -m bake.transform_layout export` alone writes it only on a checkout whose store already holds
+the layout's pieces (`python3 -m bake.transform_layout step` puts them); a checkout that only pulled a pack has none.
+
+### Slice 1c, the review's fixes (2026-12-10; `<storage>/bake-model/switch/FABLE-REVIEW-LAYOUT-PIECES.md`)
+
+- `MapLayout.take_grounds()` is the producer's one setter (it clears the file's rows); nothing else names `layout.grounds`.
+- An old `layout.var` is refused with the real remedy (`WorldRows.open(path, writer)`, `BakedLayout.WRITER`).
+- A fixture's pieces pass the store's canonical form before they are joined, as a release's do.
+- The ground rows are read-only at every depth (`WorldRows.seal()`); the room view copies a step before it writes into it.
+- Inside a release the verify's layout check must compare (`bake.tools.verify --layout-exported`); elsewhere it still says "not compared".
+- The pieces' readers (`bake/ground_owners.py`, `bake/tools/layout_pieces.py`) open the store read-only and never create one.
+- A float past float32 stays a double; a plain dictionary in the reference's form (`{"@": ...}`) stops the export; the native fixture
+  holds PackedFloat32Array, PackedInt32Array, PackedByteArray and an int key (written by the Python encoder: `world_pack_twins_smoke`
+  holds it to Godot's bytes at the next Godot run).
+- Leftovers of the old file removed (export presets, count bands, the dead Dirty and INPUTS of the step, the no-op manifest stop).
+
+Not run after these fixes: any Godot (compile included).

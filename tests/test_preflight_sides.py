@@ -82,7 +82,9 @@ class KeptWorld(unittest.TestCase):
         self.assertIn("sides: NOT RUN", " ".join(str(c) for c in said.call_args_list))
 
     def test_a_rule_failure_or_a_crash_is_red(self):
+        from bake import edges
         with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print"), \
+                mock.patch.object(preflight, "edge_schema", return_value=edges.SCHEMA), \
                 mock.patch.object(preflight, "world_named", return_value="the release K1"):
             with mock.patch.object(preflight, "side_rules", return_value=({"T10": 90}, 0, "  T10 failures: 90\n")):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 1)
@@ -90,6 +92,18 @@ class KeptWorld(unittest.TestCase):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 1)
             with mock.patch.object(preflight, "side_rules", return_value=({}, 0, "")):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 0)
+
+    def test_an_edge_table_of_another_schema_is_not_run_and_the_side_stage_never_runs(self):
+        import gzip
+        from bake import edges
+        copy = os.path.join(self.tmp, "world")
+        with gzip.open(os.path.join(copy, "edges.json.gz"), "wt", encoding="utf-8") as handle:
+            json.dump({"schema": edges.SCHEMA - 1, "edges": []}, handle)
+        with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print") as said, \
+                mock.patch.object(preflight, "side_rules") as rules:
+            self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), preflight.NOT_RUN)
+        rules.assert_not_called()
+        self.assertIn("sides: NOT RUN: the kept release's edge table is schema", " ".join(str(c) for c in said.call_args_list))
 
 
 if __name__ == "__main__":
