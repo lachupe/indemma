@@ -1,11 +1,11 @@
 ---
 id: "FEAT.418"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "release"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.418 — Release build for Linux, Windows and macOS with an update-ready data split
@@ -107,3 +107,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/release-windows-r5b
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Closed 2026-12-09
+
+The user, 2026-12-09, looking at the release track on the status page: "It seems lots of release tickets are actually
+done. Launcher, releases on windows, linux and mac etc. Clean up". Releases v0.0.1 (2026-12-05) and v0.1.0 (2026-12-06) on lachupe/indemma ship the Linux, Windows and macOS builds with their packs and one signed manifest.

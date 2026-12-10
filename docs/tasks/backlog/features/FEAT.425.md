@@ -1,11 +1,11 @@
 ---
 id: "FEAT.425"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.425 — Release pipeline on GitHub CI: executable, native libraries and launcher for Linux, Windows and macOS; packs from the desktop
@@ -109,3 +109,8 @@ Blockers / unverified: none for Linux and Windows; macOS waits (FEAT.426)
 ### Slice 2026-12-06 (branch ci/macos-release)
 The launcher on macOS (process checks without /proc, macos.universal platform, the app as a starter) passes install,
 second start and a one-pack update on the CI Mac (run 47669328362, release_check.sh), arm64 and x86_64.
+
+## Closed 2026-12-09
+
+The user, 2026-12-09, looking at the release track on the status page: "It seems lots of release tickets are actually
+done. Launcher, releases on windows, linux and mac etc. Clean up". A tag runs .github/workflows/release.yml and publishes the three platforms; v0.0.1 and v0.1.0 went through it (slice 2 and the 2026-12-06 slice below).

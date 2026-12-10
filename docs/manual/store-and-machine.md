@@ -150,7 +150,10 @@ variable of the same name beats the file (except `GODOT_SLOTS`). **Traps**: the 
 
 ## godot_slot.sh and run.sh
 
-**For**: one limit for the machine's Godots, first come first served, with a temperature gate, load and memory checks.
+**For**: one limit for the machine's Godots, first come first served, with a temperature gate, load and memory checks. One
+exception to the order (FEAT.591): a waiter the memory rule refuses is passed by later ordinary waiters with a smaller
+charge, which start if the same rule admits them; after `GODOT_SLOT_PASS_S` seconds (300) of being passed it holds the
+line again. An `--exclusive` waiter, a yielding one and a package's own are never passed.
 `run.sh` goes through it for scripts and imports; call it yourself only for other Godot launchers.
 
 ```

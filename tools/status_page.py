@@ -14,6 +14,9 @@ import status_store
 PORT = 8583
 BIND = "127.0.0.1"
 FRESH_SECONDS = 60
+RELOAD_SECONDS = 15
+LIVE_SECONDS = 5
+STALL_MINUTES = 3
 SINCE_HOURS = 24
 STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
@@ -70,6 +73,8 @@ details[open] > summary::before { content: "▾ "; }
 .meter.warn .track2 i { background: #f18a59; }
 .meter.crit .track2 i { background: var(--warn); }
 .alert { color: var(--warn); font-weight: 600; }
+button { font: inherit; padding: 0.15rem 0.6rem; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.busy-line { font-size: 0.8rem; border-top: 1px solid var(--grid); padding: 0.1rem 0; overflow-wrap: anywhere; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
 .card { border: 1px solid var(--grid); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
 .dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; background: var(--idle); }
@@ -96,10 +101,12 @@ const all = [...document.querySelectorAll("details")];
 all.forEach((d, i) => { if (open.has(i)) d.open = true;
   d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
 const y = sessionStorage.getItem(key + "-y"); if (y) window.scrollTo(0, +y);
+const again = (full) => { sessionStorage.setItem(key + "-y", window.scrollY); location.replace(full ? "/?now" : "/"); };
+document.getElementById("refresh").addEventListener("click", () => again(true));
 let left = %d;
 const told = document.getElementById("fresh");
 setInterval(() => { left -= 1; told.textContent = "refreshes in " + Math.max(left, 0) + " s";
-  if (left <= 0) { sessionStorage.setItem(key + "-y", window.scrollY); location.reload(); } }, 1000);
+  if (left <= 0) again(false); }, 1000);
 """
 
 
@@ -183,6 +190,25 @@ def machines(board: dict, now: datetime.datetime) -> str:
                          "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
                          "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else ""))
         out += [f'<div class="alert">⚠ {e(alert)}</div>' for alert in alerts]
+        godots, slots = one.get("godots"), one.get("slots") or {}
+        stalled = (godots is not None and slots.get("waiting") and slots.get("limit") and len(godots) < slots["limit"]
+                   and slots.get("longest_wait", 0) >= STALL_MINUTES)
+        if stalled:
+            out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
+                       f'while {slots["limit"] - len(godots)} of {slots["limit"]} are free</div>')
+            out += [f'<div class="busy-line"><b>holds a slot</b> {h["minutes"]} min, {h["gb"]} GB: <span class="dim">{e(h["what"])}</span></div>'
+                    for h in slots.get("holders", [])]
+        if godots is not None:
+            limit = slots.get("limit")
+            waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
+            out.append(f'<div class="meter"><span>Godot</span><div class="track2"><i style="width:{min(100, len(godots) / limit * 100) if limit else 0:.0f}%"></i></div>'
+                       f'<span class="dim">{len(godots)}{f" of {limit} slots" if limit else " running"}{e(waiting)}</span></div>')
+            out += [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
+                    for g in godots]
+        out += [f'<div class="busy-line"><b>job</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(status_board.brief(j.get("what", ""), 60))}</span></div>'
+                for j in one.get("jobs", [])]
+        if one.get("package"):
+            out.append(f'<div class="busy-line"><b>package</b> {e(status_board.brief(one["package"], 90))}</div>')
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
@@ -229,7 +255,7 @@ def tracks(board: dict, now: datetime.datetime) -> str:
     listed = status_board.tracks(board.get("goals", ""), board["records"])
     goals, topics = [t for t in listed if t["level"] == "goal"], [t for t in listed if t["level"] == "topic"]
     home = next((g for g in goals if "topics" in g["name"].lower()), goals[-1] if goals else None)
-    found = [t for g in goals for t in ([g, *topics] if g is home else [g])] or topics
+    found = listed
     flights: dict[str, list[str]] = {}
     for name, entry in status_board.slices(board["events"]).items():
         for ident in entry.get("tickets", []):
@@ -238,19 +264,23 @@ def tracks(board: dict, now: datetime.datetime) -> str:
            f'<p class="dim">From docs/plan/goals.md; open one to see its tickets on a {LANE_DAYS}-day line (bar: from creation to today).</p>']
     if not found:
         out.append('<p class="dim">The goals page names no track.</p>')
-    for track in found:
+    def line(track: dict, inner: str = "") -> str:
         said = track["tickets"]
         order = ["closed", *reversed(STAGES), "open", "unknown"]
         groups = [(c, sum(1 for t in said if t["column"] == c)) for c in order]
         marks = "".join(f'<i style="flex:{n};background:{fill(c)}" title="{c}: {n}"></i>' for c, n in groups if n)
         closed = sum(1 for t in said if t["column"] == "closed")
         bar = (f'<span class="bar" style="display:inline-flex;width:8rem;vertical-align:middle">{marks}</span> '
-               f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket named</span>'
-        head = (f'<b>{e(track["name"])}</b>' if track["level"] == "goal" else e(track["name"]))
+               f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket of its own</span>'
+        head = f'<b>{e(track["name"])}</b>' if track["level"] == "goal" else e(track["name"])
         lanes = "".join(ticket_lane(t, board, now, flights) for t in said)
-        indent = "0" if track["level"] == "goal" else "1.2rem"
-        out.append(f'<details style="margin-left:{indent};border-top:1px solid var(--grid);padding:0.3rem 0"><summary>{head} '
-                   f'<span class="dim">· {e(track["who"][:50])}</span> {bar}</summary><div style="margin:0.3rem 0 0.3rem 1rem">{lanes}</div></details>')
+        return (f'<details style="border-top:1px solid var(--grid);padding:0.3rem 0"><summary>{head} '
+                f'<span class="dim">· {e(track["who"][:50])}</span> {bar}</summary><div style="margin:0.3rem 0 0.3rem 1.2rem">{lanes}{inner}</div></details>')
+
+    for goal in goals:
+        out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
+    if not goals:
+        out += [line(topic) for topic in topics]
     out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
@@ -265,7 +295,10 @@ def glass(board: dict) -> str:
     out += [f'<div class="now">landing now: {e(n["line"])}</div>' for n in found["now"]]
     if not (found["waiting"] or found["queued"] or found["now"]):
         out.append('<div class="dim" style="border:none">empty: nothing handed over, queued or landing</div>')
-    out.append("</div></section>")
+    out.append("</div>")
+    out += [f'<div class="dim" style="font-size:0.82rem;margin-top:0.3rem">landed {e(status_board.clock(one["at"]))}: '
+            f'{e(one.get("branch", ""))} {e(str(one.get("sha", ""))[:10])}</div>' for one in reversed(found.get("landed", []))]
+    out.append("</section>")
     return "".join(out)
 
 
@@ -316,7 +349,8 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 12) -> str:
+def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 12,
+         collected: datetime.datetime | None = None) -> str:
     found = status_board.blocks(board, now, since, rows)
     head, rest = found[0][1], found[1:]
     drawn = ("machines", "waits-on-you", "tickets", "tracks", "landing", "sessions", "landings")
@@ -327,38 +361,45 @@ def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = 
            f"<header><h1>{e(head[0]) if head else 'Indemma status'}</h1><nav>"]
     out += [f'<a href="#{name}">{name}</a>' for name in drawn]
     out += [f'<a href="#{anchor(title)}">{e(title.split("(")[0].split(":")[0].strip())}</a>' for title, _ in rest]
-    out.append(f'</nav><span class="dim" id="fresh">refreshes every {FRESH_SECONDS} s</span></header>')
+    age = f"tickets and branches read {int((now - collected).total_seconds())} s ago; " if collected else ""
+    out.append(f'</nav><span class="dim">{age}<span id="fresh">refreshes every {RELOAD_SECONDS} s</span></span> '
+               '<button id="refresh" type="button">Refresh now</button></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
     out += [machines(board, now), tiles(board, now), waits(board), tickets(board),
             f'<div class="split">{tracks(board, now)}{glass(board)}</div>', sessions(board, now), landings(board, now, rows)]
     for title, said in rest:
         kind = ' class="lost"' if title.startswith("lost") else ""
         out.append(f'<section id="{anchor(title)}"{kind}><h2>{e(title)}</h2><pre>{e(chr(10).join(said))}</pre></section>')
-    out.append(f"<script>{SCRIPT % FRESH_SECONDS}</script></body></html>")
+    out.append(f"<script>{SCRIPT % RELOAD_SECONDS}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
 class Source:
-    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS):
-        self.collect, self.rows, self.fresh = collect, rows, fresh
+    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS):
+        self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
         self.lock = threading.Lock()
+        self.board: tuple[datetime.datetime, dict] | None = None
         self.made: tuple[datetime.datetime, str] | None = None
 
-    def text(self) -> str:
+    def text(self, force: bool = False) -> str:
         with self.lock:
             now = status_store.now()
-            if not self.made or (now - self.made[0]).total_seconds() >= self.fresh:
-                self.made = (now, page(self.collect(), now, now - datetime.timedelta(hours=SINCE_HOURS), self.rows))
+            if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
+                self.board, self.made = (now, self.collect()), None
+            if not self.made or (now - self.made[0]).total_seconds() >= self.quick:
+                board = self.live(self.board[1]) if self.live else self.board[1]
+                self.made = (now, page(board, now, now - datetime.timedelta(hours=SINCE_HOURS), self.rows, collected=self.board[0]))
             return self.made[1]
 
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path.split("?")[0] != "/":
+            path, _, query = self.path.partition("?")
+            if path != "/":
                 self.send_error(404)
                 return
-            body = source.text().encode()
+            body = source.text(force="now" in query.split("&")).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

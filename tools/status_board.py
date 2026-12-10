@@ -33,6 +33,7 @@ MERGED = re.compile(r"^Merge (?:remote-tracking branch|branch|commit) '(?:origin
 HEX = re.compile(r"[0-9a-f]{40}")
 CHANGE = re.compile(r"^CHANGELOG: (.+)")
 RANGE = re.compile(r"\b(FIX|FEAT|MAPEDIT|PERF)\.(\d+)-(\d+)\b")
+BARE = re.compile(r"\b(FIX|FEAT|MAPEDIT|PERF)(\.\d+)((?:\s*[,/]\s*\d+\b(?!\.\d))+)")
 GOAL = re.compile(r"^## [^\n]*\n(.*?)(?=^## |\Z)", re.S | re.M)
 GOAL_CHARS = 420
 SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
@@ -172,6 +173,8 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
         name = (bold.group(1) if bold else said[level]).split("(")[0].strip(" :*")
         named = RANGE.sub(lambda m: " ".join(f"{m.group(1)}.{n}" for n in range(int(m.group(2)), int(m.group(3)) + 1))
                           if 0 < int(m.group(3)) - int(m.group(2)) <= 60 else m.group(0), said.get("tickets", ""))
+        named = BARE.sub(lambda m: m.group(1) + m.group(2) + "".join(
+            f"{sep}{m.group(1)}.{n}" for sep, n in re.findall(r"(\s*[,/]\s*)(\d+)", m.group(3))), named)
         ids = list(dict.fromkeys(TICKET.findall(named)))
         found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
                       "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
@@ -293,7 +296,8 @@ def glass(board: dict) -> dict:
         if ready and ready.get("result") == "ok" and ready.get("sha") == branch["sha"] and not taken(entry):
             waiting.append({**branch, "at": ready["at"], "by": ready.get("name") or ready.get("session", "")[:8],
                             "tickets": entry.get("tickets", [])})
-    return {"now": now, "queued": queued, "waiting": sorted(waiting, key=lambda b: b["at"])}
+    landed = [e for e in board["events"] if e["kind"] == "landed"][-3:]
+    return {"now": now, "queued": queued, "waiting": sorted(waiting, key=lambda b: b["at"]), "landed": landed}
 
 
 def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, dict], now: datetime.datetime,
