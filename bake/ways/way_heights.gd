@@ -60,18 +60,17 @@ static func row_of(catalogue: MapCatalogue, id: String, direction: String, ancho
 	if not drawn(anchor):
 		return {}
 	var layout: MapLayout = catalogue.layout
-	var near: Dictionary = foot(layout, id, direction, anchor)
+	var frame: StringName = layout.frame_of(id)
+	var near: Dictionary = foot(layout, id, direction, anchor, frame)
 	var row: Dictionary = {FOOT_BY: near["by"]}
 	if near["by"] != BY_SPOT:
 		row[WayShape.FLOOR_RISE] = snappedf(float(near["rise"]), 0.01)
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	var length: float = NAN
-	if catalogue.rooms.has(far) and related(layout, layout.frame_of(id), layout.frame_of(far)):
+	if catalogue.rooms.has(far) and related(layout, frame, layout.frame_of(far)):
 		var back: String = "down" if direction == "up" else "up"
-		var far_anchor: Dictionary = anchors.call(far, back)
-		var there: Dictionary = foot(layout, far, back, far_anchor) if far_anchor.has("at") \
-			else {"world": RectIndex.room_transform(layout, far).origin.y, "rise": 0.0, "by": BY_PLANE}
-		var climb: float = float(there["world"]) - float(near["world"])
+		var there: Dictionary = foot(layout, far, back, anchors.call(far, back), frame)
+		var climb: float = float(there["y"]) - float(near["y"])
 		length = climb if direction == "up" else -climb
 	if str(anchor.get("placed_by", "")) == BY_HAND and anchor.has(REACH) and str(anchor.get(REACH_BY, BY_HAND)) == BY_HAND:
 		row[REACH] = snappedf(float(anchor[REACH]), 0.01)
@@ -107,8 +106,10 @@ static func seated_in(layout: MapLayout, inner: StringName, outer: StringName) -
 		steps += 1
 	return false
 
-static func foot(layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Dictionary:
-	var placed: Transform3D = RectIndex.room_transform(layout, id)
+static func foot(layout: MapLayout, id: String, direction: String, anchor: Dictionary, frame: StringName) -> Dictionary:
+	var own: StringName = layout.frame_of(id)
+	var local: Transform3D = RectIndex.room_transform(layout, id, own)
+	var spot := Vector3(WayShape.point(anchor).x, 0.0, WayShape.point(anchor).z) if anchor.has("at") else Vector3.ZERO
 	var rise: float = 0.0
 	var by: String = BY_PLANE
 	var at: Array = anchor.get("at", [])
@@ -118,15 +119,16 @@ static func foot(layout: MapLayout, id: String, direction: String, anchor: Dicti
 	elif anchor.has(WayShape.FLOOR_RISE) and str(anchor.get(SEATED_BY, "")) == BY_SHELL:
 		rise = float(anchor[WayShape.FLOOR_RISE])
 		by = BY_SHELL
-	elif layout.ground.surfaced(id) and layout.ground.has_land():
+	elif own == MapLayout.WORLD and anchor.has("at") and layout.ground.surfaced(id) and layout.ground.has_land():
 		var low: float = INF
 		for point: Vector3 in samples(direction, anchor):
-			var world: Vector3 = placed * point
+			var world: Vector3 = local * point
 			low = minf(low, layout.ground.at(world.x, world.z))
 		if is_finite(low):
-			rise = low - placed.origin.y
+			rise = low - local.origin.y
 			by = BY_LAND
-	return {"world": placed.origin.y + rise, "rise": rise, "by": by}
+	var placed: Vector3 = RectIndex.frame_in(layout, own, frame) * (local * (spot + Vector3.UP * rise))
+	return {"y": placed.y, "rise": rise, "by": by}
 
 static func samples(direction: String, anchor: Dictionary) -> Array[Vector3]:
 	var cut: Rect2 = WayShape.hole(anchor) if direction == "down" else WayShape.footprint(anchor)

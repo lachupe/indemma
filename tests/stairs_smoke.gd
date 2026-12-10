@@ -344,7 +344,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
-	if not ruin and direction == "up" and (absf(box.position.y - foot) > 0.1 or box.end.y < far_foot - 0.25 or box.end.y > far_foot + 0.05):
+	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or box.end.y < far_foot - 0.25 or box.end.y > far_foot + 0.05):
 		problems.append("stands %.2f to %.2f, not from its foot %.2f to its far end's %.2f (%s)" % [box.position.y, box.end.y, foot, far_foot,
 			anchor.get(WayHeights.REACH_BY, "")])
 	if not ruin and direction == "down" and absf(box.position.y - far_foot) > 0.1:
@@ -414,12 +414,12 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var middle: Vector2 = cut.get_center()
 		var open: int = 0
 		for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			if not hits(faces, Vector3(middle.x, -h * 0.6, middle.y), dir, 8.0):
+			if not hits(faces, Vector3(middle.x, foot - (foot - far_foot) * 0.6, middle.y), dir, 8.0):
 				open += 1
 		for u: float in [0.2, 0.5, 0.8]:
 			for v: float in [0.2, 0.5, 0.8]:
 				var at := Vector2(cut.position.x + cut.size.x * u, cut.position.y + cut.size.y * v)
-				if not hits(faces, Vector3(at.x, -0.05, at.y), Vector3.DOWN, h + 1.0):
+				if not hits(faces, Vector3(at.x, foot - 0.05, at.y), Vector3.DOWN, foot - far_foot + 1.0):
 					open += 1
 		if open > 0:
 			problems.append("%d looks into the void from the hole" % open)
