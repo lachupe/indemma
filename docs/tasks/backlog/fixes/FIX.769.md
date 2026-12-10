@@ -1,11 +1,15 @@
 ---
 id: "FIX.769"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "92afcfbd3324 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.769 (no pictures)"
+prove_by: "test_release_closure.py,test_release_set.py,test_store_check.py,test_store_pack_push.py"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)
