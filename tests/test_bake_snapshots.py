@@ -138,7 +138,7 @@ class Snapshots(unittest.TestCase):
         stages = (*world_bake.STAGES[:-1], planes_stage)
         with (
             mock.patch.object(world_bake, "STAGES", stages),
-            mock.patch.object(world_bake.manifest, "input_sums", return_value={}),
+            mock.patch.object(world_bake.bake_inputs, "input_sums", return_value={}),
             contextlib.redirect_stdout(log),
         ):
             self.assertEqual(world_bake.bake_from(args, argv, []), 1)

@@ -19,7 +19,7 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
-runs: Python entry modules (their import graph, bake/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
+runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
 other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """

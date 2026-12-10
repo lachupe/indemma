@@ -39,7 +39,7 @@ REFUSED = 4
 
 def bake_failed(name=""):
     """Where a failed release bake's work folder is kept for its resume: <scratch>/bake-failed[/<name>], out of the release-bake.* folders
-    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/reads.py) and keeping
+    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/shared/reads.py) and keeping
     it is a rename."""
     base = os.path.join(paths.scratch(), "bake-failed")
     os.makedirs(base, exist_ok=True)

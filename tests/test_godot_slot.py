@@ -16,7 +16,7 @@ import time
 import unittest
 from pathlib import Path
 
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 ROOT = Path(store_paths.ROOT)
 HELPER = str(ROOT / "tools" / "godot_slot.sh")
