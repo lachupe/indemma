@@ -1,6 +1,5 @@
 extends Node3D
 
-
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
@@ -300,7 +299,6 @@ static func surface_maps(paths: Dictionary[String, String], switch: String, pack
 static func ground_surface_maps() -> Dictionary[String, Texture]:
 	return CoverCodecs.checked_ground(surface_maps(GROUND_MAPS, "MUME_GROUND_SURFACE", "ground", "the land keeps its old grass and wood"))
 
-
 func build_rings() -> void:
 	Prof.begin("terrain.build_rings")
 	var started: int = Time.get_ticks_msec()
@@ -461,7 +459,9 @@ func ring0_cut_frame() -> void:
 	if ring0_tiles != null:
 		var ground: GroundHeight = near_ground()
 		ring0_tiles.use_ground(ground, Vector2(origin.x, -origin.y) * Grid.SIZE)
-		ring0_tiles.build_step()
+		var started: int = Time.get_ticks_usec()
+		ring0_tiles.build_step(started + FrameBudget.left_now(Ring0TilesScript.BUILD))
+		FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
@@ -898,7 +898,6 @@ func show_settled() -> void:
 		if country_texture != null:
 			show_country()
 		land_changed()
-
 
 const COUNTRY_REACH: float = 3.6
 var country_texture: ImageTexture

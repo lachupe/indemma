@@ -864,3 +864,4 @@ world_rows_smoke fast
 world_readonly_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
+room_ladder_smoke map

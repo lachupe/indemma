@@ -106,10 +106,8 @@ var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
 
-const FIRST: int = -1000
-
 func _init() -> void:
-	process_priority = FIRST
+	FrameMarks.place(self, FrameMarks.LINK)
 
 func _ready() -> void:
 	set_process(true)

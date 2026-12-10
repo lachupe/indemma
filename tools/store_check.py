@@ -967,15 +967,23 @@ def dropped_files(root, repo, name, files, sums, before=None):
     if not here: return [], []
     tracked = git_tracked(root, folder)
     before = (before or {}).get('files') or {}
+    history = None
     taken, left = [], []
     for p, c in sorted(here.items()):
         if c in tracked: continue
-        s = sums.of(os.path.join(root, c))
-        if before.get(p) == s:
-            taken.append(c); continue
-        known = store_history(repo, PACKS_DIR + name).get(p) if repo else None
-        if not known and p not in before: continue
-        (taken if s in (known or ()) else left).append(c)
+        file = os.path.join(root, c)
+        previous_sha = before.get(p)
+        actual_sha = sums.of(file) if previous_sha else None
+        if previous_sha and actual_sha == previous_sha:
+            taken.append(c)
+            continue
+        if history is None:
+            history = store_history(repo, PACKS_DIR + name) if repo else {}
+        known = history.get(p)
+        if known and (actual_sha or sums.of(file)) in known:
+            taken.append(c)
+        elif previous_sha or known:
+            left.append(c)
     return taken, left
 
 
