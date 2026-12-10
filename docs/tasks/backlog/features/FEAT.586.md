@@ -139,3 +139,22 @@ Not done: the game's reader. `bake/transform_layout.py export` still writes the 
 file is not the game's file yet. Next: `BakedLayout.fill()` over WorldRows (each of the 10 classes its `from_row`/`to_row`, the tagged
 decode deleted), `GroundHeight._record(id)` on the `grounds` table with the file's defaults, `export` and `pack` switched to
 `layout_rows.file_of()` and the interim deleted, then the `load.layout` measurement. PERF.84 holds what stays eager.
+
+### Slice 1c: the game reads the layout's row file (branch `feat/layout-pieces`, 2026-12-10)
+
+Implemented:
+- `BakedLayout.open(folder)` and `BakedLayout.fill(catalogue, rows)` over `WorldRows`: the fields from the `fields` table, the script objects
+  from the `objects` table by id (one generic builder over `BakedLayout.CLASSES`, the reverse of the one generic writer), the world's cells
+  from the head's columns. The tagged decode and the whole-file `read()` are deleted; `fields` and `objects` are dropped after the fill.
+- Ground records: `MapLayout.ground_record(id)` is the one read (`GroundHeight._record()`, `BakedLayout.baked_room()`): the game reads the
+  `grounds` table a room at a time, the bake's producer the records it has just made. A contract test forbids any other read.
+- `bake/transform_layout.py export` and `pack` write `layout_rows.file_of()`; the interim old-format export and the `rows` command are
+  deleted. The file is still named `layout.var`.
+- The `grounds` table carries no defaults table: the accessors of `ground_height.gd` run in the bake's producer too, on records with no
+  file, so they keep their defaults, and the Python copy of them is deleted (the file grows 20 KB).
+- Merged `origin/perf/load-tables-by-row` @ f47107b5a0 (`bake/game_rows.py` owns the row tables, one `write_file`).
+
+Not done: the Godot smokes beside `baked_layout_smoke`, `scripts_compile_smoke`, `architecture_smoke` and `found_land_smoke` (run before
+the merge), the quick gate and the `load.layout` measurement: stopped for a landing package. A bake folder made before this branch
+holds an old-format `layout.var`, which the game now refuses: the map tests need a folder with the row file (the release bake, or
+`python3 -m bake.transform_layout export`).
