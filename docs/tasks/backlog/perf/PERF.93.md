@@ -1,14 +1,15 @@
 ---
 id: "PERF.93"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "ab896ab86059 2026-12-10"
+stage: "shots"
 branch: "feat/bake-resume"
-stage_note: "bake resume, gated on the branch"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.93 — A failed release bake resumes at its failed step

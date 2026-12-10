@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 96, live 0, user 23 (245 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 97, live 0, user 23 (245 in flight).
 
 ## fixing (98) — a worker is on it
 
@@ -107,7 +107,7 @@ Counts: fixing 98, gate 28, package 0, baking 0, shots 96, live 0, user 23 (245 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (28) — branch pushed, waiting for or in the quick gate
+## gate (27) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -120,7 +120,6 @@ Counts: fixing 98, gate 28, package 0, baking 0, shots 96, live 0, user 23 (245 
 - [FIX.929](../../docs/tasks/backlog/fixes/FIX.929.md) A space's front that is only its way out draws nothing outside (7268… (open, P1) — wide6/caves — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
-- [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (open, P1) — feat/bake-resume — bake resume, gated on the branch
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
@@ -146,7 +145,7 @@ none
 
 none
 
-## shots (96) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (97) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -202,6 +201,7 @@ none
 - [PERF.87](../../docs/tasks/backlog/perf/PERF.87.md) Detail curve per preset: fewer trees and extras on zoom-out, simple t… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.88](../../docs/tasks/backlog/perf/PERF.88.md) Rooms build on a readiness ladder: shell, cover, props, full; one que… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.90](../../docs/tasks/backlog/perf/PERF.90.md) Heartbeat: MUME's socket and the core run on the link's own thread, t… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.521 (no pictures)
