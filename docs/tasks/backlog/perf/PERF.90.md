@@ -1,11 +1,14 @@
 ---
 id: "PERF.90"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "cd3972caa7de 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.90 — Heartbeat: MUME's socket and the core run on the link's own thread, the transcript is fed first in every frame; drawing never stops input or output
