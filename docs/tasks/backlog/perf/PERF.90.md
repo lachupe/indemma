@@ -56,6 +56,11 @@ the user asks.
 
 ## Decisions and evidence
 
+- The user, 2026-12-10, on the one new entry in tests/architecture_allowlist.json (`Thread.new` in link_thread.gd): "Agree, keep it".
+- Laptop tour, performance power profile, laptop preset, Forward+ (2026-12-10): main 2f2abe0b81 walk 12.0 / stay 31.9 fps,
+  show median 51 ms; this branch cd3972caa7 walk 11.5 / stay 31.5, show median 55 ms, heartbeat_gap_worst 639 ms (Mirkwood).
+  No cost within noise; the tour has no MUME link (send_n 0), so the heartbeat's gain is proven by heartbeat_smoke, not the tour.
+
 - ADR 0313; ADR 0298 decision 7 (no more than a 30 fps frame of delay); PERF.64's path map ("What can still add a frame":
   "reading the socket on a thread: a new ticket if the figures ask for it"); this is that ticket, asked by the user.
 - Design: storage `perf/room-build-1210/DESIGN.md` (study `STUDY.md` beside it), section 3.
