@@ -3,8 +3,8 @@ stage 2 does not stamp the rooms nor solve the surface again (FEAT.107).
 
 A release bakes twice (bake/release.sh): stage 1 the land without ledges, stage 2 the same inputs with the ledges' courses the
 client planned on stage 1's land. The courses count only in surface_bake.build()'s notch (notch_ledges(), after the crags and the blades)
-and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. With
-`world_bake.py --surface-resume DIR` build() keeps that state in DIR (stage 1) and reads it back (stage 2) when the key matches, then
+and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. A release (world_bake.py --tile-pieces) keeps that state in bake/paths.py bake_keep(), beside the
+checkout's piece store, and reads it back when the key matches: stage 2 of the same release, and every later bake of the same inputs; then
 runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
@@ -26,6 +26,7 @@ import pickle
 import sys
 
 import numpy as np
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(os.path.dirname(HERE), "tools")
@@ -88,14 +89,15 @@ SURFACE_CODE = ("bake.surface_bake", "bake.water_bake", "bake.fine_stage")
 def surface_code():
     """The code a state of the surface (and of the stamp) depends on: the files of SURFACE_CODE's import graph."""
     from bake import manifest
-    return manifest.code_files(*SURFACE_CODE, stop=manifest.NO_BYTES)
+    return manifest.code_and_kernels(*SURFACE_CODE, stop=manifest.NO_BYTES)
 
 
 def key_parts(label, values, files=(), code=None):
-    """{part: sha256} of a state's key: `label`, the code (`code`, entry modules whose import graph it is; SURFACE_CODE when None; each
-    file by its syntax tree without docstrings, bake/manifest.py, so a comment edit keeps the key), the Python and numpy versions, each of
-    `values` ({name: value}, or a list named by position; canonical()) and the bytes of each of `files` (paths; None and missing ones count
-    as such). key_of_parts() joins them; a miss names the parts that changed (load())."""
+    """{part: sha256} of a state's key: `label`, the code (`code`, entry modules whose import graph it is; SURFACE_CODE when None; its
+    files and kernels as manifest.code_and_kernels() lists them, a module by its syntax tree without docstrings, so a comment edit keeps
+    the key), the Python and numpy versions, each of `values` ({name: value}, or a list named by position; canonical()) and the bytes of
+    each of `files` (paths; None and missing ones count as such). key_of_parts() joins them; a miss names the parts that changed (load()).
+    The data files the code reads itself, at its import or while it runs, are checked beside the key (save()'s `reads`)."""
     def sha(*chunks):
         digest = hashlib.sha256(VERSION)
         for chunk in chunks:
@@ -105,7 +107,7 @@ def key_parts(label, values, files=(), code=None):
 
     parts = {"label": sha(label.encode())}
     from bake import manifest
-    for path in manifest.code_files(*(SURFACE_CODE if code is None else code), stop=manifest.NO_BYTES):
+    for path in manifest.code_and_kernels(*(SURFACE_CODE if code is None else code), stop=manifest.NO_BYTES):
         parts["code " + os.path.relpath(path, TOOLS if path.startswith(TOOLS + os.sep) else os.path.dirname(HERE)).replace(os.sep, "/")] = sha(manifest.source_bytes(path))
     parts["versions"] = sha(("%s %s" % (sys.version, np.__version__)).encode())
     named = values.items() if isinstance(values, dict) else ((str(i), v) for i, v in enumerate(values))
@@ -131,13 +133,25 @@ def key_of_values(label, values, files=(), code=None):
 
 
 def load(folder, key, parts=None, say=None):
-    """The state kept under `key`, or None. On a miss with `parts` (key_parts()) and `say`, says which parts differ from the newest
-    entry's kept beside it (save() with parts)."""
+    """The state kept under `key`, or None. A state saved with the reads of its making (save()) is read back only while every one of
+    them reads the same (bake/reads.py unchanged()). On a miss with `parts` (key_parts()) and `say`, says which parts differ from the
+    newest entry's kept beside it (save() with parts), or which files read otherwise."""
+    from bake import reads
     path = os.path.join(folder, key + ".pkl")
+    name = os.path.basename(folder.rstrip(os.sep)) or folder
     if not os.path.exists(path):
         if parts is not None and say is not None:
-            say("  %s: no state kept under %s; %s" % (os.path.basename(folder.rstrip(os.sep)) or folder, key[:12], changed(folder, parts)))
+            say("  %s: no state kept under %s; %s" % (name, key[:12], changed(folder, parts)))
         return None
+    made_reads = os.path.join(folder, key + ".reads.json")
+    if os.path.exists(made_reads):
+        with open(made_reads) as handle:
+            seen = json.load(handle)
+        moved = [read[1] for read in seen if not reads.unchanged([read])]
+        if moved:
+            if say is not None:
+                say("  %s: the state under %s read files that changed: %s" % (name, key[:12], ", ".join(moved[:4])))
+            return None
     with open(path, "rb") as handle:
         return pickle.load(handle)
 
@@ -153,20 +167,49 @@ def changed(folder, parts):
     return "changed since %s: %s" % (os.path.basename(kept[0])[:12], ", ".join(differ) or "nothing (the entry was removed)")
 
 
-def save(folder, key, state, parts=None, keep=None):
-    """`state` kept under `key` (written whole, then renamed), with its `parts` (key_parts()) beside it when given; the older entries
-    beyond `keep` (KEEP) removed."""
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def sweep_parts(folder):
+    """Remove the half-written entries (`*.part`) of processes that no longer run: a killed bake's, which no eviction sees."""
+    for partial in glob.glob(os.path.join(folder, "*.part")):
+        pid = partial.rsplit(".", 2)[-2]
+        if pid.isdigit() and not _alive(int(pid)):
+            try:
+                os.remove(partial)
+            except OSError:
+                pass
+
+
+def save(folder, key, state, parts=None, keep=None, reads=None):
+    """`state` kept under `key` (written whole, then renamed), with its `parts` (key_parts()) beside it when given and the reads of its
+    making (`reads`: bake/reads.py data_fingerprint()), which load() checks; the older entries beyond `keep` (KEEP) and the half-written
+    ones of dead processes removed."""
     os.makedirs(folder, exist_ok=True)
+    sweep_parts(folder)
     if parts is not None:
         with open(os.path.join(folder, key + ".parts.json"), "w") as handle:
             json.dump(parts, handle, indent=0, sort_keys=True)
+    made_reads = os.path.join(folder, key + ".reads.json")
+    if reads is not None:
+        with open(made_reads, "w") as handle:
+            json.dump(reads, handle)
+    elif os.path.exists(made_reads):
+        os.remove(made_reads)
     path = os.path.join(folder, key + ".pkl")
     partial = "%s.%d.part" % (path, os.getpid())
     with open(partial, "wb") as handle:
         pickle.dump(state, handle, protocol=pickle.HIGHEST_PROTOCOL)
     os.replace(partial, path)
     for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[KEEP if keep is None else keep:]:
-        for name in (old, old[:-len(".pkl")] + ".parts.json"):
+        for name in (old, old[:-len(".pkl")] + ".parts.json", old[:-len(".pkl")] + ".reads.json"):
             try:
                 os.remove(name)
             except OSError:

@@ -1,0 +1,253 @@
+"""PERF.79: a bake of unchanged inputs replays what it kept. The release's kept states (the stamp, the surface before the notch, the
+constraints) live beside the checkout's piece store and outlive the release; the reads a kept result is checked by name a file beside a
+handed one by the handed name, and leave out the memos' own folders and the import system's listings.
+
+    python3 -m unittest tests.test_bake_replay_keeps
+"""
+import argparse
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TESTS)
+sys.path.insert(0, ROOT)
+from bake import constraints_cache, paths, reads, recipe, surface_resume, tile_keep  # noqa: E402
+from bake.store import ENV as STORE_ENV  # noqa: E402
+
+
+def args(**more):
+    values = {"tile_pieces": "land", "story_shifts_only": False}
+    values.update(more)
+    return argparse.Namespace(**values)
+
+
+class Keeps(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        store = os.path.join(self.tmp.name, "store", "pieces.sqlite")
+        patch = mock.patch.dict(os.environ, {STORE_ENV: store, "MUME_CACHE": os.path.join(self.tmp.name, "cache"),
+                                             "SCRATCH": os.path.join(self.tmp.name, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.store = store
+
+    def test_the_keeps_live_beside_the_store_not_in_a_scratch_folder(self):
+        keep = paths.bake_keep()
+        self.assertEqual(os.path.dirname(keep), os.path.dirname(self.store))
+        self.assertFalse(keep.startswith(paths.scratch(create=False) + os.sep))
+
+    def test_a_release_pass_keeps_and_a_story_pass_or_another_tier_does_not(self):
+        self.assertEqual(tile_keep.resume_of(args()), paths.bake_keep())
+        self.assertEqual(tile_keep.resume_of(args(tile_pieces="world")), paths.bake_keep())
+        self.assertIsNone(tile_keep.resume_of(args(story_shifts_only=True)))
+        self.assertIsNone(tile_keep.resume_of(args(tile_pieces=None)))
+
+    def test_no_release_recipe_names_a_keep_folder(self):
+        for tier in ("release-land", "release-world"):
+            argv = recipe.command(tier, "map", "out", settle="s", census="c", arda="a", ledges="l", snapshot_run="r")
+            self.assertNotIn("--surface-resume", argv, tier)
+            self.assertIn("--tile-pieces", argv, tier)
+
+    def test_a_state_kept_by_one_release_is_read_by_the_next(self):
+        parts = surface_resume.key_parts("fine stamp", {"rooms": {"1": 2.0}}, code=())
+        key = surface_resume.key_of_parts(parts)
+        surface_resume.save(os.path.join(tile_keep.resume_of(args()), "stamp"), key, {"state": 1}, parts)
+        said = []
+        self.assertEqual(surface_resume.load(os.path.join(tile_keep.resume_of(args(tile_pieces="world")), "stamp"), key, parts, said.append),
+                         {"state": 1})
+        self.assertEqual(said, [])
+
+    def test_the_constraints_keep_stage_ones_entry_beside_the_paints(self):
+        folder = os.path.join(paths.bake_keep(), "constraints")
+        keys = []
+        for sockets in ("stage 1", "the paint"):
+            parts = surface_resume.key_parts("constraints", {"sockets": sockets}, code=())
+            keys.append(surface_resume.key_of_parts(parts))
+            surface_resume.save(folder, keys[-1], {"sockets": sockets}, parts, keep=constraints_cache.KEEP)
+        self.assertEqual([surface_resume.load(folder, key) for key in keys], [{"sockets": "stage 1"}, {"sockets": "the paint"}])
+
+
+class KeyHoldsEveryInput(unittest.TestCase):
+    """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles; beside it, the data files the code reads at
+    its import or while it runs, in this process or a forked worker (the process's recording, which runs for the whole bake, and the
+    making's), are checked before a read back."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patch = mock.patch.dict(os.environ, {STORE_ENV: os.path.join(self.tmp.name, "store", "pieces.sqlite"),
+                                             "MUME_CACHE": os.path.join(self.tmp.name, "cache"),
+                                             "SCRATCH": os.path.join(self.tmp.name, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.folder = os.path.join(paths.bake_keep(), "stamp")
+        self.data = os.path.join(self.tmp.name, "data", "words.json")
+        os.makedirs(os.path.dirname(self.data))
+        self.write('{"fall": 2.0}')
+
+    def write(self, text):
+        with open(self.data, "w") as handle:
+            handle.write(text)
+
+    def test_every_kept_states_code_holds_the_kernels(self):
+        from bake import manifest
+        names = {os.path.basename(f) for f in surface_resume.surface_code()}
+        self.assertTrue({"story_sweeps.c", "surface_kernels.cpp", "mountain_kernels.cpp"} <= names, names)
+        self.assertEqual(manifest.code_and_kernels(*surface_resume.SURFACE_CODE, stop=manifest.NO_BYTES), surface_resume.surface_code())
+
+    def test_a_kernel_edit_moves_the_key(self):
+        from bake import manifest
+        key = surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1}))
+        real = manifest.source_bytes
+
+        def edited(path, root=manifest.ROOTS):
+            return real(path, root) + (b"\n// edited" if path.endswith("surface_kernels.cpp") else b"")
+        with mock.patch.object(manifest, "source_bytes", edited):
+            self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1})), key)
+
+    def test_a_module_imported_lazily_after_the_windows_counts_its_data_file(self):
+        import importlib
+        package = os.path.join(self.tmp.name, "lazy")
+        os.makedirs(package)
+        with open(os.path.join(package, "lazy_words_%d.py" % os.getpid()), "w") as handle:
+            handle.write("import json\nwith open(%r) as handle:\n    WORDS = json.load(handle)\n" % self.data)
+        process = reads.start()
+        self.addCleanup(reads.stop, process)
+        sys.path.insert(0, package)
+        self.addCleanup(sys.path.remove, package)
+        with mock.patch.object(reads, "_PROCESS", [process]):
+            importlib.import_module("lazy_words_%d" % os.getpid())
+            key, parts = self.keep()
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def keep(self, made=None):
+        parts = surface_resume.key_parts("fine stamp", {"a": 1}, code=())
+        key = surface_resume.key_of_parts(parts)
+        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made))
+        return key, parts
+
+    def test_a_file_read_while_making_the_state_misses_when_it_changes(self):
+        with reads.recording() as made:
+            with open(self.data) as handle:
+                handle.read()
+        key, parts = self.keep(made)
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        said = []
+        self.assertIsNone(surface_resume.load(self.folder, key, parts, said.append))
+        self.assertIn(self.data, said[0])
+
+    def test_a_file_only_a_forked_worker_read_misses_when_it_changes(self):
+        with reads.recording() as made:
+            child = os.fork()
+            if child == 0:
+                try:
+                    with open(self.data) as handle:
+                        handle.read()
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+        self.assertIn(("f", os.path.abspath(self.data)), made.reads)
+        key, parts = self.keep(made)
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_forked_worker_spools_no_scratch_code_or_memo_read(self):
+        scratch = os.path.join(paths.scratch(), "release-bake.A", "x.json")
+        os.makedirs(os.path.dirname(scratch))
+        entry = os.path.join(paths.cache(), "bake-story", "k.pkl")
+        os.makedirs(os.path.dirname(entry))
+        for path in (scratch, entry):
+            open(path, "w").close()
+        with reads.recording() as made:
+            child = os.fork()
+            if child == 0:
+                try:
+                    for path in (scratch, entry, reads.__file__):
+                        open(path).close()
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+        with open(made.spool) as handle:
+            self.assertEqual(handle.read(), "")
+
+    def test_a_file_read_at_import_misses_when_it_changes(self):
+        at_import = reads.Recording()
+        at_import.add("f", self.data)
+        with mock.patch.object(reads, "_PROCESS", [at_import]):
+            key, parts = self.keep()
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_dead_bakes_half_written_state_is_swept(self):
+        os.makedirs(self.folder, exist_ok=True)
+        dead, mine = (os.path.join(self.folder, "k.pkl.%d.part" % pid) for pid in (2 ** 22 + 7, os.getpid()))
+        for path in (dead, mine):
+            open(path, "w").close()
+        self.keep()
+        self.assertEqual((os.path.exists(dead), os.path.exists(mine)), (False, True))
+
+
+class Reads(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = os.path.realpath(self.tmp.name)
+        patch = mock.patch.dict(os.environ, {STORE_ENV: os.path.join(self.home, "store", "pieces.sqlite"),
+                                             "MUME_CACHE": os.path.join(self.home, "cache"), "SCRATCH": os.path.join(self.home, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_folder(self, name):
+        work = os.path.join(self.home, "scratch", name, "inputs")
+        os.makedirs(work)
+        for file, data in (("rooms.json.gz", "rooms"), ("rooms.var", "twin")):
+            with open(os.path.join(work, file), "w") as handle:
+                handle.write(data)
+        return os.path.join(work, "rooms.json.gz"), os.path.join(work, "rooms.var")
+
+    def test_a_twin_beside_a_handed_file_is_named_by_it_and_holds_in_the_next_run(self):
+        handed, twin = self.run_folder("release-bake.A")
+        with reads.recording() as rec:
+            with open(twin) as handle:
+                handle.read()
+        printed = rec.fingerprint({handed: "arg:rooms"})
+        self.assertEqual([name for _, name, _ in printed], ["arg:rooms/../rooms.var"])
+        again, _ = self.run_folder("release-bake.B")
+        self.assertTrue(reads.unchanged(printed, {"arg:rooms": again}))
+
+    def test_the_memos_and_the_store_are_no_reads(self):
+        entry = os.path.join(paths.cache(), "bake-story", "k.parts.json")
+        os.makedirs(os.path.dirname(entry))
+        with open(entry, "w") as handle:
+            handle.write("{}")
+        kept = os.path.join(paths.bake_keep(), "stamp")
+        os.makedirs(kept)
+        with reads.recording() as rec:
+            os.listdir(os.path.dirname(entry))
+            with open(entry) as handle:
+                handle.read()
+            os.listdir(kept)
+        self.assertEqual(rec.fingerprint(), [])
+
+    def test_an_import_folders_listing_is_no_read(self):
+        package = os.path.join(self.home, "pkg")
+        os.makedirs(package)
+        open(os.path.join(package, "__init__.py"), "w").close()
+        data = os.path.join(self.home, "data")
+        os.makedirs(data)
+        with reads.recording() as rec:
+            os.listdir(package)
+            os.listdir(data)
+        self.assertEqual([name for _, name, _ in rec.fingerprint()], [data])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -47,7 +47,7 @@ from bake.surface_math import (Upsampler, _shift2, ang_dir, bilinear, blur, box_
 from bake.grid import rects_meet, rects_overlap  # noqa: E402,F401
 from bake import ctx  # noqa: E402
 from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
-from bake import surface_resume  # noqa: E402
+from bake import reads, surface_resume  # noqa: E402
 from bake import piece_runner  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake import open_sides as OS  # noqa: E402
@@ -680,8 +680,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
 def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/surface_resume.py,
-    world_bake.py --surface-resume: a release's stage 2 solves only the notch and what follows it)."""
+    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/surface_resume.py
+    bake/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
     C = ctx.fork_context()                  # build_constraints() fills it, the forked workers inherit it
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
@@ -693,10 +693,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     state = surface_resume.load(resume, key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
-        state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
+        with reads.recording() as made:
+            state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts)
+            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made))
             say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))

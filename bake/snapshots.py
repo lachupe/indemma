@@ -306,7 +306,7 @@ def probe_world(name, world, note=None):
     ACTIVE.probe(name, as_folder(world).fine, note)
 
 
-RUN_FLAGS = ("--snapshots", "--snapshot-label", "--out", "--from-stage", "--snapshot-run", "--surface-dump", "--surface-resume", "--preview")
+RUN_FLAGS = ("--snapshots", "--snapshot-label", "--out", "--from-stage", "--snapshot-run", "--surface-dump", "--preview")
 
 
 def same_flags(argv):

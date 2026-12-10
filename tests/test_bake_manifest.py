@@ -73,7 +73,7 @@ class NoBytes(unittest.TestCase):
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP", "CODE", "step_code"}}
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels"}}
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
@@ -86,6 +86,11 @@ class NoBytes(unittest.TestCase):
         for name, files in self.graphs().items():
             held = {os.path.basename(f) for f in files}
             self.assertFalse({"manifest.py", "verify.py", "needs.py"} & held, name)
+
+    def test_no_step_key_holds_a_bake_tool(self):
+        for step in manifest.STEP_CODE:
+            files = manifest.step_files(step)
+            self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
 
     def test_the_keys_really_leave_them_out(self):
         from bake import surface_resume
