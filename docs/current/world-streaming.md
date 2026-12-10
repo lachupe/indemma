@@ -183,7 +183,10 @@ each subsystem `stash(state)` their own when the frame is put away and `restore(
 `REFRESH_SECONDS` = 5 s. It is the least of three amounts:
 
 - **the ceiling**, 8 GB: `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`). It is only lowered by
-  `indemma/memory/cache_max_mb` or `--cache-max=MB`;
+  `indemma/memory/cache_max_mb` or `--cache-max=MB`. The Graphics presets write that setting (their `cache_max` row,
+  `GraphicsSettings.store_preset()`): Minimum 2048 MB, Laptop 3072 MB, Balanced and Full 0 (no lowering). The Laptop
+  value is sized from what the measured game leaves on the edit machine (30.5 GB RAM, about 10.5 GB held beside the
+  rooms): the user's hand ceiling of 4 GB "helped a lot" (PERF.2, ADR 0316);
 - **the share**, half the physical RAM for the whole game: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
   `user://renderer.cfg`) or `--cache-ram=`. A share in percent is the game's (ADR 0244): what the game holds beside its
   kept rooms (`ProcessMemory`, resident + swapped) comes off it, never under `FLOOR_ROOMS` rooms ("the game's share");

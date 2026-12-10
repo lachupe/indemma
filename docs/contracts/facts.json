@@ -5414,18 +5414,20 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the game's own swap counts as low water (ADR 0244)",
+   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the ceiling lowered by the Graphics preset's cache_max row (Minimum and Laptop lower, ADR 0316); the game's own swap counts as low water (ADR 0244)",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
    "readers": [
     "src/runtime/world/map_window.gd",
-    "src/runtime/app/map_explorer.gd"
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/render/graphics_settings.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/frame_cache_smoke.gd"
+    "tests/frame_cache_smoke.gd",
+    "tests/launcher_graphics_smoke.gd"
    ],
    "drawn_check": "tests/frame_cache_smoke.gd (for any input the game and its rooms plan past the share only at the floor; own swap over the mark gives low)",
    "ticket": "PERF.2",

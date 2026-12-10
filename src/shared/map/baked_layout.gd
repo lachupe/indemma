@@ -16,7 +16,7 @@ const WRITER: String = ("run the bake, or pull the world pack of a release that 
 	+ "the layout's pieces: python3 -m bake.transform_layout export --world=DIR (the pieces come from python3 -m bake.transform_layout step)")
 const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
-	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"story", &"warnings",
+	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"warnings",
 	&"version", &"surface_version", &"elevation_groups", &"elevation_counts", &"elevation_version", &"paths", &"paths_drawn", &"doors",
 	&"repointed_positions", &"seat_took_prepared", &"falls", &"grounds", &"space_grounds", &"storeys", &"buildings", &"space_facts", &"forest", &"sea_levels",
 ]
@@ -29,7 +29,6 @@ const _ROOMPLACES = preload("res://src/shared/map/room_places.gd")
 const _ROOMLIFTS = preload("res://src/shared/map/room_lifts.gd")
 const _LANDSTATE = preload("res://src/shared/map/land_state.gd")
 const _ROOMRECTS = preload("res://src/shared/map/room_rects.gd")
-const _HEIGHTSTORY = preload("res://src/shared/map/height_story.gd")
 const _PATHRECORD = preload("res://src/shared/map/path_record.gd")
 const _SPACEDOORS = preload("res://src/shared/map/space_doors.gd")
 
@@ -40,7 +39,6 @@ const CLASSES: Dictionary = {
 	"RoomLifts": _ROOMLIFTS,
 	"LandState": _LANDSTATE,
 	"RoomRects": _ROOMRECTS,
-	"HeightStory": _HEIGHTSTORY,
 	"PathRecord": _PATHRECORD,
 	"SpaceDoors": _SPACEDOORS,
 	"PathRecord.Crossing": _PATHRECORD.Crossing,
@@ -128,6 +126,7 @@ static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 			_put(catalogue, name, _native(rows.row(FIELD_TABLE, field).get(VALUE), rows, refused, made))
 	rows.forget(FIELD_TABLE)
 	rows.forget(OBJECT_TABLE)
+	layout.story = HeightStory.read()
 	layout.read_grounds_from(rows)
 	var room_rows: RoomRowsFile = RoomRowsFile.open(rows.path.get_base_dir())
 	if room_rows == null:
