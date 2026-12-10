@@ -33,7 +33,7 @@ const TREE_SHADOWS_KEY: String = "tree_shadows"
 ## primitives on Full). The user, 2026-12-05: "In game make it a setting? For tests - sure": Laptop and Balanced 2, Full 4
 ## (its look as before), and the perf tours run with 2. MapLighting.lay_cascades() is the one writer of the sun's split.
 const CASCADES_KEY: String = "shadow_cascades"
-const CACHE_MAX_KEY: String = MemoryBudget.CEILING_KEY
+const CACHE_MAX_KEY: String = "memory/cache_max_mb"
 const CASCADE_CHOICES: Array[int] = [2, 4]
 const CASCADES_DEFAULT: int = 4
 const DIM_KEY: String = "dim_unused"

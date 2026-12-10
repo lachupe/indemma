@@ -5,8 +5,7 @@ const ROOM_BYTES: int = 1153434
 const SHARE_PERCENT: float = 50.0
 const CEILING_GB: float = 8.0
 const CEILING_ENV: String = "INDEMMA_ROOM_BUDGET_GB"
-const CEILING_KEY: String = "memory/cache_max_mb"
-const CEILING_SETTING: String = "indemma/" + CEILING_KEY
+const CEILING_SETTING: String = GraphicsSettings.SECTION + "/" + GraphicsSettings.CACHE_MAX_KEY
 const CEILING_ARGUMENT: String = "--cache-max="
 const LOW_WATER_BYTES: int = 3 << 29
 const LOW_WATER_SHARE: float = 0.05
