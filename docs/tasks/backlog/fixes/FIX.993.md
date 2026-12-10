@@ -66,3 +66,14 @@ showed. Rule: one mechanism, HudInputs (src/runtime/hud/hud_inputs.gd, facts row
 a few O(1) facts mark a piece dirty, and it repaints at most once a frame, only when dirty; time-driven parts (the ring,
 a lit press, a wait, the fold) run only while they last. The other HUD pieces' own `_process` are the row's `known`
 list, removed by PERF.92. Guard: tests/hud_on_change_smoke.gd. Notes: <storage>/perf/hud-1210/NOTES.md.
+
+### 2026-12-10: scope widened by the user (relayed by the coordinator)
+
+The user, 2026-12-10: "1 logs, transcript? quick action?" and "I mean, likely any UI we have depends on mume input".
+So the rule covers the whole UI: every HUD/UI piece recomputes only when its inputs change (the MUME packages it reads:
+prompt and vitals, room, chars, combat, text; and local input: keys, settings, window size, target), through the one
+mechanism (HudInputs); only an animation in progress ticks, and only while it runs. The contract forbids unconditional
+`_process` work in src/runtime/hud and the other UI folders. Measure under live input too: a fake MUME feed (the
+heartbeat smoke's kind) streaming prompts, room changes, chars and combat lines, UI owners per frame with and without
+the feed, before and after; and the Log/transcript fed a burst of text. Coordinator's tour figures: quick_strip 0.008,
+quick_buttons 0.004, console_panel 0.017 ms a long frame (fine); the Log under live text is unmeasured.
