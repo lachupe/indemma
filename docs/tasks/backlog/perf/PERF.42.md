@@ -1,13 +1,15 @@
 ---
 id: "PERF.42"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "6b36b691cf23 2026-12-10"
+stage: "shots"
 branch: "perf/42-levels-at-the-memo"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.42 — every drawn mesh has levels of detail (HLOD study, package 3)

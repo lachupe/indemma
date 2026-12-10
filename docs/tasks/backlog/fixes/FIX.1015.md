@@ -1,11 +1,14 @@
 ---
 id: "FIX.1015"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "91dc85a6e71e 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1015 — A MUME login always plays the character's profile, made from MUME's data where none exists

@@ -1,13 +1,15 @@
 ---
 id: "FEAT.577"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "b45ed59bf19e 2026-12-10"
+stage: "shots"
 branch: "feat/templates-577"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.577 — Shipped templates: Mr. Azazello's, the class variations and a troll's

@@ -1,13 +1,15 @@
 ---
 id: "FEAT.573"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "210c3cb055c6 2026-12-10"
+stage: "shots"
 branch: "feat/573-launcher-hardware-table"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.573 — The launcher picks the first start's preset from a rough hardware table (GPU generation, RAM), Forward+ and a middle preset otherwise

@@ -1,13 +1,15 @@
 ---
 id: "FEAT.575"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "7a89f295ddd8 2026-12-10"
+stage: "shots"
 branch: "feat/config-tree-575"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.575 — Config on disk: system, templates, core and characters as one folder tree, in the release and in the player's folder

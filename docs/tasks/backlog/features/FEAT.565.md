@@ -1,13 +1,15 @@
 ---
 id: "FEAT.565"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "2d505ce0c5a1 2026-12-10"
+stage: "shots"
 branch: "feat/565-start-ladder"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.565 — One start ladder: every risky stage of a start recorded before it runs, and a start after a death comes up safer
