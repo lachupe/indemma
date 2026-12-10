@@ -42,6 +42,7 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+- 2026-12-10, the user (Bug Fixes session's question): a piece that closes a side and is drawn as leaves (a thicket) fades like a wall in the camera-figure cone, never removed: "Fade like walls". One sight rule for every closer (the wall's near-fade opacity); MAPEDIT.877's figure stays visible through the faded thicket. Cause B of <storage>/tmp/hunt/sides/advice.md (side_draw.gd LEAFY drawn through Palette.foliage(), whose leaves are left out in the cone). Causes A (any kind may close a side), C (fords barred: 3,123 openings), D (heaps beside a way window) are bake-side, in the same file.
 
 ## Handoff / resume
 
