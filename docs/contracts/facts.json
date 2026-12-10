@@ -2482,7 +2482,7 @@
       "src/runtime/rooms/wall_pieces.gd"
      ],
      "known": [
-      "bake/coarse_plan/coarse_bodies.py",
+      "bake/coarse_plan/plan_world.py",
       "bake/side_pieces/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
@@ -3117,7 +3117,7 @@
      "known": [
       "bake/cave_shell/rooms.py",
       "bake/side_pieces/city_ring.py",
-      "bake/coarse_plan/coarse_bodies.py",
+      "bake/coarse_plan/plan_world.py",
       "bake/surface/cover_stage.py",
       "bake/planes/instance_rules.py",
       "bake/inputs/readings_sides.py",

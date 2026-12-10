@@ -105,10 +105,10 @@ class Sides(unittest.TestCase):
     """A room's closed side facing a vacated cell whose pieces all fell on its own half (water, footing) is laid on the cell's land."""
 
     def lay(self, vacated):
-        from test_side_pieces import ditched, cb, closed, flat_ground, room as side_room, sc, sp
+        from test_side_pieces import ditched, pw, closed, flat_ground, room as side_room, sc, sp
         rooms = {"h": side_room(0, 0)}
         edges = [closed("h", "north")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["vacated"] = {}, vacated
         with ditched():
             composed = sc.compose(world, edges)
