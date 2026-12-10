@@ -65,10 +65,10 @@ func with_core() -> void:
 	var link := MumeLink.new()
 	var transport := CoreTransport.new()
 	transport.connect_to_mume = false
-	transport.clock = SessionClock.frozen_at(50.0)   # the test moves the core's clock
+	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)   # the test pumps by hand
+	link.set_process(false)
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
 	transport.flush()
@@ -94,7 +94,7 @@ func with_core() -> void:
 	var session: PackedByteArray = Bytes.session(12345)
 	for i: int in range(0, session.size(), 37):
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
-	transport.clock.advance(0.4)   # past the Log's 250 ms window, on the core's clock
+	transport.clock.advance(0.4)
 	transport.flush()
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "Terminal.Output carries the room's text")
 	var position: Array = first(Protocol.MMAPPER_MAP_POSITION)

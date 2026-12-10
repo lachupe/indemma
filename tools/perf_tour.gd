@@ -324,7 +324,8 @@ static func delay_words(s: Dictionary) -> String:
 		var values: Array = s[path]
 		said.append("%s_n=%d %s_median=%.1f %s_p95=%.1f %s_worst=%.1f" % [path, values.size(), path, pct(values, 0.5), path,
 			pct(values, 0.95), path, pct(values, 1.0)])
-	return "%s send_late=%d heartbeat_gap_worst=%.1f" % [" ".join(said), int(s["send_late"]), float(s["heartbeat_gap_worst"])]
+	return "%s send_late=%d heartbeat_gap_worst=%.1f" % [" ".join(said), int(s["send_late"]),
+		float(s["heartbeat_gap_worst"])]
 
 static func delay_warning(s: Dictionary) -> String:
 	var over: PackedStringArray = []

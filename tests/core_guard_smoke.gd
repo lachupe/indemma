@@ -48,10 +48,10 @@ func guards() -> void:
 	var link := MumeLink.new()
 	var transport := CoreTransport.new()
 	transport.connect_to_mume = false
-	transport.clock = SessionClock.frozen_at(50.0)   # the test moves the core's clock
+	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)   # the test pumps by hand
+	link.set_process(false)
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
 	transport.flush()
@@ -75,7 +75,7 @@ func guards() -> void:
 	ttable.append_array("UTF-8;8;1;".to_utf8_buffer())
 	ttable.append_array(PackedByteArray([Bytes.IAC, Bytes.SE]))
 	transport.feed_from_mud(ttable)
-	read_session(transport, link, 12345)
+	read_session(transport, 12345)
 	check(int(transport.call_core(&"ignored_inputs")) > ignored, "TTABLE-IS is ignored and counted")
 	check(link.state == "connected" and link.last_error.is_empty(),
 		"the link stays connected, no fault: %s / %s" % [link.state, link.last_error])
@@ -92,7 +92,7 @@ func guards() -> void:
 	check(int(transport.call_core(&"ignored_inputs")) > ignored, "a corrupt MCCP2 stream is ignored and counted")
 	check(Bytes.contains_bytes(transport.written, PackedByteArray([Bytes.IAC, DONT, COMPRESS2])),
 		"the core tells MUME IAC DONT COMPRESS2")
-	read_session(transport, link, 12346)
+	read_session(transport, 12346)
 	check(link.state == "connected" and link.last_error.is_empty(),
 		"the link stays connected, no fault: %s / %s" % [link.state, link.last_error])
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "and MUME's plain text after it reaches the terminal")
@@ -115,15 +115,14 @@ func guards() -> void:
 	transport.flush()
 	check(transport.core_id() == core and link.state == "connected", "opening again is the same core, connected")
 	transport.feed_from_mud(Bytes.will_gmcp())
-	read_session(transport, link, 12347)
+	read_session(transport, 12347)
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "and MUME's bytes reach the terminal again")
 
 	link.close()
 	link.queue_free()
 	await process_frame
 
-## The recorded session cut as a socket reads it, then the core's clock past the Log's window and one frame of the link.
-func read_session(transport: CoreTransport, link: MumeLink, room_id: int) -> void:
+func read_session(transport: CoreTransport, room_id: int) -> void:
 	var session: PackedByteArray = Bytes.session(room_id)
 	for i: int in range(0, session.size(), 37):
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
