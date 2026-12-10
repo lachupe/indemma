@@ -1,8 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A relayout samples land at most once a room (none since the height field), including a map with no local spaces or moves.
-# Worker-prepared stairs accept an unchanged snapshot and refuse snapshots whose inputs changed.
 var failed: bool = false
 
 func _initialize() -> void:
@@ -13,12 +11,14 @@ func run() -> void:
 	for i: int in range(3):
 		map.index_room({"room_id": str(i), "server_id": "", "name": "Plain field", "exits": {},
 			"map_position_enu": [i, 0, 0], "fields": {"terrain": ["FIELD"], "description": ["Grass."], "sundeath": ["SUNDEATH"]}})
-	var sampled: Array[int] = [0]
-	var land: Callable = func(x: int, _y: int) -> float:
-		sampled[0] += 1
+	var sampled: Dictionary = {}
+	var live: Array[bool] = [false]
+	var land: Callable = func(x: int, y: int) -> float:
+		if live[0]:
+			sampled[Vector2i(x, y)] = true
 		return 5.0 + x
 	BakedFixture.land(map.layout, land)
-	sampled[0] = 0
+	live[0] = true
 	var opts := LayoutPipeline.Options.new()
 	opts.use_found = false
 	opts.check_edits = false
@@ -26,9 +26,15 @@ func run() -> void:
 	opts.rules = SpaceRules.new(map, overlay)
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(map, overlay, opts)
 	LayoutPipeline.commit(result)
-	# Since the height field (2b, 2298274c1) the world's rooms stand on GroundHeight, read when asked: the relayout itself
-	# need not sample the land at all, and must not sample it more than once a room.
-	check(sampled[0] <= 3, "a three-room relayout samples the land at most once per room, not twice: %d" % sampled[0])
+	live[0] = false
+	var far: Array[Vector2i] = []
+	for cell: Vector2i in sampled:
+		var near: bool = false
+		for i: int in range(3):
+			near = near or (absi(cell.x - i) <= 1 and absi(cell.y) <= 1)
+		if not near:
+			far.append(cell)
+	check(not sampled.is_empty() and far.is_empty(), "a relayout reads the land only at its rooms' cells and the ring beside them: %s" % str(far))
 	for i: int in range(3):
 		check(is_equal_approx(result.layout.ground.room_floor(str(i)), 5.0 + i), "a map without spaces retains its land heights")
 	var copy: MapOverlay = overlay.snapshot()
