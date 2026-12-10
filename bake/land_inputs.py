@@ -482,6 +482,18 @@ def run(release, store=None, map_path=None, say=print):
     world.flush()
 
 
+def empty_bytes():
+    inputs = Inputs(Box(0, 0, 0, 0), [], {}, [], [], None, [])
+    return file_bytes(inputs, {"country": np.zeros(0, np.uint8), "owned": np.zeros(0, np.uint8)})
+
+
+def write_empty(target):
+    making = "%s-%d" % (target, os.getpid())
+    with open(making, "wb") as handle:
+        handle.write(empty_bytes())
+    os.replace(making, target)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
     parser.add_argument("release")

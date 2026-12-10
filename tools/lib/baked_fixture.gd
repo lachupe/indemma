@@ -22,8 +22,8 @@ const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_de
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
-const UNBAKED_CODE: Array[String] = ["res://tools/lib/baked_fixture.gd", "res://src/shared/map/land_inputs_file.gd"]
-const MADE_UP_PALETTE: Dictionary = {"rock_color": Color(0.45, 0.41, 0.36), "high_rock_color": Color(0.58, 0.55, 0.50), "snow_color": Color(0.88, 0.89, 0.90)}
+const LAND_INPUTS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_inputs; land_inputs.write_empty(sys.argv[2])"
+const UNBAKED_CODE: Array[String] = ["res://bake/land_inputs.py", "res://bake/game_file.py", "res://bake/godot_bytes.py"]
 
 
 static func folder_for(name: String) -> String:
@@ -215,13 +215,7 @@ static func _write_land_inputs(made: String) -> void:
 	if FileAccess.file_exists(made):
 		return
 	DirAccess.make_dir_recursive_absolute(made.get_base_dir())
-	var making: String = made + "-%d" % OS.get_process_id()
-	var file := FileAccess.open_compressed(making, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(),
-		"palette": MADE_UP_PALETTE, "country": PackedByteArray(), "rock": PackedByteArray(),
-		"owned": PackedByteArray(), "plate_cuts": []})
-	file.close()
-	DirAccess.rename_absolute(making, made)
+	_python(LAND_INPUTS_STEP, [ProjectSettings.globalize_path(made)])
 
 
 static func room_rows(catalogue: MapCatalogue, rooms_table: Dictionary) -> BakedRooms:
