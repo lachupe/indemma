@@ -190,7 +190,7 @@ def spaces_of(answer, rooms, source=None):
 
 def land_cells(spaces):
     """FIX.662: the cells of the miniatures' footprints no room of theirs takes on any storey (the answer's `room_cells`): the world's land,
-    which the surface owns (surface_outputs.owned_cells()), never the miniature's own ground. Sorted [x, y]."""
+    which the surface owns (bake/surface/owned_cells.py), never the miniature's own ground. Sorted [x, y]."""
     out = set()
     for entry in (spaces or {}).values():
         if entry.get("room_cells") is None:

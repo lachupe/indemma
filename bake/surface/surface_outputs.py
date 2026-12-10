@@ -4,60 +4,13 @@ Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), whic
 from __future__ import annotations
 
 import collections
-import math
 
 import numpy as np
 
-from bake.inputs.rect_points import rect_cells
-from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
+from bake.surface.corridor_rows import corridor_rows
 from bake.surface.surface_plates import rim_of
 from bake.shared.surface_recipe import UNIT
-
-
-def owned_cells(C):
-    """A bool array over the box's cells (rows north to south): the cells whose ground is the solved surface: those of the plated rooms, of the
-    miniatures' terraces (but over a cellar), of the deathtraps' cells, of the bridges' and of the portals' footprints, and the cells of a miniature's
-    footprint no room of it takes on any storey (FIX.662, C.land_cells: bake/inputs/spaces.py land_cells() of the client's LayoutLand.ground_cells())."""
-    rows, cols = C.box["north"] - C.box["south"] + 1, C.box["east"] - C.box["west"] + 1
-    owned = np.zeros((rows, cols), bool)
-
-    def mark(r):
-        xs, ys = rect_cells(r["rect"])
-        for x in xs:
-            for y in ys:
-                cx, cy = x - C.box["west"], C.box["north"] - y
-                if 0 <= cx < cols and 0 <= cy < rows:
-                    owned[cy, cx] = True
-    cellar = set(getattr(C, "realised_over_cellars", ()))
-    terrace_of = {m: t["rooms"][0] for t in getattr(C, "terraces", []) for m in t["rooms"]}
-    under = {terrace_of.get(i, i) for i in cellar}
-    for r in C.rooms.values():
-        if not r["realised"]:
-            mark(r)
-        elif terrace_of.get(r["id"], r["id"]) not in under:
-            w, s, ww, hh = r["rect"]
-            for x in range(int(math.floor(w - 0.5)) + 1, int(math.ceil(w + ww + 0.5))):
-                for y in range(int(math.floor(s - 0.5)) + 1, int(math.ceil(s + hh + 0.5))):
-                    cx, cy = x - C.box["west"], C.box["north"] - y
-                    if 0 <= cx < cols and 0 <= cy < rows:
-                        owned[cy, cx] = True
-    for r in list(C.traps.values()) + list(C.bridges.values()):
-        mark(r)
-    for x, y in getattr(C, "land_cells", ()):
-        cx, cy = int(x) - C.box["west"], C.box["north"] - int(y)
-        if 0 <= cx < cols and 0 <= cy < rows:
-            owned[cy, cx] = True
-    for e in C.entrances or []:
-        if e.get("display") != "portal":
-            continue
-        for c in e.get("cells") or []:
-            if len(c) > 2 and int(c[2]) != 0:
-                continue
-            cx, cy = int(c[0]) - C.box["west"], C.box["north"] - int(c[1])
-            if 0 <= cx < cols and 0 <= cy < rows:
-                owned[cy, cx] = True
-    return owned
 
 
 def rock_channels(C, h):
@@ -119,19 +72,3 @@ def surface_documents(C, mode, pairs, stats, rivers_report):
            "stand_does_not_fit": sorted(i for i, p in plates.items() if p.get("stand_does_not_fit")),
            "edge_content": {i: p["edge"] for i, p in plates.items() if p.get("edge")}, "deathtraps": sorted(C.traps, key=int)}
     return doc, corridor_rows(C)
-
-
-def corridor_rows(C):
-    """corridors.bin's rows [a, b, width, grade, end a's floor, end b's floor, bend, steep, [x, y, z, ...]] as the surface solve made them (the
-    line's z is the solve's profile): bake/paint/paint_stage.py sets the floors and the line's z from the final land."""
-    corridors = []
-    for r in C.corridors:
-        step = max(1, len(r["seg"]) // 8)
-        seg = r["seg"][::step].astype(np.float64)
-        prof = r["prof"][::step]
-        flat = []
-        for (x, y), v in zip(seg, prof):
-            cx, cy = point_cell(x, y)
-            flat.extend([round(cx, 3), round(cy, 3), round(float(v), 3)])
-        corridors.append([r["a"], r["b"], r["width"], r["g_walk"], round(r["ha"], 3), round(r["hb"], 3), r["bend"], r["steep"], flat])
-    return corridors

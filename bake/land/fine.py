@@ -397,7 +397,7 @@ def attach_house_floors(rooms, settle_path):
 
 def realised_over_cellars(realised):
     """The realised rooms of storey 0 over a realised room of a lower storey (a miniature with a cellar, which keeps its own ground in the game:
-    LayoutLand.miniature_on_land()): their terraces are not the land's (surface_bake.owned_cells())."""
+    LayoutLand.miniature_on_land()): their terraces are not the land's (bake/surface/owned_cells.py)."""
     low = [r for r in realised.values() if int(r[4]) < 0]
     out = []
     for i, r in realised.items():

@@ -81,7 +81,8 @@ from bake.surface.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES
                                   WET_NAMES, _border_chunk, _border_corridors, border_class, border_kind, border_relief,
                                   border_side, on_cells, EDGE_FIELDS, edge_keys, edge_records)
 from bake.surface.paint_classes import paint_classes_layer  # noqa: E402
-from bake.surface.surface_outputs import owned_cells, rock_channels, surface_documents  # noqa: E402,F401
+from bake.surface.surface_outputs import rock_channels, surface_documents  # noqa: E402,F401
+from bake.surface.owned_cells import owned_cells  # noqa: E402
 
 
 def pin_hash_seed():

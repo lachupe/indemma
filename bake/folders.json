@@ -297,13 +297,16 @@
    "modules": [
     "bake.surface.canyon_gorge",
     "bake.surface.constraint_pieces",
+    "bake.surface.corridor_rows",
     "bake.surface.cover_field",
     "bake.surface.cover_stage",
     "bake.surface.desolation",
     "bake.surface.house_pads",
     "bake.surface.land_compile",
     "bake.surface.land_table",
+    "bake.surface.owned_cells",
     "bake.surface.paint_classes",
+    "bake.surface.paint_files",
     "bake.surface.ridge_lips",
     "bake.surface.road_surfaces",
     "bake.surface.surface_bake",
@@ -548,7 +551,12 @@
    "imports": {
     "bake.rooms.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule",
     "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the paint reads the whole map's constraint objects from them (constraints())",
-    "bake.surface.paint_classes": "the classes the paint's layers stand on are the surface's (paint_area, paint_cells, paint_classes, wet_room): written before the planes stage"
+    "bake.surface.corridor_rows": "corridors.bin's rows as the surface's solve made them; the paint stage sets their floors and heights from the final land",
+    "bake.surface.owned_cells": "the cells whose ground is the surface's: the paint is made on the owned cells, the surface's one rule of them",
+    "bake.surface.paint_classes": "the classes the paint's layers stand on are the surface's (paint_area, paint_cells, paint_classes, wet_room): written before the planes stage",
+    "bake.surface.paint_files": "the paint's files (paint.bin, paint_ways.bin) are written by the surface's one writer of paint.bin's world.json record",
+    "bake.surface.surface_plates": "the surface's plate rule (centre_points, plate_sd): the paint's floor share is the plate as the surface lays it",
+    "bake.surface.surface_window": "the surface's window rule (river_distance): the paint's wet ground is the distance to the hand rivers as the surface measures it"
    }
   },
   "land_inputs": {

@@ -31,8 +31,9 @@ from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.surface.surface_io import write_paint  # noqa: E402
-from bake.surface.surface_outputs import corridor_rows, owned_cells  # noqa: E402
+from bake.surface.paint_files import write_paint  # noqa: E402
+from bake.surface.corridor_rows import corridor_rows
+from bake.surface.owned_cells import owned_cells  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_mask  # noqa: E402
 

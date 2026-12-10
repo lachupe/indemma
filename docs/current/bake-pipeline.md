@@ -29,7 +29,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/land/hand.py` | Hand layers: rivers, summits, ledges, land extras, statements; `carve_rivers`, `rivers_rising` |
 | `bake/land/settle.py` | `MapLayout.settle_surface()` ported: bridges' decks and banks, parity checks |
 | `bake/land/fine.py`, `bake/land/fine_stage.py`, `bake/shared/fineio.py` | The fine grid (8 points a cell): floors, bands, sides stamped; `height.bin` derived from it; its file |
-| `bake/surface/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`, `write_paint`), `surface_stage` |
+| `bake/surface/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`; `write_paint` is in `bake/surface/paint_files.py`), `surface_stage` |
 | `bake/paint/paint_stage.py` | After the planes stage (`world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
 | `bake/water/water_model.py` | The water's numbers and rules: `CASCADE_LEAST`, `FALL_LEAST`, `FALL_CURTAIN`, `step_kind(drop)`, `is_fall(step)`, and the writer of `water.bin` / `water.json` (`write_runs`, `write_document`); `tests/test_water_model.py` holds the shipped steps to it |
 | `bake/edges/door_sites.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |

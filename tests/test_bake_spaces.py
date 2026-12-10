@@ -115,10 +115,10 @@ class BakeAnswerContract(unittest.TestCase):
     def test_a_miniatures_empty_cells_are_the_lands(self):
         """FIX.662 (FEAT.216 point 2): an L-shaped house with a cellar under one room and an empty corner in a 2 x 2 box. The answer's
         `room_cells` (LayoutLand.ground_cells(): the cells its rooms take on any storey, the cellar's under its room) leave the corner out;
-        land_cells() gives the corner alone, and the surface owns it (surface_outputs.owned_cells()) while the house's own cells stay unowned.
+        land_cells() gives the corner alone, and the surface owns it (bake/surface/owned_cells.py) while the house's own cells stay unowned.
         A space with no `room_cells` (an answer made before them, or no miniature) gives none."""
         import types
-        from bake.surface.surface_outputs import owned_cells
+        from bake.surface.owned_cells import owned_cells
         house = {"footprint": [(10, 10), (11, 10), (10, 11), (11, 11)], "room_cells": [(10, 10), (11, 10), (10, 11)]}
         portal = {"footprint": [(20, 20)]}
         self.assertEqual(spaces.land_cells({"house": house, "portal": portal}), [[11, 11]])

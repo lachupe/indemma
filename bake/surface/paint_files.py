@@ -1,0 +1,38 @@
+import hashlib
+import zlib
+
+import numpy as np
+
+from bake.shared.world_io import as_folder
+from bake.surface.paint_classes import PAINT_MARGIN
+
+
+def write_paint(folder, paint):
+    """The paint's files it is given (surface_bake.paint_classes_layer(): paint_classes.bin, before the planes stage; paint_layers(): paint.bin and
+    paint_ways.bin, after it, bake/paint/paint_stage.py), deflated; docs/current/bake-pipeline.md, "Outputs and their readers". `folder`: a path or a
+    WorldFolder. Returns world.json's `surface.paint` entry (with each file's sha256, which --verify reads back): `written` only once paint.bin
+    is, or {"written": False} when the bake made none."""
+    if not paint:
+        return {"file": "paint.bin", "written": False}
+    world = as_folder(folder)
+    entry = {"written": False, "cells": paint["cells"]}
+    if paint.get("stats") is not None:
+        entry["stats"] = paint["stats"]
+    for key, name, array, per, fmt in (
+            ("points", "paint.bin", paint.get("paint"), 8, "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre "
+             "line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground"),
+            ("classes", "paint_classes.bin", paint.get("classes"), 2, "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, "
+             "B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left"),
+            ("ways", "paint_ways.bin", paint.get("ways"), 8, "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked "
+             "route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)")):
+        if array is None:
+            continue
+        data = zlib.compress(np.ascontiguousarray(array).tobytes(), 9)
+        world.write_bytes(name, data)
+        entry[key] = {"file": name, "width": int(array.shape[1]), "height": int(array.shape[0]), "per_cell": per, "format": fmt,
+                      "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    entry["written"] = "points" in entry
+    entry["file"] = "paint.bin"
+    entry["what"] = ("Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and %d cells round it. "
+                     "Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'." % PAINT_MARGIN)
+    return entry
