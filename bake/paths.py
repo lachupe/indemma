@@ -196,6 +196,13 @@ def keep():
 
 
 STORE_ENV = 'MUME_BAKE_STORE'
+RUNS_ENV = 'MUME_BAKE_RUNS'
+
+
+def bake_runs():
+    """Where a world bake's snapshots of its stages go, one folder per run (bake/snapshots.py): MUME_BAKE_RUNS, else
+    <storage>/bake-runs. A run's own record, never an input of what it makes."""
+    return os.environ.get(RUNS_ENV) or os.path.join(storage(), 'bake-runs')
 
 
 def bake_store(project=None):
