@@ -9,9 +9,9 @@ matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway
 The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
 - `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
   output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
-- `value inputs`: the sums (bake/manifest.py input_sums()) of every input tagged read..fine_field (manifest.INPUTS and the arguments
-  naming one: the map, Arda, the recipe, found, the hand's layers, the readings' facts, the settle file, ...), and the shifts file a
-  first pass starts from (--story-shifts);
+- `value inputs`: the sums (bake/manifest.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
+  the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
+  files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (Recorder, sys.monitoring PY_START: a file whose function or
   module body started during a pass), closed by the import rule (imported_owners(): a module a recorded module reads a value of, a
@@ -20,8 +20,8 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/reads.py data_fingerprint(): the
-process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same, so a file
-no INPUTS tag names, or one tagged later than it is read, still counts. A pass's forked workers are recorded too (Recorder: their files through the record's spool), and a height window read back from the store
+process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
+its forked workers' reads included (bake/reads.py Recording's spool). A pass's forked workers are recorded too (Recorder: their files through the record's spool), and a height window read back from the store
 (bake/solve_regions.py) hands the record the files its solve ran (saw()). A record made while a pass ran code the record does not see is
 not kept (unseen()): a window read back from a piece that holds no such list."""
 from __future__ import annotations
@@ -330,13 +330,13 @@ def arguments_of(args):
 
 
 def input_sums(arguments, shifts_file=None, project=None):
-    """{input: sum} of every input tagged read..fine_field (manifest.INPUTS and the ARGUMENT_INPUTS named in `arguments`), and
-    --story-shifts' file."""
+    """{input: sum} of the files the bake was handed (the ARGUMENT_INPUTS named in `arguments` that a pass reads, by their bytes,
+    wherever the release put them), and --story-shifts' file. The checkout's own data files count through the passes' recorded reads
+    (store()'s `made_reads`), not here."""
     from bake import manifest
     project = project or manifest.PROJECT
     early = {k: v for k, v in (arguments or {}).items() if manifest.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = {k: v for k, v in manifest.input_sums(early, project).items()
-            if k.startswith("arg:") or manifest.INPUTS.get(k) in PASS_STAGES}
+    sums = {k: v for k, v in manifest.input_sums(early, project).items() if k.startswith("arg:")}
     if shifts_file:
         sums["story_shifts"] = manifest._file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
     return sums

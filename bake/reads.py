@@ -8,6 +8,7 @@ fingerprints as REWRITTEN, which nothing equals: a result made from a file this 
 """
 from __future__ import annotations
 
+import atexit
 import contextlib
 import hashlib
 import os
@@ -24,20 +25,104 @@ _SHA = {}
 
 
 class Recording:
+    """The reads of one recording. A worker forked while it runs inherits it: the worker appends each read it makes (the code, the
+    system, the memos and the scratch folder left out, as fingerprint() leaves them) to the recording's spool, one write a line, and the
+    parent takes them in when it reads `reads`, so what a forked worker read counts as the parent's. A worker forked while the recording
+    ran still spools after it stops; the spool goes when the process that made it ends."""
+
     def __init__(self):
-        self.reads = {}
+        self._reads = {}
+        self.owner = os.getpid()
+        self.spool = None
+        self._taken = 0
+        self._spooled = set()
+
+    @property
+    def reads(self):
+        self._take_spool()
+        return self._reads
 
     def add(self, kind, path):
         path = os.path.abspath(os.fsdecode(path))
-        if (kind, path) not in self.reads:
-            self.reads[(kind, path)] = _stamp(path)
+        if (kind, path) in self._reads:
+            return
+        stamp = _stamp(path)
+        self._reads[(kind, path)] = stamp
+        if os.getpid() != self.owner and self.spool is not None and (kind, path) not in self._spooled:
+            self._spooled.add((kind, path))
+            if not _left_in_child(kind, path):
+                _append(self.spool, "%s\t%s\t%s\n" % (kind, "" if stamp is None else "%d,%d,%d" % stamp, path))
 
     def merge(self, other):
+        self._take_spool()
         for key, stamp in other.items():
-            self.reads.setdefault(key, stamp)
+            self._reads.setdefault(key, stamp)
 
     def fingerprint(self, names=None, leave=()):
         return fingerprint(self.reads, names, leave)
+
+    def open_spool(self):
+        if self.spool is None and os.getpid() == self.owner:
+            from bake import paths
+            import tempfile
+            handle, self.spool = tempfile.mkstemp(prefix="reads-", suffix=".spool", dir=paths.scratch())
+            os.close(handle)
+            _SPOOLS.append((self.owner, self.spool))
+
+    def _take_spool(self):
+        if self.spool is None or os.getpid() != self.owner or not os.path.exists(self.spool):
+            return
+        with open(self.spool, "rb") as handle:
+            handle.seek(self._taken)
+            data = handle.read()
+        end = data.rfind(b"\n") + 1
+        self._taken += end
+        for line in data[:end].decode().splitlines():
+            kind, stamp, path = line.split("\t", 2)
+            self._reads.setdefault((kind, path), tuple(int(n) for n in stamp.split(",")) if stamp else None)
+
+
+_SPOOLS = []
+_CHILD_LEFT = []
+
+
+def _append(path, line):
+    handle = os.open(path, os.O_WRONLY | os.O_APPEND)
+    try:
+        os.write(handle, line.encode())
+    finally:
+        os.close(handle)
+
+
+def _left_in_child(kind, path):
+    if not _CHILD_LEFT:
+        from bake import paths
+        _CHILD_LEFT.append((machinery(), os.path.abspath(paths.scratch(create=False))))
+    held, scratch = _CHILD_LEFT[0]
+    return ignored(path, kind, held) or _under(path, (scratch,))
+
+
+def _before_fork():
+    for rec in _ACTIVE:
+        rec.open_spool()
+
+
+def _in_child():
+    _CHILD_LEFT.clear()
+
+
+def _remove_spools():
+    for owner, path in _SPOOLS:
+        if owner == os.getpid():
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(before=_before_fork, after_in_child=_in_child)
+atexit.register(_remove_spools)
 
 
 def _stamp(path):

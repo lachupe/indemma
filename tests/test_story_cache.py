@@ -143,6 +143,24 @@ class Key(Fixture):
             write(data, '{"a": 1}')
             self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
 
+    def test_a_data_file_only_a_forked_worker_read_misses_when_it_changes(self):
+        from bake import reads
+        data = os.path.join(self.root, "worker_words.json")
+        write(data, "{}")
+        with tempfile.TemporaryDirectory() as folder:
+            with reads.recording() as made:
+                record = self.record()
+                child = os.fork()
+                if child == 0:
+                    with open(data) as handle:
+                        handle.read()
+                    os._exit(0)
+                os.waitpid(child, 0)
+            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=reads.data_fingerprint(made))
+            self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
+            write(data, '{"a": 1}')
+            self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
+
     def test_an_edit_of_a_recorded_file_misses(self):
         for name in ("steps", "story", "tables"):
             with self.subTest(name), tempfile.TemporaryDirectory() as folder:
@@ -172,14 +190,12 @@ class Key(Fixture):
                 handle.write(text.replace("The pass.", "The pass, said otherwise.") + "\n# a comment\n")
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
 
-    def test_a_read_stage_input_misses_and_a_planes_input_does_not(self):
+    def test_a_checkout_file_the_passes_never_read_keeps_the_key(self):
         with tempfile.TemporaryDirectory() as folder:
             key = self.fill(folder)
-            write(os.path.join(self.project, "data", "overlays", "massifs.json"), "{}")        # planes
-            write(os.path.join(self.project, "data", "world", "features.json.gz"), "x")        # planes
+            write(os.path.join(self.project, "data", "overlays", "massifs.json"), "{}")
+            write(os.path.join(self.project, "data", "world", "bake.json"), "{}")
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
-            write(os.path.join(self.project, "data", "world", "bake.json"), "{}")              # read
-            self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
 
     def test_an_argument_input_by_its_bytes_and_the_output_folder_not_at_all(self):
         settle = os.path.join(self.project, "settle.json")

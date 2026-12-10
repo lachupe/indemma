@@ -130,6 +130,37 @@ class KeyHoldsEveryInput(unittest.TestCase):
         self.assertIsNone(surface_resume.load(self.folder, key, parts, said.append))
         self.assertIn(self.data, said[0])
 
+    def test_a_file_only_a_forked_worker_read_misses_when_it_changes(self):
+        with reads.recording() as made:
+            child = os.fork()
+            if child == 0:
+                with open(self.data) as handle:
+                    handle.read()
+                os._exit(0)
+            os.waitpid(child, 0)
+        self.assertIn(("f", os.path.abspath(self.data)), made.reads)
+        key, parts = self.keep(made)
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_forked_worker_spools_no_scratch_code_or_memo_read(self):
+        scratch = os.path.join(paths.scratch(), "release-bake.A", "x.json")
+        os.makedirs(os.path.dirname(scratch))
+        entry = os.path.join(paths.cache(), "bake-story", "k.pkl")
+        os.makedirs(os.path.dirname(entry))
+        for path in (scratch, entry):
+            open(path, "w").close()
+        with reads.recording() as made:
+            child = os.fork()
+            if child == 0:
+                for path in (scratch, entry, reads.__file__):
+                    open(path).close()
+                os._exit(0)
+            os.waitpid(child, 0)
+        with open(made.spool) as handle:
+            self.assertEqual(handle.read(), "")
+
     def test_a_file_read_at_import_misses_when_it_changes(self):
         at_import = reads.Recording()
         at_import.add("f", self.data)
