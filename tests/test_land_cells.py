@@ -76,6 +76,10 @@ class File(unittest.TestCase):
         sea, land = cells.sea(xs.ravel(), ys.ravel()), cells.land(xs.ravel(), ys.ravel())
         self.assertEqual((bits.ravel() & land_cells.SEA != 0).tolist(), sea.tolist())
         self.assertEqual((bits.ravel() & land_cells.LAND != 0).tolist(), land.tolist())
+        read = land_cells.CellFile(self.folder)
+        self.assertEqual(read.sea(xs.ravel(), ys.ravel()).tolist(), sea.tolist())
+        self.assertEqual(read.land(xs.ravel(), ys.ravel()).tolist(), land.tolist())
+        self.assertEqual(read.land(np.array([4, -41]), np.array([0, 0])).tolist(), [False, False])
         self.assertEqual(bits[0, 0], land_cells.SEA | land_cells.LAND)
         self.assertEqual(bits[35, 43], land_cells.LAND)
 

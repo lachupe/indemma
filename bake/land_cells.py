@@ -114,6 +114,33 @@ class LandCells:
         return out
 
 
+class CellFile:
+    """The cell facts as land_cells.bin holds them (what the steps after the land read, as the game does)."""
+
+    def __init__(self, folder):
+        world = as_folder(folder)
+        spec = world.meta.get("land_cells")
+        if not spec:
+            raise NoLand("%s: world.json names no land_cells (bake/land_cells_step.py writes it)" % getattr(world, "folder", folder))
+        box = world.meta["box"]
+        self.west, self.north = int(box["west"]), int(box["north"])
+        self.width, self.height = int(spec["width"]), int(spec["height"])
+        self.bits = np.frombuffer(zlib.decompress(world.read_bytes(spec["file"])), np.uint8).reshape(self.height, self.width)
+
+    def _at(self, xs, ys):
+        i, j = np.asarray(xs, np.int64) - self.west, self.north - np.asarray(ys, np.int64)
+        inside = (i >= 0) & (j >= 0) & (i < self.width) & (j < self.height)
+        out = np.zeros(i.shape, np.uint8)
+        out[inside] = self.bits[j[inside], i[inside]]
+        return out
+
+    def sea(self, xs, ys):
+        return (self._at(xs, ys) & SEA) != 0
+
+    def land(self, xs, ys):
+        return (self._at(xs, ys) & LAND) != 0
+
+
 class TilesShort(ValueError):
     pass
 

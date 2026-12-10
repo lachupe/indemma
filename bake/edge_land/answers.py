@@ -1,5 +1,5 @@
 """The land's answers to the edge step's questions (bake/edges/land_ask.py) that a land folder holds: a river's bank (surface.json's
-`borders.banks`), the land and the sea at a cell (bake/land_cells.py). The rock face (`face`) is not a land file's: it is the layout's
+`borders.banks`), the land and the sea at a cell (land_cells.bin, bake/land_cells_step.py's). The rock face (`face`) is not a land file's: it is the layout's
 on that land, asked of Godot (bake/steps/edge_land.gd) until the layout on the land is pieces."""
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 import numpy as np
 
 from bake.edges import land_ask
-from bake.land_cells import LandCells
+from bake.land_cells import CellFile
 from bake.world_io import as_folder
 
 SIDE_LETTERS = ("w", "n", "e", "s")
@@ -79,7 +79,7 @@ def of_land(questions, land):
             out[q] = bank(banks, rid, side, where)
         else:
             cells[kind].append((q, where))
-    facts = LandCells(world) if any(cells.values()) else None
+    facts = CellFile(world) if any(cells.values()) else None
     for kind, asked in cells.items():
         if not asked:
             continue
