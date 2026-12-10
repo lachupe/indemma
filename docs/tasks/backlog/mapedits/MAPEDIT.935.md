@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.935"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "29eec1c50c4287fd3a3c7c83fea74ce7"
 requested_at: "2026-11-17T15:01:29Z"
+landed: "9785608c9fbf 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.935 — the rocks at the border of the river all along look like sides that block movement. But the river is
@@ -80,3 +83,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Fixed 2026-12-10
+
+fix/hunt-1210 (landed in pkg17b, 763dcacc8d): a way between water and land is an open way, not a barred ford (bake/edges/kinds.py way_kind_of), so no stone or reed course is laid across a river crossing (sides cause C).
