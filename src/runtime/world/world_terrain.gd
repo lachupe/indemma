@@ -575,6 +575,9 @@ func follow_way_holes() -> void:
 	else:
 		push_cuts()
 
+func land_holds_until_drawn(id: String) -> bool:
+	return land_inputs != null and land_inputs.held_cuts.has(id)
+
 func follow_held_floors() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	if window == null or land_inputs == null:

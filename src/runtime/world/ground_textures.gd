@@ -239,7 +239,7 @@ func update_detail() -> void:
 	if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
 		var surfaced: bool = layout.ground != null and layout.ground.owns_any()
 		for id: String in terrain._horizon.hidden_ids:
-			if surfaced and layout.ground.land_draws(id):
+			if surfaced and (layout.ground.land_draws(id) or terrain.land_holds_until_drawn(id)):
 				continue
 			var rect: Rect2 = layout.rect_of(id)
 			var x: float = rect.position.x + 0.5
