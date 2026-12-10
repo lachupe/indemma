@@ -1109,9 +1109,9 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 		var room: float = max_radius(plate) - reach - PlateRim.HOLE_MARGIN
 		how = NOWHERE
 		if room >= 0.0:
-			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0)
+			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0, placed)
 			if found == null:
-				found = nearest_opening(plate, outline, spot, room, 0.0)
+				found = nearest_opening(plate, outline, spot, room, 0.0, placed)
 			if found != null:
 				spot = found
 				how = "moved"
@@ -1133,7 +1133,7 @@ static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
-static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float) -> Variant:
+static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float, placed: Dictionary) -> Variant:
 	var c: Vector2 = plate["c"]
 	var inward: float = (c - spot).angle()
 	var reach: float = c.distance_to(spot) + room
@@ -1145,10 +1145,16 @@ static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, ro
 			var p: Vector2 = (spot + Vector2.from_angle(inward + turn) * ring).snappedf(0.01)
 			if half != 0.0 and p.y * half < 0.0:
 				continue
-			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)):
+			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)) \
+					and clear_at(placed, p):
 				return p
 		ring += HOLE_STEP
 	return null
+
+static func clear_at(placed: Dictionary, p: Vector2) -> bool:
+	var moved: Dictionary = placed.duplicate()
+	moved["at"] = [p.x, p.y]
+	return RoomWays.clear_of_people(WayShape.stairwell_rect("down", moved))
 
 static var _rules: bool = false
 
