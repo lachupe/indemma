@@ -41,11 +41,16 @@ GroundTable.of(catalogue), which read catalogue.layout: before LayoutPipeline.co
 test asked before commit. The game's loader (BakedMapLoad) passes the catalogue's own layout, so it never showed.
 Fix: GroundTable.of(catalogue, layout) builds from the layout it is handed; one layout for the whole input.
 
+Second half (2026-12-10, after pkg19): the table still had no roads because the test laid the map with the bake's
+pipeline (LayoutPipeline.load()), whose layout holds no baked ground records ("GroundHeight: the baked layout holds
+no ground records"), and read it with the game's readers (FIX.1034's class). The test now opens the map as the game
+does (BakedMapLoad.open_map() with ground_prep = GroundInput.of), as ground_build_smoke does. Green alone.
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
 Commit: fix/ground-one-layout
 Implemented: GroundTable.of takes the layout
 Validation: red: <storage>/tmp/hunt/br1/ground_jobs_stress_smoke.log
-Next action: gate fix/ground-one-layout and hand over.
+Next action: lands with the bug-fix batch.
 Blockers / unverified: none (roads draw: 3437 rows)
