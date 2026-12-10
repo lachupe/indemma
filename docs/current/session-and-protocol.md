@@ -56,7 +56,7 @@ a field is taken out, so `.get(field, default)` gives the default). Anything els
 The router and `GmcpValues` keep entries for known names only. Both transports hand the readers at most
 `LinkLimits.PACKAGES_PER_FRAME` packages and `BYTES_PER_FRAME` bytes a frame (at least one), the rest in order next
 frame: the WebSocket leaves them in Godot's bounded socket buffer (lossless; a full buffer holds MMapper back), the
-core in its own queue, reading MUME at most `MUD_BYTES_PER_FRAME` a frame and nothing while more than `QUEUE_LOW` wait;
+core in its link thread's queue, reading MUME at most `MUD_BYTES_PER_READ` a read and nothing while more than `QUEUE_LOW` wait;
 over `QUEUE_CAP` the oldest packages not in `LinkLimits.ESSENTIAL` (the state packages MMapper replays) are dropped
 and counted. Every number lives in `LinkLimits` (src/runtime/session/link_limits.gd), with the reason for each.
 
@@ -69,20 +69,22 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 | Transport | What | Started by | Log in connects to |
 |---|---|---|---|
 | `WebSocketTransport` (`websocket`) | a WebSocket to a separate MMapper (or the standalone `mmapper-core`); the web export's only one | `./run.sh` (the default) | `--mmapper=ws://host:port`, `ws://127.0.0.1:4243` by default; the start window probes that port first |
-| `CoreTransport` (`embedded`) | MMapper's core library in process (the `MumeCoreGodot` GDExtension, native/README.md "The MMapper core") with its own StreamPeerTCP/StreamPeerTLS to MUME, pumped each frame (bytes in, `tick` on a `SessionClock`, bytes out, the close request, the packages) | `./run_core.sh`, or `./run.sh -- --link=embedded` | MUME at `--mume-host=` (`mume.org`), `--mume-port=` (4242), TLS unless `--mume-insecure` (MMapper's defaults: TLS required) |
+| `CoreTransport` (`embedded`) | MMapper's core library in process (the `MumeCoreGodot` GDExtension, native/README.md "The MMapper core") with its own StreamPeerTCP/StreamPeerTLS to MUME, both on the link's own thread (`LinkThread`, PERF.90: bytes in, `tick` on a `SessionClock`, bytes out, the close request, the packages queued with their arrival time); the frame only drains that queue | `./run_core.sh`, or `./run.sh -- --link=embedded` | MUME at `--mume-host=` (`mume.org`), `--mume-port=` (4242), TLS unless `--mume-insecure` (MMapper's defaults: TLS required) |
 
 - **Delay** (PERF.64, ADR 0298 decision 7: the client adds at most 33 ms to either path, the aim none). A command is
-  handed to MMapper in the call that sends it: `CoreTransport.send()` writes the core's bytes to MUME's socket at once
-  (the frame's pump only reports a failed write), the WebSocket sends its frame at once, and both sockets run without
-  Nagle's delay, as MMapper's own socket to MUME does. Output is read once a frame in `MumeLink._process` and its readers
-  set the Log, the room and the bars in that call, so it is drawn with that frame. `DelayMeter`
+  handed to MMapper in the call that sends it: `CoreTransport.send()` hands it to the link thread, which writes the
+  core's bytes to MUME's socket within a millisecond whatever the frame does, the WebSocket sends its frame at once, and both sockets run without
+  Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame in `MumeLink._process`, the first node of every
+  frame (`process_priority` `MumeLink.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
+  bars in that call, before any streaming, so it is drawn with that frame. The minute line's `heartbeat_gap_worst_ms` is
+  the longest gap between two drains. `DelayMeter`
   (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
-  `CommandSink`'s send returning, and from the read to `RenderingServer.frame_post_draw`. The last 512 samples' median,
+  `CommandSink`'s send returning, and from the link thread's arrival stamp (or the package's hand-in, on the WebSocket) to `RenderingServer.frame_post_draw`. The last 512 samples' median,
   95th and worst go into the minute line of `user://logs/frames.jsonl` (`send_*`, `show_*`, `send_late`) and the perf
   tour's columns of the same names; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING`
-  line and fails nothing. Not in the figures: the wait before the game looks (a key or bytes that arrive while a frame
-  runs or sleeps at its cap wait for the next frame's input pump and link poll: at most one frame, the tour's frame
-  times), and what MMapper holds inside itself.
+  line and fails nothing. Not in the figures: the wait before the game looks (a key or a package that arrives while a frame
+  runs or sleeps at its cap waits for the next frame's input pump and drain: at most one frame, the tour's frame
+  times; MUME's bytes themselves never wait for a frame on the embedded link), and what MMapper holds inside itself.
 - **Choosing** (`LinkChoice`, once at start): the user argument `--link=embedded|websocket` (after `--`), else the
   setting `"link"` in `user://map-loader.json` (kept as written, never set by the flag), else `websocket`. The web
   export always takes the WebSocket. One start-log line says which and why, e.g.
