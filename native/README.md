@@ -81,11 +81,14 @@ with thin bindings of indemma-libs' `mumecore/src/core/MumeCore.h` (`mumecore/CO
 `send_from_frontend(name, json)`, `type_line(line)`, `take_packages()` (an Array of `[name, json]`: the WebSocket frame
 `name + " " + json`, the JSON left as text for the caller to parse as MumeLink does), `take_log()`, `tick(ms)`,
 `next_timer_due_ms()` (-1 for none), `is_core()`. `CoreTransport` (src/runtime/session/core_transport.gd), the game link's
-embedded transport, owns one with a StreamPeerTCP/StreamPeerTLS to MUME; `./run_core.sh` (or `./run.sh -- --link=embedded`)
+embedded transport, has one made, called and freed on its link thread (`LinkThread`, src/runtime/session/link_thread.gd,
+PERF.90) with a StreamPeerTCP/StreamPeerTLS to MUME; `./run_core.sh` (or `./run.sh -- --link=embedded`)
 starts the game on it (docs/current/session-and-protocol.md, "Two transports").
 
-- **One thread, one core.** The core is made on the node's first call, and every call must come from that thread (the main
-  thread, `_process`); nothing blocks or calls back. One per process: a second node pushes an error and answers nothing.
+- **One thread, one core.** The core is made on the node's first call, and every call must come from that thread: the
+  link's own thread (`LinkThread`), which makes the node, calls it and frees it, never Godot's main thread. The node is
+  never in the scene tree. Nothing blocks or calls back. One per process: a second node pushes an error and answers
+  nothing.
 - **Where it comes from.** `mumecore` in indemma-libs (github.com/lachupe/indemma-libs, ADR 0188; it left MMapper's
   `exp/core-backend`), a checkout named by `INDEMMA_LIBS_DIR` (default: `indemma-libs` beside the main checkout;
   `tools/native_libs.py libs-dir`). The CMake adds it with `WITH_STANDALONE=OFF INDEMMA_LIBS_TESTS=OFF` and

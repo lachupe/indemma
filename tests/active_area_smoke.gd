@@ -42,7 +42,7 @@ func made_up_map() -> MapCatalogue:
 	LayoutOrder.add_room(made, "130", Vector3i(6, 3, 0), "FIELD", {})
 	LayoutOrder.add_room(made, "140", Vector3i(9, 9, 0), "INDOORS", {})
 	LayoutSpaces.apply_spaces(made.layout, {}, null, {})
-	LayoutLand.set_land(made.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
+	BakedFixture.land(made.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	return made
 
 func build(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:

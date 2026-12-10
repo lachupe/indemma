@@ -182,6 +182,7 @@
 			"res://src/runtime/core/frame_budget.gd": 1,
 			"res://src/runtime/core/io_queue.gd": 2,
 			"res://src/runtime/core/main_thread_waits.gd": 1,
+			"res://src/runtime/session/link_thread.gd": 1,
 			"res://tools/thread_bench.gd": 1
 		},
 		"placement_y": {
@@ -648,6 +649,7 @@
 			"res://src/runtime/core/io_queue.gd": "ARCH.23 (2026-10-29): the game's file writer and its one-off job threads: file I/O only, no shared GDScript beyond its own queue; persistence (ARCH.10) owns it, so it stays on a thread of its own.",
 			"res://src/runtime/core/main_thread_waits.gd": "ARCH.23 (2026-10-29): the watchdog that times the main thread's waits: it runs only its own loop and shares no GDScript with the layout, so no first-run key applies.",
 			"res://src/runtime/core/frame_budget.gd": "ARCH.23 (2026-10-29): the frame log's writer thread: file output of its own buffer only, no shared GDScript.",
+			"res://src/runtime/session/link_thread.gd": "PERF.90 (ADR 0313): the link's heartbeat: one long-lived thread owns MUME's socket and the embedded core, which must be made, called and freed on one thread for its whole life (mmapper::MumeCore pins its thread); the worker pool's tasks cannot hold it. It shares only its locked queues with the main thread.",
 			"res://tools/thread_bench.gd": "A measuring probe: it times raw threads; it ships nothing."
 		},
 		"space_anchor": {

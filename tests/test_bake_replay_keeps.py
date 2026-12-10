@@ -237,6 +237,17 @@ class Reads(unittest.TestCase):
             os.listdir(kept)
         self.assertEqual(rec.fingerprint(), [])
 
+    def test_a_run_s_own_snapshot_folder_is_no_read(self):
+        runs = os.path.join(self.home, "scratch", "release-bake.A", "runs")
+        os.makedirs(runs)
+        with mock.patch.dict(os.environ, {paths.RUNS_ENV: runs}):
+            with reads.recording() as rec:
+                run = os.path.join(paths.bake_runs(), "20261210-132043-release-land")
+                os.makedirs(run)
+                os.stat(run)
+                os.listdir(runs)
+            self.assertEqual(rec.fingerprint(), [])
+
     def test_an_import_folders_listing_is_no_read(self):
         package = os.path.join(self.home, "pkg")
         os.makedirs(package)

@@ -459,6 +459,9 @@ static func fits(rect: Rect2, depths: Array[float]) -> bool:
 	var room: Rect2 = inner(depths)
 	if room.size.x <= 0.0 or room.size.y <= 0.0 or not room.grow(0.05).encloses(rect):
 		return false
+	return clear_of_people(rect)
+
+static func clear_of_people(rect: Rect2) -> bool:
 	for spot: Vector2 in PEOPLE:
 		if rect.intersects(Rect2(Vector2(spot.x, -spot.y) - Vector2(PERSON, PERSON), Vector2(PERSON, PERSON) * 2.0)):
 			return false

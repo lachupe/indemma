@@ -198,9 +198,15 @@ var send: Callable
 ## The character's fight, asked of the targets's vitals (the session's gate over them).
 var gate: SessionGate
 ## Whether the block of cells stands out of the game too (HUD v1: the HUD sets it; the old rows did not).
-var always_shown: bool = false
+var always_shown: bool = false:
+	set(value):
+		always_shown = value
+		touched()
 ## Hidden by View › HUD panels (Hud.set_panels_shown()).
-var held_back: bool = false
+var held_back: bool = false:
+	set(value):
+		held_back = value
+		touched()
 ## Entry name -> its button.
 var buttons: Dictionary = {}
 ## Entry name -> what is drawn over its button.
@@ -214,11 +220,17 @@ var run_cell: Callable = Callable()
 ## The player's aliases for the picker: Callable() -> Dictionary of name -> [body, layer] (CommandEngine.effective_aliases()).
 var aliases_of: Callable = Callable()
 ## The key table, for the slots' hints; null for a row with no keys.
-var bindings: InputBindings
+var bindings: InputBindings:
+	set(value):
+		bindings = value
+		touched()
 ## Entry name -> its slot's number, for the entries that are slots (set_slots()).
 var slots: Dictionary = {}
 ## Whether a slot's delayed action is under way, in this row or the other (FightKeys says).
-var casting_slot: bool = false
+var casting_slot: bool = false:
+	set(value):
+		casting_slot = value
+		touched()
 ## Whether the row is dimmed now: a slot's cast is under way, or the model has no button's action available.
 var dimmed: bool = false
 ## What the character can do now (bind_actions()); null for a row that asks nobody.
@@ -242,6 +254,7 @@ var profile: Dictionary = {}
 var _unkept: Dictionary = {}
 ## Whose choice the row shows.
 var _shown_for: String = ""
+var inputs: HudInputs
 ## The "+" of a free place and the slots' menu, made once a table is bound.
 var add: Button
 var menu: PopupMenu
@@ -412,6 +425,14 @@ func _init(which: String = "skills") -> void:
 		places = EXTRAS_PLACES
 		first_slot = 1 + 2 * 6
 	visible = false
+	inputs = HudInputs.on(self, &"hud.action_buttons", update)
+	inputs.follow_fight(func() -> Object: return targets)
+	inputs.follow(func() -> Object: return model, ["changed"])
+	inputs.follow(func() -> Object: return known, ["changed"])
+	inputs.fact(playing)
+	inputs.fact(character)
+	inputs.fact(func() -> int: return model.revision if model != null else -1)
+	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	load_table()
 
 ## Reads data/ui/skills.json: what each name is, and the steps the defaults of this kind are taken by. Read with
@@ -490,6 +511,7 @@ func load_entries(list: Array) -> void:
 	place_add()
 	place_empties()
 	order_cells()
+	touched()
 	entries_changed.emit()
 
 ## The word on an entry's button: its `short` where the list gives one ("Missile" for magic missile), else made
@@ -521,25 +543,28 @@ func bind_actions(source: ActionModel) -> void:
 		model.noticed.connect(on_noticed)
 	_asked = ""
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
-func _process(delta: float) -> void:
-	FrameBudget.begin(&"hud.action_buttons")
-	process_frame_work(delta)
-	FrameBudget.end(&"hud.action_buttons")
+func touched() -> void:
+	if inputs != null:
+		inputs.touch()
 
-func process_frame_work(delta: float) -> void:
+func update() -> void:
 	if known != null and character() != _shown_for:
 		rebuild()
-	# In cells mode the block of cells stands whole, in the game or not (the user, 2026-10-10: "default is as in the
-	# game"), its empty cells the way to fill it; out of the game a press is refused as any press is (playing()).
-	# Hidden only by the menu's View › HUD panels (held_back).
 	var show: bool = not held_back and ((cells and always_shown) or (playing() and (cells or not entries.is_empty() or (add != null and add.visible))))
 	if kind == EXTRAS:
 		show = not held_back and cells and not entries.is_empty()
 	if show != visible:
 		visible = show
+	refresh()
+
+func animate_step(delta: float) -> bool:
 	advance(delta)
 	refresh()
+	return not ring.is_empty() or not _lit.is_empty()
+
+func light(entry_name: String) -> void:
+	_lit[entry_name] = PRESS_SECONDS
+	inputs.animate(animate_step)
 
 func playing() -> bool:
 	return gate != null and gate.playing()
@@ -645,6 +670,7 @@ func start_ring(entry_name: String) -> void:
 	if not buttons.has(entry_name):
 		return
 	ring = {"name": entry_name, "state": "holding", "steps": 0, "stepped": 0.0, "age": 0.0, "ending": 0.0, "quiet": 0.0}
+	inputs.animate(animate_step)
 	refresh()
 
 ## One step of MUME's spinner.
@@ -849,7 +875,7 @@ func use(entry: Dictionary) -> void:
 	if went == null or bool(went):
 		if known != null:
 			known.note_used(str(entry["name"]))
-		_lit[str(entry["name"])] = PRESS_SECONDS
+		light(str(entry["name"]))
 		used.emit(str(entry["name"]))
 		refresh()
 
@@ -871,7 +897,7 @@ func use_command(entry: Dictionary) -> void:
 		send.call(line)
 	else:
 		return
-	_lit[str(entry["name"])] = PRESS_SECONDS
+	light(str(entry["name"]))
 	refresh()
 
 # -- The character's own list -----------------------------------------------------------------------
@@ -1140,6 +1166,7 @@ func place_add() -> void:
 		return
 	add.visible = not cells and known != null and known.known and entries.size() < places and not offered().is_empty()
 	move_child(add, 0 if kind == "skills" else get_child_count() - 1)
+	touched()
 
 func on_button_input(event: InputEvent, place: int) -> void:
 	var press := event as InputEventMouseButton

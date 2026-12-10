@@ -14,10 +14,7 @@ static func drawn_in_room(room: Node, local: Vector3) -> float:
 		return 0.0
 	var catalogue: MapCatalogue = catalogue_of(room)
 	if room.get("surfaced") == true and catalogue != null:
-		var layout: MapLayout = catalogue.layout
-		var placed: Transform3D = RectIndex.room_transform(layout, str(room.get("id")))
-		var world: Vector3 = placed * Vector3(local.x, 0.0, local.z)
-		return layout.ground.at(world.x, world.z) - placed.origin.y
+		return catalogue.layout.ground.surfaced_floor(str(room.get("id")), local)
 	if room.get("surfaced") == true and room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
 		var held: Object = kept.get("ground")

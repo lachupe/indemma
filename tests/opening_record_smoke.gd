@@ -19,9 +19,13 @@ func run() -> void:
 	check(PlateRim.opening_on(plate, outline), "A spot the plate holds is held")
 	var west: Rect2 = WayRules.opening_outline(hole, Vector2(-4.0, 0.5))
 	check(not PlateRim.opening_on(plate, west), "A spot by the narrow west rim is not")
-	var found: Variant = WayRules.nearest_opening(plate, west, Vector2(-4.0, 0.5), 6.5, 1.0)
+	var found: Variant = WayRules.nearest_opening(plate, west, Vector2(-4.0, 0.5), 6.5, 1.0, hole)
 	check(found is Vector2 and (found as Vector2).y >= 0.0 and PlateRim.opening_on(plate, WayRules.opening_outline(hole, found as Vector2)),
 		"The nearest spot that holds it, in the spot's own half: %s" % [found])
+	check(found is Vector2 and WayRules.clear_at(hole, found as Vector2), "and its stairwell keeps clear of where people stand: %s" % [found])
+	var crowded: Rect2 = WayRules.opening_outline(hole, Vector2(0.0, 0.0))
+	var away: Variant = WayRules.nearest_opening(plate, crowded, Vector2(0.0, 0.0), 6.5, 0.0, hole)
+	check(away is Vector2 and WayRules.clear_at(hole, away as Vector2), "A spot on the people moves off them: %s" % [away])
 	var tiny: Array = []
 	tiny.resize(PlateRim.BEARINGS)
 	tiny.fill(1.0)

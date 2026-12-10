@@ -104,7 +104,7 @@ step() {
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
+run_of() { sed -n 's/^  snapshot run: //p' "$1"; }
 
 bake_command() {
   local tier="$1"; shift
@@ -138,7 +138,7 @@ if (( run )); then
     [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
   done
 fi
-log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
+log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
 log_tag=6c step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")
@@ -147,7 +147,7 @@ log_tag=6m step 6 "way records on that land, put in place" mv -f "$inputs/.ways.
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then
   landrun="$(run_of "$work/step5.log")"
-  [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
+  [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
 fi
 bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"

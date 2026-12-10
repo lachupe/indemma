@@ -63,10 +63,6 @@ func surface() -> WorldSurfaceScript:
 	made.north = NORTH
 	made.width = made.east - made.west + 1
 	made.height = made.north - made.south + 1
-	made.classes = Image.create(made.width, made.height, false, Image.FORMAT_RGBA8)
-	made.classes.fill(Color(0, 0, 0, 0))
-	# The river's cell (0.78) is free.
-	made.classes.set_pixel(101 - made.west, made.north - 0, Color(0, 0, 0.78, 0))
 	return made
 
 ## A base of the made-up map's level 0, worked out whole (GroundRaster.build()).
@@ -105,7 +101,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
 	var baking: MapOverlay = BakedFixture.baking(overlay)
 	PathRules.find_all(layout, map, baking, surface())
 	var x: PathRecord = layout.path_of("100", "east")

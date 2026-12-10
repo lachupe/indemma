@@ -106,8 +106,9 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.transform_rooms"])
         godot = by["bake facts"]
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % inputs, "--census=%s/census_storyoff.json" % inputs)))
-        self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
-                                         "--out=" + inputs + "/edges_land.json.gz"])
+        self.assertNotIn("bake.side_banks", [w for words in self.every[6] for w in words])
+        self.assertEqual(self.every[6][0], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
+                                            "--stage=land", "--out=" + inputs + "/edges_land.json.gz"])
         self.assertNotIn("env", godot)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",

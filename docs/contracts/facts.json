@@ -1477,16 +1477,21 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
-   "stage": "6 game",
-   "owner": "src/shared/map/way_shape.gd:reach_of",
-   "record": "",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
+   "stage": "4 ways (bake)",
+   "owner": "bake/ways/way_heights.gd:row_of",
+   "record": "ways.json.gz: floor_rise, reach, foot_by, reach_by (bake/steps/bake_ways.gd file_of and --seat=ground, bake/way_records.py put_heights)",
    "readers": [
-    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
-    "bake/cave_shell/ways.py:floor_rises",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_ceiling.gd",
     "src/runtime/rooms/room_exits.gd",
+    "src/runtime/world/exit_lines.gd",
+    "src/runtime/features/far_ways.gd",
+    "src/runtime/app/walker.gd",
+    "bake/cave_shell/ways.py:floor_rises",
     "bake/cave_shell/mesh.py:ramped"
    ],
    "mirrors": [],
@@ -1513,13 +1518,25 @@
      ],
      "known": [],
      "removed_by": "hunt ways 2026-12-09 (FIX.795 step 2: the bake's cave shell writes a way up's floor_rise into its record, bake/cave_shell/ways.py floor_rises(); the game's re-seat on its own floor read, CaveShellWays, deleted)"
+    },
+    {
+     "pattern": "WAY_SINK|way_floor\\(|RoomWaysBuilder\\.sunk\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 one height per pair (2026-12-10): the game's sink onto the land under the opening and WayRules' own reach writers deleted; WayHeights.row_of() is the one writer"
     }
    ],
    "guards": [
     "tests/stairs_smoke.gd"
    ],
-   "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
-   "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
+   "drawn_check": "tests/stairs_smoke.gd (every drawn way on the real map: its built pieces reach from its recorded foot to its far end's foot)",
+   "ticket": "FIX.795 one height per pair (FIX.1047, FIX.725)",
    "state": "settled"
   },
   {
@@ -1699,6 +1716,94 @@
    "drawn_check": "bake/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
    "ticket": "the edges port, the land_if slice (land_if and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Python edge step is the writer)",
    "state": "open"
+  },
+  {
+   "id": "land.cell",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "stage": "5 land",
+   "owner": "bake/land_cells.py:LandCells",
+   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
+   "readers": [
+    "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "tools/lib/baked_fixture.gd",
+    "src/shared/map/land_cell_facts.gd",
+    "src/shared/map/land_read.gd",
+    "src/shared/map/world_surface.gd",
+    "bake/edges/land_ask.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/water_reaches.gd",
+    "bake/ways/path_rules.gd",
+    "src/runtime/world/forest_band.gd",
+    "src/shared/map/height/ground_height.gd",
+    "bake/ground/ground_edges.gd",
+    "bake/ground/terrain_facts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "at_cell\\(.*\\)\\s*(<=|>)\\s*0\\.5",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    },
+    {
+     "pattern": "is_sea\\(\\s*(LandRead\\.land_kind|[A-Za-z_.]*class_at)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    }
+   ],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/test_transform_edge_land.py",
+    "tests/land_cells_smoke.gd",
+    "tests/bake_folder_smoke.gd"
+   ],
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/land_cells_step.py read back by LandRead)",
+   "ticket": "FEAT.586 slice 2b: the facts as pieces, exported to the game, every cell-level reader reading them",
+   "state": "settled"
+  },
+  {
+   "id": "land.side_bank",
+   "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
+   "stage": "5 land",
+   "owner": "bake/side_banks.py:table",
+   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) the step side_bank (bake/side_banks.py) puts from the layout_room pieces' beside and the land's borders.banks; the planes stage exports the files from them, the edge step reads the pieces",
+   "readers": [
+    "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "bake/sides/boundary.py",
+    "bake/edges/land_ask.py",
+    "tools/lib/baked_fixture.gd",
+    "src/shared/map/land_read.gd",
+    "src/shared/map/world_surface.gd",
+    "bake/edges/land_ask.gd",
+    "bake/rooms/map_presentation.gd",
+    "bake/rooms/side_water.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\"borders\"\\]|get\\(\"borders\"\\)",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    }
+   ],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/reed_beds_smoke.gd",
+    "tests/bake_folder_smoke.gd"
+   ],
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with side_banks.var loaded by WorldSurface.load_file and read through LandRead.side_bank; a world without the file is refused) and tests/reed_beds_smoke.gd (MapPresentation.river_bank reads a room's side of the side_banks row file)",
+   "ticket": "FEAT.586 slice 2b: the banks resolved once in the bake, read by the edge step and the game",
+   "state": "settled"
   },
   {
    "id": "settlement.ring_inside",
@@ -3898,25 +4003,25 @@
   },
   {
    "id": "link.edge_limits",
-   "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per frame), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
+   "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per read), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
    "owner": "src/runtime/session/link_limits.gd:LinkLimits",
    "record": "",
    "readers": [
     "src/runtime/session/websocket_transport.gd",
     "src/runtime/session/core_transport.gd",
+    "src/runtime/session/link_thread.gd",
     "src/runtime/session/protocol_decoder.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "inbound_buffer_size\\s*=|max_queued_packets\\s*=|get_partial_data\\(",
+     "pattern": "inbound_buffer_size\\s*=|max_queued_packets\\s*=",
      "paths": [
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/websocket_transport.gd",
-      "src/runtime/session/core_transport.gd"
+      "src/runtime/session/websocket_transport.gd"
      ],
      "known": [],
      "removed_by": "FIX.824"
@@ -3928,6 +4033,63 @@
    ],
    "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
    "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.heartbeat",
+   "sees": "the game's link to MUME reads and writes MUME's socket and runs the embedded core on its own thread whatever the frames do (a held or slow frame still answers MUME and puts typed lines on the wire); the frame's first work is the link's drain to the transcript, under the edge's limits; the longest gap between two drains is the minute line's heartbeat_gap_worst_ms (ADR 0313, PERF.90). The WebSocket to a separate MMapper stays on the main thread: that program holds MUME's socket itself, and the web export has no threads",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_thread.gd:LinkThread",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's heartbeat_gap_worst_ms)",
+   "readers": [
+    "src/runtime/session/mume_link.gd",
+    "src/runtime/session/core_transport.gd",
+    "src/runtime/session/websocket_transport.gd",
+    "src/runtime/core/delay_meter.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "get_partial_data\\(|put_data\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/link_thread.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.90"
+    },
+    {
+     "pattern": "call\\(&\"(feed_from_mud|tick)\"",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/link_thread.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.90"
+    },
+    {
+     "pattern": "process_priority\\s*=",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/frame_marks.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.90"
+    }
+   ],
+   "guards": [
+    "tests/heartbeat_smoke.gd",
+    "tests/mumecore_godot_smoke.gd",
+    "tests/protocol_decoder_smoke.gd"
+   ],
+   "drawn_check": "tests/heartbeat_smoke.gd (a fake MUME while the main thread is held 500 ms: the core's replies and a typed line reach the wire and the packages are queued during the hold; in the next frame the transcript has them before any other node runs)",
+   "ticket": "PERF.90",
    "state": "settled"
   },
   {
@@ -5629,7 +5791,7 @@
   },
   {
    "id": "input.send_delay",
-   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the embedded core's bytes written to MUME's socket): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
    "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
@@ -5643,13 +5805,13 @@
     "tests/input_output_delay_smoke.gd",
     "tests/test_perf_tour.py"
    ],
-   "drawn_check": "tests/input_output_delay_smoke.gd (a typed line's commands reach the transport in the frame of its key press and are measured once; the meter's median, 95th, worst, late count and warning); tests/link_transports_smoke.gd (a command sent is MUME's bytes written in the same call)",
+   "drawn_check": "tests/input_output_delay_smoke.gd (a typed line's commands reach the transport in the frame of its key press and are measured once; the meter's median, 95th, worst, late count and warning); tests/heartbeat_smoke.gd (a line typed before a held frame is on MUME's wire before the frame ends)",
    "ticket": "PERF.64",
    "state": "settled"
   },
   {
    "id": "output.show_delay",
-   "sees": "how long the client takes from the game's output read (MUME's bytes off the socket, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
    "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
@@ -8390,6 +8552,89 @@
    ],
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
+   "state": "settled"
+  },
+  {
+   "id": "hud.repaint",
+   "sees": "when a HUD piece redoes its words, looks and layout: only when an input it reads changed (a source's signal, or one of the few O(1) facts without one), at most once a frame, and while a timed part runs (a cast's ring, a lit press, a wait, a fold); never on a frame where nothing changed (FIX.993; the user, 2026-12-10: \"Shall we build sort of dirty flags?\")",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud_inputs.gd:look",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/action_buttons.gd",
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^func _process\\(",
+     "paths": [
+      "src/runtime/hud/*.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/hud_inputs.gd"
+     ],
+     "known": [
+      "src/runtime/hud/account_screen.gd",
+      "src/runtime/hud/action_bar.gd",
+      "src/runtime/hud/action_notice.gd",
+      "src/runtime/hud/action_receipt.gd",
+      "src/runtime/hud/alias_buttons.gd",
+      "src/runtime/hud/character_effects.gd",
+      "src/runtime/hud/character_sheet.gd",
+      "src/runtime/hud/collector_pill.gd",
+      "src/runtime/hud/door_row.gd",
+      "src/runtime/hud/edge_menu.gd",
+      "src/runtime/hud/effect_notices.gd",
+      "src/runtime/hud/effects_strip.gd",
+      "src/runtime/hud/examine_popup.gd",
+      "src/runtime/hud/fight_keys.gd",
+      "src/runtime/hud/floating_messages.gd",
+      "src/runtime/hud/frame_stats.gd",
+      "src/runtime/hud/game_clock_label.gd",
+      "src/runtime/hud/ground_loot.gd",
+      "src/runtime/hud/group_asks.gd",
+      "src/runtime/hud/group_calls.gd",
+      "src/runtime/hud/group_frames.gd",
+      "src/runtime/hud/guide/guide.gd",
+      "src/runtime/hud/highlight_notice.gd",
+      "src/runtime/hud/hover_card.gd",
+      "src/runtime/hud/hud.gd",
+      "src/runtime/hud/hud_corners.gd",
+      "src/runtime/hud/info_bar.gd",
+      "src/runtime/hud/inventory.gd",
+      "src/runtime/hud/key_hints.gd",
+      "src/runtime/hud/live_capture.gd",
+      "src/runtime/hud/loading_panel.gd",
+      "src/runtime/hud/login_dialog.gd",
+      "src/runtime/hud/minimap.gd",
+      "src/runtime/hud/mode_letters.gd",
+      "src/runtime/hud/order_bar.gd",
+      "src/runtime/hud/peeks.gd",
+      "src/runtime/hud/quick_buttons.gd",
+      "src/runtime/hud/quick_strip.gd",
+      "src/runtime/hud/room_list.gd",
+      "src/runtime/hud/settings_window.gd",
+      "src/runtime/hud/smart_panel.gd",
+      "src/runtime/hud/stats_bar.gd",
+      "src/runtime/hud/system_buttons.gd",
+      "src/runtime/hud/target_marker.gd",
+      "src/runtime/hud/thing_card.gd",
+      "src/runtime/hud/trade_windows.gd",
+      "src/runtime/hud/variables_line.gd",
+      "src/runtime/hud/vital_bar.gd",
+      "src/runtime/hud/zone_notice.gd"
+     ],
+     "removed_by": "PERF.92"
+    }
+   ],
+   "guards": [
+    "tests/hud_on_change_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_on_change_smoke.gd (the whole HUD bound to a fight: the fight line shows the picked figure; 30 frames with no input changed repaint none of the fight line and the three action rows; a frame in which the vitals, the room's people and the pick all changed repaints each once, and the line shows the new pick)",
+   "ticket": "FIX.993",
    "state": "settled"
   },
   {

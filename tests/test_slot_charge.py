@@ -1,13 +1,11 @@
 """tools/lib/slot_charge.py: a command's slot charge is its own measured peak."""
 import json
 import os
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "lib"))
-import slot_charge  # noqa: E402
+from tools.lib import slot_charge
 
 
 class SlotCharge(unittest.TestCase):
@@ -50,14 +48,18 @@ class SlotCharge(unittest.TestCase):
         self.assertIn("still owed", slot_charge.admit([(10.0, 2.0)], 5.0, 24.0, 8.0, 14.0))
         self.assertIn("still owed", slot_charge.admit([(4.0, 4.0)], 5.0, 24.0, 8.0, 12.0))
 
-    def test_a_holder_gone_or_unknown_counts_the_default_with_nothing_grown(self):
+    def test_locked_slots_keep_the_default_charge_without_a_live_record(self):
         with tempfile.TemporaryDirectory() as folder:
-            Path(folder, "charge.0").write_text("999999999 1 3.0\n")
-            self.assertEqual(slot_charge.holder(folder, "0", 8.0), (8.0, 0.0))
-            self.assertEqual(slot_charge.holder(folder, "1", 8.0), (8.0, 0.0))
+            stale = Path(folder, "charge.0")
+            stale.write_text("999999999 1 3.0\n")
             me = os.getpid()
-            Path(folder, "charge.2").write_text(f"{me} {slot_charge.start_time(me)} 3.0\n")
-            charge, grown = slot_charge.holder(folder, "2", 8.0)
+            active = Path(folder, "charge.2")
+            active.write_text(f"{me} {slot_charge.start_time(me)} 3.0\n")
+            *defaults, measured = slot_charge.holders(folder, ["0", "1", "2"], 8.0)
+            self.assertEqual(defaults, [(8.0, 0.0), (8.0, 0.0)])
+            self.assertFalse(stale.exists())
+            self.assertTrue(active.exists())
+            charge, grown = measured
             self.assertEqual(charge, 3.0)
             self.assertGreater(grown, 0.0)
 

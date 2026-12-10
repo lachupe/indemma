@@ -720,9 +720,9 @@ for round in 1 2 3; do
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then
       worktree="$PWD"; cd "$main_checkout" \
-        && git worktree remove "$worktree" && git branch -D "$branch" > /dev/null \
+        && python3 -B "$worktree/tools/worktree_remove.py" "$worktree" && git branch -D "$branch" > /dev/null \
         && note "worktree $worktree and branch $branch removed (the branch is on main)" \
-        || note "the worktree or branch could not be removed; left as it is" >&2
+        || note "cleanup did not finish for worktree $worktree and branch $branch" >&2
     else
       note "the branch is not on main; the worktree is left" >&2
     fi

@@ -1,11 +1,16 @@
 ---
 id: "FIX.1037"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "0eaa78a4dbc0 2026-12-10"
+stage: "shots"
+branch: "fix/1037-slot-queue"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1037 (no pictures)"
+prove_by: "door_ways_down_smoke"
 ---
 
 # FIX.1037 — The slot queue stalls on a command that wraps a slot-taking run in a slot; charges of ended processes stay in the slot folder
@@ -51,9 +56,15 @@ tests for the slot tool with planted stale charges and a nested call; the quick 
 
 ## Handoff / resume
 
-Updated: 2026-12-09 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: see Goal and scope
-Blockers / unverified: no landing-tool change while packages run (the coordinator, 2026-12-09)
+Updated: 2026-12-10 CET
+Commit: Uncommitted on `fix/1037-slot-queue`. Git could not create `index.lock` on the read-only filesystem.
+Implemented: Refuse nested slot requests with the name of the outer command to run directly. Refusal prevents parallel
+test workers from sharing a single slot and exceeding the machine limit. Nested exclusive imports keep their parent's
+slot. Admission removes stale charges while holding the start lock. Package checks discard empty markers and markers
+whose owners have ended. A busy slot without a live charge still receives the default memory allowance.
+Validation: `python3 -m unittest tests.test_godot_slot` (60 passed), `python3 -m unittest tests.test_slot_charge`
+(7 passed), and `python3 -m unittest tests.test_tools_conventions` (15 passed). The queue regressions used temporary
+slot folders and stub commands. `python3 tools/task_index.py check` passed.
+Next action: Commit from a checkout with a writable Git index using the `Fixes: FIX.1037` and
+`Co-Authored-By: Codex <noreply@openai.com>` trailers. Run the quick gate in the coordinator's validation window.
+Blockers / unverified: Full gate and live queue behavior remain unverified. Local validation uses stub commands only.

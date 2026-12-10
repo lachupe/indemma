@@ -176,7 +176,9 @@ GODOT_CODE = {
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
-    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
+    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py",
+                  "bake/edge_land/answers.py", "bake/land_cells.py", "bake/land_cells_step.py", "bake/side_banks.py", "bake/shape_checks.py", "bake/land_codecs.py", "bake/world_io.py",
+                  "bake/fineio.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
@@ -229,6 +231,8 @@ STEP_CODE = {
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
+    "land_cells": StepCode(("bake.land_cells_step",)),
+    "side_bank": StepCode(("bake.side_banks",)),
     "cover_field": StepCode(("bake.cover_field",)),
     "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
     "far_packed": StepCode(("bake.far_packed",)),
@@ -380,6 +384,8 @@ OUTPUTS = {
     "paint_ways.bin": ("world", True),
     "planes_faces.json": ("world", False),
     "sea_mask.bin": ("world", True),
+    "land_cells.bin": ("world", True),
+    "side_banks.json": ("world", True),
     "far_rivers.bin": ("bake", False),           # the far rivers' own blue for the planes tiles (bake/arda_rivers.far_blue(), FIX.372)
     "sea_mask.json": ("world", True),
     "side_probes.json": ("world", False),
