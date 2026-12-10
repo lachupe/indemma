@@ -142,7 +142,13 @@ var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.g
 
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
 
+const STREAMS_FIRST: int = -1
+var ladder_tail := RoomLadder.Tail.new()
+
 func _init() -> void:
+	process_priority = STREAMS_FIRST
+	ladder_tail.ladder = ladder
+	add_child(ladder_tail)
 	link_subsystems()
 	horizon.name = "DistantMap"
 	add_child(horizon)
@@ -519,6 +525,15 @@ func stream(delta: float) -> void:
 		at = charge_split(FILL, at, left)
 		if changed.has(current):
 			welcome_body()
+		left = budget.take(FILL, PRIORITY_FILL)
+		var were_retiring: bool = not retiring.is_empty()
+		budget.open(&"fill.retire")
+		free_retiring(at + left)
+		budget.close(&"fill.retire")
+		if were_retiring and retiring.is_empty():
+			reserve_rooms()
+			reach_preload.after_retiring()
+		at = charge_split(FILL, at, left)
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
 		at = lap()
 		left = budget.take(&"fill.warm")
@@ -565,15 +580,6 @@ func stream(delta: float) -> void:
 		stand_in_renew.step(at + left)
 		budget.close(&"fill.stand_ins")
 		at = charge_split(FILL, at, left)
-	left = budget.take(FILL, PRIORITY_FILL)
-	var were_retiring: bool = not retiring.is_empty()
-	budget.open(&"fill.retire")
-	free_retiring(at + left)
-	budget.close(&"fill.retire")
-	if were_retiring and retiring.is_empty():
-		reserve_rooms()
-		reach_preload.after_retiring()
-	charge_split(FILL, at, left)
 	if cache.evicting_count() > 0:
 		budget.open(CACHE_FREE)
 		freed_most = maxi(freed_most, free_evicted(delta))
@@ -792,7 +798,7 @@ func drawn_whole() -> bool:
 	return pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty() and local_spaces.spaces_waiting.is_empty()
 
 func settled() -> bool:
-	return pending.is_empty() and ladder.idle() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
+	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:

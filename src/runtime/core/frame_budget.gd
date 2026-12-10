@@ -3,7 +3,7 @@ extends RefCounted
 
 enum Mode { REST, FILLING, STEP }
 
-const SLICE_FLOOR_USEC: int = 2000
+const SLICE_FLOOR_USEC: int = 4000
 const SLICE_CAP_USEC: int = 12000
 const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000

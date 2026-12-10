@@ -20,6 +20,27 @@ class Piecework:
 	var ahead: bool = false
 	var made: bool = false
 
+class Tail:
+	extends Node
+	const STREAMS_LAST: int = 1 << 20
+	var ladder: RoomLadder
+
+	func _init() -> void:
+		name = "LadderTail"
+		process_priority = STREAMS_LAST
+
+	func _process(_delta: float) -> void:
+		var window: MapWindow = ladder.window
+		if window.layout_pending or window.catalogue == null or window._refreshed_frame == Engine.get_process_frames():
+			return
+		var started: int = Time.get_ticks_usec()
+		var left: int = window.budget.take(MapWindow.FILL, MapWindow.PRIORITY_FILL)
+		if left <= 0:
+			return
+		window.budget.open(&"fill.ahead")
+		ladder.step_background(started + left)
+		window.budget.close_spent()
+
 var window: MapWindow
 var _building: Dictionary[String, Piecework] = {}
 var _ahead: Array[Piecework] = []
@@ -44,6 +65,15 @@ func building(id: String) -> bool:
 func idle() -> bool:
 	return _building.is_empty() and _ahead.is_empty() and _props.is_empty()
 
+func window_whole() -> bool:
+	if not _building.is_empty():
+		return false
+	for key: int in _props:
+		var view: MapRoomView = instance_from_id(key) as MapRoomView
+		if view != null and window.views.get(view.id) == view:
+			return false
+	return true
+
 func shells_waiting() -> int:
 	return _building.size() + _ahead.size()
 
@@ -57,25 +87,35 @@ func step(until: int) -> Array[String]:
 		woken.append_array(wake_now)
 		if not wake_now.is_empty():
 			continue
-		if not window.plans.ready.is_empty():
-			FrameBudget.begin(&"fill.plans")
-			window.plans.finish_ready(until)
-			FrameBudget.end(&"fill.plans")
+		if (not window.resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
-		if _build_piece():
+		if _build_piece(false):
 			continue
-		if not _props_piece():
+		if not _props_piece(true):
 			break
 	return woken
+
+func step_background(until: int) -> void:
+	while until < 0 or Time.get_ticks_usec() < until:
+		if not _lay(until) and not _build_piece(true) and not _props_piece(false):
+			return
+
+func _lay(until: int) -> bool:
+	if window.plans.ready.is_empty():
+		return false
+	FrameBudget.begin(&"fill.plans")
+	window.plans.finish_ready(until)
+	FrameBudget.end(&"fill.plans")
+	return true
 
 func settle() -> Array[String]:
 	var woken: Array[String] = []
 	for round: int in range(MapWindow.SETTLE_ROUNDS * 4):
-		while _build_piece():
+		while _build_piece(true):
 			pass
 		window.plans.finish_all()
 		woken.append_array(window.resting_pool.wake_some(-1, true))
-		while _props_piece():
+		while _props_piece(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
 			break
@@ -141,7 +181,7 @@ func drop_all() -> void:
 	_building.clear()
 	_ahead.clear()
 
-func _next_job() -> Piecework:
+func _next_job(ahead: bool) -> Piecework:
 	while not window.pending.is_empty():
 		var id: String = window.pending[0]
 		if _building.has(id):
@@ -156,7 +196,7 @@ func _next_job() -> Piecework:
 		job.place = window.rest_made
 		_building[id] = job
 		return job
-	while not _ahead.is_empty():
+	while ahead and not _ahead.is_empty():
 		var job: Piecework = _ahead[0]
 		if job.made or window.reach_preload.wants_ahead(job.id) or job.view != null:
 			return job
@@ -164,8 +204,8 @@ func _next_job() -> Piecework:
 		cancelled += 1
 	return null
 
-func _build_piece() -> bool:
-	var job: Piecework = _next_job()
+func _build_piece(ahead: bool) -> bool:
+	var job: Piecework = _next_job(ahead)
 	if job == null:
 		return false
 	var started: int = Time.get_ticks_usec()
@@ -217,7 +257,7 @@ func _drop(job: Piecework) -> void:
 		_building.erase(job.id)
 		window.pending.erase(job.id)
 
-func _props_piece() -> bool:
+func _props_piece(window_only: bool) -> bool:
 	while not _props.is_empty():
 		var key: int = _nearest_props()
 		var view: MapRoomView = instance_from_id(key) as MapRoomView
@@ -225,6 +265,8 @@ func _props_piece() -> bool:
 			_props.erase(key)
 			_props_step.erase(key)
 			continue
+		if window_only and window.views.get(view.id) != view:
+			return false
 		var started: int = Time.get_ticks_usec()
 		var piece: int = _props_step[key]
 		window.props_piece(view, piece)
