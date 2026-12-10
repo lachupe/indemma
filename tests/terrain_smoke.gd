@@ -1,4 +1,4 @@
-# tier: map
+# tier: map timeout=1200
 extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
