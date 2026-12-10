@@ -212,6 +212,7 @@ STEP_CODE = {
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
     "land_cells": StepCode(("bake.land_cells_step",)),
+    "side_bank": StepCode(("bake.side_banks",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -352,6 +353,7 @@ OUTPUTS = {
     "planes_faces.json": ("world", False),
     "sea_mask.bin": ("world", True),
     "land_cells.bin": ("world", True),
+    "side_banks.json": ("world", True),
     "far_rivers.bin": ("bake", False),           # the far rivers' own blue for the planes tiles (bake/arda_rivers.far_blue(), FIX.372)
     "sea_mask.json": ("world", True),
     "side_probes.json": ("world", False),

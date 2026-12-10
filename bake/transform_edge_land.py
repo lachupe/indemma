@@ -3,8 +3,8 @@ bake/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, writte
 
     python3 -m bake.transform_edge_land --map=M --land=DIR --out=FILE [--store=P]
 
-A river's bank, the land and the sea at a cell are read from the land folder (bake/edge_land/answers.py, bake/land_cells.py) every
-run; a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
+A river's bank, the land and the sea at a cell are read from the land folder's side_banks.json and land_cells.bin
+(bake/edge_land/answers.py) every run; a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
 (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names the
 questions whose answer moved, and the records they pick are the only ones that change (pick()).
 """
@@ -21,6 +21,7 @@ from bake.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
 from bake.land_cells import NoLand
+from bake.side_banks import NoBanks
 
 NAME = "edge_land"
 ANSWER = "land_answer"
@@ -214,7 +215,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out)
-    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand) as error:
+    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

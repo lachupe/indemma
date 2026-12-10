@@ -10,11 +10,13 @@ PER = 8
 TEXELS = 2
 
 
-def write_land(folder, box, heights=None, water=None, banks=None):
+def write_land(folder, box, heights=None, water=None, banks=None, beside=None):
     """A land folder over `box` (west, east, south, north): `heights` {(x, y): fine height of the whole cell}, `water` {(x, y): the
     blue of each of its texels, a list of TEXELS * TEXELS or one value}, `banks` surface.json's borders.banks; its land_cells.bin
-    written by bake/land_cells_step.py, as the planes stage writes it."""
-    from bake import land_cells_step
+    and side_banks.json (with `beside` {room: [rooms beside each side]}) written by bake/land_cells_step.py and bake/side_banks.py, as
+    the planes stage writes them."""
+    from bake import land_cells_step, side_banks
+    from bake.world_io import as_folder
     west, east, south, north = box
     wide, deep = east - west + 1, north - south + 1
     os.makedirs(folder, exist_ok=True)
@@ -40,6 +42,7 @@ def write_land(folder, box, heights=None, water=None, banks=None):
     meta["land_cells"] = land_cells_step.run(folder, say=lambda *_: None)
     with open(os.path.join(folder, "world.json"), "w") as handle:
         json.dump(meta, handle)
+    side_banks.write(as_folder(folder), side_banks.table(banks or {}, beside or {}))
     return folder
 
 

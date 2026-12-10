@@ -76,9 +76,7 @@ var _socket_rooms: Dictionary[String, Dictionary] = {}
 var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
-## The banks the river's bends made (FEAT.91 package 12: surface.json borders `banks`, {land room: {side letter: "cut" | "bar"}}): a side
-## with one is that bank, not a bank of boulders (MapPresentation.river_bank()). Empty where the bake made none; a surface.json without the table is refused (load_ownership()).
-var banks: Dictionary = {}
+var side_banks: WorldRows = null
 ## The cliffs of the solved surface (world.json `surface.cuts`, cuts.bin): R8, one byte a fine point, bit 0 a cut to the east, bit 1
 ## to the south; null where the bake wrote none or it does not fit the fine grid. GroundHeight splits the quads they cross.
 var cuts: Image = null
@@ -192,6 +190,7 @@ func load_file(path: String = "") -> bool:
 		return false
 	load_ownership(folder)
 	load_land_cells(folder)
+	load_side_banks(folder)
 	load_water(folder)
 	load_ms = Time.get_ticks_msec() - started
 	loaded = true
@@ -205,7 +204,6 @@ func load_ownership(folder: String) -> void:
 	owned_source = "off"
 	owned_cells = 0
 	plates = {}
-	banks = {}
 	sockets.clear()
 	_socket_rooms.clear()
 	_failed_rooms.clear()
@@ -246,11 +244,6 @@ func load_ownership(folder: String) -> void:
 			plates = (parsed as Dictionary)["plates"]
 		if parsed is Dictionary:
 			read_sockets((parsed as Dictionary).get("sockets"))
-		if parsed is Dictionary and (parsed as Dictionary).get("borders") is Dictionary \
-				and ((parsed as Dictionary)["borders"] as Dictionary).get("banks") is Dictionary:
-			banks = (parsed as Dictionary)["borders"]["banks"]
-		else:
-			push_error("WorldSurface: %s has no borders.banks table (a world baked before FIX.91 package 12): rebake it" % document)
 
 ## Takes surface.json's `sockets` ({"list": [row]}): the rows drawn (sockets), by room (socket_of()).
 func read_sockets(document: Variant) -> void:
@@ -703,6 +696,14 @@ func load_land_cells(folder: String) -> void:
 	land_cells = read_cells["facts"]
 	if land_cells == null:
 		push_error("WorldSurface: %s" % read_cells["reason"])
+
+func load_side_banks(folder: String) -> void:
+	side_banks = null
+	var path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
+	if not WorldPack.exists(path):
+		push_error("WorldSurface: %s has no %s (bake/side_banks.py, FEAT.586): rebake it" % [folder, LandRead.SIDE_BANKS])
+		return
+	side_banks = WorldRows.open(path)
 
 func cell_sea(x: int, y: int) -> bool:
 	if land_cells == null:

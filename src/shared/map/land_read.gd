@@ -2,6 +2,8 @@ class_name LandRead
 extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const SIDE_BANKS: String = "side_banks.json"
+const BANKS: String = "banks"
 
 static func land_kind(layout: MapLayout, cell: Vector3i) -> Color:
 	var surface: Object = layout.land.sampler.get_object() if layout.land.sampler.is_valid() else null
@@ -16,6 +18,17 @@ static func cell_sea(layout: MapLayout, cell: Vector3i) -> bool:
 static func cell_land(layout: MapLayout, cell: Vector3i) -> bool:
 	var facts: LandCellFacts = cell_facts(layout)
 	return facts != null and facts.land(cell.x, cell.y)
+
+static func side_bank(layout: MapLayout, id: String, side: int) -> String:
+	if not layout.has_land():
+		return ""
+	if layout.land.banks == null:
+		push_error("LandRead: the layout's land holds no side banks (%s, FEAT.586)" % SIDE_BANKS)
+		return ""
+	if not layout.land.banks.has(BANKS, id):
+		return ""
+	var sides: Variant = layout.land.banks.value(BANKS, id, "sides")
+	return str(sides[side])
 
 static func cell_facts(layout: MapLayout) -> LandCellFacts:
 	if not layout.has_land():
@@ -70,9 +83,11 @@ static func sync_ground(layout: MapLayout) -> void:
 	if land != null and land.get_script() == WorldSurfaceScript:
 		layout.ground.attach(land)
 		layout.land.cells = land.get("land_cells")
+		layout.land.banks = land.get("side_banks")
 	else:
 		layout.ground.attach_sampler(layout.land.sampler)
 		layout.land.cells = null
+		layout.land.banks = null
 
 static func take_land(layout: MapLayout, sampler: Callable) -> void:
 	layout.land.sampler = sampler

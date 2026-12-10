@@ -72,6 +72,7 @@ data/mapedit_requests/
 /data/world/height_fine.bin
 /data/world/heights.json
 /data/world/heights.var
+/data/world/land_cells.bin
 /data/world/landform_groups.json
 /data/world/layout.var
 /data/world/ledges.json
@@ -93,6 +94,8 @@ data/mapedit_requests/
 /data/world/sea_mask.bin
 /data/world/sea_mask.json
 /data/world/sea_mask.var
+/data/world/side_banks.json
+/data/world/side_banks.var
 /data/world/side_pieces.bin
 /data/world/side_probes.json
 /data/world/side_ways.json.gz

@@ -2,15 +2,13 @@
 extends "res://tests/test_support.gd"
 
 # FEAT.91 package 12: a marsh's reed beds (TerrainDressing.reed_beds(); ADVICE-DRAWING.md 2.6: "a reed bed 3-5 deep ... dense clumps
-# of 15-40"), and the river's banks read by the side kinds (MapPresentation.river_bank(), the bake's surface.json borders `banks`).
+# of 15-40"), and the river's banks read by the side kinds (MapPresentation.river_bank(), the bake's side_banks table).
 # No map:
 #   - a marsh room's beds: between REED_BEDS.x and .y clumps, never more than REED_MOST reeds, each reed chest high (REED_BED_TALL, its
 #     scale for the kit's reed), inside the room, the same from the same seed;
-#   - river_bank() reads a land room's own record and the record across a side (the room of water's side toward it), "" without.
+#   - river_bank() reads the room's side of the bake's side_banks table, "" without a row.
 #
 #   ./run.sh --headless --script tests/reed_beds_smoke.gd
-
-const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 func _initialize() -> void: call_deferred("run")
 
@@ -40,17 +38,15 @@ func run() -> void:
 	check((again.get("reed", []) as Array).size() == counts[0], "the same seed lays the same beds")
 	check(TerrainDressing.REED_BED_TALL >= 1.2, "a bed's reeds stand about chest high: %.1f" % TerrainDressing.REED_BED_TALL)
 	room.free()
-	# the banks: a land room's record, and the room of water across its side reads it back
 	var layout := MapLayout.new(MapCatalogue.new())
-	var ground := GroundHeight.new()
-	var surface := WorldSurfaceScript.new()
-	surface.banks = {"10": {"e": "cut"}, "20": {"s": "bar"}}
-	ground.land.surface = surface
-	layout.ground = ground
-	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east"), []) == "cut", "a land room's own record: its east side a cut bank")
+	BakedFixture.land(layout, func(_x: int, _y: int) -> float: return 1.0)
+	layout.land.banks = BakedFixture.rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"10": ["", "", "cut", ""], "11": ["cut", "", "", ""],
+		"20": ["", "", "", "bar"]}})
+	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east"), []) == "cut", "a land room's own side: its east side a cut bank")
 	check(MapPresentation.river_bank(layout, "11", Grid.SIDES.find("west"), ["10"]) == "cut",
-		"the room of water east of it reads the record across its west side")
-	check(MapPresentation.river_bank(layout, "20", Grid.SIDES.find("north"), []).is_empty(), "no record, no bank")
+		"the room of water east of it reads its own side of the table")
+	check(MapPresentation.river_bank(layout, "20", Grid.SIDES.find("north"), []).is_empty(), "no bank on a side the table leaves empty")
+	check(MapPresentation.river_bank(layout, "30", Grid.SIDES.find("north"), []).is_empty(), "no row, no bank")
 	print("reed_beds_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 

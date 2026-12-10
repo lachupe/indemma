@@ -1730,6 +1730,42 @@
    "state": "settled"
   },
   {
+   "id": "land.side_bank",
+   "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
+   "stage": "5 land",
+   "owner": "bake/side_banks.py:table",
+   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) written at the planes stage's end with the layout_room pieces' beside",
+   "readers": [
+    "bake/edge_land/answers.py",
+    "src/shared/map/land_read.gd",
+    "src/shared/map/world_surface.gd",
+    "bake/edges/land_ask.gd",
+    "bake/rooms/map_presentation.gd",
+    "bake/rooms/side_water.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\"borders\"\\]|get\\(\"borders\"\\)",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    }
+   ],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/reed_beds_smoke.gd"
+   ],
+   "drawn_check": "tests/reed_beds_smoke.gd (MapPresentation.river_bank reads a room's side of the side_banks row file)",
+   "ticket": "FEAT.586 slice 2b: the banks resolved once in the bake, read by the edge step and the game",
+   "state": "settled"
+  },
+  {
    "id": "settlement.ring_inside",
    "sees": "the palisade ring that stands inside a palisaded settlement entered as an instance, one a storey: its rectangle round the storey's rooms and the cells nested spaces take, the side its gate is on (where the front way comes in) and the room it comes into, its key, and which gate model it has (the bronze gate its words name, else its people's)",
    "stage": "4 bake Godot steps",

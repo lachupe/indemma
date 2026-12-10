@@ -16,7 +16,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from land_folder import write_land  # noqa: E402
 from bake import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
-from bake import land_cells, land_cells_step  # noqa: E402
+from bake import game_file, land_cells, land_cells_step, side_banks  # noqa: E402
 from bake.land_cells import LandCells, NoLand  # noqa: E402
 from bake.store import Store  # noqa: E402
 
@@ -102,12 +102,44 @@ class File(unittest.TestCase):
             land_cells.write(self.folder, cells.box, tiles)
 
 
+class Banks(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_a_side_is_the_rooms_own_row_else_the_first_room_besides_back_row(self):
+        banks = {"1": {"e": "cut"}, "2": {"w": "bar", "s": "cut"}, "5": {"w": "cut"}}
+        beside = {"1": [[], [], ["2"], []], "2": [["1"], [], [], []], "3": [[], [], ["5", "2"], []], "4": [[], [], [], []]}
+        self.assertEqual(side_banks.table(banks, beside), {"1": ["", "", "cut", ""], "2": ["bar", "", "", "cut"], "3": ["", "", "cut", ""],
+                                                           "5": ["cut", "", "", ""]})
+
+    def test_a_stages_rooms_are_its_own_pieces_and_the_game_file_holds_them(self):
+        store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(store.close)
+        land = side_banks.put("land", {"1": ["", "", "cut", ""], "2": ["bar", "", "", ""]}, store, say=lambda *_: None)
+        world = side_banks.put("world", {"1": ["", "", "bar", ""]}, store, say=lambda *_: None)
+        self.assertEqual((sorted(land), sorted(world)), (["1", "2"], ["1"]))
+        again = side_banks.put("land", {"2": ["bar", "", "", ""]}, store, say=lambda *_: None)
+        self.assertEqual(sorted(again), ["2"])
+        folder = os.path.join(self.tmp.name, "w")
+        os.makedirs(folder)
+        from bake.world_io import as_folder
+        side_banks.write(as_folder(folder), world)
+        self.assertEqual(side_banks.read(folder), {"1": ["", "", "bar", ""]})
+        game = game_file.read_file(os.path.join(folder, "side_banks.var"))
+        self.assertIn("banks", game["tables"])
+
+    def test_a_land_without_its_banks_is_refused(self):
+        with self.assertRaises(side_banks.NoBanks):
+            side_banks.read(self.tmp.name)
+
+
 class Answers(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder = write_land(os.path.join(self.tmp.name, "land"), BOX, heights={(2, 0): 2.0}, water={(3, 0): 255},
-                                 banks={"7": {"e": "cut"}, "9": {"w": "bar"}})
+                                 banks={"7": {"e": "cut"}, "9": {"w": "bar"}}, beside={"8": [["9"], [], ["9", "7"], []]})
 
     def test_a_bank_is_the_rooms_own_row_else_a_neighbours_back_row(self):
         said = answers.of_land(["bank|7|2|9", "bank|8|2|9,7", "bank|8|0|9", "bank|8|1|"], self.folder)

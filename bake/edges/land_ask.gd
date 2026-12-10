@@ -46,7 +46,7 @@ static func _ask(question: String, otherwise: Variant) -> Variant:
 
 static func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
 	if not _asking:
-		return land_bank(laid, id, side, neighbours)
+		return LandRead.side_bank(laid, id, side)
 	var across: PackedStringArray = []
 	for n: Variant in neighbours:
 		across.append(str(n))
@@ -149,22 +149,6 @@ static func kept_looks() -> Dictionary:
 	var out: Dictionary = _kept.duplicate(true)
 	_kept_lock.unlock()
 	return out
-
-static func land_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if laid == null or laid.ground == null or laid.ground.land.surface == null:
-		return ""
-	var banks: Dictionary = laid.ground.land.surface.banks
-	if banks.is_empty():
-		return ""
-	var own: Variant = (banks.get(id, {}) as Dictionary).get(MapPresentation.SIDES[side].substr(0, 1))
-	if own != null:
-		return str(own)
-	var back: String = MapPresentation.SIDES[(side + 2) % 4].substr(0, 1)
-	for neighbor: Variant in neighbours:
-		var theirs: Variant = (banks.get(str(neighbor), {}) as Dictionary).get(back)
-		if theirs != null:
-			return str(theirs)
-	return ""
 
 static func answers_of(question: String) -> Array:
 	if question.begins_with(BANK + "|"):
