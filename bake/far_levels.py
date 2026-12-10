@@ -5,6 +5,7 @@ import json
 import math
 import os
 import subprocess
+import sys
 import tempfile
 import time
 import zlib
@@ -12,15 +13,17 @@ import zlib
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT not in sys.path:
+    sys.path.insert(0, PROJECT)
 
-from bake import cover_codecs as cc
-from bake import cover_field
-from bake import far_levels_file as flf
-from bake import far_packed
-from bake import land_table
-from bake import tile_pieces
-from bake import world_io
-from bake.tile_pieces import digest_of
+from bake import cover_codecs as cc  # noqa: E402
+from bake import cover_field  # noqa: E402
+from bake import far_levels_file as flf  # noqa: E402
+from bake import far_packed  # noqa: E402
+from bake import land_table  # noqa: E402
+from bake import tile_pieces  # noqa: E402
+from bake import world_io  # noqa: E402
+from bake.tile_pieces import digest_of  # noqa: E402
 
 STEP = "far_levels"
 DRAWN_BY = "far_levels.drawn_by"

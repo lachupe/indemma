@@ -4,11 +4,14 @@ extends RefCounted
 
 static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> RoomRowsFile:
 	var roads: Dictionary = road_records(catalogue, layout)
+	var behind: Dictionary[String, bool] = behind_rooms(catalogue.rooms)
 	var rooms: Dictionary = {}
 	var rank: int = 0
 	for id: String in catalogue.rooms:
 		var record: Dictionary = {RoomRowsFile.RANK: rank}
 		rank += 1
+		if behind.has(id):
+			record[RoomRowsFile.BEHIND] = true
 		if layout.rooms.has(id):
 			record.merge(tile_record(catalogue, overlay.data, id))
 			record.merge(roads.get(id, {}))
@@ -18,7 +21,7 @@ static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 				record[RoomRowsFile.RECT] = layout.rect_of(id)
 		rooms[id] = record
 	var made: RoomRowsFile = RoomRowsFile.of({RoomRowsFile.RANK_COUNT: rank, RoomRowsFile.PATHS_DRAWN: layout.paths_drawn,
-		RoomRowsFile.ROOMS: rooms, RoomRowsFile.FEET: feet(catalogue, layout)})
+		RoomRowsFile.ROOMS: rooms, RoomRowsFile.FEET: feet(catalogue, layout, behind)})
 	made.paths = path_rows(catalogue, layout)
 	return made
 
@@ -27,7 +30,7 @@ static func listed_storey(layout: MapLayout, id: String) -> int:
 		return GroundKinds.NOT_LISTED
 	return layout.storey_of(id)
 
-static func feet(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
+static func feet(catalogue: MapCatalogue, layout: MapLayout, behind: Dictionary[String, bool]) -> Dictionary:
 	var found: Array = spaces_index(catalogue)
 	var claims: Dictionary = found[0]
 	var watch: Dictionary = {}
@@ -43,7 +46,102 @@ static func feet(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
 		result[str(space)] = {"cells": cells.duplicate(), "rects": rule["rects"], "blend": rule["blend"], "paint": rule["paint"],
 			"colour": rule["colour"], "kind": rule["kind"], "watch": watch.get(space, PackedStringArray()),
 			"beside": FootRead.beside_rooms(layout, cells)}
+		if foot_hidden(catalogue, layout, space, behind):
+			result[str(space)][RoomRowsFile.HIDDEN] = true
 	return result
+
+static func foot_hidden(catalogue: MapCatalogue, layout: MapLayout, space: StringName, behind: Dictionary[String, bool]) -> bool:
+	var front: Dictionary = layout.front_way(space)
+	var from: String = str(front.get("room", ""))
+	if from.is_empty() or not catalogue.rooms.has(from):
+		return TypedRead.arr(layout.space(space), "members").all(func(id: Variant) -> bool: return behind.has(str(id)))
+	if behind.has(from):
+		return true
+	if SpaceRead.house_model(layout, space):
+		return false
+	var direction: String = str(front.get("dir", ""))
+	if direction.is_empty():
+		return true
+	var to: String = str(front.get("to", ""))
+	if to in ExitRule.of_room(catalogue.rooms, from, direction):
+		return MapPresentation.secret_door((catalogue.rooms[from]["exits"] as Dictionary).get(direction, {}))
+	return to.is_empty() or behind.has(to)
+
+static func behind_rooms(rooms: Dictionary) -> Dictionary[String, bool]:
+	var part: Dictionary[String, int] = {}
+	var sizes: Array[int] = []
+	var firsts: Array[String] = []
+	var open_ways: Dictionary[String, Array] = {}
+	var secret_ways: Array[PackedStringArray] = []
+	for id: String in rooms:
+		open_ways[id] = []
+	for id: String in rooms:
+		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+		for direction: String in exits:
+			var secret: bool = MapPresentation.secret_door(exits[direction])
+			for target: String in ExitRule.of_room(rooms, id, direction):
+				if secret:
+					secret_ways.append(PackedStringArray([id, target]))
+				else:
+					open_ways[id].append(target)
+					open_ways[target].append(id)
+	var ids: Array = rooms.keys()
+	ids.sort()
+	for id: String in ids:
+		if part.has(id):
+			continue
+		var index: int = sizes.size()
+		part[id] = index
+		var stack: Array[String] = [id]
+		var size: int = 0
+		while not stack.is_empty():
+			var at: String = stack.pop_back()
+			size += 1
+			for next: String in open_ways[at]:
+				if not part.has(next):
+					part[next] = index
+					stack.append(next)
+		sizes.append(size)
+		firsts.append(id)
+	var linked: Dictionary[int, Array] = {}
+	for way: PackedStringArray in secret_ways:
+		var a: int = part[way[0]]
+		var b: int = part[way[1]]
+		if a == b:
+			continue
+		if not linked.has(a):
+			linked[a] = []
+		if not linked.has(b):
+			linked[b] = []
+		linked[a].append(b)
+		linked[b].append(a)
+	var hidden_parts: Dictionary[int, bool] = {}
+	var seen: Dictionary[int, bool] = {}
+	for start: int in linked:
+		if seen.has(start):
+			continue
+		var cluster: Array[int] = []
+		var stack: Array[int] = [start]
+		seen[start] = true
+		while not stack.is_empty():
+			var at: int = stack.pop_back()
+			cluster.append(at)
+			for next: int in linked[at]:
+				if not seen.has(next):
+					seen[next] = true
+					stack.append(next)
+		var open_part: int = cluster[0]
+		for at: int in cluster:
+			if sizes[at] > sizes[open_part] or (sizes[at] == sizes[open_part] and firsts[at] < firsts[open_part]):
+				open_part = at
+		for at: int in cluster:
+			if at != open_part:
+				hidden_parts[at] = true
+	var found: Dictionary[String, bool] = {}
+	for id: String in ids:
+		if hidden_parts.has(part[id]):
+			found[id] = true
+	return found
 
 static func spaces_index(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout

@@ -443,6 +443,31 @@ static func texel_value(room_bits: int, foot: int) -> int:
 		return FOOTPRINT_MARK if foot & FOOT_BLEND else 255
 	return 0
 
+static func input_of(table: GroundTable, ground: GroundInput, rows: RoomRowsFile, sight: GroundSight, box: Rect2i,
+		paths_on: bool) -> BaseInput:
+	var input := BaseInput.new()
+	input.table = table
+	input.ground = ground
+	input.west = box.position.x
+	input.north = box.position.y
+	input.width = box.size.x
+	input.height = box.size.y
+	input.enabled = sight.enabled
+	input.visited = sight.visited
+	input.secrets = sight.secrets
+	input.paths_on = paths_on
+	if paths_on:
+		input.paths = GroundPath.rows(rows)
+	var roads: Callable = GroundTable.table_roads(table, sight.enabled, sight.visited)
+	for key: String in rows.feet:
+		var space := StringName(key)
+		var foot: Dictionary = rows.foot(space, not sight.enabled or bool(sight.space_drawn.call(space)))
+		var cells: Array = foot["cells"]
+		var beside: Array = foot["beside"]
+		foot["roads"] = GroundTable.foot_roads(cells, beside, roads)
+		input.feet.append(foot)
+	return input
+
 static func build(input: BaseInput) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var table: GroundTable = input.table

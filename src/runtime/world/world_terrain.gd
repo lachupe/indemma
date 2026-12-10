@@ -86,7 +86,6 @@ func _init() -> void:
 	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
-	takeup.foot_of = GroundDiscovery.foot_of
 
 func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[ShaderMaterial]) -> void:
 	surface = loaded
