@@ -1,5 +1,5 @@
 """Fact wayin.drawn (E3, MAPEDIT.1314): what every way into a place draws is ONE word the bake writes on the way's row of
-mouth_seats.json `drawn` (bake/mouth_choice.py drawn_table(): cave mouths; bake/entrance_fronts.py drawn_word(): models and fronts), and
+mouth_seats.json `drawn` (bake/planes/mouth_choice.py drawn_table(): cave mouths; bake/planes/entrance_fronts.py drawn_word(): models and fronts), and
 the game only reads it (CaveMouth.look_of()). Before, seven yes/no tests in the game chose at load and an unmatched end drew nothing
 (Tharbad's 11595 N, under its bridge and in its town: now the opening in the abutment, FIX.904).
 
@@ -20,7 +20,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import mouth_choice as mc  # noqa: E402
+from bake.planes import mouth_choice as mc  # noqa: E402
 
 
 def edge(room, side, portal, cls="land", into="under", kind="drawn"):

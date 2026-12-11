@@ -54,7 +54,7 @@ so a release pushed from a branch that never lands does not leave main without i
 The packs (PACKS; S1 of docs/tasks/optimize/PLAN.md, 2026-10-21): folders of the checkout that Indemma's git no longer
 tracks and that move to the store as a unit, everything in them (models, pictures, .import and .uid files, READMEs
 and licences): no scene, resource or script names one of their files by uid://, only by path, so Godot's uids travel
-in the .import files. The world pack is the bake's outputs in data/world (bake/manifest.py OUTPUTS) and the fine
+in the .import files. The world pack is the bake's outputs in data/world (bake/shared/manifest.py OUTPUTS) and the fine
 grid height_fine.bin, one pack a bake, packs/world-<id8>, on the world branch (its manifest's `inputs` is the sha256 of
 the bake's manifest data/world/manifest.json); the others keep their name and the store's history keeps their older
 versions. A pack's manifest (packs/<store name>.json: every file by its path
@@ -87,8 +87,8 @@ import argparse, contextlib, datetime, fcntl, glob, hashlib, json, os, shutil, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import paths as store_paths  # noqa: E402
-from bake import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
@@ -112,7 +112,7 @@ KEPT_DIR = 'store-kept'
 KEEP_PREVIOUS = 3
 # Left by the old keepers (before 2026-10-29): skipped and listed by check, never written.
 LEGACY_KEPT = '.before-pull'
-# The bake's outputs in data/world, the world pack: bake/manifest.py OUTPUTS kept "world" (BAKE.2: the one list of
+# The bake's outputs in data/world, the world pack: bake/shared/manifest.py OUTPUTS kept "world" (BAKE.2: the one list of
 # what a bake writes), and reading_targets.json (tools/reading_targets.py, manifest.PACK_EXTRAS). The rest of data/world
 # stays in git: world.json, massifs.json and steps.json are the bake's committed outputs; height_fine.bin, the grid, is a
 # file of the pack (one carrier for one bake, BAKE.14), the *_hand.json, bake.json and pandora_*.json are made by hand or read
@@ -340,7 +340,7 @@ def by_sha(files, prefix, sha):
 
 def seed_digest(root=ROOT):
     """The sha256 of the checkout's map seed, data/map (ADR 0265: the map is the repository's own); None where there is none."""
-    from bake import map_seed
+    from bake.shared import map_seed
     path = os.path.join(root, 'data', 'map')
     return map_seed.file_digest(path, 'sha256') if map_seed.is_seed(path) else None
 
@@ -628,7 +628,7 @@ def main_checkout(root):
 
 
 def renamed_cache(common, name):
-    """<common>/<name>, a cache in the git common dir; the same cache under the project's old name (bake/paths.py
+    """<common>/<name>, a cache in the git common dir; the same cache under the project's old name (bake/shared/paths.py
     OLD_NAMES) is copied there first, so the rename costs no rehash of the store (a copy: a checkout still on the old
     code keeps its own)."""
     new = os.path.join(common, name)
@@ -767,7 +767,8 @@ def packs_record(root, repo, old):
 
 
 def pack_report(root, repo, record):
-    """(counts {pack: (named, missing, differing, extra)}, missing, differing, extra {pack: paths}, notes)."""
+    """(counts {pack: (named, missing, differing, extra)}, missing, differing, extra {pack: paths}, notes, dropped: the
+    files a pull placed that the current packs no longer name, which make the checkout stale until a pull keeps them away)."""
     packs, sums = record.get('packs', {}), Sums(root)
     counts, missing, differing, extra, notes = {}, [], [], {}, []
     before, dropped = load_placed(root), []
@@ -804,11 +805,8 @@ def pack_report(root, repo, record):
     for name in PACK_NAMES:
         if name not in packs and pack_files(root, name):
             extra[name] = sorted(pack_files(root, name).values()); counts[name] = (0, 0, 0, len(extra[name]))
-    if dropped:
-        notes.append(f'{len(dropped)} files the current packs dropped are still here, e.g. {dropped[0]} (tools/store.sh pull '
-                     f'takes them away into a kept set; FIX.769)')
     sums.save()
-    return counts, missing, differing, extra, notes
+    return counts, missing, differing, extra, notes, dropped
 
 
 def part_name(file):
@@ -1155,7 +1153,7 @@ def report(root=ROOT, where=None):
     where = where or {n: store_paths.store(n) for n in store_paths.STORES}
     repo, record = store_paths.store_repo(), load_record(root)
     have_repo = store_paths.has_store_repo()
-    counts, missing, differing, extra, notes = {}, [], [], {}, []
+    counts, missing, differing, extra, notes, dropped = {}, [], [], {}, [], []
     notes.append(f'a {release_set.mode(root)} checkout: its packs hold '
                  + ('every library file' if release_set.mode(root) == 'library' else 'the release set (data/release/)'))
     def count(name, named, m, d, x, folder):
@@ -1182,7 +1180,7 @@ def report(root=ROOT, where=None):
         m, d, _ = compare(pe, {})
         missing += m; differing += d
         count('placed', len(pe), len(m), len(d), 0, 'map, grid, Arda inputs')
-        pc, m, d, x, n = pack_report(root, repo if have_repo else None, record)
+        pc, m, d, x, n, dropped = pack_report(root, repo if have_repo else None, record)
         missing += m; differing += d; notes += n
         for name, (named, nm, nd, nx) in pc.items():
             count(f'pack {name}', named, nm, nd, nx, pack_spec(name)[1]); extra[f'pack {name}'] = x.get(name, [])
@@ -1211,7 +1209,8 @@ def report(root=ROOT, where=None):
                      f'(the keeper is storage/{KEPT_DIR} now; delete them when nothing needs them)')
     hard = [e for e in missing + differing if e.get('where') != 'old']
     return {'folders': {**where, 'repo': repo}, 'counts': counts, 'missing': missing, 'differing': differing,
-            'extra': extra, 'notes': notes, 'ok': not hard and have_repo and record is not None}
+            'extra': extra, 'dropped': dropped, 'notes': notes,
+            'ok': not hard and not dropped and have_repo and record is not None}
 
 
 def world_notes(root, repo, record):
@@ -1255,10 +1254,14 @@ def show(rep, full=False):
                     else s)
             lines += ['', f'{what}:'] + [f'  {p}' for p in (rows if full else rows[:20])]
             if not full and len(rows) > 20: lines.append(f'  ... {len(rows) - 20} more (--full, or --json)')
+    if rep['dropped']:
+        lines += ['', 'placed by a pull, no longer named by the current packs (tools/store.sh pull keeps them away in a kept set):']
+        lines += [f'  {p}' for p in (rep['dropped'] if full else rep['dropped'][:20])]
+        if not full and len(rep['dropped']) > 20: lines.append(f'  ... {len(rep["dropped"]) - 20} more (--full, or --json)')
     lines += [''] + [f'note: {n}' for n in rep['notes']]
     lines.append('OK: every file the records name is here' if rep['ok'] else
-                 'NOT OK: files are missing or differ. tools/store.sh pull fetches what the store has; what it lacks is '
-                 'on another machine, which runs tools/store.sh push')
+                 'NOT OK: files are missing, differ or were dropped by the current packs. tools/store.sh pull fetches what '
+                 'the store has and keeps dropped files away; what it lacks is on another machine, which runs tools/store.sh push')
     return '\n'.join(lines)
 
 
@@ -1664,7 +1667,7 @@ def write_record(root=ROOT, repo=None, sent=None):
 # --- the map run.sh is given -----------------------------------------------------------------------------------------
 
 def map_warning(path, root=ROOT):
-    from bake import map_seed
+    from bake.shared import map_seed
     made = world_made(root)
     if not os.path.exists(path) or not (made['map_sha256'] or made['map_sha1']): return ''
     seed = map_seed.is_seed(path)
@@ -1726,7 +1729,7 @@ def world_ready(root=ROOT):
 
 # FIX.686: bake/release.sh writes it when step 10 (verify) passes. The manifest is written at step 9, before verify; only this
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
-# not an output the manifest names) and the verifier's code, by the bake's own code key (bake/manifest.py code_key()).
+# not an output the manifest names) and the verifier's code, by the bake's own code key (bake/shared/manifest.py code_key()).
 VERIFIED = 'verified.json'
 VERIFIER = 'verify'
 

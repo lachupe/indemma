@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import way_records  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 PROSE = ("by", "disagree")
@@ -31,7 +31,7 @@ def section(name):
 
 def gem_drawn(decided, carried):
     """Whether `carried` differs from `decided` only by the one drawer change the stages may write: a way_object row given to a ringed gem
-    (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer), or to a model whose own leaf
+    (bake/ways/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer), or to a model whose own leaf
     is the way's door (set_walls(), FIX.934: drawer "model:<space>" and by.drawer MODEL_LEAF_BY, the table tools/model_doors.py measured)."""
     if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith("model:"):
         return False
@@ -80,7 +80,7 @@ def free_framed(carried):
 
 
 def unstaged(row, cut=None, shells=(), free=None):
-    """`row` less the fields the side stage writes (bake/way_records.py set_walls()): each face's `wall` and `window.depth`, and `leaf.hinge`
+    """`row` less the fields the side stage writes (bake/ways/way_records.py set_walls()): each face's `wall` and `window.depth`, and `leaf.hinge`
     (FIX.907, fact face.wall); for a way with no doorway piece the cut it made (FIX.922 slice 2, fact way.side_opening: the row's `opening`,
     each window's width and height, the leaf's size and opening). All else is carried unchanged."""
     out = json.loads(json.dumps(row))

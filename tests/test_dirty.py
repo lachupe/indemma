@@ -1,4 +1,4 @@
-"""bake/dirty.py: the dirty set of a step (cursor, code key, skip, one transaction, the guard).
+"""bake/shared/dirty.py: the dirty set of a step (cursor, code key, skip, one transaction, the guard).
 
     python3 -m unittest tests.test_dirty
 """
@@ -9,8 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import store as store_mod  # noqa: E402
-from bake.dirty import ALL, Dirty  # noqa: E402
+from bake.shared import store as store_mod  # noqa: E402
+from bake.shared.dirty import ALL, Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 
@@ -111,7 +111,7 @@ if __name__ == "__main__":
 
 
 class TransformerSkip(unittest.TestCase):
-    """A transformer (bake/transform.py SKIPPABLE) computes nothing when none of its input kinds changed."""
+    """A transformer (bake/inputs/transform.py SKIPPABLE) computes nothing when none of its input kinds changed."""
 
     def setUp(self):
         from unittest import mock
@@ -123,7 +123,7 @@ class TransformerSkip(unittest.TestCase):
 
     def test_a_transformer_skips_when_no_input_changed(self):
         from unittest import mock
-        from bake import transform
+        from bake.inputs import transform
 
         class T:
             NAME, INPUTS, OUTPUT, REACH, SKIPPABLE = "tt", ("k",), "o", transform.WHOLE_MAP, True

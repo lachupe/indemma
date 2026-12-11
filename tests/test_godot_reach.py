@@ -1,4 +1,4 @@
-"""BAKE.10 C3, G1: the Godot steps' reach (bake/manifest.py godot_reach(): class names, extends, preload and load at every level) and
+"""BAKE.10 C3, G1: the Godot steps' reach (bake/shared/manifest.py godot_reach(): class names, extends, preload and load at every level) and
 its guard. A script in the reach that loads a script by a computed path cannot be followed, so the reach would miss code the steps run:
 such a load must be on ALLOWED, with the reason it loads no script.
 
@@ -15,7 +15,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import manifest  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 # Dynamic loads in the reach, by file: models, textures, shaders, JSON and scene pieces of assets/ and data/ (no script is loaded by a
 # path the code computes: scripts are named by class_name or a literal, which the reach follows). A new file here needs a reason.
@@ -94,9 +95,9 @@ class Reach(unittest.TestCase):
         self.assertTrue(reach - direct)
 
     def test_the_kinds_are_apart(self):
-        self.assertEqual(manifest.kind_of_path("bake/ground/ground_ways.gd"), "godot")
-        self.assertEqual(manifest.kind_of_path("tools/world_bake.py"), "bake")
-        self.assertEqual(manifest.kind_of_path("src/runtime/hud/hud.gd"), "not")
+        self.assertEqual(bake_inputs.kind_of_path("bake/ground/ground_ways.gd"), "godot")
+        self.assertEqual(bake_inputs.kind_of_path("tools/world_bake.py"), "bake")
+        self.assertEqual(bake_inputs.kind_of_path("src/runtime/hud/hud.gd"), "not")
 
 
 class Guard(unittest.TestCase):

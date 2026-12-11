@@ -19,7 +19,7 @@ A side qualifies (candidates()):
     9: the rims once drawn as strips only), its walks kept as solved;
   - PF_WORD_CLIFFS=off leaves them all out.
 Laid (lay()):
-  - the foot line just inside the room's cell edge (FOOT_IN), wandering along the side as the natural face line (bake/face_line.py: the
+  - the foot line just inside the room's cell edge (FOOT_IN), wandering along the side as the natural face line (bake/land/face_line.py: the
     one line the room across and the side round the corner read too);
   - beyond it the land is the room's floor at the side plus the fact's height (up) or minus it (down), held for DEPTH units, then
     falling back toward the land at BACK a unit over BACK_REACH (no wall with a straight back); the height eases off past the side's
@@ -28,7 +28,7 @@ Laid (lay()):
     walk (kept as solved, eased over EASE points); a room standing beyond within the held depth that is not over the top (under the
     foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
     or more: the wall is then a FIN (FEAT.91 package 9), rising at the side, held for the gap less FIN_KEEP, falling back toward the
-    room beyond at ROCK_FALL a unit (bake/mountain.py's rock masses'), its top broken by the crags; and where every room beyond
+    room beyond at ROCK_FALL a unit (bake/mountain/field.py's rock masses'), its top broken by the crags; and where every room beyond
     an up wall stands TURN_LEAST or more under its foot the wall is laid as the step down to them, a drop behind a cut (MAPEDIT.107,
     15248 Crevice in the Pass);
   - a cut on every edge the foot line crosses where the land steps CUT_LEAST or more, crossing at the line's own place.
@@ -44,10 +44,13 @@ import numpy as np
 import massifs as ms
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
-from bake.common import env  # noqa: E402
-from bake import land_codecs, side_record  # noqa: E402
+from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
+from bake.shared.land_samples import load_fine  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
+from bake.shared.common import env  # noqa: E402
+from bake.side_plan import side_record
+from bake.shared import land_codecs  # noqa: E402
 
 KINDS = ("cliff", "cliffs", "wall", "rock_wall", "precipice", "escarpment", "scarp")
 SOURCES = ("hand", "reading")
@@ -76,7 +79,7 @@ GRID_KEEP = 1.5             # points either side of the straight line between tw
                             # grid_walked_cliffs walks it, not the walk's tube)
 FIN_GAP = 6.0               # units between the foot line and a room's stand area beyond, at the least, for a wall to stand as a fin
 FIN_KEEP = 4.0              # units a fin's held top stops short of the room beyond's stand area
-ROCK_FALL = 2.0             # units a unit a fin falls back toward the room beyond (bake/mountain.py ROCK_FALL)
+ROCK_FALL = 2.0             # units a unit a fin falls back toward the room beyond (bake/mountain/field.py ROCK_FALL)
 FIN_CRAG = 1.5              # units of the crags' noise on a fin's held top (no level crest)
 
 
@@ -392,7 +395,7 @@ def lay_on(st, h, share):
             return None, None, row
         row["fin"] = {"beyond": there, "gap": round(gap, 1)}
         fin_gap = gap
-        from bake.mountain import crags          # the one source of broken rock (x east, z south)
+        from bake.mountain.field import crags          # the one source of broken rock (x east, z south)
         crag = FIN_CRAG * crags(ex * 16.0, -ny * 16.0)
         lift = (fin_lift(o, hgt, depth, gap) + crag * (o >= 0.0)) * taper
         target = np.maximum(hd, base + lift)
@@ -431,7 +434,7 @@ def lay_on(st, h, share):
     if blades and set_in:
         # a hand's wall stands: the strip it would leave goes down to its higher side instead (surface_blades.unblade(); 15248's west,
         # HS.42's face turned into the drop to 15167, left one blade point and was skipped, the trial landing of 2026-10-26)
-        from bake.surface_blades import unblade
+        from bake.surface.surface_blades import unblade
         new = unblade(new, st.keep | stand, BLADE_DROP, BLADE_WIDTH).astype(new.dtype)
         blades = int((blade_mask(new) & ~blade_mask(hd)).sum())
     if blades:
@@ -469,8 +472,8 @@ def lay_on(st, h, share):
 
 def report_path():
     """Where apply() writes word_cliffs.json (the sides, cut or skipped and why): a report nothing reads back, so not in the world
-    folder (whose files are the world pack's, bake/manifest.py pack_files('world')) but the bake's reports (store_paths.reports())."""
-    from bake import paths as store_paths
+    folder (whose files are the world pack's, bake/shared/manifest.py pack_files('world')) but the bake's reports (store_paths.reports())."""
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.reports("world-bake"), "word_cliffs.json")
 
 
@@ -482,32 +485,32 @@ def write_report(path, rows):
 
 
 def apply(sides, world, say=print):
-    """Every strong side on the world folder's land, in place. `world`: its path or a WorldFolder (bake/world_io.py; the planes stage's,
+    """Every strong side on the world folder's land, in place. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's,
     held)."""
-    from bake.world_io import as_folder, read_raster
+    from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     if world.exists("word_cliffs.json"):                # where the report was written until 2026-10-22
         world.remove("word_cliffs.json")
     if not sides:
         return {"sides": 0}
     path = report_path()
-    from bake import planes_faces as pf
+    from bake.planes import planes_faces as pf
     meta = world.load("world.json")
-    fine = np.array(pf.sc.load_fine(world)).astype(np.float32)
+    fine = np.array(load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]
     cuts = read_raster(world, cspec).copy()
     rspec = meta["surface"]["rock"]
     rock = read_raster(world, rspec, np.uint8, 2).copy()
     heights = world.load("heights.json")
     # the world's water, the sea's included (the tiles' keep holds only their own reaches): kept as it is, a point round it too
-    wet = pf.sc.water_surface(world, fine) > fine + 0.05
+    wet = water_surface(world, fine) > fine + 0.05
     if world.exists("sea_mask.json"):
         sm = world.load("sea_mask.json")
         sea = read_raster(world, sm) > 0
         k = fine.shape[0] // sm["height"]
         wet |= np.repeat(np.repeat(sea, k, 0), k, 1)[:fine.shape[0], :fine.shape[1]]
     cores = [(str(k), tuple(int(v) for v in r["core"])) for k, r in heights["rooms"].items() if len(r.get("core") or ()) == 4]
-    surface = pf.sc.surface_of(world)
+    surface = surface_of(world)
     corridors = surface["corridor_rows"] if surface else []
     rows = []
     counts = collections.Counter()

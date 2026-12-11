@@ -687,14 +687,16 @@ func settle_heights() -> void:
 			view.rest_on(height)
 	settle_player(own)
 
+var stand_player: Callable = Callable()
+
 func settle_player(own: EntityView) -> void:
-	if player == null or not is_instance_valid(player):
+	if player == null or not is_instance_valid(player) or not stand_player.is_valid():
 		return
 	var standing: EntityView = own if own != null else player
 	if not standing.is_inside_tree() or standing.moving():
 		return
-	var at: Vector3 = standing.global_position
-	var height: float = parent_space(standing, Vector3(at.x, ground_field().stand_y(at.x, at.z, at.y, at.y), at.z)).y
+	var stood: Vector3 = stand_player.call(standing.global_position)
+	var height: float = parent_space(standing, stood).y
 	if absf(height - standing.position.y) > 0.005:
 		standing.rest_on(height)
 

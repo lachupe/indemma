@@ -1,4 +1,4 @@
-"""A sea cliff stands over the water at its foot (FIX.597, FIX.617): bake/sea_cliffs.py rows() gives the story's solve an inequality
+"""A sea cliff stands over the water at its foot (FIX.597, FIX.617): bake/land/sea_cliffs.py rows() gives the story's solve an inequality
 from each cliff top's room to the room of water across its sea-cliff side, SEA_CLIFF_LEAST (SEA_CLIFF_LOW where the words say a low cliff),
 more where the water stands under the sea's level."""
 import os
@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import sea_cliffs  # noqa: E402
+from bake.land import sea_cliffs  # noqa: E402
 
 
 def room(x, y, terrain, desc=""):

@@ -325,17 +325,19 @@ static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dicti
 	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, catalogue, direction)
 
 static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
-	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
+	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
+	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownExits.far_end(catalogue, view.id, "up")): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
 	if hidden and direction != "down": return
-	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
+	var border: bool = anchor.has("border")
+	var place: Dictionary = {} if border else WayMouth.cover(WayMouth.stamped(view, direction, anchor), direction)
+	if not border and place.is_empty(): return
 	var hatch := Node3D.new()
 	hatch.name = "Hatch_" + direction
 	view.add_child(hatch)
-	var place: Dictionary = WayMouth.cover(WayMouth.stamped(view, direction, anchor), direction)
-	if anchor.has("border"):
+	if border:
 		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
@@ -636,7 +638,7 @@ static func grown_model_rect(layout: MapLayout, space: StringName, into: Transfo
 
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if anchor.is_empty() or anchor.has("ground_way") or WayShape.arrow_only(anchor):
+	if not WayShape.drawn_room_end(anchor):
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()

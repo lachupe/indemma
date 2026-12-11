@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.cave_shell import aprons, mesh, tone
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 
 BED_HEIGHT = 1.35     # units from one bed of stone to the next
 STREAK_FROM = 0.62    # how rare a mineral streak is

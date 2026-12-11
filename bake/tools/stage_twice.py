@@ -12,11 +12,12 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake import touched  # noqa: E402
-from bake.grid import CELL_UNITS, FINE  # noqa: E402
-from bake.planes_keep import MARGIN_CELLS  # noqa: E402
-from bake.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
-from bake.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
+from bake.shared import paths, touched  # noqa: E402
+from bake.shared.store import Tx  # noqa: E402
+from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
+from bake.planes.planes_keep import MARGIN_CELLS  # noqa: E402
+from bake.surface.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
+from bake.shared.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
 
 STAGES = ("land", "world")
 
@@ -89,22 +90,17 @@ def ledge_report(world):
             planes = json.load(handle)
         tiles = [t for t in planes.get("tiles", []) if t.get("cells")]
         cells_of = [tuple(t["cells"]) for t in tiles]
-        seconds = [float(t.get("seconds") or 0.0) for t in tiles]
         for margin in (0, MARGIN_CELLS):
             grown = [touched.grow(touched._ledge_rect(x, box), margin) for x in ledges if x.get("course")]
             met = sorted(set(touched.planes_tiles(grown, cells_of, box)))
-            lines.append("  planes tiles a course's rectangle grown by %d cells meets: %d of %d (%.0f %%), %.1f of %.1f tile seconds (%.0f %%)" % (
-                margin, len(met), len(tiles), 100.0 * len(met) / max(len(tiles), 1), sum(seconds[k] for k in met), sum(seconds),
-                100.0 * sum(seconds[k] for k in met) / max(sum(seconds), 1e-9)))
-        timing = planes.get("timing") or {}
-        lines.append("  the planes stage that wrote this folder: %.1f s; %s" % (
-            float(planes.get("seconds") or 0.0), ", ".join("%s %.1f" % kv for kv in sorted(timing.items(), key=lambda kv: -kv[1]))))
+            lines.append("  planes tiles a course's rectangle grown by %d cells meets: %d of %d (%.0f %%)" % (
+                margin, len(met), len(tiles), 100.0 * len(met) / max(len(tiles), 1)))
     return lines
 
 
-def stage_kinds(db):
+def stage_kinds(tx):
     pairs = collections.defaultdict(dict)
-    for (kind,) in db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"):
+    for kind in tx.live_kinds():
         parts = kind.split(".")
         for at, part in enumerate(parts):
             if part in STAGES:
@@ -115,11 +111,12 @@ def stage_kinds(db):
 
 def store_report(path):
     db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    tx = Tx(db, 0)
     try:
         lines = []
-        codes = dict(db.execute("SELECT name, code FROM step"))
-        for name, kinds in sorted(stage_kinds(db).items()):
-            held = {stage: dict(db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))) for stage, kind in kinds.items()}
+        codes = tx.step_codes()
+        for name, kinds in sorted(stage_kinds(tx).items()):
+            held = {stage: tx.live_hashes(kind) for stage, kind in kinds.items()}
             land, world = held["land"], held["world"]
             both = set(land) & set(world)
             same = sum(1 for key in both if land[key] == world[key])
@@ -141,10 +138,9 @@ def main(argv=None):
     parser.add_argument("path", nargs="?", default=None)
     args = parser.parse_args(argv)
     if args.what == "ledges":
-        from bake.common import PROJECT
-        lines = ledge_report(args.path or os.path.join(PROJECT, "data", "world"))
+        lines = ledge_report(args.path or os.path.join(paths.ROOT, "data", "world"))
     else:
-        from bake.store import store_path
+        from bake.shared.store import store_path
         lines = store_report(args.path or store_path())
     print("\n".join(lines))
     return 0

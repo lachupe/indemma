@@ -39,7 +39,7 @@ class Fixture(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.put("src/grid.gd", "const LEVEL: float = 4.6\n")
         self.put("bake/frame.py", "STOREY = 4.6  # Grid.LEVEL\n")
-        self.put("bake/keys.py", "def key_of(room):\n    return room\n")
+        self.put("bake/shared/keys.py", "def key_of(room):\n    return room\n")
         self.put("src/room_key.gd", "static func of(room):\n\treturn room\n")
         self.put("tests/test_keys.py", "")
         self.storey = {"pattern": r"^\s*(const\s+)?[A-Z_]*(STOREY|LEVEL)\b[^=\n]*=\s*4\.6\b", "allow": ["src/grid.gd"],
@@ -68,13 +68,13 @@ class Fixture(unittest.TestCase):
         self.assertIn("src/grid.gd:LEVEL", found[0])
 
     def test_a_known_copy_deleted_must_leave_the_list(self):
-        self.put("bake/frame.py", "from bake.grid import LEVEL_HEIGHT\n")
+        self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
         found = facts.problems(self.root, self.registry(row(forbid=[self.storey])))
         self.assertEqual(found, ["grid.numbers: bake/frame.py is listed as a known copy but holds none any more: "
                                  "take it off `known`"])
 
     def test_a_mirror_needs_its_parity_test(self):
-        mirror = {"file": "bake/keys.py", "of": "src/room_key.gd", "parity": ""}
+        mirror = {"file": "bake/shared/keys.py", "of": "src/room_key.gd", "parity": ""}
         found = facts.problems(self.root, self.registry(row(id="room.key", mirrors=[mirror])))
         self.assertTrue(any("has no parity test" in line for line in found))
         mirror["parity"] = "tests/test_keys.py"
@@ -86,8 +86,8 @@ class Fixture(unittest.TestCase):
         self.assertIn("names key_for, which the file no longer has", found[0])
 
     def test_a_planned_owner_only_on_an_open_row(self):
-        self.assertEqual(len(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py")))), 1)
-        self.assertEqual(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py", state="open"))), [])
+        self.assertEqual(len(facts.problems(self.root, self.registry(row(owner="planned: bake/side_pieces/support.py")))), 1)
+        self.assertEqual(facts.problems(self.root, self.registry(row(owner="planned: bake/side_pieces/support.py", state="open"))), [])
 
     def test_a_file_that_says_it_copies_a_rule_is_registered_or_red(self):
         self.put("bake/street.py", "# the same rule as MaterialRule.street_floor()\n")
@@ -102,9 +102,9 @@ class Fixture(unittest.TestCase):
         self.assertTrue(any("over the ceiling" in line for line in facts.problems(self.root, data)))
 
 
-DIFF_ONE_SIDE = """diff --git a/bake/keys.py b/bake/keys.py
---- a/bake/keys.py
-+++ b/bake/keys.py
+DIFF_ONE_SIDE = """diff --git a/bake/shared/keys.py b/bake/shared/keys.py
+--- a/bake/shared/keys.py
++++ b/bake/shared/keys.py
 @@ -2 +2 @@
 -    return room
 +    return room.strip()
@@ -123,13 +123,13 @@ class Handover(Fixture):
     def setUp(self):
         super().setUp()
         self.data = self.registry(
-            row(id="room.key", mirrors=[{"file": "bake/keys.py", "of": "src/room_key.gd", "parity": "tests/test_keys.py"}]),
+            row(id="room.key", mirrors=[{"file": "bake/shared/keys.py", "of": "src/room_key.gd", "parity": "tests/test_keys.py"}]),
             row(forbid=[self.storey]))
 
     def test_one_side_of_a_mirror_changed_alone_is_refused(self):
         found = facts.refusals(self.data, DIFF_ONE_SIDE, "Keys: strip\n", self.root)
         self.assertEqual(len(found), 1)
-        self.assertIn("bake/keys.py changed and src/room_key.gd did not", found[0])
+        self.assertIn("bake/shared/keys.py changed and src/room_key.gd did not", found[0])
 
     def test_a_mirror_checked_line_lets_it_through(self):
         self.assertEqual(facts.refusals(self.data, DIFF_ONE_SIDE,
@@ -145,8 +145,8 @@ class Handover(Fixture):
                                         "x\n\nDuplicate-touched: grid.numbers: step 4 deletes it next\n", self.root), [])
 
     def test_a_known_copy_deleted_is_no_refusal(self):
-        self.put("bake/frame.py", "from bake.grid import LEVEL_HEIGHT\n")
-        deleted = DIFF_COPY_PATCHED.replace("+STOREY = 4.6  # Grid.LEVEL", "+from bake.grid import LEVEL_HEIGHT")
+        self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
+        deleted = DIFF_COPY_PATCHED.replace("+STOREY = 4.6  # Grid.LEVEL", "+from bake.shared.grid import LEVEL_HEIGHT")
         self.assertEqual(facts.refusals(self.data, deleted, "frame: import the storey\n", self.root), [])
 
     def test_a_known_file_changed_elsewhere_is_no_refusal(self):

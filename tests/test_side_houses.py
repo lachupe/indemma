@@ -1,4 +1,4 @@
-"""A settlement's own side on the open land (FEAT.271 step 1b, bake/side_houses.py) on synthetic maps: rules any correct map satisfies.
+"""A settlement's own side on the open land (FEAT.271 step 1b, bake/side_pieces/side_houses.py) on synthetic maps: rules any correct map satisfies.
 
 The contract: no kit module (a wall kit's, a cave kit's or a wall look's piece) is laid on a side of a room of the open land whose cause is a town's
 own side (KitFace's `town`); the side is a row of house models, the town wall's modules, the words' course, or nothing.
@@ -10,12 +10,12 @@ import unittest
 
 import numpy as np
 
-from bake import city_ring as cr
-from bake import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_houses as sh
-from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import city_ring as cr
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_houses as sh
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
 from tests.test_side_kits import closed, ground_of, room, stone
 
 KIT_DIRS = ("kit:wallkits/", "kit:cavekit/", "kit:dungeonkit/", "kit:look/")       # the kit modules (side_kits.file_of(), PACKS)
@@ -38,7 +38,7 @@ def village(text="This village is formed by little houses of hobbits.", across_t
 
 def laid(rooms, edges, ground, area="the Shire"):
     """tests.test_side_kits.laid() with the rooms' area (world["town_edge"], side_city.town_edges()): the people of a row (ADR 0126)."""
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"], world["town_edge"] = {}, ({r: area for r in rooms}, {})
     composed = sc.compose(world, edges)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -69,7 +69,7 @@ class Decide(unittest.TestCase):
         rooms, edges = village(across_text="High walls rise up in the north.")
         self.assertEqual(sh.what(self.world(rooms), edges[0]), sh.WALL_COURSE)
         self.assertEqual(sh.decide(self.world(rooms), edges[0]), sh.WALL_COURSE)     # the land's wall course, never the ring's modules (ring_inner)
-        from bake import side_compose as sc
+        from bake.side_pieces import side_compose as sc
         self.assertIn(sh.WALL_COURSE, sc.CATALOGUE)
 
     def test_the_sides_own_course_ruins_and_else_open(self):

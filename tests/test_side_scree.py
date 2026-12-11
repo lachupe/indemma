@@ -8,16 +8,16 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_pieces as sp
-from bake import side_scree as scree
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_scree as scree
 from tests.test_side_pieces import border, flat_ground, land
 
 
 def side(ground):
     rooms, edges = border("FIELD", "", 1)
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"] = {}
     composed = sc.compose(world, edges)
     key = edges[0]["key"]      # g0's north side, on y = 8
@@ -46,7 +46,7 @@ class Compose(unittest.TestCase):
         rooms = {"g%d" % x: {"x": x, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "floor": 10.0,
                              "text": "To the north a stone wall makes further travel impossible."} for x in range(4)}
         edges = [dict(sc_closed(r, "north"), coarse="ridge:x") for r in rooms] + [sc_closed(r, "south") for r in rooms]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         result = sc.compose(world, edges)
         rec = result["sides"]["g1:north|"]
@@ -59,7 +59,7 @@ class Compose(unittest.TestCase):
     def test_a_level_ridge_side_lays_its_own_kind_and_a_rise_keeps_the_scree(self):
         rooms = {"g%d" % x: {"x": x, "y": 0, "z": 0, "terrain": "FIELD", "region": "r", "floor": 10.0, "text": ""} for x in range(4)}
         edges = [dict(sc_closed(r, "north"), coarse="ridge:x") for r in rooms] + [sc_closed(r, "south") for r in rooms]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": {k: (dict(r, fine="scree", fine_open="drystone_wall") if "coarse" in r else r) for k, r in composed["sides"].items()},

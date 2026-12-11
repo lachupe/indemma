@@ -1,6 +1,6 @@
-"""The cave shell's task store (bake/cave_shell/step.py, bake/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
-bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and the key names every data file the step's modules read
-when they are imported (a task cannot record those).
+"""The cave shell's task store (bake/cave_shell/step.py, bake/shared/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
+bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and the key names every data file the step's
+modules read when they are imported (a task cannot record those).
 
     python3 -m pytest tests/test_cave_shell_store.py
 """
@@ -18,10 +18,10 @@ sys.path.insert(0, ROOT)
 from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
 
 
-def bake(folder, name, frames, jobs="2", **env):
+def bake(folder, name, frames, jobs="2", edges=EDGES, **env):
     out = os.path.join(folder, name)
     os.makedirs(out)
-    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", EDGES, "--jobs", jobs], cwd=ROOT, check=True,
+    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", edges, "--jobs", jobs], cwd=ROOT, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONHASHSEED="0", **env))
     counts = re.search(r"(\d+) tasks read back from the store, (\d+) baked", done.stdout)
     return [open(os.path.join(out, file), "rb").read() for file in ("cave_shell.bin", "play_zones_cave.json")], counts and tuple(map(int, counts.groups()))

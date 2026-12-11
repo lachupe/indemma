@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the game's surface ranks, src/shared/map/height/surface_rank.gd (class SurfaceRank), from bake/surface_rank.py (FIX.796 step 4).
+"""Writes the game's surface ranks, src/shared/map/height/surface_rank.gd (class SurfaceRank), from bake/shared/surface_rank.py (FIX.796 step 4).
 
   tools/gen_surface_rank.py            write the file
   tools/gen_surface_rank.py --check    exit 1 where the file differs from what the module makes
@@ -11,7 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
-from bake import surface_rank as sr  # noqa: E402
+from bake.shared import surface_rank as sr  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "shared", "map", "height", "surface_rank.gd")
 

@@ -16,8 +16,8 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake.surface_recipe import G_WALK  # noqa: E402
-from bake.water_shape import water_core_mask  # noqa: E402
+from bake.shared.surface_recipe import G_WALK  # noqa: E402
+from bake.water.water_shape import water_core_mask  # noqa: E402
 
 
 def cell(x, y):
@@ -113,7 +113,7 @@ class WaterRound(unittest.TestCase):
 
 class ChannelWander(unittest.TestCase):
     def test_a_river_in_a_row_is_no_band_of_one_width(self):
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         half = np.full((8, 64), 4.0)
         bank = np.full((8, 64), 0.6)
         out = pf.channel_half(half, bank, 1260, 3160)

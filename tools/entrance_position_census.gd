@@ -123,7 +123,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 					row["inset"] = snappedf(float(shown.get_meta("inset")), 0.01)
 				row["bucket"] = bucket_of(row)
 				# A seated mouth stands in the face the bake raised behind the side, its pocket of floor laid from the line to it
-				# (bake/mouth_land.py: the seat's `out`): set back, not outside, up to SET_BACK past the line.
+				# (bake/planes/mouth_land.py: the seat's `out`): set back, not outside, up to SET_BACK past the line.
 				if row["bucket"] == "outside" and row.has("inset") and float(row["off"]) <= SET_BACK and absf(float(row["aside"])) <= float(row["half"]):
 					row["bucket"] = "set_back"
 			made.free()

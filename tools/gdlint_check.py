@@ -46,7 +46,7 @@ def tool(name: str) -> str | None:
         return override
     try:
         sys.path.insert(0, str(ROOT))
-        from bake.paths import storage  # the machine's storage folder, beside the checkouts
+        from bake.shared.paths import storage  # the machine's storage folder, beside the checkouts
 
         candidate = Path(storage()) / "tools" / "dev-venv" / "bin" / name
         if candidate.is_file():

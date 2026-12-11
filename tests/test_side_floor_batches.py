@@ -1,5 +1,5 @@
 """The side stage's batched readings (FEAT.517 round 2, worker E) give the answers of the one-at-a-time readings they replace:
-side_pieces.ways_land_bad() is side_checks.way_land_bad() of each way, side_small.under_mouth() by its point index is the scan over every
+side_pieces.ways_land_bad() is way_clear.way_land_bad() of each way, side_small.under_mouth() by its point index is the scan over every
 mouth, side_city.gem_keys() by each gem's box is the scan over every edge."""
 import math
 import os
@@ -11,8 +11,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_checks as chk, side_city, side_pieces as sp, side_small as sm  # noqa: E402
-from bake.grid import CELL_UNITS, FINE  # noqa: E402
+from bake.side_pieces import way_clear
+from bake.side_pieces import side_city, side_small as sm
+from bake.side_pieces import side_pieces as sp  # noqa: E402
+from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
 
 
 class Batches(unittest.TestCase):
@@ -27,7 +29,7 @@ class Batches(unittest.TestCase):
                 ways["w%d" % i] = {"cx": rng.uniform(0, 150), "cy": rng.uniform(0, 140), "ax": math.cos(a), "ay": math.sin(a), "hl": rng.uniform(0.0, 9.0)}
             got = sp.ways_land_bad(ground, ways)
             for k, w in ways.items():
-                self.assertEqual(got[k], chk.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]), k)
+                self.assertEqual(got[k], way_clear.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]), k)
 
     def test_under_mouth_is_the_scan(self):
         rnd = random.Random(3)
@@ -56,14 +58,14 @@ class Batches(unittest.TestCase):
         edges[5]["kit_b"] = {"built": True}
         gems = [({(2, 2), (2, 3), (3, 3)}, {"r2_2"}), ({(8, 8)}, set()), (set(), {"r10_1"})]
         world = {"rooms": rooms, "gem_sides": gems}
-        from bake import coarse_bodies as cb
+        from bake.coarse_plan import plan_world as pw
         want = set()
         for cells, members in gems:
             want |= {e["key"] for e in edges if e.get("a") in members or e.get("b") in members}
             for e in edges if cells else ():
                 if any((e.get("kit_" + k) or {}).get("built") for k in ("a", "b") if e.get(k) and e.get(k) not in members):
                     continue
-                p, q = cb.corners_of(rooms[e["a"]], e["dir_a"])
+                p, q = pw.corners_of(rooms[e["a"]], e["dir_a"])
                 c = CELL_UNITS
                 if side_city.along_dist(cells, p[0] * c - c / 2, p[1] * c - c / 2, q[0] * c - c / 2, q[1] * c - c / 2, side_city.GEM_MARGIN) <= side_city.GEM_MARGIN:
                     want.add(e["key"])

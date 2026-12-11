@@ -1,16 +1,16 @@
 """FIX.795 (steps 1 and 2): every way up or down is placed ONCE, by the rules (WayRules, run by bake/steps/bake_ways.gd), into the way records
-(data/world/ways.json.gz); the game and the bake's Python stages read them (WayRecords, bake/way_records.py). Forbidden, ratchet 0 (principle
+(data/world/ways.json.gz); the game and the bake's Python stages read them (WayRecords, bake/ways/way_records.py). Forbidden, ratchet 0 (principle
 1: one system, the old paths deleted):
 
   - src/runtime calling the rules (WayRules, GroundWays.plan(), RoomWays' placing functions, the plate search);
   - any GDScript but WayRules calling the rules' entry (WayRules.placed_ways/placed_own) other than the bake's step and the dispatcher
     RoomLayout.placed_ways();
-  - a second reader of the records file (WayRecords and bake/way_records.py are the two: one per language);
+  - a second reader of the records file (WayRecords and bake/ways/way_records.py are the two: one per language);
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
   - the old records: the shell header's `ways`, the plates' `openings`, CaveShellFile.way_spot(), RoomGround.opening_spot().
 
 And the records rules (on made-up records): an end's footprint and a way down's opening follow its spot, laid in plan only through the
-room's frame (bake/way_records.py RoomFrame, FIX.905).
+room's frame (bake/ways/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
@@ -23,7 +23,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import way_records  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 
 RULES = "bake/ways/way_rules.gd"
 DISPATCH = "bake/layout/room_layout.gd"
@@ -70,9 +70,9 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/ways/way_records.py", "bake/shared/manifest.py", "bake/shared/godot_variant.py"))
                  + hits("tools", ".py", name))
-        self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/way_records.py read the records (by NAME, path_in())")
+        self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/ways/way_records.py read the records (by NAME, path_in())")
 
     def test_python_places_no_way(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
@@ -128,10 +128,10 @@ class Records(unittest.TestCase):
 
     def test_a_way_shape_is_laid_in_plan_only_through_the_room_frame(self):
         """FIX.905: a record's spot is in its room's own frame, stretched over the room's rectangle, its shape at the room's scale; the
-        Python readers lay a shape in plan only through bake/way_records.py (RoomFrame, placed()). No other module reads the shape's
+        Python readers lay a shape in plan only through bake/ways/way_records.py (RoomFrame, placed()). No other module reads the shape's
         offsets (the old `cx + x0` reading, unstretched, cut 104839's opening 4.1 off its rope)."""
         keys = re.compile(r"[\"'](footprint_off|opening_off|arrow_off)[\"']")
-        skip = ("bake/way_records.py",)
+        skip = ("bake/ways/way_records.py",)
         self.assertEqual(hits("bake", ".py", keys, skip) + hits("tools", ".py", keys, skip), [])
 
     def folder(self, ends, seated, heights=None):
@@ -165,7 +165,7 @@ class Records(unittest.TestCase):
         self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}})
         self.assertEqual(kept(doc), before)
         self.assertEqual(said, ["way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"])
-        from bake import godot_variant
+        from bake.shared import godot_variant
         self.assertTrue(godot_variant.twin_holds(way_records.path_in(folder)))
 
     def test_every_drawn_end_takes_its_height_from_the_final_land(self):
@@ -190,6 +190,30 @@ class Records(unittest.TestCase):
         folder = self.folder(ends, {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
         with self.assertRaises(ValueError):
             way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+
+
+class StoredEnds(unittest.TestCase):
+    def stored(self):
+        world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
+        path = way_records.path_in(world)
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        return way_records.ends(way_records.read(path))
+
+    def test_every_drawn_end_carries_what_its_readers_need(self):
+        from bake.grid import LEVEL_HEIGHT
+        missing = []
+        for k, direction, end in self.stored():
+            if end.get("ground") or end.get("arrow") or not end.get("way"):
+                continue
+            reach = end.get("reach")
+            if not isinstance(reach, (int, float)) or not 0.0 < reach <= 2.0 * LEVEL_HEIGHT or not end.get("foot_by"):
+                missing.append("%s %s (%s, placed by %s)" % (k, direction, end.get("way"), end.get("placed_by")))
+        self.assertEqual(missing, [], "a drawn end (WayHeights.drawn()) carries its reach and foot_by; arrows and ways over the ground carry none")
+
+    def test_a_linked_end_names_its_column(self):
+        lost = ["%s %s" % (k, d) for k, d, end in self.stored() if end.get("placed_by") == "linked" and not end.get("column")]
+        self.assertEqual(lost, [])
 
 
 if __name__ == "__main__":

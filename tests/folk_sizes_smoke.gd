@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A storey's and a door's height by people (ADR 0215): one file, data/folk_sizes.json, read by FolkSize here and bake/folk.py in the
+# A storey's and a door's height by people (ADR 0215): one file, data/folk_sizes.json, read by FolkSize here and bake/inputs/folk.py in the
 # bake. Rules: the base is the wall kit's storey and the roof's rise; every row has a door least under most and k over 0; a word the
 # file names reads its row; an unknown folk reads the default row; the hobbit house rule reads the hobbit row.
 

@@ -1,0 +1,6 @@
+{
+ "what": "MAPEDIT.1346 (the user, 2026-12-01: \"The door is a flying black square piece of unknown material\"): pieces of a way's frame in data/world/side_pieces.bin (roles frame, lintel, mouth) that do not stand by themselves on the ground (a post, a stone block, a rock, a step, a cobble) and are not a lintel: the dark recess sheet side_frame.frame_pieces() laid in a rock face's course, untextured black with no face round it. First count 28 on the world of 2da5f9ba54 (frame 'recess', 14677:north|14679:south among them); the side stage lays none since fix/flying-doors, so the next bake reads 0; "recess" is no longer in side_pieces.MESHES nor SideDraw. It only falls; it rises only by the user's word.",
+ "most": {
+  "unheld": 0
+ }
+}

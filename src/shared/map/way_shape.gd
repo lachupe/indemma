@@ -61,14 +61,22 @@ const DECK_WIDTH: float = 7.0
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
-static func reach_of(anchor: Dictionary, _direction: String) -> float:
+static func drawn_room_end(anchor: Dictionary) -> bool:
+	return anchor.has("way") and not arrow_only(anchor) and not anchor.has("ground_way")
+
+static func reach_of(anchor: Dictionary, direction: String) -> float:
+	if not drawn_room_end(anchor) or not anchor.has(REACH):
+		push_error("WayShape.reach_of: %s %s end at %s toward %s has no room reach" % [
+			direction, anchor.get("way", ""), anchor.get("at", []), anchor.get("to", anchor.get("facing_to", ""))])
+		return NAN
 	return float(anchor[REACH])
 
 static func foot_of(anchor: Dictionary) -> float:
 	return point(anchor).y + float(anchor.get(FLOOR_RISE, 0.0))
 
 static func top_of(anchor: Dictionary, direction: String) -> float:
-	return foot_of(anchor) + (reach_of(anchor, direction) if direction == "up" else -reach_of(anchor, direction))
+	var height: float = reach_of(anchor, direction)
+	return foot_of(anchor) + (height if direction == "up" else -height)
 
 const FLOOR_RISE: String = "floor_rise"
 const REACH: String = "reach"
@@ -222,8 +230,10 @@ static func shell_cut(anchor: Dictionary) -> bool:
 	return bool(anchor.get("shell_cut", false))
 
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
-	if anchor.has("ground_way"):
+	if anchor.has("ground_way") and not arrow_only(anchor):
 		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
+	if not drawn_room_end(anchor):
+		return {}
 	var size: Vector2 = size_of(anchor)
 	var back: float = size.y / 2.0
 	var kind: String = str(anchor.get("way", ""))

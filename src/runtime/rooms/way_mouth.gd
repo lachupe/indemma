@@ -8,7 +8,7 @@ extends RefCounted
 #
 # The ONE drawer of a way's end, from its record (WayShape.hole(), WayShape.mouth(), the material, the kind) and the room's finish:
 #   - natural (a cave, natural ground): an irregular dark opening round the floor's cut (ring(): the land's value noise (ValueHash.noise(),
-#     bake/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
+#     bake/shared/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
 #     straight edge; a broken ring of 5-9 stones of mixed size on its rim, open toward the side one walks in from;
 #   - rough (rock cut by hand, the Blue Mountains: the user, "likely hewn, very straight lines") and finished (built): the straight well
 #     with its kerb (Mesher.lining(), stair_edge(), frame());
@@ -33,7 +33,7 @@ const TOPS: String = "mouth_tops"
 const SEEDS: int = 8
 
 ## The ring: its edge stands CLEAR to CLEAR + BAND out from the floor's cut, by the value noise (ValueHash.noise()) the cave shell
-## wobbles its openings with in the bake (bake/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
+## wobbles its openings with in the bake (bake/shared/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
 ## it. Never nearer the cut than CLEAR (the lip covers every straight edge of the cut), never further than the record's opening and a
 ## little (the ring of a way by the room's side stays in the room), and never along a line (no straight lines in nature).
 const CLEAR: float = 0.12
@@ -89,7 +89,7 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 
 static func cover(anchor: Dictionary, direction: String) -> Dictionary:
 	var place: Dictionary = WayShape.hatch(anchor, direction)
-	if direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
+	if place.is_empty() or direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
 		return place
 	var size: Vector2 = place["size"]
 	var centre: Vector3 = place["center"]

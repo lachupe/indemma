@@ -7,6 +7,7 @@ How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing
 Counts: fixing 96, gate 27, package 0, baking 0, shots 91, live 0, user 23 (237 in flight).
 Counts: fixing 98, gate 26, package 0, baking 0, shots 90, live 0, user 23 (237 in flight).
 Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 98, live 0, user 23 (246 in flight).
 
 ## fixing (96) — a worker is on it
 
@@ -145,7 +146,7 @@ none
 
 none
 
-## shots (96) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (98) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -172,6 +173,7 @@ none
 - [FIX.1052](../../docs/tasks/backlog/fixes/FIX.1052.md) Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1053](../../docs/tasks/backlog/fixes/FIX.1053.md) Main red: smial_roofs_smoke: turf lids come out thatch, shingles or s… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)
 - [FIX.1054](../../docs/tasks/backlog/fixes/FIX.1054.md) Main red: upper_storey_town_smoke: surround at storey 1 and 22047's e… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1067](../../docs/tasks/backlog/fixes/FIX.1067.md) Holes' lids lost their place's stated roof (cut 14): Rivendell's whit… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -242,6 +244,7 @@ none
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.59](../../docs/tasks/backlog/perf/PERF.59.md) Read-only map tests share one loaded world (a world product held for… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.61](../../docs/tasks/backlog/perf/PERF.61.md) A local change of the land requeues its own chunks (needs-verification, P2) — claude/heuristic-tu-f45c9c — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1006](../../docs/tasks/backlog/fixes/FIX.1006.md) Profile selector: the Role column says only "plays Idwar", repeating… (needs-verification, P3) — fix/1006-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1046](../../docs/tasks/backlog/fixes/FIX.1046.md) get_meta(name, null) logs an error when the meta is missing (settle e… (needs-verification, P3) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game

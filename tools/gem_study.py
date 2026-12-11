@@ -65,9 +65,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
-from bake import paths as store_paths  # noqa: E402
-from bake import map_seed  # noqa: E402
-from bake import mapxml  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 import claude_batch  # noqa: E402
 import gem_draft  # noqa: E402
 import gem_spec  # noqa: E402
@@ -87,7 +87,7 @@ SWEEP_FILES = ('docs/tasks/sockets/map-sweep.md', 'origin/docs/map-sweep:docs/ta
                'origin/docs/prominence:docs/tasks/sockets/prominence.md')
 PROMINENCE = ('docs/tasks/sockets/prominence.md', 'origin/docs/prominence:docs/tasks/sockets/prominence.md')
 USER_NOTES = os.path.join(STUDIES, 'user-notes.json')
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; metres a cell (the design note 4.2))
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; metres a cell (the design note 4.2))
 APRON = 0.5                 # metres each side
 FILL_MIN = 0.9              # the footprint's least share of the bed's room, per axis (rule 7)
 FILL_MAX = 1.02

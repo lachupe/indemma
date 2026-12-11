@@ -42,7 +42,8 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths, room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr
+from bake.shared import paths as store_paths  # noqa: E402
 
 COMPASS = ('north', 'east', 'south', 'west')
 UP = {'peak', 'high', 'raised'}
@@ -600,7 +601,7 @@ def write_doc(a):
     if os.path.isfile(log):
         with open(log, encoding='utf-8', errors='replace') as f:
             probe = ' '.join(line.strip() for line in f if line.startswith('proofreading_rules_probe:'))
-    from bake import map_seed
+    from bake.shared import map_seed
     sha = map_seed.file_digest(a.map, "sha1")
     by_verdict = collections.defaultdict(list)
     for c in classes:

@@ -1,4 +1,4 @@
-"""MAPEDIT.1089: a way into a space whose outside is a gem gets no doorway piece and no portal piece (bake/gem_fronts.py). Rules on a
+"""MAPEDIT.1089: a way into a space whose outside is a gem gets no doorway piece and no portal piece (bake/sockets/gem_fronts.py). Rules on a
 made-up edge table, no map:
   - a portal way into a gem-fronted space from one of the gem's rooms: its doorway a bare gap (no piece, no file), its portal piece "";
   - a portal way into a plain space, and one into a fronted space from a room not of the gem, keep both;
@@ -17,7 +17,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import gem_fronts, socket_bed, socket_fit  # noqa: E402
+from bake.sockets import gem_fronts, socket_bed, socket_fit  # noqa: E402
 
 DOORWAY = {"family": "worked", "file": "dungeonkit/gate", "kit": "", "piece": "gate"}
 

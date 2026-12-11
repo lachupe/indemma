@@ -3,7 +3,7 @@ extends RefCounted
 ## What grows and lies along a soft face of the land (FEAT.91 package 8; the user, 2026-10-25, on two photos of an eroded river
 ## cut bank and chalk sea cliffs: "Hollows, undercuts, hanging roots and scree ... This is almost the biggest win there"; the
 ## photos of 2026-10-23: pines on top, grass and bushes at the foot). A closed side that is a cliff is bordered by its face
-## (RoomBorders.cliff_side()); where the bake calls that face clay, sandstone, a cut bank or chalk (bake/face_kinds.py,
+## (RoomBorders.cliff_side()); where the bake calls that face clay, sandstone, a cut bank or chalk (bake/planes/face_kinds.py,
 ## heights.json `faces`), the room on top stands bushes, tufts and, on sandstone, a pine or two back from the crest, and the room
 ## at the foot its apron: scree on sandstone, a slump of stones and bushes on clay, pale shingle on chalk, grass and reeds by a cut
 ## bank. Grey rock and ice keep their bare faces, as before. Each room dresses its own half of the edge (its top or its foot), so

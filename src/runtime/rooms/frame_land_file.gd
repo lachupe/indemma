@@ -1,11 +1,11 @@
 class_name FrameLandFile
 extends RefCounted
 ## The reader of the land and water the bake made for each local frame of two storeys or more (data/world/frame_land.bin,
-## bake/frame_land.py, FEAT.231): the header, a frame's points, the body a room stands in, the rock's ceiling (FIX.449). FrameLand
+## bake/side_pieces/frame_land.py, FEAT.231): the header, a frame's points, the body a room stands in, the rock's ceiling (FIX.449). FrameLand
 ## (src/runtime/world/frame_land.gd) draws it. In the rooms layer, so that MapTerrain's sea look asks the bake's bodies.
 ##
 ## The file: b"Z" + zstd(raw) or b"D" + zlib(raw); raw = b"FLND" + u32 header length + the header (json) + the points. A frame's points are
-## wide * per columns by deep * per rows, row 0 the north (bake/frame_land.py's header), planes one after another from the frame's `offset`:
+## wide * per columns by deep * per rows, row 0 the north (bake/side_pieces/frame_land.py's header), planes one after another from the frame's `offset`:
 ## height i16 (hundredths of a unit, the frame's own units: storey * level_height + floor), kind u8 (open, room, rock, water, shell), face u8 (0 none,
 ## else 1 + the family's index in the header's `families`), water u8 (0 dry, else a body's id), storey i8 (the storey of the room the point took
 ## its height from, the frame's lowest where none: FrameLand cuts the land at the storey shown with it; schema 2). Schema 3 (FIX.652): the kind
@@ -16,7 +16,7 @@ const OPEN: int = 0
 const ROOM: int = 1
 const ROCK: int = 2
 const WATER: int = 3
-## A land's point the cave shell's rock owns (bake/frame_land.py shell_rock(), less a room's own and the strip past a mouth): the land draws
+## A land's point the cave shell's rock owns (bake/side_pieces/frame_land.py shell_rock(), less a room's own and the strip past a mouth): the land draws
 ## none there (as_rock()); the surround reads the shell's rock from shell_plane() (FIX.652 option C).
 const SHELL: int = 4
 const SCHEMA: int = 4
@@ -119,11 +119,6 @@ func storey_at_index(frame: StringName, index: int) -> int:
 	var e: Dictionary = entry(frame)
 	return body.decode_s8(int(e["offset"]) + 2 * int(e["count"]) + (STOREY_PLANE - 1) * int(e["count"]) + index)
 
-## The ceiling the surround's rock keeps under in a frame with a land (FIX.449): at every point holding a room or a body's water
-## (kind ROOM or WATER) the land's height there, the lowest room's floor or the bed, widened by CAP_REACH points to each side, so
-## that the rock round one storey's rooms under rock never stands over a room of another storey. {"west", "north", "per", "wide",
-## "deep" (points), "level_height", "cap": PackedFloat32Array in the frame's units, INF where nothing holds it, "box": Rect2i of the
-## points that hold one}; {} where the frame has no land. Worked out once a frame.
 func cap_of(frame: StringName) -> Dictionary:
 	var key: String = "%s|%d" % [frame, get_instance_id()]
 	if _caps.has(key):
@@ -139,13 +134,15 @@ func cap_of(frame: StringName) -> Dictionary:
 	var own := PackedFloat32Array()
 	own.resize(count)
 	own.fill(INF)
+	var rock := PackedByteArray()
+	rock.resize(count)
 	var lo := Vector2i(wide, deep)
 	var hi := Vector2i(-1, -1)
 	for k: int in range(count):
 		var kind: int = body[at + 2 * count + k]
 		if kind == ROOM or kind == WATER:
 			own[k] = float(body.decode_s16(at + 2 * k)) / 100.0
-	# Widened: along the rows, then down the columns, from the points that hold one.
+		rock[k] = 1 if kind == ROCK or kind == SHELL else 0
 	var across: PackedFloat32Array = own.duplicate()
 	for k: int in range(count):
 		if own[k] == INF:
@@ -165,7 +162,7 @@ func cap_of(frame: StringName) -> Dictionary:
 		lo = Vector2i(mini(lo.x, i), mini(lo.y, maxi(j - CAP_REACH, 0)))
 		hi = Vector2i(maxi(hi.x, i), maxi(hi.y, mini(j + CAP_REACH, deep - 1)))
 	var said: Dictionary = {"west": float(e["west"]), "north": float(e["north"]), "per": per, "wide": wide, "deep": deep,
-		"level_height": float(header.get("level_height", Grid.LEVEL_HEIGHT)), "cap": cap,
+		"level_height": float(header.get("level_height", Grid.LEVEL_HEIGHT)), "cap": cap, "rock": rock,
 		"box": Rect2i(lo, hi - lo + Vector2i.ONE) if hi.x >= 0 else Rect2i()}
 	_caps[key] = said
 	while _caps.size() > CAPS_MOST:
@@ -178,9 +175,9 @@ static func as_rock(kinds: PackedByteArray) -> void:
 		if kinds[k] == SHELL:
 			kinds[k] = ROCK
 
-## Who owns the rock at each point of a frame the cave shell draws (FIX.652 option C; the bake decides, bake/frame_land.py shell_points()):
+## Who owns the rock at each point of a frame the cave shell draws (FIX.652 option C; the bake decides, bake/side_pieces/frame_land.py shell_points()):
 ## {"west", "north", "per", "wide", "deep" (points), "plane": PackedByteArray, 1 where the shell's rock stands (no surround there)}, from the
-## header's `shells` (bake/frame_land.py shell_plane(), every frame of the shell, land or none); {} for a frame the shell does not draw. Past the plane a shell frame's surround is open: the bake's plane reaches `shell_reach` cells past kept rooms. The one reader
+## header's `shells` (bake/side_pieces/frame_land.py shell_plane(), every frame of the shell, land or none); {} for a frame the shell does not draw. Past the plane a shell frame's surround is open: the bake's plane reaches `shell_reach` cells past kept rooms. The one reader
 ## of the shell's rock for the surround (SurroundField). Worked out once a frame.
 func shell_plane(frame: StringName) -> Dictionary:
 	var key: String = "shell|%s|%d" % [frame, get_instance_id()]

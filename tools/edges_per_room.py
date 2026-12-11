@@ -11,13 +11,14 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
-from bake import edge_pieces, edges  # noqa: E402
+from bake.edges import step as edges
+from bake.edges import edge_pieces  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
-from bake.room_facts import overlay as overlay_mod  # noqa: E402
-from bake.room_facts.catalogue import SIDES, Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
-from bake.room_facts.reads import cell_token, room_token  # noqa: E402
+from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_rules.room_facts.catalogue import SIDES, Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.reads import cell_token, room_token  # noqa: E402
 
 WORDS = " A low wall of grey stone runs along the northern side, broken by an archway to the north."
 HAND_FAMILIES = ("natural", "stone")

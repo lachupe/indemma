@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.sides import door_models
+from bake.room_rules.side_records import door_models
 
 
 def by_id(rid):

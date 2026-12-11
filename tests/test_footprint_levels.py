@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import footprint_levels as fl  # noqa: E402
+from bake.planes import footprint_levels as fl  # noqa: E402
 
 BOX = {"west": 0, "north": 0}
 

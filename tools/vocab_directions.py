@@ -1,4 +1,4 @@
-"""The six ways of data/vocab/directions.json for the tools that are not part of the bake (the bake's own files read bake/vocab.py, which holds the same functions). One owner for the order, the letters and the
+"""The six ways of data/vocab/directions.json for the tools that are not part of the bake (the bake's own files read bake/shared/vocab.py, which holds the same functions). One owner for the order, the letters and the
 opposites; GDScript's twin is Vocab.directions()/letter()/opposite(), tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd
 hold both to the file.
 
@@ -10,7 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import vocab  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 
 directions = vocab.directions

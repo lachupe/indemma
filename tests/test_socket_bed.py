@@ -1,4 +1,4 @@
-"""FEAT.287 step 1: a socket's bed, one rule (bake/socket_bed.py). Rules on made-up rooms, no map:
+"""FEAT.287 step 1: a socket's bed, one rule (bake/sockets/socket_bed.py). Rules on made-up rooms, no map:
   - the bed's level is the median of the floors the ways in give (a way up stands over the room it leaves); a group of one whole-cell room
     keeps its own floor; ways from the socket's own rooms (or another group's) do not count;
   - surface_io.land_rooms_of() keeps FEAT.118's answer through the moved rule;
@@ -25,11 +25,11 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 
-from bake import socket_bed as sbed  # noqa: E402
-from bake.grid import FINE  # noqa: E402
-from bake.surface_io import land_rooms_of  # noqa: E402
+from bake.sockets import socket_bed as sbed  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.surface.surface_io import land_rooms_of  # noqa: E402
 
-WALK_STEP = 0.6         # side_checks.WALK_STEP: the most a walker steps up at once
+WALK_STEP = 0.6         # walk_step.WALK_STEP: the most a walker steps up at once
 
 
 def exits(*pairs):
@@ -102,7 +102,7 @@ class Surface(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         cls.box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def room(i, x, y, f, ex, terrain="HILLS"):
@@ -176,7 +176,7 @@ class Enclosure(unittest.TestCase):
         self.assertEqual(turned[0]["side"], "east", "in the gem's own frame: a gem turned a quarter has the north room on its east side")
 
     def test_gem_owns_its_sides_only_when_drawn(self):
-        from bake import side_city
+        from bake.side_pieces import side_city
         world = {"rooms": {"12": {"x": 1, "y": 2}, "20": {"x": 5, "y": 5}, "21": {"x": 6, "y": 5}, "30": {"x": 8, "y": 8}},
                  "gem_sides": [({(1, 1)}, set()), (set(), {"20"})]}
         edges = [{"key": "k12s", "a": "12", "dir_a": "south"}, {"key": "k12n", "a": "12", "dir_a": "north"},
@@ -185,7 +185,7 @@ class Enclosure(unittest.TestCase):
         self.assertEqual(side_city.gem_keys(dict(world, gem_sides=[]), edges), set())
 
     def test_a_buildings_room_on_the_outline_keeps_its_wall(self):
-        from bake import side_city
+        from bake.side_pieces import side_city
         world = {"rooms": {"12": {"x": 1, "y": 2}, "13": {"x": 2, "y": 2}}, "gem_sides": [({(1, 1), (2, 1)}, set())]}
         edges = [{"key": "k12s", "a": "12", "dir_a": "south", "kit_a": {"built": True, "cause": "building"}},
                  {"key": "k13s", "a": "13", "dir_a": "south"}]
@@ -194,20 +194,20 @@ class Enclosure(unittest.TestCase):
     def test_a_gems_closed_side_is_held_by_the_gem_only_over_its_spans(self):
         # FIX.775 (117986 north by gem.bree): a side the gem draws gets no piece, so the header holds it "gem"; left out of every list, the
         # client found no record for it. FEAT.271 plot (Fable's houses review, 2026-12-02): the gem holds the line only where it stands
-        # something on it (bake/side_takers.py gem_boxes(): its model, ring or parts, never its socket's rectangle); a line it covers is held
+        # something on it (bake/side_pieces/side_takers.py gem_boxes(): its model, ring or parts, never its socket's rectangle); a line it covers is held
         # "gem" with no piece, one it does not cover is the land's course. The class, not the room: never a line held for a gem that stands
         # on part of it or on none (MAPEDIT.1322).
         import numpy as np
-        from bake import coarse_bodies as cb
-        from bake import side_compose as sc
-        from bake import side_kits as sk
-        from bake import side_pieces as sp
+        from bake.coarse_plan import plan_world as pw
+        from bake.side_pieces import side_compose as sc
+        from bake.side_pieces import side_kits as sk
+        from bake.side_pieces import side_pieces as sp
         from tests import test_side_kits as tk
         results = {}
         for name, takers in (("covered", [((-8.0, 8.0, 8.0, 14.0), "gem.test")]), ("bare", [])):
             sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
             try:
-                world = cb.make_world({"g": tk.room(0, 0), "f": tk.room(1, 0)})
+                world = pw.make_world({"g": tk.room(0, 0), "f": tk.room(1, 0)})
                 world["plates"], world["gem_sides"], world["takers"] = {}, [(set(), {"g"})], takers
                 edges = [tk.closed("g", "north", closure_a={"kind": "none"}), tk.closed("f", "north", closure_a={"kind": "none"})]
                 composed = sc.compose(world, edges)
@@ -225,7 +225,7 @@ class Enclosure(unittest.TestCase):
     def test_gem_sides_read_only_drawn_rows(self):
         import json
         import tempfile
-        from bake import side_city
+        from bake.side_pieces import side_city
         rows = [{"laid": True, "drawn": True, "replaces": ["sides"], "cells": [[1, 1]], "rooms": {"6": "away"}},
                 {"laid": True, "drawn": False, "replaces": ["sides"], "rooms": {"9": "atop"}},
                 {"laid": True, "drawn": True, "replaces": ["props"], "rooms": {"7": "on"}}]
@@ -240,7 +240,7 @@ def camp(north=12.0, table=True, portal=False):
     """A made-up field (rooms 2..8 along y 1..3, floors 9) round an empty cell (5, 2): an instance front AWAY from three rooms, 4 (west), 6
     (east) and 5_3 = "53" (north, at `north`). Their ways into the instance are its exit table's (`table`); `portal`: the north room's way in is
     also a portal's door (world_bake.surface_entrances())."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     box = {"west": 0, "east": 10, "south": 0, "north": 5}
     rooms = []
     for x in range(2, 9):
@@ -268,7 +268,7 @@ def camp(north=12.0, table=True, portal=False):
 
 def constraints(inputs):
     """The surface's constraints for `inputs` (quick, one worker): what the tests read of them, copied (the context is the process's one)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     C = sb.build_constraints(inputs, 1, lambda m: None)
     return {"beds": dict(C.beds), "plates": dict(C.plate_by_id), "rows": list(C.sockets), "recs": list(C.corridor_records),
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
@@ -332,8 +332,8 @@ class Approach(unittest.TestCase):
         self.assertEqual(sorted(r["b"] if r["a"] == self.bid else r["a"] for r in self.recs()), ["42", "53", "62"])
 
     def test_corridor_ends_at_the_door_point(self):
-        from bake import ctx
-        from bake.grid import UNIT
+        from bake.shared import ctx
+        from bake.shared.grid import UNIT
         ctx.fork_context().box = camp()["box"]          # (the points of the made-up box: the context the constraints filled)
         doors = {w["room"]: w for w in self.row["approaches"]}
         self.assertEqual({w["side"] for w in doors.values()}, {"west", "east", "north"})
@@ -364,7 +364,7 @@ class Unlay(unittest.TestCase):
     """A gem the surface fails after its bed was laid gives its rooms back as it found them (socket_fit.FAILED_KEEPS_OLD): no bed."""
 
     def test_unlay_puts_the_plates_and_floors_back(self):
-        from bake import socket_fit
+        from bake.sockets import socket_fit
         rooms = {"1": {"f": 17.0, "cx": 0.0, "cy": 0.0, "rect": (-0.5, -0.5, 1.0, 1.0), "cls": "hills", "realised": False, "terrain": "HILLS",
                        "exits": exits(("north", "2"))},
                  "2": {"f": 8.0, "cx": 0.0, "cy": 1.0, "rect": (-0.5, 0.5, 1.0, 1.0), "cls": "hills", "realised": False, "terrain": "HILLS",
@@ -390,8 +390,8 @@ class Unlay(unittest.TestCase):
 
 
     def test_unlay_removes_bed_plate_and_pairs(self):
-        from bake import socket_fit
-        from bake.surface_corridors import walked_pairs
+        from bake.sockets import socket_fit
+        from bake.surface.surface_corridors import walked_pairs
         rooms = {"4": {"f": 9.0, "cx": 4.0, "cy": 2.0, "rect": (3.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",
                        "exits": exits(("east", "999"))},
                  "6": {"f": 9.0, "cx": 6.0, "cy": 2.0, "rect": (5.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",

@@ -2,7 +2,7 @@ class_name ValueHash
 extends RefCounted
 
 # The client's one definition of each CPU hash behind a noise (ARCH.6): the same on every machine, whole numbers in and out. The
-# constants and the vectors that hold this class, bake/noise.py and native/band_body/src/terrain.cpp to each other are the one
+# constants and the vectors that hold this class, bake/shared/noise.py and native/band_body/src/terrain.cpp to each other are the one
 # spec data/vocab/hash_noise.json (tests/test_hash_noise_parity.py, tests/hash_noise_parity_smoke.gd, tests/native_bands_smoke.gd).
 # A const cannot read the file, so the numbers are written here once and the tests hold them to it. GDScript ints are 64 bits and
 # wrap: a product's low 32 bits are the same as in 32-bit arithmetic, so a negative or large factor needs no mask first.

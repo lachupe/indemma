@@ -10,7 +10,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
-BAKE_SCRIPTS = ("manifest", "recipe")
+BAKE_SCRIPTS = ("recipe",)
 SKIP = {"bpy", "bmesh", "mathutils"}  # Blender-only scripts
 
 

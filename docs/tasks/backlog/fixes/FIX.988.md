@@ -6,6 +6,9 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/988-codex"
+stage_note: "Gzip and facts checks passed. The Git index is read-only."
 ---
 
 # FIX.988 — World files not byte-stable: ways.json.gz, side_ways.json.gz and room_land.json.gz carry the gzip header's time (write them with mtime=0)
@@ -34,9 +37,17 @@ A unit test per writer (or the one helper): two writes of one doc are byte-equal
 
 ## Handoff / resume
 
-Updated: 2026-12-07 CET (arch worker)
-Commit: none (ticket only)
-Implemented: nothing.
-Validation: none yet.
-Next action: as Acceptance.
-Blockers / unverified: none.
+Updated 2026-12-11 CET by Codex on `fix/988-codex`.
+
+- The changes are uncommitted because Git could not create the worktree's index lock on the read-only filesystem.
+- `bake/shared/gzip_io.py:gzip_writer` owns Python gzip output for the world and writes headers with zero time and no filename.
+  The Python writers in `bake/` and `tools/` use it, including the edge exports that previously compressed through zlib.
+  The Linux launcher archive keeps its existing fixed timestamp.
+- The Godot ways step writes the first copy. The Python ways step writes the world-pack copy. Godot 4.7.2 already emits
+  a zero timestamp and no filename through zlib's default gzip header.
+  [Godot compression source](https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/core/io/compression.cpp#L61-L83),
+  [zlib manual](https://www.zlib.net/manual.html#Advanced).
+- The gzip unit tests, facts check, and targeted Python suites passed. Direct fixture writes produced identical gzip bytes
+  for all three ticket files. The release publish suite hit a forkserver socket permission error during setup. A direct
+  Linux launcher archive check passed for byte equality, the fixed header timestamp, and the extracted payload.
+- The next no-change package still needs the world-pack comparison.

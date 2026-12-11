@@ -1,6 +1,6 @@
 class_name FrameGeometry
 extends RefCounted
-## The rooms of every local frame as the game lays them out (FEAT.67 P2.2 S3.4 step B): what bake/side_frames.py composes and lays a frame's
+## The rooms of every local frame as the game lays them out (FEAT.67 P2.2 S3.4 step B): what bake/side_pieces/side_frames.py composes and lays a frame's
 ## sides from, each frame in its own coordinates. The edge bake (bake/steps/bake_edges.gd) writes of() as `frames` in data/world/edges.json.gz,
 ## so a new frame shape needs a bake, not a found.json refresh (the user, 2026-11-08, S3.4 Q3). The client never reads it.
 ##
@@ -13,10 +13,10 @@ extends RefCounted
 const COURSE: String = "course"
 
 ## Every local frame: {frame id: {"kind": the frame's display (portal, hidden, legendhome, ...), "vessel": true for a ship's frame (SpaceRead.is_ship(),
-## bake/frame_land.py lays it no land), "rooms": {room id: [west, south, width,
+## bake/side_pieces/frame_land.py lays it no land), "rooms": {room id: [west, south, width,
 ## height, storey, floor, scale, walls, sky, terrain, water, opens]}, "models": models_of()}}. west/south/width/height the room's rectangle in cells of the frame (MapLayout.rect_of()), floor in
 ## units off the storey's level, walls one letter per side in Grid.SIDES order ("-" course, "k" a kit's, "a" up a tree, "r" a palisade ring:
-## wall_of()), the sides bake/side_frames.py lays only where the letter is "-". FEAT.231 A, what bake/frame_land.py lays a frame's land and
+## wall_of()), the sides bake/side_pieces/side_frames.py lays only where the letter is "-". FEAT.231 A, what bake/side_pieces/frame_land.py lays a frame's land and
 ## water from: sky SkyRule.on().sky() (open, roofed, underground: an underground room stays in the surround's rock), terrain the map's, water
 ## "" for a room that is not water (Vocab "water": WATER, RAPIDS, SHALLOW), else its kind by its words alone (water_words(): river, lake,
 ## sea; the edge bake marks it WaterRooms.POOL, WaterRooms.mark_pools(), where the room's own floor draws it as a lone pool or creek's run:
@@ -53,7 +53,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 ## The palisade rings of frame `frame` (a palisaded settlement entered as an instance, Settlements.ring_inside(): FEAT.200/201), one a storey
 ## of its rooms `rooms` (of()'s rows): [{"storey", "rect": [west, south, width, height] in the frame's cells, "gate": the ring's side the front
 ## way comes in on ("" none), "at": [x, y] of the room it comes into, "key": Settlements.ring_key(), "floor": the lowest floor of the storey's
-## rooms (off the storey's level), "gate_model": {path, width, height, depth} (SettleRead.ring_gate_model())}]: bake/side_frames.py
+## rooms (off the storey's level), "gate_model": {path, width, height, depth} (SettleRead.ring_gate_model())}]: bake/side_pieces/side_frames.py
 ## city_ring.lay() lays the palisade run, its corners and the gate, the ring PalisadeRing.inside() stood (gone), so SideDraw is its one drawer.
 static func rings_of(catalogue: MapCatalogue, overlay: MapOverlay, frame: StringName, rooms: Dictionary) -> Array:
 	var storeys: Dictionary = {}
@@ -77,7 +77,7 @@ static func rings_of(catalogue: MapCatalogue, overlay: MapOverlay, frame: String
 	return found
 
 ## The faces ("room:dir", sorted) of rooms `ids` a way-in model stands on (FIX.381: a Portal of look "model", MapLayout.portals_from(), what
-## LocalSpaces draws: a cave mouth, a hut, a tower), so that bake/side_frames.py lays no mouth, frame or doorway of its own under one: the
+## LocalSpaces draws: a cave mouth, a hut, a tower), so that bake/side_pieces/side_frames.py lays no mouth, frame or doorway of its own under one: the
 ## model is the frame and holds its leaf (side_bodies.model_of(); found.json's portals name only the world's).
 static func models_of(layout: MapLayout, ids: Array) -> Array[String]:
 	var found: Array[String] = []
@@ -92,7 +92,7 @@ static func models_of(layout: MapLayout, ids: Array) -> Array[String]:
 ## room realised into the world): {room id: [west, south, width, height, storey, scale]} in cells as of() writes a frame's room (FIX.411; scale
 ## MapLayout.scale_of(), what the room's contents are drawn at: FEAT.210, the bake lays a smaller room's sides at it). With of(),
 ## the one answer to where a room is drawn: bake/coarse_bodies.load_world() lays a world room's sides there, and a room no frame of of() holds
-## stands on the world's land (bake/spaces.py land_floors()).
+## stands on the world's land (bake/inputs/spaces.py land_floors()).
 static func world_moved(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var out: Dictionary = {}
@@ -166,7 +166,7 @@ static func world_water(catalogue: MapCatalogue, id: String) -> String:
 ## "kit_cave", "kit_building", "kit_stone" (a kit walls it: cause_of()), else COURSE (the land's course: a hedge, a wood's edge, rocks).
 static func wall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
 	if RoomFacts.canopy_of(catalogue, overlay, id) != RoomFacts.CANOPY_NONE:
-		return "aloft"   # the one canopy rule (FIX.411): bake/side_frames.py lays its leaves at the platform (S3.4 D2b)
+		return "aloft"   # the one canopy rule (FIX.411): bake/side_pieces/side_frames.py lays its leaves at the platform (S3.4 D2b)
 	if Settlements.palisade_ring(catalogue, overlay, id, side) or Settlements.palisade_inner(catalogue, overlay, id, side):
 		return "ring"
 	var cause: String = cause_of(catalogue, overlay, id, side)
@@ -191,7 +191,7 @@ static func cause_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 	return ""
 
 ## Marks, in FrameGeometry.of()'s `frames`, the `water` of every room of water whose own floor draws it as a lone pool or a creek's run
-## (floor_pool()) POOL: bake/frame_land.py makes no body of such a row (the edge bake, bake/steps/bake_edges.gd, calls it on its frames).
+## (floor_pool()) POOL: bake/side_pieces/frame_land.py makes no body of such a row (the edge bake, bake/steps/bake_edges.gd, calls it on its frames).
 static func mark_pools(catalogue: MapCatalogue, overlay: MapOverlay, frames: Dictionary) -> void:
 	for key: String in frames:
 		var rows: Dictionary = frames[key]["rooms"]
