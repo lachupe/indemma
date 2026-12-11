@@ -76,3 +76,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: more ruined-house props come from the props reading (the room's words name only table, chairs, cutlery, chimney), and the cellar below (13163, TUNNEL) drawn as a cave is the cave-for-underground rule; no hand line without a prop list to add.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: go by rule, not a hand edit. (1) An underground room below a house reads as a cellar, not a cave. (2) Ruined houses get a ruin prop list (broken furniture, rubble, debris). 13133 is the picture room for both.
