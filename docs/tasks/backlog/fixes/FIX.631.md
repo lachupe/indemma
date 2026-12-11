@@ -42,3 +42,7 @@ Implemented: snow sides -> low pale rock
 Validation: python side tests (186 passed); capture of 15247, 15251, 15243 after the landing bake
 Next action: capture the Redhorn rooms after landing
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-11 (Track C triage)
+
+FIX.583 (superseded here): snow pieces at 7649 stood as flat bright-white blocks (distance-dial check 2026-11-20); recheck 7649 with this ticket's rooms.
