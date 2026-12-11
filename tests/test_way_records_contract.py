@@ -201,7 +201,7 @@ class StoredEnds(unittest.TestCase):
         return way_records.ends(way_records.read(path))
 
     def test_every_drawn_end_carries_what_its_readers_need(self):
-        from bake.grid import LEVEL_HEIGHT
+        from bake.shared.grid import LEVEL_HEIGHT
         missing = []
         for k, direction, end in self.stored():
             if end.get("ground") or end.get("arrow") or not end.get("way"):
