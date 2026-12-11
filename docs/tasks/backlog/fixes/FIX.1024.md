@@ -46,11 +46,19 @@ Run ways_ends_smoke by name on the current bake (map tier); the quick gate of th
 
 Class B (bake side), one pair, not fixed. aim_bad 2 is the two ends of one way: 8413 up and 8416 down, a ladder placed by the ground. Its record in data/world/ways.json.gz has the ground way's ends a = (7453.0, 27.67, 1011.32) and b = (7458.02, 32.52, 1004.46): the piece runs 36 degrees off the line between the two rooms' middles (tests/ways_ends_smoke.gd AIM_DEGREES). The ends come from GroundWays.end_of() and aside_of() in bake/ground/ground_ways.gd; which of them turned this pair is not found yet (it needs the planner run on that pair, the ways lane's). The check is a rule (a way points at the room it leads to), the count's "ruled 0" is its ratchet and stays.
 
+## Cause and fix (2026-12-11, the laptop worker)
+
+Cause: GroundHeight.edge_point() cast its ray from the plate's centre (`plate.c`), not from the room's middle. 8413 and 8416 are stacked, one cell wide, their middles on one x; their plates' centres lie 3 units either side of it, so the two ends (x 7453.0 and 7459.0) ran 36 degrees off the middle-to-middle line. It was not side_toward() (side 1 and 3, right for a pair stacked in y) nor aside_of().
+
+Fix at the owner: with a target, edge_point() takes the point on the line from the room's middle to the target's middle, as far as the rect and the plate's rim allow (rim_reach_along()); with no target it is as before. Both ends of the pair now stand on x 7456.0. A planner census over every up/down exit of the map: 1332 ways, none over 30 degrees (worst 22). Fact row way.end_point added.
+
+NEEDS BAKE: ways_ends_smoke reads the recorded ways (data/world/ways.json.gz), which hold the old ends; it stays red (aim_bad 2, and ends_bad where the recorded ends differ from the planner's) until the package's bake regenerates them. Red on origin/main: aim_bad 2 (ruled 0); on this branch before the bake the same 2 plus the stale-record ends_bad.
+
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: run the test by name and read the failing lines
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-11 Europe/Riga
+Commit: branch fix/1024-ways-ends
+Implemented: GroundHeight.edge_point() aims along the room-middle line; fact row way.end_point
+Validation: planner census 0 of 1332 ways over 30 degrees; ways_ends_smoke needs the new bake
+Next action: the coordinator lands it in a package with a bake, then runs ways_ends_smoke by name
+Blockers / unverified: green smoke only after the bake; other ground-way smokes not yet rerun on the new bake
