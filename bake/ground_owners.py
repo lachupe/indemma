@@ -20,7 +20,6 @@ its rooms), "" (always).
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
 import math
 import os
@@ -28,6 +27,7 @@ import sys
 import zlib
 
 from bake import paths
+from bake.shared.gzip_io import gzip_writer
 
 WORLD = ""
 SCHEMA = 1
@@ -415,9 +415,8 @@ def chain_at(record, frame, storey, point):
 def write(record, folder):
     path = os.path.join(folder, FILE)
     payload = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    with open(path, "wb") as handle:
-        with gzip.GzipFile(fileobj=handle, mode="wb", mtime=0) as packed:
-            packed.write(payload)
+    with gzip_writer(path) as packed:
+        packed.write(payload)
     return path
 
 

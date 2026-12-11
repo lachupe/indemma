@@ -65,7 +65,7 @@ def edge_table(given):
 
 def write_edges(given, folder):
     out = os.path.join(folder, os.path.basename(transform_edges.OUT))
-    transform_edges.write(edge_pieces.gz(edge_pieces.text(edge_table(given))), out)
+    transform_edges.write(edge_pieces.text(edge_table(given)), out)
     return out
 
 

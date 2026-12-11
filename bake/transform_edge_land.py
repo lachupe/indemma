@@ -21,6 +21,7 @@ from bake.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
 from bake.land_cells import NoLand
+from bake.shared.gzip_io import gzip_writer
 from bake.side_banks import NoBanks
 from bake.world_io import as_folder
 
@@ -206,8 +207,8 @@ def edge_pieces_write(table, out):
     folder = os.path.dirname(os.path.abspath(out))
     os.makedirs(folder, exist_ok=True)
     temporary = out + ".part"
-    with open(temporary, "wb") as handle:
-        handle.write(edge_pieces.gz(edge_pieces.text(table)))
+    with gzip_writer(temporary, compresslevel=-1) as handle:
+        handle.write(edge_pieces.text(table))
     os.replace(temporary, out)
 
 

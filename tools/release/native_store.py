@@ -33,11 +33,12 @@ A draft, not a release: it has no tag, no player and no launcher sees it, and no
 2026-12-04, "make sure the results are cached and stored"). Assets are `native-<platform>-<key16>.tar.gz` with a
 `.sha256` beside; the tarball holds the libraries, SHA256SUMS and key.json (key, libs commit, image digest).
 """
-import argparse, gzip, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile
+import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 REPO = "lachupe/indemma"
 STORE_TAG = "ci-native"
@@ -214,9 +215,8 @@ def pack(platform, folder, tarball, parts=None):
                 data = f.read()
             info.size, info.mtime, info.mode = len(data), 0, 0o755 if name.endswith((".so", ".dll", ".exe", ".dylib")) else 0o644
             tar.addfile(info, io.BytesIO(data))
-    with open(tarball, "wb") as out:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=out, mtime=0) as gz:
-            gz.write(raw.getvalue())
+    with gzip_writer(tarball) as packed:
+        packed.write(raw.getbuffer())
     with open(tarball + ".sha256", "w") as f:
         f.write(f"{sha256_file(tarball)}  {os.path.basename(tarball)}\n")
 
@@ -274,9 +274,8 @@ def pack_tree(folder, tarball, parts):
                     info.size = len(data)
                     info.mode = 0o755 if os.stat(path).st_mode & 0o111 else 0o644
                     tar.addfile(info, io.BytesIO(data))
-    with open(tarball, "wb") as out:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=out, mtime=0) as gz:
-            gz.write(raw.getvalue())
+    with gzip_writer(tarball) as packed:
+        packed.write(raw.getbuffer())
     with open(tarball + ".sha256", "w") as f:
         f.write(f"{sha256_file(tarball)}  {os.path.basename(tarball)}\n")
 

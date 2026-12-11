@@ -36,6 +36,7 @@ from bake import desolation, drawn_sides, grid, landform_field, side_stand as ss
 from bake import vocab
 
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.gzip_io import gzip_writer
 # compass: side name -> (dx, dy) of the cell across, y north; toward = the angle ridge_areas() takes (0 east, 90 north)
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
@@ -1209,7 +1210,7 @@ def write_marked(table, path):
     if os.path.islink(path):
         os.unlink(path)
     temporary = path + ".part"
-    with open(temporary, "wb") as raw, gzip.GzipFile(filename=path, mode="wb", fileobj=raw, mtime=0) as handle:   # the header names `path`
+    with gzip_writer(temporary) as handle:
         handle.write(json.dumps(table, separators=(",", ":"), sort_keys=True).encode("utf-8"))
     os.replace(temporary, path)
 

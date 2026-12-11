@@ -50,6 +50,7 @@ from bake import side_checks
 from bake import side_bodies as sb
 
 from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
+from bake.shared.gzip_io import gzip_writer
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
 COURSE = "-"                  # FrameGeometry.LETTER: the land's course on the side
 RING = "r"                    # FrameGeometry.LETTER: the side a palisade ring stands on (rings_of())
@@ -1008,11 +1009,10 @@ def ways_doc(result, framed=()):
 def write(path, result, framed=()):
     """side_pieces.bin at `path` (encode()) and the corridors file beside it (WAYS_FILE, ways_doc()): the stage's one writer (side_pieces.extras(),
     the bake's, and main(), every trial's)."""
-    import gzip
     data = encode(result, framed)
     with open(path, "wb") as handle:
         handle.write(data)
-    with gzip.open(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt", encoding="utf-8") as handle:
+    with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
         json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
     return data
 

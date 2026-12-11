@@ -79,6 +79,7 @@ from bake import pandora_match as pm  # noqa: E402
 from bake import mapxml, vocab  # noqa: E402
 
 from bake.paths import ROOT  # noqa: E402
+from bake.shared.gzip_io import gzip_writer
 READINGS = os.path.join(ROOT, 'data', 'world', 'readings')
 PROMPT_FILE = os.path.join(READINGS, 'prompt.md')
 SUPPLEMENT_PROMPT = os.path.join(READINGS, 'prompt-supplement.md')
@@ -1604,10 +1605,8 @@ def cmd_merge(a):
 
 
 def write_gz(path, lines):
-    """A gzip that is the same bytes for the same lines (no file name, no time in its header)."""
-    with open(path, 'wb') as raw:
-        with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as z:
-            z.write(''.join(line + '\n' for line in lines).encode('utf-8'))
+    with gzip_writer(path, 'wt') as handle:
+        handle.writelines(line + '\n' for line in lines)
 
 
 def cmd_store(a):

@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import hand_layers, paths as store_paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import discover  # noqa: E402
@@ -448,12 +449,13 @@ def build_record(src, rid, key):
 def dump(path, lines):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     buf = io.BytesIO()
-    with gzip.GzipFile(fileobj=buf, mode='wb', mtime=0, compresslevel=6) as gz:
+    with gzip_writer(buf, 'wt', compresslevel=6) as gz:
         for line in lines:
-            gz.write((json.dumps(line, sort_keys=True, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8'))
+            gz.write(json.dumps(line, sort_keys=True, ensure_ascii=False, separators=(',', ':')) + '\n')
+    payload = buf.getvalue()
     with open(path, 'wb') as handle:
-        handle.write(buf.getvalue())
-    return len(buf.getvalue())
+        handle.write(payload)
+    return len(payload)
 
 
 def build(src, out, only=None):

@@ -6951,6 +6951,26 @@
    "state": "open"
   },
   {
+   "id": "world.gzip",
+   "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
+   "stage": "world files",
+   "owner": "bake/shared/gzip_io.py:gzip_writer",
+   "record": "gzip members of world JSON files listed in bake/manifest.py OUTPUTS",
+   "readers": [
+    "src/shared/map/way_records.gd",
+    "bake/landform_field.py",
+    "bake/tools/place_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_world_gzip.py"
+   ],
+   "drawn_check": "tests/test_world_gzip.py (two writes of one document produce identical gzip bytes with a zero timestamp and no filename, and decode to the original document)",
+   "ticket": "FIX.988",
+   "state": "settled"
+  },
+  {
    "id": "world.pack_twins",
    "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
    "stage": "release world pack",

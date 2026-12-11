@@ -3,7 +3,6 @@
 
     split(table, keys) -> {(kind, key): value}     the table (parsed JSON) into pieces
     join(pieces, keys) -> bytes                     the pieces into the file's JSON text, byte-equal to Godot's EdgeTable.encode() text
-    gz(data) -> bytes                               that text as the file (zlib, wbits 31: a gzip member, no name, mtime 0)
 
 Pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
 never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far, rooms), so the export is byte-equal to today's file.
@@ -163,12 +162,6 @@ def text(table):
 def join(pieces, keys):
     """The file's JSON text (bytes) from the pieces."""
     return text(table_of(pieces, keys))
-
-
-def gz(data):
-    """`data` as the file: one gzip member (zlib wbits 31: no name, mtime 0), as Godot's compress(COMPRESSION_GZIP) writes it."""
-    z = zlib.compressobj(-1, zlib.DEFLATED, 31)
-    return z.compress(data) + z.flush()
 
 
 def ungz(data):

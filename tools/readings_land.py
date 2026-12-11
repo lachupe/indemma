@@ -26,7 +26,6 @@ import argparse
 import collections
 import datetime
 import glob
-import gzip
 import json
 import os
 import re
@@ -37,6 +36,7 @@ from bake import landform_facts  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 import claude_batch  # noqa: E402
 import land_fields as lf  # noqa: E402
 
@@ -696,9 +696,9 @@ def cmd_merge(a):
                'each answer quoted and checked; fields filled from earlier data are tagged in `source`. A bake input, not a game layer. '
                'Never edit by hand: run the tool again.', 'Rooms written: %d.' % len(entries)]
     data = overlay_layer.layer(comment, rooms=entries)
-    if a.out.endswith('.gz'):      # 30 MB of text: kept gzipped, a zero timestamp so the same layer gives the same bytes
-        with open(a.out + '.tmp', 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0, filename='') as handle:
-            handle.write(overlay_layer.text(data).encode('utf-8'))
+    if a.out.endswith('.gz'):
+        with gzip_writer(a.out + '.tmp', 'wt') as handle:
+            handle.write(overlay_layer.text(data))
         os.replace(a.out + '.tmp', a.out)
     else:
         overlay_layer.write_layer(a.out, data)

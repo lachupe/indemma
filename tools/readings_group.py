@@ -32,6 +32,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claude_batch  # noqa: E402
@@ -508,7 +509,7 @@ def merge(runs, out, date, model):
             for key in line[role]:
                 index.setdefault(key, []).append([gid, role[:-1]])
     os.makedirs(out, exist_ok=True)
-    with gzip.open(os.path.join(out, 'groups.jsonl.gz'), 'wt', encoding='utf-8') as f:
+    with gzip_writer(os.path.join(out, 'groups.jsonl.gz'), 'wt') as f:
         for gid in sorted(lines):
             f.write(json.dumps(lines[gid], ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:

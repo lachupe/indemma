@@ -39,6 +39,7 @@ import math
 import os
 
 from bake import side_frame, side_takers
+from bake.shared.gzip_io import gzip_writer
 
 NAME = "ways.json.gz"
 SCHEMA = 1
@@ -66,7 +67,7 @@ def write(path, doc):
             end.pop("footprint", None)
             end.pop("opening", None)
     tmp = path + ".tmp"
-    with gzip.open(tmp, "wt", encoding="utf-8") as handle:
+    with gzip_writer(tmp, "wt") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
     os.replace(tmp, path)
 

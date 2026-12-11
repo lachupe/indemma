@@ -42,6 +42,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
 from bake import paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 ROOT = paths.ROOT
 
@@ -437,8 +438,8 @@ def cmd_merge(a):
     missing = sorted(set(mapping) - set(answers))
     kinds = merge(collected, mapping, answers, seed)
     paths.write_json(a.out, public(kinds))
-    with open(a.strings_out, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as gz:   # mtime 0: same bytes every time
-        gz.write(json.dumps(string_index(kinds), sort_keys=True, separators=(',', ':')).encode('utf-8'))
+    with gzip_writer(a.strings_out, 'wt') as packed:
+        json.dump(string_index(kinds), packed, sort_keys=True, separators=(',', ':'))
     folder = a.report_dir or os.path.join(knowledge_dir(), 'census', 'discovery-%s' % a.date)
     os.makedirs(folder, exist_ok=True)
     texts = reports(kinds, collected['names'])
