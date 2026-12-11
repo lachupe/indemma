@@ -106,7 +106,13 @@ func run() -> void:
 	check(app.actor.position.is_equal_approx(app.walker.player_spot(remote, "")) and app.actor.position.distance_to(app.window.center(remote)) < Grid.SIZE * 0.5,
 		"Relocation snaps actor")
 	check(app.rig.follow_enabled and app.rig.camera.size < 30, "Go restores close room framing and follow")
-	check(app.window.views.has(remote), "Destination detail exists immediately")
+	check(app.window.views.has(remote) or (not app.window.pending.is_empty() and app.window.pending[0] == remote),
+		"The destination is the first room the window builds")
+	var frames: int = 0
+	while not app.window.views.has(remote) and frames < 30:
+		await process_frame
+		frames += 1
+	check(app.window.views.has(remote), "Destination detail exists within a few frames: %d" % frames)
 	app.room_context.hide()
 	var empty := Vector3(app.window.horizon.maximum.x + 32, app.window.center(remote).y, app.window.center(remote).z)
 	app.rig.follow_enabled = false
