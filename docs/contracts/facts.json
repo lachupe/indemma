@@ -9383,6 +9383,86 @@
    "state": "settled"
   },
   {
+   "id": "building.one_roof",
+   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame and, inside an instance, also the roofed rooms standing beside each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end); a building parted only where its rooms are drawn at different heights (the world's smaller houses)",
+   "stage": "bake (layout: the buildings)",
+   "owner": "bake/rooms/map_buildings.gd:key_of",
+   "record": "data/world/layout.var buildings.keys, buildings.clusters",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd",
+    "bake/ground_owners/ground_owners.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lid_height_map_smoke.gd"
+   ],
+   "drawn_check": "tests/one_building_map_smoke.gd (on the laid map: roofed rooms beside each other inside an instance share one building key, and every room of such a building stands under its lid, BuildingIndex.on_level() cutting none off)",
+   "ticket": "MAPEDIT.1427",
+   "state": "settled"
+  },
+  {
+   "id": "room.drawn_scale",
+   "sees": "what a room's walls, props and people are drawn at: a hand's `scale`, a miniature's from its footprint, a world room drawn smaller than its cell as a smaller house (the square root of its area); a room inside an instance at the instance's full scale, its rectangle its footprint only (Dark Hallway 5621, half a cell wide, as tall as the temple round it)",
+   "stage": "shared layout",
+   "owner": "src/shared/map/map_layout.gd:scale_of",
+   "record": "data/world/layout.var rects.scales",
+   "readers": [
+    "src/runtime/world/map_window.gd",
+    "src/shared/map/rect_index.gd",
+    "src/runtime/rooms/lid_placement.gd",
+    "bake/rooms/map_buildings.gd",
+    "bake/edges/frames.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/one_building_smoke.gd"
+   ],
+   "drawn_check": "tests/lid_height_map_smoke.gd (every room's walls at its drawn scale under its building's lid on the laid map)",
+   "ticket": "MAPEDIT.1437",
+   "state": "settled"
+  },
+  {
+   "id": "room.meets_neighbour",
+   "sees": "where the rooms of a building inside a space meet: two indoor rooms on neighbouring cells of one storey share their wall, no strip of ground between them; the room whose side lies on the line between their cells grows to the one a hand drew narrower, which keeps its size (two narrowed rooms meet on the line); never over a third room, never off its cell",
+   "stage": "bake (layout: a space's rooms)",
+   "owner": "bake/layout/room_positions.gd:meet_neighbours",
+   "record": "data/world/layout.var rects.sizes, rects.centres",
+   "readers": [
+    "src/shared/map/map_layout.gd",
+    "bake/edges/frames.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/one_building_smoke.gd"
+   ],
+   "drawn_check": "tests/one_building_map_smoke.gd (on the laid map: no gap under half a cell between indoor rooms on neighbouring cells inside an instance with nothing standing in it)",
+   "ticket": "MAPEDIT.1437, MAPEDIT.1438",
+   "state": "settled"
+  },
+  {
+   "id": "ceiling.picture",
+   "sees": "how a picture the words paint on a ceiling lies: a scene or a dome once over the room's whole ceiling, centred on the room and fitted to it, turned with the ceiling's own plan; a pattern (`repeat`: a painted sky, tracery) one picture a cell in the world's frame, running on unbroken across a hall's rooms",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/room_ceiling.gd:ceiling_art",
+   "record": "data/props/murals.json ceilings (`picture`, `repeat`)",
+   "readers": [
+    "src/runtime/world/shaders/ceiling_art.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/murals_smoke.gd"
+   ],
+   "drawn_check": "tests/murals_smoke.gd laid_once() (every listed ceiling built as the game builds it: its material lays the picture once unless the entry repeats, centred on the room's ceiling)",
+   "ticket": "MAPEDIT.1428",
+   "state": "settled"
+  },
+  {
    "id": "room.floor_laid",
    "sees": "whether a room indoors stands on a laid floor or on the land (its natural terrain, a place's ground): a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
    "stage": "1 layout (GDScript)",

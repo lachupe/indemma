@@ -39,6 +39,84 @@ static func hand_scale(layout: MapLayout, id: String) -> float:
 static func covered_cells(layout: MapLayout, id: String) -> Array[Vector3i]:
 	return layout.cells_under(id)
 
+const BUILDING_TERRAIN: String = "INDOORS"
+const MEET_SIDES: Array[int] = [1, 2]
+
+static func meet_neighbours(layout: MapLayout, members: Array) -> void:
+	var by_cell: Dictionary[Vector3i, Array] = {}
+	var built: Array[String] = []
+	for room: Variant in members:
+		var id: String = str(room)
+		if not layout.rooms.has(id) or layout.rects.realised.has(id) or layout.terrain_of(id) != BUILDING_TERRAIN:
+			continue
+		built.append(id)
+		var cell: Vector3i = layout.cell_of(id)
+		if not by_cell.has(cell):
+			by_cell[cell] = []
+		by_cell[cell].append(id)
+	for id: String in built:
+		for side: int in MEET_SIDES:
+			for other: Variant in by_cell.get(layout.cell_of(id) + Grid.OFFSETS[side], []):
+				meet(layout, id, str(other), side, built)
+
+static func meet(layout: MapLayout, low: String, high: String, side: int, built: Array[String]) -> void:
+	var axis: int = 0 if side == 2 else 1
+	var across: int = 1 - axis
+	var low_rect: Rect2 = layout.rect_of(low)
+	var high_rect: Rect2 = layout.rect_of(high)
+	if minf(low_rect.end[across], high_rect.end[across]) - maxf(low_rect.position[across], high_rect.position[across]) <= MapLayout.RECT_EPSILON:
+		return
+	var near: float = low_rect.end[axis]
+	var far: float = high_rect.position[axis]
+	if far - near <= MapLayout.RECT_EPSILON:
+		return
+	var line: float = float(layout.cell_of(low)[axis]) + 0.5
+	var low_to: float = near
+	var high_from: float = far
+	if near >= line - MapLayout.RECT_EPSILON:
+		low_to = far
+	elif far <= line + MapLayout.RECT_EPSILON:
+		high_from = near
+	else:
+		low_to = line
+		high_from = line
+	var grown_low: Rect2 = stretched(low_rect, axis, low_rect.position[axis], low_to)
+	var grown_high: Rect2 = stretched(high_rect, axis, high_from, high_rect.end[axis])
+	if not keeps_cell(layout, low, grown_low) or not keeps_cell(layout, high, grown_high):
+		return
+	var storey: int = layout.storey_of(low)
+	for other: String in built:
+		if other == low or other == high or layout.storey_of(other) != storey:
+			continue
+		var there: Rect2 = layout.rect_of(other)
+		if RectIndex.rects_overlap(grown_low, there) or RectIndex.rects_overlap(grown_high, there):
+			return
+	take_rect(layout, low, grown_low)
+	take_rect(layout, high, grown_high)
+
+static func stretched(rect: Rect2, axis: int, from: float, to: float) -> Rect2:
+	var start: Vector2 = rect.position
+	var end: Vector2 = rect.end
+	start[axis] = from
+	end[axis] = to
+	return Rect2(start, end - start)
+
+static func keeps_cell(layout: MapLayout, id: String, rect: Rect2) -> bool:
+	var cell: Vector3i = layout.cell_of(id)
+	return RectIndex.centre_cell(rect.get_center(), cell.z) == cell
+
+static func take_rect(layout: MapLayout, id: String, rect: Rect2) -> void:
+	var cell: Vector3i = layout.cell_of(id)
+	var centre: Vector2 = rect.get_center()
+	if rect.size.is_equal_approx(Vector2.ONE):
+		layout.rects.sizes.erase(id)
+	else:
+		layout.rects.sizes[id] = rect.size
+	if centre.is_equal_approx(Vector2(cell.x, cell.y)):
+		layout.rects.centres.erase(id)
+	else:
+		layout.rects.centres[id] = centre
+
 static func take_hand_rect(layout: MapLayout, id: String, frame: StringName, cell: Vector3i, exact: Variant) -> Vector3i:
 	var size: Vector2 = hand_size(layout, id, frame)
 	if size != Vector2.ONE:
