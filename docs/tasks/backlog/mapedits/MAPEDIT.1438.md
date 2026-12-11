@@ -1,0 +1,125 @@
+---
+id: "MAPEDIT.1438"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4045e5125adc3b7097d9ca5fc4f8dcbc"
+requested_at: "2026-12-11T12:21:57Z"
+---
+
+# MAPEDIT.1438 — and PLEASE remove the archway standing at the side. It is either an archweay in the WALL to the sout
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5621",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5621"
+  },
+  "created_at": "2026-12-11T12:21:57Z",
+  "description": "and PLEASE remove the archway standing at the side. It is either an archweay in the WALL to the south as the doorway or it is gone",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "419218d35e67ee387e2903aa1eeb2d5be1caab6a0ca003e8812b80b002070928",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 37342,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 48.9,
+      "looking_down_degrees": 76.5,
+      "position": [
+        4857.36,
+        37.19,
+        514.8
+      ]
+    },
+    "format": "webp",
+    "height": 969,
+    "width": 1599
+  },
+  "request_id": "4045e5125adc3b7097d9ca5fc4f8dcbc",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          330,
+          -67
+        ],
+        "frame": "space:the-last-bridge-fortress",
+        "size": [
+          0.5,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-last-bridge-fortress",
+        "position": [
+          330,
+          -67,
+          0
+        ]
+      },
+      "key": "mume:14284122",
+      "map_id": "5621",
+      "mmapper_cell": [
+        330,
+        -67,
+        0
+      ],
+      "name": "Dark Hallway"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-11T12:22:03.128Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks northeast (heading 48.9°) from high above, tilted about 76° down, so the floor reads almost top-down. The crosshair sits near the centre of Dark Hallway (map id 5621), the viewed and current room. Screen-up is roughly northeast, so north is upper-left, east is upper-right, south is lower-right and west is lower-left.
+
+**What is drawn:**
+- **Ground:** A pale grey-tan flagstone floor fills the centre. Darker grey cobbles fill the lower-left corner.
+- **Walls and edges:** Broad brown earth or rock masses fill the upper-left and upper-right corners. Light stone ledges run along the lower-left and lower-right edges. A low brick wall stands in the upper-centre, and a short brick wall stands at the left edge.
+- **Opening:** On the upper-right (east-facing) side there is a gap in the stone wall, shown as a grey checkered floor between two pale stone wall pieces. It sits beside a dark green water channel. This is the most likely "archway at the side".
+- **Water:** A dark green channel runs diagonally across the upper-right.
+- **Props:** A small brown block sits near the lower-right, and small dark objects (possibly barrels or debris) appear at the bottom-right edge.
+- **Labels:** Yellow letters W (upper-left of centre), D (right of centre), A (below centre) and S (lower-right) are drawn on the ground. They are probably exit markers, but I cannot confirm what they mean.
+
+**What looks wrong against the request:**
+- The request asks for the archway in the south wall to be removed, or for it to be gone already. The visible archway is on the upper-right side, which is east by my calculation, not south. The lower-right (south) edge shows a plain ledge with no clear arch. The request's wording suggests the user may be pointing at the east opening rather than a south doorway.
+- The W label sits upper-left, which does not match west (lower-left) for this heading. This may be a label offset, but it is unverified.
+
+**Also seen:** The gap in the east wall looks like a missing wall section where grey checker tiles replace stone. There may also be a disconnected brick segment at the upper-centre.
+
+**Likely target:** The east-side opening in Dark Hallway (5621). I am moderately sure (about 60%). I cannot verify the south wall from this view alone, and only one room was captured.
+
+_Read at intake on 2026-12-11 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1438.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
