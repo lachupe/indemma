@@ -122,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1437.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: 'send this over comms to meshy session'. Posted on the laptop channel (with twin MAPEDIT.1438) for the meshy session to take; stays open.
