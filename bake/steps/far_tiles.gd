@@ -64,9 +64,10 @@ func bind_inputs(jobs: String) -> String:
 	if not surface.load_file(jobs.path_join(BakeFolder.WORLD)):
 		return surface.error
 	surface.textures()
-	var inputs: LandInputsFile = LandInputsFile.open(jobs)
-	if inputs == null:
-		return "no %s in %s" % [LandInputsFile.FILE, jobs]
+	var inputs := LandInputsFile.new()
+	var refused: String = inputs.read_in(jobs)
+	if not refused.is_empty():
+		return refused
 	var rows: RoomRowsFile = RoomRowsFile.open(jobs)
 	if rows == null:
 		return "no room rows in %s" % jobs

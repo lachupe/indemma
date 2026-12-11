@@ -14,8 +14,10 @@ drawn whole by the frame's `base` ("land" in the world, "surround" in a frame).
 CHAIN is [[DRAWER, WHEN], ..., [DRAWER, ""]]: the owner of the rect is the first entry whose WHEN holds; the last entry has no
 condition, so every point has exactly one owner in every state. DRAWER: "land", "surround", "room:<id>" (the room's own floor),
 "foot:<place>" (the footprint ground of a place), "model:<place>" (a place whose model is its ground). WHEN: "seen:<room>" (the
-window draws the room), "shown:<place>" (the place is drawn), "inside:<place>" (the body is within a place that stands a model over
-its rooms), "" (always).
+window draws the room), "floor:<room>" (the window draws the room's own floor: a room whose building's lid may stand a house model
+over it, roof `model_over`, MapRoof.build_turf_model(), whose floor the window hides while the model stands over it and the body is
+outside, or always under a model that keeps the body outside), "shown:<place>" (the place is drawn), "inside:<place>" (the body is
+within a place that stands a model over its rooms), "" (always).
 """
 from __future__ import annotations
 
@@ -40,9 +42,10 @@ MODEL = "model:"
 SEEN = "seen:"
 SHOWN = "shown:"
 INSIDE = "inside:"
+FLOOR = "floor:"
 DRAWERS = (LAND, SURROUND)
 DRAWER_KINDS = (ROOM, FOOT, MODEL)
-WHENS = (SEEN, SHOWN, INSIDE)
+WHENS = (SEEN, FLOOR, SHOWN, INSIDE)
 MINIATURE = "miniature"
 HIDDEN = "hidden"
 CAVE_ICON = "cave"
@@ -129,7 +132,7 @@ class Inputs:
     """What the writer reads, as plain values: rooms {id: (frame, storey, rect)}, room flags, spaces, claims, the land's cells."""
 
     def __init__(self, rooms, space_of, spaces, claims, holds=(), fixed=(), lifted=(), owned=lambda cell: False, frame_lands=(), space_grounds=None,
-                 rooms_cells=None):
+                 rooms_cells=None, modelled=()):
         self.rooms = rooms
         self.space_of = space_of
         self.spaces = spaces
@@ -141,6 +144,7 @@ class Inputs:
         self.frame_lands = set(frame_lands)
         self.space_grounds = space_grounds or {}
         self.rooms_cells = rooms_cells or {}
+        self.modelled = set(modelled)
 
 
 def owned_reader(world):
@@ -167,7 +171,15 @@ def rect_of_row(row):
     return (snapped(row[0]), snapped(row[1]), snapped(row[0] + row[2]), snapped(row[1] + row[3]))
 
 
-LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "places", "space_grounds")
+LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "places", "space_grounds", "buildings")
+
+
+def modelled_rooms(buildings):
+    found = set()
+    for cluster in (buildings.get("clusters") or {}).values():
+        if (cluster.get("roof") or {}).get("model_over"):
+            found.update(str(rid) for rid in cluster.get("rooms") or [])
+    return found
 
 
 def read(world, store):
@@ -212,7 +224,8 @@ def read(world, store):
             lands = frame_land_file.frames_with_land(handle.read())
     local = plain(layout["places"]).get("local", {})
     return Inputs(rooms, space_of, frames.get("spaces", {}), {str(frame): held for frame, held in claimed.get("cells", {}).items()}, holds, fixed, lifted,
-                  owned_reader(world), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()})
+                  owned_reader(world), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()},
+                  modelled_rooms(plain(layout.get("buildings", {}))))
 
 
 def shelled(record):
@@ -232,6 +245,14 @@ def land_draws(inputs, rid):
     if rid in inputs.holds:
         return True
     return (rid in inputs.fixed or rid in inputs.lifted) and inputs.owned(room_cell(inputs, rid))
+
+
+def drawn_when(inputs, rid):
+    frame = inputs.rooms[rid][0]
+    place = inputs.space_of.get(rid, WORLD)
+    if place != frame and shelled(inputs.spaces.get(place) or {}):
+        return INSIDE + place
+    return (FLOOR if rid in inputs.modelled else SEEN) + rid
 
 
 def land_owns_foot(inputs, place, cells):
@@ -283,7 +304,7 @@ def foot_cells(inputs, place, claimed):
 
 def compose(inputs):
     counts = {"cells": 0, "rects": 0, "room_rects": 0, "contested_rects": 0, "foot_cells": 0, "model_cells": 0, "claims": 0, "claims_to_base": {},
-              "foot_not_claimed": 0, "shelled_places": 0, "shelled_rooms": 0}
+              "foot_not_claimed": 0, "shelled_places": 0, "shelled_rooms": 0, "housed_rooms": 0}
     layers = {}
     tails = {}
 
@@ -321,10 +342,10 @@ def compose(inputs):
         frame, storey, rect = inputs.rooms[rid]
         if frame == WORLD and (storey != 0 or land_draws(inputs, rid)):
             continue
-        place = inputs.space_of.get(rid, WORLD)
-        under = place != frame and shelled(inputs.spaces.get(place) or {})
-        entry = [ROOM + rid, INSIDE + place if under else SEEN + rid]
-        counts["shelled_rooms"] += int(under)
+        when = drawn_when(inputs, rid)
+        counts["shelled_rooms"] += int(when.startswith(INSIDE))
+        counts["housed_rooms"] += int(when.startswith(FLOOR))
+        entry = [ROOM + rid, when]
         for cell in cells_of(rect):
             part = clipped(rect, cell)
             if part[2] - part[0] > AREA_EPSILON and part[3] - part[1] > AREA_EPSILON:

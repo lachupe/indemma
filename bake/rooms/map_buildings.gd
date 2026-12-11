@@ -65,11 +65,16 @@ static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, r
 	for room: Variant in around:
 		if catalogue_data.rooms.has(str(room)) and not str(room) in near:
 			near.append(str(room))
-	return {"ways": ways_out(catalogue_data, rooms, cells, cells), "smial": Settlements.is_smial(catalogue_data, overlay_data, own),
+	var smial: bool = Settlements.is_smial(catalogue_data, overlay_data, own)
+	var house: Dictionary = DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells))
+	return {"ways": ways_out(catalogue_data, rooms, cells, cells), "smial": smial,
 		"elven_roof": Settlements.nearest_named(catalogue_data, near, func(room: String) -> String: return overlay_data.stated(catalogue_data, room, "elven_roof")),
 		"culture_around": Settlements.culture_around(catalogue_data, overlay_data, near),
-		"house": DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells)),
+		"house": house, "model_over": model_over(smial, house),
 		"keeps_inside": keeps_inside(catalogue_data, overlay_data, own)}
+
+static func model_over(smial: bool, house: Dictionary) -> bool:
+	return smial or not str(house.get("model", "")).is_empty()
 
 func forget_buildings() -> void:
 	_keys.clear()

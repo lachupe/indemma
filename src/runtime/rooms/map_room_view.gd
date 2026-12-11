@@ -721,6 +721,14 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
 
+func floor_drawn() -> bool:
+	if ground == null or not is_instance_valid(ground):
+		return false
+	var surface := ground.get_node_or_null(FLOOR_SURFACE) as Node3D
+	return surface != null and surface.is_visible_in_tree()
+
+const FLOOR_SURFACE: String = "TerrainSurface"
+
 func cell() -> Vector3i:
 	if ground_facts.has_cell():
 		return ground_facts.cell()
