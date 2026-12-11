@@ -1741,7 +1741,7 @@
   },
   {
    "id": "land.cell",
-   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/land/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes/planes_faces.py sea_at and bake/side_pieces/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "sees": "what a cell of the world is, as the land decided it: sea or lake (the mean blue of its classes.bin texels at or over land_codecs.READ_SEA) and land (the drawn land at its middle over 0.5); a cell outside the box is neither. Contact with the true sea is land.sea_cell",
    "stage": "5 land",
    "owner": "bake/edge_land/land_cells.py:LandCells",
    "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/edge_land/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
@@ -1784,6 +1784,57 @@
    ],
    "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/edge_land/land_cells_step.py read back by LandRead)",
    "ticket": "FEAT.586 slice 2b: the facts as pieces, exported to the game, every cell-level reader reading them",
+   "state": "settled"
+  },
+  {
+   "id": "land.sea_cell",
+   "sees": "whether a world cell contains any true sea texel, including a cell whose middle is dry. The sea mask excludes lakes; a cell outside the mask or only partly covered by its extent has no answer of sea",
+   "stage": "5 land",
+   "owner": "bake/shared/sea_cells.py:touches_sea",
+   "record": "Reduced on lookup from sea_mask.bin, produced by bake/land/sea.py, at the resolution of the world's classes raster",
+   "readers": [
+    "tools/side_kinds.py:read_water",
+    "bake/planes/planes_faces.py:_map_reach_rooms",
+    "bake/side_pieces/frame_land.py:sea_fronts",
+    "bake/side_pieces/frame_land.py:world_kinds"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']sea_mask\\.(bin|json)[\"']",
+     "paths": [
+      "tools/side_kinds.py",
+      "bake/planes/planes_faces.py",
+      "bake/side_pieces/frame_land.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1059"
+    },
+    {
+     "pattern": "\\bdef sea_at\\(",
+     "paths": [
+      "bake/planes/planes_faces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1059"
+    },
+    {
+     "pattern": "\\bbox\\[[\"'](?:west|north)[\"']\\].*\\bper\\s*//\\s*2\\b",
+     "paths": [
+      "bake/side_pieces/frame_land.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1059"
+    }
+   ],
+   "guards": [
+    "tests/test_sea_cells.py"
+   ],
+   "drawn_check": "tests/test_sea_cells.py (synthetic coast and lake read by side kinds, the planes reach join, and frame water kinds and sea fronts. The frame front samples its shoreline at the mask's own texels)",
+   "ticket": "FIX.1059",
    "state": "settled"
   },
   {

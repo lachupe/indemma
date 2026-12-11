@@ -35,6 +35,7 @@ change (drawn_kind(): what is drawn now).
 """
 import argparse
 import collections
+import functools
 import hashlib
 import json
 import os
@@ -48,6 +49,7 @@ from bake.inputs import readings_sides as rs  # noqa: E402
 from bake.side_pieces import side_small as sm
 from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import sea_cells
 from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
 
 TABLE_NAME = 'side_kinds.json'     # in the bake's out folder (an output)
@@ -410,21 +412,14 @@ def read_water(world_dir):
                 kinds[room] = (reach[rid]['kind'], reach[rid].get('level'))
         marsh = {k: v.get('share', 0) for k, v in water.get('marsh', {}).items()}
     sea = None
-    meta_path = os.path.join(world_dir, 'sea_mask.json')
+    meta_path = os.path.join(world_dir, sea_cells.MASK_META)
     if os.path.exists(meta_path):
-        from bake.shared.world_io import read_raster
         with open(meta_path, encoding='utf-8') as f:
-            meta = json.load(f)
+            spec = json.load(f)
         with open(os.path.join(world_dir, 'world.json'), encoding='utf-8') as f:
             world = json.load(f)
-        box, per = world['box'], int(world['height']['texels_per_room'])
-        grid = read_raster(world_dir, meta)
-
-        def sea(x, y):
-            i0, j0 = (x - box['west']) * per, (box['north'] - y) * per
-            if not (0 <= i0 and i0 + per <= grid.shape[1] and 0 <= j0 and j0 + per <= grid.shape[0]):
-                return False
-            return bool(grid[j0:j0 + per, i0:i0 + per].max() >= 128)
+        grid = sea_cells.read_sea_mask(world_dir, spec, spec['file'])
+        sea = functools.partial(sea_cells.touches_sea, grid, world['box'], sea_cells.mask_texels_per_cell(world))
     return kinds, marsh, sea
 
 
@@ -747,8 +742,7 @@ def drawn_kind(layer_room, side, terrain):
     return DRAWN_TERRAIN.get(terrain, 'hedge')
 
 
-# the files of a world folder the table measures (read_water(), world_io.cell_heights()): their sums are the table's `land`
-LAND_FILES = ('world.json', 'height.bin', 'water.json', 'sea_mask.json', 'sea_mask.bin')
+LAND_FILES = ('world.json', 'height.bin', 'water.json', sea_cells.MASK_META, sea_cells.MASK_FILE)
 
 
 def land_key(world_dir=WORLD):
