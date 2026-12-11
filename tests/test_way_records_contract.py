@@ -74,16 +74,22 @@ class OnePlacer(unittest.TestCase):
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/ways/way_records.py read the records (by NAME, path_in())")
 
-    def test_python_places_no_way(self):
+    def test_the_python_placement_lives_in_the_ways_step(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
                             r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over)\b")
-        self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
+        found = hits("bake", ".py", mirror) + hits("tools", ".py", mirror)
+        self.assertEqual([hit for hit in found if not hit.startswith("bake/ways/")], [])
+        owners = {"place_in_corner": "bake/ways/room_slots.py", "place_against": "bake/ways/room_slots.py", "place_in_slot": "bake/ways/room_slots.py",
+                  "nearest_opening": "bake/ways/plate_fit.py", "fit_on_plate": "bake/ways/plate_fit.py"}
+        for name, owner in owners.items():
+            defined = hits("bake", ".py", re.compile(r"\bdef %s\b" % name))
+            self.assertEqual([hit.split(":")[0] for hit in defined], [owner], name)
 
     def test_one_margin_each_and_one_python_owner_of_the_opening(self):
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
         self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 1)
-        python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
+        python = re.compile(r"\bdef (opening_on|radius_toward|plate_from)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         owner = os.path.join("bake", "shared", "plate_rim.py")
         self.assertEqual([hit for hit in hits("bake", ".py", python) + hits("tools", ".py", python) if not hit.startswith(owner + ":")], [])
 

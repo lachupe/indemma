@@ -37,6 +37,14 @@ class Shape(unittest.TestCase):
             grown = (print_box[0] - margin, print_box[1] - margin, print_box[2] + margin, print_box[3] + margin)
             self.assertTrue(inside(box(row["opening_off"]), grown), kind)
 
+    def test_a_ladder_down_opens_only_its_hole(self):
+        row = way_encode.encode("down", {"at": [0.0, 0.0], "facing": 180.0, "way": "ladder", "placed_by": "default"})
+        opening = row["opening_off"]
+        cut = ws.hole_row("ladder")
+        margin = 2.0 * ws.opening_margin()
+        self.assertAlmostEqual(opening[2] - opening[0], cut["width"] + margin, places=2)
+        self.assertAlmostEqual(opening[3] - opening[1], cut["depth"] + margin, places=2)
+
     def test_the_arrow_stands_at_the_mouth_before_the_way(self):
         for direction, facing in (("up", 0.0), ("down", 180.0), ("up", 90.0)):
             place = {"at": [2.0, 1.0], "facing": facing, "way": "stairs", "placed_by": "default"}

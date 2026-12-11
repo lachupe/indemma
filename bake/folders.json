@@ -659,12 +659,15 @@
     "bake.ways.gate_pieces",
     "bake.ways.kinds",
     "bake.ways.land_ways",
+    "bake.ways.plate_fit",
+    "bake.ways.room_slots",
     "bake.ways.seat_pieces",
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",
     "bake.ways.way_encode",
     "bake.ways.way_export",
-    "bake.ways.way_records"
+    "bake.ways.way_records",
+    "bake.ways.well_ways"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
