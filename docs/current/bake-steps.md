@@ -43,6 +43,7 @@ found refresh ─► reading facts ─► people ─► bake facts ─► edges
 | ledges, shell rooms, way records | 25 + 10 + 30 | per face, per room, per way | 1 |
 | stage 2: world | 753 | mixed, see below | 1-12 |
 | found land | 25 | per space | 1 |
+| room tiles | 29 | per room | 3 |
 | manifest, verify, push | 6 + 53 + 34 | whole files | 1 |
 
 ## Found refresh
@@ -197,6 +198,16 @@ stage again (264 s). Then the steps only stage 2 runs:
 - **Reads:** the new world, found.json. **Writes:** `found_land.json`: each space's exact seat on the new land.
 - **How:** per space, a search on the land under it. One Godot. **Time:** 25 s.
 - **Why:** placement that depends on the land is an output of the bake, never an input of the next one.
+
+## Room tiles
+
+- **Reads:** the release's baked world as the game reads it (BakedWorld: the map, the compiled overlay, the land, the
+  exported layout). **Writes:** `room_tiles.bin`: every drawn room's ground as the game's producer makes it, with each
+  room's input stamp and the producer's code stamp.
+- **How:** step 8t, `python3 -m bake.room_tiles.step`: up to three headless Godot shards, every K-th room each, packed by
+  `bake/room_tiles/rooms.py`. **Time:** 29 s (2026-12-11, whole map).
+- **Why:** the game reads a room's ground instead of making it while both stamps match; a room whose input differs (a
+  player's knowledge, an overlay edit) is made by the producer as before.
 
 ## Manifest, verify, store push
 
