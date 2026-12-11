@@ -1,0 +1,414 @@
+"""The bake's piece store (option A, ADR 0256; FABLE-per-room-bake.md B.2): one SQLite file of intermediate results, never committed,
+never hashed, never compared as a file. Inputs stay text in git; the ingest (bake/inputs/ingest.py) turns them into pieces; transformers
+(bake/inputs/transform.py) wake on changed pieces and put their outputs back; exporters write the files the bake reads.
+
+    store = Store(path)
+    with store.tx() as tx:              # BEGIN IMMEDIATE; one seq a transaction
+        tx.put(kind, key, value, by)    # read-on-write: equal bytes do nothing, no seq moves
+        tx.changed(kinds, since)        # [(kind, key)] whose seq is past `since` (a removal too)
+
+Tables: `piece` (kind, key) -> hash, canonical value, seq, writer; `step` a transformer's code key and cursor; `journal` every real
+change by hash (D9: hashes, not values; never pruned in this slice); `made` the outputs index (step, call) -> (kind, key); `meta`.
+Where it lives: store_path() (bake/shared/paths.py bake_store(), D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
+with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
+
+The guard (FEAT.517, Fable's concept review section 3): a piece kind has ONE owner step (the `by` of its rows): a put or removal by
+another step raises WrongOwner, so two steps can never mutate the same pieces one after another; the later one reads the earlier one's
+pieces and writes its own kind. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
+(both writers named); with the same bytes it is counted in `Tx.twice` (waste, not a fault). The transaction then rolls back.
+`put_bytes` stores raw bytes (a binary tile, a span of a file) under the same hash, seq and journal, without canon().
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import sqlite3
+import urllib.parse
+
+from bake.shared.paths import STORE_ENV, bake_store as store_path  # noqa: F401
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
+                                  PRIMARY KEY (kind, key));
+CREATE INDEX IF NOT EXISTS piece_changed ON piece (kind, seq);
+CREATE TABLE IF NOT EXISTS step (name TEXT PRIMARY KEY, code TEXT NOT NULL, seen INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS journal (seq INTEGER NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, by TEXT NOT NULL, old_hash BLOB, new_hash BLOB);
+CREATE TABLE IF NOT EXISTS made (step TEXT NOT NULL, call TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
+                                 PRIMARY KEY (step, call, kind, key)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS made_by_output ON made (step, kind, key);
+CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value);
+"""
+BUSY_MS = 120_000
+ENV = STORE_ENV
+
+
+def _plain(o):
+    if isinstance(o, (set, frozenset)):
+        return {"__set__": sorted(o, key=lambda v: json.dumps(v, sort_keys=True))}
+    if isinstance(o, tuple):
+        return {"__tuple__": list(o)}
+    raise TypeError(type(o))
+
+
+def _hook(d):
+    if "__set__" in d and len(d) == 1:
+        return set(tuple(v) if isinstance(v, list) else v for v in d["__set__"])
+    if "__tuple__" in d and len(d) == 1:
+        return tuple(d["__tuple__"])
+    return d
+
+
+def _string_keys(value):
+    todo = [value]
+    while todo:
+        v = todo.pop()
+        if isinstance(v, dict):
+            for k, item in v.items():
+                if not isinstance(k, str):
+                    raise TypeError("a piece's key %r is a %s: JSON gives it back a string" % (k, type(k).__name__))
+                todo.append(item)
+        elif isinstance(v, (list, tuple, set, frozenset)):
+            todo.extend(v)
+
+
+def canon(value):
+    """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
+    _string_keys(value)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
+
+
+def load(data):
+    return json.loads(data, object_hook=_hook)
+
+
+def digest(data):
+    return hashlib.sha256(data).digest()
+
+
+class WrongOwner(RuntimeError):
+    """A step put or removed a piece of a kind another step owns (one owner a kind)."""
+
+    def __init__(self, kind, key, owner, by):
+        super().__init__("piece (%s, %s) belongs to step %s; step %s may not write it (one owner a kind: write your own kind)"
+                         % (kind, key, owner, by))
+        self.kind, self.key, self.owner, self.by = kind, key, owner, by
+
+
+class SecondWrite(RuntimeError):
+    """One (kind, key) written twice in one transaction with different bytes."""
+
+    def __init__(self, kind, key, first_by, second_by):
+        super().__init__("piece (%s, %s) written twice in one transaction with different bytes: first by %s, then by %s"
+                         % (kind, key, first_by, second_by))
+        self.kind, self.key, self.first_by, self.second_by = kind, key, first_by, second_by
+
+
+_RECORDING = []
+
+
+class KindRecord:
+    """The piece kinds one run read and wrote (Store.recording()): every Tx read or write notes its kind here, and a worker forked while it ran
+    appends its kinds to the spool the process that began it reads at the end. What a step read of the store is its kinds, and a kind's state is its
+    highest seq (Store.seqs()): a no-op put moves none."""
+
+    def __init__(self):
+        self.read, self.written = set(), set()
+        self.owner = os.getpid()
+        self.spool = None
+        self._taken = 0
+
+    def open_spool(self):
+        if self.spool is None and os.getpid() == self.owner:
+            import tempfile
+            from bake.shared import paths
+            handle, self.spool = tempfile.mkstemp(prefix="store-reads-", suffix=".spool", dir=paths.scratch())
+            os.close(handle)
+
+    def note(self, how, kind):
+        target = self.read if how == "r" else self.written
+        if kind in target:
+            return
+        target.add(kind)
+        if os.getpid() != self.owner and self.spool is not None:
+            handle = os.open(self.spool, os.O_WRONLY | os.O_APPEND)
+            try:
+                os.write(handle, ("%s\t%s\n" % (how, kind)).encode())
+            finally:
+                os.close(handle)
+
+    def take(self):
+        if self.spool is not None and os.getpid() == self.owner and os.path.exists(self.spool):
+            with open(self.spool, "rb") as handle:
+                handle.seek(self._taken)
+                data = handle.read()
+            end = data.rfind(b"\n") + 1
+            self._taken += end
+            for line in data[:end].decode().splitlines():
+                how, _, kind = line.partition("\t")
+                (self.read if how == "r" else self.written).add(kind)
+        return self
+
+    def close(self):
+        if self.spool is not None and os.getpid() == self.owner:
+            try:
+                os.remove(self.spool)
+            except OSError:
+                pass
+            self.spool = None
+
+
+def _note(how, kind):
+    for collector in _RECORDING:
+        collector.note(how, kind)
+
+
+def _before_fork():
+    for collector in _RECORDING:
+        collector.open_spool()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(before=_before_fork)
+
+
+@contextlib.contextmanager
+def recording():
+    """A KindRecord of every piece kind read or written from now until the block ends (nested recordings each hold the inner ones too)."""
+    collector = KindRecord()
+    _RECORDING.append(collector)
+    try:
+        yield collector
+    finally:
+        _RECORDING.remove(collector)
+        collector.take()
+        collector.close()
+
+
+def read_piece(path, kind, key):
+    """A piece's bytes read on a fresh read-only connection (a forked worker never uses its parent's): None for none."""
+    _note("r", kind)
+    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=120)
+    try:
+        row = db.execute("SELECT value FROM piece WHERE kind=? AND key=? AND hash IS NOT NULL", (kind, key)).fetchone()
+        return bytes(row[0]) if row is not None and row[0] is not None else None
+    finally:
+        db.close()
+
+
+class Tx:
+    """One transaction: every put, removal, outputs-index line and cursor of it carries the same seq, or none does."""
+
+    def __init__(self, db, seq):
+        self.db, self.seq = db, seq
+        self.puts = {"changed": 0, "same": 0, "removed": 0}
+        self.written = {}
+        self.twice = 0
+        self.owners = {}
+
+    def _owner(self, kind):
+        if kind not in self.owners:
+            row = self.db.execute("SELECT by FROM piece WHERE kind=? LIMIT 1", (kind,)).fetchone()
+            self.owners[kind] = row[0] if row is not None else None
+        return self.owners[kind]
+
+    def _guard(self, kind, key, new, by):
+        """One owner a kind, one write a piece a transaction (module doc): raises, never repairs."""
+        owner = self._owner(kind)
+        if owner is not None and owner != by:
+            raise WrongOwner(kind, key, owner, by)
+        self.owners[kind] = by
+        first = self.written.get((kind, key))
+        if first is not None:
+            if first[0] != new:
+                raise SecondWrite(kind, key, first[1], by)
+            self.twice += 1
+        self.written[(kind, key)] = (new, by)
+
+    def _hash(self, kind, key):
+        row = self.db.execute("SELECT hash FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
+        return row[0] if row is not None else None
+
+    def put(self, kind, key, value, by):
+        """Read-on-write: equal bytes do nothing (False); different bytes replace the value and move its seq to this one's (True)."""
+        return self.put_bytes(kind, key, canon(value), by)
+
+    def put_bytes(self, kind, key, data, by):
+        """put() of raw bytes (FEAT.517: a tile of a binary file, a span of a text file): no canon(), the same hash, seq and journal."""
+        data = bytes(data)
+        new = digest(data)
+        _note("w", kind)
+        self._guard(kind, key, new, by)
+        old = self._hash(kind, key)
+        if old == new:
+            self.puts["same"] += 1
+            return False
+        self.db.execute("INSERT OR REPLACE INTO piece VALUES (?,?,?,?,?,?)", (kind, key, new, data, self.seq, by))
+        self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, new))
+        self.puts["changed"] += 1
+        return True
+
+    def remove(self, kind, key, by):
+        """A piece gone: its row stays with no hash, so changed() shows the removal. False where there was none."""
+        _note("w", kind)
+        self._guard(kind, key, None, by)
+        old = self._hash(kind, key)
+        if old is None:
+            return False
+        self.db.execute("UPDATE piece SET hash=NULL, value=NULL, seq=?, by=? WHERE kind=? AND key=?", (self.seq, by, kind, key))
+        self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, None))
+        self.puts["removed"] += 1
+        return True
+
+    def get(self, kind, key):
+        _note("r", kind)
+        row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
+        return load(row[0]) if row is not None and row[0] is not None else None
+
+    def get_bytes(self, kind, key):
+        """The stored bytes of a piece (put_bytes' or canon()'s), None for none or a removed one."""
+        _note("r", kind)
+        row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
+        return bytes(row[0]) if row is not None and row[0] is not None else None
+
+    def all_bytes(self, kind):
+        """{key: bytes} of every live piece of a kind."""
+        _note("r", kind)
+        return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
+
+    def keys(self, kind):
+        _note("r", kind)
+        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))]
+
+    def all(self, kind):
+        _note("r", kind)
+        return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
+
+    def changed(self, kinds, since):
+        """The changed-pieces queue: (kind, key) of every piece of `kinds` whose seq is past `since`, removals included."""
+        out = []
+        for kind in kinds:
+            _note("r", kind)
+            out.extend((kind, r[0]) for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? ORDER BY key", (kind, since)))
+        return out
+
+    def hashes(self, kinds):
+        """[(kind, key, hash)] of every live piece of `kinds`, in kind and key order."""
+        marks = ",".join("?" * len(kinds))
+        for kind in kinds:
+            _note("r", kind)
+        return list(self.db.execute("SELECT kind, key, hash FROM piece WHERE kind IN (%s) AND hash IS NOT NULL ORDER BY kind, key" % marks, tuple(kinds)))
+
+    def rows(self, kind):
+        """{key: stored bytes} of every row of a kind, a removed piece's too (None)."""
+        _note("r", kind)
+        return {k: v for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=?", (kind,))}
+
+    def moved(self, kind, after, upto):
+        """The sorted keys of a kind whose seq is in (after, upto]: changed or removed."""
+        _note("r", kind)
+        return sorted(r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? AND seq<=?", (kind, after, upto)))
+
+    def kinds(self, like="%"):
+        """The sorted piece kinds with a row, matching the LIKE pattern `like` (each noted as read)."""
+        out = sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE kind LIKE ?", (like,)))
+        for kind in out:
+            _note("r", kind)
+        return out
+
+    def live_hashes(self, kind):
+        """{key: hash} of every live piece of a kind."""
+        _note("r", kind)
+        return dict(self.db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,)))
+
+    def live_kinds(self):
+        out = sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"))
+        for kind in out:
+            _note("r", kind)
+        return out
+
+    def step_codes(self):
+        return dict(self.db.execute("SELECT name, code FROM step"))
+
+    def live_counts(self):
+        """{kind: live pieces} (each kind noted as read)."""
+        out = dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        for kind in out:
+            _note("r", kind)
+        return out
+
+    def seqs(self, kinds):
+        """{kind: the highest seq of its rows, 0 for a kind with none}: what a run read of a kind is, unchanged while this is."""
+        out = {}
+        for kind in sorted(set(kinds)):
+            row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=?", (kind,)).fetchone()
+            out[kind] = row[0] or 0
+        return out
+
+    def step(self, name):
+        """{"code", "seen"} of a transformer: the code key it last ran with and the seq it has seen ({None, -1} for a new store)."""
+        row = self.db.execute("SELECT code, seen FROM step WHERE name=?", (name,)).fetchone()
+        return {"code": row[0], "seen": row[1]} if row else {"code": None, "seen": -1}
+
+    def set_step(self, name, code):
+        self.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (name, code, self.seq))
+
+    def made(self, step, call):
+        """[(kind, key)] the call last made."""
+        return [(r[0], r[1]) for r in self.db.execute("SELECT kind, key FROM made WHERE step=? AND call=? ORDER BY kind, key", (step, call))]
+
+    def set_made(self, step, call, outputs):
+        """The call's outputs now: `outputs` [(kind, key)] replace what it made before."""
+        self.db.execute("DELETE FROM made WHERE step=? AND call=?", (step, call))
+        self.db.executemany("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", [(step, call, kind, key) for kind, key in outputs])
+
+    def unmake(self, step, kind, key):
+        """The output (kind, key) is no call's any more (it was removed)."""
+        self.db.execute("DELETE FROM made WHERE step=? AND kind=? AND key=?", (step, kind, key))
+
+    def makers(self, step, kind, key):
+        """The calls that list (kind, key) among their outputs."""
+        return [r[0] for r in self.db.execute("SELECT call FROM made WHERE step=? AND kind=? AND key=? ORDER BY call", (step, kind, key))]
+
+
+class NoStore(RuntimeError):
+    pass
+
+
+class Store:
+    def __init__(self, path, create=True):
+        folder = os.path.dirname(os.path.abspath(path))
+        self.path = path
+        if not create:
+            if not os.path.isfile(path):
+                raise NoStore("no piece store at %s: this checkout has not baked" % path)
+            self.db = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path)), uri=True, isolation_level=None,
+                                      timeout=BUSY_MS / 1000)
+            self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
+            return
+        os.makedirs(folder, exist_ok=True)
+        self.db = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
+        self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(SCHEMA)
+
+    def close(self):
+        self.db.close()
+
+    def reader(self):
+        return Tx(self.db, 0)
+
+    @contextlib.contextmanager
+    def tx(self):
+        """One transaction (BEGIN IMMEDIATE): its puts, its outputs index and its cursor move together, or not at all."""
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+            seq = (int(row[0]) if row else 0) + 1
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('seq', ?)", (seq,))
+            yield Tx(self.db, seq)
+            self.db.execute("COMMIT")
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise

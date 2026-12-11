@@ -59,3 +59,7 @@ Implemented: nothing
 Validation: none
 Next action: one look at the named rooms, then fix the cause or the check
 Blockers / unverified: the suspected cause is the triage's reading, not proven
+
+Update 2026-12-10 (fix/flying-doors): on main 2da5f9ba54 the row 18525:north|18534:south is a 2.75 x 1.4 field gate in drystone (way_records.
+yard_gate(), landed): window 1.4 high, so neither leaf nor cover reaches the lid; 18534-s/n.png show nothing in the air. Likely the 4.05 was the
+pre-yard-gate leaf. Next: run buildings_smoke by name on the current bake and un-park it (not run here).

@@ -28,8 +28,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import paths as store_paths  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 # One ordered ramp for the position classes, valley to peak (a magnitude: one hue, light to dark); the water and
 # the pass are identities of their own; inferred rooms are drawn hollow, excluded ones grey.
@@ -358,7 +358,7 @@ def read_height(world_dir):
     """A baked land: (heights as a float32 grid, its box, texels a cell)."""
     with open(os.path.join(world_dir, "world.json"), encoding="utf-8") as handle:
         world = json.load(handle)
-    from bake.world_io import read_coarse
+    from bake.shared.world_io import read_coarse
     grid = read_coarse(world_dir, world).astype(np.float32)
     return grid, world["box"], world["height"]["texels_per_room"]
 

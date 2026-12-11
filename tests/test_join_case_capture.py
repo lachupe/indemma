@@ -14,8 +14,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import planes_faces_stage as stage  # noqa: E402
 import planes_join  # noqa: E402
-from bake import manifest  # noqa: E402
-from bake.world_io import WorldFolder  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake.shared.world_io import WorldFolder  # noqa: E402
 
 KNOB = "MUME_BAKE_JOIN_CASE"
 GIVEN_APART = ("pf", "sb", "world")

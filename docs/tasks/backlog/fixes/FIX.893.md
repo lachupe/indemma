@@ -111,3 +111,7 @@ Pictures:
 - <storage>/verify/shots-1207-arch/FIX.893/117079-play-south.png
 - <storage>/verify/shots-1207-arch/FIX.893/117079-overview.png
 - <storage>/verify/shots-1207-arch/FIX.893/117079-close.png
+
+Note 2026-12-10 (fix/terrain-under-models, FIX.998): the world's land under rooms of a house model is fixed there (the land kept
+until the body is inside). The Prancing Pony's rooms carry no house model (their building's house record is empty), so the blue
+round the inn in space:bree's frame land is another cause; not covered by that branch.

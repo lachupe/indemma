@@ -8,9 +8,9 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import doors as D  # noqa: E402
-from bake import deck_ends as WV  # noqa: E402
-from bake.grid import FINE, east_cells  # noqa: E402
+from bake.edges import door_sites as D  # noqa: E402
+from bake.planes import deck_ends as WV  # noqa: E402
+from bake.shared.grid import FINE, east_cells  # noqa: E402
 
 BOX = {"west": 510, "north": -146}
 SHAPE = (14 * FINE, 14 * FINE)

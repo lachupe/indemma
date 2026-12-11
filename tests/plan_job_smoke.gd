@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
-## Files that may still ask a room's plans whether they defer: the floor's, bake-hashed (bake/manifest.py).
+## Files that may still ask a room's plans whether they defer: the floor's, bake-hashed (bake/shared/manifest.py).
 const DEFERRING_LEFT: Array[String] = ["res://src/runtime/rooms/map_terrain.gd"]
 
 func _initialize() -> void:

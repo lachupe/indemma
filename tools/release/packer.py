@@ -471,7 +471,7 @@ def main(argv):
             raise SystemExit(f"packer: {len(missing)} release-set files are not in the export (not pulled?), e.g. "
                              f"{', '.join(missing[:5])}")
     if args.map:
-        from bake import map_seed
+        from bake.shared import map_seed
         for rel in map_seed.files(args.map):
             with open(os.path.join(args.map, rel), "rb") as handle:
                 grouped.setdefault("world", []).append(Entry(SHIPPED_MAP + "/" + rel, handle.read()))

@@ -8,7 +8,7 @@ extends RefCounted
 ## tools/readings_materials.py from data/vocab/dwarven_floor_words.json); a room with none takes DEFAULT_VARIANT. A look is the ground
 ## shader's `culture_floor` number; a row with a `picture` also sets `culture_floor_picture`. A new people is a row here (and its
 ## look in terrain_body.gdshaderinc), never a branch on a culture elsewhere (tests/test_culture_floors.py forbids one). The land's
-## streets say the same through bake/road_surfaces.py's STREET_PEOPLE.
+## streets say the same through bake/surface/road_surfaces.py's STREET_PEOPLE.
 
 const DEFAULT_VARIANT: String = "common"
 const LOOKS: Dictionary = {
@@ -20,6 +20,8 @@ const LOOKS: Dictionary = {
 		"homes": {"look": 1, "picture": "res://assets/dwarven_floors/homes.jpg", "tile": 4.0, "level": 0.95},
 		"shrine": {"look": 1, "picture": "res://assets/dwarven_floors/shrine.jpg", "tile": 2.5, "level": 1.1},
 		"market": {"look": 1, "picture": "res://assets/dwarven_floors/market.jpg", "tile": 1.6, "level": 0.75}},
+	"mannish": {"temple": {"look": 1, "picture": "res://assets/murals/east-temple-floor-flags.jpg", "tile": 4.0, "level": 1.0},
+		"temple_panels": {"look": 1, "picture": "res://assets/murals/east-temple-floor-panels.jpg", "tile": 4.0, "level": 1.0}},
 }
 
 static func _row(culture: String, variant: String) -> Dictionary:

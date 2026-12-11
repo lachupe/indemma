@@ -505,6 +505,7 @@
   "props/meshy-mapedits-c/Tharbad_Gate_Tower": {"doorways": [], "faces": {}, "size": [30.83, 17.5, 23.94]},
   "props/meshy-mapedits/Cairn_Chamber": {"doorways": [], "faces": {}, "size": [0.85, 0.63, 0.95]},
   "props/meshy-mapedits/Dark_Chapel": {"doorways": ["front"], "faces": {}, "size": [1.38, 1.89, 1.9]},
+  "props/meshy-mapedits/East_Priest_Temple": {"doorways": ["front"], "faces": {"front": {"leaves": ["leaf_iron_door"], "opening": {"depth": 0.01, "height": 0.11, "shape": "square", "sill": 0.0, "width": 0.06}}}, "size": [0.96, 0.59, 0.88]},
   "props/meshy-mapedits/Farmstead_Mannish": {"doorways": [], "faces": {}, "size": [18.23, 6.5, 16.33]},
   "props/meshy-mapedits/Hanged_Corpse": {"doorways": [], "faces": {}, "size": [0.34, 0.86, 0.3]},
   "props/meshy-mapedits/Hornet_Nest_Massive": {"doorways": [], "faces": {}, "size": [3.28, 4.0, 2.53]},

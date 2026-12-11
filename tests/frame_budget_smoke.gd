@@ -72,6 +72,12 @@ func check_slice() -> void:
 	measured.begin_frame(FrameBudget.Mode.FILLING)
 	check(measured.take(&"fill", 1) == FrameBudget.SLICE_FLOOR_USEC and measured.cap() == FrameBudget.SLICE_FLOOR_USEC,
 		"frames held 20 ms by other work shrink the next frame's slice to the floor (%d)" % measured.take(&"fill", 1))
+	await process_frame
+	measured.begin_frame(FrameBudget.Mode.FILLING, true)
+	check(measured.cap() == FrameBudget.SLICE_CAP_USEC, "standing still the slice rises to the cap (ADR 0325) (%d)" % measured.cap())
+	await process_frame
+	measured.begin_frame(FrameBudget.Mode.STEP, false)
+	check(measured.cap() == FrameBudget.SLICE_FLOOR_USEC, "walking again the slice is the paced one (%d)" % measured.cap())
 
 func check_forced() -> void:
 	var budget: FrameBudget = fresh()

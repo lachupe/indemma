@@ -272,7 +272,7 @@
 		"private_reach": {
 			"res://tests/side_dial_smoke.gd": 1,
 			"res://src/runtime/app/main_menu.gd": 1,
-			"res://src/runtime/app/map_explorer.gd": 30,
+			"res://src/runtime/app/map_explorer.gd": 23,
 			"res://src/runtime/app/navigator.gd": 2,
 			"res://src/runtime/app/profiles_controller.gd": 3,
 			"res://src/runtime/core/io_queue.gd": 10,
@@ -660,7 +660,7 @@
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
 			"res://tools/land_compile_probe.gd": "The land shader's variants compiled one at a time from hand-built code (a variant's define, a bisect's switches, a trivial control) to time the driver's compile (FIX.572): no library material carries such code.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials for their hidden pieces while they compile (warm_step()), which LandBake alone owns (FIX.996 S10).",
-			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
+			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
 			"res://tools/gpu_sync_probe.gd": "A measuring probe (FEAT.154, 2026-10-29): the full-screen shader that keeps the GPU busy, made in the tool; it ships nothing.",
 			"res://tools/see_through_probe.gd": "A measuring probe (R0, 2026-10-17): the depth-to-colour quad's material, made in the tool; it ships nothing.",
 			"res://src/runtime/rooms/room_ceiling.gd": "A painted or inlaid ceiling's picture laid over the vault from below (RoomCeiling.ceiling_art(), TODO FEAT.17, 2026-10-17): a textured triplanar material, which MaterialLibrary.standard() does not make; five rooms (data/props/murals.json), one each when the room is built."

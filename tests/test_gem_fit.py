@@ -5,7 +5,7 @@ this red before a landing bake.
   - Fixture: on made-up rooms a row whose bed is bigger than the share of its cells allows is refused for R2, a fitting one lays, a room off
     the map is refused by the resolve step;
   - R13 (landing s1122e, 2026-11-22: a dry fit that passed crashed the bake): an AWAY gem whose space a river also enters has the river's
-    way left out of its bed node and listed; a node that took the water's way (a regression in bake/gem_nodes.py) refuses the row.
+    way left out of its bed node and listed; a node that took the water's way (a regression in bake/sockets/gem_nodes.py) refuses the row.
 
     python3 -m unittest tests.test_gem_fit
 """
@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import gem_fit  # noqa: E402
-from bake import hand_layers  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
 
 
 def room(i, x, y, cls="field"):
@@ -84,7 +84,7 @@ class BedNode(unittest.TestCase):
         self.assertEqual((check["ways"], check["dropped"], check["fails"]), ([("4", "north")], [("80", "east")], []))
 
     def test_a_node_on_the_water_refuses_the_row(self):
-        from bake import gem_nodes
+        from bake.sockets import gem_nodes
         kept = gem_nodes.ways_into
         gem_nodes.ways_into = lambda s, space, rooms: [("4", "north", "50", ["DOOR"]), ("80", "east", "50", ["FLOW"])]
         try:

@@ -48,11 +48,11 @@ static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String]) -> A
 		await Probe.settle(tree, explorer)
 		await Probe.still(tree, explorer)
 		await tree.create_timer(EntityView.FLOAT_SECONDS + 0.3).timeout
-		out.append(measure(explorer, id, await drawn_bones(tree, explorer.actor)))
+		out.append(measure(explorer, id, await lowest_bones(tree, explorer.actor)))
 		if explorer.actor.swims():
 			explorer.actor.actions.play("walk")
 			await tree.create_timer(EntityView.FLOAT_SECONDS + 0.3).timeout
-			var moving: Dictionary = measure(explorer, id, await drawn_bones(tree, explorer.actor))
+			var moving: Dictionary = measure(explorer, id, await lowest_bones(tree, explorer.actor))
 			moving["name"] = str(moving["name"]) + " [swimming along]"
 			out.append(moving)
 			explorer.actor.actions.play("idle")
@@ -71,12 +71,15 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 	row["swims"] = body.swims()
 	row["float"] = body.float_offset
 	row["height"] = body._height
+	row["scale"] = body.global_transform.basis.get_scale().y
 	row["floor"] = view.global_position.y if view != null else NAN
 	var drawn: Dictionary = Probe.drawn_ground(explorer, feet, {}, {}, 20.0)
 	row["drawn"] = drawn["height"]
 	row["drawn_room"] = drawn["room"]
 	row["surface_at"] = explorer.window.shaped.surface_at(feet, NAN)
-	row["ground_at"] = float(explorer.walker.ground_field().surface(feet.x, feet.z, feet.y).get("ground_y", NAN))
+	var under: Dictionary = explorer.walker.ground_field().surface(feet.x, feet.z, feet.y)
+	row["ground_at"] = float(under.get("ground_y", NAN))
+	row["water"] = float(under.get("water_y", NAN))
 	row["surface_of"] = layout.ground.ground_under(id)
 	row["elevation"] = layout.ground.raise_of(id)
 	row["land"] = layout.ground.at_cell(layout.cell_of(id))
@@ -102,6 +105,18 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 			names.append("%s %.2f" % [skeleton.get_bone_name(bone), (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).origin.y - feet.y - body.float_offset])
 		print("bones over the feet, unlowered: ", ", ".join(names))
 	return row
+
+static func lowest_bones(tree: SceneTree, body: EntityView) -> Dictionary:
+	var lowest: Dictionary = await drawn_bones(tree, body)
+	if not body.swims() or body.animator == null or str(body.animator.current_animation).is_empty():
+		return lowest
+	var cycle: float = body.animator.get_animation(body.animator.current_animation).length
+	var until: int = Time.get_ticks_msec() + int(cycle * 1000.0)
+	while Time.get_ticks_msec() < until:
+		var read: Dictionary = await drawn_bones(tree, body)
+		for bone: String in read:
+			lowest[bone] = minf(float(lowest[bone]), float(read[bone]))
+	return lowest
 
 static func drawn_bones(tree: SceneTree, body: EntityView) -> Dictionary:
 	var skeleton: Skeleton3D = body.skeleton
@@ -133,13 +148,13 @@ static func bone_heights(body: EntityView) -> Dictionary:
 	return result
 
 static func describe(row: Dictionary) -> String:
-	return ("room %s %s (%s): body in %s, water '%s' (figure '%s', swims %s, lowered %.2f of height %.2f)\n" +
-		"  floor (view y) %.3f; drawn ground/water surface %.3f (%s); surface_at %.3f; GroundField %.3f\n" +
+	return ("room %s %s (%s): body in %s, water '%s' (figure '%s', swims %s, lowered %.2f of height %.2f, drawn at scale %.3f)\n" +
+		"  floor (view y) %.3f; drawn ground %.3f (%s); surface_at %.3f; GroundField %.3f, its water %.3f\n" +
 		"  layout: land %.3f, surface_of %.3f, elevation %.3f, water_level %s, under bridge %s, bridge %s\n" +
-		"  figure: feet %.3f, hips %.3f, head %.3f; head over the surface %+.3f, feet %+.3f\n" +
+		"  figure, lowest over the clip where it swims: feet %.3f, hips %.3f, head %.3f, shoulders %.3f; over its surface in the body's measure: head %+.3f, shoulders %+.3f; feet %+.3f\n" +
 		"  clip %s, model y %.3f (built at %.3f), the meshes' top %.3f, local %s") % [
 		row["room"], row["name"], row["terrain"], row["body_room"], row["water_kind"], row["figure_water"], row["swims"],
-		row["float"], row["height"], row["floor"], row["drawn"], row["drawn_room"], row["surface_at"], row["ground_at"],
+		row["float"], row["height"], row["scale"], row["floor"], row["drawn"], row["drawn_room"], row["surface_at"], row["ground_at"], row["water"],
 		row["land"], row["surface_of"], row["elevation"], row["water_level"], str(row["under_bridge"]),
-		row["bridge"], row["feet"], row["hips"], row["head"], float(row["head"]) - float(row["drawn"]),
-		float(row["feet"]) - float(row["drawn"]), row["clip"], row["model_at"], row["model_y"], row["mesh_top"], str(row["local"])]
+		row["bridge"], row["feet"], row["hips"], row["head"], row["shoulders"], Probe.over_surface(row, "head", Probe.survey_surface(row)),
+		Probe.over_surface(row, "shoulders", Probe.survey_surface(row)), float(row["feet"]) - Probe.survey_surface(row), row["clip"], row["model_at"], row["model_y"], row["mesh_top"], str(row["local"])]

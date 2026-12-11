@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 
 KINDS = {
 'wall_top':r"\b(rampart|ramparts|battlements?|parapets?|wall[- ]?walk)\b",

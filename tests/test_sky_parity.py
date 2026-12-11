@@ -1,4 +1,4 @@
-"""FIX.800 step 5 (ADR 0212): the sky a terrain alone gives is one rule on both sides. bake/sky.py terrain_sky() answers the
+"""FIX.800 step 5 (ADR 0212): the sky a terrain alone gives is one rule on both sides. bake/inputs/sky.py terrain_sky() answers the
 rows of tests/fixtures/parity/terrain_sky.json as SkyRule.terrain_sky() does (tests/sky_parity_smoke.gd);
 the found layer records the rule's sky only where it differs from that, so a Python answer that differs is a wrong sky."""
 import json
@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import sky  # noqa: E402
+from bake.inputs import sky  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "terrain_sky.json")
 

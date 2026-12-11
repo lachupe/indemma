@@ -65,7 +65,7 @@ measures. Judged before any landform capture.
 
 ### Phase 2: Reading v2 (coordinator; runs alongside phases 0 and 1)
 
-- **S0, code, no model, no bake (Sonnet worker, 1-2 days).** tools/land_compile.py (planned or outside the repo): the L0 map facts (relative height
+- **S0, code, no model, no bake (Sonnet worker, 1-2 days).** bake/surface/land_compile.py (planned or outside the repo): the L0 map facts (relative height
   field, upper and lower roles) and the L2 neighbourhood compiler (trench runs, hill bodies and ridge lines, waterfall
   pairs, cave systems with mouths, forest patches, buildings, instance entrances) into features.json (planned or outside the repo) and room_land.json (planned or outside the repo)
   with `status: computed`. Can start now; lands with no bake. Nothing changes on screen.

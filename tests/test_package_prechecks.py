@@ -19,8 +19,10 @@ if sys.argv[1] == "modules":
 elif sys.argv[1] == "map-bound":
     print("map-bound: ok")
 elif sys.argv[1] == "sides":
-    open(__import__("os").environ["SIDES_LOG"], "a").write("probed\\n")
-    print("sides: T0-T10 hold")
+    import os
+    open(os.environ["SIDES_LOG"], "a").write("probed\\n")
+    print(os.environ.get("SIDES_SAYS", "sides: T0-T10 hold"))
+    sys.exit(int(os.environ.get("SIDES_CODE", "0")))
 """
 NEEDS = "import os, sys\nsys.exit(int(os.environ.get('NEEDS_CODE', '0')))\n"
 
@@ -77,12 +79,28 @@ class Scratch(unittest.TestCase):
         self.assertEqual(self.py_tests("second"), ["test_other", "test_tier"])
         self.assertEqual(self.py_tests("third"), ["test_other"])
 
-    def preflight(self, needs_code):
+    def preflight(self, needs_code, **env):
         self.sides.write_text("")
         done = subprocess.run(["tools/preflight.sh", f"--out={self.tmp / 'pre'}"], cwd=self.repo,
-                              env={**self.env, "NEEDS_CODE": str(needs_code)}, capture_output=True, text=True)
+                              env={**self.env, "NEEDS_CODE": str(needs_code), **env}, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return self.sides.read_text().split(), done.stdout
+
+    def test_a_layout_change_is_its_own_outcome_and_passes_without_an_override(self):
+        said = "sides: LAYOUT CHANGED: the kept world predates shell_rooms.json (this code's bake writes it)"
+        probed, out = self.preflight(1, SIDES_CODE="3", SIDES_SAYS=said)
+        self.assertEqual(probed, ["probed"])
+        self.assertIn("preflight: " + said, out)
+        self.assertNotIn("WARN", out)
+        self.assertNotIn("SIDES PROBE NOT RUN", out)
+        self.assertIn("layout changed", out.splitlines()[-1])
+
+    def test_a_side_rule_red_still_fails(self):
+        self.sides.write_text("")
+        done = subprocess.run(["tools/preflight.sh", f"--out={self.tmp / 'pre'}"], cwd=self.repo,
+                              env={**self.env, "NEEDS_CODE": "1", "SIDES_CODE": "1", "SIDES_SAYS": "sides: FAILED: T10 90"},
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
 
     def test_the_side_probe_runs_only_when_a_bake_follows(self):
         probed, out = self.preflight(0)

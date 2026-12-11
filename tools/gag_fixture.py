@@ -14,7 +14,7 @@ import re
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 SESSION = ["2013-09-16_Tunnelvision_Beebop.txt", "2013-09-27_Session-fights_Lysithea.txt",
            "2017-05-07_In-The-Belly-Of-The-Beast_Durrin.txt"]

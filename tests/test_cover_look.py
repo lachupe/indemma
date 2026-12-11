@@ -1,4 +1,4 @@
-"""The look of the land cover (FEAT.290; bake/cover_codecs.py, src/runtime/world/shaders/cover_ground.gdshaderinc): rules any correct cover
+"""The look of the land cover (FEAT.290; bake/shared/cover_codecs.py, src/runtime/world/shaders/cover_ground.gdshaderinc): rules any correct cover
 satisfies, on the tables and on a made-up cover map, never a map's numbers.
 
   - every cover colour's luminance lies in a band round the land's grass (a photo picture is far lighter than the stylised palette);
@@ -18,7 +18,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import cover_codecs as cc  # noqa: E402
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 PACK = os.path.join(ROOT, "assets", "ground", "ground_albedo_height.webp")
 # How far (sRGB, 0..1, Euclidean) a kind's colour may lie from its layer's untinted colour: growing, and in its worst state; and how far

@@ -2,7 +2,7 @@ class_name WaterSheet
 extends RefCounted
 
 # Which reaches' water runs into one sheet (the water track, S3). The bake decides the water's sheet and which steps are falls once
-# (bake/water_verdict.py) and ships them: the sheet's height at every water point and at the dry points beside the water is
+# (bake/water/water_verdict.py) and ships them: the sheet's height at every water point and at the dry points beside the water is
 # water_sheet.bin (WorldSurface.sheet_height_at()), and water.json marks each step `fall` (and lists the curtains as `falls`). The client
 # works out neither. What is left here is only the joining of the reaches by those marks, so that a quad's corners and a figure's stand
 # take the heights of the one sheet they belong to: reaches joined by a step that is no fall are one sheet, a fall parts them.

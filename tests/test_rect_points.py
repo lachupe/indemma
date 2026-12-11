@@ -1,5 +1,5 @@
 """MAPEDIT.953, 970: a built room set off the grid holds every fine point the land inside its rectangle is drawn from, so no land rises
-through its floor; a room of whole cells keeps its core (bake/rect_points.py). Made-up rectangles, no map.
+through its floor; a room of whole cells keeps its core (bake/inputs/rect_points.py). Made-up rectangles, no map.
 
     python3 -m unittest tests.test_rect_points
 """
@@ -8,8 +8,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import rect_points  # noqa: E402
-from bake.grid import FINE, fine_points  # noqa: E402
+from bake.inputs import rect_points  # noqa: E402
+from bake.shared.grid import FINE, fine_points  # noqa: E402
 
 BOX = {"west": -10, "east": 10, "south": -10, "north": 10}
 

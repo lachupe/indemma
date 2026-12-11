@@ -89,7 +89,7 @@ class Building(unittest.TestCase):
     def test_a_door_where_the_seat_rule_puts_it_is_no_fault(self):
         # FIX.785: one rule for the seat and the census (seat_rule_door()): an inside front a fine point short of the line (BACKS, 110813 S at
         # 2.25), a door off a bridge (GAPS) or a course gate's hut behind its gate (COURSE_GAP) stands where the seat rule puts it
-        from bake import building_fronts as bf
+        from bake.planes import building_fronts as bf
         flat = lambda o, a: np.zeros_like(o)
         self.assertFalse(self.rows(flat, {"piece": "hut", "width": 6.0, "depth": 6.0, "back": bf.BACKS[-1], "inside": True})["door"]["flag"])
         self.assertFalse(self.rows(flat, {"piece": "house", "width": 6.0, "depth": 3.5, "gap": bf.GAPS[1]})["door"]["flag"])

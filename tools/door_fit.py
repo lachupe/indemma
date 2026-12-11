@@ -175,7 +175,7 @@ def misfits(rows, edges):
 
 def crossed(rows, ways, head, rec):
     import numpy as np
-    from bake import side_pieces_file
+    from bake.side_pieces import side_pieces_file
     at = side_pieces_file.placed(head, rec)
     keys = head["edges"]
     closes = (rec["role"] & 0x80) != 0

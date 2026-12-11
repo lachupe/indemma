@@ -94,15 +94,15 @@ import sys
 import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
-from bake import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
+from bake.inputs import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
 from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 
 ROOT = store_paths.ROOT
 LAYER = os.environ.get("PLACE_BY_HAND_LAYER") or os.path.join(ROOT, HAND_PATH)
 # A cell is this many room units across (a schema-3 footprint's `at` and `size` are in units, a Portal's in cells).
-from bake.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home)
 MAP = store_paths.map_path()
 
 

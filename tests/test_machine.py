@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 
 MACHINE_KEYS = tuple(re.search(r"for machine_key in (GODOT_SLOTS [A-Z_ ]+); do",

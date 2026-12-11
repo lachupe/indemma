@@ -27,7 +27,8 @@ import subprocess
 import sys
 import time
 
-from bake import manifest, paths, recipe
+from bake import recipe
+from bake.shared import manifest, paths
 
 FAILED = "failed.json"
 WORLD = os.path.join("data", "world")
@@ -38,7 +39,7 @@ REFUSED = 4
 
 def bake_failed(name=""):
     """Where a failed release bake's work folder is kept for its resume: <scratch>/bake-failed[/<name>], out of the release-bake.* folders
-    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/reads.py) and keeping
+    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/shared/reads.py) and keeping
     it is a rename."""
     base = os.path.join(paths.scratch(), "bake-failed")
     os.makedirs(base, exist_ok=True)
@@ -55,21 +56,24 @@ def _file_sha(path):
     return digest.hexdigest()
 
 
+def step_sums(tag, python=True):
+    """{file: sha256} of the code of one step of recipe.RELEASE_STEPS: its Python entries' import graph (`python`), its Godot scripts' reach (with
+    those of its manifest.STEP_CODE rows) with the engine and the native libraries (manifest.godot_sums()), its files."""
+    code = recipe.RELEASE_STEPS[tag]
+    rows = [manifest.step_row(name) for name in code.rows]
+    entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
+    godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+    sums = manifest.python_file_sums(*entries, stop=manifest.STOP) if entries and python else {}
+    if godot:
+        sums.update(manifest.godot_sums(godot))
+    for rel in code.files:
+        sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
+    return sums
+
+
 def code_sums():
-    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS: its Python entries' import graph, its Godot scripts' reach (with those of
-    its manifest.STEP_CODE rows), its files."""
-    out = {}
-    for tag, code in recipe.RELEASE_STEPS.items():
-        rows = [manifest.step_row(name) for name in code.rows]
-        python = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
-        godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
-        sums = manifest.python_file_sums(*python, stop=manifest.STOP) if python else {}
-        if godot:
-            sums.update(manifest.godot_file_sums(godot))
-        for rel in code.files:
-            sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
-        out[tag] = sums
-    return out
+    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS (step_sums())."""
+    return {tag: step_sums(tag) for tag in recipe.RELEASE_STEPS}
 
 
 def _tree(folder, name):
@@ -121,6 +125,24 @@ def _words(text):
     return (text or "").split()
 
 
+def _rows(tags):
+    from bake import step_run
+    from bake.shared import store
+    if not os.path.isfile(paths.bake_store()):
+        return {}
+    held = store.Store(paths.bake_store(), create=False)
+    try:
+        reader = held.reader()
+        return {tag: reader.get(step_run.kind_of(tag), step_run.KEY) for tag in tags}
+    finally:
+        held.close()
+
+
+def step_records(tags):
+    """{tag: the key of its record (bake/step_run.py)} of the steps of `tags` that have one: which run each record is."""
+    return {tag: row["key"] for tag, row in _rows(tags).items() if row}
+
+
 def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
     """Keep the failed run `work` for its resume and write its failed.json; the kept folder. Everything failed.json holds is worked out
     before the folder moves."""
@@ -132,7 +154,7 @@ def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
         code, code_error = {}, "%s: %s" % (type(error).__name__, error)
     failed = {"tag": tag, "title": title, "when": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": _commit(), "argv": argv,
               "done": done, "left_out": left_out, "map": os.path.realpath(map_path), "began_in": began_in,
-              "code": code, "code_error": code_error, "inputs": input_sums(map_path)}
+              "code": code, "code_error": code_error, "inputs": input_sums(map_path), "records": step_records(done)}
     if kept:
         dest = os.path.realpath(work)
     else:
@@ -151,7 +173,9 @@ def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
 
 
 def check(work, start, map_path, left_out):
-    """(start tag, None) when a resume of `work` from `start` (default: its failed step) is safe, else (the step to start from, why)."""
+    """(start tag, None) when a resume of `work` from `start` (default: its failed step) is safe, else (the step to start from, why). A step
+    before `start` whose record (bake/step_run.py) is the failed run's own is checked by that record's rule (step_run.still()); a step with none
+    by its code sums and the bake's inputs as the failed run kept them."""
     failed = _record(work)
     order = list(recipe.RELEASE_STEPS)
     tag = failed.get("tag") or ""
@@ -171,16 +195,37 @@ def check(work, start, map_path, left_out):
     missing = [t for t in before if t not in failed.get("done", [])]
     if missing:
         return missing[0], "step %s did not finish in the failed run" % missing[0]
+    from bake import step_run
+    from bake.shared import store
+    kept = failed.get("records", {})
+    rows = _rows(before)
+    static = []
+    held = store.Store(paths.bake_store(), create=False) if os.path.isfile(paths.bake_store()) else None
+    try:
+        reader = held.reader() if held is not None else None
+        for step in before:
+            row = rows.get(step)
+            if row and kept.get(step) == row["key"]:
+                ok, why = step_run.still(step, row, os.path.realpath(work), reader)
+                if not ok:
+                    return step, why
+            else:
+                static.append(step)
+    finally:
+        if held is not None:
+            held.close()
+    if not static:
+        return start, None
     if failed.get("code_error") or not failed.get("code"):
-        return before[0], "the failed run's code was not recorded (%s)" % (failed.get("code_error") or "no code sums")
+        return static[0], "the failed run's code was not recorded (%s)" % (failed.get("code_error") or "no code sums")
     held_inputs, now_inputs = failed.get("inputs", {}), input_sums(map_path)
     moved = sorted(f for f in set(held_inputs) | set(now_inputs) if held_inputs.get(f) != now_inputs.get(f))
     if moved:
-        return before[0], "an input changed: %s" % ", ".join(moved[:5]) + (" and %d more" % (len(moved) - 5) if len(moved) > 5 else "")
+        return static[0], "an input changed: %s" % ", ".join(moved[:5]) + (" and %d more" % (len(moved) - 5) if len(moved) > 5 else "")
     now = code_sums()
-    for step in before:
-        held, sums = failed["code"].get(step, {}), now.get(step, {})
-        changed = sorted(f for f in set(held) | set(sums) if held.get(f) != sums.get(f))
+    for step in static:
+        held_sums, sums = failed["code"].get(step, {}), now.get(step, {})
+        changed = sorted(f for f in set(held_sums) | set(sums) if held_sums.get(f) != sums.get(f))
         if changed:
             return step, "%s changed" % ", ".join(changed[:5]) + (" and %d more" % (len(changed) - 5) if len(changed) > 5 else "")
     return start, None

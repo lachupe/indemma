@@ -8,7 +8,7 @@ extends RefCounted
 #
 # The ONE drawer of a way's end, from its record (WayShape.hole(), WayShape.mouth(), the material, the kind) and the room's finish:
 #   - natural (a cave, natural ground): an irregular dark opening round the floor's cut (ring(): the land's value noise (ValueHash.noise(),
-#     bake/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
+#     bake/shared/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
 #     straight edge; a broken ring of 5-9 stones of mixed size on its rim, open toward the side one walks in from;
 #   - rough (rock cut by hand, the Blue Mountains: the user, "likely hewn, very straight lines") and finished (built): the straight well
 #     with its kerb (Mesher.lining(), stair_edge(), frame());
@@ -33,7 +33,7 @@ const TOPS: String = "mouth_tops"
 const SEEDS: int = 8
 
 ## The ring: its edge stands CLEAR to CLEAR + BAND out from the floor's cut, by the value noise (ValueHash.noise()) the cave shell
-## wobbles its openings with in the bake (bake/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
+## wobbles its openings with in the bake (bake/shared/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
 ## it. Never nearer the cut than CLEAR (the lip covers every straight edge of the cut), never further than the record's opening and a
 ## little (the ring of a way by the room's side stays in the room), and never along a line (no straight lines in nature).
 const CLEAR: float = 0.12
@@ -80,6 +80,26 @@ static func lays_piece(kind: String, anchor: Dictionary, hewn: bool) -> bool:
 
 static func stand_in_lid(anchor: Dictionary) -> bool:
 	return not WayShape.shell_cut(anchor)
+
+static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
+	var out: Dictionary = anchor.duplicate()
+	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
+	out[SEED] = seed_of(view.id, direction)
+	return out
+
+static func cover(anchor: Dictionary, direction: String) -> Dictionary:
+	var place: Dictionary = WayShape.hatch(anchor, direction)
+	if place.is_empty() or direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
+		return place
+	var size: Vector2 = place["size"]
+	var centre: Vector3 = place["center"]
+	var box := Rect2(Vector2(centre.x, centre.z) - size / 2.0, size)
+	for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
+		box = box.expand(p)
+	var covered: Dictionary = place.duplicate()
+	covered["center"] = Vector3(box.get_center().x, centre.y, box.get_center().y)
+	covered["size"] = box.size
+	return covered
 
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:

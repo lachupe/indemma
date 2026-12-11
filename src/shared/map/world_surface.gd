@@ -66,13 +66,13 @@ var owned_source: String = "off"
 var owned_cells: int = 0
 var surface_info: Dictionary = {}
 var plates: Dictionary = {}
-## The special places' gems the bake drew (FEAT.287, surface.json `sockets`, bake/socket_bed.py and socket_fit.py): every row with `drawn`
+## The special places' gems the bake drew (FEAT.287, surface.json `sockets`, bake/sockets/socket_bed.py and socket_fit.py): every row with `drawn`
 ## true ({"id", "gem", "piece", "centre" [x, y] cells, "turn" degrees counter clockwise, "level" its bed, "base", "sink", "floor", "rooms"
 ## {id: place}, "floors" {id: floor}}), and by each of its rooms (socket_of()). A row the fit check failed is not here: it is not drawn.
 var sockets: Array[Dictionary] = []
 var _socket_rooms: Dictionary[String, Dictionary] = {}
 ## The rows of the gems that FAILED the fit check and keep the place's old drawing (`fallback` "old", the bake's one switch:
-## bake/socket_fit.py FAILED_KEEPS_OLD), by each of their rooms (failed_socket_of(): GemStand stands the model as the old hand line did).
+## bake/sockets/socket_fit.py FAILED_KEEPS_OLD), by each of their rooms (failed_socket_of(): GemStand stands the model as the old hand line did).
 var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
@@ -99,7 +99,7 @@ var classes_texture: ImageTexture
 ## then takes all the water for the sea, as before).
 var sea_mask: Image
 var sea_mask_texture: ImageTexture
-## The faces' families (world.json `surface.faces`, faces.bin, FEAT.91 packages 6 and 8, bake/face_kinds.py): RG8, two texels a
+## The faces' families (world.json `surface.faces`, faces.bin, FEAT.91 packages 6 and 8, bake/planes/face_kinds.py): RG8, two texels a
 ## cell, R the share of soft faces among a texel's faces, G its family and variant (32 * family + 8 * variant + 4, + 1 on an abrupt face; families
 ## clay, sandstone, ice, cut bank, chalk), read texel by texel by the shader (face_kind_at()); nearest, never filtered.
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.
@@ -266,7 +266,7 @@ func read_sockets(document: Variant) -> void:
 					_floor_rooms[str(id)] = []
 				(_floor_rooms[str(id)] as Array).append(row)
 
-## Whether a model on room `id`'s own floor is itself the room's way `direction` (the row's `is_way`, bake/socket_bed.py floor_row()): the
+## Whether a model on room `id`'s own floor is itself the room's way `direction` (the row's `is_way`, bake/sockets/socket_bed.py floor_row()): the
 ## tower is the way up, so no ladder or stair is drawn beside it, only the arrow (the user, 2026-11-23).
 func floor_gem_is_way(id: String, direction: String) -> bool:
 	for row: Variant in floor_gems_of(id):
@@ -274,7 +274,7 @@ func floor_gem_is_way(id: String, direction: String) -> bool:
 			return true
 	return false
 
-## The models standing on room `id`'s own floor (surface.json `sockets.floor`, bake/socket_bed.py floor_row(): no bed), [] for none.
+## The models standing on room `id`'s own floor (surface.json `sockets.floor`, bake/sockets/socket_bed.py floor_row(): no bed), [] for none.
 func floor_gems_of(id: String) -> Array:
 	return _floor_rooms.get(id, [])
 
@@ -311,7 +311,7 @@ func atop_floor(id: String) -> float:
 ##                  carved at wading depth by the bake): their figures stand on the bed (DrawnGround.swum_level())
 ##   water_steps    water.json's steps
 ##   water_marsh    by reach id: 1 where the reach is a marsh's (water.json `marsh`: most of its rooms a marsh's by their words,
-##                  bake/marsh.py), drawn shallow and green (FEAT.93)
+##                  bake/water/marsh.py), drawn shallow and green (FEAT.93)
 ##   water_sea      by reach id: 1 where the reach is the sea's water (water.json `sea`: at the sea's level, water_bake.sea_reaches(),
 ##                  FIX.271), drawn as the sea (GroundKinds.SEA_COLOUR, its calm waves), not as a lake
 ##   water_chunks   Vector2i(column / WATER_CHUNK, row / WATER_CHUNK) -> the runs in that chunk, 4 ints each [row, first, length, reach],
@@ -323,7 +323,7 @@ var water_sea: PackedByteArray = PackedByteArray()
 var water_rooms: Dictionary = {}
 var water_waded: Dictionary = {}
 ## water.json's "decks" ({room: the deck's top}): the planks of a dock or pier beside its water, or of a pier that is a room of water, which
-## the bake stands over that water (bake/water_bake.py DOCK_OVER, pier_decks()); the land under them is the shore and the bed (FIX.481). The room's floor (GroundHeight.baked_floor()).
+## the bake stands over that water (bake/water/water_bake.py DOCK_OVER, pier_decks()); the land under them is the shore and the bed (FIX.481). The room's floor (GroundHeight.baked_floor()).
 var water_decks: Dictionary = {}
 var water_steps: Array = []
 var water_chunks: Dictionary = {}
@@ -421,7 +421,7 @@ func water_level_of(id: String) -> float:
 	return water_levels[reach] if reach > 0 and reach < water_levels.size() else NAN
 
 ## The water's sheet at fine point (i, j) (fractional), between the four points round it of the reach `reach` and those its water runs
-## into, from water_sheet.bin (the bake's one sheet, bake/water_verdict.py: it slopes down a river between its falls); NAN where none of
+## into, from water_sheet.bin (the bake's one sheet, bake/water/water_verdict.py: it slopes down a river between its falls); NAN where none of
 ## them is. A figure in a room of water stands on it (DrawnGround.swum_level()), not on its reach's level, so it swims down a rapid
 ## where the water is drawn. Nothing is built or locked: the file is read once at load, so any thread may ask.
 func water_sheet_at(i: float, j: float, reach: int) -> float:
@@ -692,7 +692,7 @@ func load_side_banks(folder: String) -> bool:
 	side_banks = null
 	var banks_path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
 	if not WorldPack.exists(banks_path):
-		error = "%s: no side banks (no %s; bake/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
+		error = "%s: no side banks (no %s; bake/edge_land/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
 		return false
 	side_banks = WorldRows.open(banks_path)
 	return side_banks != null

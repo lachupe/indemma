@@ -6,11 +6,12 @@ import random
 import unittest
 from collections import Counter
 
-from bake import coarse_bodies as cb
-from bake import fall_cliff as fc
-from bake import side_compose as sc
-from bake import side_wall_openings
-from bake import spaces
+from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
+from bake.water import fall_cliff as fc
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_wall_openings
+from bake.inputs import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -40,7 +41,7 @@ def field_with_border(terrain="FIELD", text="", n=8):
 
 
 def run(rooms, edges, plates=None):
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"] = plates or {}
     return world, sc.compose(world, edges)
 
@@ -99,7 +100,7 @@ class Compose(unittest.TestCase):
     def test_a_sea_cliff_side_gets_no_course(self):
         """FIX.597 (sea cliff 256 west): a cliff top's side onto the sea is the client's SeaCliffs face; a course laid there hid it."""
         rooms, edges = field_with_border()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["sea_cliffs"] = {("g0", "north")}
         result = sc.compose(world, edges)
@@ -128,7 +129,7 @@ class Compose(unittest.TestCase):
         """MAPEDIT.641: a hand line on a ridge's side is the side's kind (the hand's thorns), not the body's earth face with rocks at its foot."""
         rooms, edges = field_with_border()
         edges[0]["coarse"] = "ridge:x"
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["hand_sides"] = {("g0", "north"): ("bramble", "t")}
         result = sc.compose(world, edges)
@@ -174,8 +175,8 @@ class Compose(unittest.TestCase):
         # S4 B4: the edge bake says a face's INDOORS room is drawn under the sky (a deathtrap's fall): its side is the land's course, not refused as a plate's
         rooms = {"d": room(0, 0, "INDOORS"), "e": room(1, 0, "INDOORS")}
         roofed, open_sky = closed("d", "north", kit_a={"built": True}), closed("e", "north", outdoors_a=True)      # E2: a roofed room's side has `built` kit facts
-        self.assertTrue(sc.plate_pair(cb.make_world(rooms), roofed))
-        self.assertFalse(sc.plate_pair(cb.make_world(rooms), open_sky))
+        self.assertTrue(sc.plate_pair(pw.make_world(rooms), roofed))
+        self.assertFalse(sc.plate_pair(pw.make_world(rooms), open_sky))
         world, result = run(rooms, [open_sky])          # (a roofed room's side is the kit's: side_kits.decide() on its full facts)
         self.assertFalse(result["sides"][open_sky["key"]]["plate"])
         self.assertIn("blocker", result["sides"][open_sky["key"]])
@@ -195,7 +196,7 @@ class Compose(unittest.TestCase):
         self.assertNotEqual(result["sides"][nobody["key"]].get("reason"), sc.UNSTATED)
 
     def test_an_edge_is_a_plates_only_where_every_face_is(self):
-        world = cb.make_world({"d": room(0, 0, "INDOORS"), "f": room(1, 0, "FIELD"), "t": room(0, 1, "TUNNEL")})
+        world = pw.make_world({"d": room(0, 0, "INDOORS"), "f": room(1, 0, "FIELD"), "t": room(0, 1, "TUNNEL")})
         self.assertFalse(sc.plate_pair(world, closed("d", "east", "f", "west")))
         self.assertTrue(sc.plate_pair(world, closed("d", "north", "t", "south", kit_a={"built": True}, kit_b={"built": True})))
         self.assertFalse(sc.plate_pair(world, closed("d", "north", "t", "south", outdoors_a=True, kit_a={"built": True}, kit_b={"built": True})))
@@ -245,7 +246,7 @@ class Compose(unittest.TestCase):
         rooms = {"a": room(0, 0, text=text), "b": room(0, -1)}
         world, result = run(rooms, [opening("a", "south", "b", "north", way="door")])
         self.assertEqual(result["sides"]["a:south|b:north"]["enclosure"]["family"], "fence")     # a gate's enclosure reads the same words
-        self.assertEqual(cb.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
+        self.assertEqual(pw.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
 
     def test_built_kinds_need_words(self):
         for terrain in ("FIELD", "HILLS", "FOREST", "ROAD", "MOUNTAINS"):
@@ -329,7 +330,7 @@ class InstanceRooms(unittest.TestCase):
         rooms = {"a": room(0, 0, "FIELD"), "b": room(1, 0, "FIELD"), "in": room(5, 0, "FIELD"), "in2": room(6, 0, "FIELD")}
         edges = [closed("in", "west"), closed("in", "east", "in2", "west"), closed("a", "east", "in", "west", coarse="ridge:1")]
         floors = spaces.land_floors({k: 5.0 for k in rooms}, {"space:in": {"rooms": {"in": [], "in2": []}}})
-        world = cb.make_world({k: v for k, v in rooms.items() if k in floors})
+        world = pw.make_world({k: v for k, v in rooms.items() if k in floors})
         world["plates"] = {}
         result = sc.compose(world, edges)
         for e in edges:
@@ -352,7 +353,7 @@ class Landforms(unittest.TestCase):
     """The rooms' landforms (P1.8, from their words) close their sides with the land's own shape (the user, 2026-11-07, Greenway)."""
 
     def compose(self, rooms, edges, forms):
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["landforms"] = {}, forms
         return sc.compose(world, edges)["sides"]
 
@@ -365,7 +366,7 @@ class Landforms(unittest.TestCase):
                 self.assertFalse(set(kinds) & {"boulder_field", "crag", "scree", "ledge", "field_fence", "drystone_wall", "ruined_wall"}, (terrain, form, kinds))
 
     def test_a_closing_drop_between_landforms_is_a_cliff(self):
-        rooms = {"a": room(0, 0, "HILLS", floor=10.0), "b": room(1, 0, "HILLS", floor=10.0 + cb.DROP_CLOSES + 1)}
+        rooms = {"a": room(0, 0, "HILLS", floor=10.0), "b": room(1, 0, "HILLS", floor=10.0 + pw.DROP_CLOSES + 1)}
         sides = self.compose(rooms, [closed("a", "east", "b", "west")], {"a": "flank", "b": "crown"})
         self.assertEqual(sides["a:east|b:west"]["blocker"], "cliff_face")
 
@@ -377,14 +378,14 @@ class Landforms(unittest.TestCase):
         kinds = Counter(rec.get("blocker") for rec in sides.values())
         self.assertFalse(set(kinds) & set(sc.GIVE_WAY), kinds)
         rooms, edges = field_with_border("HILLS", n=12)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["landforms"], world["hill"] = {}, {}, set(rooms)    # hill country by the area
         kinds = Counter(rec.get("blocker") for rec in sc.compose(world, edges)["sides"].values())
         self.assertFalse(set(kinds) & set(sc.GIVE_WAY), kinds)
 
     def test_a_hills_closing_drop_is_an_earth_bank_rock_only_where_the_land_is_rock(self):
         for terrain, text, want in (("HILLS", "", "earth_bank"), ("MOUNTAINS", "", "cliff_face"), ("HILLS", "Grey rocks jut from the slope.", "cliff_face")):
-            rooms = {"a": dict(room(0, 0, terrain, floor=10.0 + cb.DROP_CLOSES + 1, text=text), name="On the Small Hill"),
+            rooms = {"a": dict(room(0, 0, terrain, floor=10.0 + pw.DROP_CLOSES + 1, text=text), name="On the Small Hill"),
                      "b": dict(room(1, 0, "FIELD", floor=10.0), name="Grassland")}
             sides = self.compose(rooms, [closed("a", "east", "b", "west")], {})
             self.assertEqual(sides["a:east|b:west"]["blocker"], want, (terrain, text))
@@ -401,7 +402,7 @@ class Canopy(unittest.TestCase):
     def test_an_aloft_rooms_sides_are_its_canopy_at_its_floor(self):
         rooms = {"t": room(0, 0, floor=10.4, text="A hedge runs along the north."), "g": room(1, 0, floor=6.7)}
         edges = [closed("t", "north"), closed("t", "east", "g", "west"), closed("g", "north")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         sides = sc.compose(world, edges)["sides"]
         for key in ("t:north|", "t:east|g:west"):
@@ -413,7 +414,7 @@ class Canopy(unittest.TestCase):
     def test_an_aloft_rooms_side_under_a_woods_body_is_its_canopy(self):
         rooms = {"t": room(0, 0, terrain="FOREST", floor=10.4), "g": room(1, 0, terrain="FOREST", floor=6.7)}
         edges = [closed("t", "north", coarse="forest:0.0.0"), closed("g", "north", coarse="forest:0.0.0")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         sides = sc.compose(world, edges)["sides"]
         self.assertEqual((sides["t:north|"]["blocker"], sides["t:north|"]["platform"]), ("canopy", 10.4))
@@ -421,7 +422,7 @@ class Canopy(unittest.TestCase):
 
     def test_a_way_out_of_a_tree_room_is_the_canopy_with_a_gap(self):
         rooms = {"t": room(0, 0, floor=10.4), "g": room(1, 0, floor=6.7)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         for kind in ("opening", "open"):
             way = opening("t", "east", "g", "west", kind=kind)
@@ -430,7 +431,7 @@ class Canopy(unittest.TestCase):
 
     def test_a_way_out_of_a_room_with_no_exit_there_or_a_secret_keeps_the_canopy_whole_or_unplanned(self):
         rooms = {"t": room(0, 0, floor=10.4), "g": room(1, 0, floor=6.7)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"t"}
         shut = opening("t", "east", "g", "west", kind="open", exit_a=False)
         self.assertNotIn(shut["key"], sc.compose(world, [shut])["sides"])      # a one-way floor from the room across: nothing to build
@@ -440,7 +441,7 @@ class Canopy(unittest.TestCase):
 
     def test_no_aloft_list_no_canopy(self):
         rooms, edges = field_with_border()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, set()
         self.assertFalse(any(r.get("blocker") == "canopy" for r in sc.compose(world, edges)["sides"].values()))
 
@@ -453,15 +454,15 @@ class Stacked(unittest.TestCase):
         rooms = {"low": room(0, 0, terrain="FOREST", floor=10.0), "top": room(0, 0, terrain="FOREST", floor=10.0 + apart), "w": room(-1, 0, floor=9.0)}
         edges = [closed("low", "north"), closed("low", "south"), closed("low", "west", "w", "east"), closed("w", "north"), closed("w", "south")]
         edges += [closed("top", s) for s in ("north", "south", "west", "east")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["aloft"] = {}, {"top"}
         return sc.compose(world, edges)["sides"]
 
     def test_both_rooms_of_a_stacked_cell_get_their_own_sides(self):
-        sides = self.stack(cb.DECK_APART + 0.5)
+        sides = self.stack(pw.DECK_APART + 0.5)
         for s in ("north", "south", "west", "east"):
             rec = sides["top:%s|" % s]
-            self.assertEqual((rec["blocker"], rec["platform"], rec.get("same_as")), ("canopy", 10.0 + cb.DECK_APART + 0.5, None), s)
+            self.assertEqual((rec["blocker"], rec["platform"], rec.get("same_as")), ("canopy", 10.0 + pw.DECK_APART + 0.5, None), s)
         for key in ("low:north|", "low:south|", "low:west|w:east"):
             self.assertNotEqual(sides[key]["blocker"], "canopy", key)
             self.assertIsNone(sides[key].get("same_as"), key)
@@ -469,18 +470,18 @@ class Stacked(unittest.TestCase):
         self.assertEqual(len(runs), 2)                     # the upper room's sides are no run of the land's under it
 
     def test_rooms_nearer_than_a_wall_share_the_sides_but_a_tree_rooms_canopy_is_its_own(self):
-        sides = self.stack(cb.DECK_APART - 0.5)
+        sides = self.stack(pw.DECK_APART - 0.5)
         shared = [k for k in ("top:north|", "low:north|") if sides[k].get("same_as")]
         self.assertTrue(all(sides[k]["blocker"] != "canopy" for k in shared))     # whichever twin is shared, it is not the tree room's leaves
         self.assertEqual(sides["top:north|"]["blocker"], "canopy")                   # the tree room's side is its canopy at the platform, never its twin's course
         self.assertIsNone(sides["top:north|"].get("same_as"))
 
     def test_a_tree_rooms_side_whose_twin_is_a_kit_wall_is_its_own_canopy(self):
-        world = cb.make_world({"low": room(0, 0, floor=10.0), "top": room(0, 0, floor=10.0 + cb.DECK_APART - 0.5)})
+        world = pw.make_world({"low": room(0, 0, floor=10.0), "top": room(0, 0, floor=10.0 + pw.DECK_APART - 0.5)})
         world["plates"], world["aloft"] = {}, {"top"}
         kit = {"blocker": "kit_wall", "by": "kit", "run": None, "i": 0, "at": [0.0, 16.0], "forward": True, "seed": 1}
         rec = sc.canopy_twin(world, closed("top", "west"), kit)          # the kit wall stands at the room below's floor; the leaves at the platform
-        self.assertEqual((rec["blocker"], rec["platform"], rec.get("same_as")), ("canopy", 10.0 + cb.DECK_APART - 0.5, None))
+        self.assertEqual((rec["blocker"], rec["platform"], rec.get("same_as")), ("canopy", 10.0 + pw.DECK_APART - 0.5, None))
         self.assertIsNone(sc.canopy_twin(world, closed("top", "west"), {"reason": "local_space"}))
 
     def test_drawn_floor_is_the_stand(self):
@@ -731,11 +732,11 @@ class WallOpenings(unittest.TestCase):
         rooms = {"a": room(0, 0, terrain, text=text)}
         edges = []
         for side in sides:
-            dx, dy = sc.cb.SIDES[side]
+            dx, dy = sc.SIDES[side]
             rid = "n_" + side
             rooms[rid] = room(dx, dy, terrain)
             edges.append(dict(opening("a", side, rid, sc.opposite(side), way="open"), kind="open"))
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         return {k: v for k, v in sc.compose(world, side_wall_openings.mark(world, edges))["sides"].items() if "entrance" in v}
 
@@ -816,10 +817,10 @@ class FieldRules(unittest.TestCase):
         loses its mound gets another blocker, never nothing, whatever the terrain, landform, hill land or step across it."""
         for terrain in ("FIELD", "ROAD", "HILLS", "BRUSH", "FOREST", "MOUNTAINS", "SHALLOW", "CITY"):
             for form in (None, "crown", "flank", "foot", "hollow"):
-                for step in (0.0, 0.4, 0.9, 1.5, cb.DROP_CLOSES + 1):
+                for step in (0.0, 0.4, 0.9, 1.5, pw.DROP_CLOSES + 1):
                     rooms = {"a": room(0, 0, terrain, floor=10.0), "b": room(1, 0, terrain, floor=10.0 + step), "c": room(2, 0, terrain, floor=10.0)}
                     edges = [closed("a", "east", "b", "west"), closed("b", "east", "c", "west")] + [closed(r, d) for r in rooms for d in ("north", "south")]
-                    world = cb.make_world(rooms)
+                    world = pw.make_world(rooms)
                     world["plates"], world["hill"] = {}, set(rooms) if form else set()
                     world["landforms"] = {r: form for r in rooms} if form else {}
                     sides = sc.compose(world, edges)["sides"]
@@ -840,7 +841,7 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(hand, {("g0", "north"): ("fence", "dock-north")})
         self.assertEqual(set(sc.HAND_KINDS.values()) - set(sc.CATALOGUE), set())
         rooms, edges = field_with_border("FIELD", "A low grassy bank runs along the north side.", 4)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["hand_sides"] = {}, hand
         weights, why = sc.candidates(world, edges[0], drop=0.0)
         self.assertEqual((dict(weights), why), ({"fence": 20.0}, {"fence": "hand"}))
@@ -855,7 +856,7 @@ class FieldRules(unittest.TestCase):
         world["marsh"] = set(world["rooms"])
         weights, why = sc.candidates(world, edges[0], drop=0.0)
         self.assertTrue({"reed_bed", "marsh_pool"} <= set(weights))
-        from bake import side_marsh as sm
+        from bake.side_pieces import side_marsh as sm
         faces = sc.faces_of(world, edges[0])
         self.assertEqual({k for k in weights if k in sm.GIVE_WAY}, set())
         self.assertEqual(sm.fallbacks(world, faces, False, sc.HILL_FALLBACKS, sc.FALLBACKS), sm.FALLBACKS)
@@ -874,7 +875,7 @@ class FieldRules(unittest.TestCase):
         def weights(text_a, text_b, kinds=("none", "none")):
             rooms = {"a": room(1, 0, "ROAD", text=text_a), "b": room(0, 0, "WATER", text=text_b)}
             e = closed("a", "west", "b", "east", closure_a={"kind": kinds[0]}, closure_b={"kind": kinds[1]})
-            return sc.candidates(cb.make_world(rooms), e)[0]
+            return sc.candidates(pw.make_world(rooms), e)[0]
         both = weights("Hedges to the west.", "A hedgerow stands to the east.")
         self.assertEqual(max(both, key=both.get), "hedgerow")
         by_closure = weights("Plain.", "A hedgerow stands to the east.", ("hedge", "none"))

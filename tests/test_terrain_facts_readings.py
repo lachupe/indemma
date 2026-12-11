@@ -1,4 +1,4 @@
-"""Checks the `reading` source of tools/terrain_facts.py (TODO Y.1, archive: readings-proposals/heights.md (git tag docs-archive-2026-10-21)): the room
+"""Checks the `reading` source of bake/facts/terrain_facts.py (TODO Y.1, archive: readings-proposals/heights.md (git tag docs-archive-2026-10-21)): the room
 readings' heights as soft facts weighed by the reader's basis, `context` written held, lore and guess not used.
 
 - the weights and the bake's ranking (under the hand and the map's exits; over the old word cues; Pandora ranks nothing);
@@ -20,9 +20,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-import terrain_facts as tf  # noqa: E402
+from bake.facts import terrain_facts as tf  # noqa: E402
 import world_bake  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
 
@@ -84,7 +84,7 @@ class Weights(unittest.TestCase):
         self.assertEqual(sorted(rank, key=rank.get), ["hand", "exits", "exit_desc", "reading", "room_desc"])
 
     def test_bake_keeps_an_order_as_a_bound(self):
-        src = open(os.path.join(ROOT, "bake/area_solve.py"), encoding="utf-8").read()
+        src = open(os.path.join(ROOT, "bake/land/area_solve.py"), encoding="utf-8").read()
         self.assertIn('("flow", "river", "way", "order")', src)
 
 
@@ -215,7 +215,7 @@ class NoChange(unittest.TestCase):
 class MistyBlock(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake import pandora_match as pm
+        from bake.inputs import pandora_match as pm
         cls.mm = pm.load_mmapper(MAP)
         cls.keys = pm.overlay_keys(cls.mm)
         with open(os.path.join(ROOT, "data/world/pandora_match.json"), encoding="utf-8") as handle:
@@ -247,7 +247,7 @@ class MistyBlock(unittest.TestCase):
 
 class Everywhere(unittest.TestCase):
     """The whole map's readings for the bake's first solve (reading_facts() with every room the mask, area "*"; the bake's reading
-    facts step, tools/transform_facts.py): the context and long-range facts still held, every id once."""
+    facts step, bake/facts/transform_facts.py): the context and long-range facts still held, every id once."""
 
     def setUp(self):
         mm, keys, readings = made_up()

@@ -49,7 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))  # the project, for the package bake
 sys.path.insert(0, HERE)
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 import model_frames  # noqa: E402
 from thingsdb import core  # noqa: E402
 import look_rule  # noqa: E402

@@ -2,7 +2,7 @@
 
 A preset packs a non-resource file only where its include_filter names it, so a new kind of file (props.json.gz,
 2026-11-07: the release started with "Decompression failed" and no baked props) went missing from every release while
-the editor runs found it. A bake output the game reads from its binary twin (bake/godot_variant.py TWINNED) counts as its twin.
+the editor runs found it. A bake output the game reads from its binary twin (bake/shared/godot_variant.py TWINNED) counts as its twin.
 This reads the res://data/... string constants in src/ and holds each against each preset's
 include_filter and exclude_filter, matched as Godot does (`*` crosses folders).
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT)]
-from bake import godot_variant  # noqa: E402
+from bake.shared import godot_variant  # noqa: E402
 
 CONSTANT = re.compile(r'^\s*const\s+\w+\s*:\s*String\s*=\s*"res://(data/[^"*]+\.[a-z0-9.]+)"', re.M)
 # Written at run time or read from the data root, never shipped in the package.

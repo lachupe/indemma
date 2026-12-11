@@ -1,5 +1,5 @@
 """B10b/B10c, FIX.795: a cave shell room's way is cut through the shell's ground and lid (or its ceiling) and seated, at the spot its way record
-gives (bake/way_records.py, bake/cave_shell/ways.py): the shell reads the records and places no way. Rules on made-up rooms, not the map's
+gives (bake/ways/way_records.py, bake/cave_shell/ways.py): the shell reads the records and places no way. Rules on made-up rooms, not the map's
 numbers.
 
     python3 -m pytest tests/test_cave_shell_ways.py
@@ -265,7 +265,7 @@ class Cut(unittest.TestCase):
                 self.assertLess(float(np.abs(ways.opening_field(ring[:, 0], -ring[:, 2], box)).max()), 0.05, direction + ": the cut edge lies on the outline")
 
     def test_the_rims_stones_stand_outside_the_opening_and_off_the_ways_mouth(self):
-        from bake import way_records
+        from bake.ways import way_records
         from bake.cave_shell import formations
         for at in ((0.0, 3.5), (0.0, 0.0), (2.0, -1.0)):
             p = cave("down", "hole", at=at)
@@ -310,7 +310,7 @@ class Cut(unittest.TestCase):
     def test_the_shell_places_no_way_and_writes_back_what_it_cut_and_seated(self):
         """FIX.795, FIX.931, MAPEDIT.1400: the shell cuts every way up or down of its rooms that shows, whatever rule placed it, leaves a way
         over the ground and an arrow alone; set_shell() writes the seated spot and `shell_cut` back."""
-        from bake import way_records
+        from bake.ways import way_records
         doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", placed_by="hand"), "down": record("down", "hole")},
                                      "3": {"up": record("up", "ladder", ground=True), "down": record("down", "hole", placed_by="default")},
                                      "4": {"down": record("down", "hole", placed_by="linked")}}}
@@ -329,7 +329,7 @@ class Cut(unittest.TestCase):
         """A front stair (FrontStairs, `keep_spot`) never moves: the shell cuts it where it stands, its seat() leaves its spot, and the
         hollow opens round its footprint even off the wall's line, where seat() would have stood another way in."""
         p = cave("up", "stairs", at=(7.0, 6.5), placed_by="default")
-        from bake import way_records
+        from bake.ways import way_records
         doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", at=(7.0, 6.5), placed_by="default", keep_spot=True)}}}
         p.way_spots = way_records.shell_spots(doc, ["1"], set())
         a = p.way_spots[("1", "up")]
@@ -343,7 +343,7 @@ class Cut(unittest.TestCase):
 
     def kept_cave(self, direction, **flags):
         """A shell room whose one way `direction` has a kept spot hard in its corner, its arrow past the room's side, as its record gives it."""
-        from bake import way_records
+        from bake.ways import way_records
         end = record(direction, "stairs", at=(6.5, 6.0), placed_by="default", keep_spot=True, far="2",
                      support={"at": [6.5, 8.0], "normal": [0.0, -1.0], "kind": "wall"}, **flags)
         doc = {"schema": 1, "ends": {"1": {direction: end}}}
@@ -355,7 +355,7 @@ class Cut(unittest.TestCase):
         """The merged rule of shell_spots(): the record's `keep_spot` (a front stair, a way into a hand's space) makes the anchor `stays`: it pins
         the spot and its support, the opening is cut where the way stands, and the shell seats the arrow alone and says so."""
         import copy
-        from bake import way_records
+        from bake.ways import way_records
         for direction in ("up", "down"):
             p, doc = self.kept_cave(direction)
             before = copy.deepcopy(doc["ends"]["1"][direction])
@@ -382,7 +382,7 @@ class Cut(unittest.TestCase):
     def test_the_shell_never_writes_a_kept_spot(self):
         """set_shell() takes a kept end's arrow and cut from the shell and leaves its spot and support alone, whatever the anchor holds;
         a kept way down follows no way up (follows_up()), so a moved way up under it does not carry it."""
-        from bake import way_records
+        from bake.ways import way_records
         up = record("up", "stairs", at=(0.0, 3.5))
         down = record("down", "hole", at=(1.0, 1.0), placed_by="linked", keep_spot=True, far="1", support={"at": [1.0, 8.0], "normal": [0.0, -1.0]})
         follower = record("down", "hole", at=(0.0, 3.5), placed_by="linked", far="1")
@@ -413,7 +413,7 @@ class Cut(unittest.TestCase):
     def test_a_linked_way_down_over_a_way_up_the_shell_does_not_draw_stays_over_it(self):
         """FIX.968 item 6: a shell room's way down linked to the way up of a room under it that is no shell room's (the shell seats only
         its own rooms' ways) keeps its spot over that way up; the shell seats its arrow alone, and the records say one point."""
-        from bake import way_records
+        from bake.ways import way_records
         upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
         lower = R.Room("2", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "built", False)
         p = R.Place("test", {"1": upper, "2": lower})
@@ -465,7 +465,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         return float(-StoreyField(p, 0)(np.array([x]), np.array([y]))[0])
 
     def test_a_way_whose_mouth_starts_against_the_side_is_seated_with_it_on_open_floor(self):
-        from bake import way_records
+        from bake.ways import way_records
         for direction, kind, placed_by, hidden in (("up", "climb", "shell", False), ("down", "hole", "shell", False),
                                                    ("down", "hole", "linked", False), ("up", "hole", "default", True)):
             for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2)), ((-6.0, -6.5), (-1.0, -1.0))):
@@ -483,7 +483,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
                 self.assertTrue(abs(mx - cx) <= hx and abs(my - cy) <= hy, what)
 
     def test_a_linked_pair_in_rooms_apart_is_seated_with_both_mouths_on_open_floor(self):
-        from bake import way_records
+        from bake.ways import way_records
         lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
         upper = R.Room("1", "Cavern", "CAVERN", 9.25, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
         p = R.Place("test", {"1": upper, "2": lower})
@@ -503,7 +503,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
     def test_a_kept_way_keeps_its_spot_and_its_arrow_is_set_on_open_floor(self):
         """A way whose spot is kept: the hollow opens round where it stands, past its room's side too, and its arrow, whether it starts
         past that side or in the rock, is set inside its own room on open floor; the spot stays."""
-        from bake import way_records
+        from bake.ways import way_records
         for direction, kind in (("up", "hole"), ("down", "hole")):
             for off in ([0.0, 1.6], [0.0, 3.5]):
                 p = cave(direction, kind, at=(0.0, 7.0), placed_by="default")
@@ -522,7 +522,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
                 self.assertEqual(ways.seated(p)[("1", direction)]["arrow_off"], anchor["arrow_off"])
 
     def test_no_wall_nor_rim_stands_over_an_arrow(self):
-        from bake import way_records
+        from bake.ways import way_records
         from bake.cave_shell import mesh
         p = cave("up", "hole", at=(0.0, 7.0), hidden=True)
         anchor = p.way_spots[("1", "up")]
@@ -553,10 +553,10 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
 class RoomFrame(unittest.TestCase):
     """FIX.905: a record's `at` is in its room's own frame, which the game draws stretched over the room's rectangle (RectIndex.size_basis()),
     the way's shape turned back about its spot to the room's scale (LocalSpaceRoot.unstretch_by()). The shell reads and writes it through
-    bake/way_records.py RoomFrame only (104839, two cells wide: its opening was cut 4.1 off the rope the game drew)."""
+    bake/ways/way_records.py RoomFrame only (104839, two cells wide: its opening was cut 4.1 off the rope the game drew)."""
 
     def test_a_spot_is_stretched_with_the_room_both_ways_and_back(self):
-        from bake.way_records import RoomFrame
+        from bake.ways.way_records import RoomFrame
         for dims, at, plan in (((2.0, 1.0), (4.1, -3.0), (108.2, 47.0)), ((1.0, 2.0), (4.1, -3.0), (104.1, 44.0))):
             frame = RoomFrame((100.0, 50.0), dims)
             self.assertEqual(tuple(round(v, 6) for v in frame.in_plan(at)), plan, dims)
@@ -565,7 +565,7 @@ class RoomFrame(unittest.TestCase):
 
     def test_a_shape_keeps_its_own_size_at_the_rooms_scale(self):
         """The footprint and opening are offsets of the way's own shape: never stretched with the room, drawn at its scale."""
-        from bake.way_records import RoomFrame, hole_box
+        from bake.ways.way_records import RoomFrame, hole_box
         a = {"at": (1.0, -1.0), "opening_off": [-1.0, -2.0, 3.0, 1.0]}
         self.assertEqual(hole_box(a, RoomFrame((0.0, 0.0), (2.0, 1.0))), (1.0, -3.0, 5.0, 0.0))
         self.assertEqual(hole_box(a, RoomFrame((0.0, 0.0), (1.0, 2.0))), (0.0, -4.0, 4.0, -1.0))
@@ -642,7 +642,7 @@ class WaysStandLevel(unittest.TestCase):
         """hunt ways (FIX.795 step 2): the game stood a way up on the cave's ground by reading its own floor field after the record
         (CaveShellWays, deleted). The shell writes the ground over the room's floor at the way's spot into the record (floor_rise) for every
         way up it seats, hidden too; a way down carries none."""
-        from bake import way_records
+        from bake.ways import way_records
         for direction, kind, hidden in (("up", "climb", False), ("up", "tree", True), ("down", "hole", False)):
             p = cave(direction, kind, hidden)
             ways.seat({0: StoreyField(p, 0)}, p)

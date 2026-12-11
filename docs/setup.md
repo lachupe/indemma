@@ -81,7 +81,7 @@ store whole, each with everything in it (models, pictures, `.import` and `.uid` 
 `assets/murals`, `assets/nature`, `assets/props`, `assets/texture_variants`, `assets/town`, `assets/wallkits`,
 `assets/weapons`, the **mountain** pack (the pictures and `.import` files of `assets/mountain`, its README in git;
 without it the land draws its old rock and snow), and the **world pack**: the bake's outputs in `data/world` (`height.bin`, `ground.bin`,
-`heights.json`, `surface.json`, `water.json` ... `bake/manifest.py` OUTPUTS) and the fine grid
+`heights.json`, `surface.json`, `water.json` ... `bake/shared/manifest.py` OUTPUTS) and the fine grid
 `height_fine.bin`, one store folder a bake, `packs/world-<id8>`, on the store's own branch **`world`**: one commit with
 no parent, replaced and force-pushed by each release (the user, 2026-10-29: old land does not pile up in the store's
 history). The release a push replaces moves to the branch **`world-prev`** in the same push and stays one more round:

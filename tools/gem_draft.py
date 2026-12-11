@@ -13,7 +13,7 @@ cross into: with --space, the space's ways in (found.json portals) are the table
 their doors are proposed.
 
 Sockets S3: the row is whole: `turn: auto`, `scale: auto` (a piece gem) or `size: auto` and `told` (a composed one), `main` on the space's front
-exit. With --kit NAME (bake/gem_layout.py KITS) it is a composed gem: the kit's `enclosure` (a palisade ring), its `parts` (which pieces and
+exit. With --kit NAME (bake/sockets/gem_layout.py KITS) it is a composed gem: the kit's `enclosure` (a palisade ring), its `parts` (which pieces and
 how many; the bake places them, gem_layout.lay_parts()) and its told size; an exit with a door is a gate (large, double) and one without an
 opening (none). The tool then prints the parts as the layout would place them (gates at the middle of their sides) and, where
 tools/gem_fit.py exists and a baked world is in data/world, the dry fit's verdict.
@@ -26,10 +26,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import mapxml  # noqa: E402
-from bake import gem_layout  # noqa: E402
-from bake.socket_fit import arriving_side  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
+from bake.sockets import gem_layout  # noqa: E402
+from bake.sockets.socket_fit import arriving_side  # noqa: E402
 
 GATE_WORDS = re.compile(r"\b(gates?|gateway|portcullis|portcullises)\b", re.I)
 PORTCULLIS = re.compile(r"portcullis", re.I)
@@ -135,7 +135,7 @@ def map_view(path):
 
 
 def space_ways(space, path=FOUND):
-    """The keys of the ways into a space, its footprint cells and its front's key, from found.json (`bake.spaces[space].portals`, `footprint`,
+    """The keys of the ways into a space, its footprint cells and its front's key, from found.json (`bake.inputs.spaces[space].portals`, `footprint`,
     `front`)."""
     with open(path, encoding="utf-8") as handle:
         entry = (json.load(handle).get("bake") or {}).get("spaces", {}).get(space)

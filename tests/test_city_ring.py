@@ -1,5 +1,5 @@
 """The city ring (FIX.535; the user, 2026-11-15: "Each building must have walls. City walls are additional, around the whole city.
-Higher, different. Not in every room - piers, sea, may be ruined walls ..."): bake/city_ring.py's rules on made towns, and the contract
+Higher, different. Not in every room - piers, sea, may be ruined walls ..."): bake/side_pieces/city_ring.py's rules on made towns, and the contract
 that the ring has ONE owner: no other file of the bake or the game lays a town's wall, and the old ways stay deleted.
 
     python3 -m unittest tests.test_city_ring
@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from bake import city_ring as ring
+from bake.side_pieces import city_ring as ring
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -207,7 +207,7 @@ class Corners(unittest.TestCase):
 
 
 class OneOwner(unittest.TestCase):
-    """The contract: the ring's models and its rules live in bake/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
+    """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
     MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|Palisade_Run_Village|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
@@ -220,7 +220,7 @@ class OneOwner(unittest.TestCase):
     def test_only_the_ring_lays_a_towns_wall_in_the_bake(self):
         named = [os.path.relpath(p, ROOT) for p in self.files("bake", ".py")
                  if not os.path.relpath(p, ROOT).startswith("bake/tools/") and self.MODELS.search(text(p))]
-        self.assertEqual(named, ["bake/city_ring.py"])
+        self.assertEqual(named, ["bake/side_pieces/city_ring.py"])
 
     def test_the_old_ways_stay_deleted(self):
         hits = [os.path.relpath(p, ROOT) for folder, ends in (("bake", ".py"), ("src", ".gd")) for p in self.files(folder, ends)
@@ -251,7 +251,7 @@ class Fronts(unittest.TestCase):
         # the Dunland camp's hide hut (the user, 2026-11-16): the ring goes round a building drawn as a model, the side is the model's
         self.assertEqual(ring.front_of(self.edge(), "a"), (0.0, 7.0, 6.0))
         self.assertEqual(ring.front_of(self.edge(along=1.0, width=11.2, depth=11.2, inside=False), "a"), (1.0, 11.2, 11.2))
-        from bake import building_fronts
+        from bake.planes import building_fronts
         self.assertTrue(building_fronts.beyond(self.edge(), "a"))
 
     def test_not_beyond(self):
@@ -326,7 +326,7 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
 
     def test_the_rings_module_in_a_plate_doors_way_goes(self):
         import numpy as np
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ring_clear = ring.clear
         g = sp.Geo("3893:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         rec = {"frame": "plate", "entrance": {"at": [8.0 + sp.PLAN_SHIFT, 0.0 + sp.PLAN_SHIFT], "width": 4.0, "type": "portal", "state": "closed"}}
@@ -348,16 +348,16 @@ class RingKeepsOffABridge(unittest.TestCase):
 
     def test_a_low_course_piece_on_a_bridges_way_goes_and_on_an_exits_way_stays(self):
         import numpy as np
-        from bake import side_checks as chk
-        from bake import side_pieces as sp
+        from bake.side_pieces import way_clear
+        from bake.side_pieces import side_pieces as sp
         g = sp.Geo("1:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         tuft = sp.Piece(g, "tuft", "course", 8.0, 0.3, 0.6, 0.6, 0.3, 0.0, 0x808080, 0.0, 0.0, "hedge")
         tuft.z = 10.0
-        self.assertLess(tuft.h, chk.CLEAR_H)
+        self.assertLess(tuft.h, way_clear.CLEAR_H)
         x, y = tuft.x, tuft.y
         way = {"key": "1:north|2:south", "cx": x, "cy": y, "ax": 0.0, "ay": 1.0, "hw": 1.5, "hl": 3.0}
-        bridge = dict(way, key="bridge:2", h=chk.BRIDGE_CLEAR_H, bridge=True)
+        bridge = dict(way, key="bridge:2", h=way_clear.BRIDGE_CLEAR_H, bridge=True)
         self.assertEqual(ring.clear([tuft], [way], ground), [tuft])
         self.assertEqual(ring.clear([tuft], [bridge], ground), [])
 
@@ -412,7 +412,7 @@ class GemRing(unittest.TestCase):
     def lay(self, row):
         import numpy as np
         from collections import Counter
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         pieces, geos = {}, {}
         keys = ring.lay_gems(sp, {"gem_rings": [row]}, pieces, geos, ground, {}, Counter())[row["id"]]
@@ -443,7 +443,7 @@ class InterfaceLeafWay(unittest.TestCase):
 
     def test_a_city_leaf_way_with_nothing_laid_has_no_seat(self):
         # face_walls(): `course:city` for a leaf only where the city laid something; nothing laid is no seat (T8), never a seat in nothing
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         from tests import test_leaf_seat as ls
         res = dict(ls.passes(sides={ls.KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}}), interface=[ls.KEY])
         answers, unseated, unlaid = sp.face_walls(res, [], {ls.KEY: ls.leaf_row()}, {ls.KEY: ls.door_way()})

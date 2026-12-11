@@ -153,8 +153,7 @@ call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its reference copy of the pipeline no longer matches the loader (the place_people meta, no bridge decks found, fingerprints differ); run by name once the copy follows the loader
-layout_pipeline_smoke parked
+layout_pipeline_smoke map own
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
@@ -584,8 +583,7 @@ riding_smoke map
 road_facts_smoke map
 road_up_mountain_cliff_smoke map
 roads_smoke map
-# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; the Developer section Props is missing from the dossier
-room_dossier_smoke parked
+room_dossier_smoke map
 room_facts_smoke map
 room_lamps_smoke map
 room_mobs_smoke map
@@ -657,8 +655,7 @@ door_words_smoke fast
 doorways_smoke fast
 arches_smoke fast
 cave_mouths_smoke map
-# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; a place's words (a hollow in a tree, a small hut) give no front
-place_fronts_smoke parked
+place_fronts_smoke map
 named_openings_smoke fast
 elven_ways_smoke fast
 earth_bank_smoke fast
@@ -874,3 +871,10 @@ room_ladder_smoke map
 window_front_smoke fast
 transcript_mode_smoke fast
 script_exit_smoke fast own
+start_service_window_fit_smoke fast
+lying_items_footing_smoke fast
+dialog_transcript_smoke fast
+kit_warmer_smoke fast
+arrow_way_smoke fast
+held_floor_land_smoke fast
+riding_eye_smoke fast

@@ -1,11 +1,15 @@
 ---
 id: "FIX.989"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "bd8da46e4bbc 2026-12-11"
+stage: "shots"
+branch: "fix/989-no-time-in-planes"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.989 — planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)
@@ -34,9 +38,15 @@ A test that the written file holds no seconds/timing keys; the next no-change pa
 
 ## Handoff / resume
 
-Updated: 2026-12-07 CET (arch worker)
-Commit: none (ticket only)
-Implemented: nothing.
-Validation: none yet.
-Next action: as Acceptance.
-Blockers / unverified: none.
+Updated: 2026-12-10 (Codex)
+Commit: pending on `fix/989-no-time-in-planes`. Git could not create the index lock because the index is read-only.
+Implemented: the bake log records tile steps, solve and wait durations, the stage total, room-plane solve time and the
+face-kind census time. Tile outcomes and the shipped report carry geometry and counts. The ledge diagnostic keeps its tile
+counts. The seed comparison and edge-land cache key use the report's bytes directly.
+Validation: `tests.test_planes_tiles` runs the stage on a two-room map with one and two workers and different clocks. It checks
+that the written reports are byte-identical and recursively checks for time keys. It also checks that the tile timings appear
+in both logs. `tests.test_planes_keep`, `tests.test_face_kinds`, `tests.test_stage_twice`, `tests.test_transform_edge_land` and
+`tests.test_tools_conventions` passed.
+Next action: commit with the `Fixes: FIX.989` trailer, then compare the raw `planes_faces.json` bytes in the next
+no-change package.
+Blockers / unverified: real-map and warm-store byte equality and the full gate await the landing package.

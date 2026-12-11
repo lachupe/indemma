@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import gem_leaves  # noqa: E402
 import gem_spec  # noqa: E402
-from bake import socket_bed  # noqa: E402
+from bake.sockets import socket_bed  # noqa: E402
 
 DOORS = [{"bearing": 90, "at": -1.4, "width": 2.4, "height": 2.6, "leaf": "double"},
          {"bearing": 0, "at": 4.0, "width": 0.9, "height": 2.1, "leaf": "single"},

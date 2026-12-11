@@ -4,8 +4,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import side_one_wall as one_wall  # noqa: E402
-from bake import wall_kits  # noqa: E402
+from bake.side_pieces import side_one_wall as one_wall  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
+from bake.side_pieces.ruined_kits import RUINED_KITS  # noqa: E402
 
 
 def mesh(file, mirrored=False):
@@ -39,7 +40,7 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
 
     def test_a_kit_and_the_variants_the_table_gives_it_are_one_wall(self):
         table = wall_kits.table()
-        pairs = list(table["roofed"].items()) + list(one_wall.RUINS.items())
+        pairs = list(table["roofed"].items()) + list(RUINED_KITS.items())
         pairs += [(kit, row[name]) for kit, row in table["kits"].items() for name in ("beside_roof", "outside") if row.get(name)]
         for one, other in pairs:
             self.assertEqual(one_wall.mixed([kit_piece(one), kit_piece(other)]), "", (one, other))

@@ -21,7 +21,7 @@ import unicodedata
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402 (tools/ is on the path where this package is imported)
+from bake.shared.paths import ROOT  # noqa: E402 (tools/ is on the path where this package is imported)
 THINGS = os.path.join(ROOT, 'data', 'things')
 FAMILIES = ('mob', 'item', 'prop', 'building', 'module', 'character', 'creature')
 STATUSES = ('wanted', 'briefed', 'pictured', 'modelled', 'accepted', 'installed', 'not-needed', 'pack-covered', 'placeholder')

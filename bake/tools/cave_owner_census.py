@@ -4,13 +4,13 @@
 shell's rock or a people's wall kit, and where that choice shows the void. Read-only; it changes nothing.
 
 Who draws a room is bake/cave_shell/rooms.py frame_rooms() (owner_of() per room, then a built room holding a cave room's spot,
-hold_with_the_hall() and the undrawn falls): the one rule the shell (rooms.load()) and the frame's land (bake/frame_land.py shelled())
+hold_with_the_hall() and the undrawn falls): the one rule the shell (rooms.load()) and the frame's land (bake/side_pieces/frame_land.py shelled())
 read. This census calls that function itself on every frame the shell draws (bake/cave_shell/step.py wave_frames()) from the bake's own
 edge table and the map, and never decides an owner of its own. A "shell place" is such a frame with at least one shell room.
 
 Classes (a room once a class; every list names the room, its kit and its frame):
 
-  ruined_gaps_void      a built room of a shell place wearing a RUINED kit (bake/side_kits.py RUINED_KITS: its walls are broken runs, gaps
+  ruined_gaps_void      a built room of a shell place wearing a RUINED kit (bake/side_pieces/side_kits.py RUINED_KITS: its walls are broken runs, gaps
                         by design) with a kit side that faces no room of its place and no shell rock: level sight lines out of the room
                         through that side (EYES over its floor, REACH units past it) meet no front of the shipped cave_shell.bin's rock
                         and the shell's plan does not close it (rooms.closing_sides(): its face behind the ruin, in the file once baked).
@@ -28,7 +28,7 @@ Classes (a room once a class; every list names the room, its kit and its frame):
   indoors_cave_named    a built room MUME calls INDOORS under the rock whose name says cave (Moria's 37370 A Freezing Cave): list only,
                         the user's call;
   windowed_underground  a built room under the rock whose kit still lays a wall panel with a window there after the side bake's own rule
-                        (bake/side_kits.py solid_under_rock(): windowed_under_rock());
+                        (bake/side_pieces/side_kits.py solid_under_rock(): windowed_under_rock());
   land_shell_disagree   a room the shell (frame_rooms() with each room's name and words, as rooms.load() gives) and the frame's land
                         (frame_land.shelled(), its words by frame_land.said_of()) own differently.
 
@@ -52,8 +52,8 @@ import os
 import sys
 import time
 
-from bake.paths import ROOT
-from bake.cave_shell import rooms as R
+from bake.shared.paths import ROOT
+from bake.cave_shell import rooms as R, shell_members
 
 CLASSES = ("ruined_gaps_void", "ruined_way_gaps", "double_wall", "cave_worded_built", "builder_worded_built", "cave_words_rock",
            "indoors_cave_named", "windowed_underground", "land_shell_disagree")
@@ -124,8 +124,8 @@ def room_classes(owner: str, kit: str, sky: str, terrain: str, name: str, desc: 
 
 def windowed_under_rock(row) -> bool:
     """Whether kit `row` (the edge file's kit_table row) lays a panel with a window on a face under the rock: any of its wall files, after
-    the side bake's own rule (bake/side_kits.py solid_under_rock())."""
-    from bake import side_kits
+    the side bake's own rule (bake/side_pieces/side_kits.py solid_under_rock())."""
+    from bake.side_pieces import side_kits
     files = row.get("files") or {}
     wanted = [files.get(p) for p in ("wall", "wall_half", "wall_detail")] + list((row.get("variants") or {}).get("wall_detail") or [])
     return any(side_kits.solid_under_rock(row, f, True) in side_kits.WINDOW_PANELS for f in wanted if f)
@@ -277,14 +277,14 @@ def double_sides(rooms, room, walls, ways, view, ruined, gives_way=lambda at: Tr
 
 
 def undrawn_fall(said):
-    from bake import falls
+    from bake.water import falls
     return "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", ""))
 
 
 def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None):
     """{"frames", "rooms", "counts", "kits", "rows", "apart", "gaps", "what_if"} over every shell place (or `frames`)."""
     from bake.cave_shell import step
-    from bake import frame_land, side_kits
+    from bake.side_pieces import frame_land, side_kits
     from bake.tools.cave_shell_census import ShellFile
     edges_path = edges_path or os.path.join(ROOT, "data", "world", "edges.json.gz")
     table, names = R.sources(edges_path, map_path or R.default_map())
@@ -299,7 +299,8 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
     wanted = [f for f in (frames or waves) if f in table["frames"]]
     rows_out, apart, places, n_rooms, after, gaps = [], collections.Counter(), 0, 0, collections.Counter(), collections.Counter()
     here = os.getcwd()
-    os.chdir(ROOT)      # frame_land.shelled() reads the pilot by its path in the project
+    os.chdir(ROOT)
+    shell_of = frame_land.shell_of_record(shell_members.shell_record(edges_path, map_path))
     try:
         for frame in wanted:
             rows = table["frames"][frame]["rooms"]
@@ -316,9 +317,7 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
 
             def shaft(at, storey=0):
                 return any(a <= at[0] * R.CELL <= c and b <= at[1] * R.CELL <= d for a, b, c, d in place.open_over(storey)) if place.voids else False
-            facts = {k: {"name": (names.get(k) or {}).get("name", ""), "text": (names.get(k) or {}).get("desc", ""),
-                         "deathtrap": "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))} for k in rows}   # the bake's facts (load_world())
-            land = frame_land.shelled(frame, rows, table, facts, waves=(frame,))
+            land = frame_land.shelled(frame, rows, shell_of)
             views = {}
             gives_way = surround_gives_way(rows, {k for k, r in rooms.items() if r.shell})
             for k, room in sorted(rooms.items()):

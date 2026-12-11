@@ -634,11 +634,11 @@ const FPS_WELL_RIM: float = 1.0
 
 func stairwell_box(id: String, way: String) -> AABB:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + way, {})
-	if anchor.is_empty():
+	if not WayShape.drawn_room_end(anchor):
 		return AABB()
 	var rect: Rect2 = WayShape.stairwell_rect(way, anchor)
 	var floor_y: float = WayShape.foot_of(anchor)
-	var reach: float = WayShape.reach_of(anchor, way) if anchor.has(WayShape.REACH) else Grid.LEVEL_HEIGHT
+	var reach: float = WayShape.reach_of(anchor, way)
 	var bottom: float = floor_y if way == "up" else floor_y - reach
 	var top: float = floor_y + reach if way == "up" else floor_y + FPS_WELL_RIM
 	return ports.map.window().ground_placement(id) * AABB(Vector3(rect.position.x, bottom, rect.position.y),
@@ -672,7 +672,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		var far: String = KnownExits.far_end(ports.map.catalogue(), id, direction)
 		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
-		if drawn.has("way") and not WayShape.arrow_only(drawn) and not drawn.has("ground_route"):
+		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
 				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))

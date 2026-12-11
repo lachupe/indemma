@@ -6,7 +6,8 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
+from bake.coarse_plan import plan_world as pw
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):
@@ -26,7 +27,7 @@ def closed(rooms, side, b=None):
 
 
 def run(rooms, edges, **world_kw):
-    world = cb.make_world(rooms, **world_kw)
+    world = pw.make_world(rooms, **world_kw)
     return world, cb.plan(world, edges)
 
 
@@ -75,7 +76,7 @@ class Coarse(unittest.TestCase):
 
     def test_a_short_chain_in_hill_country_is_the_fine_pass(self):
         rooms = row(2)
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["hill"] = set(rooms)
         result = cb.plan(world, closed(rooms, "north"))
         self.assertFalse(result["coarse"])          # a coarse hill there lifted the land, the mountain relief grew crags on it, rooms stood ringed (pkg9)
@@ -83,8 +84,8 @@ class Coarse(unittest.TestCase):
     def test_t_junction_splits(self):
         rooms = row(6)
         edges = closed(rooms, "north") + [{"a": "r3_0", "dir_a": "east", "kind": "closed", "key": "r3_0:east|r4_0:west", "b": "r4_0"}]
-        world = cb.make_world(rooms)
-        chains = cb.chains_of(cb.segments(world, edges))
+        world = pw.make_world(rooms)
+        chains = pw.chains_of(pw.segments(world, edges))
         self.assertGreaterEqual(len(chains), 2)
 
     def test_c2_off_the_ways(self):
@@ -128,7 +129,7 @@ class Coarse(unittest.TestCase):
 
     def test_d15_three_d_gap(self):
         """Between two mapped rooms at very different heights the drop closes the side: no body, whatever the gap; level rooms with a gap get one."""
-        for drop, expect_body in ((0.0, True), (cb.DROP_CLOSES + 4, False)):
+        for drop, expect_body in ((0.0, True), (pw.DROP_CLOSES + 4, False)):
             rooms = {}
             edges = []
             for i in range(6):
@@ -149,19 +150,19 @@ class Coarse(unittest.TestCase):
             rooms["a%d" % i] = room(i, 0, terrain="HILLS", floor=1.0, **{})
             rooms["b%d" % i] = room(i, 1, terrain="HILLS", floor=1.0)
             edges.append({"a": "a%d" % i, "b": "b%d" % i, "dir_a": "north", "kind": "closed", "key": "a%d:north|b%d:south" % (i, i)})
-        saved = dict(cb.PLATE_HALF)
-        cb.PLATE_HALF["HILLS"] = 7.0
+        saved = dict(pw.PLATE_HALF)
+        pw.PLATE_HALF["HILLS"] = 7.0
         try:
             world, result = run(rooms, edges)
         finally:
-            cb.PLATE_HALF.clear()
-            cb.PLATE_HALF.update(saved)
+            pw.PLATE_HALF.clear()
+            pw.PLATE_HALF.update(saved)
         self.assertFalse(result["coarse"])
 
     def test_band_vote(self):
         """ForestBand's rule: no band cell on a room, none past the block's reach, none with a voting room nearer than its seed."""
         rooms = {"f": room(0, 0, terrain="FOREST", region="w"), "fld": room(3, 0, terrain="FIELD", region="w")}
-        world = cb.make_world(rooms, filler={"w": {"band": 5, "seeds": ["FOREST", "BRUSH"]}})
+        world = pw.make_world(rooms, filler={"w": {"band": 5, "seeds": ["FOREST", "BRUSH"]}})
         cells = cb.band_cells(world)
         self.assertNotIn((0, 0), cells)
         self.assertTrue(all(c["d"] <= 5 for c in cells.values()))
@@ -227,7 +228,7 @@ class Faults(unittest.TestCase):
         """A ravine-worded chain in rock is no coarse body: it is the canyon body's (FEAT.227)."""
         rooms = row(8, terrain="MOUNTAINS", floor=30.0, text="A deep ravine lies to the north.")
         edges = closed(rooms, "north")
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         result = cb.plan(world, edges)
         self.assertNotIn("ravine", {r["kind"] for r in result["chains"]})
         self.assertFalse([b for b in result["bodies"] if b["kind"] == "ravine"])
@@ -245,8 +246,8 @@ class BothHedge(unittest.TestCase):
         rooms = {"a": room(0, 0, terrain="ROAD", text=text_a), "b": room(-1, 0, terrain="FOREST", text=text_b)}
         edge = {"a": "a", "b": "b", "dir_a": "west", "dir_b": "east", "kind": "closed", "key": "a:west|b:east",
                 "closure_a": {"kind": closures[0]}, "closure_b": {"kind": closures[1]}}
-        world = cb.make_world(rooms)
-        seg = cb.segments(world, [edge])[0]
+        world = pw.make_world(rooms)
+        seg = pw.segments(world, [edge])[0]
         return world, seg, cb.read_behind(world, [seg])
 
     def fit(self, *args, **kw):
@@ -337,10 +338,10 @@ class Words(unittest.TestCase):
     def test_a_sentence_about_every_side_reaches_each_side(self):
         text = "The river meanders. You see huge cliff walls on either side of you. The river leaves east."
         for side in ("north", "south", "west"):
-            self.assertIn("cliff walls", cb.side_sentences(text, side))
-            self.assertNotIn("leaves", cb.side_sentences(text, side))
-        self.assertIn("hills", cb.side_sentences("Low hills rise all around.", "north"))
-        self.assertEqual(cb.side_sentences("A path runs on.", "north"), "")
+            self.assertIn("cliff walls", pw.side_sentences(text, side))
+            self.assertNotIn("leaves", pw.side_sentences(text, side))
+        self.assertIn("hills", pw.side_sentences("Low hills rise all around.", "north"))
+        self.assertEqual(pw.side_sentences("A path runs on.", "north"), "")
 
     def test_cliff_words_choose_an_escarpment_over_the_trees(self):
         rooms = row(4, terrain="FOREST", text="Huge cliff walls on either side of you lead up to the mass of trees above.")
@@ -364,11 +365,11 @@ class Words(unittest.TestCase):
 
 
 class Lip(unittest.TestCase):
-    """The step under a ridge's crest (bake/ridge_lips.py): a cut face of 2-4 units, only where it may be."""
+    """The step under a ridge's crest (bake/surface/ridge_lips.py): a cut face of 2-4 units, only where it may be."""
     def cuts(self, base=0.0, wet=0.0, plates_near=(), crest=16.0, avoid=(), why=None):
         import types
         from unittest import mock
-        from bake import ridge_lips as rl
+        from bake.surface import ridge_lips as rl
         C = types.SimpleNamespace(plate_by_id={k: v for k, v in plates_near}, index=types.SimpleNamespace(near=lambda *a, **k: [k_ for k_, _ in plates_near]))
         rec = {"id": "coarse:ridge:x:0", "rooms": ["a"], "toward": 90.0, "cells": 5.0, "coarse": "ridge", "crests": {"a": crest}, "lengths": {"a": 5.0},
                "avoid": {"a": list(avoid)}}
@@ -378,7 +379,7 @@ class Lip(unittest.TestCase):
             return rl.lip_cuts(C, [rec], plates, why)
 
     def test_a_lip_is_a_short_drop_toward_the_room(self):
-        from bake import ridge_lips as rl
+        from bake.surface import ridge_lips as rl
         cuts, recs = self.cuts()
         self.assertTrue(cuts and len(cuts) == len(recs))
         for c in cuts:
@@ -400,8 +401,8 @@ class Lip(unittest.TestCase):
     def test_a_lip_cuts_beyond_a_rooms_clear_ground_at_the_held_land(self):
         # a clear rect (a room's plate and skirt, here 2.3 cells round the middle) holds the land down by the slope: the lip still stands past it, its top
         # where the land reaches (under the crest), never over it (bake 8: 8,349 samples were dropped by this rect)
-        from bake import ridge_lips as rl
-        from bake.surface_window import SLOPE
+        from bake.surface import ridge_lips as rl
+        from bake.surface.surface_window import SLOPE
         cuts, recs = self.cuts(avoid=[(-2.3, -2.3, 2.3, 2.3)])
         self.assertTrue(cuts and len(cuts) == len(recs))
         for c, r in zip(cuts, recs):
@@ -414,7 +415,7 @@ class Lip(unittest.TestCase):
     def test_a_lip_moves_out_past_clear_ground_to_where_the_land_rises(self):
         # a rect over the lip's own place (2.9 cells round the middle: the lip at about 45 units) holds the land there to nothing: the lip is cut
         # further out along the strip, past the rect, at the height the land reaches there (trial 4: 7,983 samples dropped by clear rects)
-        from bake import ridge_lips as rl
+        from bake.surface import ridge_lips as rl
         cuts, recs = self.cuts(avoid=[(-2.9, -2.9, 2.9, 2.9)])
         self.assertTrue(cuts and len(cuts) == len(recs))
         for r in recs:
@@ -422,7 +423,7 @@ class Lip(unittest.TestCase):
             self.assertGreaterEqual(r["crest"], rl.LIP_STEP + rl.LIP_LIFT)
 
     def test_the_log_says_which_guard_dropped_a_lip(self):
-        from bake import ridge_lips as rl
+        from bake.surface import ridge_lips as rl
         for kwargs, guard in (({"wet": 1.0}, "water"), ({"base": 14.0}, "lift"), ({"avoid": [(-3.0, 0.0, 3.0, 8.0)]}, "clear rect")):
             why = {}
             self.cuts(why=why, **kwargs)
@@ -437,8 +438,8 @@ class Lip(unittest.TestCase):
     def test_a_ridge_stands_over_the_local_ground(self):
         import types
         import numpy as np
-        from bake import surface_window as sw
-        from bake.surface_cuts import make_area
+        from bake.surface import surface_window as sw
+        from bake.surface.surface_cuts import make_area
         # the crest asked for (floor + 3) is under the ground behind the room (a rise): the ridge still stands PROMINENCE over that ground
         B = np.full((40, 40), 20.0)
         area = make_area("strip", (4.0, 20.0, 36.0, 20.0, 9.0), 10.0, mode="max", weight=6.0, fade=3.0, grade=0.5, length=64.0, crest=13.0, lifts=True,
@@ -502,7 +503,7 @@ class NoRing(unittest.TestCase):
         self.assertTrue(any(rec["lengths"].get("r5_0") == 1.0 for rec in recs))
 
     def test_strip_length_reaches_the_area(self):
-        from bake.surface_features import ridge_areas
+        from bake.surface.surface_features import ridge_areas
         plate = {"ci": 10.0, "cj": 10.0, "f": 5.0}
         rec = {"id": "coarse:ridge:x:0", "rooms": ["a", "b"], "toward": 90.0, "cells": 5.0, "lengths": {"a": 5.0, "b": 1.0}, "coarse": "ridge",
                "crests": {"a": 9.0, "b": 9.0}}
@@ -512,8 +513,8 @@ class NoRing(unittest.TestCase):
     def test_coarse_strip_under_the_land_lifts_nothing(self):
         import types
         import numpy as np
-        from bake import surface_window as sw
-        from bake.surface_cuts import make_area
+        from bake.surface import surface_window as sw
+        from bake.surface.surface_cuts import make_area
         for crest, lifted in ((8.0, False), (40.0, True)):
             area = make_area("strip", (2.0, 8.0, 14.0, 8.0, 9.0), 5.0, mode="max", weight=6.0, fade=3.0, grade=1.0, length=60.0, crest=crest, lifts=True)
             B = np.full((16, 16), 20.0)
@@ -531,8 +532,8 @@ class ValleyRing(unittest.TestCase):
     def land(self):
         import types
         import numpy as np
-        from bake import surface_window as sw
-        from bake.surface_features import ridge_areas
+        from bake.surface import surface_window as sw
+        from bake.surface.surface_features import ridge_areas
         rooms = {"v": room(0, 0, terrain="FIELD", floor=self.FLOOR)}
         edges = [{"a": "v", "dir_a": "west", "kind": "open", "exit_a": True, "key": "v:west|"}]
         for i in range(-5, 6):
@@ -544,7 +545,7 @@ class ValleyRing(unittest.TestCase):
             rooms["e%d" % j] = room(4, j, floor=self.HIGH)
             edges.append({"a": "e%d" % j, "dir_a": "west", "kind": "closed", "key": "e%d:west|" % j})
         # the exit's own neighbour west of the valley and the chains' ends
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         result = cb.plan(world, edges)
         self.assertTrue(result["ridges"], "the ring has bodies")
         plates = {rid: {"ci": self.ORIGIN + 8.0 * r["x"], "cj": self.ORIGIN - 8.0 * r["y"], "f": r["floor"]} for rid, r in rooms.items()}
@@ -575,8 +576,8 @@ class ValleyRing(unittest.TestCase):
             self.assertLessEqual(float(near.max()), max(r["floor"], self.FLOOR) + cb.RAISE[1] + 0.5 + 0.0)
 
     def test_walls_lean_back(self):
-        from bake.surface_window import LIFT_LEAST, SLOPE
-        from bake.surface_recipe import UNIT
+        from bake.surface.surface_window import LIFT_LEAST, SLOPE
+        from bake.shared.surface_recipe import UNIT
         field, _, _ = self.land()
         step = max(float(abs(field[:, 1:] - field[:, :-1]).max()), float(abs(field[1:, :] - field[:-1, :]).max()))
         self.assertLessEqual(step, SLOPE * UNIT + LIFT_LEAST + 1e-6)
@@ -604,7 +605,7 @@ class RuinBody(unittest.TestCase):
     def kinds(self, states, text="A crumbling stone wall runs along the north side."):
         rooms = row(6, terrain="FIELD", floor=10.0, text=text)
         edges = closed(rooms, "north")
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["desolation"] = {rid: (st, ()) for rid, st in zip(rooms, states)}
         return {c["kind"] for c in cb.plan(world, edges)["chains"]}
 

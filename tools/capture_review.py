@@ -43,7 +43,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 PROMPT = re.compile(r"^[!*o=.\[#+~%:WSCR ]{0,6}(\[|<)?[A-Za-z :,\-]{0,40}>\s*$|^\S{0,8}>$")
 NUMBER = re.compile(r"\d+")
