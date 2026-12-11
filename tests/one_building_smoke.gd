@@ -3,14 +3,13 @@ extends "res://tests/test_support.gd"
 
 const SPACE: StringName = &"space:one-building"
 const MINIATURE: StringName = &"space:small-house"
+const FIXTURE: String = "res://tests/fixtures/parity/meet_neighbours.json"
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	_drawn_scale()
 	_rooms_meet()
-	_open_rooms_keep_their_gap()
-	_blocked_gap_stays()
 	end_test(0)
 
 func layout_of(rooms: Dictionary) -> MapLayout:
@@ -45,49 +44,52 @@ func _drawn_scale() -> void:
 	check(is_equal_approx(layout.scale_of("1"), 0.6), "a hand's scale is kept inside an instance")
 
 func _rooms_meet() -> void:
-	var layout: MapLayout = layout_of({
-		"hall": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.5, 1.0)},
-		"east": {"cell": Vector3i(1, 0, 0)},
-		"west": {"cell": Vector3i(-1, 0, 0)},
-		"south": {"cell": Vector3i(0, -1, 0), "size": Vector2(0.75, 0.75)},
-		"above": {"cell": Vector3i(1, 0, 1)}})
-	var before: Dictionary[String, Rect2] = {}
-	for id: String in layout.rooms:
-		before[id] = layout.rect_of(id)
-	RoomPositions.meet_neighbours(layout, layout.rooms.keys())
-	for id: String in layout.rooms:
-		check(layout.cell_of(id) == RectIndex.centre_cell(layout.rect_of(id).get_center(), layout.storey_of(id)),
-			"%s stays on its cell" % id)
-		check(layout.rect_of(id).encloses(before[id]), "%s only grows: %s from %s" % [id, layout.rect_of(id), before[id]])
-	for id: String in layout.rooms:
-		for side: int in RoomPositions.MEET_SIDES:
-			for other: String in layout.rooms:
-				if layout.cell_of(other) != layout.cell_of(id) + Grid.OFFSETS[side]:
-					continue
-				var axis: int = 0 if side == 2 else 1
-				check(is_equal_approx(layout.rect_of(id).end[axis], layout.rect_of(other).position[axis]),
-					"rooms of one building on neighbouring cells meet, no gap: %s %s, %s %s" % [id, layout.rect_of(id), other, layout.rect_of(other)])
-	check(is_equal_approx(layout.rect_of("hall").size.x, 0.5), "the narrowed hall keeps its half cell; the room east came to it")
-	check(layout.rect_of("above").is_equal_approx(before["above"]), "a room on another storey keeps its rectangle")
-	var both: MapLayout = layout_of({"a": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.5, 1.0)},
-		"b": {"cell": Vector3i(1, 0, 0), "size": Vector2(0.5, 1.0)}})
-	RoomPositions.meet_neighbours(both, both.rooms.keys())
-	check(is_equal_approx(both.rect_of("a").end.x, 0.5) and is_equal_approx(both.rect_of("b").position.x, 0.5),
-		"two narrowed rooms side by side meet on the line between their cells: %s %s" % [both.rect_of("a"), both.rect_of("b")])
-
-func _open_rooms_keep_their_gap() -> void:
-	var layout: MapLayout = layout_of({
-		"yard": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.5, 1.0), "terrain": "ROAD"},
-		"house": {"cell": Vector3i(1, 0, 0)}})
-	var before: Rect2 = layout.rect_of("house")
-	RoomPositions.meet_neighbours(layout, layout.rooms.keys())
-	check(layout.rect_of("house").is_equal_approx(before), "a room under the open sky is no room of a building: its neighbour keeps its rectangle")
-
-func _blocked_gap_stays() -> void:
-	var layout: MapLayout = layout_of({
-		"hall": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.5, 1.0)},
-		"east": {"cell": Vector3i(1, 0, 0)},
-		"niche": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.2, 0.2), "centre": Vector2(0.4, 0.0)}})
-	var before: Rect2 = layout.rect_of("east")
-	RoomPositions.meet_neighbours(layout, layout.rooms.keys())
-	check(layout.rect_of("east").is_equal_approx(before), "a room never grows over a third room standing in the gap")
+	var cases: Array = (JsonFile.read(FIXTURE) as Dictionary).get("cases", [])
+	check(not cases.is_empty(), "the meet_neighbours fixture has cases")
+	for case: Dictionary in cases:
+		var rows: Dictionary = {}
+		for id: String in case["rooms"]:
+			var row: Dictionary = {}
+			var spec: Dictionary = case["rooms"][id]
+			var cell: Array = spec["cell"]
+			row["cell"] = Vector3i(int(cell[0]), int(cell[1]), int(cell[2]))
+			if spec.has("size"):
+				row["size"] = Vector2(float(spec["size"][0]), float(spec["size"][1]))
+			if spec.has("centre"):
+				row["centre"] = Vector2(float(spec["centre"][0]), float(spec["centre"][1]))
+			if spec.has("terrain"):
+				row["terrain"] = str(spec["terrain"])
+			rows[id] = row
+		var layout: MapLayout = layout_of(rows)
+		var before: Dictionary[String, Rect2] = {}
+		for id: String in layout.rooms:
+			before[id] = layout.rect_of(id)
+		RoomPositions.meet_neighbours(layout, layout.rooms.keys())
+		var label: String = str(case["name"])
+		for id: String in case.get("unchanged", []):
+			check(layout.rect_of(id).is_equal_approx(before[id]), "%s: %s keeps its rectangle" % [label, id])
+		var sizes: Dictionary = case.get("sizes", {})
+		for id: String in sizes:
+			check(is_equal_approx(layout.rect_of(id).size.x, float(sizes[id][0])) and is_equal_approx(layout.rect_of(id).size.y, float(sizes[id][1])),
+				"%s: %s keeps its size %s" % [label, id, layout.rect_of(id).size])
+		var edges: Dictionary = case.get("edges", {})
+		for id: String in edges:
+			var edge: Dictionary = edges[id]
+			if edge.has("end_x"):
+				check(is_equal_approx(layout.rect_of(id).end.x, float(edge["end_x"])), "%s: %s ends at x %s" % [label, id, layout.rect_of(id).end.x])
+			if edge.has("position_x"):
+				check(is_equal_approx(layout.rect_of(id).position.x, float(edge["position_x"])), "%s: %s starts at x %s" % [label, id, layout.rect_of(id).position.x])
+		if not bool(case.get("meets", false)):
+			continue
+		for id: String in layout.rooms:
+			check(layout.cell_of(id) == RectIndex.centre_cell(layout.rect_of(id).get_center(), layout.storey_of(id)),
+				"%s: %s stays on its cell" % [label, id])
+			check(layout.rect_of(id).encloses(before[id]), "%s: %s only grows: %s from %s" % [label, id, layout.rect_of(id), before[id]])
+		for id: String in layout.rooms:
+			for side: int in RoomPositions.MEET_SIDES:
+				for other: String in layout.rooms:
+					if layout.cell_of(other) != layout.cell_of(id) + Grid.OFFSETS[side]:
+						continue
+					var axis: int = 0 if side == 2 else 1
+					check(is_equal_approx(layout.rect_of(id).end[axis], layout.rect_of(other).position[axis]),
+						"%s: neighbouring cells meet, no gap: %s %s, %s %s" % [label, id, layout.rect_of(id), other, layout.rect_of(other)])
