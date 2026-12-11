@@ -20,6 +20,9 @@ func unlit(material: StandardMaterial3D, what: String) -> void:
 func no_lighter(colour: Color, than: Color) -> bool:
 	return colour.r <= than.r + 0.0001 and colour.g <= than.g + 0.0001 and colour.b <= than.b + 0.0001
 
+func stored(colour: Color) -> Color:
+	return Color(floorf(colour.r * 255.0) / 255.0, floorf(colour.g * 255.0) / 255.0, floorf(colour.b * 255.0) / 255.0, colour.a)
+
 func dark_enough(material: StandardMaterial3D, what: String) -> void:
 	unlit(material, what)
 	check(no_lighter(material.albedo_color, CaveLight.UNSEEN), "%s is no lighter than CaveLight.UNSEEN: %s" % [what, material.albedo_color])
@@ -32,8 +35,9 @@ func run() -> void:
 	var toned: StandardMaterial3D = CaveLight.lost_toned()
 	unlit(toned, "a room's lost ceiling with its ribs")
 	check(no_lighter(toned.albedo_color, Color.WHITE) and toned.vertex_color_use_as_albedo, "a room's lost ceiling takes its tones from its mesh alone")
-	for sides: Array[String] in [[RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL],
-			[RoomCeiling.MOUTH, RoomCeiling.OPEN, RoomCeiling.WALL, RoomCeiling.MOUTH]]:
+	var walled: Array[String] = [RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL]
+	var opened: Array[String] = [RoomCeiling.MOUTH, RoomCeiling.OPEN, RoomCeiling.WALL, RoomCeiling.MOUTH]
+	for sides: Array[String] in [walled, opened] as Array[Array]:
 		var plan: Dictionary = lost_plan(sides)
 		check(RoomCeiling.material_for(null, plan) == toned, "a room's lost ceiling (%s) is drawn in the dark's toned material" % [sides])
 		var mesh: ArrayMesh = RoomCeiling.mesh_for(plan)
@@ -44,9 +48,9 @@ func run() -> void:
 		var lighter: Array[Color] = []
 		for tone: Color in mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray:
 			tones[tone] = true
-			if not no_lighter(tone, CaveLight.BACKDROP) or not no_lighter(CaveLight.UNSEEN, tone):
+			if not no_lighter(tone, stored(CaveLight.BACKDROP)) or not no_lighter(stored(CaveLight.UNSEEN), tone):
 				lighter.append(tone)
-		check(lighter.is_empty(), "a room's lost ceiling (%s) lies between CaveLight.UNSEEN and the haze: %s" % [sides, lighter.slice(0, 3)])
+		check(lighter.is_empty(), "a room's lost ceiling (%s) lies between CaveLight.UNSEEN and the haze as its 8-bit vertex colours store them: %s" % [sides, lighter.slice(0, 3)])
 		check(tones.size() >= 4, "a room's lost ceiling (%s) reads as depth: faint ribs under its sheet (%d tones)" % [sides, tones.size()])
 		var holed: Dictionary = plan.duplicate()
 		holed["hole"] = Rect2(-1.0, -1.0, 2.0, 2.0)
