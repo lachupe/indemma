@@ -36,7 +36,6 @@ import hashlib
 import json
 import os
 import platform
-import struct
 import subprocess
 import sys
 import tempfile
@@ -75,7 +74,7 @@ def blocks_of(row, path=""):
     """[(label, [offset, packed size, raw size], (holder, key))] of every block a frame's header row names: any list of three whole
     numbers (offsets are the header's only ones; its measures are floats), labelled by its path in the row (storeys/S/tx,tz,
     secrets/ROOM:WORD, formations/S/tx,tz, fields). Read from the row's shape, not a list of keys, so that a new file version
-    (CSH6 and on) is read the same; `holder[key]` is replaced by the digest in the row's own digest."""
+    is read the same; `holder[key]` is replaced by the digest in the row's own digest."""
     out = []
     items = row.items() if isinstance(row, dict) else enumerate(row)
     for key, value in items:
@@ -90,13 +89,9 @@ def blocks_of(row, path=""):
 def digest_file(path):
     """{frame: {"row": sha, "blocks": {label: [raw sha, packed sha, raw size]}}} of a cave_shell.bin."""
     from compression import zstd
-    with open(path, "rb") as handle:
-        data = handle.read()
-    if data[:3] != b"CSH":
-        raise ValueError("%s: not a cave shell file" % path)
-    (length,) = struct.unpack("<I", data[4:8])
-    header = json.loads(data[8:8 + length])
-    body = data[8 + length:]
+    from bake.tiles import pack
+    header, start, data = pack.read_store(path)
+    body = data[start:]
     out = {}
     for frame, row in header["frames"].items():
         row = json.loads(json.dumps(row))      # a copy whose offsets are replaced
@@ -123,9 +118,8 @@ def digest_bake(out):
     """{frame: {"row", "blocks", "zones"}} of a bake folder's cave_shell.bin and play_zones_cave.json; the zones a frame's own."""
     with open(os.path.join(out, "play_zones_cave.json"), encoding="utf-8") as handle:
         standing = json.load(handle)["rooms"]
-    with open(os.path.join(out, "cave_shell.bin"), "rb") as handle:
-        data = handle.read(8)
-        header = json.loads(handle.read(struct.unpack("<I", data[4:8])[0]))
+    from bake.tiles import pack
+    header = pack.read_store(os.path.join(out, "cave_shell.bin"))[0]
     found = digest_file(os.path.join(out, "cave_shell.bin"))
     claimed = set()
     for frame, row in found.items():

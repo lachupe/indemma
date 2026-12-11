@@ -66,7 +66,7 @@ static func drawn_end(layout: MapLayout, view: MapRoomView, side: int) -> Dictio
 	var offsets: Variant = material.get_shader_parameter("road_offsets")
 	var offset: float = (offsets as Vector4)[side] if offsets != null else 0.0
 	var edges: Vector4 = material.get_shader_parameter("edge_widths")
-	return {"point": MapTerrain.road_end(layout, view.id, side, offset), "width": edges[side] / Grid.SIZE}
+	return {"point": RoadLines.road_end(layout, view.id, side, offset), "width": edges[side] / Grid.SIZE}
 
 func meets(layout: MapLayout, views: Dictionary, a: String, side: int, b: String, label: String) -> void:
 	var crossing: Vector2 = RectIndex.way_crossing(layout, a, b)
@@ -207,11 +207,11 @@ func lines() -> void:
 		var widths: Vector4 = entry[1]
 		var styles: Vector4 = entry[2]
 		var offsets: Vector4 = entry[3]
-		var parts: Array[Dictionary] = MapTerrain.road_parts(widths)
+		var parts: Array[Dictionary] = RoadLines.road_parts(widths)
 		var kinds: Array = parts.map(func(part: Dictionary) -> String: return str(part["kind"]))
 		check(kinds == entry[4], "%s: drawn as %s, not %s" % [label, entry[4], kinds])
 		for part: Dictionary in parts:
-			var points: PackedVector2Array = MapTerrain.road_line(part, widths, styles, offsets, reach)
+			var points: PackedVector2Array = RoadLines.road_line(part, widths, styles, offsets, reach)
 			var sides: Array = part["sides"]
 			var start: Vector2 = crossing_at(int(sides[0]), offsets, reach)
 			var end: Vector2 = Vector2.ZERO if str(part["kind"]) == "arm" else crossing_at(int(sides[1]), offsets, reach)
@@ -225,12 +225,12 @@ func lines() -> void:
 			var turn: float = worst_turn(points)
 			var off: float = 0.0
 			for point: Vector2 in points:
-				off = maxf(off, MapTerrain.road_distance(part, point, widths, styles, offsets, reach))
+				off = maxf(off, RoadLines.road_distance(part, point, widths, styles, offsets, reach))
 			check(square < 0.01 and turn <= MAX_TURN and off <= 0.02,
 				"%s: its %s leaves its crossings square (%.4f degrees off), turns by at most %.1f degrees a step (%.2f), and lies on its own line (%.3f)" % [
 					label, part["kind"], square, MAX_TURN, turn, off])
 		print("Roads smoke: %s: %s, turning at most %.2f degrees a step" % [label, kinds,
-			parts.map(func(part: Dictionary) -> float: return worst_turn(MapTerrain.road_line(part, widths, styles, offsets, reach))).max()])
+			parts.map(func(part: Dictionary) -> float: return worst_turn(RoadLines.road_line(part, widths, styles, offsets, reach))).max()])
 
 func shifts() -> void:
 	var built: Array[MapLayout] = []
@@ -362,7 +362,7 @@ static func road_off(view: Node, local: Vector3) -> float:
 		return INF
 	var nearest: float = INF
 	for part: Dictionary in record["parts"]:
-		nearest = minf(nearest, MapTerrain.road_distance(part, Vector2(local.x, local.z), record["widths"], record["styles"],
+		nearest = minf(nearest, RoadLines.road_distance(part, Vector2(local.x, local.z), record["widths"], record["styles"],
 			record["offsets"], record["reach"]))
 	return nearest
 
@@ -530,7 +530,7 @@ func arrive(xml_path: String, overlay_path: String) -> void:
 		app.navigator.request_room(id)
 		var record: Dictionary = (app.window.views[id] as MapRoomView).ground_facts.road_lines
 		if not record.is_empty():
-			would = maxf(would, absf(MapTerrain.road_bend((record["offsets"] as Vector4)[WEST], (record["reach"] as Vector2).x,
+			would = maxf(would, absf(RoadLines.road_bend((record["offsets"] as Vector4)[WEST], (record["reach"] as Vector2).x,
 				(record["widths"] as Vector4)[WEST], Walker.PLAYER_INSET)))
 		var expected: Vector3 = app.window.in_room(id, Vector3(-Walker.PLAYER_INSET, 0.0, 0.0))
 		if not app.walker.player_spot(id, "west").is_equal_approx(expected) or app.actor.target_position.distance_to(expected) > 0.001:
@@ -652,8 +652,8 @@ func real_map(map_path: String) -> void:
 				for pair: Array in [[a, a_side, a_road], [b, (a_side + 2) % 4, b_road]]:
 					if not bool(pair[2]):
 						continue
-					var leaves: Dictionary = MapTerrain.road_leaves(catalogue, str(pair[0]), int(pair[1]))
-					ends.append(MapTerrain.road_end(layout, str(pair[0]), int(pair[1]), float(leaves["offset"])))
+					var leaves: Dictionary = RoadLines.road_leaves(catalogue, str(pair[0]), int(pair[1]), KnownWays.side_facts(catalogue, str(pair[0]), DiscoveryPolicy.of(catalogue))[int(pair[1])])
+					ends.append(RoadLines.road_end(layout, str(pair[0]), int(pair[1]), float(leaves["offset"])))
 				if ends.size() == 1:
 					one_sided += 1
 				if a_road and b_road:
@@ -732,7 +732,7 @@ func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Arr
 				for pose: Variant in BatchPoses.of(child):
 					placed += 1
 					var at: Vector3 = (pose as Transform3D).origin
-					if not MapTerrain.clear_of_roads(record, at, 0.0, kind.begins_with("tree") or NatureKit.is_kit_tree(kind)):
+					if not RoadLines.clear_of_roads(record, at, 0.0, kind.begins_with("tree") or NatureKit.is_kit_tree(kind)):
 						on_road.append("%s %s at (%.1f, %.1f)" % [id, child.name, at.x, at.z])
 		view.free()
 	check(on_road.is_empty(), "Nothing the terrain plants stands on a road: %d of %d in %d rooms do: %s" % [on_road.size(), placed,
@@ -753,7 +753,7 @@ func roads_handed(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> v
 		for x: int in range(-70, 71, 2):
 			for z: int in range(-70, 71, 2):
 				var point := Vector3(x / 10.0, 0.0, z / 10.0)
-				if TerrainDressing.fits(RoomArea.plain(), point, 0.3) and not MapTerrain.clear_of_roads(record, point, 0.3):
+				if TerrainDressing.fits(RoomArea.plain(), point, 0.3) and not RoadLines.clear_of_roads(record, point, 0.3):
 					check(not TerrainDressing.fits(RoomArea.plain(), point, 0.3, -1.0, record) and TerrainDressing.fits(RoomArea.plain(), point, 0.3, -1.0, TerrainDressing.NO_ROADS),
 						"fits() keeps off the roads handed to it and no others, in room %s at %s" % [id, point])
 					return
@@ -775,12 +775,12 @@ func bends(view: MapRoomView, side: int, label: String) -> void:
 	var last: float = NAN
 	var along: float = 0.0
 	while along < reach - step * 0.5:
-		var heading: float = rad_to_deg(atan2(MapTerrain.road_bend(offset, reach, width, along + step) - MapTerrain.road_bend(offset, reach, width, along), step))
+		var heading: float = rad_to_deg(atan2(RoadLines.road_bend(offset, reach, width, along + step) - RoadLines.road_bend(offset, reach, width, along), step))
 		if not is_nan(last):
 			worst = maxf(worst, absf(heading - last))
 		last = heading
 		along += step
 	check(worst <= MAX_TURN, "%s: the road's line turns by at most %.1f degrees a step, not %.1f" % [label, MAX_TURN, worst])
-	check(is_zero_approx(MapTerrain.road_bend(offset, reach, width, 0.0)) and is_equal_approx(MapTerrain.road_bend(offset, reach, width, reach), offset)
+	check(is_zero_approx(RoadLines.road_bend(offset, reach, width, 0.0)) and is_equal_approx(RoadLines.road_bend(offset, reach, width, reach), offset)
 		and absf(last) < 0.01, "%s: it runs from the middle line to the crossing and leaves the side square to it (%.3f degrees)" % [label, last])
 	print("Roads smoke: %s: the road bends %.2f units over %.1f with at most %.2f degrees a step of %.2f" % [label, offset, reach, worst, step])

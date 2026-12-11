@@ -119,6 +119,22 @@ def held(step, key, project=None):
     return record, ""
 
 
+def holds(step, key, work, project=None):
+    """Why `work` does not hold the output the step's copy of `key` kept (held()): a kept file there with another size or sum, or a name the run
+    removed there again; "" when it holds it, file for file."""
+    record, why = held(step, key, project)
+    if record is None:
+        return why
+    for rel, (size, want) in sorted(record["files"].items()):
+        path = os.path.join(work, rel)
+        if not os.path.isfile(path) or os.path.getsize(path) != size or _sha(path) != want:
+            return "its output in this folder is not what it kept: %s" % rel
+    for rel in record["removed"]:
+        if os.path.lexists(os.path.join(work, rel)):
+            return "a file it removed is back in this folder: %s" % rel
+    return ""
+
+
 def restore(step, record, work, project=None):
     """Put the step's copy (held(): its sums checked) into `work`: its files copied, its removals made; the log text, with the folder the copy was
     made in named as `work`."""

@@ -20,6 +20,7 @@ write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: 
 height_fine.codec says)."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
@@ -154,6 +155,7 @@ class WorldFolder:
     def __init__(self, folder, held=False):
         self.folder = folder
         self._cache = {}
+        self._parsed = {}
         self._held = {} if held else None        # name -> the file's bytes, or None: removed
 
     def path(self, name):
@@ -183,6 +185,7 @@ class WorldFolder:
 
     def write_bytes(self, name, data):
         self._cache.clear()
+        self._parsed.pop(name, None)
         if self._held is not None:
             self._held[name] = bytes(data)
             return
@@ -200,6 +203,7 @@ class WorldFolder:
 
     def remove(self, name):
         self._cache.clear()
+        self._parsed.pop(name, None)
         if self._held is not None:
             self._held[name] = None
         elif os.path.exists(self.path(name)):
@@ -250,6 +254,14 @@ class WorldFolder:
     def load(self, name):
         """A JSON file parsed afresh (a copy to change and write back)."""
         return json.loads(self.read_bytes(name))
+
+    def parsed(self, name):
+        """A JSON file (gzip-deflated when its name ends in .gz) parsed once until it is written or removed: shared, read only (the edge
+        table is 290 MB of JSON, and five passes of the planes stage read it)."""
+        if name not in self._parsed:
+            data = self.read_bytes(name)
+            self._parsed[name] = json.loads(gzip.decompress(data) if name.endswith(".gz") else data)
+        return self._parsed[name]
 
     def json(self, name):
         """A JSON file parsed once (read only: load() for a copy to change)."""

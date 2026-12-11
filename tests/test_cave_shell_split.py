@@ -18,12 +18,13 @@ from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
 def whole_rooms(step, place_bytes, spots, storey, plans, aprons):
     from bake.cave_shell import formations, mesh, packing, zones
     from bake.cave_shell.field import StoreyField
+    from bake.tiles import pack
     f = StoreyField(step.placed(place_bytes, spots), storey)
     f.aprons = aprons
     out = {"standing": zones.rows_of(f), "maps": [(r.id, *mesh.room_field(f, r), plans[r.id]) for r in f.members if not r.wet], "grown": []}
     sections = packing.pack_formations([(r.id, r.centre[0], -r.centre[1], r.floor, plans[r.id]) for r in f.members if plans[r.id]], formations.INDEX)
     for (tx, tz), raw in sorted(sections.items()):
-        out["grown"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
+        out["grown"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 
 

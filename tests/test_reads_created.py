@@ -43,6 +43,59 @@ if __name__ == "__main__":
 
 
 class ImportListings(unittest.TestCase):
+    def child_writes(self, path, text):
+        import subprocess
+        subprocess.run([sys.executable, "-c", "import sys; open(sys.argv[1], 'w').write(sys.argv[2])", path, text], check=True)
+
+    def test_a_file_a_child_makes_and_the_step_then_reads_is_the_run_s_own(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = os.path.realpath(folder)
+            emit = os.path.join(folder, "emit.json")
+            with reads.recording() as rec:
+                self.assertFalse(os.path.exists(emit))
+                self.child_writes(emit, "{}")
+                with open(emit) as handle:
+                    handle.read()
+            printed = rec.fingerprint({folder: "d"})
+        self.assertEqual([row for row in printed if row[1] == "d/emit.json"], [])
+        self.assertEqual([row for row in printed if row[2] == reads.REWRITTEN], [])
+
+    def test_an_input_there_at_the_first_look_and_rewritten_by_a_child_stays_rewritten(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = os.path.realpath(folder)
+            held = os.path.join(folder, "held.json")
+            with open(held, "w") as handle:
+                handle.write("1")
+            with reads.recording() as rec:
+                self.assertTrue(os.path.exists(held))
+                with open(held) as handle:
+                    handle.read()
+                self.child_writes(held, "22")
+            printed = rec.fingerprint({folder: "d"})
+        self.assertIn(["f", "d/held.json", reads.REWRITTEN], printed)
+
+    def test_a_file_made_and_removed_inside_the_run_leaves_no_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = os.path.realpath(folder)
+            emit = os.path.join(folder, "emit.json")
+            with reads.recording() as rec:
+                self.assertFalse(os.path.exists(emit))
+                self.child_writes(emit, "{}")
+                with open(emit) as handle:
+                    handle.read()
+                os.remove(emit)
+            printed = rec.fingerprint({folder: "d"})
+        self.assertEqual([row for row in printed if row[1] == "d/emit.json"], [])
+
+    def test_an_input_absent_at_the_end_too_is_still_a_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = os.path.realpath(folder)
+            optional = os.path.join(folder, "optional.json")
+            with reads.recording() as rec:
+                self.assertFalse(os.path.exists(optional))
+            printed = rec.fingerprint({folder: "d"})
+        self.assertIn(["s", "d/optional.json", "none"], printed)
+
     def test_the_listing_of_a_namespace_packages_folder_is_no_read(self):
         with tempfile.TemporaryDirectory() as root:
             root = os.path.realpath(root)

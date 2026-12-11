@@ -211,7 +211,7 @@ func probe_t9() -> void:
 		pairs, own_differ, own_far, corner_differ, corner_far, sized])
 
 static func corner_flows(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
-	return WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else MapTerrain.water_corners(catalogue, id)
+	return WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else RoomFloor.water_corners(catalogue, id)
 
 func probe_weakrefs() -> void:
 	var made: Array[Node3D] = []
@@ -766,7 +766,7 @@ static func audit_holes(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 	var floor: Array = (index["floors"] as Dictionary).get(view, [])
 	if floor.is_empty():
 		return
-	var holes: bool = not MapTerrain.inner_floors(catalogue, view.id).is_empty() or "down" in view.vertical_exits
+	var holes: bool = not RoomFloor.inner_floors(catalogue, view.id, DiscoveryPolicy.of(catalogue)).is_empty() or "down" in view.vertical_exits
 	if not holes and not control:
 		return
 	var cls: String = "cut by holes" if holes else "no holes (control)"

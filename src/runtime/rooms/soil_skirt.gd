@@ -294,7 +294,7 @@ static func on_road(ctx: Dictionary, q: Vector2) -> bool:
 		var half: float = 0.0
 		for side: int in part["sides"]:
 			half = maxf(half, maxf(widths[side], edges[side]) * 0.5)
-		if MapTerrain.road_distance(part, q, widths, record["styles"], record["offsets"], record["reach"]) < half:
+		if RoadLines.road_distance(part, q, widths, record["styles"], record["offsets"], record["reach"]) < half:
 			return true
 	return false
 

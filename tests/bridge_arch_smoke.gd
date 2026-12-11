@@ -60,7 +60,6 @@ func natural_checks() -> void:
 		if absf(point.x) > ObjectBridges.DECK_LENGTH / 2.0 - 1.0 and absf(point.x) < ObjectBridges.DECK_LENGTH / 2.0:
 			haunch = minf(haunch, point.y)
 	check(top < 0.1 and top > -0.1, "Its turf is the floor's level: top %.2f" % top)
-	# D4 (the user, 2026-10-17): a rough slab of rock, thicker in the middle than between, its ends flaring down into the banks' rock.
 	check(crown < -1.4 and crown > -3.4 and haunch < crown - 0.8, "A slab: %.2f deep at the crown, %.2f at its ends" % [crown, haunch])
 	var widths := PackedFloat32Array()
 	for x: float in [-4.0, -2.0, 0.0, 2.0, 4.0]:
@@ -74,11 +73,8 @@ func natural_checks() -> void:
 	for width: float in widths:
 		narrowest = minf(narrowest, width)
 		widest = maxf(widest, width)
-	# The user at A Sloping Bridge (8088): "The bridge is not 'full'. You can see through". It was narrower than the deck at its
-	# waist; it is as wide as the deck at least, its sides wandering outside the deck's edge.
-	check(narrowest >= ObjectBridges.DECK_WIDTH / 2.0 and widest - narrowest > 0.3,
+	check(narrowest >= WayShape.deck_width() / 2.0 and widest - narrowest > 0.3,
 		"Its top is as wide as the deck at least, and its sides wander: %s" % widths)
-	# A closed solid: every edge of its triangles, turf and rock together, is the edge of exactly two of them.
 	var edges: Dictionary = {}
 	for k: int in range(0, points.size() - 2, 3):
 		for e: int in range(3):
@@ -93,7 +89,6 @@ func natural_checks() -> void:
 		if int(edges[key]) != 2:
 			open += 1
 	check(not edges.is_empty() and open == 0, "and it is closed all round, nothing to see through: %d of %d edges open" % [open, edges.size()])
-	# Its ends run on past the deck's into the banks, sunk under the deck's level there.
 	var end_x: float = 0.0
 	var end_top: float = -INF
 	for point: Vector3 in points:
@@ -104,7 +99,6 @@ func natural_checks() -> void:
 	check(end_x > ObjectBridges.DECK_LENGTH / 2.0 + 1.0 and end_top < -0.3,
 		"Its ends run %.2f past the deck's into the banks, their top %.2f under its level" % [end_x - ObjectBridges.DECK_LENGTH / 2.0, end_top])
 	deck.free()
-	# The legs: against the north side (1), from 6 under the deck up to 0.4 under it.
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tops := PackedFloat32Array()
@@ -119,8 +113,7 @@ func natural_checks() -> void:
 	var middle: int = 0
 	for point: Vector3 in legs:
 		var inward: float = point.z - edge
-		# The middle 60 per cent of the leg's reach (3.5 of 5.7 at the old deck's 12; FEAT.124 narrowed it).
-		if absf(point.x) < BridgeAbutment.REACH * 0.6:
+		if absf(point.x) < BridgeAbutment.reach() * 0.6:
 			middle += 1
 			if inward < 0.3:
 				on_line += 1
@@ -175,9 +168,8 @@ func arch_checks() -> void:
 			materials = materials and now.material_override == was.material_override and now.transform.is_equal_approx(was.transform)
 			var frame: Transform3D = BridgeArch.within(now, bent)
 			var roofed: bool = now.get_parent().name == ObjectBridges.COVER_NODE
-			# What is walked on reaches across the deck: a plank, a slab. Not a rail, a post or a beam along it.
 			var reach: AABB = BridgeArch.within(was, level) * was.mesh.get_aabb()
-			var floor_piece: bool = not roofed and reach.size.z >= ObjectBridges.DECK_WIDTH * 0.8 and reach.end.y <= 0.01
+			var floor_piece: bool = not roofed and reach.size.z >= WayShape.deck_width() * 0.8 and reach.end.y <= 0.01
 			for surface: int in range(now.mesh.get_surface_count()):
 				var vertices: PackedVector3Array = now.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 				var low_x: float = INF
@@ -191,14 +183,11 @@ func arch_checks() -> void:
 						else: ends.y = maxf(ends.y, at.y)
 					if floor_piece and absf(at.x) < 0.3:
 						crown = maxf(crown, at.y)
-				# Every vertex of the piece is one of the level piece's, lifted by the arch there (the cut pieces have more
-				# vertices than the level ones: each is held against the box it was, by its height within it).
 				var box: AABB = (BridgeArch.within(was, level) * was.mesh.get_aabb())
 				for vertex: Vector3 in vertices:
 					var at: Vector3 = frame * vertex
 					var lifted: float = at.y - RISE * DrawnGround.deck_profile(at.x / length + 0.5)
 					worst = maxf(worst, maxf(box.position.y - lifted, lifted - box.end.y))
-				# A long piece curves: no stretch of it along the deck longer than a segment stays straight.
 				if high_x - low_x > 1.0:
 					var xs: Array[float] = []
 					for vertex: Vector3 in vertices:
@@ -215,8 +204,6 @@ func arch_checks() -> void:
 		check(absf(ends.x - flat_top) < 0.05 and absf(ends.y - flat_top) < 0.05, "and the ends where they were ('%s'): %s against %.2f" % [look, ends, flat_top])
 		level.free()
 		bent.free()
-	# The walked record: the rise at the middle, nothing at and past the ends, the same across the deck, and turned
-	# with a deck that runs north to south.
 	var record: Dictionary = {"rise": RISE, "origin": Vector3.ZERO, "along": Vector3.RIGHT, "length": length}
 	var deck := Node3D.new()
 	root.add_child(deck)
@@ -229,7 +216,6 @@ func arch_checks() -> void:
 	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(4.0, 0.0, 0.0)), RISE) and is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0.0, 0.0, -4.0)), RISE * 0.5),
 		"and along a deck that runs the other way")
 	deck.free()
-	# On a view: found by deck_lift() at the world's point.
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.position = Vector3(100.0, 7.0, -40.0)
