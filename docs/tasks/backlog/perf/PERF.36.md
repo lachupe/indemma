@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Perf session"
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -79,3 +79,9 @@ Blockers / unverified: PERF.1 tour numbers; the cave shell is not landed
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. Follows its parent in PERF.50's order.
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+## Ownership (2026-12-11)
+
+Owned by the perf session, which runs PERF.36 with its own workers (notes: `<storage>/perf/tiles-1210/`).
+It holds the folded tickets PERF.89 (props: session 4) and PERF.13 (per-zone model lists: the tile header's model keys);
+PERF.23 is answered by it. The user, 2026-12-11, on finding two sessions in the same area: "It seems like there is double work".
