@@ -61,7 +61,7 @@ static func plant(groups: Dictionary[String, Array], room: MapRoomView, rng: Ran
 	var reach: float = float(data.get("reach", 7.4))
 	var draws: int = int(data.get("draws", 14))
 	var open: Array = room.get_meta(TerrainDressing.BORDER_OPEN, [])
-	# a tree the wood's thinning toward open ground takes (SideDressing.keeps(), FEAT.306) is not drawn again elsewhere: the wood
+	# a tree the wood's thinning toward open ground takes (SideDressing.state().keeps(), FEAT.306) is not drawn again elsewhere: the wood
 	# has fewer trees, not the same trees pushed inward
 	var thinned: int = 0
 	for draw: int in range(count * draws):
@@ -74,9 +74,9 @@ static func plant(groups: Dictionary[String, Array], room: MapRoomView, rng: Ran
 		var foot: float = made[1]
 		var yaw: float = rng.randf_range(0.0, TAU)
 		# (an open side's gap, FEAT.320, is no place for a tree: drawn again, so the wood keeps its number)
-		if RoomExits.in_stairwell(room, point, 0.6) or crowd.crowded(point, foot, gap) or SideDressing.in_gap(kind, point):
+		if RoomExits.in_stairwell(room, point, 0.6) or crowd.crowded(point, foot, gap) or SideDressing.state().in_gap(kind, point):
 			continue
-		if not SideDressing.keeps(kind, point):
+		if not SideDressing.state().keeps(kind, point):
 			thinned += 1
 			continue
 		if TerrainDressing.add(groups, kind, point, Vector3.ONE * scale, yaw, foot):

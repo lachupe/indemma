@@ -83,6 +83,30 @@ class Report(Fixture):
         self.assertIn("no row", found[2])
 
 
+class Declared(unittest.TestCase):
+    def test_a_check_s_set_is_declared_by_its_tool_row(self):
+        self.assertEqual(code_sets.row_name("verify.sheet"), "verify")
+        self.assertIn("bake/tools/verify.py", code_sets.declared("verify.sheet"))
+
+    def test_every_dotted_name_of_a_step_finds_its_row(self):
+        self.assertEqual(code_sets.row_name("solve_regions.land.real"), "solve_regions")
+        self.assertEqual(code_sets.row_name("planes.world.join.banks"), "planes")
+
+    def test_the_kernels_native_py_compiles_are_declared_with_it(self):
+        held = code_sets.declared("solve_regions.land.real")
+        self.assertIn("bake/shared/native.py", held)
+        self.assertTrue({"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "bake/shared/surface_kernels.cpp"} <= held)
+
+    def test_the_callers_and_the_entry_of_a_step_handed_on_are_declared(self):
+        self.assertIn("world_bake.py", code_sets.declared("frame_land"))
+        self.assertIn("bake/far/far_packed.py", code_sets.declared("far_levels"))
+
+    def test_the_runner_is_declared_by_no_step(self):
+        runner = {code_ran.name_of(path) for path in code_ran.runner_files()}
+        for step in ("frame_land", "solve_regions", "facts", "far_levels", "verify"):
+            self.assertFalse(runner & code_sets.declared(step), step)
+
+
 class CaveShellStaysOut(Fixture):
     def test_a_set_of_heights_water_planes_or_paint_holding_a_cave_shell_file_fails(self):
         for step in ("solve_regions.land.1", "water", "planes.land.join", "paint"):

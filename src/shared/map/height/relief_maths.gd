@@ -400,3 +400,26 @@ static func edge_target(edge: PackedFloat32Array, local: Vector2) -> float:
 	return lerpf(lerpf(at.call(i0, j0), at.call(i0 + 1, j0), tx), lerpf(at.call(i0, j0 + 1), at.call(i0 + 1, j0 + 1), tx), ty)
 
 const NONE_EPSILON: float = 0.0005
+
+static func relief_lines(holes: Array[Rect2]) -> Array:
+	var cuts: Array[Rect2] = []
+	for hole: Rect2 in holes:
+		if hole.has_area() and hole.intersects(Rect2(-8.0, -8.0, 16.0, 16.0)):
+			cuts.append(hole)
+	var xs := PackedFloat32Array()
+	var zs := PackedFloat32Array()
+	var count: int = int(round(Grid.SIZE / RELIEF_STEP)) + 1
+	for i: int in range(count):
+		xs.append(-8.0 + i * RELIEF_STEP)
+		zs.append(-8.0 + i * RELIEF_STEP)
+	for hole: Rect2 in cuts:
+		for edge: float in [hole.position.x, hole.end.x]:
+			if absf(edge) < 7.99 and not xs.has(edge):
+				xs.append(edge)
+		for edge: float in [hole.position.y, hole.end.y]:
+			if absf(edge) < 7.99 and not zs.has(edge):
+				zs.append(edge)
+	if not cuts.is_empty():
+		xs.sort()
+		zs.sort()
+	return [xs, zs, cuts]

@@ -77,7 +77,7 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 	batch.set_meta("overhead", true)
 	DrawReach.levels(batch, FarLevels.bias_of(kept))
 	if on:
-		DialRanks.keep(room, batch, custom, PackedFloat32Array())
+		DialRanks.keep(room, batch, PackedColorArray(custom), PackedFloat32Array(), AABB())
 		var bounds: AABB = instances.get_aabb()
 		for foot: Vector3 in feet:
 			bounds = bounds.expand(foot)

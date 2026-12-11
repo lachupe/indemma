@@ -3,15 +3,17 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.shared import map_seed  # noqa: E402
+from bake.shared import exit_rule, map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
 
 KNOWN_ROOM_ATTRS = ("id", "server_id", "name", "fingerprint")
+MMAPPER_SEEDS_SOURCE = os.path.join("src", "map", "World-BaseMap.cpp")
 
 
 def _text(el):
@@ -93,6 +95,135 @@ def _marker(el):
         else:
             raise SeedError("marker child <%s>" % c.tag)
     return items
+
+
+def mmapper_source():
+    from bake.shared import paths
+    return os.path.join(paths.sibling_checkout("MMapper"), MMAPPER_SEEDS_SOURCE)
+
+
+def mmapper_seeds(path=None):
+    path = path or mmapper_source()
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    block = re.search(r"seeds\s*=\s*\{(.*?)\};", text, re.S)
+    if block is None:
+        raise SeedError("%s: no seeds = { ... } list" % path)
+    found = re.findall(r"ServerRoomId\{(\d+)\}", block.group(1))
+    if not found:
+        raise SeedError("%s: the seeds list names no room" % path)
+    return [map_seed.SERVER_PREFIX + n for n in found]
+
+
+def missing_seeds(seed, seeds):
+    have = set(seed.by_key())
+    return [key for key in seeds if key not in have]
+
+
+def _walk(reference, start, have):
+    by_id = reference.by_id()
+    todo, found = [start.id], []
+    while todo:
+        rid = todo.pop(0)
+        if rid in found:
+            continue
+        found.append(rid)
+        for ex in by_id[rid].exits:
+            if "HIDDEN" in ex.door_flags or exit_rule.unlisted(ex.flags):
+                continue
+            for to in exit_rule.targets(ex.flags, ex.to):
+                target = by_id.get(int(to))
+                if target is not None and target.key not in have:
+                    todo.append(target.id)
+    return [by_id[rid] for rid in found]
+
+
+def _offset(reference, ours, start):
+    held = ours.by_key()
+    sx, sy, sz = start.coord()
+    best = None
+    for r in reference.rooms:
+        mine = held.get(r.key)
+        if mine is None or r.coord() is None or mine.coord() is None:
+            continue
+        x, y, z = r.coord()
+        d = (abs(z - sz), abs(x - sx) + abs(y - sy), r.id)
+        if best is None or d < best[0]:
+            best = (d, tuple(a - b for a, b in zip(mine.coord(), r.coord())))
+    if best is None:
+        raise SeedError("the reference map shares no placed room with the seed")
+    return best[1]
+
+
+def add_seed_rooms(ours, reference, seeds):
+    wanted = missing_seeds(ours, seeds)
+    if not wanted:
+        return ours, []
+    have = set(ours.by_key())
+    ref_keys = reference.by_key()
+    absent = [key for key in wanted if key not in ref_keys]
+    if absent:
+        raise SeedError("MMapper's seed rooms %s are in neither the seed nor the reference map" % ", ".join(absent))
+    groups = []
+    for key in wanted:
+        if key in have:
+            continue
+        group = _walk(reference, ref_keys[key], have)
+        groups.append((ref_keys[key], group))
+        have.update(r.key for r in group)
+    next_id = max(r.id for r in ours.rooms) + 1
+    new_id = {}
+    for _, group in groups:
+        for r in group:
+            new_id[r.id] = next_id
+            next_id += 1
+    ours_id = {r.key: r.id for r in ours.rooms}
+    ref_by_id = reference.by_id()
+    taken = {r.coord(): r.key for r in ours.rooms if r.coord() is not None}
+    added = []
+    for start, group in groups:
+        shift = _free_shift(group, _offset(reference, ours, start), taken)
+        for r in group:
+            items = []
+            for tag, value in r.items:
+                if tag == "id":
+                    value = str(new_id[r.id])
+                elif tag == "coord":
+                    place = tuple(a + b for a, b in zip(r.coord(), shift))
+                    taken[place] = r.key
+                    value = "%d %d %d" % place
+                elif tag == "exit":
+                    value = Exit(value.dir, [(t, _target(v, r, ref_by_id, new_id, ours_id) if t == "to" else v)
+                                             for t, v in value.items])
+                items.append((tag, value))
+            room = Room(r.key if r.server else map_seed.room_key(new_id[r.id], ""), items)
+            map_seed._check_room(room, room.key)
+            added.append(room)
+    return Seed(ours.info, ours.rooms + added, ours.markers), added
+
+
+FREE_SHIFT_REACH = 64
+
+
+def _free_shift(group, shift, taken):
+    places = [r.coord() for r in group if r.coord() is not None]
+    steps = sorted(((dx, dy) for dx in range(-FREE_SHIFT_REACH, FREE_SHIFT_REACH + 1)
+                    for dy in range(-FREE_SHIFT_REACH, FREE_SHIFT_REACH + 1)),
+                   key=lambda d: (abs(d[0]) + abs(d[1]), d))
+    for dx, dy in steps:
+        moved = (shift[0] + dx, shift[1] + dy, shift[2])
+        if not any(tuple(a + b for a, b in zip(p, moved)) in taken for p in places):
+            return moved
+    raise SeedError("%s: no free place within %d rooms of where the reference puts it" % (group[0].key, FREE_SHIFT_REACH))
+
+
+def _target(to, room, ref_by_id, new_id, ours_id):
+    if int(to) in new_id:
+        return str(new_id[int(to)])
+    target = ref_by_id.get(int(to))
+    if target is not None and target.key in ours_id:
+        return str(ours_id[target.key])
+    raise SeedError("%s: an exit to the reference room %s, which neither map holds" % (room.key, to))
 
 
 def _groups(room):
@@ -201,17 +332,28 @@ def base_path(seed):
     return os.path.join(paths.store_repo(), rel) if rel else rel
 
 
-def run(export, folder, base=None, dry_run=False, say=print):
-    theirs = read_export(export)
-    if map_seed.is_seed(folder):
+def run(export, folder, base=None, dry_run=False, say=print, seeds=(), reference=None):
+    if export is None:
+        merged, conflicts, counts = map_seed.read(folder), [], {}
+    elif map_seed.is_seed(folder):
+        theirs = read_export(export)
         ours = map_seed.read(folder)
         base = base or base_path(ours)
         if not base or not os.path.isfile(base):
             raise SeedError("the base export %r is not there: name it with --base" % base)
         merged, conflicts, counts = merge(read_export(base), ours, theirs)
     else:
+        theirs = read_export(export)
         merged, conflicts, counts = theirs, [], {"added": len(theirs.rooms)}
-    merged.info = [(t, v) for t, v in merged.info if t != "base"] + [("base", store_rel(export, folder))]
+    lacking = missing_seeds(merged, seeds)
+    if lacking and reference is None:
+        raise SeedError("MMapper's seed rooms %s are not in the map: name a map that holds them with --reference"
+                        % ", ".join(lacking))
+    if lacking:
+        merged, added = add_seed_rooms(merged, read_export(reference), seeds)
+        counts["seed rooms added"] = len(added)
+    if export is not None:
+        merged.info = [(t, v) for t, v in merged.info if t != "base"] + [("base", store_rel(export, folder))]
     for line in conflicts:
         say("CONFLICT " + line)
     say("map_import: " + ", ".join("%s %d" % kv for kv in counts.items()))
@@ -234,13 +376,15 @@ def fresh_seed(export, folder=None):
 def main(argv=None):
     from bake.shared import paths
     ap = argparse.ArgumentParser(description="Import an MMapper XML export into the map seed (docs/current/map-seed.md)")
-    ap.add_argument("export")
+    ap.add_argument("export", nargs="?", default=None, help="none: only add MMapper's seed rooms the seed lacks")
     ap.add_argument("--seed", default=paths.seed_dir())
     ap.add_argument("--base", default=None)
     ap.add_argument("--report", default=None, help="write the conflicts here too")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--mmapper", default=None, help="MMapper's World-BaseMap.cpp, the seed rooms (default: the MMapper checkout beside)")
+    ap.add_argument("--reference", default=None, help="an MMapper XML map holding the seed rooms the export lacks (MUME's arda map)")
     a = ap.parse_args(argv)
-    conflicts, _, _ = run(a.export, a.seed, a.base, a.dry_run)
+    conflicts, _, _ = run(a.export, a.seed, a.base, a.dry_run, seeds=mmapper_seeds(a.mmapper), reference=a.reference)
     if a.report:
         with open(a.report, "w", encoding="utf-8") as handle:
             handle.write("".join(line + "\n" for line in conflicts))

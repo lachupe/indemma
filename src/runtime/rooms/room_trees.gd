@@ -289,7 +289,7 @@ static func build_tree_ground(view: MapRoomView, grounds: Array[float]) -> float
 	var patch := MeshInstance3D.new()
 	patch.name = "TreeGround"
 	patch.mesh = GpuReadback.made(tool)
-	var tint := Color(str(view.COLORS.get(view.terrain, view.COLORS["FOREST"]))).darkened(0.12)
+	var tint := Color(str(RoomFloor.COLORS.get(view.terrain, RoomFloor.COLORS["FOREST"]))).darkened(0.12)
 	var material: ShaderMaterial = Palette.shade(null, tint, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
 	patch.material_override = material
 	patch.set_meta("opaque_material", material)

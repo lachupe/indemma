@@ -289,12 +289,15 @@ class Ways(unittest.TestCase):
         self.assertFalse(sm.crosses(g, dict(across, cx=12.0)))         # past its stretch
         self.assertFalse(sm.crosses(g, dict(across, ax=1.0, ay=0.0)))  # along it
 
-    def test_a_lower_way_through_the_sides_own_doorway_is_still_kept_clear(self):
+    def test_a_lower_way_through_the_sides_own_doorway_clears_the_own_way_as_low(self):
         g = side()
-        mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]          # the side's own way, as clear as any (CLEAR_H)
+        mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]
         twin = {"cx": 4.0, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 0.6}
-        self.assertTrue(sm.on_own(g, twin, mine))                                         # a twin's way as clear: the own doorway keeps it
-        self.assertFalse(sm.on_own(g, dict(twin, h=way_clear.CLEAR_H / 2), mine))               # a smaller room's lower way: kept in the ways (T3)
+        beside = dict(twin, cx=12.0, h=way_clear.LEAF_CLEAR_H)
+        self.assertTrue(sm.on_own(g, twin, mine))
+        self.assertTrue(sm.on_own(g, dict(twin, h=way_clear.LEAF_CLEAR_H), mine))
+        self.assertEqual(sm.doorway_clear(g, mine, [twin, beside])[0]["h"], way_clear.CLEAR_H)
+        self.assertEqual(sm.doorway_clear(g, mine, [dict(twin, h=way_clear.LEAF_CLEAR_H), beside])[0]["h"], way_clear.LEAF_CLEAR_H)
 
 
 

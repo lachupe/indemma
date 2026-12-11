@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — The variation test checks the map as the game draws it.
+
+## 2026-12-11 — Fields, forests, hills, marshes, shores and towns have their own occasional sounds: birds, sheep, a crow, gulls, a far dog, crickets at night.
+
+## 2026-12-11 — The containers test runs again on every map gate.
+
+## 2026-12-11 — A runaway test is stopped with all its processes, even one that forks while it is being stopped.
+
+## 2026-12-11 — A test run no longer leaks the camera's label sizes from one test into the next.
+
+## 2026-12-11 — Door openings stay clear of low tufts and stones from the sides beside them.
+
+## 2026-12-11 — The room panel shows the room MUME describes (its name, description, exits, people and things) even where the map cannot place the character.
+
+## 2026-12-11 — The Halls of Mandos, where a dead character wakes, is a room of the map now, with the other rooms MUME puts a character in that no way leads to.
+
+## 2026-12-11 — Trees, rocks and tall plants no longer stand on a room's paths, doors or open walking area at any graphics preset.
+
+## 2026-12-11 — Play offline has its own characters, which may be nameless, made by a wizard that picks templates or imports another character's config
+
 ## 2026-12-11 — The prop rules are tested again on every map gate.
 
 ## 2026-12-11 — The lighting test runs again on every map gate.
@@ -277,23 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The land bake reads its GPU times once every drawn frame, so none is lost or given to the wrong pass (FIX.996)
 
 ## 2026-12-08 — The land bake keeps baking at its smallest tile where the driver gives no GPU time, instead of turning itself off (FIX.996)
-
-## 2026-12-08 — FIX.996's hand-off records the land bake's measured GPU time a pass and fill time on the test laptop
-
-## 2026-12-08 — The land bake's all-baked line gives how long the fill took (FIX.996)
-
-## 2026-12-08 — The land bake's unit of work is 64 texels, its tiles 64, 128 or 256 texels chosen from the measured GPU time (FIX.996)
-
-## 2026-12-08 — frame_cost_probe no longer waits out its cap when the land bake stopped itself (FIX.996)
-
-## 2026-12-08 — The land bake matches each GPU time to the frame its pass was drawn in, and predicts a coarse level's cost from the vertices it draws (FIX.996)
-
-## 2026-12-08 — The land bake reads its GPU times from the engine's captured timestamps, which work for viewports drawn once (FIX.996)
-
-## 2026-12-08 — The land bake's log line says how many frames late its GPU times arrive (FIX.996)
-
-## 2026-12-08 — frame_cost_probe's FC bake line prints the land bake's GPU ms a pass by level (FIX.996)
-
-## 2026-12-08 — The land bake stops on a slow GPU only after two slow passes in a row (or one past 1 s), and draws a tile's three passes in one frame where they fit 4 ms (FIX.996)
-
-## 2026-12-08 — The land bake draws one pass a frame, starts with a small calibration tile, measures each pass's GPU time and turns itself off with a message past 250 ms (FIX.996, the Mac's GPU timeout)

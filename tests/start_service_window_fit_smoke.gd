@@ -54,6 +54,7 @@ func start_windows() -> void:
 	for index: int in ROW_COUNT:
 		var character: String = "Findel%s%s" % [char(97 + floori(index / 26.0)), char(97 + index % 26)]
 		profiles.create({"name": character, "race": "elf", "class": "scout"})
+		profiles.create_offline({"name": character, "race": "elf", "class": "scout"})
 		characters.append({"name": character, "race": "elf", "class": "S", "level": index})
 
 	var start := StartScreen.new()

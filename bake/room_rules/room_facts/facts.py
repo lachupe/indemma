@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from bake.room_rules.room_facts import look, presentation as p, water, wear, words
 from bake.room_rules.side_records import boundary, door_models, side_records
+from bake.shared import way_shape
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 SPIRAL_NAMES = ("The Endless Stair",)
@@ -49,13 +50,10 @@ def exit_of(w, rid, direction, entry):
     }
 
 
-BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")
-
-
 def natural_ground(w, rid, terrain):
     if terrain in ("CITY", "INDOORS"):
         return False
-    return w.layout.family_of(w.layout.space_of(rid)) not in BUILT_SPACES
+    return w.layout.family_of(w.layout.space_of(rid)) not in way_shape.built_spaces()
 
 
 def colour(value):

@@ -1,30 +1,14 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
 
-# The containers MUME lists in the body's room, as the explorer draws them and offers them in the
-# room menu. MMapper.Room.Contents and MMapper.Room.Container frames go through a fake link into the
-# real explorer with a map loaded, and the checks are on what comes out: a chest drawn apart from
-# the pile, which stops naming it; placed ahead of the player where no prop of the room's words is
-# it, and that prop used where one is, marked observed on its node only, with nothing written to
-# the overlay; its state shown by its model -- the open chest, a padlock, dark iron -- and by a
-# ring that fades with distance and dims when empty; the room menu's items, disabled where the
-# state makes them pointless, and the commands they send with MUME's N.keyword targets; the name
-# heading the group as a labelled separator; for two corpses and a chest looked into, a Get for
-# everything and for each thing inside ("get all 2.corpse", "get sword 2.corpse"), sent through the
-# explorer's send path with the figure's "interact" asked for; none for a chest only the words
-# name; a chest of the words behind the player stood ahead of them while listed; and contents that
-# survive the move they arrived around.
-#
-#   ./run.sh --headless --script tests/containers_smoke.gd -- --map=/path/to/arda.xml
-
 const MapSource = preload("res://tests/map_source.gd")
+const SeedMaps = preload("res://tests/seed_maps.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
 
 const CHEST_LINE: String = "A wooden chest stands in the corner."
 const TORCH_LINE: String = "A large torch lies here among the dust."
 const STONE_LINE: String = "A large stone chest is here."
 
-## A room as loot_slot() reads it: only its places.
 class FakeRoom extends Node3D:
 	var anchors: Dictionary = {}
 
@@ -49,14 +33,9 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
+	if not await load_map(map_path, MapSource.OVERLAY):
 		end_test(1)
 		return
-	await settle()
 	for feature: Node in app.features:
 		if feature.get_script() == ContainerView:
 			view = feature
@@ -74,9 +53,9 @@ func run() -> void:
 	await kill_unlisted_checks()
 	await corpse_checks()
 	await ordering_checks()
-	await matched_checks()
 	check(JSON.stringify(app.overlay.data) == before, "nothing observed was written to the overlay")
-	await forget_checks()
+	var folder: String = ProjectSettings.globalize_path(test_path("containers-bake"))
+	await BakedFixture.within(folder, matched_fixture.bind(folder))
 
 	if failed:
 		print("containers smoke FAILED")
@@ -85,7 +64,15 @@ func run() -> void:
 	print("containers smoke OK")
 	end_test(0)
 
-## What needs no map: the vocabulary, the ring's fade, the menu's items, the loot spot.
+func load_map(map_path: String, overlay_path: String) -> bool:
+	app.startup_watch.begin_load(map_path, overlay_path)
+	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+		return false
+	var loaded: bool = app.catalogue != null and app.catalogue.source_path == map_path
+	check(loaded, "the explorer loads " + map_path.get_file())
+	await settle()
+	return loaded
+
 func static_checks() -> void:
 	check(not "chest" in TownKit.INDOOR_PROPS, "random town dressing sets down no chest")
 	check("quaternius-items" in NatureKit.path_of("chest") and NatureKit.mesh("chest") != null,
@@ -125,7 +112,6 @@ func static_checks() -> void:
 	var corpse: Array = ContainerView.menu_entries(SessionReaders.new().classifier(), chest(0, "The corpse of a rooster is lying here.", "corpse", {}))
 	check(labels(corpse) == PackedStringArray(["The corpse of a rooster is lying here", "Look in", "Examine", "Butcher", "Get everything", "-", "Drag", "Bury"]),
 		"a corpse is looked in, examined, butchered (FIX.29), emptied, and after a line dragged or buried (FEAT.187): " + str(labels(corpse)))
-	# Looked into: a Get for each thing inside, named as MUME counts them.
 	var looked: Dictionary = {"listingMode": "separate", "items": [
 		{"name": "a long sword", "count": 1, "text": "a long sword"},
 		{"name": "azure scrolls", "count": 2, "text": "two azure scrolls"},
@@ -157,7 +143,6 @@ func static_checks() -> void:
 	probe.free()
 	room.free()
 
-## An object as MMapper.Room.Contents lists it.
 static func chest(index: int, line: String, keyword: Variant, state: Dictionary, target: Variant = null) -> Dictionary:
 	var full: Dictionary = {"open": null, "locked": null, "pickproof": null, "empty": null, "known": 0}
 	full.merge(state, true)
@@ -176,7 +161,6 @@ static func labels(entries: Array) -> PackedStringArray:
 		result.append(str(entry[1]) if str(entry[0]) == "-" and entry.size() > 1 else str(entry[0]))
 	return result
 
-## Sends MMapper.Room.Contents for a room of the map, as MMapper writes it.
 func feed(room: String, objects: Array, entered: bool = true) -> void:
 	var payload: Dictionary = {"seen": true, "entered": entered, "objects": objects}
 	var server: String = str(app.catalogue.rooms[room].get("server_id", ""))
@@ -185,8 +169,6 @@ func feed(room: String, objects: Array, entered: bool = true) -> void:
 	link.receive("MMapper.Room.Contents " + JSON.stringify(payload))
 
 func go(room: String) -> void:
-	# As MMapper's position puts the body (SessionController.apply_remote_position()): confirmed, so its room is observed
-	# (FIX.464: a body the explorer alone sent, a spirit, observes nothing).
 	app.body_view.confirm_body(true)
 	app.navigator.confirm_room(room, true)
 	app.session_controller.update_body_look()
@@ -196,21 +178,12 @@ func go(room: String) -> void:
 			break
 	await settle()
 
-## Rooms of the map with no chest among the words, and rooms whose saved contents hold the chest
-## line and whose built props hold that chest.
 func plain_room() -> String:
 	for id: String in app.catalogue.rooms:
 		if app.catalogue.field(id, "contents").strip_edges().is_empty() and not "chest" in app.overlay.room_props(app.catalogue, id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
 			return id
 	return ""
-
-func chest_rooms() -> Array[String]:
-	var result: Array[String] = []
-	for id: String in app.catalogue.rooms:
-		if CHEST_LINE.to_lower() in app.catalogue.field(id, "contents").to_lower() and not MapPresentation.is_deathtrap(app.catalogue, id):
-			result.append(id)
-	return result
 
 func spawned_checks() -> void:
 	var room: String = plain_room()
@@ -237,8 +210,6 @@ func spawned_checks() -> void:
 		var towards: Vector3 = node.global_position - viewer
 		towards.y = 0.0
 		check(towards.normalized().dot(Vector3(ahead.x, 0.0, ahead.z).normalized()) > 0.5, "it stands ahead of the player, never behind")
-		# Inside the room as it is drawn: its own rectangle, which a room the map sizes larger than a cell stretches
-		# (window.placement(), its size included), not one cell about its middle.
 		var within: Vector3 = app.window.placement(room).affine_inverse() * (app.window.global_transform.affine_inverse() * node.global_position)
 		check(absf(within.x) <= Grid.SIZE / 2 and absf(within.z) <= Grid.SIZE / 2, "and inside the room: %s in %s" % [within, room])
 		var ring: MeshInstance3D = record["ring"]
@@ -253,15 +224,10 @@ func spawned_checks() -> void:
 	check(stone["padlock"] != null and not bool((stone["padlock"] as Node).get_meta("pickproof")), "known locked: a padlock")
 	check((plain["node"] as Node3D).global_position.distance_to((stone["node"] as Node3D).global_position) > 0.9, "two chests do not stand in one place")
 
-	# FEAT.125: the shipped right click on a chest is its examine (play:Right on item), and no menu opens.
 	var point: Vector2 = aim(stone["node"])
 	app.room_menu.show_room_context(point)
 	check(link.sent.back() == "examine 2.chest" and not app.room_context.visible,
 		"a right click on the chest examines it, no menu: " + str(link.sent))
-	# The menu, through the explorer: a player who unbinds Right on item gets the room menu there (as thing_card_smoke
-	# reads it), and so it is for the rest of this test.
-	# Unbound as #unbind leaves it (an empty entry over the shipped one), and the Bindings laid again as the game lays them
-	# after a change (CommandRunner.lay_bindings()): the resolver reads its laid table, not the profile.
 	(app.commands.engine.core as InputProfile).bindings[InputBindings.PLAY + "|Right on item"] = ""
 	app.commands.lay_bindings()
 	check(app.commands.mouse_binding("Right on item") == [true, ""], "Right on item is unbound")
@@ -283,11 +249,9 @@ func spawned_checks() -> void:
 	app.room_menu.on_context_item(ContainerView.ID_GET)
 	check(link.sent.back() == "get all chest", "and Get everything empties it")
 	app.room_context.hide()
-	# Without MMapper's target the keyword is counted in MUME's order.
 	view.contents.objects[2]["target"] = null
 	check(view.target_of(2) == "2.chest", "a target counted from the list")
 
-	# A reply, then the contents that carry what it showed.
 	link.receive('MMapper.Room.Container {"action":"open","index":0,"result":"opened","target":"chest","text":"Ok."}')
 	check(view.contents.events_received > 0, "a reply is passed on")
 	feed(room, [
@@ -305,8 +269,6 @@ func spawned_checks() -> void:
 		"pickproof: the padlock in dark iron")
 	check("A wooden chest stands in the corner (open, empty)" in app.room_objects.items, "the room panel says open and empty")
 
-## A figure that dies in the body's room: the corpse MUME then lists lies where it fell, says whose it
-## is, and keeps that place (TODO FIX.138).
 func fallen_checks() -> void:
 	var room: String = app.body_view.body_room
 	link.receive('Room.Chars.Set [{"id":5,"name":"rooster","position":"standing","type":"npc"},'
@@ -317,8 +279,6 @@ func fallen_checks() -> void:
 		return
 	var fowl: EntityView = app.occupants.views[5]
 	var where: Vector3 = fowl.global_position
-	# As in the live test of 2026-10-03 (archive: tasks/live-test-2026-10-03 (git tag docs-archive-2026-10-21), 11:13:28.828): out of the
-	# list, and the death 3 ms after it.
 	link.receive("Room.Chars.Remove 5")
 	link.receive('MMapper.Combat.Event {"actor":"A rooster","kind":"death","text":"A rooster is dead! R.I.P."}')
 	await settle()
@@ -337,27 +297,21 @@ func fallen_checks() -> void:
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))
-	# It is not given a place of its own on the floor: a chest listed with it stands elsewhere.
 	feed(room, [chest(0, corpse_line, "corpse", {}), chest(1, CHEST_LINE, "chest", {})])
 	await settle()
 	check(view.shown.size() == 2, "and the chest beside it: %d" % view.shown.size())
 	if view.shown.size() == 2:
 		check((view.shown[0]["node"] as Node3D).global_position.distance_to(
 			(view.shown[1]["node"] as Node3D).global_position) > 0.9, "the chest has a place of its own")
-	# The body is gone in a moment, and MUME lists the corpse still: it stays where it fell.
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
 	check(not is_instance_valid(fowl) or fowl.is_queued_for_deletion(), "and the rooster's body is gone")
 	check(view.shown.size() == 2 and flat_away((view.shown[0]["node"] as Node3D).global_position, where) < 0.05,
 		"the corpse still lies where the rooster fell")
-	# A whole Set of the room -- as a room display makes of it -- lays the figures out afresh and
-	# forgets the death, and the corpse keeps the place it was given.
 	app.occupants._corpses.clear()
 	view.refresh()
 	await settle()
 	check(view.shown.size() == 2 and flat_away((view.shown[0]["node"] as Node3D).global_position, where) < 0.05,
 		"and after the room was laid out afresh, still")
-	# The man dies too, and the room display that lists his corpse first sends a whole Set of the room
-	# (a `look`): the Set lays the crowd out afresh, and his corpse still lies where he fell.
 	if not app.occupants.views.has(4):
 		check(false, "the man still stands in the room")
 		return
@@ -365,7 +319,6 @@ func fallen_checks() -> void:
 	link.receive("Room.Chars.Remove 4")
 	link.receive('MMapper.Combat.Event {"actor":"A man","kind":"death","text":"A man is dead! R.I.P."}')
 	await settle()
-	# A `look`: MUME's room display (Room.Info) makes the next Set the room's reset (RoomChars.apply_set()).
 	app.occupants.chars.apply_set([])
 	await settle()
 	feed(room, [chest(0, corpse_line, "corpse", {}), chest(1, "The corpse of a man is lying here.", "corpse", {})])
@@ -377,11 +330,6 @@ func fallen_checks() -> void:
 	check(man_plate != null and man_plate.title == "corpse of Man",
 		"and says whose it is: %s" % (man_plate.title if man_plate != null else "nothing"))
 
-## A kill with no room listing after it (FIX.187), as the user's live capture had the badger on the Road to Fornost
-## (captures/live/all-2026-10-14-230826.log, 23:27:18-23:27:45): stunned, the room's Set emptied before the death
-## line, and no MMapper.Room.Contents until the room was entered again. The badger lies where it fell past its
-## moment; the listing that comes draws its corpse there, once, and the figure gives way to it. Stepping out and
-## back, the corpse listed again still lies where it fell.
 func kill_unlisted_checks() -> void:
 	var room: String = app.body_view.body_room
 	var line: String = "The corpse of a badger is lying here."
@@ -409,7 +357,6 @@ func kill_unlisted_checks() -> void:
 		check(flat_away((corpses[0]["node"] as Node3D).global_position, where) < 0.05, "where the badger fell")
 	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
 	check(not is_instance_valid(badger) or badger.is_queued_for_deletion(), "and the fallen figure gives way to it")
-	# Out to the next room and back (Navigator.place_people() forgets per room): where it fell is still known.
 	var none: Array[Vector3] = []
 	app.occupants.forget_corpses("elsewhere")
 	check(app.occupants.corpse_of(line, none).is_empty(), "in another room no badger's corpse is known")
@@ -418,14 +365,9 @@ func kill_unlisted_checks() -> void:
 	check(not back.is_empty() and flat_away(Vector3(back["place"]), where) < 0.05,
 		"back in the room, the badger's corpse is known where it fell: %s" % str(back))
 
-## How far `at` is from `where` across the floor, where the corpse's own height says nothing.
 static func flat_away(at: Vector3, where: Vector3) -> float:
 	return Vector2(at.x - where.x, at.z - where.z).length()
 
-## MMapper.Room.Contents comes after the move it belongs to, except when a position is applied late;
-## either way the objects stand in the room they name, and only there.
-## Two corpses and a chest in the body's room, looked into: the menus of each, with the right
-## numbered keywords, and the commands going out through the explorer with the figure's reach.
 func corpse_checks() -> void:
 	var room: String = app.body_view.body_room
 	var corpse_line: String = "The corpse of an orc is lying here."
@@ -439,8 +381,6 @@ func corpse_checks() -> void:
 	check(view.shown.size() == 3, "both corpses and the chest are drawn: %d" % view.shown.size())
 	if view.shown.size() != 3:
 		return
-	# What a look into the second corpse showed (MMapper.Char.Container, where "here"), and a look
-	# into the chest that MMapper paired with its object (MMapper.Room.Container).
 	link.receive('MMapper.Char.Container {"keyword":"corpse","where":"here","closed":false,"target":"2.corpse",'
 		+ '"listingMode":"separate","contentsKnown":true,"items":[{"name":"a long sword","count":1,"text":"a long sword"},'
 		+ '{"name":"azure scrolls","count":2,"text":"two azure scrolls"}]}')
@@ -452,7 +392,6 @@ func corpse_checks() -> void:
 	var sent: int = link.sent.size()
 	var reached: int = view.reaches
 
-	# The first corpse: nothing known inside, so only Get everything.
 	app.room_menu.show_room_context(aim(view.shown[0]["node"]))
 	var heading: int = item_index(app.room_context, corpse_line.trim_suffix("."))
 	check(heading >= 0 and app.room_context.is_item_separator(heading), "the first corpse's menu is headed by its name")
@@ -465,7 +404,6 @@ func corpse_checks() -> void:
 		check(app.actor.actions.acting == ContainerView.ACTION or not app.actor.actions.queue.is_empty(),
 			"playing the interact clip")
 
-	# The second: numbered, with a Get for each thing inside.
 	app.room_menu.show_room_context(aim(view.shown[1]["node"]))
 	check(item_index(app.room_context, "Get a long sword") >= 0 and item_index(app.room_context, "Get two azure scrolls") >= 0,
 		"the second corpse's menu lists what it held")
@@ -483,14 +421,12 @@ func corpse_checks() -> void:
 	check(view.reaches == reached + 5, "the figure reaches each time")
 	check(view.contents.looked_into(2).size() > 0, "a Get sent changes nothing before MUME answers")
 
-	# The chest, looked into through MMapper.Room.Container.
 	app.room_menu.show_room_context(aim(view.shown[2]["node"]))
 	check(item_index(app.room_context, "Get a gold ring") >= 0, "the chest's menu lists its ring")
 	app.room_menu.on_context_item(ContainerView.ID_ITEMS)
 	check(link.sent.back() == "get ring chest", "Get a gold ring: " + str(link.sent.back()))
 	app.room_context.hide()
 
-	# MUME's answer: something moved, so what was seen inside is no longer known.
 	link.receive('MMapper.Char.Item {"action":"get","item":"a long sword","container":"the corpse of an orc",'
 		+ '"text":"You get a long sword from the corpse of an orc."}')
 	check(view.contents.looked.is_empty(), "a get MUME answered forgets what was seen inside")
@@ -506,53 +442,64 @@ func ordering_checks() -> void:
 			next = id
 			break
 	check(not next.is_empty(), "a room to move to")
-	# The contents of the room moved into arrive before the explorer applies the move.
 	feed(next, [chest(0, CHEST_LINE, "chest", {})])
 	await settle()
 	check(view.shown.is_empty(), "contents for another room are not drawn where the body is")
 	await go(next)
 	check(app.room_objects.items.size() == 1, "the move into the room they name keeps them")
 	check(view.shown.size() == 1, "and draws them there")
-	# The usual order: the move, then the contents.
 	await go(first)
 	check(app.room_objects.items.is_empty() and view.shown.is_empty(), "moving on leaves the last room's objects behind")
 	feed(first, [chest(0, TORCH_LINE, null, {})])
 	await settle()
 	check(app.room_objects.items.size() == 1 and view.shown.is_empty(), "and the next contents fill the floor")
 
-func matched_checks() -> void:
-	var room: String = ""
-	var prop: Node3D = null
+func matched_fixture(folder: String) -> void:
+	var room: String = "2"
+	var server: String = "4200000002"
 	var evidence: String = "contents: " + RoomWords.normalize(CHEST_LINE)
-	var first: String = chest_rooms()[0]
-	var was: Variant = app.overlay.looks.get(first)
-	var look: Dictionary = (was as Dictionary).duplicate(true) if was is Dictionary else {}
-	look["hand"] = [{"prop": "chest", "origin": "words", "evidence": evidence}]
-	app.overlay.looks[first] = look
-	app.overlay.forget_resolved()
-	for id: String in chest_rooms().slice(0, 12):
-		await go(id)
-		var built: Node3D = app.window.views.get(id)
-		if built == null or not built.has_node("Props"):
-			continue
-		for child: Node in built.get_node("Props").get_children():
-			if str(child.get_meta("evidence", "")) == evidence:
-				room = id
-				prop = child
+	var map_path: String = SeedMaps.write(test_path("containers-map"), SeedMaps.join([
+		SeedMaps.room("1", "4200000001", "Passage", Vector3i.ZERO, "INDOORS", {"east": room}),
+		SeedMaps.room(room, server, "Storeroom", Vector3i(1, 0, 0), "INDOORS", {"west": "1"}, [["contents", CHEST_LINE]]),
+	]))
+	var layer: Dictionary = OverlaySchema.empty()
+	layer["rooms"][RoomKey.SERVER_PREFIX + server] = {
+		"props": [],
+		"hand": [{"prop": "chest", "origin": "words", "evidence": evidence, "at": [3.0, 3.0]}],
+	}
+	var overlay_path: String = test_path("containers-overlay.json")
+	var wrote: Error = AtomicFile.write_text(overlay_path, OverlayIO.layout(layer))
+	check_eq(wrote, OK, "the fixture overlay is saved")
+	if wrote != OK:
+		return
+	var rules: bool = WayRules.rules_on()
+	var why: String = BakedFixture.bake(map_path, overlay_path, folder, [overlay_path])
+	WayRules.use_rules(rules)
+	check_eq(why, "", "the fixture rooms and their overlay are baked")
+	if not why.is_empty() or not await load_map(map_path, overlay_path):
+		return
+	var before: String = JSON.stringify(app.overlay.data)
+	await matched_checks(room, evidence)
+	check(JSON.stringify(app.overlay.data) == before, "observing the baked chest leaves the overlay unchanged")
+	await forget_checks()
+
+func matched_checks(room: String, evidence: String) -> void:
+	await go(room)
+	var built: Node3D = app.window.views.get(room)
+	var props: Node = built.get_node_or_null("Props") if built != null else null
+	var prop: Node3D = null
+	if props != null:
+		for child: Node in props.get_children():
+			if child.get_meta("kind", "") == "chest" and child.get_meta("evidence", "") == evidence \
+					and bool(child.get_meta("authored", false)):
+				prop = child as Node3D
 				break
-		if prop != null:
-			break
-	if was == null:
-		app.overlay.looks.erase(first)
-	else:
-		app.overlay.looks[first] = was
-	app.overlay.forget_resolved()
-	check(prop != null, "a room whose words hold the wooden chest, built with it")
+	check(app.catalogue.field(room, "contents") == CHEST_LINE and prop != null,
+		"a room whose words hold the wooden chest, built with it")
 	if prop == null:
 		return
 	var pieces: int = prop.get_child_count()
 	var placed: Transform3D = prop.transform
-	# Only the words name it: no items in the room menu.
 	feed(room, [chest(0, TORCH_LINE, null, {})])
 	await settle()
 	check(view.shown.is_empty(), "a chest only the words name is not drawn as observed")
@@ -562,6 +509,14 @@ func matched_checks() -> void:
 	check(item_index(app.room_context, "Look in") < 0, "the explorer's menu shows none either")
 	app.room_context.hide()
 
+	var saved_facing: Vector3 = app.body_facing
+	var authored_spot: Vector3 = prop.global_position
+	var viewer: Vector3 = app.walker.player_spot(room, app.body_came_from)
+	var towards: Vector3 = authored_spot - viewer
+	towards.y = 0.0
+	check(towards.length() >= ContainerView.AT_FEET, "the player starts clear of the authored chest")
+	var facing_chest: Vector3 = towards.normalized()
+	app.body_facing = facing_chest
 	feed(room, [chest(0, TORCH_LINE, null, {}), chest(1, CHEST_LINE, "chest", {"open": true})])
 	await settle()
 	check(view.shown.size() == 1 and bool(view.shown[0]["matched"]) and view.shown[0]["node"] == prop,
@@ -570,31 +525,25 @@ func matched_checks() -> void:
 		"marked observed on its node, with its place in MUME's list")
 	check(view.get_node("Observed").get_child_count() == 1, "nothing is stood beside it but its ring")
 	check(prop.get_node_or_null("OpenChest") != null, "known open, it is shown open")
-	var sight: Array[Vector3] = view._viewpoint(app.window.views[room])
-	var moved: bool = not prop.transform.is_equal_approx(placed)
-	print("the words' chest was %s" % ("stood ahead of the player" if moved else "already in view"))
-	check(not ContainerView.behind(sight[0], sight[1], app.window.views[room].to_local(prop.global_position)),
+	check(prop.transform.is_equal_approx(placed), "facing the listed chest, it stays where the words put it")
+	viewer = app.walker.player_spot(room, app.body_came_from)
+	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position),
 		"it does not stand behind the player")
-	# The player turned away from it: it is stood ahead of them while listed, and the editor still
-	# takes it for where the words put it.
-	var built: Node3D = app.window.views[room]
-	var saved_facing: Vector3 = app.body_facing
-	var towards: Vector3 = built.to_local(prop.global_position) - sight[0]
-	towards.y = 0.0
-	app.body_facing = built.global_basis * (-towards.normalized() if towards.length() > 0.01 else Vector3(0, 0, 1))
+	app.body_facing = -facing_chest
+	check(ContainerView.behind(viewer, app.body_facing, authored_spot), "after turning away, the authored spot is behind the player")
 	view.refresh()
-	sight = view._viewpoint(built)
+	viewer = app.walker.player_spot(room, app.body_came_from)
 	check(not prop.transform.is_equal_approx(placed), "turned away from the words' chest, the player finds it stood ahead")
-	check(not ContainerView.behind(sight[0], sight[1], built.to_local(prop.global_position)), "no longer behind them")
+	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position), "no longer behind them")
 	check(prop.get_node_or_null("OpenChest") != null and view.shown[0]["node"] == prop, "still the same chest, still open")
 	var authored := Node3D.new()
 	authored.transform = placed
 	check(OverlayEditor.placement_of(prop) == OverlayEditor.placement_of(authored),
 		"and the editor takes it for where it was authored")
 	authored.free()
-	app.body_facing = saved_facing
+	app.body_facing = facing_chest
 	view.refresh()
-	check(prop.transform.is_equal_approx(placed) or moved, "facing it again, it is back where the words put it")
+	check(prop.transform.is_equal_approx(placed), "facing it again, it is back where the words put it")
 	check(not view.context_items(aim(prop), room).is_empty(), "and it has the menu's items")
 	check(str(app.overlay.room_items(app.catalogue, room).filter(func(item: Dictionary) -> bool: return item.has("observed"))) == "[]",
 		"the overlay's items know nothing of it")
@@ -602,6 +551,7 @@ func matched_checks() -> void:
 	await settle()
 	check(not prop.has_meta("observed") and prop.get_node_or_null("OpenChest") == null and prop.get_child_count() == pieces
 		and prop.transform.is_equal_approx(placed), "once it is not listed the prop is as the words built it, where they put it")
+	app.body_facing = saved_facing
 
 func forget_checks() -> void:
 	feed(app.body_view.body_room, [chest(0, CHEST_LINE, "chest", {})])
@@ -611,7 +561,6 @@ func forget_checks() -> void:
 	check(view.shown.is_empty() and app.room_objects.items.is_empty() and not app.room_objects.from_contents,
 		"nothing observed outlives the link")
 
-## Points the camera at a node and gives the point on screen over its middle.
 func aim(node: Node3D) -> Vector2:
 	var extent: AABB = node.get_meta("extent", AABB())
 	var centre: Vector3 = node.global_transform * extent.get_center()

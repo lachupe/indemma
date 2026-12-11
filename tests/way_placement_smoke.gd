@@ -107,7 +107,7 @@ func synthetic_checks() -> void:
 
 	var workshop: Dictionary = RoomLayout.resolve(catalogue, overlay, "50", ["up"])["exit:up"]
 	check(workshop["placed_by"] == "described" and float(workshop["at"][0]) > 4.0 and not WayShape.arrow_only(workshop)
-		and same_turn(WayShape.exit_turn("up", workshop), deg_to_rad(float(WayShape.EXITS["up"]["facing"]) - RoomWays.facing_to("up", 2))),
+		and same_turn(WayShape.exit_turn("up", workshop), deg_to_rad(float(WayShape.exit_place("up")["facing"]) - RoomWays.facing_to("up", 2))),
 		"A ladder up to the loft east of the workshop stands against the east wall, its back to it, as it was: %s %s" % [workshop["placed_by"], workshop["at"]])
 	var gallery: Dictionary = RoomLayout.resolve(catalogue, overlay, "52", ["down"])["exit:down"]
 	check(gallery["placed_by"] == "described" and float(gallery["at"][0]) < -1.0 and not WayShape.arrow_only(gallery),

@@ -6,7 +6,8 @@ extends RefCounted
 # the picker and for which one was played last; each profile's folder holds the profile itself
 # and what it knows of the map (see ProfileKnowledge).
 #
-#     <root>/index.json            {"schema":1, "last": slug, "profiles": [{slug, name, race, class, created, last_used}]}
+#     <root>/index.json            {"schema":1, "last": slug, "last_offline": slug, "profiles": [{slug, name, race, class, created, last_used}]}
+#     <root>/offline-N/            an offline character's folder (offline_only(), ADR 0333): never a MUME profile's
 #     <root>/<slug>/profile.json   the name, sex, side, race, subrace, class, body, map mode, the
 #                                  MUME character it plays and what a session reported of it, and
 #                                  the profile's own preferences
@@ -25,6 +26,8 @@ const DELETED_FOLDER: String = ".deleted"
 ## MUME's names are letters only, and this long at most.
 const NAME_MIN: int = 2
 const NAME_MAX: int = 20
+const OFFLINE_PREFIX: String = "offline-"
+const NAMELESS: String = "Nameless"
 ## How long after the first field set and not yet written the profile is written (a few seconds: these are small and rare).
 const SAVE_DELAY_MS: int = 3000
 
@@ -132,11 +135,25 @@ func load_index() -> void:
 		if not profile.is_empty():
 			TypedRead.arr(index, "profiles").append(row_of(slug, profile))
 
-## The profiles, the one played most recently first.
+static func offline_only(profile_or_row: Dictionary) -> bool:
+	return str(profile_or_row.get("slug", "")).begins_with(OFFLINE_PREFIX)
+
+static func label_of(profile_or_row: Dictionary) -> String:
+	var name: String = str(profile_or_row.get("name", "")).strip_edges()
+	return name if not name.is_empty() else NAMELESS
+
+## The MUME profiles, the one played most recently first.
 func list() -> Array[Dictionary]:
+	return rows_of(false)
+
+## The offline characters, the one played most recently first.
+func list_offline() -> Array[Dictionary]:
+	return rows_of(true)
+
+func rows_of(offline: bool) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for entry: Variant in index.get("profiles", []):
-		if entry is Dictionary:
+		if entry is Dictionary and offline_only(TypedRead.dict_of(entry)) == offline:
 			rows.append(entry)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_used: int = TypedRead.int_of(a, "last_used", 0)
@@ -165,9 +182,12 @@ func row(slug: String) -> Dictionary:
 	return {}
 
 ## The profile played last, where it still exists.
-func last_slug() -> String:
-	var last: String = str(index.get("last", ""))
+func last_slug(offline: bool = false) -> String:
+	var last: String = str(index.get(last_key(offline), ""))
 	return last if not row(last).is_empty() else ""
+
+static func last_key(offline: bool) -> String:
+	return "last_offline" if offline else "last"
 
 ## A deep copy of a Dictionary or an Array; any other value as it is.
 static func deep_copy(value: Variant) -> Variant:
@@ -203,8 +223,11 @@ func create(fields: Dictionary) -> Dictionary:
 	error = name_problem(str(fields.get("name", "")))
 	if not error.is_empty():
 		return {}
-	var now: int = int(Time.get_unix_time_from_system())
 	var name: String = tidy_name(str(fields.get("name", "")))
+	return create_as(fields, name, slug_of(name))
+
+func create_as(fields: Dictionary, name: String, slug: String) -> Dictionary:
+	var now: int = int(Time.get_unix_time_from_system())
 	var profile: Dictionary = {
 		"schema": SCHEMA,
 		"name": name,
@@ -224,21 +247,42 @@ func create(fields: Dictionary) -> Dictionary:
 	# The create-profile dialog's Discovery section (FEAT.9): its options beside the mode.
 	if fields.get("discovery") is Dictionary:
 		DiscoveryOptions.store_in(profile, TypedRead.dict(fields, "discovery"))
-	var slug: String = slug_of(name)
 	if persist and DirAccess.make_dir_recursive_absolute(folder(slug)) != OK:
 		error = "Could not make the folder " + folder(slug)
 		return {}
 	profile["slug"] = slug
-	index["last"] = slug
+	index[last_key(offline_only(profile))] = slug
 	if save_profile(profile) != OK:
 		return {}
 	return profile
+
+func offline_name_problem(name: String) -> String:
+	var tidy: String = tidy_name(name)
+	if tidy.is_empty():
+		return ""
+	var spelling: String = spelling_problem(tidy)
+	if not spelling.is_empty():
+		return spelling
+	for entry: Dictionary in list_offline():
+		if tidy_name(str(entry.get("name", ""))) == tidy:
+			return "There is already an offline character called %s." % tidy
+	return ""
+
+func create_offline(fields: Dictionary) -> Dictionary:
+	error = offline_name_problem(str(fields.get("name", "")))
+	if not error.is_empty():
+		return {}
+	var number: int = 1
+	while not row(OFFLINE_PREFIX + str(number)).is_empty() or (persist and DirAccess.dir_exists_absolute(folder(OFFLINE_PREFIX + str(number)))):
+		number += 1
+	return create_as(fields, tidy_name(str(fields.get("name", ""))), OFFLINE_PREFIX + str(number))
 
 ## What a new profile starts from (FEAT.9; the user, 2026-10-17): the shipped defaults (almost empty: nothing copied),
 ## My profile (the user's Core rules, and the per-profile settings of the profile played now), or another profile.
 const START_DEFAULTS: String = "defaults"
 const START_MINE: String = "mine"
 const START_OTHER: String = "other"
+const START_TEMPLATES: String = "templates"
 ## What is copied, in groups the dialog shows ticked, each uncheckable. The rules' groups are the kinds of line of the
 ## new character's config file (ConfigTree.start_character()); the rest are the profile's own, copied by copy_groups().
 ## Discovery options travel in the dialog's Discovery section, which the group fills from the source. Never copied,
@@ -262,6 +306,8 @@ const SLOTS_FIELD: String = "slots"
 const KNOWLEDGE_FILE: String = "knowledge.json"
 
 static func plays_of(profile: Dictionary) -> String:
+	if offline_only(profile):
+		return str(profile.get("slug", ""))
 	return tidy_name(str(profile.get("name", "")))
 
 ## Copies into `profile` (made already) the groups `groups` of the profile kept under `source_slug`, and its knowledge
@@ -454,7 +500,7 @@ func open_profile(chosen: Dictionary) -> void:
 
 func touch(profile: Dictionary) -> Error:
 	profile["last_used"] = int(Time.get_unix_time_from_system())
-	index["last"] = str(profile.get("slug", ""))
+	index[last_key(offline_only(profile))] = str(profile.get("slug", ""))
 	return save_profile(profile)
 
 ## Moves the profile's folder to <root>/.deleted/<slug>-<unix time>/, where it can be recovered by
@@ -482,9 +528,10 @@ func delete(slug: String) -> Error:
 	for i: int in range(rows.size() - 1, -1, -1):
 		if rows[i] is Dictionary and str(TypedRead.dict_of(rows[i]).get("slug", "")) == slug:
 			rows.remove_at(i)
-	if str(index.get("last", "")) == slug:
-		var remaining: Array[Dictionary] = list()
-		index["last"] = str(remaining[0]["slug"]) if not remaining.is_empty() else ""
+	var offline: bool = offline_only({"slug": slug})
+	if str(index.get(last_key(offline), "")) == slug:
+		var remaining: Array[Dictionary] = rows_of(offline)
+		index[last_key(offline)] = str(remaining[0]["slug"]) if not remaining.is_empty() else ""
 	return save_index() if persist else OK
 
 # -- Files ------------------------------------------------------------------------------

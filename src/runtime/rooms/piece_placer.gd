@@ -23,11 +23,6 @@ extends RefCounted
 ## the others start evenly between the dial's `starts`, by their own hash, so a view far off shows count_far times as many,
 ## smaller (distance_dial.gdshaderinc dial_scale()). Deterministic: the same inputs give the same poses on every machine.
 ##
-## The room's trees, undergrowth and stones (TerrainDressing, DialRanks) and the forest band's trees (MapFiller, FillerRanks) take
-## their dial class (class_of(), customs_of(), tree_custom()) and their extra ranks (extra_ranks()) here too (FEAT.306 step B): no
-## other source names a standing piece's class or rank (tests/test_dial_class_forbid.py). Their own pieces are still drawn by
-## their callers' rules (a room's draw, the band's cell rule) until the area record (step 4) gives them an area to place().
-##
 ## A kind's numbers are its data row (FEAT.306 step 3: kinds(), kind_row(), data/render/piece_kinds.json): its look, heights, layout
 ## (step, ridges, jitter) and dial class, one row per kind; a caller builds place()'s row from it and keeps no number of its own.
 
@@ -135,20 +130,11 @@ static func cover_classes(cover: Dictionary, dial: Dictionary) -> Dictionary:
 	classes[COUNT] = DistanceDial.class_numbers(dial, DistanceDial.COUNTED)
 	return classes
 
-## The custom data of a room's batch of `kind`: its `placements`, the first `base` the room's own and the rest extra ranks starting
-## at `starts` (pose -> t, read before the poses are settled on the ground), of the feature catalogue when `feature`; the poses
-## of `fixed` (against a cliff face) stay off, those of `counted` (what its words count, DialRanks.COUNTED) are COUNTED.
-static func customs_of(dial: Dictionary, kind: String, placements: Array, base: int, starts: Dictionary, feature: bool,
-		fixed: Array, counted: Array = []) -> Array[Color]:
-	var result: Array[Color] = []
-	for i: int in range(placements.size()):
-		var pose: Transform3D = placements[i]
-		if i < base and pose in fixed:
-			result.append(DistanceDial.custom(dial, DistanceDial.OFF, 0.0))
-			continue
-		result.append(DistanceDial.custom(dial, class_of(dial, kind, pose, feature, counted if i < base else []),
-			float(starts.get(pose, 0.0)) if i >= base else 0.0))
-	return result
+static func own_class(dial: Dictionary, kind: String, pose: Transform3D, fixed: Array, counted: Array) -> int:
+	return DistanceDial.OFF if pose in fixed else class_of(dial, kind, pose, false, counted)
+
+static func row_custom(dial: Dictionary, kind_class: int, start: float) -> Color:
+	return DistanceDial.custom(dial, kind_class, start)
 
 ## How far round a piece of `kind` at `scale` reaches.
 static func footprint(kind: String, scale: float) -> float:

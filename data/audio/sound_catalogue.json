@@ -57,7 +57,39 @@
    "source": "https://opengameart.org/content/park-ambiences",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.field_birds",
+     "every_s": 45.0,
+     "gap_s": 15.0,
+     "near": 8.0,
+     "far": 25.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.sheep",
+     "every_s": 150.0,
+     "gap_s": 60.0,
+     "near": 15.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": -3.0
+    },
+    {
+     "sound": "pt.crickets",
+     "every_s": 40.0,
+     "gap_s": 12.0,
+     "near": 5.0,
+     "far": 15.0,
+     "span_s": 0.0,
+     "when": "night",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.field.night": {
    "what": "night over open land: crickets",
@@ -91,7 +123,29 @@
    "source": "https://opengameart.org/content/forest-ambience",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.birds",
+     "every_s": 35.0,
+     "gap_s": 10.0,
+     "near": 6.0,
+     "far": 25.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.crickets",
+     "every_s": 60.0,
+     "gap_s": 20.0,
+     "near": 5.0,
+     "far": 15.0,
+     "span_s": 0.0,
+     "when": "night",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.forest.night": {
    "what": "night in a wood: owls, crickets",
@@ -154,7 +208,19 @@
    "licence": "CC0",
    "open_air": true,
    "roofed": false,
-   "gap": "crows wanted over the wind"
+   "gap": "crows wanted over the wind",
+   "stingers": [
+    {
+     "sound": "pt.crow",
+     "every_s": 120.0,
+     "gap_s": 45.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.forest_elven": {
    "what": "soft wind in high leaves, light birdsong, far water",
@@ -187,7 +253,49 @@
    "source": "https://opengameart.org/content/park-ambiences",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.field_birds",
+     "every_s": 80.0,
+     "gap_s": 25.0,
+     "near": 8.0,
+     "far": 25.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.sheep",
+     "every_s": 120.0,
+     "gap_s": 50.0,
+     "near": 15.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": -3.0
+    },
+    {
+     "sound": "pt.crow",
+     "every_s": 160.0,
+     "gap_s": 60.0,
+     "near": 12.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.crickets",
+     "every_s": 60.0,
+     "gap_s": 20.0,
+     "near": 5.0,
+     "far": 15.0,
+     "span_s": 0.0,
+     "when": "night",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.hills.night": {
    "what": "night on the hills: crickets, a far owl",
@@ -247,7 +355,29 @@
    "source": "https://opengameart.org/content/swamp-environment-audio",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.cicada",
+     "every_s": 60.0,
+     "gap_s": 20.0,
+     "near": 5.0,
+     "far": 18.0,
+     "span_s": 0.0,
+     "when": "any",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.marsh_bug",
+     "every_s": 50.0,
+     "gap_s": 18.0,
+     "near": 3.0,
+     "far": 10.0,
+     "span_s": 0.0,
+     "when": "any",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.marsh.night": {
    "what": "night in a marsh: frogs and insects",
@@ -293,7 +423,19 @@
    "source": "https://opengameart.org/content/windy-ambient-noise",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.crow",
+     "every_s": 150.0,
+     "gap_s": 60.0,
+     "near": 12.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.ruin": {
    "what": "wind through stone, crows, a loose stone",
@@ -312,7 +454,19 @@
    "licence": "CC0",
    "open_air": true,
    "roofed": false,
-   "gap": "crows and a loose stone wanted over the wind"
+   "gap": "crows and a loose stone wanted over the wind",
+   "stingers": [
+    {
+     "sound": "pt.crow",
+     "every_s": 120.0,
+     "gap_s": 45.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.shore": {
    "what": "surf and waves, gulls, wind",
@@ -327,7 +481,19 @@
    "gain_db": 0.0,
    "fallback": "bed.hills",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.gulls",
+     "every_s": 40.0,
+     "gap_s": 12.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.snow": {
    "what": "muffled wind, snow hush",
@@ -378,7 +544,29 @@
    "gain_db": 0.0,
    "fallback": "bed.field",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.dog_far",
+     "every_s": 120.0,
+     "gap_s": 45.0,
+     "near": 18.0,
+     "far": 32.0,
+     "span_s": 0.0,
+     "when": "any",
+     "gain_db": -4.0
+    },
+    {
+     "sound": "pt.field_birds",
+     "every_s": 70.0,
+     "gap_s": 25.0,
+     "near": 8.0,
+     "far": 25.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.wasteland": {
    "what": "dry wind, sand or ash hiss, nothing alive",
@@ -396,7 +584,19 @@
    "source": "https://opengameart.org/content/wind-whoosh-loop",
    "licence": "CC0",
    "open_air": true,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.crow",
+     "every_s": 120.0,
+     "gap_s": 45.0,
+     "near": 10.0,
+     "far": 30.0,
+     "span_s": 0.0,
+     "when": "day",
+     "gain_db": 0.0
+    }
+   ]
   },
   "fight.backstab": {
    "what": "a backstab: a heavy stab layer",
@@ -2226,19 +2426,187 @@
    "what": "birdsong",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "points/bird_forest_1.ogg",
+    "points/bird_forest_2.ogg",
+    "points/bird_forest_3.ogg",
+    "points/bird_forest_4.ogg",
+    "points/bird_forest_5.ogg",
+    "points/bird_forest_6.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
    "gain_db": 0.0,
-   "unit_size": 3.0,
-   "max_distance": 14.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/forest-bird-sounds",
+   "licence": "CC0"
+  },
+  "pt.field_birds": {
+   "what": "small birds chirping over open land",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/bird_field_1.ogg",
+    "points/bird_field_2.ogg",
+    "points/bird_field_3.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/bird-chirping-sounds and https://opengameart.org/content/ambient-bird-sounds",
+   "licence": "CC0"
+  },
+  "pt.crow": {
+   "what": "a crow calling",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/crow_1.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/crow-caw",
+   "licence": "CC0"
+  },
+  "pt.gulls": {
+   "what": "a gull crying",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/gull_1.ogg",
+    "points/gull_2.ogg",
+    "points/gull_3.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/solo-seagull-sound-effects",
+   "licence": "CC0"
+  },
+  "pt.dog_far": {
+   "what": "a dog barking far off",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/dog_far_1.ogg",
+    "points/dog_far_2.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/dog-sounds",
+   "licence": "CC0"
+  },
+  "pt.crickets": {
+   "what": "crickets for a few seconds",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/crickets_1.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+   "licence": "CC0"
+  },
+  "pt.cicada": {
+   "what": "a cicada",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/cicada_1.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
+  },
+  "pt.marsh_bug": {
+   "what": "insects over the marsh",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "points/marsh_bug_1.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 2,
+   "spatial": "3d",
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
   },
   "pt.bubbling": {
    "what": "bubbling mud or water",
@@ -2635,19 +3003,23 @@
    "what": "sheep",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "points/sheep_1.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
    "gain_db": 0.0,
-   "unit_size": 3.0,
-   "max_distance": 14.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/sheep-baa",
+   "licence": "CC0"
   },
   "pt.snoring": {
    "what": "snoring",

@@ -131,7 +131,7 @@ static func view_offsets(catalogue: MapCatalogue, id: String, cell: Vector2i, wi
 		var facts: Array[Dictionary] = RoomFacts.side_facts(catalogue, id)
 		for side: int in range(4):
 			if widths[side] > 0.0:
-				var leaves: Dictionary = MapTerrain.road_leaves(catalogue, id, side, facts[side])
+				var leaves: Dictionary = RoadLines.road_leaves(catalogue, id, side, facts[side])
 				values[side] = clampi(roundi(float(leaves["offset"]) * RoadOffsets.OFFSET_STEP) + RoadOffsets.OFFSET_ZERO, 0, 255)
 	return values
 

@@ -755,15 +755,14 @@ static func bundle(view: RoomObjectView, at: Vector3, radius: float, length: flo
 ## a length dangles from its pulley and a stub lies by its ring. Nothing stands over the walk but the chains along
 ## its edges, and nothing across the ways in at either end.
 static func build_drawbridge(view: RoomObjectView, variant: String) -> void:
-	view.set_meta(ObjectBridges.WIDTH_META, ObjectBridges.DECK_WIDTH)
-	ObjectBridges.build_plank_deck(view, ObjectBridges.DECK_LENGTH, ObjectBridges.DECK_WIDTH, LandCodecs.DECK_THICKNESS)
+	view.set_meta(ObjectBridges.WIDTH_META, WayShape.deck_width())
+	ObjectBridges.build_plank_deck(view, ObjectBridges.DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
 	var strap: StandardMaterial3D = view.material(Color(0.17, 0.18, 0.19), 0.85, 0, 0.6)
-	var half: float = ObjectBridges.DECK_WIDTH / 2
+	var half: float = WayShape.deck_width() / 2
 	var gate: float = ObjectBridges.DECK_LENGTH / 2
-	# The straps at the same shares of the deck's width at any width (4.2 and 1.4 off the middle of the 12 it was).
 	for share: float in [-0.35, -0.12, 0.12, 0.35]:
-		view.box(Vector3(0, ObjectBridges.UNDER_WALK / 2, share * ObjectBridges.DECK_WIDTH), Vector3(ObjectBridges.DECK_LENGTH - 0.2, ObjectBridges.UNDER_WALK, 0.14), strap)
-	var hinge: MeshInstance3D = view.cylinder(Vector3(gate - 0.25, -0.08, 0), 0.12, ObjectBridges.DECK_WIDTH, strap)
+		view.box(Vector3(0, ObjectBridges.UNDER_WALK / 2, share * WayShape.deck_width()), Vector3(ObjectBridges.DECK_LENGTH - 0.2, ObjectBridges.UNDER_WALK, 0.14), strap)
+	var hinge: MeshInstance3D = view.cylinder(Vector3(gate - 0.25, -0.08, 0), 0.12, WayShape.deck_width(), strap)
 	hinge.rotation.x = PI / 2
 	var kerb: StandardMaterial3D = view.material(Color(0.3, 0.22, 0.14))
 	for side: float in [-1.0, 1.0]:

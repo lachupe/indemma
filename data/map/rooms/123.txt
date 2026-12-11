@@ -2268,3 +2268,478 @@ description
 |jars. The room is decorated in pink and vinous, there are no sharp angles -
 |everything is soft, rounded and pleasing.
 |
+
+room mume:4831075
+id 123232
+name Cosy Room
+area the Tower Hills
+light LIT
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 103 -49 0
+mobflag QUEST_MOB
+exit north
+  to 123233
+  exitflag DOOR
+description
+|This warm and cosy room is framed with dark oak and protected by whitewashed
+|walls that have been set with wattle and daub. A small glass window peeks out of
+|the eastern wall and large pine planks cover the floor. The room is somewhat
+|dim, but a single lantern hanging from the rafters above provides ample light.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm
+|blankets.
+|On the bed, there is a well-thumbed book.
+|
+
+room mume:11830926
+id 123233
+name Cosy Inn
+area the Tower Hills
+light LIT
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 103 -48 0
+exit south
+  to 123232
+  exitflag DOOR
+exit east
+  to 123234
+  exitflag DOOR
+description
+|This large room is warm and inviting. A roaring fire greets travellers who are
+|welcome to sit among the beautifully furnished long tables and benches. The back
+|of the inn is set with laden shelves. The inn is quite clean and tidy and it is
+|clear that the owner takes great pride in keeping it so for his guests.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|
+
+room mume:7666772
+id 123234
+name Front of a Cosy Inn
+area the Tower Hills
+sundeath SUNDEATH
+terrain FIELD
+coord 104 -48 0
+loadflag EQUIPMENT
+exit east
+  to 123235
+  exitflag ROAD
+exit west
+  to 123233
+  exitflag DOOR
+description
+|A solitary inn stands to the west on a foundation of grey stones. It rises on
+|heavy oak timbers to a roof of wooden shingles, with whitewashed walls made of
+|wattle and daub. Several windows peek out over the inn's courtyard, which
+|connects to a wagon trail. The trail disappears eastward into the Tower Hills.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|
+
+room mume:3795829
+id 123235
+name Tower Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 105 -48 0
+exit east
+  to 123236
+  exitflag ROAD
+exit west
+  to 123234
+  exitflag ROAD
+description
+|This grassy knoll provides a breathtaking view of the surrounding hills. A worn
+|wagon trail climbs through the Tower Hills from the west before veering south to
+|follow an escarpment. A distant inn can be spotted towards the west, while a
+|goat trail too narrow and steep for wagons can be seen leading eastwards.
+|
+
+room mume:16693773
+id 123236
+name Foggy Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 106 -48 0
+exit east
+  to 123237
+  exitflag ROAD
+exit west
+  to 123235
+  exitflag ROAD
+description
+|A light fog covers the Tower Hills in moisture, keeping the stones slick and
+|grasses watered. The only path visible is a narrow goat trail that meanders
+|through the well-grazed hills. The goat trail navigates itself smartly among the
+|boulders and shrubs with a westward decline and eastward rise.
+|
+
+room mume:6564803
+id 123237
+name Foggy Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 107 -48 0
+exit north
+  to 123238
+  exitflag ROAD
+exit west
+  to 123236
+  exitflag ROAD
+description
+|The goat trail in the hills meets a scarp slope where the higher elevation
+|becomes more wooded with beech, yew, and juniper. The hillside is tall and forms
+|a natural barrier that forces the trail to follow it. A dense patch of broken
+|bushes grow alongside the base of the scarp to the south, making the trail head
+|westward instead.
+|
+
+room mume:5732718
+id 123238
+name Foggy Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 107 -47 0
+exit south
+  to 123237
+  exitflag ROAD
+exit east
+  to 123239
+  exitflag ROAD
+description
+|A light fog limits visibility along this narrow goat trail as it cuts across the
+|Tower Hills. The convenient trail leads southward along a steep scarp slope and
+|eastward where it climbs a crag and enters a small wood. Evidence of deer, wild
+|boar, and other game can be seen splitting off into the shrubs and brush.
+|
+
+room mume:3820746
+id 123239
+name Foggy Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 108 -47 0
+exit south
+  to 123240
+  exitflag ROAD
+exit west
+  to 123238
+  exitflag ROAD
+description
+|Fog lightly shrouds this wooded section of the Tower Hills, blanketing the dense
+|foliage and thick brush and making it hard to see far. A winding and narrow goat
+|trail is the only path forward. The trail can be seen leading westward and
+|southward as it follows a saddle between a two hilltops.
+|
+
+room mume:12861798
+id 123240
+name Foggy Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 108 -48 0
+exit north
+  to 123239
+  exitflag ROAD
+exit south
+  to 123241
+  exitflag ROAD
+description
+|The rugged goat trail winds past boulders and shrubs until it reaches the crest
+|of a hilltop that is shrouded in fog. The trail can be seen leading north across
+|a brush-covered saddle to another hilltop and south where the Tower Hills become
+|less vegetated and more rocky, their faces covered in boulders.
+|
+
+room mume:10767223
+id 123241
+name Tower Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 108 -49 0
+exit north
+  to 123240
+  exitflag ROAD
+exit south
+  to 123242
+  exitflag DOOR
+  exitflag ROAD
+description
+|The partially washed-out trail navigates itself across a recent landslide within
+|the Tower Hills. The earth is loose, jumbled, and provides poor footing; making
+|the stretch arduous. Grasses and shrubs have already begun to slowly recolonize
+|the hillside. The trail leads south into a goat paddock and north to a hilltop.
+|
+
+room mume:10112450
+id 123242
+name Goat Paddock
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 108 -50 0
+mobflag PASSIVE_MOB
+exit north
+  to 123241
+  exitflag DOOR
+  exitflag ROAD
+exit east
+  to 123243
+  exitflag DOOR
+  exitflag ROAD
+description
+|A small goat paddock has been constructed between the hills where a tiny spring
+|babbles out of the ground. The high walls of the paddock are made of tightly
+|woven saplings to protect the goats and prevent escape. Evidence of the goats
+|and their goatherd can be found in the mud where the grass was grazed short.
+|
+contents
+|A clear spring babbles as cool water trickles out of the ground.
+|
+
+room mume:6012611
+id 123243
+name Tower Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 109 -50 0
+exit north
+  to 123244
+  exitflag ROAD
+exit west
+  to 123242
+  exitflag DOOR
+  exitflag ROAD
+description
+|The verdant Tower Hills in this location are taller than those to the west. The
+|sides of the hills are covered with long grasses and dotted with young trees. A
+|narrow goat trail can be seen winding its way westward down to a small goat
+|paddock and northward where the hills increase in elevation even more.
+|
+
+room mume:13371097
+id 123244
+name Tower Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 109 -49 0
+exit south
+  to 123243
+  exitflag ROAD
+exit east
+  to 123245
+  exitflag ROAD
+description
+|The prominent crest of the Tower Hills provides an awe-inspiring view of the
+|surrounding area. Hills upon hills stretch out into the horizon, all covered in
+|green grasses, shrubs, and trees. A goat trail leads southward and eastward from
+|this vantage point, winding through bolders and brush.
+|
+
+room mume:9300552
+id 123245
+name Brush-covered Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 110 -49 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 123246
+  exitflag ROAD
+exit west
+  to 123244
+  exitflag ROAD
+description
+|The hills become dense with brush, forcing all to move along a narrow goat trail
+|that cuts through the shrubs, bushes, and young trees. A light fog rolls through
+|this wooded part of the Tower Hills, further obstructing vision and making the
+|rocks, grasses, and underbrush slick and wet.
+|
+
+room mume:3335888
+id 123246
+name Brush-covered Valley
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 111 -49 0
+loadflag ATTENTION
+exit south
+  to 123247
+  exitflag ROAD
+exit west
+  to 123245
+  exitflag ROAD
+description
+|A narrow trail cuts across a majestic valley that is nestled deep within the
+|Tower Hills. The grassy slopes of the hills are wooded with young stands of
+|alder, ash, beech, and birch that have grown in low points of elevation where
+|water collects. Evidence of wild game is everywhere among these lush hills.
+|
+
+room mume:14128648
+id 123247
+name Brush-covered Valley
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 111 -50 0
+exit north
+  to 123246
+  exitflag ROAD
+exit south
+  to 123248
+  exitflag ROAD
+description
+|The narrow trail traverses a valley nestled deep within the Tower Hills. The
+|grassy slopes of the hills are adorned with vibrant stands of alder, ash, beech,
+|and birch, thriving in the lower elevations where water gathers. Wild game
+|tracks hint at the thriving ecosystem within these lush hills.
+|
+
+room mume:7123698
+id 123248
+name Brush-covered Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 111 -51 0
+exit north
+  to 123247
+  exitflag ROAD
+exit south
+  to 123249
+  exitflag ROAD
+description
+|The hills gradually thicken with brush, compelling all to follow a narrow goat
+|trail that cuts through shrubs, bushes, and young trees. Within the wooded
+|expanse of the Tower Hills, the rocks, grasses, and underbrush bear the mark of
+|dampness, bestowed by the elements. The trail starts rising to the south.
+|
+
+room mume:11104673
+id 123249
+name Tower Hills
+area the Tower Hills
+sundeath SUNDEATH
+terrain HILLS
+coord 111 -52 0
+exit north
+  to 123248
+  exitflag ROAD
+exit south
+  to 123250
+  exitflag ROAD
+description
+|From the commanding crest of the Tower Hills, a striking view reveals hills
+|cascading southward into the distance, adorned with vibrant green grasses,
+|shrubs, and trees. Leading the way, a goat trail skilfully navigates its course
+|southward and northward, meandering through bolders and dense foliage.
+|
+
+room mume:1120628
+id 123250
+name Black Hill Village
+area the Tower Hills
+sundeath SUNDEATH
+terrain ROAD
+coord 96 -52 0
+loadflag WATER
+loadflag FOOD
+description
+|This location, which serves as the heart and center of the small village in the
+|Tower Hills, appears strangely empty. A rather large building dominates the
+|northern side of the square, adorned with a faded sign portraying a frothing
+|beer mug that leaves no doubt as to its purpose. Simple wooden stalls on the
+|eastern side offer shelter for mounts of all kinds, while a shop to the south
+|provides all manner of items for travellers.
+|
+contents
+|A large WARNING SIGN is here.
+|
+
+room mume:10578781
+id 123251
+name Halls of Mandos
+area Valinor
+terrain CITY
+coord -5 -112 0
+loadflag WATER
+loadflag FOOD
+description
+|You are in the Halls of Mandos which are larger than any mortal can grasp. All
+|mortal spirits are summoned here after their death yet the Halls never fill
+|since they expand with time. The cavern walls are clad with tapestries woven by
+|Vaire the Weaver which depict every event of the past and of the future. A bowl
+|containing a few drops of the pale dew of Telperion is the only light source.
+|
+contents
+|A Welcome Sign for new players is here.
+|The throne of Mandos can be seen in the largest cavern.
+|On the throne, there are a piece of cheese, a torch, a hunting knife, a
+|pair of slate blue pants, and a slate blue shirt.
+|A large fountain, made from grey stone, pours water from its centre.
+|
+
+room mume:5495709
+id 123252
+name Hall of Orcs
+sundeath NO_SUNDEATH
+terrain CITY
+coord 448 -88 0
+exit up
+  to 9331
+description
+|This is where orcs enter Middle-earth. New orcs, or orcs that have died, are
+|summoned here. The room is dim, illuminated by some distant lamps. You feel that
+|this room is located far down in the underground, and not even the most powerful
+|magic could reach down here. A long passage is leading up to the large Orc cave.
+|
+contents
+|A filthy straw pallet is lying here.
+|A large fountain, made from grey stone, pours water from its centre.
+|A musty loaf of bread has been left here.
+|A pot full of the half-decayed remains of an elf is here.
+|The remainders of a disgusting elf-stew cover the ground.
+|
+
+room mume:7854852
+id 123253
+name The Frozen North
+terrain INDOORS
+coord 442 -31 0
+loadflag WATER
+loadflag FOOD
+exit unknown
+  to 8621
+description
+|Snow and ice, freezing cold. Winds whipping the mountains with hail as hard as
+|steel. The cold itself seems to have a soul, filled with hatred for all life.
+|There is a dwelling in this freezing inferno, the home of the Zaugurz orcs. In
+|one of these caves, the Zaugurz have discovered an old and very long mining
+|tunnel, leading far to the south. The brave ones daring to fight for glory enter
+|a mine cart and race through the mountain to a new world. The ones braver yet,
+|risk the monstrous blizzards and thundering avalanches of the Misty Mountains
+|and make the journey south on foot.
+|
+contents
+|A piece of raw meat is on the ground.
+|There are sixteen strips of dried meat here.
+|A filthy straw pallet is lying here.
+|A pool with many big pieces of ice floating in it is here.
+|

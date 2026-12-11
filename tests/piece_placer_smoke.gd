@@ -70,11 +70,12 @@ func check_extra_ranks(dial: Dictionary) -> void:
 				var now: int = own + a.filter(func(r: Array) -> bool: return float(r[1]) <= t).size()
 				check(now >= shown, "the far count never falls below the near one (%s at t %.1f)" % [DistanceDial.NAMES[kind_class], t])
 				shown = now
-		# a tier's budget never raises the count
+		var unbudgeted: Dictionary = dial.duplicate()
+		unbudgeted.erase("budget")
 		for tier: String in (dial.get("budget", {}) as Dictionary).keys():
 			if tier == "about":
 				continue
-			check(PiecePlacer.wanted(dial, kind_class, 30, tier) <= PiecePlacer.wanted(dial, kind_class, 30), "a tier's budget never raises the ranks (%s)" % tier)
+			check(PiecePlacer.wanted(dial, kind_class, 30, tier) <= PiecePlacer.wanted(unbudgeted, kind_class, 30), "a tier's budget never raises the ranks (%s)" % tier)
 	check(PiecePlacer.wanted(DistanceDial.with("on", false), DistanceDial.TREE, 30) == 0, "the dial off: no extra ranks")
 	# a take that drops gives the slot up, one that asks again tries the slot's next dart, at most tries() of them
 	var tried: Array = [0]
@@ -145,7 +146,7 @@ func check_counted(dial: Dictionary) -> void:
 	for tier: String in ["", "near", "normal", "far"]:
 		check_eq(PiecePlacer.wanted(dial, DistanceDial.COUNTED, 12, tier), 0, "counted takes no extra ranks (tier '%s')" % tier)
 	var floor_: float = DistanceDial.size_far(dial, DistanceDial.COUNTED)
-	var own: Color = PiecePlacer.customs_of(dial, "tree_oak", [trunk], 1, {}, false, [], [trunk])[0]
+	var own: Color = PiecePlacer.row_custom(dial, PiecePlacer.own_class(dial, "tree_oak", trunk, [], [trunk]), 0.0)
 	check(absf(own.g - DistanceDial.COUNTED) < 0.5 and own.r == 0.0, "a counted piece is a near rank of class counted")
 	check_eq(DistanceDial.size_at(dial, 0.0, own), 1.0, "near, a counted piece is its own size")
 	for step: int in range(0, 11):

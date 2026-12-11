@@ -12,6 +12,7 @@ another room (E12) the mouth is a lip on the side line, never on that room's lan
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -253,6 +254,44 @@ class Terrace(unittest.TestCase):
         self.assertEqual(laid, 2)
         seats = {"%s:%s" % (r["room"], vocab.names(4)[r["side"]]): r["seat"] for r in rows if "seat" in r}
         self.assertEqual(mouth_faults(mouths[:1], plates, fine, BOX, seats), (1, []))
+
+
+def many_mouths(seed=11, rooms=5):
+    """A rough land of rooms*rooms plates three cells apart, a mouth on two sides of each: windows that meet their neighbours'."""
+    rng = np.random.default_rng(seed)
+    side = rooms * 3 + 4
+    box = {"west": 0, "north": side - 1}
+    shape = (side * FINE, side * FINE)
+    plates, cores, mouths = {}, [], []
+    for a in range(rooms):
+        for b in range(rooms):
+            room = str(100 + a * rooms + b)
+            c = [2.0 + 3 * a, 2.0 + 3 * b]
+            plates[room] = {"c": c, "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
+            j = int(round((box["north"] + 0.5 - c[1]) * FINE))
+            i = int(round((c[0] - box["west"] + 0.5) * FINE))
+            cores.append((room, (i - 2, i + 2, j - 2, j + 2)))
+            for letter, value in zip("nesw"[(a + b) % 2::2], ("outcrop", "rock_face")):
+                mouths.append({"key": "%s:%s" % (room, letter), "room": room, "side": letter, "value": value})
+    fine = (15.0 + rng.random(shape) * 4.0).astype(np.float32)
+    return mouths, plates, fine, box, cores
+
+
+class InOrderPass(unittest.TestCase):
+    """The mouths laid on the pool (piece_runner.in_order()): the bytes of the one-by-one pass, and no mouth reads land past its boxes."""
+
+    def lay(self, workers, check="0"):
+        mouths, plates, fine, box, cores = many_mouths()
+        cuts = np.zeros(fine.shape, np.uint8)
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}):
+            rows, laid = ml.lay_all(mouths, plates, fine, box, np.zeros(fine.shape, bool), cores, [], cuts=cuts)
+        return fine.tobytes(), cuts.tobytes(), repr(rows), laid, repr(mouths)
+
+    def test_split_equals_whole(self):
+        whole = self.lay(1)
+        self.assertGreater(whole[3], 8)
+        self.assertEqual(self.lay(4), whole)
+        self.assertEqual(self.lay(4, check="1"), whole)
 
 
 class FrameFlanks(unittest.TestCase):

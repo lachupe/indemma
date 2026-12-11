@@ -36,3 +36,12 @@ func set_cell(cell: Vector3i) -> void:
 
 func cell(missing: Vector3i = Vector3i.MAX) -> Vector3i:
 	return _cell if _cell != Vector3i.MAX else missing
+
+func take(other: RoomGroundFacts) -> void:
+	relief = other.relief
+	land_edge = other.land_edge
+	relief_scale = other.relief_scale
+	road_lines = other.road_lines
+	land_spans = other.land_spans
+	_land_spans_set = other.has_land_spans()
+	_cell = other.cell()

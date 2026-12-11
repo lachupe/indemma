@@ -509,7 +509,7 @@ func check_bridge_looks() -> void:
 		var extent: AABB = MapProps.extent_of(deck)
 		var roof := deck.find_child(ObjectBridges.COVER_NODE, false, false) as Node3D
 		var covered: bool = variant.begins_with(ObjectBridges.COVERED)
-		check(extent.size.x > 15.9 and extent.size.z > ObjectBridges.DECK_WIDTH - 0.05,
+		check(extent.size.x > 15.9 and extent.size.z > WayShape.deck_width() - 0.05,
 			"The %s deck spans the room: %s" % [variant if not variant.is_empty() else "plank", extent])
 		check((roof != null) == covered, "The %s deck has %s roof" % [variant, "a" if covered else "no"])
 		if roof != null:
@@ -941,9 +941,9 @@ func check_placement() -> void:
 	deck.build("bridge", "stone")
 	root.add_child(deck)
 	var extent: AABB = MapProps.extent_of(deck)
-	check(extent.size.x > 15.9 and absf(extent.size.z - ObjectBridges.DECK_WIDTH) < 0.05 and ObjectBridges.DECK_WIDTH < 12.5
+	check(extent.size.x > 15.9 and absf(extent.size.z - WayShape.deck_width()) < 0.05 and WayShape.deck_width() < 12.5
 		and absf(extent.position.y + extent.size.y - 0.9) < 0.2,
-		"A stone deck spans the room, %.1f of its 16 wide, with its walking surface at the floor: %s" % [ObjectBridges.DECK_WIDTH, extent])
+		"A stone deck spans the room, %.1f of its 16 wide, with its walking surface at the floor: %s" % [WayShape.deck_width(), extent])
 	var open_deck := RoomObjectView.new()
 	open_deck.openings.assign([Vector3(6.5, 8.0, 1.0)] as Array[Vector3])
 	open_deck.build("bridge", "stone")
@@ -956,7 +956,7 @@ func check_placement() -> void:
 		var reach: float = (part.mesh as BoxMesh).size.x / 2.0 if part.mesh is BoxMesh else 0.0
 		if part.position.x + reach > 6.5 + 0.3 - 0.01 and part.position.x - reach < 8.0:
 			blocking += 1
-	check(blocking == 0 and MapProps.extent_of(open_deck).size.z > ObjectBridges.DECK_WIDTH - 0.05,
+	check(blocking == 0 and MapProps.extent_of(open_deck).size.z > WayShape.deck_width() - 0.05,
 		"and a deck left open by a way beside it has nothing of its parapet over the opening: %d pieces" % blocking)
 	deck.free()
 	var crossing_deck := RoomObjectView.new()
@@ -1958,7 +1958,7 @@ func check_drawbridge_placement() -> void:
 		return
 	var view: MapRoomView = app.window.views["89"]
 	check(view.bridge, "The drawbridge room is built as a bridge")
-	var inner: float = ObjectBridges.DECK_WIDTH / 2 - 0.4
+	var inner: float = WayShape.deck_width() / 2 - 0.4
 	var highest: float = 0.0
 	var tall_inside: Array[String] = []
 	var plank_top: float = -INF
@@ -1969,7 +1969,7 @@ func check_drawbridge_placement() -> void:
 		var over_walk: bool = box.position.z < inner and box.end.z > -inner
 		if over_walk and box.end.y > 0.05:
 			tall_inside.append("%s up to %.2f" % [str(box.position), box.end.y])
-		if over_walk and box.size.z > ObjectBridges.DECK_WIDTH - 0.1:
+		if over_walk and box.size.z > WayShape.deck_width() - 0.1:
 			plank_top = maxf(plank_top, box.end.y)
 	check(tall_inside.is_empty(), "Nothing of the drawbridge stands over its walk: %s" % str(tall_inside))
 	check(absf(plank_top) < 0.06, "The drawbridge is walked at the floor's level: its planks' top at %.3f" % plank_top)

@@ -1,7 +1,5 @@
 class_name DressingLook
 extends RefCounted
-## What a batch of a room's dressing is drawn with (TerrainDressing.lay_groups()), moved out of it for FEAT.294, which needs
-## the material before the batch is filled: whether it goes through the palette says whether it is on the distance dial.
 
 ## The material over a batch of `kind` drawn with `mesh` (null: the mesh's own surfaces', a toned piece's or a dark wood's
 ## crown's). `toned`: drawn by TerrainDressing.toned_mesh(); `crown`: a dark wood's tree, its crown opening from above;

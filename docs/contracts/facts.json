@@ -165,6 +165,25 @@
    "state": "settled"
   },
   {
+   "id": "map.room_set",
+   "sees": "which rooms the map holds: MMapper's export merged into the seed, and every room MMapper seeds its base map with (World-BaseMap.cpp: the death halls and start rooms, no way in), taken with the rooms it reaches from MUME's arda map where the export lacks it (FIX.1080)",
+   "stage": "map import",
+   "owner": "tools/map_import.py:run",
+   "record": "data/map/rooms",
+   "readers": [
+    "bake/shared/map_seed.py",
+    "src/shared/map/map_seed.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_map_seed.py"
+   ],
+   "drawn_check": "tests/test_map_seed.py (every room MMapper seeds is in the checkout's map; a seed room the export lacks comes from the reference with the rooms it reaches)",
+   "ticket": "FIX.1080",
+   "state": "settled"
+  },
+  {
    "id": "room.key",
    "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words)",
    "stage": "2 found layer",
@@ -296,7 +315,7 @@
       "bake/land/story.py",
       "bake/surface/surface_io.py",
       "bake/surface/surface_plates.py",
-      "src/runtime/rooms/map_room_view.gd",
+      "src/shared/rooms/room_floor.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
@@ -585,24 +604,6 @@
    ],
    "drawn_check": "tests/side_one_drawer_smoke.gd (l) (on the shipped map loaded as the game loads it: the edges drawn are those of a table read and judged now on the committed layout) and tests/instance_cache_smoke.gd \"cached == fresh in Fornost, kept through the edit\"",
    "ticket": "FIX.947",
-   "state": "settled"
-  },
-  {
-   "id": "body.sync_room",
-   "sees": "which mapped room the body stands in: MUME's room id where it gives one, else the core's position sync (indemma-libs mumesync Sync::fit: candidates filtered by terrain, name, description, exits and doors, advanced by the move), a dim room (name and exits, no id, no description) included; a position shown with its description and no id is a room MUME does not number",
-   "stage": "6 game",
-   "owner": "src/runtime/session/map_match.gd:place",
-   "record": "",
-   "readers": [
-    "src/runtime/app/session_controller.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/position_sync_smoke.gd"
-   ],
-   "drawn_check": "tests/position_sync_smoke.gd (a walk fed as MUME's bytes without ids: a dim room tracks)",
-   "ticket": "",
    "state": "settled"
   },
   {
@@ -3308,7 +3309,8 @@
    "readers": [
     "src/runtime/rooms/piece_placer.gd",
     "src/runtime/world/map_filler.gd",
-    "src/runtime/world/cover_clutter.gd"
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/rooms/dressing_rows.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -3317,6 +3319,101 @@
    ],
    "drawn_check": "tests/detail_curve_smoke.gd check_counts() (extra ranks, the band's extra cap and the cover budgets never rise from Full down to Minimum; the laptop preset adds no tree as the view zooms out)",
    "ticket": "PERF.87",
+   "state": "settled"
+  },
+  {
+   "id": "dressing.player_area",
+   "sees": "where a room's trees, rocks, shrubs and grass may stand: nothing taller than 0.3 on the walking area (the circle round the stand point, or the floor indoors, or the play zone), its ways to the exits and the doors at their ends, at any Graphics preset and any rank; grass and flowers up to 0.3 never on the ways and doors, and only a thinned share on the walking area",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/active_area.gd:allows",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/dressing_plan.gd",
+    "src/runtime/rooms/canopy_wood.gd",
+    "src/runtime/rooms/piece_placer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\barea_start\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2 (far extra ranks stood on the area ring and the ways)"
+    },
+    {
+     "pattern": "keeps_clear_tree\\(|func core\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2 (a second keep-clear test beside allows())"
+    },
+    {
+     "pattern": "groups\\[[^\\]]+\\]\\.append(_array)?\\(",
+     "paths": [
+      "src/runtime/rooms/*.gd",
+      "src/shared/rooms/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/terrain_dressing.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.36 slice 2 (a dressing piece appended past the area test: stand_tall(edge), stand_named)"
+    }
+   ],
+   "guards": [
+    "tests/active_area_smoke.gd",
+    "tests/distance_dial_smoke.gd"
+   ],
+   "drawn_check": "tests/active_area_smoke.gd check_dressing() (no own or extra piece taller than ActiveArea.LOW on a room's walking area, none at all on a way)",
+   "ticket": "PERF.36",
+   "state": "settled"
+  },
+  {
+   "id": "room.dressing_rows",
+   "sees": "where each tree, rock, shrub and grass piece of a room stands, its size, turn, colour, distance-dial class, rank and start: placed once for the richest preset (the room's own pieces, then the extra ranks), each on the ground under it; a preset shows the own rows and a prefix of the extras",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/dressing_plan.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/dressing_rows.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/world/dial_follow.gd",
+    "bake/tiles/pack.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "settle_on_ground\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (the ground under a piece is in its row)"
+    },
+    {
+     "pattern": "DialRanks\\.extras\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (extra ranks are placed by DressingPlan only)"
+    },
+    {
+     "pattern": "set_instance_(transform|color|custom_data)\\(",
+     "paths": [
+      "src/runtime/rooms/dressing_job.gd",
+      "src/runtime/rooms/dressing_plan.gd",
+      "src/runtime/rooms/dressing_rows.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (a room's dressing batches take their rows as one buffer)"
+    }
+   ],
+   "guards": [
+    "tests/dressing_rows_smoke.gd",
+    "tests/distance_dial_smoke.gd",
+    "tests/active_area_smoke.gd"
+   ],
+   "drawn_check": "tests/dressing_rows_smoke.gd check_laid() (each dressing batch draws exactly the rows DressingPlan made, own then the laid prefix; the rows packed by bake/tiles/pack.py read back the same)",
+   "ticket": "PERF.36",
    "state": "settled"
   },
   {
@@ -3409,9 +3506,7 @@
      "allow": [
       "src/runtime/core/gpu_readback.gd"
      ],
-     "known": [
-      "src/shared/map/cave_shell_file.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.1001 (the cave shell's add_batch(), a bake input folder: with the next bake package)"
     },
     {
@@ -3967,22 +4062,6 @@
    ],
    "drawn_check": "tests/collector_smoke.gd (the pill's words and its click, mode_checks())",
    "ticket": "FEAT.462",
-   "state": "settled"
-  },
-  {
-   "id": "collector.mob_look_due",
-   "sees": "whether the collector may examine a mob on its own: only when its database key holds no description and was not looked at, by the collector or the player (a timeout counts), in the last 7 days",
-   "stage": "6 game",
-   "owner": "src/runtime/features/collector.gd:mob_look_due",
-   "record": "mobs.json own entry sources.examined.looked_at (unix seconds), kept by MobDatabase.note_looked",
-   "readers": [],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/collector_smoke.gd"
-   ],
-   "drawn_check": "tests/collector_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
-   "ticket": "FIX.1082",
    "state": "settled"
   },
   {
@@ -4872,38 +4951,6 @@
    "state": "settled"
   },
   {
-   "id": "console.dialog_reply",
-   "sees": "a figure's Examine from its menu or card is a window request. MMapper keeps the reply out of its Transcript and Log streams and returns it by request ID to the details dialog. Ordinary player input, including a typed Examine of the same figure, uses the public terminal stream",
-   "stage": "runtime view",
-   "owner": "src/runtime/session/quiet_read.gd:ask",
-   "record": "MMapper.Input.Quiet and MMapper.Input.Reply",
-   "readers": [
-    "src/runtime/hud/examine_popup.gd",
-    "src/runtime/hud/thing_card.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "\\.send_(typed_)?examine\\(",
-     "paths": [
-      "src/runtime/**/*.gd"
-     ],
-     "allow": [
-      "src/runtime/app/session_controller.gd"
-     ],
-     "known": [],
-     "removed_by": "FIX.1064 reserves the ordinary Examine sender for typed input; the figure card and menu use QuietRead"
-    }
-   ],
-   "guards": [
-    "tests/dialog_transcript_smoke.gd",
-    "tests/examine_popup_smoke.gd"
-   ],
-   "drawn_check": "tests/dialog_transcript_smoke.gd (the figure's menu and card each send a quiet Examine; the reply fills the dialog, ambient output stays in the Transcript and Log, and a typed Examine stays public)",
-   "ticket": "FIX.1064",
-   "state": "settled"
-  },
-  {
    "id": "minimap.cell",
    "sees": "where a room stands on the minimap, which rooms share a cell, the exits and lines between rooms, the mapper's texts, lines and arrows, the names and group marks drawn there",
    "stage": "runtime view",
@@ -5100,10 +5147,10 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/way_shape.gd:hole",
-   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.OPENING_MARGIN, WayRecords.encode())",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.opening_margin(), WayRecords.encode())",
    "readers": [
     "src/shared/map/room_spots.gd:hole_rect",
     "src/shared/map/way_records.gd:encode",
@@ -5140,14 +5187,70 @@
    "state": "settled"
   },
   {
+   "id": "way.shape_table",
+   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places, the kinds, the climbed kinds and the built spaces): one table both languages read; no script holds a number or a list of it: WayShape keeps no constant of it and answers through functions over the file (JsonFile.fixed()), the bake's Python through bake/shared/way_shape.py",
+   "stage": "shared data",
+   "owner": "data/props/way_shapes.json",
+   "record": "",
+   "readers": [
+    "src/shared/map/way_shape.gd:_table",
+    "bake/shared/way_shape.py:table",
+    "bake/room_rules/room_facts/facts.py:natural_ground"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+|var\\s+)?(WALL_KIT|WALL_NATURAL|WALL_CANOPY|WALL_OPEN|SEAM_AT|SEAM_HALF|SEAM_DEPTH|EMERGE_CLIMB|EMERGE_WALK|LONGEST_STEP|TOP_GAP|OPENING_MARGIN|WAY_STEP|WAY_MOST|DECK_WIDTH|HOLE_RIM|WINDING_STEPS|LADDER_LEAN|MODEL_WIDEST|STAIR_MOST|PATH_GRADE|LEDGE_INTO|FLAT_CLIMB|WINDING_RADIUS|WALK_DOWN_START|DECK_HALF|BRIDGE_HALF|ABUT_HALF|ABUTMENT_HALF)\\s*(:\\s*\\w+\\s*)?:?=\\s*-?[\\d.]",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (the land stages read the half deck from bake/shared/way_shape.py)"
+    },
+    {
+     "pattern": "(?<![\\w.\\[-])(?!(?:0|1|2)(?:\\.0)?\\b|0\\.5\\b)\\d+(?:\\.\\d+)?\\b",
+     "paths": [
+      "src/shared/map/way_shape.gd",
+      "bake/shared/way_shape.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (a number of a way's shape is a row of the table, never a literal in its readers)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+)?(KINDS|CLIMBED|BUILT_SPACES)\\b[^=\\n]*=\\s*[\\[(]\\s*[\"'](stairs|ladder|house)[\"']",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (the kinds, the climbed kinds, the built spaces and the per-kind rows are the table's)"
+    },
+    {
+     "pattern": "^\\s*(static\\s+)?var\\s+[A-Z][A-Z_]*\\b[^=\\n]*=\\s*WayShape\\.",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (no script keeps a WayShape answer under a name of its own)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_shapes.py",
+    "tests/way_openings_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's drawn leaf, and a hidden one's cover, lie over exactly WayShape.hole(): the table's `holes` row of the way's kind)",
+   "ticket": "FEAT.586 ways port W2",
+   "state": "settled"
+  },
+  {
    "id": "shell.batches",
    "sees": "which parts of a cave shell the map camera draws (floor, walls, rim, cap, bed) and which only the eyes inside see (walls_high, ceiling, dark, a way's lid), a way up's lining among the inside ones",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/packing.py:BATCHES",
-   "record": "the shell's tiles (the batch byte of each run)",
+   "record": "the shell's tiles: each G batch's material index into the store header's materials (packing.MATERIALS: cave|floor, cave|walls, cave|top, cave|high, cave|dark, cave|bed; the batch number is that index)",
    "readers": [
     "bake/cave_shell/ways.py",
-    "src/runtime/world/cave_shell_draw.gd"
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/shared/map/tile_store.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5579,7 +5682,7 @@
   },
   {
    "id": "room.card",
-   "sees": "the room card's title and its line: the room the body stands in, the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
+   "sees": "the room card's title and its line: the room the body stands in; where no map room stands for MUME's (no position, or a room the map lacks: FIX.1081) everything MUME's Room.Info, Room.Chars and MMapper.Room.Contents told of it (name, description, terrain, area, exits, people, things); the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
    "stage": "6 game",
    "owner": "src/runtime/app/map_explorer.gd:update_room_details",
    "record": "",
@@ -5602,9 +5705,10 @@
    ],
    "guards": [
     "tests/startup_in_game_smoke.gd",
-    "tests/input_routing_smoke.gd"
+    "tests/input_routing_smoke.gd",
+    "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/startup_in_game_smoke.gd (the card's title and text as drawn: logged in with no map yet, the card leaves At the menu once the character is in; the away line shows once across the card)",
+   "drawn_check": "tests/startup_in_game_smoke.gd (the card's title and text as drawn: logged in with no map yet, the card leaves At the menu once the character is in; the away line shows once across the card); tests/profiles_smoke.gd (a room MMapper cannot place: the card shows MUME's name, description, exits, people and things)",
    "ticket": "FIX.862",
    "state": "settled"
   },
@@ -5902,26 +6006,6 @@
    "state": "settled"
   },
   {
-   "id": "kit.read_order",
-   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the spaces' models waiting to be placed (houses, huts, towers, gates, entrance pieces: LocalSpaceRoot.model_files(), nearest first; ADR 0329) before the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead), and both before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
-   "stage": "game runtime",
-   "owner": "src/runtime/world/kit_warmer.gd:poll",
-   "record": "KitWarmer.counters() (requested, queued, flight); KitLoad.counts() stand_ins",
-   "readers": [
-    "src/runtime/world/map_window.gd:refresh",
-    "src/runtime/world/local_spaces.gd:next_space",
-    "src/runtime/world/map_window.gd:warm_ahead"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/kit_warmer_smoke.gd"
-   ],
-   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight) and houses_before_rooms() (a house's model is asked before the rooms' files and the sweep, and the house is not placed before its model is in)",
-   "ticket": "PERF.95",
-   "state": "settled"
-  },
-  {
    "id": "room.readiness",
    "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; once the body's room is whole, a space's model whose files are read (nearest first, built or not the room its way leads in from) is placed before any other room's piece (ADR 0329); a room that leaves the window is cancelled before it is finished (ADR 0313)",
    "stage": "game runtime",
@@ -6124,7 +6208,7 @@
     "bake/side_pieces/frame_land.py:bodies_of",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:flat_ground",
-    "src/runtime/rooms/frame_land_file.gd:body_at",
+    "src/shared/map/frame_land_file.gd:body_at",
     "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
@@ -6155,7 +6239,7 @@
    "record": "data/world/frame_land.bin#frames (height plane)",
    "readers": [
     "bake/side_pieces/side_frames.py:flat_ground",
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
@@ -6174,7 +6258,7 @@
    "owner": "bake/side_pieces/frame_land.py:inside_rock",
    "record": "data/world/frame_land.bin#frames (kind plane)",
    "readers": [
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "src/runtime/world/surround_field.gd",
     "src/runtime/world/frame_land.gd"
    ],
@@ -6891,7 +6975,7 @@
     "bake/cave_shell/rooms.py:stand_outside",
     "bake/side_pieces/frame_land.py:shell_plane",
     "bake/side_pieces/frame_land.py:make",
-    "src/runtime/rooms/frame_land_file.gd:way_out_cells",
+    "src/shared/map/frame_land_file.gd:way_out_cells",
     "src/runtime/world/instance_surround.gd:way_tiles",
     "bake/tools/cave_shell_census.py:ways_out_rock"
    ],
@@ -6914,26 +6998,6 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell), test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown (the discovery patch reaches the mouth and meets the rock around it); bake/tools/cave_shell_census.py way_out_rock",
    "ticket": "MAPEDIT.1417; FIX.1041",
-   "state": "settled"
-  },
-  {
-   "id": "crowd.floor",
-   "sees": "the floor a room's people stand on: the room's drawn rectangle, narrowed to its deck where the room has a bridge or drawbridge deck (the deck's built width, an L's long arm), and laid again once the room's props are drawn after the crowd was put there (MapWindow.room_dressed)",
-   "stage": "game runtime",
-   "owner": "src/runtime/app/walker.gd:floor_rect",
-   "record": "",
-   "readers": [
-    "src/runtime/app/navigator.gd:place_people",
-    "src/runtime/app/navigator.gd:room_dressed",
-    "src/runtime/world/room_occupants.gd:set_viewer"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/bridge_deck_crowd_smoke.gd"
-   ],
-   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
-   "ticket": "FIX.600",
    "state": "settled"
   },
   {
@@ -7217,7 +7281,7 @@
    "record": "data/world/rooms.var and edges.var: row files (bake/shared/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
    "readers": [
     "src/shared/map/world_rows.gd",
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/map/baked_edges.gd"
    ],
    "mirrors": [],
@@ -7236,7 +7300,7 @@
     {
      "pattern": "^[^#]*WorldPack\\.(read|cached)\\(",
      "paths": [
-      "src/runtime/map/baked_rooms.gd",
+      "src/shared/map/baked_rooms.gd",
       "src/runtime/map/baked_edges.gd",
       "src/shared/map/edge_way.gd"
      ],
@@ -7247,7 +7311,7 @@
     {
      "pattern": "^[^#]*const (PLAIN|NO_EXIT|NO_DOOR)\\b",
      "paths": [
-      "src/runtime/map/baked_rooms.gd",
+      "src/shared/map/baked_rooms.gd",
       "src/runtime/map/baked_edges.gd"
      ],
      "allow": [],
@@ -7271,16 +7335,16 @@
    "owner": "src/shared/map/bake_folder.gd:in_map",
    "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
    "readers": [
-    "src/shared/map/cave_shell_file.gd",
+    "src/shared/map/tile_store.gd",
     "src/shared/map/way_records.gd",
     "src/shared/map/front_stairs_read.gd",
     "src/runtime/rooms/cave_mouth.gd",
     "src/runtime/rooms/room_floors.gd",
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "bake/rooms/place_people.gd",
     "src/runtime/map/baked_edges.gd",
     "src/runtime/rooms/side_pieces.gd",
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/map/play_zone.gd",
     "src/runtime/rooms/feature_layer.gd",
     "src/runtime/features/room_notes.gd",
@@ -7486,7 +7550,7 @@
   },
   {
    "id": "sound.stinger",
-   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the bed that plays (its catalogue fallback's when it plays that file), those for the time of day (any, by day, at night by the daylight), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
+   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the room's bed, or of the first bed along its catalogue fallbacks that has rows or a file (a shore plays the hills' file and keeps its own gulls; a mine with no rows has the cave's; BedStingers.owner), those for the time of day (any, by day, at night by the daylight), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/bed_stingers.gd:of",
    "record": "data/audio/sound_catalogue.json bed.* stingers (sound, every_s, gap_s, near, far, span_s, when, gain_db); assets/sounds/points (store pack sounds)",
@@ -8507,7 +8571,7 @@
    "owner": "bake/room_rules/room_facts/facts.py:room_of",
    "record": "data/world/rooms.json.gz (and its twin rooms.var)",
    "readers": [
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/profile/exit_signs.gd",
     "src/runtime/profile/known_exits.gd"
    ],
@@ -8629,7 +8693,8 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/profile/known_exits.gd"
+      "src/runtime/profile/known_exits.gd",
+      "src/shared/map/known_ways.gd"
      ],
      "known": [],
      "removed_by": "C3 of the split (Discovery over baked rows, one reader)"
@@ -8831,40 +8896,6 @@
    ],
    "drawn_check": "tests/profiles_smoke.gd (the profile screen and the offline list draw one name and no character field or Role column; a name MUME would refuse is refused with its reason)",
    "ticket": "FIX.1012",
-   "state": "settled"
-  },
-  {
-   "id": "ui.window_fits",
-   "sees": "start and service window sections and actions fit the window down to the minimum logical layout size",
-   "stage": "game runtime",
-   "owner": "src/runtime/hud/window_place.gd:fit_content",
-   "record": "computed from the window's container minima and its current HUD region",
-   "readers": [
-    "src/runtime/hud/profile_screen.gd",
-    "src/runtime/hud/offline_screen.gd",
-    "src/runtime/hud/account_screen.gd",
-    "src/runtime/hud/shop_window.gd",
-    "src/runtime/hud/guild_window.gd",
-    "src/runtime/hud/trophies_window.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "\\bFittedScroll\\b|fitted_scroll\\.gd",
-     "paths": [
-      "src/runtime/*",
-      "tests/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.918 (the profile form's separate viewport subtraction and scroll wrapper)"
-    }
-   ],
-   "guards": [
-    "tests/start_service_window_fit_smoke.gd"
-   ],
-   "drawn_check": "tests/start_service_window_fit_smoke.gd (visible sections and actions stay inside the open start and service windows at the minimum logical layout size)",
-   "ticket": "FIX.918",
    "state": "settled"
   },
   {
@@ -9321,6 +9352,299 @@
    "state": "open"
   },
   {
+   "id": "tiles.store",
+   "sees": "how every baked tile is stored and read (the cave shell now; the rooms' static geometry, instances and placements as PERF.36 moves them): one file format (magic TIL1, a JSON header, tiles of 128 units packed alone with zstd 19, each a run of sections G geometry, I instance rows, P placement rows, byte planes delta-coded, positions in 1/64 unit so seams share points) and one reader that seeks and unpacks a tile on any thread",
+   "stage": "shared map",
+   "owner": "src/shared/map/tile_store.gd:decode_tile",
+   "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
+   "readers": [
+    "bake/cave_shell/checks.py",
+    "bake/room_tiles/rooms.py",
+    "bake/tools/cave_shell_census.py",
+    "src/runtime/ground/cave_room_field.gd",
+    "src/runtime/world/cave_formation_draw.gd",
+    "src/runtime/world/cave_secret_draw.gd",
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/runtime/rooms/room_tiles.gd",
+    "tools/cave_shell_identity.py",
+    "tools/side_closers_census.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/tiles/pack.py",
+     "of": "src/shared/map/tile_store.gd",
+     "parity": "tests/tile_store_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\bCaveShellFile\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (CaveShellFile became TileStore)"
+    },
+    {
+     "pattern": "CSH[5-7]\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (one magic, TIL1)"
+    },
+    {
+     "pattern": "\"TIL1\"|b\"TIL1\"",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [
+      "bake/tiles/pack.py",
+      "src/shared/map/tile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (one reader and one writer of the format)"
+    }
+   ],
+   "guards": [
+    "tests/test_tile_pack.py",
+    "tests/tile_store_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_items_ground_smoke.gd (a cave room's markers stand on the shell floor CaveShellDraw draws from the store's G batches)",
+   "ticket": "PERF.36 session 1",
+   "state": "open"
+  },
+  {
+   "id": "room.static_geometry",
+   "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/room_sink.gd:add",
+   "record": "room_tiles.bin, written by the room tiles step (bake/room_tiles/step.py, release step 8t: headless shards run the game's own RoomFloor and GroundProducer over the release's baked world read by BakedWorld, packed by rooms.py pack_rooms()): G batches per room with each room's input stamp, material keys and the producer's code stamp in the header; the game reads a room only while both stamps match (RoomTiles.sink_of)",
+   "readers": [
+    "src/runtime/rooms/room_attach.gd:ground",
+    "src/runtime/rooms/room_tiles.gd:sink_of",
+    "src/shared/rooms/room_floor.gd:stamp",
+    "bake/room_tiles/produce.gd",
+    "src/runtime/render/material_library.gd:of_shader",
+    "bake/room_tiles/rooms.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(MeshInstance3D|MultiMeshInstance3D)\\.new\\(|\\badd_child\\(",
+     "paths": [
+      "src/shared/rooms/room_sink.gd",
+      "src/shared/rooms/ground_producer.gd",
+      "src/runtime/rooms/room_tiles.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 3 (the producer makes data, never nodes)"
+    },
+    {
+     "pattern": "\\bMapTerrain\\.(relief_mesh|relief_arrays|raise_shade)\\b|\\b(LAND|CLIFF)_GROUND_SHADER\\b|\\bGroundProducer\\.relief_lines\\b|\\bMaterialLibrary\\.(of_key|KEYED_SHADERS)\\b",
+     "paths": [
+      "src/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 3 (the ground's geometry and material key are GroundProducer's)"
+    },
+    {
+     "pattern": "\\b(RoomBake|MapTerrain\\.lay_floor|KnownExits\\.(roads|side_facts))\\b|res://tools/bake_rooms\\.gd",
+     "paths": [
+      "src/*",
+      "bake/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 5 (the room tiles step is the one bake of the rooms' ground; the ground's inputs are RoomFloor's, its roads KnownWays')"
+    },
+    {
+     "pattern": "TerrainSurface\"",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/room_attach.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/room_hedges.gd",
+      "src/runtime/rooms/soil_skirt.gd",
+      "src/runtime/rooms/room_materials.gd",
+      "src/runtime/rooms/stand_clear.gd",
+      "src/runtime/rooms/ground_field.gd",
+      "src/runtime/rooms/room_borders.gd",
+      "src/runtime/world/ground_cover.gd"
+     ],
+     "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
+    }
+   ],
+   "guards": [
+    "tests/test_room_tiles.py",
+    "tests/room_tiles_smoke.gd",
+    "tests/room_tiles_map_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/room_tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "ticket": "PERF.36 session 3",
+   "state": "open"
+  },
+  {
+   "id": "body.sync_room",
+   "sees": "which mapped room the body stands in: MUME's room id where it gives one, else the core's position sync (indemma-libs mumesync Sync::fit: candidates filtered by terrain, name, description, exits and doors, advanced by the move), a dim room (name and exits, no id, no description) included; a position shown with its description and no id is a room MUME does not number",
+   "stage": "6 game",
+   "owner": "src/runtime/session/map_match.gd:place",
+   "record": "",
+   "readers": [
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/position_sync_smoke.gd"
+   ],
+   "drawn_check": "tests/position_sync_smoke.gd (a walk fed as MUME's bytes without ids: a dim room tracks)",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "collector.mob_look_due",
+   "sees": "whether the collector may examine a mob on its own: only when its database key holds no description and was not looked at, by the collector or the player (a timeout counts), in the last 7 days",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:mob_look_due",
+   "record": "mobs.json own entry sources.examined.looked_at (unix seconds), kept by MobDatabase.note_looked",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
+   "ticket": "FIX.1082",
+   "state": "settled"
+  },
+  {
+   "id": "console.dialog_reply",
+   "sees": "a figure's Examine from its menu or card is a window request. MMapper keeps the reply out of its Transcript and Log streams and returns it by request ID to the details dialog. Ordinary player input, including a typed Examine of the same figure, uses the public terminal stream",
+   "stage": "runtime view",
+   "owner": "src/runtime/session/quiet_read.gd:ask",
+   "record": "MMapper.Input.Quiet and MMapper.Input.Reply",
+   "readers": [
+    "src/runtime/hud/examine_popup.gd",
+    "src/runtime/hud/thing_card.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.send_(typed_)?examine\\(",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/session_controller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1064 reserves the ordinary Examine sender for typed input; the figure card and menu use QuietRead"
+    }
+   ],
+   "guards": [
+    "tests/dialog_transcript_smoke.gd",
+    "tests/examine_popup_smoke.gd"
+   ],
+   "drawn_check": "tests/dialog_transcript_smoke.gd (the figure's menu and card each send a quiet Examine; the reply fills the dialog, ambient output stays in the Transcript and Log, and a typed Examine stays public)",
+   "ticket": "FIX.1064",
+   "state": "settled"
+  },
+  {
+   "id": "kit.read_order",
+   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the spaces' models waiting to be placed (houses, huts, towers, gates, entrance pieces: LocalSpaceRoot.model_files(), nearest first; ADR 0329) before the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead), and both before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/kit_warmer.gd:poll",
+   "record": "KitWarmer.counters() (requested, queued, flight); KitLoad.counts() stand_ins",
+   "readers": [
+    "src/runtime/world/map_window.gd:refresh",
+    "src/runtime/world/local_spaces.gd:next_space",
+    "src/runtime/world/map_window.gd:warm_ahead"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_warmer_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight) and houses_before_rooms() (a house's model is asked before the rooms' files and the sweep, and the house is not placed before its model is in)",
+   "ticket": "PERF.95",
+   "state": "settled"
+  },
+  {
+   "id": "crowd.floor",
+   "sees": "the floor a room's people stand on: the room's drawn rectangle, narrowed to its deck where the room has a bridge or drawbridge deck (the deck's built width, an L's long arm), and laid again once the room's props are drawn after the crowd was put there (MapWindow.room_dressed)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walker.gd:floor_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd:place_people",
+    "src/runtime/app/navigator.gd:room_dressed",
+    "src/runtime/world/room_occupants.gd:set_viewer"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_deck_crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
+   "ticket": "FIX.600",
+   "state": "settled"
+  },
+  {
+   "id": "ui.window_fits",
+   "sees": "start and service window sections and actions fit the window down to the minimum logical layout size",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_place.gd:fit_content",
+   "record": "computed from the window's container minima and its current HUD region",
+   "readers": [
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/account_screen.gd",
+    "src/runtime/hud/shop_window.gd",
+    "src/runtime/hud/guild_window.gd",
+    "src/runtime/hud/trophies_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bFittedScroll\\b|fitted_scroll\\.gd",
+     "paths": [
+      "src/runtime/*",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.918 (the profile form's separate viewport subtraction and scroll wrapper)"
+    }
+   ],
+   "guards": [
+    "tests/start_service_window_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/start_service_window_fit_smoke.gd (visible sections and actions stay inside the open start and service windows at the minimum logical layout size)",
+   "ticket": "FIX.918",
+   "state": "settled"
+  },
+  {
    "id": "inventory.shown_items",
    "sees": "what the inventory window and its doll show worn, carried and in each container between MMapper's listings: a dragged move shown at once as pending, kept on MUME's reply, put back on a refusal or an unknown outcome; MUME's replies to typed commands applied at once",
    "stage": "game runtime",
@@ -9408,6 +9732,37 @@
    "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
    "ticket": "FIX.1083",
    "state": "settled"
+  },
+  {
+   "id": "profile.offline_kind",
+   "sees": "which characters are offline-only (ADR 0333): listed under Play offline, never among MUME characters, never taken or corrected by a MUME login, may be nameless (shown as Nameless); their key, folder and config file are offline-N",
+   "stage": "6 game",
+   "owner": "src/runtime/profile/profile_store.gd:offline_only",
+   "record": "<profiles>/index.json rows and <profiles>/offline-N/profile.json (the slug's offline- prefix)",
+   "readers": [
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/profiles_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"offline-\"",
+     "allow": [
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.595: OFFLINE_PREFIX is the one spelling"
+    }
+   ],
+   "guards": [
+    "tests/offline_wizard_smoke.gd",
+    "tests/offline_kind_contract_smoke.gd"
+   ],
+   "drawn_check": "tests/offline_wizard_smoke.gd: the offline window's drawn rows hold only offline characters, a nameless one labelled Nameless, and the MUME list none of them",
+   "ticket": "FEAT.595",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
@@ -9419,8 +9774,6 @@
    "tools/*/*.py"
   ],
   "known": [
-   "bake/cave_shell/checks.py",
-   "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
    "bake/held_over_drops.py",
    "bake/land/hand.py",

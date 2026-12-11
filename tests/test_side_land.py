@@ -7,6 +7,7 @@ import json
 import math
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -223,6 +224,40 @@ class Ways(unittest.TestCase):
         self.assertEqual(sl.grade_way(land, w, seed=11)[0], "steps")
         self.assertTrue(walkable(land, w))
         self.assertGreaterEqual(float(land.fine[strip].min()), 2.4 - 1e-6)    # the whole strip keeps its bank, the way's own width too
+
+
+def rough_ways(cells=14):
+    """A rough land of cells*cells rooms 16 units apart, with ledges, and a way east and a way north out of every room."""
+    xs = (-2 - 0.5) * 16 + (np.arange(cells * 8) + 0.5) * 2.0
+    ys = (2 + 0.5) * 16 - (np.arange(cells * 8) + 0.5) * 2.0
+    X, Y = np.meshgrid(xs, ys)
+    f = (8.0 + 4.0 * np.sin(X / 23.0) * np.cos(Y / 19.0) + 3.0 * (np.sin(X / 7.0 + Y / 11.0) > 0.6)).astype(np.float32)
+    ways = []
+    for a in range(-1, cells - 3):
+        for b in range(-cells + 3, 2):
+            room, east, north = "%d.%d" % (a, b), "%d.%d" % (a + 1, b), "%d.%d" % (a, b + 1)
+            ways.append({"key": "%s:east|%s:west" % (room, east), "a": room, "b": east, "cx": a * 16.0 + 8.0, "cy": b * 16.0, "ax": 1.0, "ay": 0.0,
+                         "water": False, "water_end": 0, "made": (a + b) % 3 == 0, "climb": "steps", "built": (a + b) % 3 == 0})
+            ways.append({"key": "%s:north|%s:south" % (room, north), "a": room, "b": north, "cx": a * 16.0, "cy": b * 16.0 + 8.0, "ax": 0.0,
+                         "ay": 1.0, "water": False, "water_end": 0, "made": False, "climb": "slope", "built": False})
+    return f, ways
+
+
+class InOrderPass(unittest.TestCase):
+    """The ways graded on the pool (piece_runner.in_order()): the bytes of the one-by-one pass, and no way reads land past its window."""
+
+    def grade(self, workers, check="0"):
+        f, ways = rough_ways()
+        land = sl.Fine(f, -2, 2)
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}):
+            rep = sl.grade_all(land, ways)
+        return land.fine.tobytes(), json.dumps(rep, sort_keys=True, default=str), repr(sorted(ways, key=lambda w: w["key"]))
+
+    def test_split_equals_whole(self):
+        whole = self.grade(1)
+        self.assertGreater(json.loads(whole[1])["points"], 0)
+        self.assertEqual(self.grade(4), whole)
+        self.assertEqual(self.grade(4, check="1"), whole)
 
 
 class Flights(unittest.TestCase):

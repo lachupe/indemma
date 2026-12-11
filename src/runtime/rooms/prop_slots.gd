@@ -301,7 +301,7 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 		if in_stairwell(room, point, circle.z):
 			return false
-		if spec.has("length") and not MapTerrain.fits_road(room, point, circle.z):
+		if spec.has("length") and not RoadLines.fits_road(room, point, circle.z):
 			return false
 		if not unoccupied(point, circle.z, taken):
 			return false
@@ -532,7 +532,7 @@ static func span_slot(room: MapRoomView, side: int = -1) -> Dictionary:
 	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": deck_openings(room, yaw)}
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
-	var width: float = ObjectBridges.DECK_WIDTH
+	var width: float = WayShape.deck_width()
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)
 	var point := Vector2(at.x, at.z)
 	var half: float = width / 2.0

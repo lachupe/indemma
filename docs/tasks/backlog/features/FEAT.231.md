@@ -94,7 +94,7 @@ Validation: preview edges,sides at 3096ba36b + client capture re-run (storage/tm
   - 1732 Grey Havens: the harbour sea at the quays' level all round the south and west, shaped by the world's sea mask.
   - 11521 Tharbad and thar0orb: no dark land over the town.
   - ostorbfar (13351): the room sits in its own pit between raised land blocks, the footing of storey-1 rooms beside it; none stands over it.
-  - FrameLandFile (src/runtime/rooms/frame_land_file.gd) is the reader, so MapTerrain's sea look asks it with no upward edge; FrameLand
+  - FrameLandFile (src/shared/map/frame_land_file.gd) is the reader, so MapTerrain's sea look asks it with no upward edge; FrameLand
     (world) draws. Its meshes carry a flat UV (the sea sheet's format is in data/render/warm_kinds.json).
 Gate (586d21956): python 145/145; smokes 4 of 5: instance_sea_smoke is red on main's shipped data/world only (it has no frame_land.bin
   until the release bake) and green with MUME_WORLD_FINE=storage/tmp/preview-indemma-land (with architecture_smoke, frame_land_made_up).

@@ -249,6 +249,9 @@ func play_offline() -> void:
 	probe.stop()
 	screen.close()
 	offline_screen.bind(ports.session.profiles(), ports.session.race_table() as ProfileRaces)
+	if ports.session.profiles() != null and ports.session.profiles().list_offline().is_empty():
+		open_offline_wizard()
+		return
 	offline_screen.open()
 
 ## A stored profile chosen offline: played, in free travel (no link is opened).
@@ -267,10 +270,14 @@ func play_profile_offline(slug: String) -> void:
 func new_profile_offline() -> void:
 	if phase != "offline_list":
 		return
+	open_offline_wizard()
+
+## The new offline character's wizard (ADR 0333): made, it is played offline; cancelled, the list, or the start window when there is none.
+func open_offline_wizard() -> void:
 	offline_screen.close()
 	profiles_controller.open_profiles()
 	var creation: ProfileScreen = ports.ui.profile_screen()
-	creation.show_creation_returning()
+	creation.show_offline_creation()
 	if not creation.chosen.is_connected(on_offline_profile_made):
 		creation.chosen.connect(on_offline_profile_made)
 		creation.cancelled.connect(on_offline_profile_cancelled)
@@ -281,8 +288,13 @@ func on_offline_profile_made(_chosen: Dictionary) -> void:
 		set_in_game(true)
 
 func on_offline_profile_cancelled() -> void:
-	if phase == "offline_list":
-		offline_screen.open()
+	if phase != "offline_list":
+		return
+	if ports.session.profiles() != null and ports.session.profiles().list_offline().is_empty():
+		phase = "choose"
+		open_start()
+		return
+	offline_screen.open()
 
 ## Back from the offline list: the start window again.
 func back_from_offline() -> void:
