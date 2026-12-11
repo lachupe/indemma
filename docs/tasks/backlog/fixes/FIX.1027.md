@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1027-codex"
+stage_note: "Smoke and gate run pending. Worktree index is read-only."
 ---
 
 # FIX.1027 — A place's words (a hollow in a tree, a small hut) give it no front
@@ -27,7 +30,10 @@ Suspected cause (from the sources, not proven): the test's made-up places are bu
 
 Related: FEAT.144 (the test's home), FIX.595 (another red of the same test: a cave front's empty frame).
 
-Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+Fact and owner: `tools/facts.py who` identifies `edge.portal_faces` as owned by `bake/edges/portals.py:faces_of`
+and `map.bake_folder` by `src/shared/map/bake_folder.gd:in_map`. The portal's `front` value is decided by
+`bake/edges/portal_look.py:front_of`, through `portal_of` and `bake/edges/portals.py:Portals.lay`. The game reads
+the value through `BakedEdges` and uses it in `PlaceFronts.look_at`.
 
 ## Acceptance
 
@@ -41,12 +47,20 @@ Run place_fronts_smoke by name on the current bake (map tier); the quick gate of
 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+- The branch already called `bake_made_up` for its synthetic spaces, but the smoke fetched edge records from
+  `EdgeWays.owner_for`, the old calculator. The fixture helper lays and reads the fixture's baked layout, room facts,
+  edges and ways. The smoke now checks those edges through `BakedEdges.record_at` and requires an edge for every
+  tested face, including those expected to show no front. The real-map report opens the client’s baked map through
+  `open_baked_map`, so it leaves the `ReadonlyWorld` pool, which shares the bake-time `LayoutPipeline` layout.
+- All eleven word-only expectations moved from the GDScript mirror to `tests/test_edges_portals.py` to exercise the
+  Python owner. The five fixture front expectations, icon geometry checks and real-map report are retained.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-11
+Commit: pending, the worktree index is read-only
+Implemented: the smoke reads baked records for the fixture and the real map, the word cases run against the Python owner,
+and `place_fronts_smoke` is back in the `map` tier.
+Validation: `tests.test_edges_portals` (54 tests), `tests.test_tiers_declared` (9 tests), `tools/tiers.py --check`.
+Next action: run `place_fronts_smoke` by name on the current bake and run the quick gate.
+Blockers / unverified: the user reserved Godot and gate runs. The fixture and real-map paths still need that run.

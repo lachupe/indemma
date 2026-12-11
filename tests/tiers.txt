@@ -655,8 +655,7 @@ door_words_smoke fast
 doorways_smoke fast
 arches_smoke fast
 cave_mouths_smoke map
-# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; a place's words (a hollow in a tree, a small hut) give no front
-place_fronts_smoke parked
+place_fronts_smoke map
 named_openings_smoke fast
 elven_ways_smoke fast
 earth_bank_smoke fast
