@@ -21,13 +21,11 @@ func run() -> void:
 	var at: Array = small["at"]
 	check(PlateRim.opening_on(disc(2.0), WayRules.opening_outline(small, Vector2(float(at[0]), float(at[1])))),
 		"and the small kind's opening fits the plate")
-	# A natural room's small kind is a hole with the same small opening (no square frame, the user's "square form, unnatural").
 	var natural: Dictionary = WayRules.fit_on(disc(2.0), stairs, WayRules.small_kind(WayShape.FINISH_NATURAL))
 	var natural_cut: Rect2 = WayShape.hole(natural)
 	check(str(natural["way"]) == "hole" and str(natural.get("small_kind", "")) == "stairs"
 			and natural_cut.size.is_equal_approx(WayShape.hole({"way": WayRules.SMALL_KIND}).size),
 		"A natural room's small kind is a hole with the trapdoor's small opening: %s, opening %s" % [natural, natural_cut])
-	# A way with a door keeps a leaf: the trapdoor in any room, a natural one too (ways trial 2026-12-03, 7211 shut and open alike).
 	for finish: String in [WayShape.FINISH_NATURAL, WayShape.FINISH_ROUGH, WayShape.FINISHED]:
 		check(str(WayRules.small_kind(finish, true)["way"]) == WayRules.SMALL_KIND,
 			"A way with a door takes the trapdoor (frame and leaf) in a %s room, never a leafless hole" % finish)
@@ -38,8 +36,6 @@ func run() -> void:
 		"A plate that holds no opening says so (a bake error): %s" % [none])
 	check(Vector2(float(none["at"][0]), float(none["at"][1])).is_equal_approx(Vector2(0.4, 0.3)),
 		"and the way keeps its own spot, never the plate's middle: %s" % [none["at"]])
-	# FIX.731: a plate whose every radius reaches WayRules.small_plate_reach() (what the bake's planes stage grows a way down's core to)
-	# holds either small kind, from a spot anywhere on it; a plate just short of it may not.
 	var reach: float = WayRules.small_plate_reach()
 	for finish: String in [WayShape.FINISH_NATURAL, WayShape.FINISHED]:
 		var grown: Dictionary = WayRules.fit_on(disc(reach + 0.01), stairs, WayRules.small_kind(finish))

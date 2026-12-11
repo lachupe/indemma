@@ -21,7 +21,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if not KnownExits.course_shown(catalogue, str(piece["from"]), str(piece["to"]), str(piece["dir"])):
 			continue
 		var way: Dictionary = piece["way"]
-		# World units off the rectangle's middle (WayShape.local_points()), built at the land's scale (MapRoomView.land_frame()).
 		var points: PackedVector3Array = WayShape.local_points(layout, view.id, way["profile"])
 		var course: PackedVector3Array = WayShape.local_points(layout, view.id, way.get("course", PackedVector3Array()))
 		var stages: Array = []

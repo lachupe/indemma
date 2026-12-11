@@ -62,7 +62,6 @@ func run() -> void:
 	land.set_cuts(&"plates", [] as Array[Rect2])
 	check(int(land.cuts_for_shader()[2]) == 1 and land.cuts_of(&"plates").is_empty(), "an empty set drops that key's cuts alone")
 
-	# A hidden way down not found: its well hidden (MapRoomView.build_vertical_exit()), the land whole over it.
 	var hidden := MapRoomView.new()
 	hidden.id = "2"
 	root.add_child(hidden)
@@ -74,8 +73,6 @@ func run() -> void:
 	hidden.stair_frames["down"] = pieces
 	LandHoles.mark(hidden, Transform3D.IDENTITY, anchor)
 	check(LandHoles.of_views({"1": view, "2": hidden}).size() == 1, "a hidden way down not found keeps its land whole")
-	# A marked room leaves the window as an unmarked one joins, the window's size unchanged: the land gathers again (the key the
-	# land re-gathers on changes) and the old hole goes with its room.
 	var plain := MapRoomView.new()
 	plain.id = "3"
 	root.add_child(plain)

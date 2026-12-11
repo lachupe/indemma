@@ -539,7 +539,6 @@ func check_bridge_looks() -> void:
 			var metal := (deck.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
 			check(metal != null and metal.albedo_color.v > 0.6 and metal.metallic < 0.5, "A silver deck is pale metal, not a mirror")
 		if variant == "iron":
-			# FIX.271, Iron Bridge 238: "Bridge is just gray" -- its iron is drawn as the stone bridge's stone (Palette), with a grain
 			var iron := (deck.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
 			check(iron != null and int(iron.get_shader_parameter("detail_kind")) == Palette.DETAIL_PAVING,
 				"An iron deck is the palette's iron in plates, not a flat grey: %s" % [iron])
@@ -786,9 +785,6 @@ func check_package_one() -> void:
 ## the other two, inside a rendered scene so that the terrain scatter is real.
 func check_placement() -> void:
 	var map := MapCatalogue.new()
-	# A field with an open east and south, closed north and west, an up exit, and enough
-	# in its text to earn a landmark, a wall prop, something beside the way in and something
-	# at the edge.
 	add_room(map, "4", Vector3i(1, 1, 0), "FIELD", {"name": "Fountain Square", "loadflag": ["HERB"],
 		"contents": "There is an old street-lamp on the border of the street.\nA wooden chest stands in the corner."})
 	add_room(map, "5", Vector3i(2, 1, 0), "FIELD")
@@ -799,16 +795,9 @@ func check_placement() -> void:
 	link(map, "4", "south", "7")
 	link(map, "7", "north", "4")
 	link(map, "4", "up", "9")
-	# A stable a few cells away, closed on every side: a long fence run, a trough and hay.
 	add_room(map, "20", Vector3i(4, 1, 0), "FIELD", {"name": "Harlond's Stable", "loadflag": ["STABLE"]})
-	# A shop in a town street, closed on every side. Where the town pack is installed, two of
-	# its sides carry a building, and the shop's wall props must not stand inside them.
 	add_room(map, "30", Vector3i(7, 1, 0), "CITY", {"name": "Vig's Shop", "mobflag": ["SHOP"],
 		"contents": "A wooden chest stands in the corner.\nA large bookshelf sits against the wall.", "area": "Bree"})
-	# Package 1's kinds (docs/current/props-and-figures.md, "The word rules"): a field closed north and west whose words name a
-	# hedge and rubble; a field closed all round with stumps, ferns and skulls; a field open on all four
-	# sides whose words name a hedge, which then has nowhere to stand; a cave with crystals and tools;
-	# a bakery closed but for one way.
 	add_room(map, "50", Vector3i(1, 4, 0), "FIELD", {"description": "A dense hedge grows here. A pile of rubble lies by the path."})
 	add_room(map, "64", Vector3i(2, 6, 0), "FIELD", {"description": "Rotting stumps stand among the ferns. Skulls are scattered about."})
 	add_room(map, "51", Vector3i(2, 4, 0), "FIELD")
@@ -827,7 +816,6 @@ func check_placement() -> void:
 	add_room(map, "61", Vector3i(9, 4, 0), "CAVERN")
 	link(map, "60", "east", "61")
 	link(map, "61", "west", "60")
-	# A road open east and south where a horse stands at a cart (TODO 3.10).
 	add_room(map, "66", Vector3i(4, 7, 0), "ROAD", {"description": "A horse and cart is standing here, ready to leave."})
 	add_room(map, "67", Vector3i(5, 7, 0), "ROAD")
 	add_room(map, "68", Vector3i(4, 6, 0), "ROAD")
@@ -835,7 +823,6 @@ func check_placement() -> void:
 	link(map, "67", "west", "66")
 	link(map, "66", "south", "68")
 	link(map, "68", "north", "66")
-	# A mine cart on its rails (TODO 3.10) in a cave room open west and north.
 	add_room(map, "75", Vector3i(2, 8, 0), "CAVERN", {"contents": "An old, sturdy mine cart stands here on the end of a pair of iron rails."})
 	add_room(map, "76", Vector3i(1, 8, 0), "CAVERN")
 	add_room(map, "77", Vector3i(2, 9, 0), "CAVERN")
@@ -843,12 +830,10 @@ func check_placement() -> void:
 	link(map, "76", "east", "75")
 	link(map, "75", "north", "77")
 	link(map, "77", "south", "75")
-	# A cauldron over a fire (TODO 3.10) in a camp open east.
 	add_room(map, "78", Vector3i(3, 9, 0), "FIELD", {"description": "A cauldron of stew is bubbling on a low fire here."})
 	add_room(map, "79", Vector3i(4, 9, 0), "FIELD")
 	link(map, "78", "east", "79")
 	link(map, "79", "west", "78")
-	# A clothesline (TODO 3.10) in a village square open east and south.
 	add_room(map, "80", Vector3i(6, 3, 0), "FIELD", {"contents": "A well used clothes line is strung between two walls."})
 	add_room(map, "81", Vector3i(7, 3, 0), "FIELD")
 	add_room(map, "82", Vector3i(6, 2, 0), "FIELD")
@@ -856,7 +841,6 @@ func check_placement() -> void:
 	link(map, "81", "west", "80")
 	link(map, "80", "south", "82")
 	link(map, "82", "north", "80")
-	# A carved band (TODO 3.10) in a cavern closed west and north, open east and south.
 	add_room(map, "84", Vector3i(8, 2, 0), "CAVERN", {"name": "Mahal's Way", "description": "Frozen in the wall are detailed scenes carved in relief from the lives of dwarves."})
 	add_room(map, "85", Vector3i(9, 2, 0), "CAVERN")
 	add_room(map, "86", Vector3i(8, 1, 0), "CAVERN")
@@ -864,19 +848,14 @@ func check_placement() -> void:
 	link(map, "85", "west", "84")
 	link(map, "84", "south", "86")
 	link(map, "86", "north", "84")
-	# Cocoons (TODO 3.10) hanging in a spider's tunnel with one way out, north.
 	add_room(map, "87", Vector3i(5, 2, 0), "TUNNEL", {"description": "Cocoons of every shape and size hang from the ceiling on thick strands of thread."})
 	add_room(map, "88", Vector3i(5, 3, 0), "TUNNEL")
 	link(map, "87", "north", "88")
 	link(map, "88", "south", "87")
-	# A drawbridge (TODO 3.10) on a road running north, as a reading puts one (no rule reads a drawbridge).
 	add_room(map, "89", Vector3i(4, 2, 0), "ROAD", {"name": "On the Castle's Drawbridge"})
 	add_room(map, "90", Vector3i(4, 3, 0), "ROAD")
 	link(map, "89", "north", "90")
 	link(map, "90", "south", "89")
-	# Boats afloat (TODO 3.10): a landing with the river east of it, which lays its boat on the river; a lake room
-	# with land on three sides, which lays its own on its water; a field whose words moor boats with no water near,
-	# which lays none, nor a boat drawn up on the grass instead.
 	add_room(map, "70", Vector3i(7, 7, 0), "CITY", {"name": "A Landing", "description": "A few small boats are moored on one side of it."})
 	add_room(map, "71", Vector3i(8, 7, 0), "WATER")
 	add_room(map, "72", Vector3i(9, 7, 0), "WATER", {"contents": "A fisherman is sitting here in a boat in the middle of the water."})
@@ -889,9 +868,6 @@ func check_placement() -> void:
 	add_room(map, "63", Vector3i(3, 2, 0), "INDOORS")
 	link(map, "62", "south", "63")
 	link(map, "63", "north", "62")
-	# Things hung at a wall (the user, 2026-10-07: a place to hang things): a house open east whose words name a
-	# lantern, irons, ivy and a brazier; the same lantern and irons in a room orcs built; and a cellar whose only props
-	# are two lanterns, open on three sides, so that the lanterns must hang on a doorway's side.
 	add_room(map, "91", Vector3i(5, 0, 0), "INDOORS", {"name": "A Low Room",
 		"contents": "A brass lantern hangs from a hook here.\nA brazier of coals glows by the wall.",
 		"description": "Rusty manacles are bolted to the stones, and ivy creeps in through a crack."})
@@ -906,8 +882,6 @@ func check_placement() -> void:
 		add_room(map, str(neighbour[0]), neighbour[1], "INDOORS")
 		link(map, "95", str(neighbour[2]), str(neighbour[0]))
 		link(map, str(neighbour[0]), str(neighbour[3]), "95")
-	# Closed sides: north and west of room 4 have no neighbour and no exit, so they get a
-	# hedge; the chest must go there.
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
@@ -931,7 +905,6 @@ func check_placement() -> void:
 	app.navigator.confirm_room("4", true)
 	for frame: int in range(30):
 		await process_frame
-	# Every fixture room built, however many the frames got to (under load, 30 frames left room 73 unbuilt).
 	app.window.settle_now()
 	PropsOnChecks.fixture(self, app.window.views.get("96") as MapRoomView)
 	var room: MapRoomView = app.window.views["4"]
@@ -940,22 +913,17 @@ func check_placement() -> void:
 		return
 	var records: Array = room.get_node("Props").get_meta("records", [])
 	var unplaced: Array = room.get_node("Props").get_meta("unplaced", [])
-	# (No "every prop placed", chest-on-a-wall or stable checks: since Fable E1+E2 (58cc1578f) only the edge bake closes a side, and the
-	# fixture has no edge table, so its exitless sides are open ("none") and its wall props rightly find no wall.)
 	var placed: Dictionary[String, Dictionary] = {}
 	for record: Dictionary in records:
 		placed[str(record["kind"])] = record
 		var point: Vector3 = record["position"]
 		var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
-		# A wall prop's footprint is a circle around something long and thin along the wall,
-		# so only its position is held to the room; the rest must fit entirely.
 		var margin: float = 0.0 if record["place"] == "wall" else radius
 		check(absf(point.x) + margin <= Grid.SIZE / 2 and absf(point.z) + margin <= Grid.SIZE / 2,
 			"%s stands inside the room" % record["kind"])
 		if record["place"] != "wall":
 			check(RoomArea.of(room).keeps_clear(point, radius), "%s keeps off the active area and its ways" % record["kind"])
 		check(not PropSlots.in_stairwell(room, point, radius), "%s keeps out of the stairwell" % record["kind"])
-	# Nothing overlaps anything else.
 	for i: int in range(records.size()):
 		for j: int in range(i + 1, records.size()):
 			var a: Dictionary = records[i]
@@ -966,10 +934,6 @@ func check_placement() -> void:
 				continue
 			var gap: float = Vector2(a["position"].x, a["position"].z).distance_to(Vector2(b["position"].x, b["position"].z))
 			check(gap >= ra + rb, "%s and %s do not overlap" % [a["kind"], b["kind"]])
-	# A region's accent is scenery and keeps out of the way (2026-09-29): from where it was drawn it goes
-	# against a side of that corner of the floor, a closed side before one with a way out, or into the
-	# corner, never into the middle, a way through or a stairwell, and always to the same place. Room 4
-	# is closed north and west, open east and south, with its way up in the south half.
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
 		sides.append(MapPresentation.boundary(map, overlay, "4", side))
@@ -992,8 +956,6 @@ func check_placement() -> void:
 	var south_west: Dictionary = PropSlots.tucked_slot(room, sides, [-3.2, -4.5], accent_radius, [])
 	check(not south_west.is_empty() and (south_west["position"] as Vector3).x <= -near_side,
 		"One drawn in the south-west goes against the closed west side rather than the open south: " + str(south_west))
-	# The stable: a fence run the length of a wall, which is a row of thin footprints rather
-	# than one circle reaching into the room, so the trough and the hay still find places.
 	check(app.window.views.has("20") and app.window.views["20"].has_node("Props"), "The stable is built with props")
 	if app.window.views.has("20") and app.window.views["20"].has_node("Props"):
 		var barn: Array = app.window.views["20"].get_node("Props").get_meta("records", [])
@@ -1012,7 +974,6 @@ func check_placement() -> void:
 	if placed.has("fountain"):
 		var point: Vector3 = placed["fountain"]["position"]
 		check(is_equal_approx(absf(point.x), PropSlots.QUADRANT) and is_equal_approx(absf(point.z), PropSlots.QUADRANT), "The fountain takes a quarter of the floor")
-	# A way through stands in its side's opening, on the boundary, and takes the lane.
 	var portal: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
 		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kinds()["archway"], [], RandomNumberGenerator.new(), 3)
 	check(not portal.is_empty() and portal["position"].is_equal_approx(Vector3(0, 0, Grid.SIZE / 2)) and int(portal["side"]) == 3,
@@ -1025,8 +986,6 @@ func check_placement() -> void:
 	check(is_equal_approx(float(span["yaw"]), PI / 2), "A bridge @north runs north-south")
 	span = PropSlots.find_slot(room, [], PropNames.kinds()["bridge"], [], RandomNumberGenerator.new(), 2)
 	check(is_equal_approx(float(span["yaw"]), 0.0), "A bridge @east runs west-east")
-	# The deck itself: full length, DECK_WIDTH across (12 of 16: "The bridge is too wide for the land", the user,
-	# 2026-09-30; it was nine tenths; 6.4 since FEAT.124, everyone still standing on it), its top at the floor.
 	var deck := RoomObjectView.new()
 	deck.build("bridge", "stone")
 	root.add_child(deck)
@@ -1034,7 +993,6 @@ func check_placement() -> void:
 	check(extent.size.x > 15.9 and absf(extent.size.z - WayShape.deck_width()) < 0.05 and WayShape.deck_width() < 12.5
 		and absf(extent.position.y + extent.size.y - 0.9) < 0.2,
 		"A stone deck spans the room, %.1f of its 16 wide, with its walking surface at the floor: %s" % [WayShape.deck_width(), extent])
-	# Where a way down stands beside the deck (RoomObjectView.openings), its parapet is open there and ends at a pier.
 	var open_deck := RoomObjectView.new()
 	open_deck.openings.assign([Vector3(6.5, 8.0, 1.0)] as Array[Vector3])
 	open_deck.build("bridge", "stone")
@@ -1056,8 +1014,6 @@ func check_placement() -> void:
 	var cross_extent: AABB = MapProps.extent_of(crossing_deck)
 	check(cross_extent.size.x > 15.9 and cross_extent.size.z > 15.9, "A crossing reaches all four ways out: " + str(cross_extent))
 	crossing_deck.free()
-	# Fires burn (FireView): a flame drawn by its shader on a quad turned to the camera, sparks off a torch,
-	# a hearth or a campfire, smoke over the last two, and nothing but the flame and a faint glow on a candle.
 	for fire_case: Array in [["torch", "torch", true, false], ["hearth", "hearth", true, true],
 			["campfire", "campfire", true, true], ["altar", "candle", false, false]]:
 		var burning := RoomObjectView.new()
@@ -1081,12 +1037,10 @@ func check_placement() -> void:
 		if basket != null:
 			basket.free()
 
-	# A landmark too wide for the quarter's centre sits further out rather than nowhere.
 	var wide: Dictionary = {"place": "quadrant", "footprint": 2.3}
 	var slot: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
 		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], wide, [], RandomNumberGenerator.new())
 	check(not slot.is_empty() and RoomArea.of(room).keeps_clear(slot["position"], 2.3), "A camp-sized landmark still finds a quarter off the active area")
-	# Nothing stands in the terrain's scatter.
 	for taken: Vector3 in PropSlots.occupied(room):
 		for record: Dictionary in records:
 			var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
@@ -1094,7 +1048,6 @@ func check_placement() -> void:
 				continue
 			var gap: float = Vector2(record["position"].x, record["position"].z).distance_to(Vector2(taken.x, taken.y))
 			check(gap >= radius + taken.z, "%s keeps out of the scatter" % record["kind"])
-	# Buildings take a side; nothing may stand in one.
 	if TownKit.available() and app.window.views.has("30") and app.window.views["30"].has_node("Frontage"):
 		var street: MapRoomView = app.window.views["30"]
 		var buildings: Array[Rect2] = []
@@ -1115,11 +1068,9 @@ func check_placement() -> void:
 
 	check_package_one_placement()
 
-	# The same room comes out the same way again.
 	app.window.reload_visuals()
 	for frame: int in range(30):
 		await process_frame
-	# As above: whatever the frames got to (settle_now() since 2026-10-08).
 	app.window.settle_now()
 	var again: Array = app.window.views["4"].get_node("Props").get_meta("records", [])
 	check(again.size() == records.size(), "Rebuilding places the same number of props")

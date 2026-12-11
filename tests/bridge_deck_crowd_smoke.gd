@@ -48,7 +48,6 @@ var app: Node3D
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	# A prop wider than the deck has no place on it: a miss, not a negative Rect2 (the engine's error, every room built).
 	check(not PropSlots.on_deck(null, {"yaw": 0.0}, {"position": Vector3.ZERO}, 100.0),
 		"a prop wider than the deck does not stand on it")
 	check(not PropSlots.on_deck(null, {"yaw": 0.0, "turn": 1}, {"position": Vector3.ZERO}, 100.0),

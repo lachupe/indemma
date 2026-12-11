@@ -8,7 +8,6 @@ func run() -> void:
 	var rim: Array = []
 	for k: int in range(PlateRim.BEARINGS):
 		rim.append(2.0)
-	# A room a hand put half a cell east of its cell: its plate laid at its middle less a sixteenth of a cell.
 	var entry: Dictionary = {"rim": rim, "c": [189.4375, -68.9375], "middle": [189.5, -69.0]}
 	var plate: Dictionary = PlateRim.plate_from(entry, Vector2(189.0, -69.0))
 	check((plate["c"] as Vector2).is_equal_approx(Vector2(-1.0, 1.0)), "The plate's centre is read from the room's middle: %s" % plate["c"])
@@ -18,22 +17,18 @@ func run() -> void:
 	check((plain["c"] as Vector2).is_equal_approx(Vector2(4.0, 0.0)), "Without the bake's middle, from the layout's centre: %s" % plain["c"])
 	check((PlateRim.plate_from({}, Vector2.ZERO)["c"] as Vector2) == Vector2.ZERO, "No entry: the stub plate at the middle")
 
-	# A plate of radius 1 with a way standing at its middle: no clear spot on it, so the nearest clear one of the room.
 	var small: Dictionary = PlateRim.plate_from({"rim": rim.map(func(_r: Variant) -> float: return 1.0), "c": [0.0, 0.0]}, Vector2.ZERO)
 	var kept: Array[Rect2] = [Rect2(-1.0, -1.0, 2.0, 2.0)]
 	var clear: Vector2 = RoomSpots.clear_of_ways(Vector2.ZERO, small, kept)
 	check(RoomSpots.spot_clear(clear, kept), "A plate too small for a clear spot: the spot keeps off the way's floor, at %s" % clear)
 	check(clear.length() < Grid.SIZE * 0.5, "and stays in the room: %s" % clear)
 
-	# A way over the ground across the room's middle, east to west: a plain piece's floor, and a hand's model's.
 	var route := PackedVector3Array([Vector3(-6.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0)])
 	var narrow: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {}})
 	var wide: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {"model": "stair_marble"}})
 	check(narrow.size() == 1 and narrow[0].size.y < WayShape.model_widest(), "A plain piece keeps its own width clear: %s" % [narrow])
 	check(wide.size() == 1 and wide[0].size.y >= WayShape.model_widest(), "A hand's stair model keeps its widest clear: %s" % [wide])
 
-	# With no land holding the room (no layout here) and no way, a body walking in stands where it walked (a road's walk-in keeps its
-	# line: roads_smoke); a way's floor it walked onto it always leaves (RoomArea.walked_in(); the plate only where the land drops).
 	var away: Vector3 = RoomArea.walked_in(null, {}, "1", Vector3(0.0, 0.0, -3.0))
 	check(away.is_equal_approx(Vector3(0.0, 0.0, -3.0)), "With no land holding it and no way, it stands where it walked: %s" % away)
 	var places: Dictionary = {"exit:up": {"at": [0.0, 0.0], "facing": 0.0}}
@@ -41,8 +36,6 @@ func run() -> void:
 	check(RoomSpots.spot_clear(Vector2(walked.x, -walked.z), RoomSpots.ways_kept(places, ["up", "down"])),
 		"A body walking in onto a way's floor stops off it: %s" % walked)
 
-	# A way down to a room beside, whose way up leads elsewhere and whose north side leads back (MAPEDIT.924: 4732 down to
-	# 17756, whose up is 4733): the body comes in by that side, not out of the other way.
 	var map := MapCatalogue.new()
 	for room: Array in [["1", Vector3i(0, 0, 0), {"down": "2"}], ["2", Vector3i(0, -1, 0), {"north": "1", "up": "3"}],
 			["3", Vector3i(1, 0, 0), {"down": "2"}], ["4", Vector3i(0, -2, 0), {"up": "2"}]]:
@@ -55,7 +48,6 @@ func run() -> void:
 	check(FarWays.way_back(map, "1", "down", "2") == "north", "Down to a room whose way up leads elsewhere: in by the side that leads back")
 	check(FarWays.way_back(map, "3", "down", "2") == "up", "Down to a room whose way up leads back: out of that way")
 	check(FarWays.way_back(map, "2", "north", "1") == "south", "A step along a side keeps the opposite side")
-	# A spot inside a drawn solid (a stair model, a bush) is not free; over it or under its foot band it is (StandClear.is_free()).
 	var stair: Array[AABB] = [AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, 2.0, 2.0))]
 	check(not StandClear.is_free(stair, Vector3(0.5, 0.0, 0.0)), "A body in a stair model's box is not free")
 	check(StandClear.is_free(stair, Vector3(2.0, 0.0, 0.0)), "A body a width off it is")

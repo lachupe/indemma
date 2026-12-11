@@ -454,8 +454,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				return
 			var appearance: Dictionary = look.call(name, line)
 			var kind: String = str(appearance.get("archetype", ""))
-			# A name that says no people (a trade, or nothing the catalogue reads: Guthblug the Foreman) is of the race the
-			# mob database files the mob under, or else of the area's people: an orc foreman in an orcs' mine.
 			var kind_from: String = ""
 			if kind in TRADE_KINDS:
 				var race: String = str(races.get(filed, ""))
@@ -493,7 +491,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 					counts["lines_matched"] += 1
 					var name: String = str(names.get(filed, ""))
 					if name.is_empty() or MobDatabase.is_line(filed) and by_name.get(MobDatabase.key_of(name), "") != filed:
-						# A mob filed under its line alone: called what the line calls it.
 						var subject: String = subject_of(line)
 						if not subject.is_empty():
 							name = chars_name([subject])
@@ -514,7 +511,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 			if filed.is_empty() and not (notable.is_valid() and notable.call(mark, room_key)):
 				continue
 			add.call(str(names.get(filed, mark)) if not filed.is_empty() else mark, "", "mark", "the map's MOB mark \"%s\"" % mark, filed, "", 1)
-		# The room's reading, where nothing so far put a mob in it: who it says stands in the room itself.
 		var read: Dictionary = readings.get(OverlayKeys.stable_key(catalogue, id), {}) if not readings.is_empty() else {}
 		var vague: String = ""
 		for flag: String in VAGUE_FLAGS:
@@ -532,7 +528,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 					"guard" if role == "guard" else ("keeper" if role == "keeper" else ""), mini(int(seen[2]), ENTRY_MOST))
 			if not entries.is_empty() and not vague.is_empty():
 				flags_answered["reading"] = int(flags_answered.get("reading", 0)) + 1
-		# The flags: a keeper where none of the mobs found keeps the place, a rattlesnake, a cow.
 		var keeper: bool = false
 		var people: bool = false
 		for entry: Dictionary in entries:
@@ -544,7 +539,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 			if keeper:
 				break
 			if people:
-				# Someone stands there and nothing says the trade: the first person is the keeper (Vig the Dwarven smelter).
 				for entry: Dictionary in entries:
 					if str(entry["role"]) == "person":
 						entry["role"] = "keeper"
@@ -575,8 +569,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				if (rule[0] as RegEx).search(lower) != null:
 					add.call(of_people(str(rule[1]), area, room_name), "", "name", "the room's name \"%s\"" % room_name, "", str(rule[2]), int(rule[3]))
 					break
-		# A flag that says a mob to fight is there, and nothing says which: a guess from who uses the room, by its
-		# reading, or else from the area's people, where those are a traveller's foes.
 		if entries.is_empty():
 			var fight: String = ""
 			for flag: String in FIGHT_FLAGS:
@@ -595,7 +587,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				if flag in flags:
 					unanswered[flag] = int(unanswered.get(flag, 0)) + 1
 			continue
-		# A water room keeps its water creatures.
 		if catalogue.field(id, "terrain", "") in Vocab.terrain("water_and_under"):
 			var kept: Array[Dictionary] = []
 			for entry: Dictionary in entries:
@@ -644,7 +635,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 		counts["rooms_with_mobs"] += 1
 		counts["mobs"] += total
 		counts["entries"] += listed.size()
-	# The models wanted, by how many rooms want them: the kinds drawn as a silhouette or as another kind's body.
 	var missing: Array[Dictionary] = []
 	for kind: String in wanted:
 		var want: Dictionary = wanted[kind]

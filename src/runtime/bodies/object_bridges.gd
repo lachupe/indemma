@@ -41,7 +41,6 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 	if view.turn != 0 and variant not in ["ship_deck", "ferry_hull"]:   # (a whole cell's deck never turns: its arms would overlap)
 		build_turn(view, variant)
 		return
-	# A covered bridge: the deck the rest of its name says, under a roof on posts (build_bridge_cover()).
 	if variant.begins_with(COVERED):
 		var deck: String = variant.trim_prefix(COVERED).trim_prefix("_")
 		build_bridge(view, "" if deck == "hide" else deck)
@@ -54,8 +53,6 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		"silver", "gilded":
 			build_bridge_silver(view)
 		"iron":
-			# Dark iron with a grain and plates, as the stone bridge's stone is (deck_iron(), FIX.271: Iron Bridge 238, "Bridge is just
-			# gray": a flat colour in full sun read as an untextured slab)
 			var metal: Material = deck_iron()
 			view.box(Vector3(0, -0.15, 0), Vector3(DECK_LENGTH, 0.3, WayShape.deck_width()), deck_iron(true))
 			for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
@@ -86,7 +83,6 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 					view.cylinder(Vector3(x, 0.5, z), 0.02, 1.0, hemp)
 		"log", "fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
-			# Logs side by side, touching, as many as the deck's width holds (sixteen over the 12 it was).
 			var logs: int = maxi(2, int(round(WayShape.deck_width() / 0.8)))
 			var pitch: float = WayShape.deck_width() / logs
 			for i: int in range(logs):
@@ -94,31 +90,21 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 				log.rotation.z = PI / 2
 			for x: float in [-5.0, 5.0]:
 				view.box(Vector3(x, 0.05, 0), Vector3(0.25, 0.1, WayShape.deck_width()), view.material(Color(0.6, 0.52, 0.36)))
-		# A waterfront's deck (TODO FIX.73, MapProps.waterfront_item()): a pier, a dock or a landing of planks on pilings
-		# standing in the water, with no rail; a jetty of stone, a mole of dressed stone into the water.
 		"pier":
 			build_plank_deck(view, DECK_LENGTH, wide, LandCodecs.DECK_THICKNESS)
 			build_pilings(view, DECK_LENGTH, wide)
-		# An elven pier (MapProps.waterfront_item(), TODO FEAT.3): the plank deck on its pilings, edged along both long
-		# sides by sections of the elven jetty, their rails outwards.
 		"elven_pier":
 			build_plank_deck(view, DECK_LENGTH, wide, LandCodecs.DECK_THICKNESS)
 			build_pilings(view, DECK_LENGTH, wide)
 			view.elven_waterfront = true
 			for edge: float in [-1.0, 1.0]:
 				elven_sections(view, "Jetty", DECK_LENGTH, edge * (wide / 2 - ELVEN_JETTY_WIDTH / 2), 0.0 if edge > 0 else PI)
-		# A waterfront's deck by its words (FIX.73's second step, PropLooks.deck_look()): of logs on pilings ("A huge
-		# wooden dock, built from heavy logs"), and either in ruins, with gaps, tilted and sunken boards or logs and
-		# pilings gone ("ragged and rotten", "the first pilings of the dock have crumbled so that the dock floor is
-		# tilted", "rotten planks").
 		"pier_ruined":
 			build_ruined_planks(view, DECK_LENGTH, wide, LandCodecs.DECK_THICKNESS)
 			build_pilings(view, DECK_LENGTH, wide, true)
 		"pier_log", "pier_log_ruined":
 			build_log_deck(view, DECK_LENGTH, wide, variant.ends_with("_ruined"))
 			build_pilings(view, DECK_LENGTH, wide, variant.ends_with("_ruined"))
-		# A vessel's deck (TODO FIX.77, PropLooks.deck_look()): planks over the whole cell, and under its edges the hull's
-		# side, dark planking down into the water. Its bulwarks stand along the outboard sides (build_bulwark()).
 		"ship_deck":
 			build_plank_deck(view, DECK_LENGTH, DECK_LENGTH, LandCodecs.DECK_THICKNESS)
 			var hull: StandardMaterial3D = view.material(Color(0.24, 0.19, 0.14))
@@ -126,8 +112,6 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 				view.box(Vector3(0, -LandCodecs.DECK_THICKNESS - HULL_DEPTH / 2, z), Vector3(DECK_LENGTH, HULL_DEPTH, 0.2), hull)
 			for x: float in [-DECK_LENGTH / 2 + 0.1, DECK_LENGTH / 2 - 0.1]:
 				view.box(Vector3(x, -LandCodecs.DECK_THICKNESS - HULL_DEPTH / 2, 0), Vector3(0.2, HULL_DEPTH, DECK_LENGTH), hull)
-		# A ferry (TODO FIX.113, the user's answer of 2026-10-15: "a hull about 4 wide by 10 long in the river channel,
-		# short gangplanks to both banks, water showing on both sides"): build_ferry_hull().
 		"ferry_hull":
 			build_ferry_hull(view)
 		"jetty":
@@ -163,14 +147,11 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var long: float = DECK_LENGTH / 2.0 + half
 	var short: float = DECK_LENGTH / 2.0 - half
 	var turn: float = float(view.turn)
-	# The long arm: from -8 to the far side of the turn, open over the turn on the side the short arm leaves.
 	var middle: float = -DECK_LENGTH / 2.0 + long / 2.0
 	var stretch: float = long / DECK_LENGTH
 	build_arm(view, look, Vector3(middle, 0, 0), 0.0, stretch,
 		[Vector3((-half - middle) / stretch, (half - middle) / stretch, turn)])
-	# The short arm: from the turn's edge out to the room's.
 	build_arm(view, look, Vector3(0, 0, turn * (half + short / 2.0)), -turn * PI / 2.0, short / DECK_LENGTH, [])
-	# The outside of the corner, across the long arm's far end.
 	if look in ["stone", "marble", "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
 		if look != "stone_bare":
 			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_stone(look == "marble"))
@@ -235,7 +216,6 @@ static func build_placeholder(view: RoomObjectView, variant: String) -> void:
 		"plank_ruined":
 			build_ruined_planks(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
 			for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
-				# What is left of a rail: a post here and there, leaning, no rail along them.
 				for x: float in edge_posts(view, z, [-7.7, -3.1, 2.3, 6.9]):
 					var post: MeshInstance3D = view.box(Vector3(x, 0.45, z), Vector3(0.16, 0.9, 0.16), view.material(Color(0.3, 0.26, 0.21)))
 					post.rotation.x = 0.18 * (1.0 if ruin_pick(int(x * 10.0), 2) == 0 else -1.0)
@@ -313,13 +293,11 @@ static func build_arch_under(view: RoomObjectView, surface: Material, spring: fl
 	for i: int in range(slices):
 		var x: float = -DECK_LENGTH / 2 + DECK_LENGTH * (i + 0.5) / slices
 		var t: float = absf(x) / (DECK_LENGTH / 2)
-		# A segmental arch's soffit: shallow over the middle, falling fast towards the ends.
 		var soffit: float = crown + (spring - crown) * (1.0 - sqrt(maxf(1.0 - t * t, 0.0)))
 		if absf(x) < MIDDLE_HALF:
 			soffit = minf(soffit, MIDDLE_DEPTH)
 		var top: float = 0.4
 		view.box(Vector3(x, -(top + soffit) / 2, 0), Vector3(DECK_LENGTH / slices + 0.02, soffit - top, WayShape.deck_width() - 0.1), surface)
-	# The ring of voussoirs on either face, a shade darker, just proud of it.
 	var ring: Material = Palette.shade(null, Color(0.36, 0.36, 0.34), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	for z: float in [-WayShape.deck_width() / 2 + 0.02, WayShape.deck_width() / 2 - 0.02]:
 		for i: int in range(slices):
@@ -414,43 +392,30 @@ const NATURAL_STEPS: int = 36
 const NATURAL_ACROSS: int = 8
 
 static func build_bridge_natural(view: RoomObjectView, turfed: bool = false) -> void:
-	# A rough slab of the land's own rock (D4, the user, 2026-10-17: "a rough granite slab ... uneven top and broken edges, no
-	# rails, thicker in the middle, its ends merging into the rock of both banks"): the cliffs' rock look, no turf. Thick at the
-	# crown, thinner towards the banks, and at each end it flares down into the bank's rock.
-	# Where the words give it grass and flowers on top ("Natural rock arch twenty feet wide, grass and flowers on top", 17898), a
-	# crown of turf stays; else bare rock.
 	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed \
 		else Palette.shade(null, Color(0.50, 0.48, 0.44), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	var rock: Material = Palette.shade(null, Color(0.42, 0.40, 0.36), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	var half_deck: float = WayShape.deck_width() / 2.0
 	var reach: float = DECK_LENGTH / 2.0 + NATURAL_REACH
-	# Each cross-section is one closed ring in the prop's (z, y): its top from the near edge to the far one (NATURAL_ACROSS + 1
-	# points), then down the far side, back along the underside and up the near side. Neighbouring rings are joined all round
-	# and the two end rings are capped, so the slab is a closed solid: from no side does anything show through it.
 	var rings: Array[PackedVector2Array] = []
 	var xs := PackedFloat32Array()
 	for i: int in range(NATURAL_STEPS + 1):
 		var x: float = -reach + 2.0 * reach * i / NATURAL_STEPS
 		xs.append(x)
 		var t: float = clampf(absf(x) / (DECK_LENGTH / 2.0), 0.0, 1.0)
-		# How far past the deck's end, into the bank: 0 on the deck, 1 at the slab's end.
 		var past: float = clampf((absf(x) - DECK_LENGTH / 2.0) / NATURAL_REACH, 0.0, 1.0)
-		# On the deck its top is the floor's level; past the deck's end it goes down into the bank, NATURAL_SINK under it.
 		var top: float = -NATURAL_SINK * smoothstep(0.0, 1.0, past)
-		# Broken edges: the sides wander and bite, but only outwards of the deck's edge, and widen where they meet the banks.
 		var spread: float = smoothstep(0.75, 1.0, t)
 		var near: float = half_deck + NATURAL_WANDER * rock_noise(x * 0.31, 1.7) + 0.3 * maxf(rock_noise(x * 0.9, 3.1) - 0.5, 0.0) \
 			+ NATURAL_FLARE * spread
 		var far: float = half_deck + NATURAL_WANDER * rock_noise(x * 0.31, 8.3) + 0.3 * maxf(rock_noise(x * 0.9, 7.7) - 0.5, 0.0) \
 			+ NATURAL_FLARE * spread
-		# Thickest at the crown (the middle), thin in between, and flaring down into the banks' rock at both ends.
 		var bottom: float = -(0.55 + 1.5 * (1.0 - t * t)) - 3.2 * smoothstep(0.8, 1.0, t) - 0.35 * rock_noise(x * 0.5, 4.2) - 0.8 * past
 		var ring := PackedVector2Array()
 		for j: int in range(NATURAL_ACROSS + 1):
 			var s: float = float(j) / NATURAL_ACROSS
 			var z: float = lerpf(-near, far, s)
 			var edge: float = absf(s - 0.5) * 2.0
-			# An uneven top, the edges chipped down; on the deck's own width it stays within 0.1 of the floor's level.
 			var chip: float = 0.12 * smoothstep(0.85, 1.0, edge) * (0.5 + rock_noise(x * 0.6, z * 0.4)) if absf(z) > half_deck else 0.0
 			ring.append(Vector2(z, minf(top + 0.16 * (rock_noise(x * 0.9, z * 0.9) - 0.5), 0.08) - chip))
 		var height: float = top - bottom
@@ -578,7 +543,6 @@ static func build_bridge_cover(view: RoomObjectView, deck: String) -> void:
 				for x: float in edge_posts(view, z, COVER_POSTS):
 					view.cylinder(Vector3(x, COVER_EAVE / 2, z), 0.24, COVER_EAVE, column)
 					view.box(Vector3(x, COVER_EAVE - 0.12, z), Vector3(0.62, 0.24, 0.62), column)
-			# A shallow vault across the deck, in strips along it: a circle's arc from eave to eave, 1.3 high.
 			var tile: Material = Palette.shade(null, Color(0.86, 0.85, 0.82), Palette.SATURATION, 0.0, Palette.DETAIL_SLATE)
 			var half: float = WayShape.deck_width() / 2 - COVER_INSET - 0.1
 			var rise: float = 1.3

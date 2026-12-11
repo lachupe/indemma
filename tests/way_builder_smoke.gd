@@ -54,7 +54,6 @@ func timber_of(node: Node3D) -> MeshInstance3D:
 func ladder() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
-	# A profile up a face of 4 (points 1..2), climbed by a ladder in a built place (no rock).
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 4.0, 0.6), Vector3(0.0, 4.0, -2.0)])
 	var ground: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), null, [], "ladder")
 	var timber: MeshInstance3D = timber_of(ground)

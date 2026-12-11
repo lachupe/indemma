@@ -164,27 +164,19 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				counts["side"] += 1
 				made.configure_portal(catalogue, overlay, way, window.buildings, Vector3i.ZERO)
 			if made.icon == null and GemStand.fronts(layout, id):
-				# A space whose front is a special place's gem (FEAT.287, the Dunlending camp south of 12998): the gem in its socket is
-				# the model (GemStand.stand()), LocalSpaceRoot draws no icon there.
 				counts["gem"] += 1
 				made.queue_free()
 				continue
 			if made.icon == null and BuildingFront.in_course(made):
-				# A gate of the land's own course (the bake's piece DoorLook.PIECE_COURSE, FIX.569: Birch Gate 10332 E): no model stands at
-				# the way, the side's fence or hedge hangs the gate (SidePieces), so it is drawn, by the side.
 				counts["course"] += 1
 				made.queue_free()
 				continue
 			if made.icon == null and bool(way["front"]) and not CaveMouth.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
-				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
-				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
 				made.queue_free()
 				continue
 			var house_door: String = str(BuildingFront.of(catalogue, way).get("with", ""))
 			if made.icon == null and not house_door.is_empty():
-				# A door of one house (ADR 0163, bake/planes/building_fronts.py house_of()): the house's one model stands at the front its row names
-				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
 				var house: Dictionary = BuildingFront.of(catalogue, {"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
 				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
 					counts["one_house"] += 1
@@ -194,8 +186,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				continue
 			var word: String = str(CaveMouth.drawn_of(catalogue, made.record, way).get("drawn", ""))
 			if (made.icon == null or made.icon.pieces.is_empty()) and word in ["fall_opening", "none"]:
-				# the bake's word (fact wayin.drawn): the waterfall draws the way in (its falling water and the opening behind it), or
-				# nothing stands by the bake's reason (tests/test_wayin_drawn.py holds the reasons to their closed list)
 				counts["by_word"] += 1
 				made.queue_free()
 				continue
@@ -210,15 +200,9 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				var placed: Transform3D = made.transform * made.icon.transform
 				var box: AABB = ModelFooting.bounds(made.icon)
 				var over: float = ModelFloat.air(made, Vector3i.ZERO)
-				# Its front, the door's side (a model faces -Z, the room it is entered from): open, not under the land. A cave's hill
-				# behind it is set into the slope on purpose, so only the front is asked.
 				var front: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.position.z + 0.6)
-				# Its base at its front: the bottom of a model that stands level, the draped one's at the land there (FIX.308).
 				var base: float = NAN
 				if str(made.icon.get_meta(CaveMouth.MOUTH, "")) == "hole" and made.icon.has_meta(CaveMouth.CENTRE) and not bool(made.record.get("inside", false)):
-					# A cave whose baked mouth is a `hole` (a true way down or a hand's pick; FIX.422)
-					# has no door in a face: its way in is the funnel, and its rim sits on the land under the funnel's middle, the funnel
-					# itself under it. Read there, against the rim.
 					front = placed * (made.icon.get_meta(CaveMouth.CENTRE) as Vector3)
 					base = front.y
 				else:
@@ -228,7 +212,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 					floating.append("%s over %.2f" % [label, over])
 				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way) in CaveMouth.SEATED
 				if seated:
-					# A seated mouth: open before its front, a face behind its pocket (E16); never the old read inside the recess.
 					var door: Vector3 = placed * Vector3(0.0, 0.0, -OPEN_BEFORE)
 					var faced: float = INF
 					var behind: float = back_behind(CaveMouth.seat_of(catalogue, made.record, way))
@@ -240,7 +223,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 						open = maxf(open, 0.0)       # a room of water's threshold is its water (bake/planes/mouth_land.py pocket_fault(water), E20)
 					var tall: float = CaveMouth.CRAWL_SIZE.y if CaveMouth.crawl_of(catalogue, made.record, way) else PortalIcon.INSET_HEIGHT
 					if made.icon.has_meta(MouthFrame.BARE_HIGH):
-						# a bare opening is as high as the bake fitted it under its face, that face BARE_UNDER over its top
 						tall = float(made.icon.get_meta(MouthFrame.BARE_HIGH)) + MouthFrame.BARE_UNDER
 					var dip: float = open_behind(layout, made.icon, placed, base, tall)
 					if dip > 0.0 and not excepted.has("%s:%s" % [room, way["dir"]]):
@@ -270,7 +252,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	check(no_exit.is_empty(), "Every plain entrance is an exit of its room: %s" % [no_exit])
 	check(unknown(floating, FLOAT_KNOWN_TICKETS, "a portal entrance's model floats").is_empty(),
 		"No portal entrance's model floats over the ground (GroundHeight.at): %s" % [unknown(floating, FLOAT_KNOWN_TICKETS, "")])
-	# No model on storey 0 has its door's ground over its base.
 	var hard_buried: Array[String] = []
 	for line: String in buried:
 		var key: String = " ".join(line.split(" ").slice(0, 3))

@@ -760,7 +760,6 @@ static func build_drawbridge(view: RoomObjectView, variant: String) -> void:
 	var strap: StandardMaterial3D = view.material(Color(0.17, 0.18, 0.19), 0.85, 0, 0.6)
 	var half: float = WayShape.deck_width() / 2
 	var gate: float = ObjectBridges.DECK_LENGTH / 2
-	# The straps at the same shares of the deck's width at any width (4.2 and 1.4 off the middle of the 12 it was).
 	for share: float in [-0.35, -0.12, 0.12, 0.35]:
 		view.box(Vector3(0, ObjectBridges.UNDER_WALK / 2, share * WayShape.deck_width()), Vector3(ObjectBridges.DECK_LENGTH - 0.2, ObjectBridges.UNDER_WALK, 0.14), strap)
 	var hinge: MeshInstance3D = view.cylinder(Vector3(gate - 0.25, -0.08, 0), 0.12, WayShape.deck_width(), strap)

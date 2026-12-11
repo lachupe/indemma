@@ -124,7 +124,6 @@ func run() -> void:
 	var rows: Array[GroundPath] = GroundPath.rows(layout.room_rows)
 	check(rows.size() == 4, "four paths to paint, one a pair (the X, the W, the secret door's W, the steep one), not the river's: %d" % rows.size())
 
-	# The flag off: nothing painted, and the bytes are a base's with no paths.
 	var off: GroundRaster.Base = build(table, rows, false)
 	var bare: GroundRaster.Base = build(table, [], false)
 	check(marked(off).is_empty() and same_bytes(off, bare) and off.paths.is_empty(), "With the flag off no path is painted: %s" % [marked(off)])
@@ -133,7 +132,6 @@ func run() -> void:
 		any_road = any_road or byte != 0
 	check(not any_road, "and no road (the made-up rooms have none)")
 
-	# The flag on, Discovery mode off: every path's cells.
 	var on: GroundRaster.Base = build(table, rows, true)
 	var cells: Array[Vector2i] = marked(on)
 	cells.sort()
@@ -147,7 +145,6 @@ func run() -> void:
 		var index: int = at(on, cell)
 		check(on.grounds[index * 4] == 0 and on.grounds[index * 4 + 1] == 0 and on.grounds[index * 4 + 2] == 0 and on.ground_owner[index] == 0,
 			"%s: no room's colour, no owner" % cell)
-	# The X: (1, 0) in by its west side, out by its north; (1, 1) in by its south, out by its west into 101's east.
 	var first: int = at(on, Vector2i(1, 0))
 	var second: int = at(on, Vector2i(1, 1))
 	check(on.roads.slice(first * 4, first * 4 + 4) == PackedByteArray([trail, trail, 0, 0]),
@@ -160,8 +157,6 @@ func run() -> void:
 		and on.offsets[second * 4 + 3] == wanted[2] and on.offsets[second * 4] == wanted[3] and on.offsets[second * 4 + 1] == GroundRaster.OFFSET_ZERO,
 		"X's offsets are the record's crossings': %s %s, wanted %s" % [on.offsets.slice(first * 4, first * 4 + 4), on.offsets.slice(second * 4, second * 4 + 4), wanted])
 	check(on.offsets[first * 4 + 1] == on.offsets[second * 4 + 3], "the crossing between X's two cells is the same point from either")
-	# The offsets as a floor reads them: a north or south side's to the east, a west or east one's to the south.
-	# kept clear of the corners as the floors' arms are (PathRecord.offset_on(): half the width and half a unit).
 	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - PathRecord.CORNER_CLEAR
 	var units: float = (on.offsets[first * 4] - GroundRaster.OFFSET_ZERO) / RoadOffsets.OFFSET_STEP
 	check(absf(units - clampf(-x.crossings[0].offset * Grid.SIZE, -reach, reach)) <= 0.5 / RoadOffsets.OFFSET_STEP + 0.0001,
@@ -170,7 +165,6 @@ func run() -> void:
 		and GroundModel.path_offset_byte(0, 0.5, width) == GroundRaster.OFFSET_ZERO - roundi(reach * RoadOffsets.OFFSET_STEP)
 		and GroundModel.path_offset_byte(2, 0.1, width) == GroundRaster.OFFSET_ZERO - roundi(1.6 * RoadOffsets.OFFSET_STEP),
 		"an offset at a corner is kept %.1f units off the middle; one well inside is taken as it is" % reach)
-	# The W: each crossing between its cells carried across, the same byte either side, the record's own.
 	var carried: bool = true
 	for k: int in range(1, 3):
 		var west_cell: int = at(on, w.cells[k - 1])
@@ -184,7 +178,6 @@ func run() -> void:
 		and on.offsets[at(on, w.cells[2]) * 4 + 2] == GroundModel.path_offset_byte(2, w.crossings[3].offset, width),
 		"and its first and last crossings, where the floors' arms of the two rooms meet it")
 
-	# Discovery: none until both rooms are entered; the secret door's once found too.
 	var seen: Dictionary = {}
 	var found_doors: Dictionary = {}
 	var none: GroundRaster.Base = build(table, rows, true, true, seen, found_doors)
@@ -195,8 +188,6 @@ func run() -> void:
 	shown.sort()
 	check(shown == [Vector2i(81, 0), Vector2i(82, 0), Vector2i(83, 0)],
 		"one room of the X entered, both of the W, the secret door not found: the W's cells alone: %s" % [shown])
-	# Taken in a discovery at a time: 101 entered, then the secret door found from the far side, then from the near.
-	# The course's door is the from room's exit (MapPresentation.path_shown() asks it alone, as the floors' arms do).
 	seen["101"] = true
 	some.tracking = true
 	check(some.show_paths(true, seen, found_doors) == 1, "101 entered shows the X")
@@ -214,7 +205,6 @@ func run() -> void:
 	check(some.show_paths(true, seen, found_doors) == 1 and some.show_paths(true, seen, found_doors) == 0,
 		"found from the side the course leaves by, the secret door's W shows, once")
 	var whole: GroundRaster.Base = build(table, rows, true, true, seen, found_doors)
-	# (The room 101 itself is not taken in here, as GroundDiscovery.add_discoveries() would: its own cell aside.)
 	check(some.roads == whole.roads and some.offsets == whole.offsets and marked(some) == marked(whole) and marked(whole).size() == 6,
 		"taken in a discovery at a time, the paths are those of a base worked out whole with the same knowledge")
 	check(some.dirty[GroundRaster.GROUNDS].has_area() and some.dirty[GroundRaster.ROADS].has_area()

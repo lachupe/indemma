@@ -301,9 +301,6 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if not error.is_empty():
 		return failure(error)
 	var loaded_ms: int = Time.get_ticks_msec() - started
-	# Step 4 first: the rules, as a load runs them (SpaceRulesLoad.derive() without its cache).
-	# S-18 keeps apart the spaces a hand names by the id found.json holds (SpaceRules.stored_apart_rooms()), as a load
-	# does: since FEAT.83's rekey every hand's line names a rule's space so. The tool reads no found layer with the others.
 	var held_found: Dictionary = overlay.found
 	var errors_found: Array[String] = []
 	overlay.found = FoundLayer.read(found_path, errors_found)
@@ -311,14 +308,12 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	overlay.found = held_found
 	rules.run()
 	var rules_ms: int = Time.get_ticks_msec() - started - loaded_ms
-	# Step 1: the keys. Today's ids as a file writes them.
 	var today: Dictionary = {}
 	for id: StringName in rules.entries:
 		today[str(id)] = portable_id(str(id))
 	var finds: Dictionary = {}
 	for id: StringName in rules.entries:
 		finds[today[str(id)]] = stored_space(rules.entries[id], today)
-	# Steps 2 and 3: the facts and the sky.
 	var facts_started: int = Time.get_ticks_msec()
 	var facts: Dictionary = {"sky": skies(), "masonry": masonries(), "maze": maze_rooms(), "aloft": aloft_rooms(),
 		"chamber": chambers()}
@@ -331,16 +326,11 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if first:
 		stored = FoundLayer.empty({"tool": TOOL})
 	var layers: Dictionary = written_layers()
-	# A hand's own ids (village:hobbiton) a new find must not take; an id a hand states over a rule's space is that
-	# space's, as it is today.
 	var reserved: Array = []
 	for name: Variant in layers:
 		for id: Variant in (layers[name] as Dictionary).get("spaces", {}):
 			if not finds.has(id) and not id in reserved:
 				reserved.append(id)
-	# A found file of schema 4 (FEAT.83's rekey, SpaceSchema): a new find keeps the id the rules minted from its name
-	# (SpaceRules.emit()) where nothing has taken it; else one
-	# minted again from its name past the ids taken. Every space is written in schema 4 as the rules hand it on.
 	var v4: bool = int(stored.get("schema", 0)) == OverlaySchema.SCHEMA
 	var mint: Callable = func(today: String, taken: Dictionary) -> String:
 		if not taken.has(today):
@@ -352,9 +342,6 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	carry_numbers(next["spaces"], stored.get("spaces", {}), layers)
 	var misnamed: Array[String] = apart_by_another_name(layers, matched)
 	next["facts"] = facts
-	# Step 5: the rule's moves, from the map laid out with the shipped layers as a load lays it out: the rules' spaces of
-	# this run under the ids the matcher just gave them (matched_rules()), which are the ids the file will hold and a
-	# hand's statement names.
 	var moves_started: int = Time.get_ticks_msec()
 	var five: bool = steps == "1-5"
 	var laid: LayoutPipeline.LayoutResult = null
@@ -369,8 +356,6 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		layers_said["layout_inputs"] = RoomPositions.inputs_fingerprint(overlay.data)
 	elif stored_layers.has("layout_inputs"):
 		layers_said["layout_inputs"] = str(stored_layers["layout_inputs"])
-	# What the placement answers (the `land` verb) read of the layers: every statement, kept here as `layers.placements`
-	# for `refresh`, which finds the folder found.json was made from by it. No land is read by a run.
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
 	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps})
@@ -388,9 +373,6 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if five:
 		problems.append_array(moves_check(next, laid))
 	var check_ms: int = Time.get_ticks_msec() - check_started
-	# Nothing to review, but the code, the shipped layers' statements or the map have changed since found.json was
-	# made (a change to the rules' files that finds the same spaces): the header is brought up to date, since no accept
-	# can do it with no entry to accept, and a load or found_fresh_smoke would otherwise call the file stale for ever.
 	var refreshed: bool = false
 	if entries.is_empty() and problems.is_empty() and not first and refresh_header:
 		var was: Dictionary = stored["found"]

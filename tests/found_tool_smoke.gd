@@ -50,13 +50,11 @@ func run() -> void:
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
 		"--dir=" + work])
 
-	# 1. The migration: everything added, under today's ids.
 	var first: Array = tool_run(["run"])
 	var answer: Dictionary = first[0]
 	var tool: FoundTool = first[1]
 	check(answer["code"] == FoundTool.DONE, "the first run is done: %s %s" % [answer["out"], answer["err"]])
 	var rules: SpaceRules = tool.rules
-	# FIX.563: a gzipped layer is skipped by rule, not parsed as text (no engine error), and the hand's layers still read.
 	var junk: String = dir + "/generated.json.gz"
 	AtomicFile.write_text(junk, "not json")
 	var with_gz := FoundTool.new()
@@ -79,7 +77,6 @@ func run() -> void:
 		today.append(OverlayKeys.portable_space_id(str(id), tool.catalogue))
 	today.sort()
 	check(ids == today, "every space is added under today's id, as a file writes it: %s against %s" % [ids, today])
-	# FEAT.83 step 4: an id is minted from the space's name and holds no room (DESIGN 2.4).
 	check(today.all(func(id: String) -> bool: return id.begins_with(SpaceIds.PREFIX) and not id.contains(":fp:") and not id.contains(":mume:")),
 		"every space's id is minted from its name, no room in it: %s" % [today])
 	var stored_first: Dictionary = FoundLayer.read(work + "/found.next.json", errors)
@@ -113,7 +110,6 @@ func run() -> void:
 	check(reviewed[0]["code"] == FoundTool.DONE and listed is Array and (listed as Array).size() == entries.size(), "review lists every entry")
 	check(tool_run(["accept"])[0]["code"] == FoundTool.USAGE, "accept with nothing named is a usage error")
 
-	# 2. Accept everything; the second run proposes nothing.
 	answer = tool_run(["accept", "--all"])[0]
 	check(answer["code"] == FoundTool.DONE, "accept --all is done: %s %s" % [answer["out"], answer["err"]])
 	var found: Dictionary = FoundLayer.read(found_path, errors)
@@ -125,7 +121,6 @@ func run() -> void:
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(work + "/found.diff.json") == "[]\n",
 		"a second run over what was accepted proposes nothing: %s" % FileAccess.get_file_as_string(work + "/found.diff.json"))
 
-	# 3. A hand changes found.json: a space out, one renamed, a sky added. The third run proposes them back.
 	var spaces: Array = (found["spaces"] as Dictionary).keys()
 	spaces.sort()
 	var taken: String = str(spaces[0])
@@ -153,7 +148,6 @@ func run() -> void:
 			if change["type"] == type:
 				return int(change["n"])
 		return -1
-	# A found.json changed since the run: refused.
 	var as_run: String = FileAccess.get_file_as_string(found_path)
 	AtomicFile.write_text(found_path, as_run.replace("Renamed by Hand", "Renamed Again"))
 	check(tool_run(["accept", number.call("sky")])[0]["code"] == FoundTool.REFUSED, "accept refuses a found.json changed since the run")
@@ -179,17 +173,13 @@ func run() -> void:
 	var next_sky: Variant = ((((FoundLayer.read(work + "/found.next.json", errors)).get("facts", {}) as Dictionary).get("sky", {})) as Dictionary).get(keyed)
 	check(OverlayIO.same(stored_sky, next_sky), "the sky accepted is the rule's: %s, %s" % [stored_sky, next_sky])
 
-	# 4. Status, and what later landings do.
 	answer = tool_run(["status"])[0]
 	check(answer["code"] == FoundTool.DONE and str(answer["out"]).contains("fresh"), "status says fresh: %s %s" % [answer["out"], answer["err"]])
 	check(tool_run(["run", "--steps=1-7"])[0]["code"] == FoundTool.REFUSED, "a step past 6 is refused")
-	# 5. The bake's input (landing 7).
 	var out_path: String = dir + "/rooms.json"
 	answer = tool_run(["bake-input", "--out=" + out_path])[0]
 	check(answer["code"] == FoundTool.DONE, "bake-input --out writes the bake's list: %s %s" % [answer["out"], answer["err"]])
 	var rooms_file: Variant = read_json(out_path)
-	# Its shape is data/schemas/bake_answer.json's, the one definition BakeAnswer.of() writes and bake/inputs/spaces.py reads
-	# (BakeAnswer.schema_problems()), never a list of keys kept here.
 	var shape: Array[String] = ["not a dictionary"]
 	if rooms_file is Dictionary:
 		shape = BakeAnswer.schema_problems(rooms_file)
@@ -211,7 +201,6 @@ func run() -> void:
 	check(same and section["map"] == "map.xml" and int(section["held"]) == int((rooms_file as Dictionary)["held"]),
 		"and holds what --out wrote")
 	check(not FileAccess.get_file_as_string(found_path).contains("\"layers\": \"\""), "a stamp is set")
-	# A found.json changed by hand (a space taken out), run and accepted: the stamp is cleared until bake-input runs again.
 	var edited: Dictionary = FoundLayer.read(found_path, errors)
 	var dropped: String = str((edited["spaces"] as Dictionary).keys()[0])
 	(edited["spaces"] as Dictionary).erase(dropped)
@@ -306,7 +295,6 @@ func refresh_leg(map_path: String) -> void:
 	check(tool_run(["accept", "--all"])[0]["code"] == FoundTool.DONE and tool_run(["bake-input"])[0]["code"] == FoundTool.DONE,
 		"a found.json of the refresh's own is made")
 	AtomicFile.write_text(since + "/refresh_spaces.json", empty_layer)
-	# A layer's room key of either kind is the room's, as found.json writes it.
 	var reader: FoundTool = tool_run(["status"])[1]
 	var both: Dictionary = {}
 	for id: Variant in reader.catalogue.rooms:
@@ -314,8 +302,6 @@ func refresh_leg(map_path: String) -> void:
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
 	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
-	# The first refresh after an accept brings the run's facts in (FIX.816: facts arrive by a run with nothing to review, never by an
-	# accept, check above); then nothing changed: nothing proposed, the file byte for byte as it was (FIX.932).
 	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
 	var read_errors: Array[String] = []
 	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("masonry"), "and it brought the run's facts in")
@@ -323,7 +309,6 @@ func refresh_leg(map_path: String) -> void:
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes and str(answer["out"]).contains("byte for byte as it was"),
 		"a refresh with nothing changed is done and leaves found.json byte for byte: %s %s" % [answer["out"], answer["err"]])
-	# A space stored under another id than today's: one that no space names as its parent.
 	var errors: Array[String] = []
 	var found: Dictionary = FoundLayer.read(found_path, errors)
 	var parents: Dictionary = {}
@@ -345,7 +330,6 @@ func refresh_leg(map_path: String) -> void:
 		and FileAccess.get_file_as_string(dir + "/refresh_work/found.diff.json") == "[]\n",
 		"the run keeps the stored id and proposes nothing: %s %s" % [ran[0]["out"], ran[0]["err"]])
 	check(tool_run(["bake-input"])[0]["code"] == FoundTool.DONE, "the bake's section is made for it")
-	# The hand turns the space down under its stored id.
 	var layer: Dictionary = OverlaySchema.empty()
 	layer["spaces"] = {kept_id: {"evidence": "the test's hand turns it down", "origin": "hand", "state": "rejected"}}
 	var rejecting: String = OverlayIO.layout(layer)
@@ -353,7 +337,6 @@ func refresh_leg(map_path: String) -> void:
 	ran = tool_run(["run"])
 	check(ran[0]["code"] == FoundTool.DONE and (ran[1] as FoundTool).problems.is_empty(),
 		"FIX.88: with a hand's rejection under a stored id that is not today's, the run passes its own checks: %s %s" % [ran[0]["out"], (ran[1] as FoundTool).problems])
-	# A dry run writes nothing; the refresh takes what the rejection explains and ends fresh.
 	bytes = FileAccess.get_file_as_string(found_path)
 	answer = tool_run(["refresh", "--since=" + since, "--dry-run"])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes and str(answer["out"]).contains("a dry run"),
@@ -371,7 +354,6 @@ func refresh_leg(map_path: String) -> void:
 	AtomicFile.write_text(since + "/refresh_spaces.json", rejecting)
 	answer = tool_run(["refresh", "--since=" + since])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes, "a second refresh changes nothing: %s" % [answer["out"]])
-	# An entry no layer's change explains: refused, the file as it was.
 	var gone: String = ""
 	for id: Variant in ids:
 		if gone.is_empty() and str(id) != today and not parents.has(str(id)):
@@ -383,13 +365,11 @@ func refresh_leg(map_path: String) -> void:
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("UNEXPLAINED") and str(answer["out"]).contains(gone)
 		and FileAccess.get_file_as_string(found_path) == bytes,
 		"an entry no change to a layer explains is refused, named, and found.json left as it was: %s" % [answer["out"]])
-	# A folder whose layers are not those found.json was made from explains nothing.
 	AtomicFile.write_text(other + "/refresh_spaces.json", empty_layer)
 	answer = tool_run(["refresh", "--since=" + other])[0]
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("are not those found.json was made from")
 		and FileAccess.get_file_as_string(found_path) == bytes,
 		"layers that are not those found.json was made from are refused as a base: %s" % [answer["out"]])
-	# Of several folders the one found.json was made from is taken.
 	answer = tool_run(["refresh", "--since=%s,%s" % [other, since], "--dry-run"])[0]
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("UNEXPLAINED") and not str(answer["out"]).contains("are not those"),
 		"of several folders the one found.json was made from is the base: %s" % [answer["out"]])

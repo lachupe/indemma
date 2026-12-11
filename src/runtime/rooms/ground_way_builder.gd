@@ -100,10 +100,8 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		return node
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# The timber of a ladder, a rope and its iron: a surface of its own, drawn as timber (WayMaterial.TIMBER).
 	var wood := SurfaceTool.new()
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# The ladders, rope ladders and ropes: the rooms' own (WayBuilder), in a timber surface of their own.
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	var rough := SurfaceTool.new()
 	rough.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -112,7 +110,6 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		"path":
 			stones(st, points, 0, points.size() - 1)
 		"steps":
-			# In a natural room (a `rock` given) the treads are cut in the face's rock, not laid in timber-toned stone; or rocks laid as steps.
 			if look == "boulders":
 				boulder_steps(rough, points, width)
 				roughed = true
@@ -149,7 +146,6 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 							climb(st, points, int(part[1]), int(part[2]), m)
 					_:
 						if piece == "ledge":
-							# A ledge's foot and head are the mountain's own: scree and stones, no laid treads.
 							scree(rough, points, int(part[1]), int(part[2]))
 							roughed = true
 						elif str(part[0]) == "steps":
@@ -167,10 +163,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		"rope":
 			var high: Vector3 = points[0] if points[0].y >= points[points.size() - 1].y else points[points.size() - 1]
 			var low: Vector3 = points[points.size() - 1] if high == points[0] else points[0]
-			# A rope ladder off a deck's edge: the rooms' rope ladder (RoomWaysBuilder.Mesher.rope_ladder()).
 			m.rope_ladder(high, Vector3(high.x, low.y, high.z))
-	# What the stone of the way is drawn in (WayMaterial, FIX.272): in natural rock the face's rock, so that a path's stones and a
-	# ledge's slab are the rock round them and not pale slabs laid on it; in a built place laid stone.
 	var stone: ShaderMaterial = WayMaterial.over(rock as ShaderMaterial, WayMaterial.ROCK) if rock is ShaderMaterial \
 		else WayMaterial.plain(Color.WHITE, WayMaterial.STONE)
 	if roughed:
@@ -192,7 +185,6 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		builder.generate_normals()
 		var mesh: ArrayMesh = GpuReadback.made(builder)
 		if builder == wood and m.timber_used:
-			# The rooms' ladders and ropes as a surface of the same timber (their own normals, not smoothed with the pins').
 			GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(GpuReadback.made(m.timber), 0))
 		if mesh.get_surface_count() == 0:
 			continue
@@ -334,7 +326,6 @@ static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
 		[-(WayShape.ledge_into() + 0.7), -0.9]]
 	var points: Array[Vector3] = []
 	for k: int in range(shape.size()):
-		# Broken off its place: more on the rock's sides than on the tread, most on the outer face under the lip.
 		var rough: float = 0.06 if k >= 3 and k <= 7 else (0.28 if k <= 1 else 0.18)
 		var x: float = float(shape[k][0]) + (hashed(along * 7.3 + k, 31.0) - 0.5) * 2.0 * rough
 		var y: float = float(shape[k][1]) + (hashed(along * 5.1 + k, 37.0) - 0.5) * 2.0 * rough
@@ -864,14 +855,11 @@ static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3A
 	var width: float = minf(run * across / model_run, WayShape.model_widest()) if hand else WayShape.width()
 	var along_x: bool = str(way.get("run_axis", "z")) == "x"
 	var toward: float = float(way.get("rise_toward", 1.0))
-	# Basis(UP, φ) takes +X to (cos φ, 0, -sin φ): -90° brings +X to +Z, 90° brings -X there, 180° turns -Z to +Z: the model rising
-	# along +Z, then +Z turned to the way's line, foot to head.
 	var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 	var basis: Basis = Basis(Vector3.UP, atan2(along.x, along.z)) \
 		* Basis.from_scale(Vector3(width / across, maxf(rise, 0.1) / NatureKit.height_of(piece), run / model_run)) \
 		* Basis(Vector3.UP, deg_to_rad(turn))
 	var box: AABB = Transform3D(basis, Vector3.ZERO) * mesh.get_aabb()
-	# Its box's foot side at the foot, its middle on the way's line, its base on the holder.
 	var middle := Vector3(along.x * 0.5, 0.0, along.z * 0.5)
 	var stair := MeshInstance3D.new()
 	stair.name = "StairModel"
