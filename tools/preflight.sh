@@ -21,8 +21,7 @@
 #      the land itself can still fail only in the bake: the rest risk. Its line names the world it ran on (the release's key, or data/world
 #      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
-#      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line: new code on the old world's
-#      files can be red where the bake is not (a new plan or edge format, new rooms, a hand frame whose land comes with the package).
+#      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
 # FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
 set -uo pipefail
@@ -93,11 +92,14 @@ for s in "${specs[@]+"${specs[@]}"}"; do
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
   fi
 done
-sides_code=0 sides_not_run=""
+sides_code=0 sides_not_run="" sides_layout=""
 [[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; }
 if [[ -z "$sides_pid" ]]; then :
 elif (( sides_code == 0 )); then
   grep '^sides: ' "$out/sides.log" | tail -n 3 | sed 's/^/preflight: /'
+elif (( sides_code == 3 )); then
+  sides_layout="layout changed: the side rules run in the bake"
+  grep -m 1 '^sides: LAYOUT CHANGED: ' "$out/sides.log" | sed 's/^/preflight: /'
 elif (( sides_code == 2 )); then
   sides_not_run="$(grep -m 1 '^sides: NOT RUN: ' "$out/sides.log" | sed 's/^sides: NOT RUN: //')"
   sides_not_run="${sides_not_run:-no reason said; $out/sides.log}"
@@ -121,6 +123,6 @@ else
   tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
 fi
 wall=$(( $(date +%s) - began ))
-notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}"
+notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}"
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"

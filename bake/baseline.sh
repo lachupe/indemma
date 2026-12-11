@@ -81,7 +81,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 ($(git log -1 --format=%s HEAD)). Used by \`bake/baseline.sh run|ref|check\` (docs/tasks/optimize/B0.md).
 
 - $(basename "$map"): a copy of $map (map.conf's map).
-- reading_facts.json: \`python3 tools/transform_facts.py --map=<the map> --out=reading_facts.json\` (the piece store, ADR 0256).
+- reading_facts.json: \`python3 -m bake.facts.transform_facts --map=<the map> --out=reading_facts.json\` (the piece store, ADR 0256).
 - settle_input.json and census_storyoff.json: \`INDEMMA_HEIGHTS=off ./run.sh --headless --no-header --script tools/found.gd -- --map=<the map> bake-input --out=bake_input.json --facts=settle_input.json --census=census_storyoff.json\` (the story off; one Godot start, BakeFacts).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout

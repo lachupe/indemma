@@ -672,9 +672,6 @@ func walk_ground(point: Vector3, view: EntityView) -> float:
 ## The window's count of the shaped rooms built, last seen by settle_heights().
 var _ground_version: int = -1
 
-## Stands everyone at rest on the ground again where it has changed under them since they were placed: a shaped room
-## built, rebuilt or let go (ShapedRooms.shaped_changed()) -- the room the crowd was put in built after it, a relayout
-## of the world, a room's scale or ground changed. A figure on the move is stood on the ground each step as it is.
 func settle_heights() -> void:
 	var version: int = ground_field().shaped_version()
 	if version == _ground_version:
@@ -688,6 +685,20 @@ func settle_heights() -> void:
 		var height: float = grounded(view.position).y
 		if absf(height - view.position.y) > 0.005:
 			view.rest_on(height)
+	settle_player(own)
+
+var stand_player: Callable = Callable()
+
+func settle_player(own: EntityView) -> void:
+	if player == null or not is_instance_valid(player) or not stand_player.is_valid():
+		return
+	var standing: EntityView = own if own != null else player
+	if not standing.is_inside_tree() or standing.moving():
+		return
+	var stood: Vector3 = stand_player.call(standing.global_position)
+	var height: float = parent_space(standing, stood).y
+	if absf(height - standing.position.y) > 0.005:
+		standing.rest_on(height)
 
 ## Lays the crowd out in MUME's order: those answering to one keyword kept together, in the order
 ## the first of each appears; on the floor (lay_floor()), or in the rings round a hand's crowd spot,

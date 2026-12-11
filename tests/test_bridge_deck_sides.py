@@ -10,7 +10,7 @@ import json
 import os
 import unittest
 
-from bake import side_small as sm
+from bake.side_pieces import side_small as sm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")

@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)  # the project, for bake/
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; world units in one map cell (the plates' `part`))
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; world units in one map cell (the plates' `part`))
 GATE_STANDOFF = 2.0   # units outside the gate the near gate view stands
 GATE_FAR = 8.0        # and the far one (an entering hut may stand 2-6 units off the palisade: the near eyes can be inside it)
 TOP_PITCH = 1.2       # radians of the top view (1.57 is straight down)

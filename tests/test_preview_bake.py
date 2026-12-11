@@ -4,6 +4,7 @@
     python3 -m unittest tests.test_preview_bake
 """
 # reads: world
+import fcntl
 import os
 import subprocess
 import sys
@@ -44,7 +45,7 @@ class PreviewBake(unittest.TestCase):
         out = self.tmp / "out"
         code, said = self.run_tool("--steps=edges,sides", "--then=side_draw", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("tools/edges_bake.sh", f"{out}/edges.json.gz", "bake.side_compose", "bake.side_pieces", f"{out}/side_pieces.bin",
+        for part in ("bake.edges.transform_edges", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
                      "tests/side_draw_smoke.gd", f"MUME_WORLD_FINE={out}", "preview.stamp", "DRY RUN"):
             self.assertIn(part, said)
         self.assertFalse(out.exists(), "a dry run writes nothing")
@@ -52,7 +53,7 @@ class PreviewBake(unittest.TestCase):
     def test_the_edge_step_never_runs_before_the_people_and_layout_steps(self):
         code, said = self.run_tool("--steps=edges", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        order = [said.index(part) for part in ("bake.transform_people", "bake.transform_layout_rooms", "tools/edges_bake.sh")]
+        order = [said.index(part) for part in ("bake.people.transform_people", "bake.layout_rooms.transform_layout_rooms", "bake.edges.transform_edges")]
         self.assertEqual(order, sorted(order), said)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
@@ -61,7 +62,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake/release.sh --run", said)
         self.assertIn("--no-verify", said)
-        self.assertNotIn("edges_bake.sh", said, "land includes the edges")
+        self.assertNotIn("bake.edges.transform_edges", said, "land includes the edges")
 
     def test_the_default_output_is_one_per_worktree_in_the_scratch(self):
         code, said = self.run_tool("--steps=sides", "--dry-run")
@@ -73,7 +74,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake: none", said)
         self.assertIn("tests/run_all.sh --tier=map", said)
-        self.assertNotIn("edges_bake.sh", said)
+        self.assertNotIn("bake.edges.transform_edges", said)
 
     def test_a_capture_is_planned_with_the_scratch_folder(self):
         out = self.tmp / "o"
@@ -97,7 +98,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 2, said)
         code, said = self.run_tool("--steps=edges,sides", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("tools/edges_bake.sh", "bake.coarse_bodies carry", "bake.side_pieces"):
+        for part in ("bake.edges.transform_edges", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces.side_pieces"):
             self.assertIn(part, said)
         for part in ("--rooms", "--whole", "edges_merge"):
             self.assertNotIn(part, said)
@@ -134,13 +135,20 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 5, said)
         self.assertIn("baked at 0000000", said)
 
+    def hold_package(self):
+        live = open(self.slots / "package.live", "a")
+        self.addCleanup(live.close)
+        fcntl.flock(live, fcntl.LOCK_EX)
+
     def test_a_running_package_is_yielded_to(self):
+        self.hold_package()
         (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
         code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
         self.assertEqual(code, 75, said)
         self.assertIn("packages first", said)
 
     def test_a_running_package_is_waited_for_with_nothing_locked(self):
+        self.hold_package()
         (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
         self.env["PREVIEW_PACKAGE_WAIT"] = "1"
         code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")

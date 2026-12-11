@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.noise import value_noise
+from bake.shared.noise import value_noise
 
 CELL = 8.0            # units of the buckets aprons are looked up in
 CREASE_WIDE = 0.6     # how far from a piece's foot its crease fades

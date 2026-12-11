@@ -22,9 +22,9 @@ import sys
 
 import numpy as np
 
-from bake import paths as store_paths
-from bake import world_io
-from bake.grid import FINE
+from bake.shared import paths as store_paths
+from bake.shared import world_io
+from bake.shared.grid import FINE
 
 RINGS = [(0, 1), (1, 2), (2, 4), (4, 8), (8, 16), (16, 32), (32, None)]
 FLOAT_TOLERANCES = (0.01, 0.001)

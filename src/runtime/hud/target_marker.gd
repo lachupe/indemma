@@ -118,7 +118,7 @@ func step() -> bool:
 	if view == null or not is_instance_valid(view) or not view.is_inside_tree() or not view.visible or view.fade >= GONE_FADE:
 		return false
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
+	if camera == null or get_viewport().disable_3d:
 		return false
 	var head: Vector3 = view.global_position + Vector3(0.0, view.figure_height() + LIFT, 0.0)
 	if camera.is_position_behind(head):

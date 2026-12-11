@@ -33,10 +33,10 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera by the placer, which reads the near levels (LandBake, Forward+ and Mobile with Land detail on) and the far levels (shipped, `FarLevelsWindow`) |
 | `src/shared/map/land_bind.gd` | `LandBind`: the one binder of the land producer's inputs, used by the game (`WorldTerrain`, `GroundTextures`, `LandPaint`) and by the bake's far harness |
 | `src/runtime/world/ground_field_window.gd`, `tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | The rings of tiles: the ground field's 3 x 3 (`GroundFieldWindow`, one tile a frame), the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`), both on the generic `TileRing`; `FarLevelsFile` reads the shipped parts |
-| `bake/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far_levels_file.py`, `bake/bc3.py` | The far step: the land producer drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
+| `bake/far/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far/far_levels_file.py`, `bake/shared/bc3.py` | The far step: the land producer drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
-| `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
-| `bake/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
+| `bake/surface/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
+| `bake/surface/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
 | `src/runtime/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
 | `src/runtime/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
 | `src/runtime/rooms/soil_skirt.gd` | `SoilSkirt`: the curtain of soil under a plate's edge |
@@ -104,7 +104,9 @@ another footprint as `GROUND` (`room_meets_foot()`, `feet_meet()`); its roads ar
 from the map layer only (`SkyRule`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `MapPresentation`), never a view.
 `MapTerrain` and `LocalSpaceRoot` keep forwarders.
 
-The land lies `TerrainFacts.LAND_UNDER` (0.3) under every plate. Where a plate's drawn edge stands more than
+The land lies `SurfaceRank.LAND_UNDER` (0.3) under every plate. Every other surface that may lie at a walked height has one
+rank of one step in `SurfaceRank` (FIX.796 step 4: `bake/surface_rank.py` owns the values, `tools/gen_surface_rank.py`
+writes `src/shared/map/height/surface_rank.gd`; read `SurfaceRank.offset(layer)`, never a private lift). Where a plate's drawn edge stands more than
 `SoilSkirt.EPSILON` over the ground across, the upper room hangs a **soil skirt** (`SoilSkirt`, built last in
 `build_map_room()` into the room's `Ground`): it follows the floor's drawn, wandering edge, reaches `FOOT` under the lower
 ground, fades from the ground's tint to earth and rock by vertex colour, and casts no shadow. Sides a face or a plinth
@@ -145,7 +147,7 @@ heights through `world_surface.gdshaderinc`.
 
 ## Road surfaces
 
-A way is drawn as what it is made of (FEAT.248). The bake decides, in the cover stage (`bake/road_surfaces.py`, rules in its header),
+A way is drawn as what it is made of (FEAT.248). The bake decides, in the cover stage (`bake/surface/road_surfaces.py`, rules in its header),
 each road room's surface (`cover_codecs.ROAD_SURFACES`: dirt, grassy, paved, cobbles, broken, white_stone, stony, gravel, rutted, sand,
 mud) and condition (kept, worn, overgrown, ruined): the land reading's lc-3 `road.surface`, else the ways' words through
 `data/vocab/road_words.json` (`ground.path` rows and the lc-3 quote; unmapped words counted in `cover.json`, never guessed), a street's
@@ -154,7 +156,7 @@ floor, the nearest along the road, the area's sure vote, the terrain's. They rid
 
 ### The land's ground field, far levels and baked inputs (PERF.62, piece A)
 
-The land's look is worked out from the ground field, not per pixel from `cover.bin`: `bake/cover_field.py` writes
+The land's look is worked out from the ground field, not per pixel from `cover.bin`: `bake/surface/cover_field.py` writes
 `ground_field.bin` (kinds and weights, states, bloom, accents a unit apart, in tiles of 16 x 16 cells) and the game keeps
 a ring of 3 x 3 tiles round the camera (`GroundFieldWindow`; at most three tiles a side reach any texel, so the ring
 never holds more). The producer reads it through `ground_field.gdshaderinc` (`texelFetch` on a `sampler2DArray`, four
@@ -207,7 +209,7 @@ onto the bridge. Its own MMapper cell is left to the minimap. found.json's `unde
 (`MapLayout.found_moves`). The river's dip and the banks' lift are the bake's heights.
 
 Rooms walked under a deck (the Great Causeway's 95762, 95761, 95760, 99350) stand on their own ground: the bake lets all the dry land
-of the deck's cell over their floor down to it (`bake/bridges_under.py` `open_under_decks()`), keeping a bank only where the deck's own
+of the deck's cell over their floor down to it (`bake/water/bridges_under.py` `open_under_decks()`), keeping a bank only where the deck's own
 end or a way up onto the land beside meets that side (FEAT.120). A way the map gives no road can carry a hand's track: a room's
 `trodden` (readings.json, per side the road style, said on either room of the way) draws it as a road of that style
 (`MapPresentation.road()`); under the causeway it is the trail between the spans' column pairs. A room draws one deck

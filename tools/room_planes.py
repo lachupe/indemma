@@ -5,7 +5,7 @@
 The planes-and-faces stage solved them a 35-cell tile at a time on the land the old solver left, holding the rooms an earlier tile
 had solved and the ring round the tile at the bake's floors: so the floors came out different by the bake's mode (17,603 rooms, up
 to 9.6, quick against release) and by the tiles' order, and a word fact between two rooms moved only the one that happened to be
-free. Here one least squares over every room, the bake's only plane solver (BAKE.11: the tiles hold its planes, bake/planes_region.py
+free. Here one least squares over every room, the bake's only plane solver (BAKE.11: the tiles hold its planes, bake/planes/planes_region.py
 planes_step), with none of that:
   - the prior: h toward the story solve's floor (the specs' f, the same in both modes), the tilt toward the coarse base's slope
     under the room (over about three cells);
@@ -35,13 +35,14 @@ import numpy as np
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule
-from bake import planes_faces as pf
-from bake import surface_bake as sb
-from bake import landform_field as lf
-from bake import solver
+from bake.shared import exit_rule
+from bake.planes import planes_faces as pf
+from bake.surface import surface_bake as sb
+from bake.surface import constraint_pieces
+from bake.land import landform_field as lf
+from bake.shared import solver
 import word_cliffs
-from bake.grid import TUNING
+from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
 W_STEP_STAY = float(TUNING["step_stay"])   # the lower room of an up/down step between neighbours keeps its floor: the
@@ -272,13 +273,13 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
 
 
 def story_orders(map_path, reading_path=None):
-    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares):
+    """The orders the story solve holds (bake.land.readings.exit_orders(), the one reader load_reading_facts() shares):
     the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
     the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
     or the readings' file; a fact naming a room not on the map is skipped."""
-    from bake import hand_layers
-    from bake.readings import exit_orders
-    reading = reading_path or os.path.join(hand_layers.WORLD, "reading_facts.json")
+    from bake.shared import hand_layer_files
+    from bake.land.readings import exit_orders
+    reading = reading_path or os.path.join(hand_layer_files.WORLD, "reading_facts.json")
     if not map_path or not os.path.exists(map_path) or not os.path.exists(reading):
         return []
     return exit_orders(map_path, reading)
@@ -300,10 +301,10 @@ def wall_freed(ineq, uppers):
 def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
     """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
-    from bake.common import Clock
+    from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
     rep = {}
-    C = sb.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
+    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
     clock.lap("build_constraints")
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})
@@ -369,12 +370,12 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             # carved its bed under the plate and the room's water stayed the lake's, its middle dry land over the water (height_invariants)
             f = (water_levels or {}).get(i, rooms[i]["f"]) if klass[i] == "water" else rooms[i]["f"]
             if bed:
-                f = p["f"]              # FEAT.287: a socket's bed (bake/socket_bed.py) pinned flat at its level; an atop room stands over it on the gem
+                f = p["f"]              # FEAT.287: a socket's bed (bake/sockets/socket_bed.py) pinned flat at its level; an atop room stands over it on the gem
             held[i] = (f, 0.0 if flat else p["tilt"][0], 0.0 if flat else p["tilt"][1])
     free = [i for i in ids if i not in held]
     col = {i: 3 * k for k, i in enumerate(free)}
     n = 3 * len(free)
-    # the portals' doors (bake/doors.py): the outward normal of each side a free room has a portal's door on
+    # the portals' doors (bake/edges/door_sites.py): the outward normal of each side a free room has a portal's door on
     door_normals = collections.defaultdict(set)
     for (i, letter) in (getattr(C, "portal_sides", None) or {}):
         if i in col:
@@ -617,7 +618,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
 
     def skipped_walk(pr, f_):
         """A side fact on a walked side holds only where it says so (`walked`); a hand set_in also on a climbed side (FIX.618 (a): MAPEDIT.951's
-        dale rims climb down into it, and the story orders them, bake/story.py set_in_across())."""
+        dale rims climb down into it, and the story orders them, bake/land/story.py set_in_across())."""
         if str(f_.get("basis", "")).startswith("set_in"):
             return pr["plain_walk"]
         return pr["walked"] and not f_.get("walked")
@@ -694,11 +695,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                         ineq.append((n_, u, -WALL_WALK, "agreed wall's walk", pf.FACT_INEQ_MOST))
     rep["side_facts"] = dict(sf)
     rep["agreed_walls"] = agreed
-    # FEAT.226: a hill's closed side to different land (bake/landform_field.py face_pairs()) is an abrupt face AT THE SIDE: the member's
+    # FEAT.226: a hill's closed side to different land (bake/land/landform_field.py face_pairs()) is an abrupt face AT THE SIDE: the member's
     # plane stands FACE_LEAST over the plane across where they meet, so no tilt of either softens it into a rise (489 Limestone Hills stood
     # 4 over 488 middle to middle and met it in a slope); never across a walk (an exit is walkable)
     # FEAT.227: a canyon's walled side (landform_field.canyon_pairs(): rim, member, depth) is NOT held at the side: the rim is the land as
-    # it stands, the wall is cut down from it (bake/canyon_planes.py); a row at the side tilted the rim's plane toward the slot (120663
+    # it stands, the wall is cut down from it (bake/planes/canyon_planes.py); a row at the side tilted the rim's plane toward the slot (120663
     # Secluded Hills fell 2.6 to its south door, its north side lifted over 120407). The wall the solve sank stands middle to middle below.
     side_ineq = []                              # (hi, lo, step, x, y, what): the side's middle
     for hi, lo, st, what in [(hi, lo, lf.FACE_LEAST, "hill face") for hi, lo in hill_faces]:
@@ -761,7 +762,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     extra[("face", hi, lo)] = (coef, st + 0.05 - k, 40.0 if old is None else min(old[2] * 4.0, pf.FACT_INEQ_MOST))
                     added = True
             # a room is level toward its portals' doors (round 3): its plane never rises toward a door's side, so the door's threshold,
-            # held at the room's floor (bake/doors.py hold()), meets the room's stand ring (8227's plane rose 1.5 to its west door)
+            # held at the room's floor (bake/edges/door_sites.py hold()), meets the room's stand ring (8227's plane rose 1.5 to its west door)
             # ... and never falls toward it more than DOOR_FALL at the side (FEAT.226: the hill faces' rows tilted 110231, 112982 and 112998
             # 1.6-2.8 down to their cave mouths' sides, the mouth's terrace a fill over the plate's edge, E15's `tilted`)
             for i, normals in sorted(door_normals.items()):
@@ -829,9 +830,9 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     planes, stepped = finish(x)
     rep["rivers_stepped"] = len(stepped)
     rep["rivers_stepped_most"] = round(max((held[i][0] - v for i, v in stepped.items()), default=0.0), 2)
-    # FIX.366: every room of a miniature at its space's level, built and held alike (bake/miniature_levels.py), after the planes of the rooms
+    # FIX.366: every room of a miniature at its space's level, built and held alike (bake/inputs/miniature_levels.py), after the planes of the rooms
     # round it, its front room's first; a land room and a room of water on its ground (fine.water_of_the_land()) keep their own floors
-    from bake import miniature_levels
+    from bake.inputs import miniature_levels
     clock.lap("solve")
     floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes,
                                                                      set(inputs.get("land_rooms") or ()) | set(inputs.get("water_of_the_land") or ()),
@@ -840,7 +841,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     clock.lap("miniature_levels")
     # the land outside slopes down to a space levelled away from it like any other join: a second solve, warm from the first, with every free
     # room of a space on its ground held at its level (flat, a heavy row each), so the free rooms beside re-solve around it. Held (built,
-    # water) rooms keep the plane the first solve gave; a room lifted off its ground floats and is not pinned (bake/miniature_levels.py)
+    # water) rooms keep the plane the first solve gave; a room lifted off its ground floats and is not pinned (bake/inputs/miniature_levels.py)
     pins = [i for i in floors if i in col and abs(floors[i] - planes[i][0]) > 1e-3]
     rep["level_pins"] = len(pins)
     if pins:
@@ -873,16 +874,16 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["miniature_levels"] = {"spaces": len(space_levels), "rooms": len(floors)}
     moved = np.array([planes[i][0] - rooms[i]["f"] for i in free]) if free else np.zeros(0)
     rep.update(rounds=rounds, cg=iters[-1] if iters else None, cg_iterations=sum(i for i, _ in iters), unmet=dict(unmet),
-               worst_unmet=sorted(worst, reverse=True)[:20], seconds=round(time.time() - t0, 1),
+               worst_unmet=sorted(worst, reverse=True)[:20],
                moved={"p50": round(float(np.percentile(np.abs(moved), 50)), 2) if len(moved) else 0,
                       "p99": round(float(np.percentile(np.abs(moved), 99)), 2) if len(moved) else 0,
                       "max": round(float(np.abs(moved).max()), 2) if len(moved) else 0})
     say("room planes: %d rounds, %d CG iterations (last residual %.1e), unmet %s, moved from the story's floors p50 %.2f p99 %.2f "
         "max %.2f, in %.0fs" % (rounds, rep["cg_iterations"], iters[-1][1] if iters else 0.0, dict(unmet), rep["moved"]["p50"],
-                                 rep["moved"]["p99"], rep["moved"]["max"], rep["seconds"]))
+                                 rep["moved"]["p99"], rep["moved"]["max"], time.time() - t0))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
-    # the planes leave the solve on their grids (ADR 0260, bake/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
+    # the planes leave the solve on their grids (ADR 0260, bake/shared/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
     # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
     keep_own = set(stepped) | set(floors)
     for i, (h, gx, gy) in list(planes.items()):

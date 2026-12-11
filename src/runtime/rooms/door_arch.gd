@@ -32,5 +32,5 @@ static func of(node: Node) -> DoorArch:
 		return null
 	return node.get_meta(META) as DoorArch
 
-## The pieces a way through a kit wall holds (bake/side_kits.py WAY_ROLES), by their file's name: the doorway, the rock's mouth, the open archway.
+## The pieces a way through a kit wall holds (bake/side_pieces/side_kits.py WAY_ROLES), by their file's name: the doorway, the rock's mouth, the open archway.
 const WAY_PIECES: Dictionary = {"gate": "gate", "gate-rock": "gate_rock", "gate-open": "gate_open"}

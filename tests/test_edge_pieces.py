@@ -1,13 +1,12 @@
-"""The edge table as pieces (bake/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: join(split(T)) is T's text byte for byte, for the
+"""The edge table as pieces (bake/edges/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: join(split(T)) is T's text byte for byte, for the
 base table and after every scripted edit (an edge's value changes, an edge removed, one inserted mid-order, a pair re-keyed into a
 one-face record plus a new pair, a door removed while its edge stays, a frame added or renamed, a room into and out of `world`, a model
-added); piece keys are room keys (`mume:` and `mm:` both), never a bare map id; an id with no room key stops the split; gz() is one gzip
-member with no name and mtime 0. Also the module the other edge tests import the made-up table and its edits from.
+added). Piece keys are room keys (`mume:` and `mm:` both), and an id with no room key stops the split. Other edge tests import the
+made-up table and its edits from this module.
 
     python3 -m unittest tests.test_edge_pieces
 """
 import copy
-import gzip
 import json
 import os
 import sys
@@ -15,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import edge_pieces as ep  # noqa: E402
+from bake.edges import edge_pieces as ep  # noqa: E402
 
 # MMapper id -> room key: rooms 1-4 have a server id, room 5 has none (`mm:`)
 KEYS = {1: "mume:101", 2: "mume:102", 3: "mume:103", 4: "mume:104", 5: "mm:5"}
@@ -169,14 +168,6 @@ class EdgePiecesTest(unittest.TestCase):
         table = base_table()
         self.assertNotIn("counts", {key for _, key in ep.split(table, KEYS)})
         self.assertEqual(json.loads(ep.join(ep.split(table, KEYS), KEYS))["counts"], {"open": 2, "opening": 1, "closed": 2, "vertical": 1})
-
-    def test_gz_is_one_plain_gzip_member(self):
-        data = ep.text(base_table())
-        packed = ep.gz(data)
-        self.assertEqual(packed[:10], bytes.fromhex("1f8b0800000000000003"))
-        self.assertEqual(gzip.decompress(packed), data)
-        self.assertEqual(ep.ungz(packed), data)
-
 
 if __name__ == "__main__":
     unittest.main()

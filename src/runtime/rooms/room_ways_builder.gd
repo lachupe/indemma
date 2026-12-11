@@ -32,9 +32,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var kind: String = str(anchor.get("way", "stairs"))
 	var material: String = str(anchor.get("way_material", ""))
 	var lining: String = WayMouth.lining(view)
-	anchor = anchor.duplicate()
-	anchor[WayMouth.FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
-	anchor[WayMouth.SEED] = WayMouth.seed_of(view.id, direction)
+	anchor = WayMouth.stamped(view, direction, anchor)
 	var family: String = "natural" if lining == "rock" or material == "rock" else "worked"
 	var kit: bool = lining != "earth" and WallKits.available(family) and CaveKit.mesh("wall", family) != null
 	var size: Vector2 = WayShape.size_of(anchor)
@@ -163,7 +161,7 @@ static func lining_tops(direction: String, anchor: Dictionary, ground: Callable,
 	var tops := PackedFloat32Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(corner.x, 0.0, corner.y))
-		tops.append(maxf(snappedf(float(ground.call(Vector2(at.x, at.z))) - floor_y, 0.05), 0.02))
+		tops.append(maxf(snappedf(float(ground.call(Vector2(at.x, at.z))) - floor_y, 0.05), SurfaceRank.offset(SurfaceRank.Layer.WELL)))
 	return tops
 
 static func view_ground(view: MapRoomView) -> Callable:
@@ -653,14 +651,16 @@ class Mesher:
 		var x1: float = cut.end.x
 		var z0: float = cut.position.y
 		var z1: float = cut.end.y
-		var t: PackedFloat32Array = tops if tops.size() == 4 else PackedFloat32Array([0.02, 0.02, 0.02, 0.02])
-		var bottom: float = -h if floored else -h - 0.05
+		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
+		var t: PackedFloat32Array = tops if tops.size() == 4 else PackedFloat32Array([well, well, well, well])
+		var bottom: float = -h if floored else -h - well
 		shaft_stuff = stuff
 		shaft_quad(Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3(x0, bottom, z1), Vector3(x0, bottom, z0), Vector3.RIGHT)
 		shaft_quad(Vector3(x1, t[1], z0), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x1, bottom, z0), Vector3.LEFT)
 		shaft_quad(Vector3(x0, t[0], z0), Vector3(x1, t[1], z0), Vector3(x1, bottom, z0), Vector3(x0, bottom, z0), Vector3.BACK)
 		shaft_quad(Vector3(x0, t[3], z1), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x0, bottom, z1), Vector3.FORWARD)
-		dark_quad(Vector3(x0, bottom + 0.02 * float(floored), z0), Vector3(x1, bottom + 0.02 * float(floored), z0), Vector3(x1, bottom + 0.02 * float(floored), z1), Vector3(x0, bottom + 0.02 * float(floored), z1))
+		var dark: float = bottom + well * float(floored)
+		dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
 		if rim:
 			edges += 1
 			var lip: float = 0.28

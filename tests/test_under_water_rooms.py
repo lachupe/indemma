@@ -12,9 +12,10 @@ import types
 
 import numpy as np
 
-from bake import fall_beds, fine
-from bake import miniature_levels as ml
-from bake import water_verdict
+from bake.water import fall_beds
+from bake.land import fine
+from bake.inputs import miniature_levels as ml
+from bake.water import water_verdict
 
 
 def room(terrain, x=0, y=0):

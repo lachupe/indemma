@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import footprint_levels as fl  # noqa: E402
+from bake.planes import footprint_levels as fl  # noqa: E402
 
 BOX = {"west": 0, "north": 0}
 
@@ -40,6 +40,10 @@ class FootprintLevels(unittest.TestCase):
     def test_the_front_room_meeting_it_openly_gives_its_floor(self):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 11.5).room("3", 2, 1, 30.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "1"})[:2], (10.0, "front open"))
+
+    def test_a_hands_ground_room_gives_its_floor_over_the_front_room(self):
+        w = World().room("1", 0, 0, 4.8).room("2", 1, 0, 8.4)
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "ground_room": "2"})[:2], (8.4, "ground room by hand"))
 
     def test_open_rooms_within_a_step_give_their_median_never_a_face(self):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 11.0).room("3", 2, 1, 12.0).room("4", -1, 1, 40.0, sides="FCFF", end=-28.0)

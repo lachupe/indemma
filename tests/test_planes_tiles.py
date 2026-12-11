@@ -1,4 +1,4 @@
-"""The planes-and-faces tiles' rules (bake/planes_faces.py, tools/planes_faces_stage.py), on made-up inputs (FIX.316):
+"""The planes-and-faces tiles' rules (bake/planes/planes_faces.py, tools/planes_faces_stage.py), on made-up inputs (FIX.316):
 
   - PS-4: a hand course's level in a tile is today's water along it, never the land (its carved bed) outside the tile's window, and
     nothing beyond the tile's reach changes it (the same bytes for any BAKE_JOBS);
@@ -7,15 +7,25 @@
 
     python3 -m unittest tests.test_planes_tiles
 """
-import os
+import gzip
+import itertools
+import json
+import pickle
 import sys
+import tempfile
+import time
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
-sys.path.insert(0, ROOT)
-from bake import planes_faces as pf  # noqa: E402
+from bake.edge_land import land_cells_step, side_banks
+from bake.planes import planes_faces as pf
+from bake.shared import map_seed, paths
+from bake.shared.world_io import WorldFolder
+from bake.surface import surface_bake, surface_io
+from tools import planes_faces_stage, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -39,7 +49,7 @@ class CourseLevels(unittest.TestCase):
 
     def test_nothing_beyond_the_reach_changes_it(self):
         far = self.fine.copy()
-        far[0:60, 18:23] = 3.0             # a far tile upstream carved (or not) before this one forked
+        far[0:60, 18:23] = 3.0
         far[0:60, :] = 3.0
         self.assertTrue(np.array_equal(self.levels_in(far), self.levels_in(self.fine)))
 
@@ -55,6 +65,88 @@ class TileBlend(unittest.TestCase):
         self.assertTrue((right[pf.BLEND:] == 0.0).all(), "nothing past BLEND points: %s" % right[pf.BLEND:pf.BLEND + 3])
         self.assertTrue((right[:pf.BLEND] > 0.0).all(), "the ease over BLEND points")
         self.assertTrue((w[:10 - pf.BLEND] == 0.0).all())
+
+
+class TileReport(unittest.TestCase):
+    def run_stage(self, root, tick, jobs):
+        root.mkdir()
+        map_path = root / "map"
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
+        seed_rooms = [map_seed.Room(map_seed.room_key(r["id"], ""), [
+            ("id", r["id"]), ("name", r["name"]), ("terrain", r["terrain"]), ("coord", f'{r["x"]} {r["y"]} 0')
+        ]) for r in rooms]
+        map_seed.write(map_path, map_seed.Seed([("type", "mmapper2xml"), ("version", "1.0.0")], seed_rooms, []))
+        statements = root / "statements.json"
+        statements.write_text("{}", encoding="utf-8")
+        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        inputs = surface_bake.synthetic(box, rooms)
+        inputs["ledges"] = []
+        inputs_path = root / "inputs.pkl"
+        inputs_path.write_bytes(pickle.dumps(inputs))
+        logs = []
+        scratch = root / "scratch"
+        scratch.mkdir()
+        with mock.patch.object(paths, "scratch", return_value=str(scratch)):
+            result = surface_bake.build(inputs, "quick", 1, logs.append)
+        result["water"]["document"]["checks"] = {}
+        surface = surface_io.write_surface(root, result, box, 2)
+        fine = result["fine"]
+        rows, cols = fine.shape
+        folder = WorldFolder(root)
+        classes = {"file": "classes.bin", "width": cols // 4, "height": rows // 4}
+        folder.put_raster(classes["file"], np.zeros((rows // 4, cols // 4, 4), dtype=np.uint8), 9)
+        meta = {"box": box, "surface": surface, "classes": classes,
+                "height": {"file": "height.bin", "texels_per_room": 2, "width": cols // 4, "height": rows // 4},
+                "height_fine": {"file": "height_fine.bin", "width": cols, "height": rows, "codec": "zstd"}}
+        folder.put_fine(fine, meta)
+        folder.dump("world.json", meta)
+        folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": {}})
+        folder.dump("front_stairs.json", {})
+        (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
+        knobs = {"PF_OUT": str(scratch), "PF_LAND_FEATURES": "off", "PF_SIDE_FACTS": "off", "PF_MASSIFS": "off",
+                 "MUME_BAKE_JOIN_CASE": "", "MUME_BAKE_SNAPSHOT_RUN": ""}
+        ticks = itertools.count(time.time(), tick)
+        with (mock.patch.dict("os.environ", knobs),
+              mock.patch.object(sys, "path", sys.path.copy()),
+              mock.patch.dict(sys.modules, {"side_kinds": side_kinds}),
+              mock.patch.object(side_kinds, "stage"),
+              mock.patch.object(paths, "scratch", return_value=str(scratch)),
+              mock.patch.object(time, "time", lambda: next(ticks)),
+              mock.patch.object(planes_faces_stage, "bake_jobs", return_value=jobs),
+              mock.patch.object(land_cells_step, "run", return_value={}),
+              mock.patch.object(side_banks, "run", return_value=0)):
+            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
+                                       str(root / "readings.json"), str(scratch), statements=str(statements))
+        return (root / "planes_faces.json").read_bytes(), logs
+
+    def test_the_written_report_is_equal_when_the_clock_ticks_at_different_rates(self):
+        with tempfile.TemporaryDirectory() as root:
+            first, first_log = self.run_stage(Path(root) / "first", 1.0, 1)
+            second, second_log = self.run_stage(Path(root) / "second", 50.0, 2)
+        report = json.loads(first)
+        self.assertEqual(report["failed"], [], report["tiles"])
+        self.assertEqual(len(report["tiles"]), 2)
+        self.assertTrue(report["face_kinds"]["written"])
+        self.assertTrue(report["planes"])
+
+        def keys(value):
+            if isinstance(value, dict):
+                for key, entry in value.items():
+                    yield key
+                    yield from keys(entry)
+            elif isinstance(value, list):
+                for entry in value:
+                    yield from keys(entry)
+
+        self.assertEqual([key for key in keys(report) if key in {"timing", "timings", "seconds"} or key.endswith("_seconds")], [])
+        self.assertEqual(first, second)
+        tile = report["tiles"][0]["key"]
+        first_tile, = (line for line in first_log if "clock tile " + tile in line)
+        second_tile, = (line for line in second_log if "clock tile " + tile in line)
+        self.assertIn("step faces", first_tile)
+        self.assertIn("step faces", second_tile)
+        self.assertNotEqual(first_tile, second_tile)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ waiters matched their own command line and hung for hours, others polled for a D
 
     python3 -m unittest tests.test_jobs_wait
 """
+import fcntl
 import os
 import signal
 import subprocess
@@ -95,6 +96,9 @@ class JobsWait(unittest.TestCase):
         pid = self.pid("package-s")
         self.addCleanup(lambda: os.kill(pid, signal.SIGTERM))
         start = open(f"/proc/{pid}/stat").read().rsplit(") ", 1)[1].split()[19]
+        live = open(slots / "package.live", "a")
+        self.addCleanup(live.close)
+        fcntl.flock(live, fcntl.LOCK_EX)
         (slots / "package").write_text(f"{pid} {start} s\n")
 
         def ticket(joined):

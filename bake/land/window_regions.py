@@ -1,0 +1,20 @@
+from bake.inputs import hand_layers
+from bake.land import landform_field, solve_regions
+from bake.land.handed_paths import handed_paths
+from bake.land.reads_before_windows import reads_before_windows
+from bake.land.story import overlay_ids
+from bake.land.window_leave import window_leave
+from bake.land.window_shared import window_shared
+
+
+def window_regions(ctx, rooms, body, solve):
+    """The solve's windows begun (solve_regions.Regions); with --tile-pieces each is this pass's own piece of the store, read back where
+    its key and its reads hold."""
+    args, kept = ctx.args, {}
+    step = solve_regions.step_of(args)
+    if step:
+        from bake.shared.store import Store, store_path
+        kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
+            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
+            hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
+    return solve_regions.Regions(solve, ctx, rooms, body, before=reads_before_windows(ctx), leave=window_leave(args), names=handed_paths(ctx), **kept)

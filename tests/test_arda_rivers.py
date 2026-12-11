@@ -1,4 +1,4 @@
-"""Rules of the far rivers' drawing (bake/arda_rivers.py): the width comes from the river's size and never from TYPE, a stream's line never
+"""Rules of the far rivers' drawing (bake/land/arda_rivers.py): the width comes from the river's size and never from TYPE, a stream's line never
 breaks at its thinnest, and the warp's inverse brings a point back."""
 import math
 import sys
@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from bake import arda_rivers as R  # noqa: E402
-from bake.warp import WarpGrid  # noqa: E402
+from bake.land import arda_rivers as R  # noqa: E402
+from bake.land.warp import WarpGrid  # noqa: E402
 
 BOX = {"west": 0, "east": 39, "south": 0, "north": 39}
 

@@ -250,6 +250,9 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
 
     def test_a_failed_check_other_than_the_tests_stops(self):
         self.assertEqual(self.accept(made_record(checks_failed=True)).returncode, 1)
+        named = self.accept(made_record(checks_failed=True, bad_checks=["json:tests/frame_pieces_ratchet.json"]))
+        self.assertEqual(named.returncode, 1)
+        self.assertIn("json:tests/frame_pieces_ratchet.json", named.stdout)
         record = made_record()
         self.assertEqual(self.accept(record | {"status": 1}).returncode, 1)
 

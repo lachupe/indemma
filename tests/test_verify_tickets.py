@@ -156,7 +156,7 @@ class PlanTest(Records):
         path.write_text(path.read_text() + "\n## Request picture\n\n<keep>/finds/request-pictures/MAPEDIT.1.webp (the "
                         "player's view when asking)\n")
         with mock.patch.dict("os.environ", {"MUME_KEEP": str(keep)}):
-            from bake import paths
+            from bake.shared import paths
             with mock.patch.object(paths, "keep", lambda: str(keep)):
                 verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
         brief = verify_tickets.judge(self.out)

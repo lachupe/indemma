@@ -36,7 +36,7 @@ STONES = {"ice": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Ice001", "Ice0
 def default_src():
     """keep/, where every stone's download folder lies (STONES)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import paths
+    from bake.shared import paths
     return paths.keep()
 
 

@@ -66,70 +66,89 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-from bake import reads  # noqa: E402
+from bake.shared import reads  # noqa: E402
 PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
-from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
-from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
+from bake.land import house_solve
+from bake.shared import keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
+from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
-from bake.fineio import read_fine, write_fine  # noqa: E402,F401
-from bake.doors import hold as doors_hold  # noqa: E402
-from bake.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB_MAX, FINE, FLAT_UNDER, SIDE_DIRS,  # noqa: E402,F401
+from bake.shared.fineio import read_fine, write_fine  # noqa: E402,F401
+from bake.edges.door_sites import hold as doors_hold  # noqa: E402
+from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB_MAX, FINE, FLAT_UNDER, SIDE_DIRS,  # noqa: E402,F401
                        SIDE_LETTERS, STEEP_MIN, STEP_MAX, _axis, cell_texels, cell_texels_of, fine_dims, fine_points,
                        rect_texels, rects_overlap, rects_touch)
-from bake.mapxml import default_map, read_map  # noqa: E402,F401
-from bake.noise import _lattice, _smoothstep, value_noise  # noqa: E402,F401
-from bake.shapefile import layer, read_dbf, read_shp  # noqa: E402,F401
-from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_SCALE, Lines, Points, SEA_STEPS,  # noqa: E402,F401
+from bake.shared.mapxml import default_map, read_map  # noqa: E402,F401
+from bake.shared.noise import _lattice, _smoothstep, value_noise  # noqa: E402,F401
+from bake.shared.shapefile import layer, read_dbf, read_shp  # noqa: E402,F401
+from bake.land.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_SCALE, Lines, Points, SEA_STEPS,  # noqa: E402,F401
                        ThinPlate, WarpGrid, crossing, fit_warp, kernel, mume_point, mume_rooms, named_lines, with_stand_cells, with_summit_cells,
                        solve_dense)
-from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
-from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
-from bake import arda_cache, arda_rivers, land_codecs, land_lay, miniature_levels  # noqa: E402
-from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
-from bake.rect_points import rect_of  # noqa: E402
-from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
+from bake.land.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
+from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
+from bake.land import land_lay
+from bake.land import arda_rivers
+from bake.land import arda_cache
+from bake.inputs import miniature_levels
+from bake.shared import land_codecs  # noqa: E402
+from bake.land import water_falls
+from bake.land import valleys
+from bake.land import land_pieces
+from bake.land import course_joins
+from bake.sockets import gem_fronts, gem_nodes
+from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
+from bake import bake_inputs  # noqa: E402
+from bake.inputs.rect_points import rect_of  # noqa: E402
+from bake.inputs.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
-from bake import game_rows, godot_variant, stage_clocks  # noqa: E402
-from bake.common import flow_order  # noqa: E402,F401
-from bake.ctx import configured_workers  # noqa: E402
-from bake.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
-from bake.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
+from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
+from bake.shared.common import flow_order  # noqa: E402,F401
+from bake.shared.ctx import configured_workers  # noqa: E402
+from bake.shared.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
+from bake.land.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
                                SEEN, UP_WORDS, channel_flows, corridor_cells, exit_edges, flat_clusters,
                                main_body, profile, river_fall, river_joins, river_profile, river_spread,
                                river_stretches, room_heights, slope_cues)
-from bake.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
+from bake.land.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
                             layer_settings, load_layer, load_relief, sign_of)
-from bake.relief_land import exit_verdict, raise_summits, relief_land, relief_land_kept  # noqa: E402,F401
-from bake.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
+from bake.land.relief_land import exit_verdict, raise_summits, relief_land, relief_land_kept  # noqa: E402,F401
+from bake.land.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
                            reading_pass, readings_settings)
-from bake.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
+from bake.land.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
                              solve_area, texel_runs, tie_rooms)
-from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, derived_coarse, fine_field,  # noqa: E402,F401
+from bake.land.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
-from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
-from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
-from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver  # noqa: E402
-from bake import sea_cliffs, solve_regions  # noqa: E402
-from bake.open_sides import hand_open_sides  # noqa: E402
-from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
+from bake.paint import paint_stage
+from bake.land import landform_field  # noqa: E402,F401
+from bake.surface import land_compile  # noqa: E402,F401
+from bake.surface.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
+from bake.land.fine_stage import fine_stage  # noqa: E402,F401
+from bake.land.read_stage import read_stage
+from bake.land.fit_stage import fit_stage
+from bake.land.solve_stage import solve_stage
+from bake.land.land_stage import land_stage
+from bake.land.room_land import room_land
+from bake.shared.world_io import derived_coarse  # noqa: E402,F401
+from bake import cave_shell
+from bake.side_pieces import side_compose
+from bake.side_pieces import side_pieces
+from bake.side_pieces import frame_land
+from bake.coarse_plan import coarse_bodies
+from bake.land import horns
+from bake.side_plan import side_hand
+from bake.inputs import hand_layers, hand_receipts
+from bake.shared import hand_layer_files
+from bake.shared import snapshots, solver  # noqa: E402
+from bake.land import solve_regions
+from bake.land import sea_cliffs  # noqa: E402
+from bake.side_plan.open_sides import hand_open_sides  # noqa: E402
+from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
-from bake.hand import (carve_rivers, course_texels,  # noqa: E402,F401
-                       flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers,
-                       planned_ledges, read_at_statements, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges,
-                       relist_rising, rivers_rising, stamp_hand_summits, water_floors)
-from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
-                        STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_LEVEL_TOLERANCE,
-                        STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STEP_DEFAULT, STORY_STOREY, STORY_TOLERANCE,
-                        STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES,
-                        ground_at, overlay_ids, read_elevation_entries,
-                        story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce,
-                        story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve,
-                        story_step, story_step_of, unstacked_pairs)
+from bake.land.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
+from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
+from bake.land.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
-
-CHANGED_TEXEL = 1e-6   # a room texel counts as moved by the layer only past this (m): the solve's last bits are float noise, and an exact != made them seeds of the areas' land (BAKE.21 noise chaos)
 
 @dataclasses.dataclass
 class BakeContext:
@@ -152,7 +171,7 @@ class BakeContext:
     paths: Any = None
     moved: Any = None
     shaped: Any = None
-    # fit: Arda bent to MUME's cells (arda: bake/arda_cache.py's entry: the warp, the heightmap small, level, ground and masks)
+    # fit: Arda bent to MUME's cells (arda: bake/land/arda_cache.py's entry: the warp, the heightmap small, level, ground and masks)
     arda: Any = None
     fit_report: Any = None
     box: Any = None
@@ -199,19 +218,6 @@ class BakeContext:
         self.stage_marks.append((name, time.monotonic())); stage_clocks.note_mark(name)  # noqa: E702
 
 
-def room_land(surface, box, texels, width):
-    """A room's texels in the coarse land `surface` (a list, read as it stands when called) and their mean: texels_of(room),
-    land_at(room)."""
-    def texels_of(room):
-        i0, j0 = (room["x"] - box["west"]) * texels, (box["north"] - room["y"]) * texels
-        return [(j0 + dj) * width + i0 + di for dj in range(texels) for di in range(texels)]
-
-    def land_at(room):
-        return sum(surface[index] for index in texels_of(room)) / (texels * texels)
-
-    return texels_of, land_at
-
-
 def main(argv=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
@@ -234,18 +240,20 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
-    parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
-    parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
+    parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
+    parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
-                        "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
+                        "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
     parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
-    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.transform_rooms`) wrote: every "
+    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.rooms.transform_rooms`) wrote: every "
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
+    parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
+                        "kept in OUT as shell_rooms.json for the frames' land (bake/side_pieces/frame_land.py)")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
-                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/way_records.py)")
+                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/ways/way_records.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
@@ -253,19 +261,19 @@ def argument_parser():
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
     parser.add_argument("--facts", default=os.path.join(PROJECT, "data", "world", "terrain_facts.json"))
-    parser.add_argument("--facts-hand", default=hand_layers.path_of("facts"))
+    parser.add_argument("--facts-hand", default=hand_layer_files.path_of("facts"))
     parser.add_argument("--relief", default=None, help="the relief reading an area with \"prior\": \"relief\" takes its rooms' heights from (default: the area's relief_file, data/world/relief.json)")
     parser.add_argument("--set", action="append", default=[], metavar="AREA.KEY=VALUE",
                         help="a setting of the knowledge layer for one area, for this run only (as bake.json's facts.areas.<area>.<key>): --set misty-block.prior=relief")
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")
     parser.add_argument("--readings", default=None, metavar="off|FILE",
                         help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'off', or the "
-                             "facts of tools/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
+                             "facts of bake/facts/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
                              "where bake.json's heights.readings.mode is off). Left out: bake.json's mode, with "
                              "data/world/reading_facts.json")
     parser.add_argument("--readings-set", action="append", default=[], metavar="KEY=VALUE",
                         help="a setting of heights.readings for this run only: --readings-set cap=4.6 --readings-set mode=stated")
-    parser.add_argument("--statements", default=hand_layers.path_of("heights"), help="the hand's height statements (SPEC section 5; default data/overlays/heights_hand.json)")
+    parser.add_argument("--statements", default=hand_layer_files.path_of("heights"), help="the hand's height statements (SPEC section 5; default data/overlays/heights_hand.json)")
     parser.add_argument("--no-story", action="store_true", help="do not enforce the ups and downs, the storeys and the statements (heights as the first solve leaves them): a trial to compare with")
     parser.add_argument("--story-shifts", default=None, metavar="FILE", help="what the land did to the rooms' floors in an earlier bake (the file --story-shifts-out writes): the story's inequalities allow for it")
     parser.add_argument("--story-shifts-out", default=None, metavar="FILE", help="write the rooms' floor shifts here (floor minus the solved height)")
@@ -281,10 +289,10 @@ def argument_parser():
     parser.add_argument("--surface-workers", type=int, default=None, metavar="N", help="processes for the surface's tiles (default: BAKE_WORKERS in machine.conf, else all cores)")
     parser.add_argument("--story-passes", type=int, default=1, metavar="N", help="bake N times, each allowing for the floor shifts of the one before (the rivers' carving moves a floor after the solve): N-1 trial passes that write nothing but the shifts, then the bake")
     parser.add_argument("--story-cache", default=None, metavar="DIR|off", help="--story-passes: keep the passes' floor shifts in DIR (default store_paths.cache(\"bake-story\")) by "
-                        "what they read and the code they run, and skip the passes when the key matches (bake/story_cache.py); off: run them every time")
+                        "what they read and the code they run, and skip the passes when the key matches (bake/shared/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
+                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
@@ -296,11 +304,12 @@ def argument_parser():
 def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
+    keys.require_map_lineage(args.map)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.manifest_only:
         write_twins(args.out)
-        return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
-    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
+        return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
+    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/land/landform_field.py
     if not args.story_shifts_only:
         hold_people(args)
         hold_front_stairs(args)
@@ -336,15 +345,15 @@ def bake(argv, made):
     ctx = BakeContext(args, story_shifts, planes_dump)
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
-                            inputs=manifest.input_sums(manifest_arguments(args))) if args.snapshots else None
+                            inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
 
 
 def hold_people(args):
-    """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
+    """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/inputs/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
     stage reads "no people"; whether it is current is bake/needs.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
-    from bake import folk
+    from bake.inputs import folk
     os.makedirs(args.out, exist_ok=True)
     people = folk.load_record(args.people)
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
@@ -381,10 +390,10 @@ def hold_front_stairs(args):
 
 
 def write_twins(out):
-    """The binary twins of OUT's JSON files the game reads (bake/godot_variant.py TWINNED, FEAT.519), written before each manifest so
+    """The binary twins of OUT's JSON files the game reads (bake/shared/godot_variant.py TWINNED, FEAT.519), written before each manifest so
     that the manifest names them: here every such file is final."""
     written = game_rows.write_all(out)
-    log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
+    log("  twins: %d binary twins of the game's JSON files (bake/shared/godot_variant.py)" % len(written))
 
 
 def shipped_edges(args):
@@ -392,13 +401,13 @@ def shipped_edges(args):
 
 
 def manifest_arguments(args):
-    """The arguments naming an input (manifest.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
-    named = {name: getattr(args, name, None) for name in manifest.ARGUMENT_INPUTS}
+    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
+    named = {name: getattr(args, name, None) for name in bake_inputs.ARGUMENT_INPUTS}
     return dict(named, arda=named.get("arda") or store_paths.arda(), readings=named.get("readings") or os.path.join(PROJECT, "data", "world", "reading_facts.json"))
 
 
 def run_stages(ctx, stages, run):
-    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/snapshots.py)."""
+    """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
     snapshots.ACTIVE = run
@@ -416,8 +425,8 @@ def run_stages(ctx, stages, run):
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
-        record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
-        log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
+        record = bake_inputs.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
+        log("  manifest: %d inputs, %d outputs, key %s (bake/shared/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
 
 
@@ -434,7 +443,7 @@ def bake_from(args, argv, made):
     asked = snapshots.same_flags(sys.argv[1:] if argv is None else argv)
     if said != asked:
         log("  warning: the snapshot was made with %s" % " ".join(said))
-    now_inputs = manifest.input_sums(manifest_arguments(args))
+    now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None
@@ -456,566 +465,6 @@ def bake_from(args, argv, made):
     return run_stages(ctx, STAGES[names.index(args.from_stage):], run)
 
 
-def read_stage(ctx):
-    """The recipe, the map's rooms, the local spaces and where the rooms of the world stand."""
-    args, started, mark = ctx.args, ctx.started, ctx.mark
-    with open(args.recipe) as handle:
-        recipe = json.load(handle)
-    root = args.arda or store_paths.arda()
-    dem_path = os.path.join(root, recipe["sources"]["dem"]["path"])
-    gis_root = os.path.join(root, recipe["sources"]["gis"]["path"])
-    for needed in (dem_path, os.path.join(gis_root, "Rivers.shp"), args.map):
-        if not os.path.exists(needed):
-            sys.exit("missing %s (see the sources in %s)" % (needed, args.recipe))
-    log("reading %s" % args.map)
-    rooms = read_map(args.map)
-    log("  %d rooms (%.0fs)" % (len(rooms), time.time() - started))
-    # the client's natural places (PlaceFloor, through bake_facts.gd: the rule's one owner, BAKE.5)
-    log("  %d natural places, the client's (--settle)" % attach_natural(rooms, args.settle))
-    # the rooms a hand stands a building model over (MapLayout.house_floor(), through bake_facts.gd; FIX.668): a pad in the land's surface
-    log("  %d house floors, the client's (--settle)" % attach_house_floors(rooms, args.settle))
-    # the rooms drawn as a deck over water (MapPresentation.waterfront_deck(), through bake_facts.gd; FIX.807: room.deck's one owner)
-    log("  %d deck rooms, the client's (--settle)" % attach_deck_fronts(rooms, args.settle))
-    # The rooms of every local space are drawn inside their own frame, which stands level on the land
-    # as a whole: they neither take the land's heights nor give it theirs. The rooms of the world stand
-    # where Indemma has them, which is where a hand or the client's rules moved them.
-    log("reading the local spaces and where the rooms stand (%s)" % (
-        "from %s" % args.spaces if args.spaces else "found.json's bake"))
-    spaces_source = {}
-    spaces, positions, rects = client_spaces(args.map, args.spaces, rooms, args.found, args.allow_stale_bake, spaces_source)
-    paths = bake_paths(args.spaces, args.found)
-    log("  %d trodden paths (%d rivers)" % (len(paths), sum(1 for p in paths if p["river"])))
-    moved = apply_positions(rooms, positions)
-    shaped = apply_rects(rooms, rects)
-    log("  %d rooms of the world stand elsewhere than on MMapper's grid, %d over more than their cell (%.0fs)" % (
-        moved, shaped, time.time() - started))
-    mark("read")
-    (ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.spaces_source, ctx.spaces, ctx.paths, ctx.moved, ctx.shaped) = (
-        recipe, dem_path, gis_root, rooms, spaces_source, spaces, paths, moved, shaped)
-
-
-def fit_stage(ctx):
-    """Arda's heightmap bent to MUME's cells (the warp, its scale and folds)."""
-    (args, started, recipe, dem_path, gis_root, rooms, mark) = (
-        ctx.args, ctx.started, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.mark)
-    log("fitting Arda to MUME's cells")
-    # The warp and Arda's pictures bent to the cells, made once per inputs (bake/arda_cache.py: the story passes and later
-    # bakes read them back)
-    box = recipe["box"]
-    cells = mmapper_cells(rooms)
-    # the named places on MMapper's cells (FIX.303), a hand summit's on its cell, a place drawn at a space's icon on the icon (FIX.307)
-    fitted = with_stand_cells(with_summit_cells(recipe, read_hand_summits(), horns.read_hand_horns()), cells, ctx.spaces)
-    arda, arda_source = arda_cache.prepared(cells, fitted, dem_path, gis_root, margin=24)
-    log("  Arda prepared (%s, key %s, %.0fs)" % ({"made": "made and kept", "memory": "kept in this process", "disk": "read from the cache"}[arda_source],
-                                                 arda["key"][:12], time.time() - started))
-    fit_report, grid = arda["fit_report"], arda["grid"]
-    fit_report["folds"] = grid.folds()
-    scales = []
-    for room in rooms.values():
-        if room["z"] == 0 and room["terrain"] in OUTDOOR:
-            scales.append(grid.scale(room["x"], room["y"]))
-    scales.sort()
-    fit_report["km_per_room"] = {"median": round(scales[len(scales) // 2], 2), "p10": round(scales[len(scales) // 10], 2),
-                                 "p90": round(scales[9 * len(scales) // 10], 2), "min": round(scales[0], 2), "max": round(scales[-1], 2)}
-    log("  %d named places, %d river and road points, %d folds, %.2f km of Arda to a room (%.0fs)" % (
-        len(fit_report["named"]), fit_report["curve_points"], fit_report["folds"], fit_report["km_per_room"]["median"], time.time() - started))
-    if fit_report["folds"]:
-        sys.exit("the warp folds in %d places; stiffen it in %s" % (fit_report["folds"], args.recipe))
-    mark("fit")
-    ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid
-
-
-WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
-NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
-SOURCE_PROVENANCE = ("found",)
-
-
-def _handed(value):
-    return isinstance(value, str) and (os.sep in value or os.path.exists(value))
-
-
-def handed_paths(ctx):
-    """{path: name} of the files and folders the bake was handed (its arguments, Arda's paths): a window's reads name them so."""
-    out = {getattr(ctx, name): "ctx:" + name for name in ("dem_path", "gis_root") if _handed(getattr(ctx, name))}
-    out.update((value, "arg:" + name) for name, value in sorted(vars(ctx.args).items()) if _handed(value))
-    return {os.path.abspath(p): n for p, n in out.items()}
-
-
-def window_leave(args):
-    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room; Arda's cache
-    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
-    every value the solve takes is a room's hand_layers.solve_rows() row, per room in the key (solve_regions.window_keys()); and the
-    found layer (--found), whose values reach the solve only through the context read_stage() fills: the rooms' positions and
-    rectangles in their records, per room, its spaces, paths and realised rooms whole in window_shared(), its header (provenance) in
-    none (SOURCE_PROVENANCE)."""
-    arda = arda_cache.cache_dir()
-    return ([args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
-            + [hand_layers.path_of("readings")] + ([args.found] if args.found else []))
-
-
-def window_shared(ctx):
-    """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
-    window_keys(), the paths by what is read through them, the spaces' source without its provenance: SOURCE_PROVENANCE, found.json's
-    header, which the solve never reads), the arguments' values, the environment's knobs and the code key."""
-    out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "knobs": manifest.knobs()}
-    for field in dataclasses.fields(ctx):
-        name, value = field.name, getattr(ctx, field.name)
-        if name in NOT_INPUTS or value is None:
-            continue
-        if name in WINDOW_BY_ARDA:
-            out[name] = ctx.arda["key"]
-        elif name == "args":
-            out[name] = {k: (None if _handed(v) else v) for k, v in sorted(vars(value).items())}
-        elif name == "spaces_source":
-            out[name] = {k: v for k, v in value.items() if k not in SOURCE_PROVENANCE}
-        else:
-            out[name] = None if _handed(value) else value
-    return out
-
-
-def window_regions(ctx, rooms, body):
-    """The solve's windows begun (solve_regions.Regions); with --tile-pieces each is this pass's own piece of the store, read back where
-    its key and its reads hold."""
-    args, kept = ctx.args, {}
-    step = solve_regions.step_of(args)
-    if step:
-        from bake.store import Store, store_path
-        kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
-            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
-            hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
-    return solve_regions.Regions(solve_stage, ctx, rooms, body, before=reads_before_windows(ctx), leave=window_leave(args), names=handed_paths(ctx), **kept)
-
-
-_BEFORE_WINDOWS = []
-
-
-def reads_before_windows(ctx):
-    """What a window's forked solve inherits of the process's reads: the process's recording as it stood when the first windows began
-    (its imports and the stages before the first solve). The recording itself runs on for the whole bake (the kept states' data); a later
-    pass's windows take the same reads, never the earlier passes' scratch files."""
-    if ctx.reads is None:
-        return None
-    if not _BEFORE_WINDOWS or _BEFORE_WINDOWS[0][0] is not ctx.reads:
-        frozen = reads.Recording()
-        frozen.merge(ctx.reads.reads)
-        _BEFORE_WINDOWS[:] = [(ctx.reads, frozen)]
-    return _BEFORE_WINDOWS[0][1]
-
-
-def solve_stage(ctx, region=None):
-    """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and the record that land_lay's
-    laid() and blended() lay them on the land with. Every room of the main body takes its heights from its block's window
-    (bake/solve_regions.py: the same solve over the rooms drawn in the window only, in forked workers), so an edit moves no room outside the blocks round it; the
-    whole-map solve beside them gives the stage's reports and everything else it hands on. `region` (a block): this call is one
-    window's solve, which returns its heights after the story's solve and stops."""
-    (args, started, story_shifts, recipe, dem_path, gis_root, rooms, spaces, spaces_source, paths, moved, shaped, arda, box, grid,
-     mark) = (
-        ctx.args, ctx.started, ctx.story_shifts, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.spaces, ctx.spaces_source,
-        ctx.paths, ctx.moved, ctx.shaped, ctx.arda, ctx.box, ctx.grid, ctx.mark)
-    clock, story_solves = stage_clocks.Laps(), []
-    log("drawing Arda")
-    heights = recipe["heights"]
-    sea = heights["sea_value"]
-    curve = heights["height_curve"]
-
-    small_pixels = snapshots.Pixels(arda["small"])
-
-    def prior_of(x, y):
-        return land_lay.prior_at(grid, small_pixels, sea, curve, x, y)
-
-    body, groups = main_body(rooms, heights["displaced_cut"])
-    log("  the map's main body: %d of %d rooms; %d patches drawn away from it" % (len(body), len(rooms), groups - 1))
-    regions = None
-    if region is not None:
-        body = solve_regions.window_body(rooms, body, region)
-    elif solve_regions.REGION_CELLS:
-        regions = window_regions(ctx, rooms, body)
-    clock.lap("main_body")
-    if spaces is None:
-        sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
-    left_out = set()
-    for space in spaces.values():
-        left_out |= space["rooms"]
-    log("  %d spaces stand in the world, holding %d rooms" % (len(spaces), len(left_out)))
-    log("solving room heights")
-    wanted = None if args.areas is None else [name for name in args.areas.split(",") if name and name != "none"]
-    for item in args.set:
-        name, _, value = item.partition("=")
-        area_name, _, setting = name.partition(".")
-        if setting not in LAYER_DEFAULTS:
-            sys.exit("--set: the knowledge layer has no setting %r" % setting)
-        try:
-            value = json.loads(value)
-        except ValueError:
-            pass
-        recipe.setdefault("facts", {}).setdefault("areas", {}).setdefault(area_name, {})[setting] = value
-    layer = load_layer(rooms, args.map, wanted, {"areas": args.pandora_areas, "match": args.pandora_match,
-                                                 "facts": args.facts, "hand": args.facts_hand, "relief": args.relief}, recipe)
-    drafts = [area["name"] for area in layer["areas"] if area["draft"]]
-    if drafts and os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
-        sys.exit("%s is a draft: its land is never written into data/world; name another --out" % ", ".join(drafts))
-    in_spaces = set(left_out)
-    left_out |= layer["absent"]; house_rooms, solve_spaces, solve_out = house_solve.held(spaces, left_out, layer["absent"], rooms=rooms, ids=(keys_of := overlay_ids(rooms, args.map))); all_spaces, spaces, left_out = spaces, solve_spaces, solve_out
-    way_in = way_in_of(spaces)
-    story, (bed_nodes, stand_in, solve_body) = None, gem_nodes.enter(rooms, spaces, body, left_out, log)
-    clock.lap("layer")
-    id_of_key = None
-    if not args.no_story:
-        id_of_key = keys_of
-        settle_doc = {}
-        if args.settle:
-            with open(args.settle) as handle:
-                settle_doc = json.load(handle)
-        story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layers.OVERLAYS, id_of_key,
-                            settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
-                            under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
-        if args.settle:
-            story["settle_floors"] = set(settle_doc.get("bridges") or []) | set(settle_doc.get("decks") or {})
-        log("  the story: %d ways up and down in the world frame (%d stacked), %d rooms off storey 0 for a reason, %d put on storey 0, "
-            "%d statements, %d chasm edges, %d waterfall edges, %d elevation steps (%d unpaired); %d rooms squeezed into halves, %d kept for an occupied cell" % (
-                len(story["links"]), story["stacked_links"], len(story["storeys"]), len(story["dropped"]), len(story["statements"]),
-                story["fall_edges"], len(story["water_fall_edges"]), story["clues"],
-                len(story["unpaired"]), len(story["squeezed"]), len(story["occupied"])))
-    log("  the knowledge layer: %s%s" % (", ".join("%s (%s%s)" % (area["name"], area["kind"], ", a draft" if area["draft"] else "")
-                                                   for area in layer["areas"]) or "no area applied",
-                                         "; not applied: " + ", ".join(sorted(layer["report"]["not_applied"])) if layer["report"]["not_applied"] else ""))
-    clock.lap("story_begin")
-    overrides = {}
-    for item in args.readings_set:
-        key, _, value = item.partition("=")
-        if key not in READINGS_DEFAULTS:
-            sys.exit("--readings-set: heights.readings has no setting %r" % key)
-        try:
-            overrides[key] = json.loads(value)
-        except ValueError:
-            overrides[key] = value
-    reading_options = readings_settings(heights, overrides)
-    readings = None
-    if args.readings != "off":
-        if args.readings is not None and reading_options["mode"] == "off" and "mode" not in overrides:
-            reading_options["mode"] = "soft"
-        if reading_options["mode"] != "off":
-            path = args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json")
-            readings = gem_nodes.rekey_facts(load_reading_facts(rooms, args.map, path, args.facts_hand, reading_options), stand_in)
-            log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
-                len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
-                reading_options["cap"]))
-    clock.lap("readings_load")
-    rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
-    if regions is None:
-        height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                                clock=rh_clock)
-        rh_height = dict(height) if region is not None else None
-        hill_lifted = solve.pop("hill_lifted")
-        clock.lap("room_heights")
-        log(rh_clock.line("room_heights"))
-        if "readings" in height_report:
-            r = height_report["readings"]
-            log("  readings: %d exits rewired, %d orders taken (%d made edges); orders after the solve %s, at the end %s; "
-                "%d rooms moved 0.05 or more (p90 %.2f, max %.2f, %d at the cap)" % (
-                    r["exits"]["wires_changed"], r["orders"]["taken"], r["orders"]["made_edges"], r["orders"]["after_the_solve"],
-                    r["orders"]["at_the_end"], r["moved"]["rooms"], r["moved"]["p90"], r["moved"]["max"], r["moved"]["at_the_cap"]))
-        story_clock = stage_clocks.Laps()
-        solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1])); story_solved = story_enforce(story, rooms, height, neighbours, solve, solve_spaces, body, solve_out, story_shifts, clock=story_clock, solves=story_solves) if story is not None else None  # noqa: E702
-        clock.lap("story_enforce")
-        solver.on_grid(height)
-        if solve.get("first") is not None:
-            solver.on_grid(solve["first"])
-        if region is not None:
-            return dict(solve_regions.window_payload(height, rh_height, neighbours, height_report, solve, story, story_solved), hill_lifted=hill_lifted)
-    else:
-        land = landform_field.load(args.out)
-        height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(rooms, regions.take(), story, len(land.hills))
-        members = solve_body - solve_out
-        ids = [i for i, r in rooms.items() if r["z"] == 0 and i in members and i not in layer["absent"]]
-        in_areas = set().union(*[area["mask"] for area in layer["surface"]]) if layer and layer.get("surface") else set()
-        for area in (layer["surface"] if layer and layer.get("surface") else []):
-            if area["settings"]["prior"] == "relief" and area.get("relief"):
-                in_areas |= set(area["relief"]["ring"])
-        order = ids + [i for i, r in rooms.items() if r["z"] == 0 and i not in members and i not in layer["absent"]]
-        height, rh_height = solve_regions.in_key_order(height, order), solve_regions.in_key_order(rh_height, order)
-        for name in ("first", "first_solve"):
-            solve[name] = solve_regions.in_key_order(solve[name], ids)
-        if story is not None:
-            for name in ("solved", "held_why"):
-                story[name] = solve_regions.in_key_order(story[name], list(story["land"]))
-        edges, raised_pair = exit_edges(rooms, ids, set(ids), stand_in, way_in)
-        limits_index = {pair: n for n, pair in enumerate(edges)}
-        solve["limits"] = solve_regions.in_order(solve["limits"], limits_index)
-        for name in ("faces", "canyon_faces", "faces_across", "drops_across"):
-            solve[name] = sorted(solve[name])
-        solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1]))
-        if story is not None:
-            base = {i: rh_height[i] for i in story["land"] if i in rh_height and i not in (solve.get("silent") or {})}
-            sea_cliffs.story_rows(solve, rooms, base)
-            clusters = flat_clusters(rooms, rh_height, body, solve_out)
-            story["cluster_of"] = {room: index for index, (group, _) in enumerate(clusters) for room in group}
-            story["guarantees"] = solve_regions.order_guarantees(
-                story["guarantees"], limits_index, {(x, y): n for n, (x, y, *_) in enumerate(story.get("water_fall_edges") or ())},
-                {(u, l): n for n, (u, l, *_) in enumerate(solve["sea_cliff_rows"])})
-        solve_regions.recount(height_report, rh_height, solve["limits"], ids, in_areas)
-        height_report["detached_rooms"] = sum(1 for i, r in rooms.items() if r["z"] == 0 and i not in layer["absent"]) - len(ids)
-        height_report["evidence"] = {"words": sum(1 for e in edges.values() if e["word"]), "climb": sum(1 for e in edges.values() if e["climb"]),
-                                     "fall": sum(1 for e in edges.values() if e["fall"]), "flow": sum(1 for e in edges.values() if e["flow"]),
-                                     "raised_pairs_left_to_the_client": len(raised_pair),
-                                     "by_window": {name: row.get("evidence") for name, row in height_report["by_window"].items()}}
-        if layer["absent"]:
-            height_report["rooms_of_local_space_areas"] = len(layer["absent"])
-        clock.lap("regions")
-        log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks, %d solved, %d read back" % (
-            solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks), len(regions.solving), len(regions.reused)))
-    height_report["groups"] = groups; height_report["hills"] = solve["hills"]; height_report["canyons"] = solve["canyons"]
-    solve["beds"] = gem_nodes.strip(bed_nodes, rooms, height, neighbours, solve, story); solve["house_rooms"], solve["house_spaces"] = house_rooms, all_spaces
-    clock.lap("strip")
-    if story is not None:
-        log(story_clock.line("story_enforce") + "; story_solve calls (sweeps, rounds): %s" % story_solves)
-    log(clock.line("solve stage"))
-    if story is not None and "by_window" in story_solved:
-        height_report["story"] = story_solved
-        log("  the story's solve, by window: %s; %d rooms stopped at the cap (%.1f)" % (", ".join(
-            "%s %d moved" % (name, row["moved"]) for name, row in story_solved["by_window"].items()), len(story_solved["capped"]), STORY_CAP))
-        if env("BAKE_STOP_AFTER") == "story":
-            return 0
-    elif story is not None:
-        log("  the story's solve: %d inequalities, %d unions, %d rooms moved 0.05 or more (median %.2f, p90 %.2f, max %.2f), %d sweeps in %d rounds; "
-            "steps over their limit %s; kernel %s%s" % (story_solved["inequalities"], story_solved["unions"], story_solved["moved"], story_solved["median_move"],
-                                           story_solved["p90_move"], story_solved["max_move"], story_solved["sweeps"], story_solved["rounds"],
-                                           story_solved["steps_over_their_limit"], story_solved["kernel"],
-                                           (" (" + story_solved["kernel_why"] + ")") if story_solved.get("kernel_why") else ""))
-        height_report["story"] = story_solved
-        if story_solved.get("near_ties"):
-            log("  near ties: %d walked steps within %.4f of their limit, kept as on it (solver.STEP_BAND, ADR 0260)" % (
-                story_solved["near_ties"]["steps"], story_solved["near_ties"]["band"]))
-        log("  the story's cap (%.1f, the automatic rules only; none on the rooms a hand statement names): %d rooms stopped at it%s" % (
-            STORY_CAP, len(story_solved["capped"]), (": " + ", ".join("%s wanted %.2f got %.2f" % (c["room"], c["wanted"], c["got"]) for c in story_solved["capped"][:12])) if story_solved["capped"] else ""))
-        log("  after the solve %d inequalities are short; the shortest (upper, lower, by): %s" % (story_solved["short_after_the_solve"], story_solved["shortest"]))
-        if env("BAKE_STOP_AFTER") == "story":
-            return 0
-    log("  %d rooms, steps median %.2f p99 %.2f (%.0fs)" % (height_report["rooms"], height_report["steps"]["median"],
-                                                          height_report["steps"]["p99"], time.time() - started))
-    log("baking the textures")
-    cells_x, cells_y = box["east"] - box["west"] + 1, box["north"] - box["south"] + 1
-    texels = heights["texels_per_room"]
-    width, rows = cells_x * texels, cells_y * texels
-    level = arda["level"]
-    level_pixels = level.load()
-    prior = heights_of(level, recipe).ravel().tolist()
-    shaping = set(heights["shaping_terrain"])
-    height_report["left_out_rooms"] = len(left_out)
-    height_report["moved_rooms"] = moved
-    height_report["spaces"] = len(spaces)
-    height_report["sized_rooms"] = shaped
-
-    land_inputs = land_lay.LandInputs(
-        rooms=rooms, body=body, left_out=solve_out, spaces=solve_spaces, spaces_source=spaces_source, paths=paths, shaping=shaping, box=box,
-        texels=texels, width=width, rows=rows, prior=prior, blend_rooms=heights["blend_rooms"], follow_rooms=heights.get("follow_rooms", 1),
-        follow_share=heights.get("follow_share", 0.97), grid=grid, small=small_pixels, sea=sea, curve=curve)
-    mark("solve")
-    (ctx.heights, ctx.curve, ctx.prior, ctx.shaping, ctx.body, ctx.left_out, ctx.in_spaces, ctx.layer, ctx.story,
-     ctx.id_of_key, ctx.height, ctx.neighbours, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.spaces,
-     ctx.land_inputs) = (
-        heights, curve, prior, shaping, body, left_out, in_spaces, layer, story, id_of_key, height, neighbours,
-        height_report, solve, texels, width, rows, spaces, land_inputs)
-
-
-def fall_cells_of(args):
-    """The client's fall cells (bake_facts.gd's `fall_cells`, bake/falls.py) from the settle input, empty without one."""
-    if not getattr(args, "settle", None):
-        return []
-    with open(args.settle) as handle:
-        return json.load(handle).get("fall_cells") or []
-
-
-def land_stage(ctx):
-    """The coarse land, computed in every pass and written into the context: the areas' land, the ground and the classes, the rivers
-    carved, the hand's summits, the coast, the seats and the rivers let down. It reads the stage's record (ctx.land_inputs,
-    land_lay.LandInputs), the solve, Arda and the hand's layers and changes none of them but the solve's area rows, which take the
-    land's numbers; the relief areas' land is kept as pieces of this pass's step (land_pieces.of())."""
-    inputs, solve, started = ctx.land_inputs, ctx.solve, ctx.started
-    rooms, body, left_out, spaces, box, texels, width, rows, prior, shaping = (
-        inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.box, inputs.texels, inputs.width, inputs.rows, inputs.prior,
-        inputs.shaping)
-    recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
-    hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
-    falls, pieces = fall_cells_of(ctx.args), land_pieces.of(ctx.args)
-    heights, land_inputs = recipe["heights"], inputs
-    height_report, added, coast_carved = {}, {}, None
-    if not areas:
-        rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
-        surface = land_lay.blended(land_inputs, rooms_height)
-    else:
-        before = dict(height)
-        before.update(solve["first"])
-        old_rooms, _ = land_lay.laid(land_inputs, before, {})
-        surface = land_lay.blended(land_inputs, old_rooms)
-        rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
-        fixed = dict(rooms_height)
-        for index, value in collar_texels(rooms_height, land_lay.blended(land_inputs, rooms_height), width, rows, heights.get("follow_rooms", 1) * texels).items():
-            fixed.setdefault(index, value)
-        changed = {index for index in set(old_rooms) | set(rooms_height)
-                   if index not in old_rooms or index not in rooms_height or abs(old_rooms[index] - rooms_height[index]) > CHANGED_TEXEL}
-        owned = {}
-        for room_id, name in sorted(solve["owner"].items(), key=lambda kv: int(kv[0])):
-            room = rooms[room_id]
-            if room_id in height and room_id in body and room_id not in left_out:
-                for i, j in rect_texels(rect_of(room), box, texels):
-                    owned.setdefault(j * width + i, name)
-        changed_of = changed_by_area(changed, owned, [area["name"] for area in areas], width, rows)
-        for area in areas:
-            seeds = set(changed_of[area["name"]])
-            for room_id in sorted(area["mask"], key=int):
-                room = rooms[room_id]
-                if room_id in height and room_id in body and room["terrain"] in shaping and room_id not in left_out:
-                    seeds.update(j * width + i for i, j in rect_texels(rect_of(room), box, texels))
-            summits = None
-            relief = area.get("relief") if area["settings"]["prior"] == "relief" else None
-            if relief and area["settings"]["relief_land"]:
-                frame = [(rooms[i]["x"], rooms[i]["y"], pair[0], pair[1]) for i, pair in sorted(relief["frame"].items(), key=lambda kv: int(kv[0]))
-                         if i in height and i in body and i not in left_out]
-                water_cells = {(rooms[i]["x"], rooms[i]["y"]) for i in height if rooms[i]["terrain"] in WATERY} | set(corridor_water)
-                cue_rows = [{"at": cue["at"], "height": cue["height"], "kind": cue["kind"],
-                             "room": (rooms[cue["room_id"]]["x"], rooms[cue["room_id"]]["y"], height[cue["room_id"]])}
-                            for cue in relief["cues"] if cue.get("room_id") in height]
-                surface, region, change, summits = relief_land_kept(pieces, area["name"], surface, prior, rooms_height, seeds, width, rows, texels, area["settings"],
-                                                               frame, cue_rows, box, water_cells)
-            else:
-                surface, region, change = area_land(surface, prior, fixed, seeds, width, rows, texels, area["settings"])
-            if area["settings"].get("drops"):
-                surface, dropped = drop_land(surface, area["settings"]["drops"], rooms, height, rooms_height, box, texels, width, rows)
-                added.setdefault(area["name"], {})["drops"] = dropped
-            if area["settings"].get("raises"):
-                surface, lifted = raise_land(surface, area["settings"]["raises"], rooms, height, rooms_height, box, texels, width, rows,
-                                             falls=falls)
-                added.setdefault(area["name"], {})["raises"] = lifted
-            if relief and not area["settings"]["relief_land"]:
-                beside = {}
-                for index in rooms_height:
-                    i, j = index % width, index // width
-                    for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
-                        if 0 <= ni < width and 0 <= nj < rows and nj * width + ni not in rooms_height:
-                            beside[nj * width + ni] = 0.5
-                summits = raise_summits(surface, prior, rooms_height, beside, set(region), area["relief"]["cues"], box, width, rows,
-                                        texels, area["settings"])
-            cells = set()
-            for index in region:
-                x, y = box["west"] + (index % width) // texels, box["north"] - (index // width) // texels
-                cells.update((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-            if area["name"] not in added and area["name"] not in solve["areas"]:
-                raise KeyError(area["name"])
-            land = added.setdefault(area["name"], {})["land"] = {
-                "texels": len(region), "last_change": round(change, 4), "cells": len(cells),
-                "box": [min(c[0] for c in cells), max(c[0] for c in cells), min(c[1] for c in cells), max(c[1] for c in cells)] if cells else [],
-                "rows": texel_runs(cells)}
-            if summits is not None:
-                if "scarps" in summits:
-                    land["scarps"] = summits.pop("scarps")
-                land["summits"] = summits
-            log("  the land of %s: %d texels in %d cells (%.0fs)" % (area["name"], len(region), len(cells), time.time() - started))
-    per_room = box["ground_texels_per_room"]
-    ground_mume, masks = arda["ground_mume"].copy(), [mask.copy() for mask in arda["masks"]]
-    far_blue = arda_rivers.far_blue(masks[2])
-    river = masks[2].load()
-    for x, y in corridor_water:
-        i, j = (x - box["west"]) * per_room, (box["north"] - y) * per_room
-        for dj in range(per_room):
-            for di in range(per_room):
-                if 0 <= i + di < masks[2].size[0] and 0 <= j + dj < masks[2].size[1]:
-                    river[i + di, j + dj] = max(river[i + di, j + dj], land_codecs.WATER_RIVER)
-    height_report["footprint_classes_cleared"] = clear_footprint_classes(masks, spaces, rooms, box, per_room)
-    height_report["course_joins"] = course_joins.join_ends(hand_courses, far_blue, horns.rooms_of(rooms), box, per_room)
-    river_mask = masks[2].load()
-    for i, j in [(i, j) for c in hand_courses for i, j, _ in course_texels(c, box, per_room) if 0 <= i < masks[2].size[0] and 0 <= j < masks[2].size[1]]:
-        river_mask[i, j] = max(river_mask[i, j], land_codecs.WATER_RIVER)
-    if hand_courses:
-        ground_mume, masks[2] = arda_rivers.paint_hand(ground_mume, masks[2], hand_courses, box, per_room, recipe["palette"]["river"])
-    classes = Image.merge("RGBA", masks)
-    surface, carved = carve_rivers(surface, width, rows, masks[2], heights.get("river_below", 0.4), heights.get("river_deepest", 6.0))
-    height_report["river_texels_carved"], height_report["river_sides_let_down"] = carved, valleys.carve_sides(surface, width, rows, far_blue, horns.rooms_of(rooms), texels, box)
-    if hand_courses:
-        height_report["hand_rivers"] = {"courses": [c["id"] for c in hand_courses], "texels_let_down": level_hand_rivers(surface, hand_courses, box, texels, width, rows)}
-    room_cells = horns.rooms_of(rooms, left_out)
-    if hand_summits:
-        height_report["hand_summits"] = {"summits": [c["id"] for c in hand_summits], "texels_raised": stamp_hand_summits(surface, hand_summits, box, texels, width, rows, room_cells)}
-    height_report["hand_horns"] = horns.lay_flat(surface, rows, width, box, texels, hand_horns, height, room_cells, horns.places_of(rooms, left_out))
-    coast_spec = recipe.get("coast") or {}
-    if coast_spec.get("carve"):
-        if per_room != texels:
-            sys.exit("the coast's carving needs the ground and the heights at the same texels a cell")
-        protected = set()
-        for room_id, room in rooms.items():
-            if room["z"] == 0 and room_id not in left_out and room["terrain"] not in WATERY:
-                protected.update(rect_texels(rect_of(room), box, texels))
-        for space in spaces.values():
-            for x, y in space["footprint"]:
-                protected.update(cell_texels(x, y, box, texels))
-        coast_carved = carve_coast(
-            coast_spec["carve"], rooms, box, texels, masks, ground_mume, surface, rooms_height, protected, coast_spec.get("carve_outline", {}))
-        classes = Image.merge("RGBA", masks)
-        log("  the coast carved at %d rooms of the sea (%d texels)" % (
-            sum(1 for row in coast_carved if row.get("carved_texels")), sum(row.get("carved_texels", 0) for row in coast_carved)))
-    seated = []
-    for entry in heights.get("seats", []):
-        room, other = rooms.get(str(entry.get("room"))), rooms.get(str(entry.get("level_of")))
-        if room is None or other is None:
-            seated.append({"room": str(entry.get("room")), "skipped": "no such room"})
-            continue
-        source = cell_texels_of(other["x"], other["y"], box, texels, width)
-        level = struct.unpack("<e", struct.pack("<e", sum(surface[index] for index in source) / len(source)))[0]
-        for index in cell_texels_of(room["x"], room["y"], box, texels, width):
-            surface[index] = level
-        seated.append({"room": str(entry["room"]), "level_of": str(entry["level_of"]), "cell": [room["x"], room["y"]], "level": round(level, 3)})
-    if seated:
-        height_report["seats"] = seated
-    as_shipped = struct.Struct("<%de" % len(surface))
-    surface = list(as_shipped.unpack(as_shipped.pack(*surface)))
-    one = struct.Struct("<e")
-
-    texels_of, land_at = room_land(surface, box, texels, width)
-
-    order, _ = flow_order(solve["flows"])
-    upstream = collections.defaultdict(list)
-    for up, down in solve["flows"]:
-        upstream[down].append(up)
-    let_down = {}
-    for i in order:
-        for up in upstream[i]:
-            rise = land_at(rooms[i]) - land_at(rooms[up])
-            if rise > 0.0:
-                for index in texels_of(rooms[i]):
-                    surface[index] = one.unpack(one.pack(surface[index] - rise))[0]
-                cell = (rooms[i]["x"], rooms[i]["y"])
-                let_down[cell] = let_down.get(cell, 0.0) + rise
-    rising = []
-    for up, down in solve["flagged"]:
-        rise = land_at(rooms[down]) - land_at(rooms[up])
-        if rise > RIVER_TOLERANCE:
-            rising.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
-                           "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]],
-                           "solve": [round(height[up], 3), round(height[down], 3)]})
-    cuts = sorted(let_down.values())
-    on_the_land = {
-        "what": "MMapper's FLOW exits read on the land as shipped (the mean of each room's cell, float16), after the "
-                "cells of the channel that stood over the cell upstream of them were let down to it: how many exits "
-                "still lead to a room standing higher by more than the tolerance, each listed",
-        "flow_exits": len(solve["flagged"]), "tolerance": RIVER_TOLERANCE,
-        "cells_let_down": {"cells": len(cuts), "over_0.3": sum(1 for v in cuts if v > 0.3), "over_1": sum(1 for v in cuts if v > 1.0),
-                           "median": round(cuts[len(cuts) // 2], 3) if cuts else 0, "max": round(cuts[-1], 3) if cuts else 0},
-        "rising": sorted(rising, key=lambda row: -row["by"])}
-    area_reports = dict(solve["areas"])
-    for name, rows_added in added.items():
-        area_reports.setdefault(name, {}).update(rows_added)
-    rivers = ctx.height_report["rivers"]
-    ctx.height_report.update(height_report)
-    rivers["on_the_land"] = on_the_land
-    if coast_carved is not None:
-        ctx.fit_report.setdefault("coast", {})["carved"] = coast_carved
-    if pieces is not None:
-        pieces.done(log)
-    (ctx.area_reports, ctx.surface, ctx.rooms_height, ctx.ground_mume, ctx.masks, ctx.classes, ctx.far_blue, ctx.hand_courses, ctx.hand_summits,
-     ctx.per_room) = (area_reports, surface, rooms_height, ground_mume, masks, classes, far_blue, hand_courses, hand_summits, per_room)
-    ctx.mark("land")
-
-
 def fine_field_stage(ctx):
     """The fine grid (fine_stage()) and the story checked on it; --story-shifts-only stops here."""
     (args, started, rooms, spaces, spaces_source, box, heights, in_spaces, story, id_of_key, height, height_report, solve, texels,
@@ -1034,11 +483,11 @@ def fine_field_stage(ctx):
     if floors_only:
         pass
     elif os.path.exists(shipped_edges(args)):
-        coarse_ridges, _ = call_cache.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out)
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
-    # the open-water sides (bake/open_sides.py hand_open_sides()); the rooms of the sea (FIX.271): their water stands at the sea's level, the
+    # the open-water sides (bake/side_plan/open_sides.py hand_open_sides()); the rooms of the sea (FIX.271): their water stands at the sea's level, the
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
@@ -1047,18 +496,23 @@ def fine_field_stage(ctx):
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
-              "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces),
+              "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
               "ledges": read_ledges(args.ledges),
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}  # FIX.330: a miniature is one terrace; FIX.366: the rooms' offsets from their space's ground, how each space stands
-    fine, fine_rooms, fine_overlaps, fine_report, fine_extra = fine_stage(rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels,
-                                                                          width, rows, float(heights.get("detail", 1.0)), args.settle, solve["flows"], solved)
+    detail = float(heights.get("detail", 1.0))
+    fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
+        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, args.settle, solve["flows"], solved)
+    if for_surface is not None:
+        fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
+                                              in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
+        fine = fine_extra["surface"]["fine"]
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
     finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
-    if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/call_cache.py)
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
+    if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/shared/call_cache.py)
+        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layer_files.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
     if finished:
         height_report["story"]["checked"] = finished["summary"]
         log("  the story: %s" % json.dumps(finished["summary"]))
@@ -1084,7 +538,7 @@ def write_stage(ctx):
         ctx.width, ctx.rows, ctx.area_reports, ctx.rooms_height, ctx.ground_mume, ctx.classes, ctx.per_room, ctx.fine, ctx.fine_rooms,
         ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished, ctx.mark)
     os.makedirs(args.out, exist_ok=True)
-    # The portals' doors on the land (bake/doors.py): each door's threshold at its room's floor, the last thing done to the grid here (the
+    # The portals' doors on the land (bake/edges/door_sites.py): each door's threshold at its room's floor, the last thing done to the grid here (the
     # planes stage, which writes the land again, holds them again at its end); no water mask here, so the land is only let down.
     door_list = gem_fronts.marked(fine_extra.get("doors") or [], args.map)     # (a gem's ways in: their thresholds stop at the side line)
     held_tops = hold_summits(fine, box, read_hand_summits(), FINE)
@@ -1099,7 +553,7 @@ def write_stage(ctx):
     _, land_at = room_land(surface, box, texels, width)
     # The FLOW exits read once more on the land as shipped, height.bin derived from the grid (what the client reads).
     final_rising = []
-    # A room of water whose water is a reach (bake/water_bake.py) runs at the reach's level, over its bed: that is what must not rise.
+    # A room of water whose water is a reach (bake/water/water_bake.py) runs at the reach's level, over its bed: that is what must not rise.
     reach_level = {}
     shipped_water = (fine_extra.get("surface") or {}).get("water")
     if shipped_water:
@@ -1133,7 +587,7 @@ def write_stage(ctx):
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
                            "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
-                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/gem_nodes.py).",
+                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],    # FIX.442: plain land, [[x, y], ...]
@@ -1229,14 +683,14 @@ def write_stage(ctx):
         "height": {"file": "height.bin", "width": width, "height": rows, "format": "float16 little-endian, deflated",
                    "row_order": "north to south", "texels_per_room": texels, "units": "world units above the sea",
                    "min": round(values[0], 2), "max": round(values[-1], 2), "curve": curve,
-                   # derived from the fine grid, which holds the land's own detail and the mountains (bake/mountain.py): the far land
+                   # derived from the fine grid, which holds the land's own detail and the mountains (bake/mountain/field.py): the far land
                    # draws it as it is, with no noise of its own (WorldSurface.bind())
                    "detail_baked": True},
         "height_fine": {"file": "height_fine.bin", "width": fine.shape[1], "height": fine.shape[0], "points_per_cell": FINE,
                         "format": "float16 little-endian", "codec": codec, "row_order": "north to south",
                         "units": "world units above the sea", "min": round(fine_values[0], 3), "max": round(fine_values[1], 3),
                         "sha256": fine_sha, "bytes": fine_size},
-        "doors": {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
+        "doors": {"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
                           "bake/tools/verify.py reads back (doors.faults())", "list": door_list, "held": door_report},
         "surface": surface_entry,
         "ground": {"file": "ground.bin", "width": ground_mume.size[0], "height": ground_mume.size[1],
@@ -1255,7 +709,7 @@ def write_stage(ctx):
         shipped = read_ledges(args.ledges)
         planned = len(planned_ledges(args.ledges))
         world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
-                           "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
+                           "why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
                            "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
         with open(ledges_path, "w") as handle:
             json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
@@ -1284,9 +738,18 @@ def write_stage(ctx):
 
 
 def planes_stage(ctx):
-    """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
+    """The sites (bake/planes/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
-    from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, shipped_edges(args), args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, shipped_edges(args), args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
+    from bake import play_zones
+    from bake.planes import sites as site_step
+    from bake.cave_shell import rooms as shell_rooms
+    from bake.rooms import room_floors
+    edges = shipped_edges(args)
+    if args.shell_rooms:
+        shutil.copyfile(args.shell_rooms, os.path.join(args.out, frame_land.SHELL_ROOMS))
+    site_step.write(args.map, edges, args.out, log)
+    play_zones.write(args.out, log)
+    room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         # The planes-and-faces stage (tools/planes_faces_stage.py): the land solved again tile by tile from the rooms' planes, the faces and the water, the world's files rewritten in place.
@@ -1302,7 +765,7 @@ def planes_stage(ctx):
             else:
                 report = planes_faces_stage.in_a_process(args, planes_dump, footprints, readings_path)
         # a tile that failed fails the bake (FIX.291: the 2026-10-25 trial's 13 tiles kept their old land and its verify passed over them)
-        from bake.planes_guard import failures
+        from bake.planes.planes_guard import failures
         message = failures(report)
         if message:
             log(message)
@@ -1312,9 +775,10 @@ def planes_stage(ctx):
         log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
-    cover = lambda: stage_clocks.cover_map(args.out, args.map, log, "cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
+    from bake.surface import cover_stage
+    cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
     book = (ctx.finished or {}).get("receipts")      # FIX.832: the story's receipt book; the side stage answers the hand lines' sides in it
-    ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layers.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None))), cave_shell.in_bake(args.out, args.map, log)), cover,
+    ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None))), cave_shell.in_bake(args.out, args.map, log, args.ways)), cover,
                                     lambda: vertical_ways_after_planes(args.out, rooms, args.ways))
     if book is not None and "side_pieces.after_planes" in ran:
         hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
@@ -1322,21 +786,22 @@ def planes_stage(ctx):
 
 
 def vertical_ways_after_planes(out, rooms, given=None):
-    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/way_records.py take_in()); the cave shell then
+    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/ways/way_records.py take_in()); the cave shell then
     cuts and seats its rooms' ways from them. Imported here, so its code is the planes stage's."""
-    from bake import way_records
+    from bake.ways import way_records
     return way_records.take_in(out, given, log)
 
 
 def paint_after_planes(args, planes_dump):
-    """paint.bin and paint_ways.bin on the final plates and corridors.bin on the final land (bake/paint_stage.py, BAKE.3 step 2b), in a fresh
+    """paint.bin and paint_ways.bin on the final plates and corridors.bin on the final land (bake/paint/paint_stage.py, BAKE.3 step 2b), in a fresh
     process as the planes stage runs: the last thing done to the world folder, after the planes stage (or straight after the write stage with
     --planes-faces off). The write stage wrote paint_classes.bin alone."""
     import subprocess
+    from bake.shared import step_record
     sys.stdout.flush()
     sys.stderr.flush()
-    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []     # FEAT.517 (bake/paint_tiles.py)
-    subprocess.run([sys.executable, os.path.join(PROJECT, "bake", "paint_stage.py"), args.out, "--inputs", planes_dump] + store, check=True)
+    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []
+    subprocess.run(step_record.command("bake.paint.paint_stage", args.out, "--inputs", planes_dump, *store), check=True, cwd=PROJECT)
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)

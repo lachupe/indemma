@@ -19,7 +19,7 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
-runs: Python entry modules (their import graph, bake/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
+runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
 other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
@@ -40,43 +40,46 @@ class Code(NamedTuple):
     godot: tuple = ()
     files: tuple = ()
     rows: tuple = ()
+    entry: str = ""
+    always: str = ""
 
 
 GODOT_RUN = "run.sh"
 FOUND = ("tools/found.gd", "bake/steps/found_tool.gd")
 WAYS = ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd")
+FOUND_WRITES = "writes the found layer under data/, which has one writer"
 RELEASE_STEPS = {
-    "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN)),
-    "1s": Code(python=("readings_sides",)),
-    "2": Code(python=("transform_facts",)),
-    "2p": Code(python=("bake.transform_people",)),
-    "3l": Code(python=("bake.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,)),
-    "3": Code(python=("bake.transform_edges",), files=("tools/edges_bake.sh",)),
-    "3r": Code(python=("bake.transform_rooms", "bake.room_facts", "bake.sides")),
+    "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
+    "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
+    "2": Code(python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts"),
+    "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people"),
+    "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms"),
+    "3": Code(python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges"),
+    "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms"),
     "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
-    "5": Code(python=("world_bake",)),
-    "6e": Code(python=("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,)),
-    "6c": Code(python=("bake.way_records",)),
+    "5": Code(python=("world_bake",), entry="world_bake"),
+    "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
+    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
     "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
-    "6m": Code(),
-    "7": Code(python=("world_bake",)),
+    "6m": Code(always="a move of one file: nothing to keep"),
+    "7": Code(python=("world_bake",), entry="world_bake"),
     "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(python=("bake.way_records",)),
-    "8": Code(python=("bake.transform_layout",), godot=FOUND, files=(GODOT_RUN,)),
-    "8o": Code(python=("bake.ground_owners",)),
-    "8i": Code(rows=("land_inputs",)),
-    "8x": Code(python=("bake.transform_layout",)),
-    "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,)),
-    "9": Code(python=("world_bake",)),
-    "10": Code(python=("bake.tools.verify",)),
-    "11": Code(python=("bake.place",)),
-    "12": Code(files=("tools/store.sh",)),
+    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),
+    "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout"),
+    "8o": Code(python=("bake.ground_owners.ground_owners",), entry="bake.ground_owners.ground_owners"),
+    "8i": Code(rows=("land_inputs",), entry="bake.land_inputs.land_inputs"),
+    "8x": Code(python=("bake.layout.transform_layout",), entry="bake.layout.transform_layout"),
+    "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels"),
+    "9": Code(python=("world_bake",), always="the manifest of the placed release, the sums of its files: cheap"),
+    "10": Code(python=("bake.tools.verify",), always="the verify stamp is the proof of this release, written by this run"),
+    "11": Code(python=("bake.place",), always="writes data/world, outside the release"),
+    "12": Code(files=("tools/store.sh",), always="pushes to the store, outside the release"),
 }
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, people=None, front_stairs=None, edge_land=None, rooms=None):
+            ways=None, people=None, front_stairs=None, edge_land=None, rooms=None, shell_rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's)."""
     if tier not in TIERS:
@@ -104,6 +107,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
         return argv + ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
     argv += ["--ledges", ledges]
     argv += ["--ways", ways] if ways else []
+    argv += ["--shell-rooms", shell_rooms] if shell_rooms else []
     argv += ["--edge-land", edge_land] if edge_land else []
     if out:
         argv += ["--out", out]
@@ -125,28 +129,28 @@ def front_stairs_file(work):
 
 def inputs(map, work, facts_out=None):
     """The steps that make the bake's inputs, in order: [(tag, name, argv)], the tag RELEASE_STEPS's. The readings' facts (into `facts_out`; its default,
-    data/world/reading_facts.json, when None; tools/transform_facts.py on the piece store, ADR 0256), the people of every room
-    (bake/transform_people.py on the piece store, the rules bake/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
+    data/world/reading_facts.json, when None; bake/facts/transform_facts.py on the piece store, ADR 0256), the people of every room
+    (bake/people/transform_people.py on the piece store, the rules bake/inputs/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
     BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
     the settle input and the rect census (`work`/settle_input.json, `work`/census_storyoff.json; BakeFacts) beside the bake's own list
     (`work`/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
     It is its own start, not part of the found pass 1: that pass runs on the last bake's story, these facts must not (the story off)."""
-    facts = [PYTHON, "tools/transform_facts.py", "--map=%s" % map]
+    facts = [PYTHON, "-m", "bake.facts.transform_facts", "--map=%s" % map]
     if facts_out:
         facts.append("--out=%s" % facts_out)
     godot = [
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
         "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
         "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]
-    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
-    people = [PYTHON, "-m", "bake.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
-    layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
+    edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
+    people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
+    layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
                     "--front-stairs=%s" % front_stairs_file(work)]
-    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
-    return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/folk.py)", people),
-            ("3l", "rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms),
+    rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
+    return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/inputs/folk.py)", people),
+            ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
             ("3", "edges: every side one edge with its kind", edges),
-            ("3r", "rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("3r", "rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),
             ("4", "bake facts: settle input and census (story off)", godot)]
 
 
@@ -171,7 +175,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "people", "front-stairs", "edge-land", "rooms"):
+                 "from-stage", "ways", "people", "front-stairs", "edge-land", "rooms", "shell-rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
@@ -190,7 +194,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
                         ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land, rooms=a.rooms)
+                        people=a.people, edge_land=a.edge_land, rooms=a.rooms, shell_rooms=a.shell_rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
         for tag, name, line in inputs(a.map, a.work, a.facts_out):

@@ -2,8 +2,8 @@
 import random
 import unittest
 
-from bake import side_frame as fr
-from bake import side_pieces as sp
+from bake.side_pieces import side_frame as fr
+from bake.side_pieces import side_pieces as sp
 
 
 class Geo:
@@ -96,8 +96,7 @@ class FieldGates(unittest.TestCase):
             self.assertTrue([p for p in laid("front", etype, "closed", "building_back") if p.role == "lintel"], etype)
 
     def test_a_door_in_a_rock_face_is_its_mouth_not_a_frame(self):
-        ps = laid("rock", "doorway", "closed", "cliff_face")
-        self.assertEqual([p.role for p in ps], ["mouth"])
+        self.assertEqual(laid("rock", "doorway", "closed", "cliff_face"), [])
 
     def test_a_plain_break_has_no_posts(self):
         for family in ("hedge", "fence", "wood"):
@@ -236,6 +235,49 @@ class WallStone(unittest.TestCase):
             for c in cols:
                 self.assertLessEqual(max((c >> 16) & 255, (c >> 8) & 255, c & 255), land + 3, (kind, hex(c)))
 
+
+
+class NothingUnheld(unittest.TestCase):
+    """MAPEDIT.1346 (the user: "The door is a flying black square piece of unknown material"): a way's frame is only pieces that stand on the
+    ground by themselves (a post, a stone, a rock, a step) or rest on what the frame stood (a lintel on its posts). A course is loose pieces
+    with no face to cut into, so nothing that reads only as an opening cut into a face (a dark recess) stands in it, in any course."""
+
+    STANDING = ("post", "block", "rock", "step", "cobble")
+
+    def every_frame(self):
+        for family in fr.FIELD_GATE + fr.BUILT_WALLS + fr.GROWN_FAMILIES + ("rock", "water", "ruin", "front", ""):
+            for etype in fr.FRAMED + ("gap", "gate", "stile", "cleft", "ford", "archway", "gateway"):
+                for state in ("closed", "open", "none"):
+                    for leaf in ("", "plank", "boulder", "thicket"):
+                        for kind in ("hedgerow", "cliff_face", "drystone_wall", "building_back", fr.PALISADE):
+                            yield (family, etype, state, leaf, kind), laid(family, etype, state, kind, hung=leaf)
+
+    def test_every_piece_stands_on_the_ground_or_on_its_posts(self):
+        for case, ps in self.every_frame():
+            posts = [p for p in ps if p.role == "frame" and p.mesh in ("post", "block")]
+            for p in ps:
+                if p.mesh in self.STANDING:
+                    self.assertEqual(p.lift, 0.0, (case, p.mesh))
+                    continue
+                self.assertEqual(p.mesh, "lintel", (case, p.mesh, p.role))
+                under = [q for q in posts if abs(q.u - p.u) <= p.ar and abs(q.v - p.v) <= p.r + q.r and q.lift <= p.lift and q.lift + q.h >= p.lift - 0.01]
+                self.assertEqual(len(under), 2, (case, "a lintel over no posts"))
+
+    def test_no_recess_mesh_can_be_written_or_drawn(self):
+        import os
+        import re
+        self.assertNotIn("recess", sp.MESHES)
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "src", "runtime", "world", "side_draw.gd"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(re.findall(r'"recess"', text), [])
+
+    def test_a_rock_faces_doorway_is_its_gap_and_leaf(self):
+        for leaf in ("", "plank", "boulder", "thicket"):
+            ps = laid("rock", "doorway", "closed", "cliff_face", hung=leaf)
+            self.assertEqual(ps, [], leaf)
+            self.assertEqual(fr.frame_of("doorway", "rock", "closed", leaf=leaf), "recess")
+            self.assertEqual(fr.opening_of("recess", "doorway", "rock", "closed", 1.2), [1.2, fr.MOUTH_H])
 
 
 class StandsOnlyWhereItsSideCloses(unittest.TestCase):

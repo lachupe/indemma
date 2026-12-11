@@ -317,8 +317,8 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var ok: bool = built if drawn else true
 		return {"fits": ok, "summary": ("a way over the ground, drawn here" if built else "a way over the ground, drawn here but not built") if drawn
 			else "a way over the ground, drawn by %s" % anchor.get("to", "?"), "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
-	if WayShape.arrow_only(anchor):
-		var bare_arrow: bool = node == null and not RoomExits.stair_hole(view).has_area()
+	if not WayShape.drawn_room_end(anchor):
+		var bare_arrow: bool = WayShape.arrow_only(anchor) and node == null and not RoomExits.stair_hole(view).has_area()
 		return {"fits": bare_arrow, "summary": "the arrow alone, facing %s" % anchor.get("facing_to", "?") if bare_arrow
 			else "the arrow alone, but something is built or cut", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
 	if node == null:
@@ -335,7 +335,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var box: AABB = boxed(view, node)
 	var rect: Rect2 = WayShape.stairwell_rect(direction, anchor)
 	var foot: float = WayShape.foot_of(anchor)
-	var far_foot: float = foot + (WayShape.reach_of(anchor, direction) if direction == "up" else -WayShape.reach_of(anchor, direction))
+	var far_foot: float = WayShape.top_of(anchor, direction)
 	var ruin: bool = node.find_child("WayHead", true, false) != null
 	var well: Rect2 = rect
 	var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)

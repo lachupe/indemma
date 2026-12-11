@@ -16,7 +16,7 @@ import argparse, collections, json, os, re
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 
 

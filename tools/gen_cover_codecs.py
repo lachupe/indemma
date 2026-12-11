@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
+"""Writes the client's copies of the cover codecs from bake/shared/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
 src/runtime/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
 regenerates both and compares them with the files in the tree.
 
@@ -13,9 +13,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import cover_codecs as cc  # noqa: E402
-from bake import cover_field as cf  # noqa: E402
-from bake import land_table as lt  # noqa: E402
+from bake.shared import cover_codecs as cc  # noqa: E402
+from bake.surface import cover_field as cf  # noqa: E402
+from bake.surface import land_table as lt  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "shared", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
@@ -52,7 +52,7 @@ def tables():
 
 
 def float_consts():
-    """The look's numbers (bake/cover_codecs.py): how the cells meet, how far accents and char move a colour, the ground's light range."""
+    """The look's numbers (bake/shared/cover_codecs.py): how the cells meet, how far accents and char move a colour, the ground's light range."""
     lo, hi = cc.light_range()
     return [("RADIAL_CORE", cc.RADIAL_CORE), ("RADIAL_REACH", cc.RADIAL_REACH), ("RADIAL_KINDS", cc.RADIAL_KINDS), ("FIELD_MARGIN", cc.FIELD_MARGIN), ("FIELD_EDGE_BAND", cc.FIELD_EDGE_BAND), ("CHAR_DARK", cc.CHAR_DARK), ("ACCENT_GAIN", cc.ACCENT_GAIN), ("ACCENT_MOST", cc.ACCENT_MOST),
             ("ACCENT_GRAIN", cc.ACCENT_GRAIN), ("LIGHT_MIN", round(lo, 5)), ("LIGHT_MAX", round(hi, 5)), ("LAND_DETAIL_SCALE", cc.LAND_DETAIL_SCALE),
@@ -102,7 +102,7 @@ def consts():
             ("ROAD_SURFACE_SHIFT", cc.ROAD_SURFACE_SHIFT), ("ROAD_SURFACE_MASK", cc.ROAD_SURFACE_MASK), ("ROAD_SURFACE_COUNT", len(cc.ROAD_SURFACES)),
             ("ROAD_CONDITION_SHIFT", cc.ROAD_CONDITION_SHIFT), ("ROAD_CONDITION_MASK", cc.ROAD_CONDITION_MASK), ("EDGE_SHIFT", cc.EDGE_SHIFT),
             ("EDGE_KIND_SHIFT", cc.EDGE_KIND_SHIFT), ("EDGE_KIND_MASK", cc.EDGE_KIND_MASK),
-            ("FIELD_PICTURES", cf.DRAWN_LAYERS), ("FIELD_ALL_PICTURES", cf.LAYERS), ("FIELD_ENTRIES", cf.ENTRIES), ("FIELD_GRASS_STATE_SHIFT", cf.GRASS_STATE_AT), ("FIELD_KEYS_AT", cf.KEYS), ("FIELD_WEIGHTS_AT", cf.WEIGHTS), ("FIELD_STATES_AT", cf.STATES), ("FIELD_ACCENTS_AT", cf.ACCENTS), ("FIELD_ACCENT_SHARES_AT", cf.ACCENT_SHARES), ("FIELD_GRASS_AT", cf.GRASS_AT), ("FIELD_VARIANT_SHIFT", cf.VARIANT_AT),
+            ("FIELD_PICTURES", cf.DRAWN_LAYERS), ("FIELD_ALL_PICTURES", cf.LAYERS), ("FIELD_ENTRIES", cf.ENTRIES), ("FIELD_GRASS_STATE_SHIFT", cf.GRASS_STATE_AT), ("FIELD_KEYS_AT", cf.KEYS), ("FIELD_WEIGHTS_AT", cf.WEIGHTS), ("FIELD_STATES_AT", cf.STATES), ("FIELD_ACCENTS_AT", cf.ACCENTS), ("FIELD_ACCENT_SHARES_AT", cf.ACCENT_SHARES), ("FIELD_GRASS_AT", cf.GRASS_AT), ("FIELD_PULL_AT", cf.PULL_AT), ("FIELD_VARIANT_SHIFT", cf.VARIANT_AT),
             ("FIELD_STATE_B_SHIFT", cf.STATE_B_AT), ("FIELD_FEW_BIT", cf.FEW_BIT)] \
         + [("EDGE_" + n.upper(), i) for i, n in enumerate(cc.EDGE_KINDS)] \
         + [("ROAD_" + n.upper(), cc.ROAD_SURFACES.index(n)) for n in cc.ROAD_SURFACES] + [("ROAD_" + n.upper(), cc.ROAD_CONDITIONS.index(n)) for n in cc.ROAD_CONDITIONS] \

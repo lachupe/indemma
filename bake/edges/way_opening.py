@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.edges import doorway_openings, kit_face
 
 ARCHED_LEAF = "kit"

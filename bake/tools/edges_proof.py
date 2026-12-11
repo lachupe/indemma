@@ -23,8 +23,13 @@ import re
 import shutil
 import sys
 
-from bake import edge_pieces, paths, transform, transform_edges, transform_layout_rooms, transform_people
-from bake.store import Store
+from bake.layout_rooms import transform_layout_rooms
+from bake.edges import transform_edges
+from bake.edges import edge_pieces
+from bake.people import transform_people
+from bake.inputs import transform
+from bake.shared import paths
+from bake.shared.store import Store
 
 MOVED = "11998"
 STEPS = (transform_people, transform_layout_rooms, transform_edges)
@@ -81,7 +86,7 @@ def report(moved, limit=40):
 
 
 def edited_map(src, dst, edit):
-    from bake import map_seed
+    from bake.shared import map_seed
     seed = map_seed.read(src)
     if not edit(seed):
         raise SystemExit("edges_proof: the edit changed nothing in %s" % src)
@@ -104,7 +109,7 @@ def move_north(seed):
 
 
 def add_exit(seed):
-    from bake import map_seed
+    from bake.shared import map_seed
     rooms = seed.by_id()
     at = {}
     for i, room in rooms.items():

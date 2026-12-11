@@ -12,6 +12,7 @@ import hashlib
 import html
 import json
 import re
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -20,6 +21,9 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlparse
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 BASE = 'https://mumedb.org'
 OUT = Path(__file__).resolve().parents[1] / 'data' / 'imports' / 'mumedb'
@@ -228,8 +232,8 @@ def write_json(path, obj):
 
 def write_jsonl_gz(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, 'wt', encoding='utf-8', newline='\n', compresslevel=6) as f:
-        for row in rows: f.write(json.dumps(row, ensure_ascii=False) + '\n')
+    with gzip_writer(path, 'wt', compresslevel=6) as handle:
+        handle.writelines(json.dumps(row, ensure_ascii=False) + '\n' for row in rows)
 
 
 def archive_item_images():

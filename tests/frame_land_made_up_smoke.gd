@@ -83,11 +83,12 @@ func run() -> void:
 	check_floors(land)
 	check_rock_cap(land)
 	check_edge()
+	check_rock_kinds()
 	end_test()
 
 ## A frame of 12 by 10 cells (2 points a cell): open land at 3.0, 3.5 or 4.0 by column (a skirt drew a wall at every change along the
 ## border), a room at 3.0 in the middle, the two west columns of points a body of sea (bed -1.5, level 0.0).
-func made_up_wide() -> PackedByteArray:
+func made_up_wide(rock_east: bool = false) -> PackedByteArray:
 	var wide: int = 24
 	var deep: int = 20
 	var count: int = wide * deep
@@ -119,6 +120,8 @@ func made_up_wide() -> PackedByteArray:
 			elif i >= 10 and i < 14 and j >= 8 and j < 12:
 				h = 3.0
 				kinds[k] = FrameLandFile.ROOM
+			elif rock_east and i >= 20:
+				kinds[k] = FrameLandFile.ROCK
 			heights.encode_s16(2 * k, int(round(h * 100.0)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
@@ -159,7 +162,7 @@ func check_edge() -> void:
 				border_off += 1
 		elif not inside and absf(v.y - far) > 0.01:
 			outside_off += 1
-		if inside and absf(v.y - (3.0 - FrameLand.UNDER_ROOM)) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
+		if inside and absf(v.y - (3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND))) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
 				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
 	check(on_border > 0 and border_off == 0, "the land meets the far level all along its border: no vertical step there (%d of %d off)" % [border_off, on_border])
@@ -242,6 +245,25 @@ func check_floors(land: FrameLandFile) -> void:
 
 ## FIX.449: the surround's rock round a room under rock standing a storey up, east of the frame, rises high; over the frame land's
 ## body (a room of a lower storey's water) it keeps under the land's floor there, and away from the land it rises as before.
+func check_rock_kinds() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up_wide(true)), "the made-up file with rock in the east decodes (%s)" % land.reason)
+	var holes: Array[Dictionary] = [{"rect": Rect2(72.0, 56.0, 32.0, 32.0), "floor": 3.0, "sky": InstanceSurround.OPEN},
+		{"rect": Rect2(8.0, 8.0, 16.0, 16.0), "floor": 3.0, "sky": InstanceSurround.UNDERGROUND}]
+	var field := SurroundField.new(holes, {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}, 1)
+	var said: Array[String] = []
+	for at: Vector2 in [Vector2(28.0, 120.0), Vector2(44.0, 36.0), Vector2(120.0, 120.0)]:
+		field.sample(at)
+		if field.s_rockness > 0.001:
+			said.append("%s %.2f" % [at, field.s_rockness])
+	check(said.is_empty(), "Open land of the bake's kinds is never the surround's rock, an underground room beside it or not (FIX.1065): %s" % [said])
+	said.clear()
+	for at: Vector2 in [Vector2(172.0, 36.0), Vector2(180.0, 140.0), Vector2(260.0, 60.0)]:
+		field.sample(at)
+		if field.s_rockness < 0.999:
+			said.append("%s %.2f" % [at, field.s_rockness])
+	check(said.is_empty(), "Rock of the bake's kinds, and past a border of it, is the surround's rock: %s" % [said])
+
 func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")
 	check(not cap.is_empty() and (cap["box"] as Rect2i).has_area(), "the frame's land has a ceiling for the rock")
@@ -252,4 +274,4 @@ func check_rock_cap(land: FrameLandFile) -> void:
 	field.sample(Vector2(-4.0, 0.0))
 	check(field.s_height <= -1.5 - InstanceSurround.FOOT + 0.001, "over the lower storey's water the rock keeps under its bed: %.2f" % field.s_height)
 	field.sample(Vector2(64.0, 0.0))
-	check(field.s_height > 4.6 + 2.0, "away from the land the rock rises as before: %.2f" % field.s_height)
+	check(field.s_rockness < 0.001, "past a border of open land and water no rock stands, whatever room is under rock: %.2f" % field.s_rockness)

@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # A hand's size and place of a way in reach the bake's building front (MAPEDIT.623, 2026-11-14: the user's smaller tower against the
 # north side of 117141 never showed, the bake drew it at its kind's size): SpaceEntries.hand_front() says, in the terms the bake reads off
-# the edge's portal (bake/building_fronts.py fronts_of(), `hand_front`), how far along the side the hand stood the model and its size
+# the edge's portal (bake/planes/building_fronts.py fronts_of(), `hand_front`), how far along the side the hand stood the model and its size
 # across and deep where both are under a cell (a cell or more is a footprint the place stands in, decided by Fable, 2026-11-14). Never
 # `inside`, wherever the hand's middle lies (ADR 0163: every front stands outside its doorway; the bake refuses a hand's `inside`).
 #

@@ -25,7 +25,7 @@ import pandora_spaces as ps  # noqa: E402
 import place_reading as pr  # noqa: E402
 import space_ids  # noqa: E402
 import place_reading_show as prs  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
 # Stored readings known stale, skipped by test_the_stored_readings_hold until re-read (the place and why).

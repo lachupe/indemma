@@ -1,4 +1,4 @@
-"""B7 step 4 (bake/core_claims.py narrowed(), ADR 0168): a crest's or canyon's member keeps as its core the box of points it still holds
+"""B7 step 4 (bake/inputs/core_claims.py narrowed(), ADR 0168): a crest's or canyon's member keeps as its core the box of points it still holds
 after the narrowing; at least 2 x 2, else the core stays whole; a core the narrowing did not touch stays as it was."""
 import os
 import sys
@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import core_claims as cc  # noqa: E402
+from bake.inputs import core_claims as cc  # noqa: E402
 
 
 class Narrowed(unittest.TestCase):

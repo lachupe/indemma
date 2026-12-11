@@ -4,7 +4,6 @@ extends Node
 # Where everything drawn over the world stands: HUD v1 (docs/specs/hud-v1.md §2, the mockups in
 # archive: captures/hud-v1-2026-10-10/ (git tag docs-archive-2026-10-21)), independent regions each anchored to its own corner or edge, with no
 # continuous bottom panel. Sizes follow the window and the type, which does not scale:
-#
 #   top left      the player's frame (UnitFrame): portrait, bars and watched effects
 #   below it      the room (InfoBar): prose, occupants and exits; resizable right and bottom edges
 #                 the left editor panels hide the room and the frame while open
@@ -26,10 +25,8 @@ extends Node
 #   free          important messages float over the world above the action block (FloatingMessages)
 #   middle        a crosshair, while looking out of the character's eyes
 #   overlay       the large map (M): centred at 85% of the screen in both dimensions; nothing else moves
-#
 # Every region stands on the window's edges (INSET, EDGE_PAD), on a ground that fades out from its corner (HudFade) or
 # on none: the room's and the log's grounds are light, the lower right's almost nothing, the minimap's none.
-#
 # Three canvas layers keep the order: the HUD itself, then the game menu, then the minimap, so that
 # neither the menu nor the window opened up can cover the minimap. The large map goes under the
 # menu instead, which then opens over it as it does over the world.
@@ -38,6 +35,7 @@ extends Node
 ## height it now takes, so that the explorer can keep it for the next run.
 signal dock_resized(share: float)
 signal windows_resized
+signal view_kept
 ## The layout was placed again (a window resized, a panel shown or hidden): whoever fills the free region follows.
 signal laid_out
 
@@ -274,6 +272,11 @@ var log_width_share: float = 0.0
 var room_height_share: float = ROOM_HEIGHT
 ## Whether the minimap is opened up large (M, set_map_large()).
 var map_large: bool = false
+const VIEWS: PackedStringArray = ["world", "log", "transcript"]
+var view_mode: String = "world"
+var kept_view: String = "world"
+var transcript_ground := ColorRect.new()
+var transcript_chip := Button.new()
 ## Where the minimap stands in its corner, opened up or not: the menu, the bottom window and the
 ## side panels are placed by it, so that none of them moves when the large map opens.
 var map_corner := Rect2()
@@ -443,11 +446,18 @@ func _ready() -> void:
 	top_status.add_theme_constant_override("separation", 12)
 	top.add_child(top_status)
 	top_status.add_child(link)
+	transcript_chip.name = "TranscriptChip"
+	transcript_chip.flat = true
+	transcript_chip.focus_mode = Control.FOCUS_NONE
+	transcript_chip.visible = false
+	transcript_chip.pressed.connect(func() -> void: set_view_mode("world"))
+	top_status.add_child(transcript_chip)
 	top_status.minimum_size_changed.connect(queue_layout)
 	strip.bind(smart)
 	get_viewport().size_changed.connect(func() -> void: layout())
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
+	add_overlay(info.details_host)
 	add_overlay(HoverCard.new()) # what is known of the figure under a resting pointer (TODO 12.7); it wires itself
 
 ## Writes the palette into the project theme and tells every control under the window (HudPalette.apply()).
@@ -475,9 +485,7 @@ func bind_sound(settings: SoundSettings) -> void:
 ## Takes in the transcript and the side panels, which are built by their owners.
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console = transcript
-	# The view `#cycle view` steps through (KeyCycles, FEAT.478): the world, or the opened-up log (FEAT.481 adds the
-	# Transcript mode as one more option), applied by `#mode`; its strip by the log.
-	bindings.cycles.own("view", func() -> String: return "log" if console.expanded else "world",
+	bindings.cycles.own("view", func() -> String: return view_mode,
 		func(option: String) -> String: return "#mode " + option,
 		func() -> Rect2: return console.get_global_rect() if console.is_visible_in_tree() else Rect2())
 	# Escape dismisses foreground Details before taking the caret away from the command line.
@@ -504,7 +512,14 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 			log_handle.drag_ended.connect(func() -> void: windows_resized.emit())
 			log_layer.add_child(log_handle)
 			log_grips.append(log_handle)
-	console.expand_toggled.connect(func(_expanded: bool) -> void: layout())
+	console.expand_toggled.connect(console_toggled)
+	console.input.focus_exited.connect(func() -> void: keep_keyboard.call_deferred())
+	transcript_ground.name = "TranscriptGround"
+	transcript_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transcript_ground.visible = false
+	log_layer.add_child(transcript_ground)
+	log_layer.move_child(transcript_ground, 0)
+	console.set_expanded(view_mode != "world")
 	# The grip goes with the log (layout()).
 	console.visibility_changed.connect(queue_layout)
 	console.minimum_size_changed.connect(func() -> void: layout())
@@ -526,14 +541,71 @@ func bind_console(session: Callable) -> void:
 
 ## Whether the transcript and command line should stand now.
 func console_wanted() -> bool:
-	return console != null and (gate.transcript_for_login or panels_shown or console.expanded or console.input.has_focus() or notice_left > 0.0)
+	return console != null and (gate.transcript_for_login or panels_shown or view_mode != "world" or console.input.has_focus() or notice_left > 0.0)
+
+func set_view_mode(mode: String, keep: bool = true) -> String:
+	if mode not in VIEWS:
+		return "world, log or transcript"
+	if keep and mode != kept_view:
+		kept_view = mode
+		view_kept.emit()
+	if mode == view_mode:
+		return ""
+	view_mode = mode
+	apply_view()
+	return ""
+
+func transcript_mode() -> bool:
+	return view_mode == "transcript"
+
+func apply_view() -> void:
+	var covered: bool = transcript_mode()
+	if console != null:
+		console.set_expanded(view_mode != "world")
+	if is_inside_tree():
+		get_viewport().disable_3d = covered
+	transcript_ground.visible = covered
+	log_layer.layer = base.layer - 1 if covered else base.layer
+	messages.visible = not covered
+	transcript_chip.visible = covered
+	transcript_chip.text = "Transcript · " + bindings.hint("#cycle view") if not bindings.hint("#cycle view").is_empty() else "Transcript"
+	transcript_chip.tooltip_text = "Back to the world: " + ("#mode world" if bindings.hint("#cycle view").is_empty() else bindings.hint("#cycle view"))
+	hold_back_actions()
+	if console != null and covered and console.visible:
+		console.input.grab_focus()
+	refresh_console()
+	refresh_skills()
+	queue_layout()
+
+func hold_back_actions() -> void:
+	var off: bool = not panels_shown or transcript_mode()
+	skill_buttons.held_back = off
+	spell_buttons.held_back = off
+	extra_buttons.held_back = off
+	variables.visible = not off
+	quick.held_back = transcript_mode()
+
+func console_toggled(expanded: bool) -> void:
+	if expanded and view_mode == "world":
+		set_view_mode("log")
+	elif not expanded and view_mode != "world":
+		set_view_mode("world")
+	else:
+		layout()
+
+func keep_keyboard() -> void:
+	if console == null or not transcript_mode() or not console.is_visible_in_tree() or not is_inside_tree():
+		return
+	if get_viewport().gui_get_focus_owner() == null:
+		console.input.grab_focus()
 
 ## The HUD's section of the user settings (Settings, section "hud"): how far the window along the bottom and the room's
 ## and log's sides were dragged, the interface's scale, the palette, and the View menu's ticks that are kept.
 func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
-		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown}
+		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
+		"view": kept_view}
 
 ## Takes the section back; a missing key gives what ships. "quick_actions" (before FEAT.60) is the old key: read by nobody,
 ## dropped at the next save.
@@ -557,18 +629,17 @@ func restore_settings(kept: Dictionary) -> void:
 	# View › HUD panels: shown unless the file says otherwise. Its own key, new with HUD v1's second round, so that no
 	# value an older HUD saved can hide the log, the cells, the figures or the system strip.
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
+	var view: String = TypedRead.text(kept, "view", "world")
+	set_view_mode(view if view in VIEWS else "world")
 
 ## View › HUD panels: shows or hides, together, the log, the twelve cells, the figures and modes, the ongoing states
 ## and the system strip (see panels_shown). The room, the frames and the minimap are not among them.
 func set_panels_shown(on: bool) -> void:
 	panels_shown = on
-	skill_buttons.held_back = not on
-	spell_buttons.held_back = not on
-	extra_buttons.held_back = not on
+	hold_back_actions()
 	stats.held_back = not on
 	effects.held_back = not on
 	system.visible = on
-	variables.visible = on
 	refresh_console()
 	refresh_skills()
 	queue_layout()
@@ -924,7 +995,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		room_height_now = target
 	room_height_now = clampf(room_height_now, info.get_combined_minimum_size().y, maxf(room_floor, info.get_combined_minimum_size().y))
 	info.size = Vector2(room_width, room_height_now)
-	info.visible = free_left
+	var covered: bool = transcript_mode()
+	info.visible = free_left and not covered
 
 	frame.position = Vector2(frame_left() if free_left else left_edge + margin, EDGE_PAD)
 	frame.visible = free_left
@@ -940,9 +1012,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	if console != null:
 		console.position = Vector2(INSET, dock_top)
 		console.size = Vector2(log_width, height)
-	var log_right: float = INSET + log_width if console != null and console.visible else INSET
+	var log_right: float = INSET + log_width if console != null and console.visible and not covered else left_edge
 	grip.cover(INSET, dock_top, log_width)
-	grip.visible = console != null and console.visible
+	grip.visible = console != null and console.visible and not covered
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
@@ -955,8 +1027,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var corner_top: float = status_corner.top()
 
 	var bar_left: float = log_right + margin
-	var bar_height: float = place_bars(corner_left - margin - bar_left, size.x * 0.5 - bar_left)
+	var bar_width: float = corner_left - margin - bar_left
+	var bar_height: float = place_bars(bar_width, bar_width * 0.5 if covered else size.x * 0.5 - bar_left)
 	bars.position = Vector2(bar_left, size.y - BOTTOM_INSET - bar_height)
+	if covered:
+		place_transcript(Rect2(Vector2.ZERO, size), left_edge, minf(map_corner.position.x, corner_left) - margin,
+			top_status.get_rect().end.y + EDGE_PAD,
+			size.y - BOTTOM_INSET - maxf(bar_height if bars.visible else 0.0, self.target.get_combined_minimum_size().y) - margin)
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
@@ -990,7 +1067,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	compass.visible = minimap.visible and not map_large
 	compass.queue_redraw()
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
-	strip.place(Rect2(size.x * 0.5 - map_side * 0.5, strip_top, map_side, QuickStrip.HEIGHT), map_large)
+	strip.place(Rect2(size.x * 0.5 - map_side * 0.5, strip_top, map_side, QuickStrip.HEIGHT), map_large or covered)
 
 	var message_width: float = clampf(size.x * 0.32, 260.0, 560.0)
 	var message_top: float = size.y * 0.45
@@ -1014,6 +1091,15 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_sheet()
 	windows.place_all()
 	laid_out.emit()
+
+func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
+	transcript_ground.position = screen_rect.position
+	transcript_ground.size = screen_rect.size
+	transcript_ground.color = Color(HudStyle.ink(transcript_ground, &"surface_dense"), 1.0)
+	if console == null:
+		return
+	console.position = Vector2(left, top)
+	console.size = Vector2(maxf(right - left, 240.0), maxf(bottom - top, console.get_combined_minimum_size().y))
 
 ## Where the one sheet may stand (P7, FEAT.25): right of the room info panel where one is given, and of any open left
 ## panel, under the menu. Above the log where the sheet fits there, else beside it down to the bottom. Over the minimap
@@ -1167,6 +1253,7 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 		popup_layer.add_child(sheet)
 		sheet.visibility_changed.connect(func() -> void:
 			if sheet.visible:
+				DialogStack.front(sheet)
 				place_sheet())
 		sheet.minimum_size_changed.connect(func() -> void:
 			if sheet.visible:

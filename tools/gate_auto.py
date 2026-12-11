@@ -5,7 +5,7 @@
 
 FILE lists the changed files, one a line. The plan, by what changed:
 
-- bake: an input or the code of the bake (bake/manifest.py: the overlays and data/world files it reads, the import
+- bake: an input or the code of the bake (bake/shared/manifest.py: the overlays and data/world files it reads, the import
   graph of its steps, the Godot steps' scripts, kind godot; never an output such as data/world/world.json): needs a bake
   (the package bakes). No trial bake (the user, 2026-12-06); the gate's checks of the baked world wait for the package's bake.
 - code: src/, tests/, shaders, scenes, other data: tools/pick_tests.py's picks (the fast tests the change reaches,
@@ -27,7 +27,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from bake import manifest  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 TEXT_SUFFIXES = (".md", ".txt", ".png", ".jpg", ".jpeg", ".svg", ".uid", ".import", ".rst")
 TOOL_SUFFIXES = (".py", ".sh")
@@ -39,15 +40,15 @@ _REACH: set | None = None
 
 
 def kind_of(path: str) -> str:
-    """bake: an input or the code of the bake as bake/manifest.py declares them (BAKE.2), never one of its outputs. godot: a script
+    """bake: an input or the code of the bake as bake/shared/manifest.py declares them (BAKE.2), never one of its outputs. godot: a script
     only the Godot steps reach (manifest.godot_reach(), BAKE.10 C3): it can change their outputs."""
     global _TRIGGERS, _REACH
     if _TRIGGERS is None:
-        _TRIGGERS = manifest.trigger_paths()
+        _TRIGGERS = bake_inputs.trigger_paths()
         _REACH = manifest.godot_reach()
-    if manifest.is_bake(path, _TRIGGERS):
+    if bake_inputs.is_bake(path, _TRIGGERS):
         return "bake"
-    if manifest.is_godot(path, _REACH):
+    if bake_inputs.is_godot(path, _REACH):
         return "godot"
     if path.endswith(TEXT_SUFFIXES) or path.startswith("docs/"):
         return "docs"

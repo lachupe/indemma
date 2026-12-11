@@ -32,7 +32,7 @@ from texture_variants import read, resize, write_model  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))  # the project, for the package bake
 from texture_imports import compress_pictures  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = pathlib.Path(store_paths.ROOT)
 INDEX = ROOT / "data/character_texture_tiers.json"

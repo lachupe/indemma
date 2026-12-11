@@ -30,14 +30,14 @@ func run() -> void:
 		out.close()
 		print("  wrote %s.bin" % FIXTURE)
 	check(var_to_bytes(fixture) == FileAccess.get_file_as_bytes(FIXTURE + ".bin"),
-		"the fixture's bytes are Godot's var_to_bytes() of its JSON (the encoder's test holds bake/godot_variant.py to them)")
+		"the fixture's bytes are Godot's var_to_bytes() of its JSON (the encoder's test holds bake/shared/godot_variant.py to them)")
 	if "--fixture" in OS.get_cmdline_user_args():
 		var native_out := FileAccess.open(NATIVE_FIXTURE, FileAccess.WRITE)
 		native_out.store_buffer(var_to_bytes(native_fixture()))
 		native_out.close()
 		print("  wrote %s" % NATIVE_FIXTURE)
 	check(var_to_bytes(native_fixture()) == FileAccess.get_file_as_bytes(NATIVE_FIXTURE),
-		"the native fixture's bytes are Godot's var_to_bytes() of native_fixture() (tests/test_game_file.py holds bake/game_file.py's native kinds to them)")
+		"the native fixture's bytes are Godot's var_to_bytes() of native_fixture() (tests/test_game_file.py holds bake/shared/game_file.py's native kinds to them)")
 
 	var folder: String = BakeFolder.folder()
 	var compared: int = 0

@@ -1,5 +1,5 @@
 """FIX.500: a trail room is painted with a trail, whatever its terrain and its exits' ROAD flags; a way between two trail rooms that do not
-meet is painted over the land between; a HILLS room whose words say grass shows grass (bake/trail_rooms.py, surface_paint._edge_lines()).
+meet is painted over the land between; a HILLS room whose words say grass shows grass (bake/rooms/trail_rooms.py, surface_paint._edge_lines()).
 
 Rules on made-up rooms, and one contract over the map when it is on this machine: no trail-named room of the land without a trail painted
 at its end of a walked way (the map's grid, the bake's own pairing; no baked file is read)."""
@@ -12,12 +12,12 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from bake import paths as store_paths  # noqa: E402
-from bake import surface_paint as sp  # noqa: E402
-from bake import trail_rooms as tr  # noqa: E402
-from bake.surface_corridors import walked_pairs  # noqa: E402
-from bake.surface_plates import RectIndex  # noqa: E402
-from bake.surface_recipe import CLASS_OF  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.paint import surface_paint as sp  # noqa: E402
+from bake.rooms import trail_rooms as tr  # noqa: E402
+from bake.surface.surface_corridors import walked_pairs  # noqa: E402
+from bake.surface.surface_plates import RectIndex  # noqa: E402
+from bake.shared.surface_recipe import CLASS_OF  # noqa: E402
 
 TRAIL_KIND = 0.45          # the kind from which the land draws a trail's width (surface_paint.path_half())
 COMPASS = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
@@ -153,7 +153,7 @@ class TrailMapContract(unittest.TestCase):
         path = store_paths.map_path()
         if not path or not os.path.exists(path):
             self.skipTest("no map on this machine")
-        from bake import room_reading as rr
+        from bake.inputs import room_reading as rr
         mm = rr.load(path)
         rooms = {}
         for i, m in mm.items():

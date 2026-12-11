@@ -1,4 +1,4 @@
-"""B7 step 3 (bake/core_claims.py): a point of a room's core box is that room's against a neighbour's rastered plate; another room's
+"""B7 step 3 (bake/inputs/core_claims.py): a point of a room's core box is that room's against a neighbour's rastered plate; another room's
 core box, a bridge's deck keep theirs; a word-rock's disc always yields."""
 import os
 import sys
@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import core_claims as cc  # noqa: E402
+from bake.inputs import core_claims as cc  # noqa: E402
 
 
 class Takes(unittest.TestCase):
@@ -115,7 +115,7 @@ class WidenedNeighbours(unittest.TestCase):
     box = {"west": 0, "east": 3, "south": 0, "north": 3}
 
     def blocks(self, rects):
-        from bake.grid import fine_dims, fine_points
+        from bake.shared.grid import fine_dims, fine_points
         columns, rows = fine_dims(self.box)
         return {o: cc.stand_block(fine_points(r, self.box), r, self.box, columns, rows) for o, r in rects.items()}
 

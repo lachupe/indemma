@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ARCH.22b: the folder split's checks, read with no Godot run (tests/test_folder_split.py holds them).
 
-The graph is read the way bake/manifest.py godot_reach() reads it (its _gd_classes, _gd_strip, _GD_LOAD, _GD_EXTENDS): a
+The graph is read the way bake/shared/manifest.py godot_reach() reads it (its _gd_classes, _gd_strip, _GD_LOAD, _GD_EXTENDS): a
 file's targets are the class names it uses, the res:// paths it preloads or loads, and what it extends.
 
 Tops (the target tree, docs/current/architecture.md): bake/ (the Python bake package and the Godot bake steps in bake/steps/),
@@ -22,8 +22,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package `bake`
 
-from bake import manifest  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 ALLOWLIST = os.path.join(ROOT, "tests", "folder_split_allowlist.json")

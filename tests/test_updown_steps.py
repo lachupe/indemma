@@ -1,4 +1,4 @@
-"""tools/massifs.py's up/down steps (FEAT.74) and the neighbour step table (bake/planes_faces.py).
+"""tools/massifs.py's up/down steps (FEAT.74) and the neighbour step table (bake/planes/planes_faces.py).
 
 A synthetic pair of rooms side by side, joined by an up/down exit only, floors 9 apart: the side between them is a cut face whose line
 wanders off the cell line, the upper room's land runs on at its plane to the line and the lower room's from it, the stand areas keep
@@ -142,7 +142,7 @@ class CornerPair(unittest.TestCase):
 
 class Table(unittest.TestCase):
     def test_neighbour_steps(self):
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         self.assertEqual(pf.step_of("", "", neighbour=True), 5.0)
         self.assertEqual(pf.step_of("a sheer cliff", "", neighbour=True), 8.0)
         self.assertEqual(pf.step_of("rocks lie here", "", neighbour=True), 6.0)

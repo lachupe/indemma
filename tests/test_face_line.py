@@ -1,4 +1,4 @@
-"""The natural face line (bake/face_line.py) and the check that keeps natural faces off the cell lines (bake/straight_faces.py; the
+"""The natural face line (bake/land/face_line.py) and the check that keeps natural faces off the cell lines (bake/straight_faces.py; the
 user's rule: nothing natural on a cell line, the land itself is the cliff), on made-up lines and grids:
 
   - the line: one field over the world (both rooms of a side read one line, the opposite letter the opposite sign), WANDER at the
@@ -18,8 +18,9 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import face_line, straight_faces  # noqa: E402
-from bake.noise import value_noise  # noqa: E402
+from bake import straight_faces
+from bake.land import face_line  # noqa: E402
+from bake.shared.noise import value_noise  # noqa: E402
 
 
 def runs_on_line(offsets):

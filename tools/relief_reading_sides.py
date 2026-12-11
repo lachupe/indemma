@@ -7,7 +7,7 @@ hand's file: tools/relief_read.py takes it with --sides=FILE, and the hand's own
   tools/relief_reading_sides.py --area=misty-block [--with=eoghha-hills] --out=FILE [--least=order|grade] [--report]
   tools/relief_reading_sides.py --all --dry       every surface area of pandora_areas.json: the counts only
 
-What is taken (tools/terrain_facts.py reading_facts(), the one reader of the stored readings' heights):
+What is taken (bake/facts/terrain_facts.py reading_facts(), the one reader of the stored readings' heights):
   - the hard orders along an exit: a `rises` row of basis stated or implied on a way between two rooms of the area,
     the two rooms not contradicting each other. The upper room stands at least the order's margin over the lower:
     0.5 for `+`/`-`, 1.0 for `++`/`--` (the user, 2026-10-03: the ORDER a text states is near-hard, the AMOUNT is
@@ -31,8 +31,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
-from bake import pandora_match as pm  # noqa: E402
-import terrain_facts as tf  # noqa: E402
+from bake.inputs import pandora_match as pm  # noqa: E402
+from bake.facts import terrain_facts as tf  # noqa: E402
 
 ROOT = pm.ROOT
 GRADE = {0.25: 0.75, 0.5: 1.5, 1.0: 4.6}

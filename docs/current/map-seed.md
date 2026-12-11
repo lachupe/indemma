@@ -47,20 +47,20 @@ touches one or two files. New rooms take the next free id, in the last block.
 - `exit <direction>`, then its lines indented two spaces: MMapper's `to` (a target's MMapper id, in order), `exitflag`, `doorflag`,
   `doorname`, and our own:
   - `door_kept <why>`: this face's DOOR stands although the way back has none (FIX.928's exception; FIX.927, the Thorny Brush).
-    The readers keep our own lines as the exit's fields (MapCatalogue: the exit's `fields`; bake/mapxml.py raw_rooms: `more`).
+    The readers keep our own lines as the exit's fields (MapCatalogue: the exit's `fields`; bake/shared/mapxml.py raw_rooms: `more`).
 
 The write of a read is the same bytes; the readers refuse anything the writer would not write.
 
 ## Who reads it
 
-- Python: bake/map_seed.py; bake/mapxml.py makes the bake's views (rooms_of, read_map, raw_rooms, hidden_ways) from it.
+- Python: bake/shared/map_seed.py; bake/shared/mapxml.py makes the bake's views (rooms_of, read_map, raw_rooms, hidden_ways) from it.
 - GDScript: MapSeed (src/shared/map/map_seed.gd) through MapCatalogue.load_map(), one rooms/ file per pool thread.
 - Parity: tests/fixtures/parity/map_seed/ and map_seed.json (tests/test_map_seed.py, tests/map_seed_smoke.gd).
-- bake/paths.py map_path(), map.conf and the client's default map (res://data/map, in a release's world pack) are the seed.
+- bake/shared/paths.py map_path(), map.conf and the client's default map (res://data/map, in a release's world pack) are the seed.
 
 ## Editing
 
-Edit the text, commit with the ticket and the user's words in the message. `bake/map_seed.py export_xml()` writes the seed as
+Edit the text, commit with the ticket and the user's words in the message. `bake/shared/map_seed.py export_xml()` writes the seed as
 MMapper's XML, byte for byte the export it came from until it is edited, so MMapper can load our map.
 
 The older records that stamp "which map" by a file digest (data/world/*.json `map.sha1`, the relief reading, the readings' headers;

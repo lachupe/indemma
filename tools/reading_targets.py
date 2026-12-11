@@ -48,15 +48,15 @@ import statistics
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake import map_seed  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import map_seed  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; units: a storey (planes_faces / side_facts' GRADE_UNITS))
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; units: a storey (planes_faces / side_facts' GRADE_UNITS))
 STEP = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 HINT_BLOCKED = {"cliff", "cliffs", "precipice", "escarpment", "scarp", "rock_wall", "wall", "chasm", "ravine", "gorge",
                 "drop", "edge", "ledge", "outcrop", "rock", "rocks", "boulders", "rubble", "scree", "crevasse", "fissure"}
@@ -370,8 +370,8 @@ def group(reasons):
 
 def context(map_path, readings_dir):
     import gzip
-    from bake import pandora_match as pm
-    import terrain_facts as tf
+    from bake.inputs import pandora_match as pm
+    from bake.facts import terrain_facts as tf
     mm = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mm)
     rkeys = pm.overlay_keys(mm)
@@ -381,7 +381,7 @@ def context(map_path, readings_dir):
     heights = json.load(open(os.path.join(ROOT, "data", "world", "heights.json")))["rooms"]
     floors = {int(k): v["floor"] for k, v in heights.items()}
     sides = {int(k): v.get("sides", "") for k, v in heights.items()}
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     rmm = rr.load(map_path)
     z = {}
     by_area = collections.defaultdict(list)
