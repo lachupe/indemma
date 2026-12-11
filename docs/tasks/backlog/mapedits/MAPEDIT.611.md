@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.611"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -111,3 +111,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.610; BUT stage_note: verification 2026-11-22: failed, see the record
 - the branch field was: fix/miniature-walls
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+Closed without a question (2026-12-11): the west wall of 3915 stands (walls worker 2026-11-22), the room keeps its full cell (MAPEDIT.610), and the pool is the model request prop:thermal-pool-basin in docs/model-requests.md, which is where it is tracked.
