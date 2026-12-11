@@ -40,13 +40,33 @@ The Python tests of the touched modules; one cold and one warm release bake as t
 
 ## Decisions and evidence
 
+2026-12-11 (worker): why the stage kept its own tiling, and the 32 cells. The planes tiles (35 cells, 62 with a room) are the
+solve's, older than any keep, and a chain: each tile is solved on the land the tiles before it left, unlike ADR 0261's surface tiles.
+A tile reads 10 cells round its cells (MARGIN 3 + SUB_EXTRA 3 + 4 spare: `planes_faces.READ_CELLS`). The 32 of MARGIN_CELLS was
+FEAT.163's tolerance-era footprint of a height edit's effect through the whole bake; with piece hashes the effect beyond the reach
+reaches later tiles through the land, which the live land part checks exactly where each tile runs. No tile reads ledges.json: a
+ledge course reaches the tiles only as the notch in their land. Measured on the shipped world (bake.tools.stage_twice ledges):
+48 courses meet 26 of 62 tiles grown by 0 cells, 59 grown by 32; 52 of 12948 land blocks of 8 cells.
+Bound (this branch): a one-room hand edit dirties the tiles whose cells grown by READ_CELLS (10) meet the room's core: at most 4 tiles
+of 35 cells for a room under 16 cells across (tests/test_planes_pieces.py); a later tile is solved again only where the land it reads
+moved ("land moved" in the step log). Stage 2: no tile is dirty by its records; the tiles under a notch's reach are solved as
+"land moved". Not covered here: the room planes' global solve carries 1e-4 to far rooms (FEAT.163, FEAT.518), which dirties their tiles.
+Tile size: 8-cell tiles are not held back by a feature but by the reach and the chain: a reach of 10 cells round an 8-cell tile is
+3.1x its own area in window (35-cell tiles 1.4x), ~4x the cold stage's window area; a ledge's reach would wake ~600 small tiles,
+the cold stage's whole area. Details and numbers: `<storage>/bake-model/switch/speed/PERF76.md`. The default size is the user's call.
+
 Evidence: the release bake of package huntbake, 2026-12-09 on the test machine (12 cores, 30 GB): step logs `<storage>/bake-logs/20261209-182545-world` (first run, 48 min) and `<storage>/bake-logs/20261209-192609-world` (the resume, inputs unchanged). Stage 2: "59 of 62 tiles dirty (ledge 59), 3 replayed from planes.land"; "tiles 109.0s x2.7". Belongs to the bake reshaping (FEAT.517). Related: PERF.77, PERF.79.
 
 ## Handoff / resume
 
-Updated: 2026-12-09
+Updated: 2026-12-11
 Commit: none
 Implemented: nothing
 Validation: none
 Next action: read why the planes stage kept its own tiling
 Blockers / unverified: none
+
+Slice 1 (2026-12-11, branch perf/76-planes-pieces): one stated read reach (`planes_faces.READ_CELLS`) for the chain, land_key() and
+the keep's records; MARGIN_CELLS and the ledge record deleted; the finish line counts "land moved". Rule tests:
+tests/test_planes_pieces.py (read back, one-room wake bound, pieced = whole after an edit, a too-small reach caught, the chain = the
+loop). Byte-identical by construction; the replay of release stage 1 then stage 2 waits for the machine (pkg26, pkg27).
