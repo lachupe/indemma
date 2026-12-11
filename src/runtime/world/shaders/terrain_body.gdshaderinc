@@ -148,7 +148,7 @@ uniform vec4 bank_slope_ends[2];
 uniform vec4 bank_shade_ends[2];
 // The corners of a river's room -- north-west, north-east, south-east, south-west -- past which, on the diagonal only,
 // stands a room of ground that does not blend (a quay, a street, a room under a roof), with water across both sides
-// there (MapTerrain.quay_corners()): the river keeps its edge round that corner as the rooms beside it keep theirs
+// there (RoomFloor.quay_corners()): the river keeps its edge round that corner as the rooms beside it keep theirs
 // along the side they share with it. A river's room beside a dock kept its shallows along the dock to the corner and
 // the room below it none, a straight seam across the water.
 uniform vec4 quay_corners = vec4(0.0);

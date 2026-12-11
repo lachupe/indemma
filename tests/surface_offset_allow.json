@@ -23,7 +23,7 @@
  "src/runtime/rooms/cave_mouth.gd ABUT_SILL_UNDER": "the dark fan's sill under an opening: a wall's shape, not a walked surface",
  "src/runtime/rooms/lava_pool.gd UNDER_DECK": "the lava's depth under a deck: a body, not a walked surface",
  "src/runtime/rooms/map_roof.gd BARGE_LIFT": "a roof's barge board over the roof: no walked height",
- "src/runtime/rooms/map_terrain.gd LIFT_SHADE": "colour: shade by height",
+ "src/shared/rooms/ground_producer.gd LIFT_SHADE": "colour: shade by height",
  "src/runtime/rooms/mouth_frame.gd BARE_UNDER": "an opening's top under the face: a wall's shape, not a walked surface",
  "src/runtime/rooms/mouth_frame.gd DARK_UNDER": "a frame's dark under its top: a wall's shape, not a walked surface",
  "src/runtime/rooms/room_ceiling.gd LIFT_MOST_ROOFED": "a ceiling's height, not a walked surface",

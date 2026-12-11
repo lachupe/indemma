@@ -173,19 +173,14 @@ func gulf_checks(map_path: String) -> void:
 		var sea: bool = id != RIVER_ROOM
 		check(RoomFloor.sea_look(catalogue, id, overlay) == sea, "%s %s is %s room of the sea"
 				% [id, catalogue.rooms.get(id, {}).get("name", "?"), "a" if sea else "no"])
-		var room := MapRoomView.new()
-		room.id = id
-		room.terrain = str(catalogue.field(id, "terrain", ""))
-		room.sky = SkyRule.on(catalogue, overlay).sky(id)
-		room._overlay = overlay
+		var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, WayKnowledge.new())
 		var params: Dictionary = {}
-		MapTerrain.set_sea(params, room, catalogue)
+		ground.set_sea(params)
 		check(float(params.get("open_sea", -1.0)) == (1.0 if sea else 0.0), "%s's ground has open_sea %d"
 				% [id, 1 if sea else 0])
 		if sea:
 			var colour: Variant = params.get("sea_color")
 			check(colour is Color and (colour as Color) == GroundKinds.SEA_COLOUR, "%s's ground takes the sea's colour: %s" % [id, colour])
-		room.free()
 	# MAPEDIT.2, the river mouth (the user, 2026-10-16: "room 104364, 104363, 104361 - the need the same gulf treatement,
 	# to get rid of the rocky edge to the west"; 104362 between them): their west sides open on the sea, 104364's south
 	# as before, and so they are rooms of the sea.
