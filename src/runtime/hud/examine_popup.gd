@@ -36,6 +36,7 @@ const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 ## How long an examine waits for its reply before it is forgotten; the capture gives a look up after 6 s.
 const WAIT_MS: int = 8000
 const WIDTH: float = 460.0
+const INFO_WIDTH: float = 300.0
 ## The action column on the right.
 const ACTIONS_WIDTH: float = 124.0
 const MARGIN: float = 12.0
@@ -59,8 +60,6 @@ var gear := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 ## What the card shows: {name, short, condition, owner, items}; empty while it is down.
 var shown: Dictionary = {}
-## What the mob database knows of the figure (the hover card's lines without its name line), small, under its line;
-## nothing for a player, whom no store files, and nothing where nothing is known.
 func fill_stats() -> void:
 	for child: Node in stats_box.get_children():
 		stats_box.remove_child(child)
@@ -74,11 +73,59 @@ func fill_stats() -> void:
 	if entry.is_empty():
 		stats_box.visible = false
 		return
-	var lines: Array[Dictionary] = HoverCard.describe(mob, entry, {}, "", thing_card.written_shown())
-	for index: int in range(1, lines.size()):
-		var label := HudStyle.label(str(lines[index]["text"]), int(lines[index]["size"]), lines[index]["colour"])
+	var written: bool = thing_card.written_shown()
+	var sources: Dictionary = entry.get("sources", {}) if written and entry.get("sources") is Dictionary else {}
+	var tiles := HBoxContainer.new()
+	tiles.name = "Ratings"
+	tiles.add_theme_constant_override("separation", HudStyle.GAP)
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for field: String in ["ob", "db", "pb"]:
+		var given: PackedStringArray = HoverCard.values_of(sources, field)
+		if given.is_empty():
+			continue
+		var tile: Control = HudStyle.tile(field.to_upper(), str(HoverCard.RATINGS.get(given[0], given[0])))
+		tile.name = "Tile%s" % field.to_upper()
+		tile.custom_minimum_size.x = 76.0
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(tile.get_node(^"Figure") as Label).add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
+		tiles.add_child(tile)
+	if tiles.get_child_count() > 0:
+		stats_box.add_child(tiles)
+	var levels: PackedStringArray = []
+	for level: String in HoverCard.values_of(sources, "level"):
+		if level.length() <= HoverCard.LEVEL_LIMIT:
+			levels.append(level)
+	var doing: PackedStringArray = []
+	var position: String = str(mob.get("position", "")).strip_edges().to_lower()
+	if not position.is_empty() and position != "standing":
+		doing.append(position)
+	if not RoomChars.weapon(mob).is_empty():
+		doing.append("holds " + RoomChars.weapon(mob))
+	var rows: Array = []
+	for pair: Array in [["Level", " / ".join(levels)], ["Kind", ", ".join(HoverCard.values_of(sources, "kind"))],
+			["Alignment", " / ".join(HoverCard.values_of(sources, "alignment"))], ["Doing", ", ".join(doing)],
+			["Labels", ", ".join(HoverCard.merged(mob.get("labels"), entry.get("labels")))],
+			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), entry.get("flags")))],
+			["Known for", ", ".join(HoverCard.values_of(sources, "flags"))],
+			["Attacks", " / ".join(HoverCard.values_of(sources, "attacks"))],
+			["Defences", " / ".join(HoverCard.values_of(sources, "defenses"))]]:
+		if not str(pair[1]).is_empty():
+			rows.append([pair[0], HoverCard.first_up(str(pair[1]))])
+	if not rows.is_empty():
+		var grid: GridContainer = HudStyle.fact_rows(rows)
+		grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for cell: Node in grid.get_children():
+			var label := cell as Label
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			if cell.name == &"Value":
+				label.custom_minimum_size.x = INFO_WIDTH - 110.0
+		stats_box.add_child(grid)
+	for warning: String in HoverCard.values_of(sources, "warning"):
+		var label := HudStyle.text(HoverCard.clipped(warning), HudStyle.SMALL_SIZE, &"warning")
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size = Vector2(WIDTH - 20.0, 0.0)
+		label.custom_minimum_size = Vector2(INFO_WIDTH - 20.0, 0.0)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stats_box.add_child(label)
 	stats_box.visible = stats_box.get_child_count() > 0
@@ -124,7 +171,8 @@ var actions := VBoxContainer.new()
 ## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
 ## in a foot").
 var foot := HFlowContainer.new()
-## The card's two columns side by side; the action column goes under the left one where the region is narrow (stack()).
+var info := VBoxContainer.new()
+## The card's columns side by side; the info bar and the action column go under the left one where the region is narrow (stack()).
 var body := HBoxContainer.new()
 ## Whether the action column stands under the left one now.
 var stacked: bool = false
@@ -187,6 +235,12 @@ func _init() -> void:
 	body.add_theme_constant_override("separation", 10)
 	card.add_child(body)
 	body.add_child(column)
+	info.name = "Info"
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
+	info.add_theme_constant_override("separation", 6)
+	body.add_child(info)
 	actions.name = "Actions"
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
@@ -218,14 +272,12 @@ func _init() -> void:
 	stats_box.name = "Stats"
 	stats_box.add_theme_constant_override("separation", 0)
 	consider_line.name = "Consider"
-	# FEAT.437 (the dialogs review, page 7: "Examine: name, condition and facts, then prose and equipment"): the
-	# condition and its bar first, what is known of the creature, then its line in the room and its description.
 	for line: Control in [condition_line, health, consider_line, stats_box, short_line, description_line]:
 		if line is Label:
 			(line as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.custom_minimum_size = Vector2(WIDTH - 20.0, 0.0)
+			line.custom_minimum_size = Vector2(WIDTH - 20.0 if line == condition_line else INFO_WIDTH - 20.0, 0.0)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(line)
+		(column if line == condition_line or line == health else info).add_child(line)
 	short_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.tint(short_line, &"text_dim")
 	condition_line.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
@@ -650,16 +702,20 @@ func stack(narrow: bool) -> void:
 	if narrow == stacked and actions.get_parent() != null:
 		return
 	stacked = narrow
-	if actions.get_parent() != null:
-		actions.get_parent().remove_child(actions)
+	for part: Control in [info, actions]:
+		if part.get_parent() != null:
+			part.get_parent().remove_child(part)
 	if narrow:
-		# FIX.776 E1: stacked, the actions stand right under the condition lines (the condition, its bar and the
-		# Consider verdict), before the facts and the prose, not last.
+		column.add_child(info)
+		column.move_child(info, health.get_index() + 1)
 		column.add_child(actions)
-		column.move_child(actions, consider_line.get_index() + 1)
+		column.move_child(actions, info.get_index() + 1)
+		info.custom_minimum_size = Vector2.ZERO
 		actions.custom_minimum_size = Vector2.ZERO
 	else:
+		body.add_child(info)
 		body.add_child(actions)
+		info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
 		actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
 
 ## A verb's button pressed: what the room menu's item did. The row of buttons is made again from the figure's state.
@@ -744,10 +800,10 @@ func place() -> void:
 	if board != null:
 		var region: Rect2 = board.full_dialog_region()
 		if not region.has_area():
-			region = board.dialog_region(Vector2(WIDTH + ACTIONS_WIDTH + 40.0, 0.0))
+			region = board.dialog_region(Vector2(WIDTH + INFO_WIDTH + ACTIONS_WIDTH + 50.0, 0.0))
 		if region.has_area():
 			bounds = region
-	stack(bounds.size.x < WIDTH + ACTIONS_WIDTH + 30.0 + 2.0 * MARGIN)
+	stack(bounds.size.x < WIDTH + INFO_WIDTH + ACTIONS_WIDTH + 40.0 + 2.0 * MARGIN)
 	scroll.custom_minimum_size = Vector2.ZERO
 	var on_doll: bool = doll != null and doll.visible
 	if on_doll:

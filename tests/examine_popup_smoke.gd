@@ -372,14 +372,17 @@ func run() -> void:
 	var friend: Button = popup.foot.get_node_or_null("mark_friend") as Button
 	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
 		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
-	check(popup.condition_line.get_index() < popup.stats_box.get_index() and popup.stats_box.get_index() < popup.short_line.get_index()
-		and popup.short_line.get_index() < popup.description_line.get_index(),
-		"name, condition and facts first, then the prose (FEAT.437)")
+	check(popup.condition_line.get_parent() == popup.column and popup.stats_box.get_parent() == popup.info
+		and popup.stats_box.get_index() < popup.short_line.get_index() and popup.short_line.get_index() < popup.description_line.get_index(),
+		"the condition on the left, the facts then the prose in the info bar")
 	popup.stack(true)
-	check(popup.stacked and popup.actions.get_parent() == popup.column and popup.actions.get_index() == popup.consider_line.get_index() + 1,
-		"narrow, the actions stand right under the condition lines (FIX.776 E1)")
+	check(popup.stacked and popup.info.get_parent() == popup.column and popup.actions.get_parent() == popup.column
+		and popup.actions.get_index() == popup.info.get_index() + 1 and popup.info.get_index() == popup.health.get_index() + 1,
+		"narrow, the info bar and the actions stand right under the condition lines (FIX.776 E1)")
 	popup.stack(false)
-	check(not popup.stacked and popup.actions.get_parent() == popup.body, "and beside it again where there is room")
+	check(not popup.stacked and popup.actions.get_parent() == popup.body and popup.info.get_parent() == popup.body
+		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() < popup.actions.get_index(),
+		"and beside it again where there is room, the info bar taking the width the card gains")
 	if friend != null:
 		friend.pressed.emit()
 		check(app.thing_card.friends.mark_of("a big orc") == FriendRules.FRIEND, "a mark button does what the menu item did")
@@ -434,11 +437,13 @@ func run() -> void:
 	app.occupants.database = mobs
 	app.thing_card.examine_dialog(WOLF)
 	await quiet_reply("A black wolf with a grey muzzle.\nThe black wolf is in an excellent condition.")
-	check(popup.up() and popup.title.text == "A black wolf" and popup.stats_box.visible, "a known creature shows its stats on the left")
+	check(popup.up() and popup.title.text == "A black wolf" and popup.stats_box.visible, "a known creature shows its stats in the info bar")
 	var stat_words: PackedStringArray = []
-	for line: Node in popup.stats_box.get_children():
-		stat_words.append((line as Label).text)
-	check("Level 6 · animal" in stat_words and "Alignment: Neutral" in stat_words, "its level, kind and alignment from the database: %s" % [stat_words])
+	for label: Node in popup.stats_box.find_children("*", "Label", true, false):
+		stat_words.append((label as Label).text)
+	check("Level" in stat_words and "6" in stat_words and "Animal" in stat_words and "Neutral" in stat_words and "GO" not in stat_words
+		and "good" in stat_words and popup.stats_box.get_node_or_null("Ratings/TileOB") != null,
+		"its level, kind, alignment and OB from the database, as a table and tiles: %s" % [stat_words])
 	# FEAT.58 decision 9: a mount by the database has Lead and Ride after the keeper verbs; a creature that is none has not.
 	var wolf_buttons: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
