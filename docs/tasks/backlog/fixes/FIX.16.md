@@ -78,3 +78,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Decision 2026-12-11: parked
 
 The user, 2026-12-11 (trackc-decide-1211): park it; "I need to playtest more, then the actual tickets will appear." The live checks (steps 2 and 3: glue, "Nobody was fighting you.", "You can't do that while fighting.", aim/nock/load lines) wait for real play; a wrong line seen then becomes its own ticket, and this record is the pointer to the catalogue (docs/combat-messages.md).
+
+## Duplicates closed 2026-12-11
+
+FIX.459 (glued prompt when MUME sends no go-ahead) is closed as a duplicate of this ticket: its case belongs here.
