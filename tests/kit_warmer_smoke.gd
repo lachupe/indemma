@@ -19,7 +19,7 @@ class OrderReader:
 
 func run() -> void:
 	var paths: Array[String] = kit_paths()
-	if paths.size() < KitWarmer.IN_FLIGHT_MOST + 3:
+	if paths.size() < KitWarmer.IN_FLIGHT_MOST + 4:
 		skip("too few NatureKit files installed")
 		end_test(0)
 		return
@@ -28,6 +28,11 @@ func run() -> void:
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
 	rooms_before_the_kit(paths, reader)
+	reader.done = true
+	KitLoad.settle(false)
+	reader.done = false
+	reader.asked.clear()
+	houses_before_rooms(paths, reader)
 	reader.done = true
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
@@ -61,3 +66,22 @@ func rooms_before_the_kit(paths: Array[String], reader: OrderReader) -> void:
 	check(str(asked.slice(2)) == str(swept.slice(0, KitWarmer.IN_FLIGHT_MOST - 2).map(func(path: String) -> String: return ModelTextures.resolve(path))),
 		"then the kit's sweep in its order")
 	check(warmer.busy() == KitWarmer.IN_FLIGHT_MOST + 2, "what is left waits its turn (%d)" % warmer.busy())
+
+func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
+	var warmer := KitWarmer.new()
+	warmer.enabled = true
+	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	var house_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 1]
+	var room_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 2]
+	warmer.space_files[&"house"] = PackedStringArray([house_file])
+	warmer.want(paths[0])
+	warmer.want(room_file, true)
+	warmer.scan([&"house"], [], -1)
+	warmer.want(room_file, true)
+	check(not warmer.space_read(&"house"), "a house whose model is not read yet waits")
+	warmer.poll()
+	check(reader.asked.size() >= 2 and reader.asked[0] == ModelTextures.resolve(house_file) and reader.asked[1] == ModelTextures.resolve(room_file),
+		"a house's model is read before the rooms' files and the kit's sweep (%s)" % str(reader.asked.slice(0, 2)))
+	reader.done = true
+	KitLoad.poll()
+	check(warmer.space_read(&"house"), "once its model is in, the house may be placed")

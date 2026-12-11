@@ -35,6 +35,7 @@ var now: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var spot_of: Callable = default_spot
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "GroupAsks"
 
 func bind_contexts(contexts: Contexts) -> void:

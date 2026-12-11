@@ -77,3 +77,14 @@ the base export: a field only MMapper changed is taken, one only the seed change
 CONFLICT, reported, the seed's kept. Rooms added and removed alike; markers and map lines whole. Exit 3 when there are conflicts.
 It stops on anything the seed cannot hold rather than drop it. Keep the export in the store's maps/ so the next import finds its
 base.
+
+### MMapper's seed rooms (FIX.1080)
+
+Every room MMapper seeds its base map with (`seeds` in MMapper's src/map/World-BaseMap.cpp, read by `mmapper_seeds()`: the death
+halls and start rooms, which have no way in) is in the map. An import whose result lacks one stops unless `--reference MAP` names
+an MMapper XML map holding it: MUME's own map, github.com/MUME/arda (tag 42), which MMapper's build downloads to
+`<MMapper build>/map/arda`. The importer then takes the seed room with every room its ways reach that the map lacks (MMapper's own
+walk: no hidden door, no NO_MATCH), new ids after the last, placed by the offset of the nearest reference room both maps hold (moved
+to the nearest free place where that is taken), each exit to our room of the same server id. `map_import.py --reference MAP` with
+no export only adds the missing seed rooms. The 2026-12-11 run added 22 rooms: the Halls of Mandos, the Hall of Orcs, the Frozen
+North and the Cosy Room with the Gandalf intro's 18 rooms; the nazgum-faine export never held them.

@@ -344,6 +344,33 @@ class Opening(unittest.TestCase):
         rows, head, rec, w = self.made(10.2, 10.1, edge=1)
         self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset({"other"}))]}, head, rec), {})
 
+    def laid(self, leaf, scale=1.0, h=0.08):
+        import numpy as np
+        from bake.side_pieces import side_pieces as sp
+        g = sp.Geo("18548:south|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
+        rec = {"entrance": {"at": [8.0 + sp.PLAN_SHIFT, sp.PLAN_SHIFT], "width": 2.6, "type": "door", "state": "closed"}}
+        way = sp.corridor_of(g, rec, scale=scale, leaf=leaf)
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        tuft = sp.Piece(g, "tuft", "small", 8.2, 0.1, 0.06, 0.06, h * scale, 0.0, 0x808080, 0.2, 0.5, "tussock")
+        tuft.z = 10.0
+        return sp.clear_ways([tuft], [way], ground)[1]
+
+    def test_a_low_piece_in_a_leaf_ways_opening_is_cleared_in_a_way_with_no_leaf_it_stands(self):
+        self.assertEqual(self.laid(leaf=True), 1)
+        self.assertEqual(self.laid(leaf=True, scale=0.219), 1, "18534's way at its room's scale")
+        self.assertEqual(self.laid(leaf=False), 0)
+
+    def test_every_way_the_side_pass_makes_for_a_leaf_row_clears_at_leaf_height(self):
+        from bake.side_pieces import side_pieces as sp
+        from bake.side_pieces import way_clear
+        row = {"drawer": "way_object", "leaf": {"kind": "plank"}}
+        e = {"key": "18525:north|18534:south", "a": "18525", "b": "18534", "dir_a": "north", "dir_b": "south", "exit_a": True}
+        self.assertTrue(sp.leaf_way({"way_sides": {e["key"]: row}}, e))
+        self.assertFalse(sp.leaf_way({"way_sides": {e["key"]: dict(row, leaf={"kind": "none"})}}, e))
+        g = sp.Geo(e["key"], (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
+        self.assertEqual(sp.exit_way(g, 8.0, 2.6, e, 1.0, True)["h"], way_clear.LEAF_CLEAR_H)
+        self.assertEqual(sp.exit_way(g, 8.0, 2.6, e, 1.0, False)["h"], way_clear.CLEAR_H)
+
     def test_the_shipped_openings_stay_under_the_ceiling(self):
         from bake.side_pieces import side_pieces_file
         from bake.tools import place_walls_census

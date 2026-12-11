@@ -89,8 +89,12 @@ class TabView:
 	## bring it back.
 	var edited: bool = false
 
-	func _init(shown_in: RichTextLabel) -> void:
-		label = shown_in
+	func _init(shown_in: RichTextLabel = null) -> void:
+		if shown_in != null:
+			label = shown_in
+			return
+		label = PassingText.new()
+		HeldNodes.own(self)
 
 ## The label of the tab being read. Each tab has a label of its own, shown while it is read, so
 ## that what the player selected in a tab, and how far back it was scrolled, is still there when
@@ -142,7 +146,6 @@ var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 ## The line in progress's arrival (Main's), from its first text.
 var _pending_time: float = 0.0
 ## The local zone's offset from UTC, in seconds, read once.
-var _zone_bias: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 const PLACEHOLDER: String = "Enter to type command"
 var expand_button := Button.new()
 ## The tab being shown.
@@ -193,8 +196,9 @@ var _recall_at: int = 0
 var _typed: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	for tab: String in CHANNELS:
-		_views[tab] = TabView.new(transcript if tab == channel else PassingText.new())
+		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
 	# The glow of a highlighted line (FEAT.43), before any line is written: on every label a highlighted line reaches,
 	# each tab's and the split's live part (FIX.700: without it the label showed the raw [hlpulse ...] tags).
 	for tab: String in CHANNELS:
@@ -1013,9 +1017,8 @@ func times_of(tab: String) -> PackedFloat64Array:
 func store_of(tab: String) -> ConsoleLines:
 	return _store.get(tab)
 
-## HH:MM:SS of a unix time, in the local zone: the one way a line's time is written (the gutter's).
-func clock_text(time: float) -> String:
-	return Time.get_time_string_from_unix_time(int(time) + _zone_bias)
+static func clock_text(time: float) -> String:
+	return Time.get_time_string_from_unix_time(int(time) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
 
 ## The line in progress (Main's) as shown.
 func shown_pending() -> String:

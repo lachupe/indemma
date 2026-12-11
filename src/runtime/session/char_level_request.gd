@@ -1,25 +1,5 @@
 extends Node
 
-# Asks MUME, quietly, for the character's level, experience and travel points (FIX.14): the command
-# `info MMXP %l %x %X %t %T`, which MUME answers with one line MMapper hides from the terminal and
-# publishes as MMapper.Char.Level (CharVitals.level_heard()). Where the next level begins, which
-# that reply gives, is the exact floor of the experience line once the character gets there; its
-# travel points turn the line reddish when they are all that is lacking.
-#
-# The request goes through QuietRead (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): as MMapper.Input.Quiet,
-# which hides the prompt after the line too. Only while this client drives the session, and at the same
-# moments:
-#
-# - once each time the session state says a character is in the game (`game` "playing"), after
-#   login or a return from the menu;
-# - at once on a level-up (Char.StatusVars' level going up), for the new level's figures;
-# - after the experience changes, at most once every THROTTLE_MS; QuietRead's gate (FIX.714) holds it while a fight
-#   is in the room: a kill gives experience, and the request waits for the fight to end.
-#
-# `reader` is the one way out; the tests give it a recorder. The reply of a quiet request is not
-# read here: MMapper.Char.Level comes all the same. A request MMapper refuses is not sent again by
-# itself; the next occasion above asks afresh.
-
 const REQUEST: String = "info MMXP %l %x %X %t %T"
 ## The request as its Log line says it (FIX.213): "· info MMXP (auto: level check)".
 const SAID: String = "info MMXP"
@@ -76,6 +56,8 @@ func on_vitals() -> void:
 	var xp: float = CharVitals.number(vitals.vitals.get("xp"), -1.0)
 	if at >= 0 and _level_seen >= 0 and at > _level_seen:
 		ask()
+	elif xp >= 0.0 and _xp_seen >= 0.0 and xp < _xp_seen:
+		xp_due = not ask()
 	elif xp >= 0.0 and _xp_seen >= 0.0 and not is_equal_approx(xp, _xp_seen):
 		xp_due = true
 	_level_seen = at

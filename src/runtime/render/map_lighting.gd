@@ -135,6 +135,9 @@ var _daylight_color := Color(0.95, 0.93, 0.86)
 var _under: float = 0.0
 var _outside_sun: float = 0.74
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
 	var world := WorldEnvironment.new()

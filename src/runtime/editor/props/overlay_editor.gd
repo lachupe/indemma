@@ -42,6 +42,7 @@ var _recovery_due: int = -1
 var recovery_dialog := ConfirmationDialog.new()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "OverlayEditor"
 	panel.editor = self
 	panel.visible = false

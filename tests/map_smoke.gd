@@ -151,10 +151,11 @@ func run() -> void:
 			break
 	check(not far.is_empty(), "Distant teleport test destination")
 	app.navigator.confirm_room(far, true)
-	check(app.actor.position.is_equal_approx(app.window.center(far)), "Teleport snaps actor")
+	var landing: Vector3 = app.walker.player_spot(far, "")
+	check(app.actor.position.is_equal_approx(landing), "Teleport snaps actor to the room's stand spot")
 	check(app.rig.focus.is_equal_approx(app.actor.position + OrbitRig.FOLLOW_OFFSET), "Teleport snaps camera")
 	await create_timer(0.25).timeout
-	check(app.actor.position.is_equal_approx(app.window.center(far)), "Cancelled tween cannot move actor after teleport")
+	check(app.actor.position.is_equal_approx(landing), "Cancelled tween cannot move actor after teleport")
 	check(not app.window.views.has("1"), "Old distant rooms unloaded")
 	check(app.window.views.has(far), "Destination geometry ready immediately")
 	app.navigator.confirm_room("258", true)

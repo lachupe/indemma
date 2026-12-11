@@ -188,8 +188,8 @@ const ACCENTS: Dictionary = {
 # which writes such a side rock, not stone.
 # (the list: data/vocab/room_words.json, "room_borders.NATURAL_WALLS")
 
-static func border_place(view: MapRoomView, side: int) -> String:
-	return str(RoomBands.side_facts(view, side).get("place", ""))
+static func border_place(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> String:
+	return str(RoomBands.side_facts(view, side, catalogue).get("place", ""))
 
 ## The accents along one side of a room the land holds (see ACCENTS); on a side a way leaves by (`opening`) only the pieces either side
 ## of its gap. Every piece is laid in the room's own frame (border_holder(): a side cut into pieces, build_segments(), draws each piece

@@ -57,6 +57,16 @@ static func of(catalogue: SoundCatalogue, bed: String, daylight: float) -> Array
 		out.append(made)
 	return out
 
+static func owner(catalogue: SoundCatalogue, wanted: String) -> String:
+	var at: String = wanted
+	var seen: Dictionary[String, bool] = {}
+	while not at.is_empty() and catalogue.has(at) and not seen.has(at):
+		if catalogue.entry(at).has(FIELD) or not catalogue.files(at).is_empty():
+			return at
+		seen[at] = true
+		at = TypedRead.text(catalogue.entry(at), "fallback")
+	return ""
+
 static func open_unit(rng: RandomNumberGenerator) -> float:
 	return (float(rng.randi()) + 1.0) / SPAN
 

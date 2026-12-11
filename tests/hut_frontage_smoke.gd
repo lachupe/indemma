@@ -83,6 +83,7 @@ func check_placement(spec: Dictionary) -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("1", {"add": [{"prop": "hut:timber@north", "origin": "reading", "evidence": evidence}]})
 	overlay.set_room_entry("4", {"add": [{"prop": "hut:round@north", "origin": "reading", "evidence": evidence}]})
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -115,7 +116,6 @@ func check_placement(spec: Dictionary) -> void:
 			check(not RoomArea.of(app.window.views[id]).on_area(Vector3(circle.x, 0.0, circle.y), circle.z),
 				"Room %s's hut keeps off the active area at %s" % [id, str(circle)])
 		check(circles.size() >= 4, "Room %s's hut takes rows of circles into the room: %d" % [id, circles.size()])
-		# The terrain's scatter under it is gone (PropSlots.clear_scatter()): nothing of it stands in the hut.
 		for circle: Vector3 in circles:
 			check(PropSlots.unoccupied(Vector3(circle.x, 0.0, circle.y), circle.z - 0.2, PropSlots.occupied(app.window.views[id])),
 				"Room %s's hut has no bush or tree growing through it at %s" % [id, str(circle)])
@@ -139,12 +139,11 @@ func hut_in(id: String) -> Node3D:
 ## Over the shipped layers: no hut in an elven region, none on a side whose way out leads into a hut, each with the
 ## readings' evidence.
 func check_real_map(map_path: String) -> void:
-	var catalogue := MapCatalogue.new()
-	if not catalogue.load_map(map_path):
-		check(false, catalogue.error)
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not opened.error.is_empty():
 		return
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	var catalogue: MapCatalogue = opened.catalogue
+	var overlay: MapOverlay = opened.overlay
 	var hut_room := RegEx.create_from_string("(?i)^inside |\\b(huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shelter|lodge)$")
 	var huts: int = 0
 	for id: String in catalogue.rooms:

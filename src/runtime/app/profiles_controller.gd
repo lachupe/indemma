@@ -278,10 +278,10 @@ func apply_profile(chosen: Dictionary) -> void:
 	discovery.refresh_discovery(true)
 	var prefs: Dictionary = TypedRead.dict(ports.session.profile(), "prefs")
 	settings.restore(Settings.CHARACTER, prefs)
-	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), str(ports.session.profile().get("name", ""))]
+	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
 	main_menu.keys_for_profile()
 	check_observed()
-	ports.ui.tell("Playing as %s." % str(ports.session.profile().get("name", "")))
+	ports.ui.tell("Playing as %s." % ProfileStore.label_of(ports.session.profile()))
 	ports.ui.update_status()
 
 func on_profile_edited(saved: Dictionary) -> void:
@@ -389,7 +389,7 @@ func check_observed() -> void:
 			apply_profile(theirs)
 		return
 	main_menu.keys_follow(_named)
-	record_observed(ports.session.profile(), {"name": _named, "race": race_seen, "subrace": subrace_seen, "level": status.get("level")})
+	record_observed(ports.session.profile(), {"name": _named, "race": race_seen, "subrace": subrace_seen, "level": ports.session.vitals.level() if not status.is_empty() else -1})
 	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")), sex_seen)):
 		apply_appearance()
 		ports.ui.update_status()

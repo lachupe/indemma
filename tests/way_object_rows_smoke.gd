@@ -1,12 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# WayObject (FIX.794 step 2) on the bake's real "sides" rows (data/world/ways.json.gz, WayRecords.sides()). The user (2026-12-02): "The cover
-# of the secret should go away as soon as its discovered." On a sample of the secret ways the map has: unknown and shut, each secret face
-# shows its cover; once found from either room, no cover is left on either face, and the window holds the leaf (the hinge face of a
-# closed door with a leaf) or nothing. A rule any correct map satisfies; no room list, no count.
-#
-#   ./run.sh --headless --script tests/way_object_rows_smoke.gd
 
 ## How many secret ways are looked at, spread over the rows.
 const SAMPLE: int = 200
@@ -21,7 +15,15 @@ class FakeDoors extends Node:
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	var records: WayRecords = WayRecords.read(BakeFolder.folder().path_join(BakeFolder.WAYS))
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not opened.error.is_empty():
+		end_test(1)
+		return
+	var catalogue: MapCatalogue = opened.catalogue
+	var records: WayRecords = WayRecords.of(catalogue)
 	if records.side_rows.is_empty():
 		skip("data/world/ways.json.gz has no \"sides\" rows (a bake before FIX.794)")
 		return
@@ -55,7 +57,6 @@ func run() -> void:
 	for i: int in range(0, secrets.size(), step):
 		var key: String = secrets[i]
 		var row: Dictionary = records.side_rows[key]
-		var catalogue := MapCatalogue.new()
 		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 		var ways: Array[WayObject] = []
 		for f: String in (row["faces"] as Dictionary):
@@ -67,10 +68,12 @@ func run() -> void:
 			way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 			ways.append(way)
 			var shut: bool = "closed" in (row.get("states", []) as Array)
-			if bool(row["faces"][f]["secret"]) and shut:
+			if bool(row["faces"][f]["secret"]) and shut and row["faces"][f].get("cover") is Dictionary:
 				check(way.shown == WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) != null,
 						"%s %s: unknown and shut, the cover stands (%s)" % [key, f, way.shown])
-		# Found from one room (the last face's): at once, on both faces, no cover.
+			elif bool(row["faces"][f]["secret"]) and shut:
+				check(way.shown != WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) == null,
+						"%s %s: a secret door its room's words describe has no cover (%s)" % [key, f, way.shown])
 		var finder: Dictionary = row["faces"][(row["faces"] as Dictionary).keys().back()]
 		DiscoveryPolicy.of(catalogue).learn(str(finder["room"]), str(finder["dir"]))
 		for way: WayObject in ways:

@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
+
 const RATCHET: String = "res://tests/hud_style_ratchet.json"
 const SENTENCES: String = "[a-z]\\.\\s+[A-Z]|;\\s"
 const LONGEST: int = 80
@@ -23,7 +25,7 @@ func run() -> void:
 		if not FileAccess.get_file_as_string(path).contains("HudStyle.window_ground(self"):
 			continue
 		var script := load(path) as GDScript
-		var window := script.new() as Control if script != null and script.can_instantiate() else null
+		var window := WindowFrameSmoke.bare_window(script)
 		if window == null:
 			continue
 		window.name = path.get_file().get_basename()

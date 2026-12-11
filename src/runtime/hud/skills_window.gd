@@ -84,6 +84,7 @@ var descending: bool = false
 
 func _init() -> void:
 	super()
+	HeldNodes.own(self)
 	name = "SkillsWindow"
 	WindowPlace.fit(self, &"list")
 	title.text = "Skills and spells"
