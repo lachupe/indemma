@@ -118,3 +118,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_dwaling.json; BUT stage_note: verification 2026-11-16: failed, see the record
 - the branch field was: mapedit/batch-1115@17695259f
+
+## Retake 2026-12-11
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): one orbit view shows a walled two-part stone-floored building, door between the halves, no roof; cannot tell whether it is an instance or whether room 1e is in the same space
+Missing view: room 17246 and the room east/1e, overview from outside showing the building shell, plus an eye-height view at the entrance
