@@ -383,6 +383,13 @@ class Skips(Release):
         self.write(os.path.join(work, "inputs"), "b.txt", "left over")
         self.assertEqual(self.resume(work, commands), ["b", "c"])
 
+    def test_a_finished_step_runs_again_when_a_step_before_it_changed_a_file_it_reads_in_the_folder(self):
+        recipe.RELEASE_STEPS["b"] = recipe.Code(python=(self.modules["b"],))
+        work, commands = self.failed_at_c()
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.resume(work, commands), ["a", "b", "c"])
+        self.assertEqual(self.text(work, "b.txt"), "ONE?!")
+
     def test_a_finished_step_whose_input_changed_since_runs_again(self):
         work, commands = self.failed_at_c()
         self.write(self.data, "d.txt", "uno")

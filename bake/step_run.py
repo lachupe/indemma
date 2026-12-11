@@ -170,7 +170,8 @@ def resumed(work, tag, key=None):
 
 def finished(work, tag):
     """Whether step `tag` finished in the failed run kept in `work` (a resume's folder): the failed run's `done` holds it. Such a step whose output
-    the folder still holds (resumed()) and whose record still holds (still(), the rule of release_resume.check()) is done: it runs not again."""
+    the folder still holds (resumed()) and whose record holds against what is now (current(), every file it was handed, the folder's included)
+    is done: it runs not again."""
     path = os.path.join(work, release_resume.FAILED)
     if not os.path.isfile(path):
         return False
@@ -209,7 +210,7 @@ def run(tag, work, log, command):
     row = reader.get(kind_of(tag), KEY) if reader is not None else None
     ok, why = current(row, now, code, work, reader)
     again = resumed(work, tag, row["key"] if row else None)
-    done = not again and finished(work, tag) and row is not None and still(tag, row, work, reader)[0]
+    done = not again and finished(work, tag) and ok
     if held is not None:
         held.close()
     if again:
