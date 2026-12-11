@@ -1,14 +1,13 @@
 ---
 id: "FIX.1030"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "fix/1030-codex"
-stage_note: "Local fix awaiting the named smoke on the current bake"
+landed: "337b14e5b5e6 2026-12-11"
+proven: "337b14e5b5e6 2026-12-11 side_one_drawer_smoke"
 ---
 
 # FIX.1030 — The one-drawer-per-side test stops at a script error: it asks the removed Godot edge producer for its table's stamp

@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 99, gate 27, package 0, baking 0, shots 96, live 0, user 23 (245 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 in flight).
 
-## fixing (99) — a worker is on it
+## fixing (98) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -106,7 +106,6 @@ Counts: fixing 99, gate 27, package 0, baking 0, shots 96, live 0, user 23 (245 
 - [MAPEDIT.1315](../../docs/tasks/backlog/mapedits/MAPEDIT.1315.md) whats up with the icon to the east? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
-- [FIX.1030](../../docs/tasks/backlog/fixes/FIX.1030.md) The one-drawer-per-side test stops at a script error: it asks the rem… (open, P3) — fix/1030-codex — Local fix awaiting the named smoke on the current bake
 
 ## gate (27) — branch pushed, waiting for or in the quick gate
 
