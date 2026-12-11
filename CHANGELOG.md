@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — A runaway test is stopped with all its processes, even one that forks while it is being stopped.
+
 ## 2026-12-11 — A test run no longer leaks the camera's label sizes from one test into the next.
 
 ## 2026-12-11 — Door openings stay clear of low tufts and stones from the sides beside them.
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The land bake's all-baked line gives how long the fill took (FIX.996)
 
 ## 2026-12-08 — The land bake's unit of work is 64 texels, its tiles 64, 128 or 256 texels chosen from the measured GPU time (FIX.996)
-
-## 2026-12-08 — frame_cost_probe no longer waits out its cap when the land bake stopped itself (FIX.996)
