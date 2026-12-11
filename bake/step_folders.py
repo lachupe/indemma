@@ -275,7 +275,7 @@ def _moved(before, now):
 def _record_problems(tag, record):
     problems = []
     for _kind, name, _seen in record.get("reads", ()):
-        if name.startswith("work/") and not name.startswith("work/%s/" % tag):
+        if name.startswith("work/") and name != "work/" + tag and not name.startswith("work/%s/" % tag):
             problems.append("read %s, outside its folder" % name)
         if name.startswith("data/world/") and name[len("data/world/"):] in manifest.OUTPUTS:
             problems.append("read the last release's %s (a release output: read it from in/)" % name)
@@ -312,7 +312,7 @@ def check(work, tag, record=None):
     done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "out": _tree_sums(out)}
-    done["key"] = hashlib.sha256(json.dumps(done, sort_keys=True).encode()).hexdigest()
+    done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
     return done
@@ -419,13 +419,18 @@ def say(text):
     print(text, flush=True)
 
 
-def run(tag, work, command, from_run=None):
-    """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code."""
+def run(tag, work, command, from_run=None, manual_from=None):
+    """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
+    `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
     work = os.path.abspath(work)
     code = _code(tag)
     why = why_not(work, tag, command)
     if not why:
         say("done in this folder, not run")
+        return 0
+    steps = order()
+    if manual_from in steps and steps.index(tag) < steps.index(manual_from) and _done_record(work, tag) is not None:
+        say("taken as the kept folder holds it (--manual), though it would run: %s" % why)
         return 0
     try:
         prepare(work, tag, command, from_run)
@@ -559,6 +564,7 @@ def main(argv=None):
         one.add_argument("--work", required=True)
         one.add_argument("--from-run", default=None)
         one.add_argument("--map", default=None)
+        one.add_argument("--manual-from", default=None)
     two = sub.add_parser("forget")
     two.add_argument("--work", required=True)
     two.add_argument("--from", dest="start", required=True)
@@ -569,7 +575,7 @@ def main(argv=None):
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
     if a.what == "run":
-        return run(a.tag, a.work, rest, a.from_run)
+        return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":
         return try_step(a.tag, a.work, a.from_run, a.map)
     if a.what == "forget":

@@ -1,0 +1,281 @@
+"""One folder a release step (bake/step_folders.py): every step declares what it reads and writes, its command names only its own folder,
+the runner fails a step that writes or reads outside it, a done step is not run again, and a moved work folder still resolves."""
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake import recipe, step_folders  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+
+UNCHECKED = ("1", "1s", "12")
+GODOT_EMPTIES_ITS_LAND = ("4",)
+WORK = "/nowhere/work"
+
+
+def dry_run():
+    """{tag: [argv, ...]} of `release.sh --dry-run --work=WORK`."""
+    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-push", "--work=" + WORK, "--map=/nowhere/map"],
+                          cwd=ROOT, capture_output=True, text=True, check=True)
+    out, tag = {}, None
+    for line in done.stdout.splitlines():
+        if line.startswith("["):
+            tag = line[1:line.index("]")]
+        elif line.startswith("    nice -n") and tag is not None:
+            out.setdefault(tag, []).append(shlex.split(line)[3:])
+    return out
+
+
+class Declared(unittest.TestCase):
+    """Static: the recipe's reads and writes, and the commands release.sh prints."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.commands = dry_run()
+
+    def test_every_checked_step_declares_its_reads_and_writes(self):
+        bare = [tag for tag, code in recipe.RELEASE_STEPS.items() if tag not in UNCHECKED and not (code.reads or code.writes)]
+        self.assertEqual(bare, [], "these steps declare no reads and no writes (bake/recipe.py Code.reads, Code.writes)")
+
+    def test_reads_name_earlier_steps_and_their_declared_outputs(self):
+        problems = []
+        for tag in recipe.RELEASE_STEPS:
+            try:
+                step_folders.links(tag)
+            except step_folders.Broke as error:
+                problems.append(str(error))
+        self.assertEqual(problems, [])
+
+    def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
+        steps = [tag for tag in recipe.RELEASE_STEPS if tag != "11"]
+        last = {}
+        for tag in steps:
+            for name in step_folders.file_writes(tag):
+                last[name] = tag
+        missing = sorted(name for name in manifest.OUTPUTS if name not in last)
+        self.assertEqual(missing, [], "release outputs no step writes")
+        placed = step_folders.links("11")
+        wrong = sorted("%s from %s, its last writer is %s" % (name, placed.get(name), last[name]) for name in manifest.OUTPUTS
+                       if placed.get(name) != last[name])
+        self.assertEqual(wrong, [])
+
+    def test_every_path_under_the_work_folder_is_the_steps_own(self):
+        problems = []
+        for tag, commands in self.commands.items():
+            for words in commands:
+                for word in words:
+                    for value in (word, word.partition("=")[2]):
+                        if value.startswith(WORK + "/") and not value.startswith("%s/%s/" % (WORK, tag)) and value != "%s/%s" % (WORK, tag):
+                            problems.append("%s: %s" % (tag, word))
+        self.assertEqual(sorted(set(problems)), [])
+
+    def test_every_godot_run_reads_the_land_from_its_own_in(self):
+        problems = []
+        for tag, commands in self.commands.items():
+            for words in commands:
+                if not any(word.endswith("run.sh") for word in words) or tag in GODOT_EMPTIES_ITS_LAND:
+                    continue
+                fine = [word for word in words if word.startswith("MUME_WORLD_FINE=")]
+                if not fine or not fine[0].partition("=")[2].startswith("%s/%s/in" % (WORK, tag)):
+                    problems.append(tag)
+        self.assertEqual(problems, [])
+
+
+class Runner(unittest.TestCase):
+    """A made-up recipe of three steps with shell commands, in a work folder of its own and a piece store of its own."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        self.work = os.path.join(self.tmp, "run", "work")
+        os.makedirs(self.work)
+        self.counter = os.path.join(self.tmp, "counter")
+        self.sums = {"a": {"a.sh": "1"}, "b": {"b.sh": "1"}, "c": {"c.sh": "1"}}
+        self.steps = {
+            "a": recipe.Code(writes=("one.txt",)),
+            "b": recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",)),
+            "c": recipe.Code(reads=(("a", "*.txt"), ("b", "two.txt")), writes=("three.txt",)),
+        }
+        patches = [mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite")}),
+                   mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag]))]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(self.writable)
+
+    def writable(self):
+        if os.path.isdir(self.tmp):
+            subprocess.run(["chmod", "-R", "u+w", self.tmp], check=False)
+
+    def command(self, tag, script=None):
+        own = os.path.join(self.work, tag)
+        standard = {
+            "a": "echo a >> %s; echo one > %s/out/one.txt" % (self.counter, own),
+            "b": "echo b >> %s; cat %s/in/one.txt > %s/out/two.txt" % (self.counter, own, own),
+            "c": "echo c >> %s; cat %s/in/one.txt %s/in/two.txt > %s/out/three.txt" % (self.counter, own, own, own),
+        }
+        return ["bash", "-c", script if script is not None else standard[tag]]
+
+    def run_all(self, **scripts):
+        codes = {}
+        for tag in self.steps:
+            codes[tag] = step_folders.run(tag, self.work, self.command(tag, scripts.get(tag)))
+            if codes[tag]:
+                break
+        return codes
+
+    def ran(self):
+        if not os.path.exists(self.counter):
+            return []
+        with open(self.counter) as handle:
+            ran = handle.read().split()
+        os.remove(self.counter)
+        return ran
+
+    def log(self, tag):
+        with open(os.path.join(self.work, tag, step_folders.LOG)) as handle:
+            return handle.read()
+
+    def test_three_steps_run_and_each_reads_through_its_links(self):
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), ["a", "b", "c"])
+        link = os.path.join(self.work, "c", "in", "two.txt")
+        self.assertTrue(os.path.islink(link))
+        self.assertFalse(os.path.isabs(os.readlink(link)))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "c", "tmp")))
+        with open(os.path.join(self.work, "c", "out", "three.txt")) as handle:
+            self.assertEqual(handle.read(), "one\none\n")
+
+    def test_a_step_that_writes_into_another_steps_folder_fails_naming_the_file(self):
+        stray = os.path.join(self.work, "a", "stray.txt")
+        codes = self.run_all(b="cat %s/b/in/one.txt > %s/b/out/two.txt; echo x > %s" % (self.work, self.work, stray))
+        self.assertEqual(codes["b"], 1)
+        self.assertIn(stray, self.log("b"))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "b", step_folders.DONE)))
+
+    def test_a_step_that_leaves_an_undeclared_name_fails(self):
+        codes = self.run_all(a="echo one > %s/a/out/one.txt; echo x > %s/a/out/extra.txt" % (self.work, self.work))
+        self.assertEqual(codes["a"], 1)
+        self.assertIn("extra.txt", self.log("a"))
+
+    def test_a_step_that_misses_a_declared_output_fails(self):
+        codes = self.run_all(a="true")
+        self.assertEqual(codes["a"], 1)
+        self.assertIn("one.txt", self.log("a"))
+
+    def test_a_step_cannot_write_into_its_in(self):
+        codes = self.run_all(b="echo x > %s/b/in/new.txt && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work, self.work))
+        self.assertNotEqual(codes["b"], 0)
+        codes = self.run_all(b="echo x > %s/b/in/one.txt; cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work, self.work))
+        with open(os.path.join(self.work, "a", "out", "one.txt")) as handle:
+            self.assertEqual(handle.read(), "one\n")
+
+    def test_a_step_that_writes_under_data_fails(self):
+        target = os.path.join(manifest.PROJECT, "data", "step-folders-test-%d.txt" % os.getpid())
+        self.addCleanup(lambda: os.path.exists(target) and os.remove(target))
+        codes = self.run_all(a="echo one > %s/a/out/one.txt; echo x > %s" % (self.work, target))
+        self.assertEqual(codes["a"], 1)
+        self.assertIn(target, self.log("a"))
+
+    def test_a_python_step_that_reads_another_steps_file_it_does_not_declare_fails(self):
+        module = os.path.join(self.tmp, "code", "foldtest", "reader.py")
+        os.makedirs(os.path.dirname(module))
+        open(os.path.join(os.path.dirname(module), "__init__.py"), "w").close()
+        with open(module, "w") as handle:
+            handle.write("import sys\nopen(sys.argv[1]).read()\nopen(sys.argv[2], 'w').write('x')\n")
+        self.run_all()
+        self.steps["c"] = recipe.Code(reads=(("b", "two.txt"),), writes=("three.txt",), entry="foldtest.reader")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+            code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "a", "out", "one.txt"),
+                                                     os.path.join(self.work, "c", "out", "three.txt")])
+        self.assertEqual(code, 1)
+        self.assertIn("work/a/out/one.txt", self.log("c"))
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+            code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "c", "in", "two.txt"),
+                                                     os.path.join(self.work, "c", "out", "three.txt")])
+        self.assertEqual(code, 0, self.log("c"))
+
+    def test_a_done_step_is_not_run_again_and_a_removed_one_is(self):
+        self.run_all()
+        self.ran()
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), [])
+        self.assertEqual(step_folders.forget(self.work, "b"), ["b", "c"])
+        self.run_all()
+        self.assertEqual(self.ran(), ["b", "c"])
+
+    def test_a_changed_code_sum_runs_the_step_and_every_step_reading_what_changed(self):
+        self.run_all()
+        self.ran()
+        self.sums["a"]["a.sh"] = "2"
+        self.run_all(a="echo a >> %s; echo another > %s/a/out/one.txt" % (self.counter, self.work))
+        self.assertEqual(self.ran(), ["a", "b", "c"])
+
+    def test_a_step_that_makes_the_same_output_again_leaves_the_later_steps_done(self):
+        self.run_all()
+        self.ran()
+        self.sums["a"]["a.sh"] = "2"
+        self.run_all()
+        self.assertEqual(self.ran(), ["a"])
+
+    def test_manual_takes_the_steps_before_its_start_as_they_are(self):
+        self.run_all()
+        self.ran()
+        self.sums["a"]["a.sh"] = "2"
+        step_folders.forget(self.work, "c")
+        for tag in self.steps:
+            step_folders.run(tag, self.work, self.command(tag), manual_from="c")
+        self.assertEqual(self.ran(), ["c"])
+
+    def test_a_moved_work_folder_runs_nothing_and_every_link_resolves(self):
+        self.run_all()
+        self.ran()
+        moved = os.path.join(self.tmp, "elsewhere", "work")
+        os.makedirs(os.path.dirname(moved))
+        shutil.move(self.work, moved)
+        self.work = moved
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), [])
+        for tag in self.steps:
+            for name in os.listdir(os.path.join(moved, tag, "in")):
+                self.assertTrue(os.path.exists(os.path.join(moved, tag, "in", name)), (tag, name))
+
+    def test_a_first_try_links_the_files_of_a_kept_old_layout_run(self):
+        kept = os.path.join(self.tmp, "kept")
+        os.makedirs(os.path.join(kept, "inputs", "no_land"))
+        with open(os.path.join(kept, "inputs", "no_land", "one.txt"), "w") as handle:
+            handle.write("old\n")
+        code = step_folders.run("b", self.work, self.command("b"), from_run=kept)
+        self.assertEqual(code, 0, self.log("b"))
+        with open(os.path.join(self.work, "b", "out", "two.txt")) as handle:
+            self.assertEqual(handle.read(), "old\n")
+
+    def test_a_step_that_writes_an_undeclared_piece_kind_fails(self):
+        writer = os.path.join(self.tmp, "writer.py")
+        with open(writer, "w") as handle:
+            handle.write("from bake.shared import paths, store\nheld = store.Store(paths.bake_store())\n"
+                         "with held.tx() as tx:\n    tx.put('stray_kind', 'k', 1, 'stray')\n")
+        codes = self.run_all(a="echo one > %s/a/out/one.txt; PYTHONPATH=%s %s %s" % (self.work, ROOT, sys.executable, writer))
+        self.assertEqual(codes["a"], 1)
+        self.assertIn("stray_kind", self.log("a"))
+
+
+class Glob(unittest.TestCase):
+    def test_a_read_glob_matches_the_producers_declared_writes(self):
+        steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}
+        with mock.patch.object(recipe, "RELEASE_STEPS", steps):
+            self.assertEqual(step_folders.links("b"), {"x.bin": "a", "y.bin": "a", "z.json": "a"})
+
+
+if __name__ == "__main__":
+    unittest.main()

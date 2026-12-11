@@ -358,40 +358,41 @@ two-stage recipe is `release.sh`'s, and no check runs it yet.
 
 ### The release folder
 
-Every step writes into one scratch folder (`$SCRATCH/release-bake.*`): `inputs/` (the reading facts, the people, the edge table, the
-settle input, the census, the ledges, the ways), `land/` (stage 1), `runs/` (the snapshots) and `world/`, the release folder stage 2,
-found land and the manifest fill. Nothing under `data/world` is written while the bake runs; after the verify passed on the release
-folder, `bake/place.py` copies its outputs (manifest.OUTPUTS) into a `.next` folder inside `data/world` (emptied first) and renames them in one by one, `manifest.json`
-and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
+Every step runs in its own folder of one scratch folder (`$SCRATCH/release-bake.*`), `bake/step_folders.py` (the user, 2026-12-11:
+"They NEVER read outside of them, they NEVER write outside of them"): `<work>/<tag>/in/` holds relative links to the earlier steps' files
+the step declares (`bake/recipe.py` `Code.reads`; read-only), `out/` what it writes (`Code.writes`; read-only once checked), `tmp/` its
+scratch (`BAKE_STEP_SCRATCH`, `paths.scratch()`), `step.log` and `done.json`. After every step the runner fails it, naming the file, when
+it changed anything of the work folder outside its own folder or anything under `data/`, left an undeclared name in `out/` or missed a
+declared one, wrote a piece kind it does not declare (the store's journal), or (a Python step, from its record) read a file of another
+step's folder or a release output under `data/world`. Steps 1, 1s, 11 and 12 are outside the rule: they write committed files, place
+the release (11 copies from its `in/`, the one copy) or push. Nothing under `data/world` is written while the bake runs; after the
+verify, `bake/place.py` copies the release's files into a `.next` folder inside `data/world` (emptied first) and renames them in one by
+one, `manifest.json` and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
 `tools/store_check.py world-pending` refuses. A run that ends well removes its scratch folder; a failed one is kept for its resume
-(below), and never places or pushes. Every step's log is kept in
-`<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success and failure; a run the kernel killed leaves its scratch
-folder, which the next release removes under the bake lock before it starts.
+(below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
+and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 
 ### Resume of a failed bake
 
-The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE". Each step has a tag, `[TAG]` in the dry run and `stepTAG.log`
-(1, 1s, 2, 2p, 3l, 3, 3r, 4, 5, 6e, 6c, 6w, 6m, 7, 8s, 8r, 8, 8o, 8i, 8x, 8f, 9, 10, 11, 12): `bake/recipe.py` `RELEASE_STEPS`, the one table,
-in run order, each tag with the code its command runs (Python entries, Godot scripts, other files, and `manifest.STEP_CODE` rows: 8i `land_inputs`, 8f `far_levels` and `far_packed` with the far harness and its shaders).
+The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE"; 2026-12-11: "All i was trying to do were clean restarts". Each
+step has a tag, `[TAG]` in the dry run and its folder `<work>/<TAG>/`: `bake/recipe.py` `RELEASE_STEPS`, the one table, in run order,
+each tag with the code its command runs and what it reads and writes.
 
-- **Kept.** A failed `release.sh --run` moves its work folder (`inputs/`, `land/`, `runs/`, `world/`, the step logs) out of the scratch
-  into `<scratch>/bake-failed/<when>-<target>/` (`release_resume.bake_failed()`; inside the scratch, so the bake's reads key it as the run's own) and writes `failed.json` there: the failed step's tag and
-  title, the commit, the argv, the steps done, the steps left out, and the sha256 of every code file of every step (the Python entries'
-  import graph by `manifest.code_and_kernels()`, the Godot scripts' reach by `manifest.gd_files()`) and of every input (`data/` but
-  `data/world`, and the map). Its last line prints the resume command. `--kept-record=FILE` also writes the folder's path into FILE.
-  Kept runs older than three days, and all but the newest three, go at the next `--run`.
-- **Resumed.** `bake/release.sh --run --resume=DIR [--from=TAG] [the same options]` continues in DIR on its kept inputs and world:
-  the steps before the failed one (or before TAG, which must not be after it) are printed as kept and not run; the rest run, then the
-  verify, the place and the push as in any release. A resume that fails again updates `failed.json` in place. The ingest
-  (`bake_store_driver begin`) runs again, so the store's change log counts from the resume.
-- **Refused (exit 4).** A resume is refused, naming the step to start from, when an input changed (the first step: `start from 2: an
-  input changed: data/...` in a `--no-found` release), when a code file of a step before its start changed (the earliest such step:
-  `start from 6e: bake/x.py changed`), or when the options leave out other steps than the failed run did. A file changed only in later
-  steps' code is fine. The check is per file: one shared file (an autoload in the Godot reach) refuses every step that reaches it;
-  PERF.91 makes it per piece.
+- **Done.** A step is done when its `done.json` holds: its code sums and knobs are today's, its arguments the same, the steps it reads
+  are the runs it read (their `done.json` key, the sums of their `out/` and the seqs of the piece kinds they wrote), the piece kinds it
+  read are at the seqs it read. A done step is not run again; one that is not runs from an empty folder.
+- **Kept.** A failed `release.sh --run` moves its work folder into `<scratch>/bake-failed/<when>-<target>/` and writes `failed.json`
+  (the failed step, the commit, the argv); its last line prints the resume command. `--kept-record=FILE` also writes the folder's path
+  into FILE. Kept runs older than three days, and all but the newest three, go at the next `--run`.
+- **Resumed.** `bake/release.sh --run --resume=DIR [the same options]` runs the steps of DIR again, each skipped when done.
+  `--from=TAG` first removes TAG's folder and every later one (and the store forgets the transformers they ran), so they run from
+  nothing. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
+  reason it would run again.
+- **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT]` runs one step as release.sh would, its in/ from
+  DIR's earlier steps or, for a first try, from a run kept in the old layout (its `inputs/`, `land/`, `world/`).
 
-`tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG]` passes the resume on, `--bake-record=FILE` the record;
-`tools/land_package.sh --resume` uses both (docs/manual/landing.md, "Resume").
+`tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
+`tools/land_package.sh --resume [--bake-from=TAG [--bake-manual]]` uses both (docs/manual/landing.md, "Resume").
 
 **A step's code key (A4).** Every step of the piece store takes its code key from one table, `manifest.STEP_CODE` (`step_code()`:
 the import graph of its entry modules, docstrings and comments left out, its Godot reach and data files where it has them); `Dirty`

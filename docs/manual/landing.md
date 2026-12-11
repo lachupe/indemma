@@ -117,9 +117,8 @@ from main: the listed branches' new commits (the fixes) are merged on top and th
 the inputs: every phase after it runs again, a phase done before over the new commits only. `land.sh` merges `origin/main` if it moved, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
-it at its failed step (`land.sh --bake-resume`), not from the top; `--resume NAME --bake-from=TAG` starts it at an earlier step. When
-the fix changed the code of a step before the failed one, or an input, the bake refuses and names the step to start from (land.log):
-resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
+it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`
+runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
 that never finished (`<storage>/packages/NAME/failed-phase` names where it stopped) checks the whole package. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:

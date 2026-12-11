@@ -3,7 +3,7 @@
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; the listed branches' new commits (the fixes) are merged on top and the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
 #                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
@@ -59,7 +59,7 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from=""
+changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from="" bake_manual=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -69,6 +69,7 @@ for argument in "$@"; do
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
+    --bake-manual) bake_manual="--bake-manual" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
@@ -78,6 +79,7 @@ done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
 (( ${#branches[@]} || resume || continuing )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
+[[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land_package.sh: --bake-manual goes with --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" ]] || (( resume || continuing )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
 (( ! resume && ! continuing )) || alone=1
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
@@ -271,6 +273,7 @@ if (( ! continuing )); then
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
   [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
+  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
@@ -456,7 +459,7 @@ phase_land() {
   bake=(--bake "--bake-record=$log_dir/bake-kept")
   kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
   if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
-    bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"})
+    bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"} ${bake_manual:+"$bake_manual"})
     step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
   elif [[ -n "$bake_from" ]]; then
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"

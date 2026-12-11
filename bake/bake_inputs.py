@@ -22,7 +22,7 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import hand_layer_files
+from bake.shared import hand_layer_files, reads
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, tree_sums
 
 
@@ -120,6 +120,7 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": 
 }
 
 
+@reads.for_caller
 def _found_sum(path):
     """found.json by what the bake reads of it (bake/inputs/spaces.py found_read()): a rewrite that changes only the header's time must leave
     the bake fresh. A file that is no JSON is summed as bytes."""
@@ -132,6 +133,7 @@ def _found_sum(path):
     return "read:" + key(found_read(found))
 
 
+@reads.for_caller
 def _waterfall_sum(path):
     """An overlay by the rooms' `waterfall` alone (bake/water/mouth_water.py waterfalls()): the one part the bake reads of it."""
     from bake.water.mouth_water import waterfalls
@@ -143,6 +145,7 @@ def _waterfall_sum(path):
     return "falls:" + key(waterfalls(doc))
 
 
+@reads.for_caller
 def _water_readings_sum(path):
     """readings_water.json by what its readers read: the planes stage's falls (bake/water/mouth_water.py waterfalls()) and the rooms step's
     layer (bake/room_rules/room_facts/overlay.py layer_read())."""
@@ -156,6 +159,7 @@ def _water_readings_sum(path):
     return "water:" + key({"falls": waterfalls(doc), "layer": layer_read(doc)})
 
 
+@reads.for_caller
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -170,6 +174,7 @@ def _hand_sides_sum(project):
         return key(tree_sums(folder))
 
 
+@reads.for_caller
 def input_sums(arguments=None, project=PROJECT):
     """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads) and of
     ARGUMENT_INPUTS named in `arguments` ({name: path or None}; "arg:<name>" in the result). A missing file is "missing"."""
@@ -196,6 +201,7 @@ def input_sums(arguments=None, project=PROJECT):
     return sums
 
 
+@reads.for_caller
 def write(out, arguments, say=None, project=PROJECT):
     """OUT/manifest.json: the inputs' sums, the code's keys, the knobs seen and every output's sha256 and bytes. Files in OUT that
     OUTPUTS does not name are listed under `undeclared` (and said), except in the project's data/world, which holds the hand's
@@ -254,6 +260,7 @@ def is_bake(path, triggers=None):
     return any(t.endswith("/") and path.startswith(t) for t in triggers) or any(fnmatch.fnmatch(path, t) for t in triggers if "*" in t)
 
 
+@reads.for_caller
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)

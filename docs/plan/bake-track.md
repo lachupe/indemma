@@ -29,7 +29,7 @@ specific step is as independent as possible."
 ## 2. Rules every worker gets
 
 1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.
-2. A step is single: its own release tag, its own row in `bake/folders.json`, its own record in `bake/step_run.py`, its own dirty set
+2. A step is single: its own release tag, its own row in `bake/folders.json`, its own folder in the release run (`bake/step_folders.py`), its own dirty set
    ([ADR 0314](../adr/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md),
    ADR 0324 (lands with pkg28)).
 3. A step writes pieces; one owner per piece kind; it never rewrites another step's output. Only the exporters at the end write files.

@@ -9,6 +9,8 @@
 #   --run       run them, in order, stopping at the first that fails (its log named)
 #   --resume=DIR  continue the failed run kept in DIR: a step whose done.json still holds is not run again
 #   --from=TAG  with --resume: remove step TAG's folder and every later one first, so they run again from nothing
+#   --manual    with --resume and --from: the operator's override; the steps before TAG are taken as the kept folder holds them, each
+#               reason one would run again for printed, none run
 #   --work=DIR  a dry run's work folder (bake/step_folders.py try reads a step's command from it)
 #   --kept-record=FILE  a failed run writes its kept folder's path into FILE (a package's record); a run that ends well removes FILE
 #   --map=MAP   the map seed folder (default: map.conf's, data/map)
@@ -32,7 +34,7 @@ source ./map.conf
 source tools/machine.sh
 pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
-run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" kept_record="" dry_work=""
+run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
 argv=("$@")
 for argument in "$@"; do
   case "$argument" in
@@ -45,6 +47,7 @@ for argument in "$@"; do
     --no-push) push=0 ;;
     --resume=*) resume="${argument#--resume=}" ;;
     --from=*) from="${argument#--from=}" ;;
+    --manual) manual="--manual" ;;
     --work=*) dry_work="${argument#--work=}" ;;
     --kept-record=*) kept_record="${argument#--kept-record=}" ;;
     -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -55,6 +58,7 @@ done
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
+[[ -z "$manual" ]] || [[ -n "$resume" && -n "$from" ]] || { echo "release.sh: --manual goes with --resume=DIR --from=TAG" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
 [[ -z "$resume" ]] || (( run )) || { echo "release.sh: --resume=DIR goes with --run" >&2; exit 5; }
 [[ -z "$dry_work" ]] || (( ! run )) || { echo "release.sh: --work=DIR is for a dry run; a run makes its own folder or resumes one" >&2; exit 5; }
@@ -76,7 +80,7 @@ fi
 arda="$(python3 tools/store_paths.py arda)"
 resume_line() {
   local kept="$1" word words=()
-  for word in "${argv[@]}"; do [[ "$word" == --resume=* || "$word" == --from=* ]] || words+=("$word"); done
+  for word in "${argv[@]}"; do [[ "$word" == --resume=* || "$word" == --from=* || "$word" == --manual ]] || words+=("$word"); done
   printf 'bake/release.sh'; printf ' %q' "${words[@]}" "--resume=$kept"
 }
 finish() {
@@ -139,7 +143,7 @@ step() {
   (( run )) || return 0
   current_tag="$tag" current_title="$title"
   local start=$(date +%s) code
-  nice -n "$NICE" python3 -m bake.step_folders run "$tag" "--work=$work" -- "$@" | sed 's/^/    /'
+  nice -n "$NICE" python3 -m bake.step_folders run "$tag" "--work=$work" ${manual:+"--manual-from=$from"} -- "$@" | sed 's/^/    /'
   code=${PIPESTATUS[0]}
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
