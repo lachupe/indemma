@@ -59,10 +59,10 @@ while IFS=$'\t' read -r _tag title line; do
   "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
     || { echo "height_quick_world: FAILED: $title ($work/${logs[$number]}.log)" >&2; exit 1; }
   number=$(( number + 1 ))
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work" "--facts-out=$work/reading_facts.json")
+done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work" "--facts-out=$work/reading_facts.json")
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
-mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/settle_input.json" \
+mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--settle=$work/settle_input.json" \
   "--census=$work/census_storyoff.json" "--readings=$work/reading_facts.json" "--people=$work/people.json" "--out=$work/world")
 "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
