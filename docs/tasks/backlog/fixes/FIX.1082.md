@@ -39,8 +39,8 @@ The user named the week. The game logs the user's laptop sends today show which 
 ## Handoff / resume
 
 Updated: 2026-12-11 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: find why the repeats escape the description check; then the week rule at one owner
+Commit: 5c78b0b288 (landed 390f8410c5)
+Implemented: MobDatabase.note_looked/looked_recently (7 days, kept in sources.examined) owns the rule; Collector.mob_look_due asks it; a timeout and the player's own examine count
+Validation: collector_smoke week_checks (6 days, 8 days, restart, player examine); laptop quick_gate 4/4 smokes + 167 Python modules
+Next action: picture/live check that a mob is not re-examined within a week
 Blockers / unverified: none
