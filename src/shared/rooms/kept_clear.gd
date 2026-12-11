@@ -151,10 +151,10 @@ static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array
 const GROWN: StringName = &"grown_models"
 
 static func grown_models(layout: MapLayout) -> Array[StringName]:
-	var ids: Array[StringName] = SpaceRead.space_ids(layout)
 	var kept: Dictionary = layout.get_meta(GROWN, {})
-	if int(kept.get("count", -1)) == ids.size():
+	if int(kept.get("count", -1)) == layout.frames.spaces.size():
 		return kept["spaces"]
+	var ids: Array[StringName] = SpaceRead.space_ids(layout)
 	var found: Array[StringName] = []
 	for space: StringName in ids:
 		var record: Dictionary = layout.space(space)
