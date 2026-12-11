@@ -1,13 +1,15 @@
 ---
 id: "FEAT.595"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "cb260b1f9361 2026-12-11"
+stage: "shots"
 branch: "feat/offline-wizard"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.595 — Offline characters and the new-character wizard: Play offline makes and lists offline-only characters (may be nameless), with a config step (import or templates)
