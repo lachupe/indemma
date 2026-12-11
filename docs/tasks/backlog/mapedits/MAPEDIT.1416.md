@@ -91,3 +91,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+No question needed (2026-12-11): the ticket's own rule says decide each pair from the reading, never ask the user about single rooms; the follow-up is held by FEAT.582 and FEAT.563. Stays open as worker work.
