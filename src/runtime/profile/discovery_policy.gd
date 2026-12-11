@@ -1,5 +1,5 @@
 class_name DiscoveryPolicy
-extends RefCounted
+extends WayKnowledge
 
 static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
 	if catalogue == null:

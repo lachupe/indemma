@@ -2,9 +2,10 @@
 
     python3 -m bake.tools.code_sets [--store PATH] [--check]
 
---check also says, per step, the files its run recorded that lie outside the code its row declares (manifest.step_files(): the import closure of
-its entry) and the files of a folder the step must never hold (NOT_HELD: the proof of ADR 0314, a cave shell edit leaves heights, water,
-planes and paint alone). A step with no row of its own names its owner in OWNER. Exit 1 when --check finds any."""
+--check also says, per step, the files its run recorded that lie outside the code its row declares (manifest.declared_files(), ADR 0324) and the
+files of a folder the step must never hold (NOT_HELD: the proof of ADR 0314, a cave shell edit leaves heights, water, planes and paint alone).
+A step's row is its own or its longest dotted prefix's, in manifest.STEP_CODE or TOOL_CODE (manifest.code_row()). Exit 1 when --check finds
+any."""
 from __future__ import annotations
 
 import argparse
@@ -18,13 +19,13 @@ from bake.shared import code_ran, manifest  # noqa: E402
 from bake.shared.store import Store, Tx, store_path  # noqa: E402
 
 SUFFIX = ".code"
-OWNER = {"solve_regions": "land"}
 NOT_HELD = {
     "land": ("bake/cave_shell",),
     "water": ("bake/cave_shell",),
     "planes": ("bake/cave_shell",),
     "paint": ("bake/cave_shell",),
     "surface": ("bake/cave_shell",),
+    "solve_regions": ("bake/cave_shell",),
 }
 
 
@@ -35,10 +36,8 @@ def families(step):
 
 def row_name(step):
     for name in families(step):
-        if name in manifest.STEP_CODE:
+        if name in manifest.STEP_CODE or name in manifest.TOOL_CODE:
             return name
-        if name in OWNER:
-            return OWNER[name]
     return None
 
 
@@ -68,7 +67,7 @@ def declared(step):
     name = row_name(step)
     if name is None:
         return None
-    return {code_ran.name_of(path) for path in manifest.step_files(name)}
+    return {code_ran.name_of(path) for path in manifest.declared_files(name)}
 
 
 def foreign(step, files):
@@ -96,7 +95,7 @@ def problems(sets):
                 found.append((step, key, "holds a folder it must never hold", bad))
             gone = outside(step, recorded)
             if gone is None:
-                found.append((step, key, "has no row (manifest.STEP_CODE) and no owner", []))
+                found.append((step, key, "has no row (manifest.STEP_CODE or TOOL_CODE)", []))
             elif gone:
                 found.append((step, key, "ran files its declared code does not hold", gone))
     return found

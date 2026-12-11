@@ -118,7 +118,7 @@ func geometry_checks() -> void:
 	var index: int = 0
 	var ids: Array[String] = []
 	for terrain: String in ["INDOORS", "TUNNEL"]:
-		for kind: String in WayShape.KINDS:
+		for kind: String in WayShape.kinds():
 			var x: int = index * 3
 			var middle: String = str(1000 + index * 3)
 			var over: String = str(1001 + index * 3)
@@ -193,7 +193,7 @@ func stair_model_checks() -> void:
 	check(flights.size() >= 4 and NatureKit.way_pieces("stairs", "wood").size() >= 2,
 		"Stone flights have several models, wooden ones two or more: %s, %s" % [str(flights), str(NatureKit.way_pieces("stairs", "wood"))])
 	var h: float = Grid.LEVEL_HEIGHT
-	var size: Vector2 = WayShape.SIZES["stairs"]
+	var size: Vector2 = WayShape.size("stairs")
 	var plain_seen: Dictionary = {}
 	var moss_seen: Dictionary = {}
 	for i: int in range(60):
@@ -212,11 +212,11 @@ func stair_model_checks() -> void:
 	for kind: String in ["winding", "stairs"]:
 		var piece: String = spirals[0] if kind == "winding" else flights[0]
 		var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(mesher, kind, "up", WayShape.SIZES[kind], "stone", "stone", false, {"way": kind, "way_model": piece, WayShape.REACH: WayShape.reach("up")})
+		RoomWaysBuilder.shape(mesher, kind, "up", WayShape.size(kind), "stone", "stone", false, {"way": kind, "way_model": piece, WayShape.REACH: WayShape.reach("up")})
 		check(mesher.model == piece and mesher.steps >= 8, "A %s with a model is the model, not built steps: %s, %d" % [kind, mesher.model, mesher.steps])
 	for direction: String in ["up", "down"]:
 		var up: bool = direction == "up"
-		var node: MeshInstance3D = RoomWaysBuilder.way_model(spirals[0], up, h, WayShape.SIZES["winding"])
+		var node: MeshInstance3D = RoomWaysBuilder.way_model(spirals[0], up, h, WayShape.size("winding"))
 		var box: AABB = node.transform * node.mesh.get_aabb()
 		check(absf(box.size.y - h) < 0.05 and absf(box.position.y - (0.0 if up else -h)) < 0.05,
 			"The spiral stands the way's reach, %s from the floor: %s" % [direction, str(box)])
@@ -254,7 +254,7 @@ func stepped_checks() -> void:
 		var material: String = case[1]
 		for direction: String in ["up", "down"]:
 			var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-			RoomWaysBuilder.shape(mesher, kind, direction, WayShape.SIZES[kind], material, "stone", false, {"way": kind, WayShape.REACH: WayShape.reach(direction)})
+			RoomWaysBuilder.shape(mesher, kind, direction, WayShape.size(kind), material, "stone", false, {"way": kind, WayShape.REACH: WayShape.reach(direction)})
 			check(mesher.steps >= 8 and mesher.ramps == 0, "A %s %s of %s is built as steps, not a bare wedge: %d steps, %d ramps"
 				% [kind, direction, material, mesher.steps, mesher.ramps])
 			if direction == "down" and kind != "winding":
@@ -288,10 +288,10 @@ func stepped_checks() -> void:
 		"a natural slope of earth or rock takes the kit's ramp of rock")
 	var ramps: Array[String] = NatureKit.way_pieces("slope", "rock")
 	if not ramps.is_empty():
-		check(not RoomWaysBuilder.pick_model(ramps, "slope", 4.6, WayShape.SIZES["slope"], "a field of grass", "x|up").is_empty(),
+		check(not RoomWaysBuilder.pick_model(ramps, "slope", 4.6, WayShape.size("slope"), "a field of grass", "x|up").is_empty(),
 			"a natural slope whose words name no loose rock still gets the kit's ramp (no bare wedge)")
 	var worked_slope := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	RoomWaysBuilder.shape(worked_slope, "slope", "up", WayShape.SIZES["slope"], "stone", "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
+	RoomWaysBuilder.shape(worked_slope, "slope", "up", WayShape.size("slope"), "stone", "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 	check(worked_slope.steps >= 8 and worked_slope.ramps == 0, "and a worked slope, stone, is built as steps")
 	var tunnel_city: Array[String] = ["TUNNEL", "CITY"]
 	var tunnel_only: Array[String] = ["TUNNEL"]
@@ -300,7 +300,7 @@ func stepped_checks() -> void:
 		% [RoomWays.material_for("slope", "", tunnel_city), RoomWays.material_for("slope", "", tunnel_only)])
 	for material: String in ["rock", "earth"]:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.SIZES["slope"], material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
+		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.size("slope"), material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
 
 func measure_way(view: MapRoomView, direction: String) -> Dictionary:
@@ -344,10 +344,10 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var drawn: Rect2 = rect
 	if not ruin:
 		if direction == "down":
-			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.REACH))
+			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin() + WayMouth.reach()))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
-	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
+	if not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
 	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or box.end.y < far_foot - 0.25 or box.end.y > far_foot + 0.05):
 		problems.append("stands %.2f to %.2f, not from its foot %.2f to its far end's %.2f (%s)" % [box.position.y, box.end.y, foot, far_foot,
@@ -532,7 +532,7 @@ func map_checks(map_path: String) -> void:
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
 	print("Ways up and down on the map: %d; by kind %s; by origin %s; ends disagreeing %d" % [total, counts, origins, disagree])
-	for kind: String in WayShape.KINDS:
+	for kind: String in WayShape.kinds():
 		if RoomWays.OWN_KIND.has(kind):
 			continue
 		check(int(counts.get(kind, 0)) > 0, "Some way on the map is a %s" % kind)

@@ -99,7 +99,7 @@ static func takes_ceiling(room: Node) -> bool:
 		node.visible = false
 	return true
 
-static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
+static func in_shell(file: TileStore, id: String) -> CaveRoomField:
 	if file == null or not file.frame_of.has(id):
 		return null
 	var frame: String = file.frame_of[id]
@@ -107,7 +107,7 @@ static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
 	var found: Object = held.get(id)
 	return found as CaveRoomField
 
-static func read_fields(file: CaveShellFile, row: Array) -> Dictionary:
+static func read_fields(file: TileStore, row: Array) -> Dictionary:
 	var out: Dictionary = {}
 	var raw: PackedByteArray = file.section(row)
 	if raw.size() < 4:

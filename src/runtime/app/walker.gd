@@ -290,7 +290,7 @@ func part_line(id: String, record: Dictionary, part: Dictionary, side: int, from
 	var road_styles: Vector4 = record["styles"]
 	var road_offsets: Vector4 = record["offsets"]
 	var road_reach: Vector2 = record["reach"]
-	for at: Vector2 in MapTerrain.road_line(part, road_widths, road_styles, road_offsets, road_reach,
+	for at: Vector2 in RoadLines.road_line(part, road_widths, road_styles, road_offsets, road_reach,
 			ROAD_WALK_STEP):
 		points.append(ports.map.window().in_room(id, Vector3(at.x / dims.x, 0.0, at.y / dims.y)))
 	var part_sides: Array = part["sides"]
@@ -460,7 +460,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		reached.append(walked)
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
-		maxf(duration, WayShape.LONGEST_STEP))
+		maxf(duration, WayShape.longest_step()))
 	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
@@ -594,7 +594,7 @@ func road_aside(id: String, side: int, drawn: Dictionary = {}) -> Vector3:
 		if str(part["kind"]) == "corner":
 			across = corner_across(part, record, side, depth)
 		else:
-			across = MapTerrain.road_bend(record_offsets[side], reach[axis], record_widths[side], depth)
+			across = RoadLines.road_bend(record_offsets[side], reach[axis], record_widths[side], depth)
 		break
 	if is_nan(across):
 		return Vector3.ZERO
@@ -604,7 +604,7 @@ static func corner_across(part: Dictionary, record: Dictionary, side: int, depth
 	var road_styles: Vector4 = record["styles"]
 	var road_offsets: Vector4 = record["offsets"]
 	var road_reach: Vector2 = record["reach"]
-	var frame: Dictionary = MapTerrain.road_corner(part, road_styles, road_offsets, road_reach)
+	var frame: Dictionary = RoadLines.road_corner(part, road_styles, road_offsets, road_reach)
 	var turn: Vector2 = frame["turn"]
 	var corner: Vector2 = frame["corner"]
 	var hub: Vector2 = frame["hub"]
@@ -689,7 +689,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	figure.snap(points[0])
 	var off: Vector3 = goal - points[points.size() - 2]
 	off.y = 0.0
-	var climbed: bool = str(climb_anchor["way"]) in WayShape.CLIMBED
+	var climbed: bool = str(climb_anchor["way"]) in WayShape.climbed()
 	var facing: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(climb_direction, climb_anchor)) \
 		* WayShape.climb_facing(climb_anchor, climb_direction)
 	if climbed:
@@ -781,7 +781,7 @@ static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing
 	return clampf(along * Grid.SIZE, -reach, reach)
 
 static func path_width() -> float:
-	return float(WayShape.TRAIL["width"])
+	return WayShape.trail_width()
 
 func cell_middle(cell: Vector2i, storey: int) -> Vector3:
 	var origin: Vector3i = ports.map.window().origin
@@ -796,8 +796,8 @@ static func cell_line(in_side: int, out_side: int, offsets: Vector4) -> PackedVe
 	var widths := Vector4.ZERO
 	widths[in_side] = path_width()
 	widths[out_side] = path_width()
-	var parts: Array[Dictionary] = MapTerrain.road_parts(widths)
-	var line: PackedVector2Array = MapTerrain.road_line(parts[0], widths, Vector4.ZERO, offsets, Vector2.ONE * Grid.SIZE * 0.5,
+	var parts: Array[Dictionary] = RoadLines.road_parts(widths)
+	var line: PackedVector2Array = RoadLines.road_line(parts[0], widths, Vector4.ZERO, offsets, Vector2.ONE * Grid.SIZE * 0.5,
 		ROAD_WALK_STEP)
 	var first_sides: Array = parts[0]["sides"]
 	if TypedRead.int_val(first_sides[0]) != in_side:
@@ -810,7 +810,7 @@ func arm_line(id: String, side: int, crossing: PathRecord.Crossing) -> PackedVec
 	widths[side] = path_width()
 	offsets[side] = PathRecord.offset_on(ports.map.catalogue().layout, id, side, crossing, path_width())
 	var points := PackedVector3Array()
-	for at: Vector2 in MapTerrain.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets,
+	for at: Vector2 in RoadLines.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets,
 			Vector2.ONE * Grid.SIZE * 0.5, ROAD_WALK_STEP):
 		points.append(ports.map.window().in_room(id, Vector3(at.x, 0.0, at.y)))
 	return points
@@ -832,7 +832,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 		offsets[enter] = PathRecord.offset_on(layout, to, enter, last, path_width())
 		var step: Vector3i = Grid.OFFSETS[enter]
 		goal = ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
-			+ road_aside(to, enter, MapTerrain.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE)))
+			+ road_aside(to, enter, RoadLines.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE)))
 	var points := PackedVector3Array()
 	var rooms: Array[String] = []
 	var first: PathRecord.Crossing = crossings[0]

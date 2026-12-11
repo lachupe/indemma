@@ -52,7 +52,7 @@ const DOOR_PAINTS: Array[Color] = [Color(0.25, 0.37, 0.22), Color(0.25, 0.37, 0.
 const BRASS := Color(0.74, 0.61, 0.3)
 const FIELDSTONE := Color(0.52, 0.49, 0.44)
 const RING_STONE := Color(0.6, 0.58, 0.53)
-## The grass of the hill, where nobody says: a field's (MapRoomView.COLORS). MapRoof passes the ground
+## The grass of the hill, where nobody says: a field's (RoomFloor.COLORS). MapRoof passes the ground
 ## colour of the room the hole opens onto, so the hill is the same grass as the field before it.
 const TURF := Color("666b5a")
 ## What the grass is multiplied by where the bank is steep and the earth shows through.

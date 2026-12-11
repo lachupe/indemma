@@ -638,23 +638,8 @@ const CROWN_KEY: String = "nature_crown|"
 const CLUMP_KEY: String = "nature_clump|"
 const MADE_KEY: String = "nature"
 
-## Pieces brought in by tools/meshy_kit/install.py (Meshy kits, split per item), kept as data so an import adds a
-## model without editing this file: piece name -> the same keys as PIECES ("path", "width", "height", "depth", ...).
-## PIECES wins on a clash. docs/current/assets-and-models.md, "Meshy kits".
-## Held here (IMPORTED), read once with this script: it was read through load() at every question, on the word that the
-## resource cache keeps the parsed file -- which it does only while somebody holds the resource, and nobody did. So
-## every entry_of() of an imported piece read and parsed the whole file again (146 KB, 1.6 ms), a prop of a Meshy kit
-## asked a dozen times and more (its height, its width, its base, each model of its `any`), and one such prop cost
-## the room's build 20-55 ms of the main thread: the frames of 100-130 ms tests/reach_preload_smoke.gd met in the
-## standing fill, since the file grew from 24 KB to 128 (the Meshy batch, 2026-10-07).
-const IMPORTED_PATH: String = "res://data/props/imported_pieces.json"
-const IMPORTED: JSON = preload(IMPORTED_PATH)
-
-## The imported pieces by name (IMPORTED's `pieces`); empty where the file states none.
 static func imported_pieces() -> Dictionary:
-	if IMPORTED == null or not IMPORTED.data is Dictionary:
-		return {}
-	return (IMPORTED.data as Dictionary).get("pieces", {})
+	return ImportedPieces.all()
 
 ## The kit-trees trial (TODO A.15; the user, 2026-10-07: "Try in one wood, show me"): the trees of the Meshy kit
 ## Evolution of a Tree (pieces grove_*, held back as flat bright green and cartoonish) drawn in ONE wood in place of

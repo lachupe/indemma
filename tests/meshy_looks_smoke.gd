@@ -687,14 +687,12 @@ func check_downloads_1011() -> void:
 		check(maxf(size.x, size.z) <= widest + 0.01 and size.y <= float(piece.get("height", 99.0)) + 0.01,
 			"%s's %s within the kind's size (%.2f wide, %.2f tall at most): %s" % [row[0], row[2], widest, float(piece.get("height", 99.0)), str(size)])
 		one.free()
-	# Variety that stays put: across rooms a shelf is sometimes the timber shelf, always the same in one room.
 	var timber: int = 0
 	for i: int in range(80):
 		var shelf: Node3D = stood("shelf", "", Vector3(i * 3, 0, 0))
 		timber += pieces_of(shelf, ["single_shelf_weathered_timber"]).size()
 		shelf.get_parent().free()
 	check(timber > 0 and timber < 80, "some shelves of 80 are the timber shelf: %d" % timber)
-	# The rug: the ornate carpet where the words call it rich, ornate, red...; the built rug anywhere else.
 	var plain: Node3D = stood("rug", "")
 	check(pieces_of(plain, ["single_carpet_ornate"]).is_empty() and not plain.find_children("*", "RoomObjectView", true, false).is_empty(), "a plain rug is the built rug")
 	plain.get_parent().free()
@@ -712,14 +710,11 @@ func check_downloads_1011() -> void:
 		var said: RegExMatch = looks.search("A rich, red carpet covers the floor.")
 		check(said != null and said.get_string(1) == "rich" and PropNames.kinds()["rug"]["appearances"].has(said.get_string(1)), "%s reads a rich carpet" % id)
 		check(looks.search("A thick carpet of moss covers the stones.") == null and looks.search("An old rug lies here.") == null, "%s leaves a thick or an old rug built" % id)
-	# The quarry: the wagon of stones behind the blocks, its long side across the slot.
 	var quarry: Node3D = stood("stone_blocks", "")
 	var wagon: AABB = model_box(quarry, "single_wagon_stones")
 	check(pieces_of(quarry, ["single_wagon_stones"]).size() == 1 and absf(maxf(wagon.size.x, wagon.size.z) - 2.4) < 0.05,
 		"a quarry's blocks have the wagon of stones, 2.4 long: %s" % str(wagon.size))
 	quarry.get_parent().free()
-	# The chandelier (remeshed by Meshy): where the words name one, hung on an arm, its top 3.3 up and 0.9 deep, its
-	# foot over head height; the plain torch stays the bracket.
 	var lit: Node3D = stood("torch", "chandelier")
 	var wheel: AABB = model_box(lit, "single_chandelier_candlelit")
 	check(pieces_of(lit, ["single_chandelier_candlelit"]).size() == 1 and absf(wheel.end.y - 3.3) < 0.05 and absf(wheel.size.y - 0.9) < 0.05
@@ -730,21 +725,16 @@ func check_downloads_1011() -> void:
 		and RegEx.create_from_string(str(hung["not"])).search("A set of huge crystal chandeliers hang from the ceiling") != null
 		and RegEx.create_from_string(str(hung["not"])).search("A large lantern hangs, almost like a chandelier.") != null,
 		"chandelier-desc reads one hung chandelier, not a crystal one or a lantern like one")
-	# The trapdoor lid is installed for later, in no kind.
 	check(PropSlots.model_hangs("single_chandelier_candlelit") and not PropSlots.model_hangs("single_trapdoor_hatch"), "the chandelier hangs, the lid does not")
-	# The rope bridge: kept at its own size, and tiled 16 long from its cut ends and deck (no kind yet).
 	check(absf(maxf(NatureKit.entry_of("single_rope_bridge_mossy")["width"], 0.0) - 2.0) < 0.02
 		and absf(float(NatureKit.entry_of("single_rope_bridge_long")["width"]) - 16.0) < 0.02, "the rope bridges are 2 and 16 long")
-	# The rope bridge stretched across a rope bridge's deck (RopeBridgeModel.make(); the user, 2026-10-16, "Stretch it
-	# across"): the model alone, 16 along X and the deck's width across, posts 1.6 tall, its planks just under the walk;
-	# where a way down opens beside the deck (`openings`) the built rope bridge stands, its rails open there.
 	var spec: Dictionary = PropNames.kinds()["bridge"]
 	var group := Node3D.new()
 	root.add_child(group)
 	var rope: Node3D = MapProps.place(group, spec, "rope", {"position": Vector3.ZERO, "yaw": 0.0}, null)
 	var span: AABB = model_box(rope, "single_rope_bridge_long")
 	check(pieces_of(rope, ["single_rope_bridge_long"]).size() == 1 and rope.find_children("*", "RoomObjectView", true, false).is_empty()
-		and absf(span.size.x - ObjectBridges.DECK_LENGTH) < 0.05 and absf(span.size.z - ObjectBridges.DECK_WIDTH) < 0.05
+		and absf(span.size.x - ObjectBridges.DECK_LENGTH) < 0.05 and absf(span.size.z - WayShape.deck_width()) < 0.05
 		and absf(span.size.y - RopeBridgeModel.HEIGHT) < 0.05 and absf(span.position.y + RopeBridgeModel.SINK) < 0.02,
 		"a rope bridge is the rope bridge model across the deck: %s" % str(span))
 	var open: Node3D = MapProps.place(group, spec, "rope", {"position": Vector3(40, 0, 0), "yaw": 0.0, "openings": [Vector3(-2.0, 2.0, 1.0)]}, null)

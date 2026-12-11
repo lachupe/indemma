@@ -147,10 +147,12 @@ func run() -> void:
 	screen.offline_button.pressed.emit()
 	await settle()
 	check(not screen.visible and start.phase == "offline_list" and link.opened == opened, "Play offline opens no link")
-	# Since step 4 the stored profiles are listed as the account's characters are (tests/offline_start_smoke.gd).
-	check(start.offline_screen.visible, "and offers the stored profiles")
+	var wizard: bool = app.profile_screen != null and app.profile_screen.visible and app.profile_screen.offline
+	check(start.offline_screen.visible or wizard, "and offers the offline characters, or the wizard when there are none (tests/offline_wizard_smoke.gd)")
 
 	# -- The MMapper picker (FEAT.415) --
+	if wizard:
+		app.profile_screen.back_button.pressed.emit()
 	start.back_from_offline()
 	await settle()
 	check(screen.visible and start.phase == "choose" and screen.link_row.visible and not screen.link_picker.disabled,

@@ -3,7 +3,6 @@ extends Chamber
 
 const SIZE: float = Grid.SIZE
 
-const COLORS: Dictionary = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f", "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361", "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
 var id: String = ""
 var play_zone: Dictionary = {}
 var edge_layer: EdgeLayer = null
@@ -70,6 +69,7 @@ var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
 var room_build: RoomBuild
+var room_sink: RoomSink
 var bake_sides: Array[Dictionary] = []
 var _piece: Dictionary = {}
 var ground_facts := RoomGroundFacts.new()
@@ -140,7 +140,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
-	_tint = Color(str(patch.get("ground_color", COLORS.get(terrain, "73796c"))))
+	_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, RoomFloor.COLOUR_NONE))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)
 	kit_tint = colours[0]
@@ -158,7 +158,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 		and culture != "trollish" else culture
 	stone.append(make_material(Color(0.39, 0.42, 0.43)))
 	trim = make_material(Color(0.52, 0.51, 0.46))
-	road_data = KnownExits.roads(catalogue, id)
+	road_data = KnownWays.roads(catalogue, id, DiscoveryPolicy.of(catalogue))
 	paths.assign(road_data.keys())
 	_exits = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
@@ -179,7 +179,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
-	sides_known = KnownExits.side_facts(catalogue, id)
+	sides_known = KnownWays.side_facts(catalogue, id, DiscoveryPolicy.of(catalogue))
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
 func build_next_piece() -> bool:
@@ -206,7 +206,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if not spiral_share.is_empty():
 		SpiralStairSteps.build(RoomGroundFrame.ground_node(self), spiral_share)
 	else:
-		MapTerrain.build(self, catalogue, patch, tint, overlay)
+		MapTerrain.build(self, catalogue, patch, overlay)
 	if spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
 		MapTerrain.see_through_floor(self, catalogue)
 	FrameBudget.end(&"room.ground")
@@ -310,6 +310,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	WayObject.hang_all(self, id, catalogue, overlay)
 	sides_known = []
 	soil = {}
+	room_sink = null
 	_catalogue = null
 	_overlay = null
 	_side_records.clear()
@@ -728,10 +729,8 @@ func _notification(what: int) -> void:
 func floor_drawn() -> bool:
 	if ground == null or not is_instance_valid(ground):
 		return false
-	var surface := ground.get_node_or_null(FLOOR_SURFACE) as Node3D
+	var surface := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
 	return surface != null and surface.is_visible_in_tree()
-
-const FLOOR_SURFACE: String = "TerrainSurface"
 
 func cell() -> Vector3i:
 	if ground_facts.has_cell():
@@ -834,7 +833,7 @@ static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, tar
 			opens.append(key)
 	var way: float = NAN
 	if present:
-		way = float((facts if not facts.is_empty() else KnownExits.side_facts(catalogue, room_id)[side])["along"])
+		way = float((facts if not facts.is_empty() else KnownWays.side_facts(catalogue, room_id, DiscoveryPolicy.of(catalogue))[side])["along"])
 	var pieces: Array[Dictionary] = plan_side(RoomSpots.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
 	if catalogue.field(room_id, "terrain", "") == "CITY":
 		return SideGaps.mark(pieces, SideGaps.runs(layout, room_id, side, catalogue.drawn))

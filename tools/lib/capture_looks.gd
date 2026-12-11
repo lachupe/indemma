@@ -166,8 +166,6 @@ func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 	reply["dressing"] = dressing_counts()
 	reply["renderer"] = "%s on %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor()]
 
-## The rooms' dressing in the window (TerrainDressing.lay_groups()' batches): their own pieces, the distance dial's extra ranks
-## (DialRanks) and how many pieces the batches draw (MultiMesh.visible_instance_count, DialFollow).
 func dressing_counts() -> String:
 	var own: int = 0
 	var extra: int = 0

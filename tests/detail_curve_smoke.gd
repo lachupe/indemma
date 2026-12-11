@@ -95,6 +95,9 @@ func check_counts() -> void:
 		for i: int in range(order.size() - 1):
 			check(PiecePlacer.wanted(dial, kind, 40, order[i]) <= PiecePlacer.wanted(dial, kind, 40, order[i + 1]),
 				"%s adds no more extra %s than %s" % [order[i], DistanceDial.NAMES[kind], order[i + 1]])
+		for word: String in order:
+			check(PiecePlacer.wanted(dial, kind, 40, word) <= PiecePlacer.wanted(dial, kind, 40, DistanceDial.RICHEST),
+				"%s shows a prefix of the richest list of extra %s" % [word, DistanceDial.NAMES[kind]])
 	check(PiecePlacer.wanted(dial, DistanceDial.TREE, 40, order[1]) == 0 and DistanceDial.filler_extra(dial, order[1]) == 0,
 		"the laptop preset adds no tree as the view zooms out")
 	for i: int in range(order.size() - 1):

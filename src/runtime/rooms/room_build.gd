@@ -25,19 +25,19 @@ func drawn_by_bake(id: String, side: int) -> bool:
 
 ## Whether a cave shell (FEAT.212 POC) walls and roofs room `id`: its own builders stand down.
 func in_shell(id: String) -> bool:
-	return CaveShellFile.of(catalogue).owns(id)
+	return TileStore.of(catalogue).owns(id)
 
 ## The rock a door on room `id`'s side is where a cave shell holds it (a boulder in the shell's opening), "" for any other door.
 func shell_door(id: String, side: int) -> String:
-	return CaveShellFile.of(catalogue).door_leaf(id, Grid.SIDES[side])
+	return TileStore.of(catalogue).door_leaf(id, Grid.SIDES[side])
 
 ## The cave's own rock for a rock door in room `id`, so that the boulder is a piece of its wall.
 func shell_rock(id: String) -> Material:
-	return RockMass.shared_material(Color.html(CaveShellFile.of(catalogue).rock_of[id]))
+	return RockMass.shared_material(Color.html(TileStore.of(catalogue).rock_of[id]))
 
 ## The opening a rock door fills in room `id`'s shell: half its width, its top, half its depth.
 func shell_door_clear(id: String, side: int) -> Vector3:
-	return CaveShellFile.of(catalogue).door_clear(id, Grid.SIDES[side])
+	return TileStore.of(catalogue).door_clear(id, Grid.SIDES[side])
 
 ## Where the bake framed the entrance on room `id`'s side `side` (SidePieces.entrance_of()): Vector2(along, width), NAN where it framed none.
 func entrance_of(id: String, side: int) -> Vector2:
@@ -83,7 +83,7 @@ func wall_top_by_bake(id: String, side: int) -> float:
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
 	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
-		CaveRoomField.attach(view, CaveRoomField.in_shell(CaveShellFile.of(catalogue), view.id))
+		CaveRoomField.attach(view, CaveRoomField.in_shell(TileStore.of(catalogue), view.id))
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.rooms.has(view.id) else ([] as Array[Dictionary])
 	return made
 

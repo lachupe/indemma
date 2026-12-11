@@ -15,7 +15,7 @@ extends "res://tests/test_support.gd"
 #   covers is the frame's ground by design since FIX.66b (381e5d7d2, RoomSides.open_to_unclaimed()).
 # - Fornost as it now is: Guild Street's south cell holds the library's rooms drawn in place, no footprint; the Guild of
 #   Warriors (map 3898) is a room of the town, its house (house:mume:2111468, rejected by hand) no space at all; its
-#   floor, cut where a miniature's rooms stood until 2026-10-03 (MapTerrain.inner_floors()), is whole in both modes.
+#   floor, cut where a miniature's rooms stood until 2026-10-03 (RoomFloor.inner_floors()), is whole in both modes.
 # - When a room of that house or its anchor is found, the rooms walled against it are named to be built again
 #   (DiscoveryNeighbours.spaces_beside()).
 #
@@ -88,7 +88,7 @@ func run() -> void:
 		"Guild Street's south cell holds the library's rooms drawn in place, no footprint: %s" % [layout.rooms_at(fornost, library_cell)])
 	check(layout.frame_of(GUILD) == fornost, "The Guild of Warriors is a room of Fornost's frame (%s)" % [layout.frame_of(GUILD)])
 	policy.configure(map, {}, false)
-	check(MapTerrain.inner_floors(map, GUILD).is_empty(), "With the mode off the guild's floor is whole")
+	check(RoomFloor.inner_floors(map, GUILD, DiscoveryPolicy.of(map)).is_empty(), "With the mode off the guild's floor is whole")
 
 	var case: Array = find_case(map)
 	check(not case.is_empty(), "Some town room faces, on a side with no way out, the footprint of a miniature not its own")
@@ -126,7 +126,7 @@ func run() -> void:
 	check(policy.drawn(street) and policy.drawn(GUILD), "The street and the guild are drawn")
 	check(not policy.space_drawn(map, house), "The house beside the street is not drawn")
 	check(not policy.building_drawn(map, frame, south), "Its footprint does not count as a building drawn")
-	check(MapTerrain.inner_floors(map, GUILD).is_empty(), "The guild's floor is whole")
+	check(RoomFloor.inner_floors(map, GUILD, DiscoveryPolicy.of(map)).is_empty(), "The guild's floor is whole")
 	await show(street)
 	check(style(street, side) == "stone", "%s's %s side is a wall, not open onto the land (%s)" % [street, Grid.SIDES[side], style(street, side)])
 	var street_view: MapRoomView = app.window.view_of(street)
@@ -152,7 +152,7 @@ func run() -> void:
 			# A room with no MUME id is kept by its map id and fingerprint, as a live step into it keeps it.
 			rooms["local:" + str(id)] = {"src": "live", "fp": DiscoveryPolicy.fingerprint(map, str(id))}
 	policy.configure(map, {"rooms": rooms}, true)
-	check(MapTerrain.inner_floors(map, GUILD).is_empty(), "With the house entered the guild's floor stays whole")
+	check(RoomFloor.inner_floors(map, GUILD, DiscoveryPolicy.of(map)).is_empty(), "With the house entered the guild's floor stays whole")
 	policy.configure(map, {}, false)
 	end_test(0)
 

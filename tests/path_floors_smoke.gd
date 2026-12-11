@@ -58,7 +58,7 @@ func made_up_map() -> MapCatalogue:
 
 ## The world offset an arm should have for a crossing of `record` on `side` of `room`.
 func expected(layout: MapLayout, room: String, side: int, crossing: PathRecord.Crossing) -> float:
-	return PathRecord.offset_on(layout, room, side, crossing, float(WayShape.TRAIL["width"]))
+	return PathRecord.offset_on(layout, room, side, crossing, WayShape.trail_width())
 
 func arm(map: MapCatalogue, overlay: MapOverlay, room: String, direction: String) -> Dictionary:
 	return MapPresentation.roads(map, overlay, room).get(direction, {})
@@ -137,24 +137,24 @@ func run() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.enabled = true
 	policy.visited = {"120": true, "110": true, "130": true, "131": true}
-	check(KnownExits.roads(map, "120").get("north", {}).has("path"), "Discovery: the from room's arm shows with only it entered")
-	check(not KnownExits.roads(map, "121").has("west") and KnownExits.roads(map, "122").is_empty(),
+	check(KnownWays.roads(map, "120", DiscoveryPolicy.of(map)).get("north", {}).has("path"), "Discovery: the from room's arm shows with only it entered")
+	check(not KnownWays.roads(map, "121", DiscoveryPolicy.of(map)).has("west") and KnownWays.roads(map, "122", DiscoveryPolicy.of(map)).is_empty(),
 		"Discovery: no arm on the to room or the pivot before both rooms were entered")
-	check(KnownExits.roads(map, "112").is_empty() and KnownExits.roads(map, "111").is_empty(),
+	check(KnownWays.roads(map, "112", DiscoveryPolicy.of(map)).is_empty() and KnownWays.roads(map, "111", DiscoveryPolicy.of(map)).is_empty(),
 		"Discovery: nor on X's open room or its to room")
 	policy.visited["121"] = true
 	policy.visited["111"] = true
-	check(KnownExits.roads(map, "121").has("west") and KnownExits.roads(map, "122").size() == 2,
+	check(KnownWays.roads(map, "121", DiscoveryPolicy.of(map)).has("west") and KnownWays.roads(map, "122", DiscoveryPolicy.of(map)).size() == 2,
 		"Discovery: both rooms entered, the to room and the pivot draw theirs")
-	check(KnownExits.roads(map, "112").size() == 2 and KnownExits.roads(map, "111").has("east"),
+	check(KnownWays.roads(map, "112", DiscoveryPolicy.of(map)).size() == 2 and KnownWays.roads(map, "111", DiscoveryPolicy.of(map)).has("east"),
 		"Discovery: and X's open room and to room")
-	check(KnownExits.roads(map, "130").is_empty() and KnownExits.roads(map, "131").is_empty(),
-		"Discovery: no arm through a secret door not found: %s %s" % [KnownExits.roads(map, "130"), KnownExits.roads(map, "131")])
+	check(KnownWays.roads(map, "130", DiscoveryPolicy.of(map)).is_empty() and KnownWays.roads(map, "131", DiscoveryPolicy.of(map)).is_empty(),
+		"Discovery: no arm through a secret door not found: %s %s" % [KnownWays.roads(map, "130", DiscoveryPolicy.of(map)), KnownWays.roads(map, "131", DiscoveryPolicy.of(map))])
 	policy.learn("130", "north")
-	check(KnownExits.roads(map, "130").get("north", {}).has("path") and not KnownExits.roads(map, "131").is_empty(),
+	check(KnownWays.roads(map, "130", DiscoveryPolicy.of(map)).get("north", {}).has("path") and not KnownWays.roads(map, "131", DiscoveryPolicy.of(map)).is_empty(),
 		"Discovery: the door found, both ends draw their arms")
 	policy.enabled = false
-	check(KnownExits.roads(map, "122").size() == 2, "Discovery off: every arm shows")
+	check(KnownWays.roads(map, "122", DiscoveryPolicy.of(map)).size() == 2, "Discovery off: every arm shows")
 
 	if not failed:
 		print("PASS: path floors: arms on from, to and pivot at the crossings, the flag, Discovery, steep (%d checks)" % checks_run)

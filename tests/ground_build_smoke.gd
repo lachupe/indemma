@@ -24,7 +24,7 @@ static func md5(bytes: PackedByteArray) -> String:
 	return context.finish().hex_encode()
 
 func run() -> void:
-	check(GroundKinds.COLOURS == MapRoomView.COLORS, "GroundModel's colours are the room view's")
+	check(GroundKinds.COLOURS == RoomFloor.COLORS, "GroundModel's colours are the room view's")
 	check(Grid.SIDES == MapPresentation.SIDES and Grid.OFFSETS.size() == Grid.SIDES.size(), "the grid's sides are the presentation's, an offset a side")
 	check(GroundRaster.MASK_TEXELS == WorldTerrainScript.MASK_TEXELS and GroundRaster.COVER_ALL == WorldTerrainScript.COVER_ALL
 		and GroundRaster.FOOT_BLEND == WorldTerrainScript.FOOT_BLEND and GroundRaster.FOOTPRINT_MARK == WorldTerrainScript.FOOTPRINT_MARK

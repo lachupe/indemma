@@ -22,7 +22,7 @@ the baked layout (ADR 0266). Cause, measured: the baked tables are held as JSON-
 an edge record are read one at a time, on demand; the layout is decoded without a second whole copy.
 
 Owned paths: `bake/game_file.py` (the row file's encoder and the decoder), `bake/godot_bytes.py` (the byte leaf),
-`bake/godot_variant.py` (the plain twins), `bake/game_rows.py`, `bake/game_defaults.py`, `src/shared/map/world_rows.gd`, `src/runtime/map/baked_rooms.gd`,
+`bake/godot_variant.py` (the plain twins), `bake/game_rows.py`, `bake/game_defaults.py`, `src/shared/map/world_rows.gd`, `src/shared/map/baked_rooms.gd`,
 `src/runtime/map/baked_edges.gd`, `src/shared/map/edge_way.gd`, `src/shared/map/baked_layout.gd`,
 `src/runtime/app/baked_map_load.gd`, `tests/world_pack_twins_smoke.gd`. ADR 0262 (the twins) gets a successor for the two
 row tables.

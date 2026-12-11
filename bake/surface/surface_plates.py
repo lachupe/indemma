@@ -14,7 +14,8 @@ from bake.shared.ctx import pt_of
 from bake.shared.noise import value_noise
 from bake.shared.grid import FINE, UNIT, rects_meet, rects_overlap
 from bake.shared.surface_math import ang_dir, detail_of, east_units, north_units, rim_radius
-from bake.shared.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
+from bake.shared import way_shape
+from bake.shared.surface_recipe import (BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
 
 
@@ -217,7 +218,7 @@ def plate_sd(p, dx, dy):
     """A signed distance estimate (units, <= 0 inside) of the plate at offsets (east, north) in units from its centre. Not for bridges."""
     if p["kind"] == "bridge":
         al, ac = (dx, dy) if p["along"] == "x" else (dy, dx)
-        return np.maximum(np.abs(al) - BRIDGE_REACH, np.abs(ac) - BRIDGE_HALF)
+        return np.maximum(np.abs(al) - BRIDGE_REACH, np.abs(ac) - way_shape.deck_half())
     if p["kind"] == "socket":
         return socket_bed.socket_sd(p, dx, dy)
     if p["kind"] == "floor":
