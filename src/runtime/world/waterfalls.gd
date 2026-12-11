@@ -91,7 +91,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 	return found
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
-	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in WayShape.WATER_TERRAINS
+	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in Vocab.terrain("water_and_under")
 
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window):

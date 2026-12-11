@@ -37,7 +37,6 @@ const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 ## Tiles on their way at once, and taken up a frame.
 const ASKED_MOST: int = 4
-## The floor holes one material holds (cave_shell_top.gdshader); a hole runs WayShape.OPENING_MARGIN past a way's footprint.
 const MOST_HOLES: int = 16
 const TAKEN_A_FRAME: int = 2
 ## The ground is the rock worn to dust: paler than its walls, so the floor reads from the map camera.
@@ -215,7 +214,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 			continue
 		if WayShape.shell_cut(anchor):
 			continue
-		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

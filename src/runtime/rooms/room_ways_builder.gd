@@ -344,7 +344,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	match kind:
 		"ladder":
 			if up:
-				m.ladder(Vector3(0.0, 0.0, back - 0.08 - WayShape.LADDER_LEAN), Vector3(0.0, h, back - 0.08), 0.54)
+				m.ladder(Vector3(0.0, 0.0, back - 0.08 - WayShape.ladder_lean()), Vector3(0.0, h, back - 0.08), 0.54)
 			else:
 				m.ladder(Vector3(0.0, -h, back - 0.1), Vector3(0.0, -0.05 if door else 0.9, back - 0.1), 0.54)
 		"trapdoor":
@@ -400,7 +400,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.winding(up, material)
 			else:
 				m.model = model
-				m.steps += WayShape.WINDING_STEPS
+				m.steps += WayShape.winding_steps()
 		"stairs":
 			var model: String = str(anchor.get("way_model", ""))
 			if model.is_empty():
@@ -815,7 +815,7 @@ class Mesher:
 
 	func winding(up: bool, stuff: String, outer: float = 1.5, inner: float = 0.16, post: bool = true) -> void:
 		var h: float = height
-		var count: int = WayShape.WINDING_STEPS
+		var count: int = WayShape.winding_steps()
 		var rise: float = h / count
 		var sx: float = 1.0 if up else -1.0
 		var thick: float = 0.07 if stuff == "wood" else 0.3

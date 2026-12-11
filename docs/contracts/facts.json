@@ -5004,10 +5004,10 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/way_shape.gd:hole",
-   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.OPENING_MARGIN, WayRecords.encode())",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.opening_margin(), WayRecords.encode())",
    "readers": [
     "src/shared/map/room_spots.gd:hole_rect",
     "src/shared/map/way_records.gd:encode",
@@ -5041,6 +5041,61 @@
    ],
    "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly WayShape.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
+   "state": "settled"
+  },
+  {
+   "id": "way.shape_table",
+   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places, the kinds, the climbed kinds and the built spaces): one table both languages read; no script holds a number or a list of it: WayShape keeps no constant of it and answers through functions over the file (JsonFile.fixed()), the bake's Python through bake/shared/way_shape.py",
+   "stage": "shared data",
+   "owner": "data/props/way_shapes.json",
+   "record": "",
+   "readers": [
+    "src/shared/map/way_shape.gd:_table",
+    "bake/shared/way_shape.py:table",
+    "bake/room_rules/room_facts/facts.py:natural_ground"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+|var\\s+)?(WALL_KIT|WALL_NATURAL|WALL_CANOPY|WALL_OPEN|SEAM_AT|SEAM_HALF|SEAM_DEPTH|EMERGE_CLIMB|EMERGE_WALK|LONGEST_STEP|TOP_GAP|OPENING_MARGIN|WAY_STEP|WAY_MOST|DECK_WIDTH|HOLE_RIM|WINDING_STEPS|LADDER_LEAN|MODEL_WIDEST|STAIR_MOST|PATH_GRADE|LEDGE_INTO|FLAT_CLIMB|WINDING_RADIUS|WALK_DOWN_START|DECK_HALF|BRIDGE_HALF|ABUT_HALF|ABUTMENT_HALF)\\s*(:\\s*\\w+\\s*)?:?=\\s*-?[\\d.]",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (the land stages read the half deck from bake/shared/way_shape.py)"
+    },
+    {
+     "pattern": "(?<![\\w.\\[-])(?!(?:0|1|2)(?:\\.0)?\\b|0\\.5\\b)\\d+(?:\\.\\d+)?\\b",
+     "paths": [
+      "src/shared/map/way_shape.gd",
+      "bake/shared/way_shape.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (a number of a way's shape is a row of the table, never a literal in its readers)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+)?(KINDS|CLIMBED|BUILT_SPACES)\\b[^=\\n]*=\\s*[\\[(]\\s*[\"'](stairs|ladder|house)[\"']",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (the kinds, the climbed kinds, the built spaces and the per-kind rows are the table's)"
+    },
+    {
+     "pattern": "^\\s*(static\\s+)?var\\s+[A-Z][A-Z_]*\\b[^=\\n]*=\\s*WayShape\\.",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (no script keeps a WayShape answer under a name of its own)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_shapes.py",
+    "tests/way_openings_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's drawn leaf, and a hidden one's cover, lie over exactly WayShape.hole(): the table's `holes` row of the way's kind)",
+   "ticket": "FEAT.586 ways port W2",
    "state": "settled"
   },
   {
@@ -8554,24 +8609,24 @@
    "state": "settled"
   },
   {
-  "id": "store.checkout_current",
-  "sees": "whether a checkout's store files are what data/store.json names: none missing or differing, and none that a pull placed and the current packs dropped (a checkout back on an older record is stale until a pull keeps those away)",
-  "stage": "store",
-  "owner": "tools/store_check.py:report",
-  "record": "tools/store.sh check exit code and its report (missing, differing, dropped)",
-  "readers": [
-   "tools/sync_checkout.sh",
-   "tools/store_check.py:pull"
-  ],
-  "mirrors": [],
-  "forbid": [],
-  "guards": [
-   "tests/test_store_check.py"
-  ],
-  "drawn_check": "tests/test_store_check.py test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back (a dropped file makes check not OK, the pull keeps it away, check is OK after)",
-  "ticket": "FIX.1071",
-  "state": "settled"
- },
+   "id": "store.checkout_current",
+   "sees": "whether a checkout's store files are what data/store.json names: none missing or differing, and none that a pull placed and the current packs dropped (a checkout back on an older record is stale until a pull keeps those away)",
+   "stage": "store",
+   "owner": "tools/store_check.py:report",
+   "record": "tools/store.sh check exit code and its report (missing, differing, dropped)",
+   "readers": [
+    "tools/sync_checkout.sh",
+    "tools/store_check.py:pull"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_store_check.py"
+   ],
+   "drawn_check": "tests/test_store_check.py test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back (a dropped file makes check not OK, the pull keeps it away, check is OK after)",
+   "ticket": "FIX.1071",
+   "state": "settled"
+  },
   {
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
