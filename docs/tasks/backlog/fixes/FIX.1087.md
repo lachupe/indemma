@@ -2,10 +2,12 @@
 id: "FIX.1087"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/release-map-shape"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
@@ -46,11 +48,22 @@ town_sides_smoke by name, alone (map tier); buildings_smoke and lid_height_map_s
   lowered below the way; or the way passing through the lid into the room above (as an indoor stair does). Which one is the
   layout/ways owners' choice.
 
+- Decision (the Bug Fixes session's call, 2026-12-11, for the user to see): a room drawn smaller than its cell draws its way up or down
+  at its scale, as it draws everything else. Its walls (the bake's side stage lays a small room's pieces at its scale), its lid
+  (LidPlacement: y scale = its rooms' MapLayout.scale_of), its props (LocalSpaceRoot.unstretch_by), its figures (PlayScale) and the
+  walker's climb (MapWindow.in_room scales y by drawn_scale) were all at that scale; the drawn way was the one exception. One owner of
+  the drawn scale (MapLayout.room_scale, MapRoomView.wall_scale); the way's well takes it through WayShape.frame() (a way over the
+  ground, on the land, keeps 1). The roof still reads its walls (MapRoof.fit() unchanged), and the way fits under it as in a full-size
+  house (4.6 x 0.707 = 3.25 room units = 4.6 lid units; lid 0.6 over the walls, as everywhere). Rejected: raising a squeezed house's
+  walls to a full storey (a bake change to every house with a way, and the lid's y scale a second owner); the way through the lid
+  (the brief: the way up must fit under the lid).
+
 ## Handoff / resume
 
 Updated: 2026-12-11 Europe/Riga
-Commit: filed on fix/retest-b7-reds (no code change)
-Implemented: nothing; filed with the probe's evidence.
-Validation: town_sides_smoke alone on 02b8384cac: red, the same 5 lids (<storage>/jobs/b7r-town.log; notes <storage>/hunt/b7-reds-1211.md).
-Next action: decide which of the three options holds, then fix at the owner.
-Blockers / unverified: 3898 and 113256 not probed.
+Commit: branch fix/release-map-shape
+Implemented: MapRoomView.build_vertical_exit(): the well's transform is WayShape.frame(direction, anchor, way_scale()); way_scale() is the
+room's wall_scale for a room way, 1 for a way over the ground.
+Validation: town_sides_smoke alone on the branch: PASS, lids off their walls 0 of 347 (the run log in storage).
+Next action: none.
+Blockers / unverified: no picture of a squeezed house's stair; the up way of 3898 and 113256 not probed, the test shows them seated.

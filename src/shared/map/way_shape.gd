@@ -163,6 +163,14 @@ static func arrive(anchor: Dictionary) -> Vector3:
 static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
 	return point(anchor) + Basis(Vector3.UP, exit_turn(direction, anchor)) * local
 
+static func frame(direction: String, anchor: Dictionary, up: float = 1.0) -> Transform3D:
+	var tall := Vector3(1.0, up, 1.0)
+	return Transform3D(Basis(Vector3.UP, exit_turn(direction, anchor)) * Basis.from_scale(tall), Vector3(0.0, foot_of(anchor), 0.0) * tall + point(anchor) * Vector3(1.0, 0.0, 1.0))
+
+static func ground_in_frame(way_frame: Transform3D, room_height: float, local: Vector3) -> float:
+	var at: Vector3 = way_frame * local
+	return (way_frame.affine_inverse() * Vector3(at.x, room_height, at.z)).y
+
 static func stand(anchor: Dictionary, direction: String) -> Vector2:
 	var size: Vector2 = size_of(anchor)
 	var back: float = size.y / 2.0

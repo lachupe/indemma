@@ -5693,7 +5693,7 @@
     "tests/test_props_bake.py",
     "tests/place_people_smoke.gd"
    ],
-   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
+   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: resolve()'s culture and every baked face's culture are the record's people; the kit a face wears is wall.wears', the building's or space's one wear)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
   },

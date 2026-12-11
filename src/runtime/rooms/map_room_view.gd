@@ -657,6 +657,9 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 	var size: float = float(gate["sized"])
 	return Vector3(along, size * 0.5, layout.ground.floor_gap(across, id) + size - float(gate.get("sink", 0.0)))
 
+func way_scale(anchor: Dictionary) -> float:
+	return 1.0 if anchor.has("ground_way") else wall_scale
+
 static func way_well_name(direction: String) -> String:
 	return "Ascent" if direction == "up" else "Descent"
 
@@ -665,8 +668,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	var anchor: Dictionary = anchors["exit:" + direction]
-	well.position = WayShape.point(anchor) + Vector3.UP * float(anchor.get(WayShape.FLOOR_RISE, 0.0))
-	well.rotation.y = WayShape.exit_turn(direction, anchor)
+	well.transform = WayShape.frame(direction, anchor, way_scale(anchor))
 	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
