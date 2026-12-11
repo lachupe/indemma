@@ -257,13 +257,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
-	var landmark: Node3D = PiecePlacer.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null
-	if landmark is PropHolder:
-		(landmark as PropHolder).behaves = true
-	DialRanks.mark_landmark(room, landmark)
-	FrameBudget.begin(&"props.lay")
-	PropPieces.lay(room, group)
-	FrameBudget.end(&"props.lay")
+	DialRanks.mark_landmark(room, PiecePlacer.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)
@@ -734,9 +728,9 @@ static func deck_level(catalogue: MapCatalogue, id: String) -> float:
 const FRONTAGE_SINK: float = 0.05
 
 static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView) -> Node3D:
-	var holder := PropHolder.new()
+	FrameBudget.begin(&"props.nodes")
+	var holder := Node3D.new()
 	holder.name = str(spec.get("place", "prop"))
-	holder.behaves = str(spec.get("place", "")) == "span"
 	holder.position = slot["position"]
 	holder.set_meta("clears", bool(spec.get("clears", false)))
 	var afloat: bool = str(spec.get("place", "")) == "water"
@@ -852,6 +846,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropDetail.apply(holder, extent)
+	FrameBudget.end(&"props.nodes")
 	return holder
 
 static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
@@ -866,10 +861,6 @@ static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
 static func extent_of(holder: Node3D) -> AABB:
 	var extent := AABB()
 	var first: bool = true
-	var laid := holder as PropHolder
-	if laid != null and laid.laid_count() > 0:
-		extent = laid.laid_box()
-		first = false
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		var local: AABB = NatureKit.relative_transform(drawn, holder) * drawn.get_aabb()
@@ -900,7 +891,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 		scale = minf(scale, float(piece["tallest"]) / NatureKit.height_of(name))
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.set_meta(PropPieces.MODEL_KEY, name)
+	node.set_meta(PropRows.MODEL_KEY, name)
 	node.scale = Vector3(scale * float(piece.get("stretch", 1.0)), scale, scale)
 	node.position.y = -NatureKit.base_of(name) * scale
 	if hung:
@@ -918,7 +909,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 			var vary: float = float(piece.get("vary", 0.0)) * PropLooks.ACCENT_VARIATION
 			tint = tint.lerp(Color(str(piece["ground"])), clampf(float(accent["ground"]) + vary, 0.0, 1.0))
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
-		node.set_meta(PropPieces.TINT, tint)
+		node.set_meta(PropRows.TINT, tint)
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
 		for surface: int in range(mesh.get_surface_count()):
@@ -944,7 +935,7 @@ static func town_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 	var scale: float = float(piece.get("height", 0.6)) / TownKit.height_of(name)
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.set_meta(PropPieces.MODEL_KEY, "town:" + name)
+	node.set_meta(PropRows.MODEL_KEY, "town:" + name)
 	if not TownKit.own_material(name):
 		node.material_override = RoomTown.town_material(room) if room != null else TownKit.source_material()
 	node.scale = Vector3.ONE * scale

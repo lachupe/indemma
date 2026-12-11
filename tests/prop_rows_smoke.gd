@@ -21,8 +21,8 @@ func run() -> void:
 	var map: MapCatalogue = result.catalogue
 	var overlay: MapOverlay = result.overlay
 	var models: Dictionary[String, int] = {}
-	var rows: Dictionary = PropPieces.empty_rows()
-	var batched: int = 0
+	var rows: Dictionary = PropRows.empty()
+	var laid: int = 0
 	for index: int in range(ROOMS.size()):
 		var id: String = ROOMS[index]
 		if not map.rooms.has(id):
@@ -31,57 +31,26 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)
 		MapProps.build(view, map, overlay)
-		var pieces: PropPieces = PropPieces.of(view)
-		if pieces == null:
-			view.free()
-			continue
-		batched += check_laid(view, pieces, id)
-		await check_moves(view, pieces, id)
-		pieces.rows(index, models, rows)
+		var keyed: int = 0
+		var sheared: int = 0
+		var group: Node = view.get_node_or_null("Props")
+		for each: Node in (group.find_children("*", "MeshInstance3D", true, false) if group != null else []):
+			if each.has_meta(PropRows.MODEL_KEY) and (each as MeshInstance3D).mesh != null:
+				keyed += 1
+				var pose: Basis = NatureKit.relative_transform(each as Node3D, view).basis
+				var kept := Basis(pose.orthonormalized().get_rotation_quaternion()) * Basis.from_scale(pose.get_scale())
+				for axis: int in range(3):
+					if kept[axis].distance_to(pose[axis]) > 0.01 * maxf(pose[axis].length(), 1.0):
+						sheared += 1
+						break
+		check_eq(sheared, 0, "%s: a turn and a size per axis carry every piece's pose (no shear)" % id)
+		var made: int = PropRows.of(view, index, models, rows)
+		check_eq(made, keyed, "%s: every model piece of its props is a row" % id)
+		laid += made
 		view.free()
-	check(batched > 0, "the rooms draw plain pieces from batches: %d" % batched)
+	check(laid > 0, "the rooms' props make rows: %d" % laid)
 	round_trip(models, rows)
 	end_test(1 if failed else 0)
-
-func check_laid(view: MapRoomView, pieces: PropPieces, id: String) -> int:
-	var count: int = 0
-	var close: bool = true
-	var plain_nodes: int = 0
-	for child: Node in view.get_node("Props").get_children():
-		var holder := child as PropHolder
-		if holder == null:
-			continue
-		if not holder.behaves:
-			for each: Node in holder.get_children():
-				if each is MeshInstance3D and each.has_meta(PropPieces.MODEL_KEY) and PropPieces.batched(each as MeshInstance3D) \
-						and holder.laid_count() > 0:
-					plain_nodes += 1
-		for index: int in range(holder.laid_count()):
-			var want: Transform3D = NatureKit.relative_transform(holder, view) * holder.locals[index]
-			close = close and pieces.pose_of(holder, index).is_equal_approx(want)
-			count += 1
-	check(close, "%s: every batched piece is drawn where its holder stands it" % id)
-	check_eq(plain_nodes, 0, "%s: no plain model piece of a laid holder is left a node" % id)
-	return count
-
-func check_moves(view: MapRoomView, pieces: PropPieces, id: String) -> void:
-	var moved: PropHolder = null
-	for child: Node in view.get_node("Props").get_children():
-		if child is PropHolder and (child as PropHolder).laid_count() > 0:
-			moved = child as PropHolder
-			break
-	if moved == null:
-		return
-	moved.position += Vector3(0.5, 0.0, 0.25)
-	await process_frame
-	var want: Transform3D = NatureKit.relative_transform(moved, view) * moved.locals[0]
-	check(pieces.pose_of(moved, 0).is_equal_approx(want), "%s: a moved holder moves its own pieces" % id)
-	moved.visible = false
-	await process_frame
-	check(is_zero_approx(pieces.pose_of(moved, 0).basis.determinant()), "%s: a hidden holder hides its pieces" % id)
-	moved.visible = true
-	await process_frame
-	check(pieces.pose_of(moved, 0).is_equal_approx(want), "%s: shown again, its pieces come back" % id)
 
 func round_trip(models: Dictionary[String, int], rows: Dictionary) -> void:
 	var count: int = (rows["room"] as Array).size()

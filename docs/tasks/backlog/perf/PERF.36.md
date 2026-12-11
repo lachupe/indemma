@@ -146,3 +146,19 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   laid batches are the rows, and packs the real rows with bake/tiles/pack.py and reads them back through TileStore.
 - Not in this slice: placement itself (dress.plan) still runs on the main thread reading the view; DressingPlan and its record move to
   src/shared with NatureKit's numbers. Plan: storage perf/tiles-1210/SESSION2B.md "Next".
+
+### Slice 4 (2026-12-11): props, part 1 — prop rows and the props split (branch perf/36-props)
+
+- `PropRows.of()` (src/runtime/rooms/prop_rows.gd, facts row `room.prop_rows`): the I rows of a room's props, one per model piece
+  (model key set where MapProps makes the piece, the pose in the room as a turn and a size per axis, the tint, BEHAVES for a piece
+  under a fire, a bob or a built shape). TileStore reads the header's model key table. tests/prop_rows_smoke.gd (map tier) builds
+  six real rooms with their props: every model piece a row, no pose with shear, the rows packed by bake/tiles/pack.py and read
+  back through TileStore.
+- Sub-scope `props.nodes` (MapProps.place(): holder, piece nodes, ground, extent, PropDetail) so a tour splits room.props into
+  node building and decisions. Headless warm (Bree, 161 rooms): 2.38 ms a room, about 60 % decisions, 40 % nodes; cold 21 ms a
+  room (first-met models).
+- Tried and taken out (b9ed9a6b7d): plain pieces as per-room MultiMeshes. A room's plain pieces almost never repeat with the
+  same mesh, material and reach, so nodes did not fall (2,827 -> 2,869) and the build got slower (4.28 ms a room). Pieces that
+  are no node at all (RenderingServer instances, or batches across a tile) need every walker of drawn geometry taught once.
+- Not in this slice: placement on the worker, pieces without nodes, per-instance swap of a late model, cover clutter's loop on its
+  worker. Plan and numbers: storage perf/tiles-1210/SESSION4.md "Next".

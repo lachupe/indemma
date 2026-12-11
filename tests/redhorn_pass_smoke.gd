@@ -391,10 +391,10 @@ func drawn(map: MapCatalogue) -> void:
 		for holder: Node in (props.get_children() if props != null else []):
 			var whole := AABB()
 			var first: bool = true
-			for part: Dictionary in PropHolder.parts(holder as Node3D):
-				var box: AABB = (holder as Node3D).global_transform * (part["transform"] as Transform3D) * (part["mesh"] as Mesh).get_aabb()
-				whole = box if first else whole.merge(box)
-				first = false
+			for found: Node in holder.find_children("*", "MeshInstance3D", true, false):
+				for box: AABB in Audit.piece_boxes(found as GeometryInstance3D):
+					whole = box if first else whole.merge(box)
+					first = false
 			if first or whole.size.y < 0.05:
 				continue
 			var centre: Vector3 = whole.get_center()

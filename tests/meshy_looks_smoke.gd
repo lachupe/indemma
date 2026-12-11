@@ -23,9 +23,9 @@ var failed: bool = false
 ## The pieces a prop stands, by the names of `among` whose models they are.
 func pieces_of(holder: Node3D, among: Array[String]) -> PackedStringArray:
 	var found: PackedStringArray = []
-	for part: Dictionary in PropHolder.parts(holder):
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		for piece: String in among:
-			if part["mesh"] == NatureKit.mesh(piece):
+			if (node as MeshInstance3D).mesh == NatureKit.mesh(piece):
 				found.append(piece)
 	return found
 
@@ -135,11 +135,11 @@ func run() -> void:
 func box_of(holder: Node3D) -> AABB:
 	var box := AABB()
 	var first: bool = true
-	for part: Dictionary in PropHolder.parts(holder):
-		var drawn: Mesh = part["mesh"]
-		var to_holder: Transform3D = part["transform"]
-		for surface: int in range(drawn.get_surface_count()):
-			for vertex: Vector3 in drawn.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := child as MeshInstance3D
+		var to_holder: Transform3D = NatureKit.relative_transform(drawn, holder)
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			for vertex: Vector3 in drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 				var at: Vector3 = to_holder * vertex
 				box = AABB(at, Vector3.ZERO) if first else box.expand(at)
 				first = false
@@ -520,12 +520,12 @@ func check_memorials(map_path: String) -> void:
 				# In the fountain: the statue's foot inside the basin's rim, its middle over the basin's.
 				var basin: AABB = AABB()
 				var statue: AABB = AABB()
-				for part: Dictionary in PropHolder.parts(holder):
-					var drawn: Mesh = part["mesh"]
-					var its: AABB = (part["transform"] as Transform3D) * drawn.get_aabb()
-					if drawn == NatureKit.mesh(str(want["on"])):
+				for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+					var drawn := node as MeshInstance3D
+					var its: AABB = NatureKit.relative_transform(drawn, holder) * drawn.mesh.get_aabb()
+					if drawn.mesh == NatureKit.mesh(str(want["on"])):
 						basin = its
-					elif drawn == NatureKit.mesh(str(want["model"])):
+					elif drawn.mesh == NatureKit.mesh(str(want["model"])):
 						statue = its
 				check(basin.size.x > 4.0 and statue.size.x < basin.size.x - 0.8 and statue.size.z < basin.size.z - 0.8
 					and Vector2(statue.get_center().x - basin.get_center().x, statue.get_center().z - basin.get_center().z).length() < 0.2
