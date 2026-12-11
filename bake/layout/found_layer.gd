@@ -6,7 +6,7 @@ const PATH: String = OverlaySchema.FOUND_LAYER
 const MATCHER_ONLY: Array[String] = ["family_read"]
 const FORMAT: int = 1
 const SECTIONS: Array[String] = ["found", "retired", "spaces", "rooms", "facts", "held", "bake"]
-const FACTS: Dictionary = {"sky": "keyed", "ways": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
+const FACTS: Dictionary = {"sky": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
 
 const FRONT_SHARE: float = 0.3
 const FRONT_BONUS: float = 0.3
@@ -106,8 +106,6 @@ static func fact_error(fact: String, value: Variant) -> String:
 		var said: Variant = value[key]
 		if fact == "sky" and not said in OverlaySchema.SKY_NAMES:
 			return "Fact 'sky' of %s is not a sky" % key
-		if fact == "ways" and (not said is Dictionary or not (said as Dictionary).values().all(func(kind: Variant) -> bool: return kind is String)):
-			return "Fact 'ways' of %s must say a kind by direction" % key
 	return ""
 
 static func write(path: String, file: Dictionary) -> Error:

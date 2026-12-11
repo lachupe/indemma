@@ -14,9 +14,9 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
-  import rule (code_ran.close()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry (its parts'
-  names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
-  Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
+  import rule (the record's Run.hand_up()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry
+  (its parts' names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
+  Not the runner (bake/folders.json `runner`: manifest.py and the rest of the machinery, which shape no shift; no record holds it, ADR 0324).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
 its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store
@@ -41,8 +41,6 @@ NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cac
 
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 
-KEY_MACHINERY = ("bake/shared/manifest.py", "bake/needs.py")
-
 OWN = ("bake/shared/story_cache.py",)
 
 
@@ -56,14 +54,14 @@ def cache_dir(value=None):
     return store_paths.cache("bake-story")
 
 
-def code_of(recorded, root=ROOTS):
-    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule and this module, without KEY_MACHINERY."""
+def code_of(closed, root=ROOTS):
+    """The key's code files (paths under `root`, sorted): `closed` (a record's files closed by the import rule, Run.hand_up()) and this module,
+    without the runner."""
     root = tuple(os.path.realpath(base) for base in code_ran.roots(root))
     under = tuple(base + os.sep for base in root)
-    files = code_ran.close(recorded, root)
+    files = set(closed)
     files.update(code_ran.path_of(p, root) for p in OWN)
-    machinery = {code_ran.path_of(p, root) for p in KEY_MACHINERY}
-    return sorted(p for p in files if p.startswith(under) and p not in machinery)
+    return sorted(p for p in files if p.startswith(under) and p not in code_ran.runner_files())
 
 
 def arguments_of(args):
@@ -143,11 +141,11 @@ def lookup(folder, base, root=ROOTS):
     return None, newest if newest is not None else dict(base)
 
 
-def store(folder, base, recorded, shifts, root=ROOTS, made_reads=None):
-    """Keep `shifts` (bytes) under the key of `base` and the code of `recorded` (code_of()), with the files the passes read
+def store(folder, base, closed, shifts, root=ROOTS, made_reads=None):
+    """Keep `shifts` (bytes) under the key of `base` and the code of `closed` (code_of()), with the files the passes read
     (`made_reads`: bake/shared/reads.py data_fingerprint()), which lookup() checks; returns (key, number of code files)."""
     from bake.shared import surface_resume
-    files = code_of(recorded, root)
+    files = code_of(closed, root)
     parts = dict(base, **code_parts(files, root))
     key = surface_resume.key_of_parts(parts)
     surface_resume.save(folder, key, {"shifts": shifts}, parts, keep=KEEP, reads=made_reads)
@@ -192,6 +190,6 @@ def run_passes(args, kept, made, main, arguments, log):
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
     if folder:
-        key, count = store(folder, base, record.files, shifts, made_reads=reads.data_fingerprint(passes_read))
+        key, count = store(folder, base, record.hand_up(), shifts, made_reads=reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0

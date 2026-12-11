@@ -59,7 +59,7 @@
               cut_end_gap's GAP_EYES and under the built room's ceiling, that meet no face and end out of the hollow or over its roof, or
               meet a back face. Counted by the shell room.
 
-It reads the world's own files, as the bake and the game do: cave_shell.bin through bake/cave_shell/checks.read_header() and
+It reads the world's own files, as the bake and the game do: cave_shell.bin through bake/tiles/pack.read_store() and
 packing.unpack_tile() (the reader tests/test_cave_shell.py's ShellFile test uses), and the rooms, rectangles and exits of each frame
 through bake/cave_shell/rooms.load() from the same edge table. Writes nothing.
 
@@ -79,6 +79,7 @@ import numpy as np
 
 from bake.shared.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R
+from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
@@ -90,7 +91,7 @@ FRAME_GAP = 0.6
 FRAME_BACK = 0.8
 FLOOR, WALLS, RIM_CAP, HIGH, DARK, BED = 0, 1, 2, 3, 4, 5
 CELL = R.CELL
-WELD = packing.QUANTUM      # points a unit: the file's own grid, so two tiles' copies of a point weld
+WELD = pack.QUANTUM      # points a unit: the file's own grid, so two tiles' copies of a point weld
 WALKED_TO = 0.75            # share of a room's half its walked lines are sampled to (the hollow keeps in from a side)
 HOLLOW_LEAST = 0.5          # share of the walked points with a floor under and a ceiling over, at least
 CEILING_OVER = 1.8          # units over the floor a ceiling stands, at least
@@ -145,13 +146,11 @@ class ShellFile:
     """The shipped cave_shell.bin, read as the game reads it: the header, then only the sections asked for."""
 
     def __init__(self, path):
-        self.header, self.start, self.data = checks.read_header(path)
+        self.header, self.start, self.data = pack.read_store(path)
         self.frames = self.header.get("frames", {})
 
     def raw(self, at):
-        from compression import zstd
-        offset, packed, _ = (int(v) for v in at)
-        return zstd.decompress(self.data[self.start + offset:self.start + offset + packed])
+        return pack.section(self.data, self.start, at)
 
     def storey(self, frame, storey):
         """{batch: (points, triangles)} of a storey's tiles, joined."""

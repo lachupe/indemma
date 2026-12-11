@@ -7,7 +7,7 @@ const TAKEN_A_FRAME: int = 2
 const ROOM_HEAD: int = 18
 const WAY_MARGIN: float = 0.4
 
-var file: CaveShellFile = null
+var file: TileStore = null
 var _built: Dictionary[String, Node3D] = {}
 var _asked: Dictionary[String, bool] = {}
 var _jobs := JobQueue.new()
@@ -16,7 +16,7 @@ var _shown: Array = []
 var _inside: bool = false
 var _material: ShaderMaterial = null
 
-func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: Vector3i, inside: bool, at: Vector3, window: MapWindow) -> void:
+func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, inside: bool, at: Vector3, window: MapWindow) -> void:
 	_jobs.poll(TAKEN_A_FRAME)
 	if shells != file:
 		file = shells
@@ -62,7 +62,7 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, window: MapWindow
 		_asked[row[1]] = true
 		_jobs.run(&"cave_formations", _jobs.stamp(&"cave_formations"), CaveFormationDraw.read_tile.bind(file, row[2]), read.bind(str(row[1]), window))
 
-static func read_tile(from: CaveShellFile, row: Array) -> Array:
+static func read_tile(from: TileStore, row: Array) -> Array:
 	var raw: PackedByteArray = from.section(row)
 	var out: Array = []
 	if raw.size() < 2:

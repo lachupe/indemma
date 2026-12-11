@@ -1,19 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The hang check (PassProbe.air_under(); redhorn_pass_smoke's "nothing hangs", tools/pass_ground_probe.gd) holds what stands on the
-# bare land to the land AS DRAWN (LandHeight.drawn_at(): ring 0's mesh, its vertices on the lattice the shader raises, a cut's
-# face vertical), the land the terrain's rocks are seated on. It read a mesh of its own (Audit.land_mesh(): LandHeight.at() on a
-# 2-unit lattice of its own, no cuts), which beside the cut at 15161's south side (the landmarks release of 2026-11-03) stood
-# 2 under the land drawn there and called a boulder buried in it "hanging 0.34".
-# A rule on a made-up steep, bumpy land, not a map's numbers:
-#
-# - the hang measure is the land as drawn: a box's foot `d` over drawn_at() hangs `d`, wherever it stands;
-# - every rock the terrain's scatter seats on that land (TerrainDressing.settle_on_ground(), the land's callable) stands within
-#   PassProbe.HANGING of it by the very measure redhorn_pass_smoke takes (its box's centre and four points 0.3 of its size out).
-#
-#   ./run.sh --headless --script tests/land_hang_measure_smoke.gd
-
 const PassProbe = preload("res://tools/pass_ground_probe.gd")
 
 var failed: bool = false
@@ -66,7 +53,7 @@ func run() -> void:
 		for i: int in range(120):
 			var at := Vector3(rng.randf_range(20.0, 100.0), 0.0, rng.randf_range(-100.0, -20.0))
 			placements.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.6, 2.7)), at))
-		TerrainDressing.settle_on_ground(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, Placement.each_point(ground))
+		placements = DressingPlan.settle(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, Placement.each_point(ground))
 		for pose: Transform3D in placements:
 			var box: AABB = pose * mesh.get_aabb()
 			if box.size.y < 0.3:

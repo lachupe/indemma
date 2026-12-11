@@ -44,8 +44,8 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 						placed[index].origin)
 			if not parts.is_empty() and not placed.is_empty():
 				if not relief.is_empty():
-					settle_on_ground(placed, relief, "pillar", room.ground_facts.land_edge,
-						room.ground_facts.relief_scale)
+					placed.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
+						room.ground_facts.relief_scale))
 				var by_part: Dictionary = {}
 				for index: int in range(placed.size()):
 					for piece: Array in CaveKit.pillar_stack(parts, tops[index]):
@@ -62,8 +62,8 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 		else:
 			placed = [] as Array[Transform3D] if CaveRoomField.of(room) != null else stalagmites(rng, RoomArea.dressing_of(room))
 		if not relief.is_empty() or room.has_meta(CaveRoomField.META):
-			settle_on_ground(placed, relief, "pillar", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, Placement.each_point(CaveRoomField.ground_of(room)))
+			placed.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
+				room.ground_facts.relief_scale, Placement.each_point(CaveRoomField.ground_of(room))))
 		batch(room, "CavePillars", CaveFormations.or_pillar(pillars, room), placed)
 
 	if rubble == null or room.has_meta(CaveRoomField.META):
@@ -76,8 +76,8 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 		scatter.append(Transform3D(
 			Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(0.5, 1.0, 0.5)), point))
 	if not relief.is_empty():
-		settle_on_ground(scatter, relief, "rubble", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale)
+		scatter.assign(DressingPlan.settle(scatter, relief, "rubble", room.ground_facts.land_edge,
+				room.ground_facts.relief_scale))
 	batch(room, "CaveFloor", rubble, scatter)
 
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
@@ -165,6 +165,13 @@ static func ground_material(room: MapRoomView, mesh: Mesh, tint: Color) -> Shade
 		tint.lerp(Color.WHITE, 0.35), room.kit_saturation)
 
 static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
+	var job: DressingJob = dressing_job(room, catalogue, patch, overlay)
+	if not RoomPlans.plan(room, job):
+		FrameBudget.begin(&"dress.lay")
+		job.lay(room, 0)
+		FrameBudget.end(&"dress.lay")
+
+static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> DressingJob:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":terrain-v1").hash()
 	_dressing_room = room
@@ -175,7 +182,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	room.set_meta(BORDER_OPEN, border_open); SideDressing.begin(catalogue, room.id, terrain in BORDER_TERRAINS)
 	var density: float = room.vegetation
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
-	var ground_tint := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
+	var ground_tint := Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
 	accent_draws(patch, rng, dressing_area(), dressing_roads())
 	FrameBudget.begin(&"dress.plan")
 	var positions: Array[Vector3] = []
@@ -236,105 +243,27 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	SideDressing.dress(groups, room, catalogue)
 	FrameBudget.end(&"dress.sides")
 	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
-	var dial: bool = DialRanks.on_dial(room, catalogue)
-	FrameBudget.begin(&"dress.lay")
-	lay_groups(room, catalogue, groups, rng, deep or tier != Canopy.NONE, ground_tint, "Terrain_", dial)
-	FrameBudget.end(&"dress.lay")
 	FrameBudget.begin(&"dress.features")
+	var features: Dictionary[String, Array] = {}
 	if overlay != null and FeatureDressing.wanted():
-		var features: Dictionary[String, Array] = {}
-		if FeatureDressing.dress(features, room, catalogue, overlay) > 0 \
-				and (not words_rock_is_a_top(catalogue, room.id) or drop_rocks(features) > 0):
-			var feature_rng := RandomNumberGenerator.new()
-			feature_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":features-v1").hash()
-			lay_groups(room, catalogue, features, feature_rng, false, ground_tint, FeatureDressing.BATCH_PREFIX)
+		if FeatureDressing.dress(features, room, catalogue, overlay) <= 0 \
+				or words_rock_is_a_top(catalogue, room.id) and drop_rocks(features) <= 0:
+			features = {}
 	FrameBudget.end(&"dress.features")
-	FrameBudget.begin(&"dress.close")
-	if tier != Canopy.NONE: CanopyWood.close(room, rng, catalogue, tier, groups)
-	if deep:
-		close_canopy(room, rng, patch, catalogue, groups)
-		hang_webs(room, rng, groups, int(patch.get("cobwebs", 0)))
-		watch_eyes(room, rng, float(patch.get("eyes", 0.0)))
-	FrameBudget.end(&"dress.close")
+	var job := DressingJob.new()
+	job.facts = RoomDressingFacts.of(room, catalogue, dressing_roads(), dressing_area(), DialRanks.on_dial(room, catalogue))
+	job.groups = groups
+	job.features = features
+	job.catalogue = catalogue
+	job.patch = patch
+	job.rng = rng
+	job.tier = tier
+	job.deep = deep
+	job.wood = deep or tier != Canopy.NONE
+	job.ground_tint = ground_tint
 	_dressing_room = null; SideDressing.end()
 	room.remove_meta(BORDER_OPEN)
-
-static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], rng: RandomNumberGenerator,
-		deep: bool, ground_tint: Color, prefix: String, dial: bool = false) -> void:
-	FrameBudget.begin(&"dress.lay.keep")
-	var feature: bool = prefix != "Terrain_"
-	var extras: Dictionary[String, Array] = {}
-	var starts: Dictionary = {}
-	if dial and not feature:
-		var ranked: Array = DialRanks.extras(groups, room, catalogue)
-		extras = ranked[0]
-		starts = ranked[1]
-	DressingKeepOuts.apply(room, catalogue, groups, dressing_roads())
-	DressingKeepOuts.apply(room, catalogue, extras, dressing_roads())
-	var relief: PackedFloat32Array = room.ground_facts.relief
-	var tone_rng := RandomNumberGenerator.new()
-	tone_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":rock-tone").hash()
-	var tones: Array[Color] = rock_tone(room.terrain, tone_rng)
-	var extra_rng := RandomNumberGenerator.new()
-	extra_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":dial-colours").hash()
-	var kinds: Array = groups.keys() + extras.keys().filter(func(kind: String) -> bool: return not groups.has(kind))
-	FrameBudget.end(&"dress.lay.keep")
-	for kind: String in kinds:
-		var base: int = (groups.get(kind, []) as Array).size()
-		var placements: Array = (groups.get(kind, []) as Array) + (extras.get(kind, []) as Array)
-		var custom: Array[Color] = []
-		if dial: custom = PiecePlacer.customs_of(DistanceDial.numbers(catalogue), kind, placements, base, starts, feature, room.get_meta(DialRanks.FIXED, []), room.get_meta(DialRanks.COUNTED, []))
-		FrameBudget.begin(&"dress.lay.settle")
-		if not relief.is_empty() or room.has_meta(Placement.LAND):
-			settle_on_ground(placements, relief, kind, room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, Placement.view_heights(room) if room.has_meta(Placement.LAND) else Callable())
-			for i: int in range(base):
-				groups[kind][i] = placements[i]
-		FrameBudget.end(&"dress.lay.settle")
-		FrameBudget.begin(&"dress.lay.mesh")
-		var mesh: Mesh = mesh_for(kind)
-		var toned: bool = mesh.get_surface_count() > 1 and not kind in GROUND_PIECES
-		var crown: bool = kind.begins_with("tree_")
-		var shown: Mesh = canopy_mesh(room, mesh, deep) if crown else toned_mesh(room, mesh) if toned else mesh
-		var material: Material = DressingLook.material_of(room, kind, mesh, toned, crown, deep, ground_tint)
-		var on: bool = dial and DialRanks.palette_drawn(shown, material)
-		if not on: placements.resize(base)
-		FrameBudget.end(&"dress.lay.mesh")
-		FrameBudget.begin(&"dress.lay.fill")
-		var instances := MultiMesh.new()
-		instances.transform_format = MultiMesh.TRANSFORM_3D
-		instances.use_colors = true
-		instances.use_custom_data = on
-		instances.mesh = shown
-		instances.instance_count = placements.size()
-		var rock: bool = NatureKit.is_rock(kind)
-		var ranks := PackedFloat32Array()
-		for i: int in range(instances.instance_count):
-			instances.set_instance_transform(i, placements[i])
-			if on:
-				instances.set_instance_custom_data(i, custom[i])
-				if i >= base: ranks.append(custom[i].r)
-			var colour: Color = weathered(rng if i < base else extra_rng)
-			if rock:
-				colour *= tones[0] if (tone_rng if i < base else extra_rng).randf() < 0.7 else tones[1]
-			instances.set_instance_color(i, colour)
-		var batch := MultiMeshInstance3D.new()
-		batch.name = prefix + kind
-		batch.multimesh = instances
-		batch.material_override = material
-		batch.set_meta("decorative", true)
-		BatchPoses.keep(batch, placements)
-		DrawReach.levels(batch, FarLevels.bias_of(placements))
-		batch.set_meta(DialRanks.BASE, base)
-		if on: DialRanks.keep(room, batch, custom, ranks)
-		if rock:
-			batch.set_meta("tones", tones)
-		if NatureKit.is_kit_tree(kind) and not crown and not on:
-			DrawReach.decor(batch, batch.multimesh.mesh.get_aabb().size.y if batch.multimesh.mesh != null else 0.0)
-		if NatureKit.is_tree(kind):
-			DrawReach.tree(batch)
-		room.add_child(batch)
-		FrameBudget.end(&"dress.lay.fill")
+	return job
 
 const BORDER_OPEN: StringName = &"border_open"
 const BORDER_TERRAINS: Array[String] = ["FOREST", "FIELD", "BRUSH", "HILLS", "MOUNTAINS", "SHALLOW", "ROAD"]
@@ -465,10 +394,9 @@ static func dress_deep_forest(groups: Dictionary[String, Array], room: MapRoomVi
 					spots.append(Vector3(sx * (gx + rng.randf_range(-0.45, 0.45)), 0.0, sz * (gz + rng.randf_range(-0.45, 0.45))))
 	spots.append_array(SideDressing.closed_spots(rng))
 	for point: Vector3 in spots:
-		if RoomExits.in_stairwell(room, point, 0.6) or SideDressing.in_gap("tree", point):
+		if RoomExits.in_stairwell(room, point, 0.6) or SideDressing.state().in_gap("tree", point):
 			continue
 		var height: float = rng.randf_range(float(tall[0]), float(tall[1]))
-		var edge: bool = point.length() > 6.4 and (absf(point.x) < 3.0 or absf(point.z) < 3.0)
 		if not kit.is_empty():
 			if rng.randf() > float(kit["share"]):
 				continue
@@ -476,13 +404,13 @@ static func dress_deep_forest(groups: Dictionary[String, Array], room: MapRoomVi
 			var from: Array = kit["dead"] if bare else kit["trees"]
 			var model: String = str(from[rng.randi() % from.size()])
 			stand_tall(groups, model, point, height * (rng.randf_range(0.6, 0.85) if bare else 1.0) * NatureKit.trial_height(model) * taller,
-				rng.randf_range(0.0, TAU), edge)
+				rng.randf_range(0.0, TAU))
 			continue
 		if rng.randf() < dead:
 			stand_dead(groups, point, height * rng.randf_range(0.55, 0.8), rng.randf_range(0.0, TAU))
 			continue
 		var kind: String = str(species[mini(int(pow(rng.randf(), 1.4) * species.size()), species.size() - 1)])
-		stand_tall(groups, kind, point, height, rng.randf_range(0.0, TAU), edge)
+		stand_tall(groups, kind, point, height, rng.randf_range(0.0, TAU))
 	for i: int in range(5):
 		thicket(groups, room, rng, edge_point(rng, room), 2.0, rng.randi_range(3, 6), NatureKit.UNDERGROWTH["ferns"] + ["plant", "bush_small"], 0.6)
 	SideDressing.band(groups, room, rng, Vector2i.ZERO, Callable(), NatureKit.UNDERGROWTH["ferns"] + NatureKit.UNDERGROWTH["shrubs"] + ["bush_small"])
@@ -502,23 +430,24 @@ static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	return not (catalogue.layout.ground.raise_of(id) > ElevationRead.SAME \
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) == "tree")
 
-static func stand_tall(groups: Dictionary[String, Array], piece: String, point: Vector3, height: float, yaw: float,
-		edge: bool = false) -> void:
+static func stand_tall(groups: Dictionary[String, Array], piece: String, point: Vector3, height: float, yaw: float) -> bool:
 	var rise: float = height / maxf(NatureKit.height_of(piece), 0.001)
 	var spread: float = rise / DEEP_STRETCH
 	var trunk: float = NatureKit.radius_of(piece) * spread * TRUNK_SHARE
-	if not edge and not fits(dressing_area(), point, trunk, -1.0, dressing_roads()):
-		return
+	if not fits(dressing_area(), point, trunk, -1.0, dressing_roads()):
+		return false
 	if not groups.has(piece):
 		groups[piece] = []
 	groups[piece].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(spread, rise, spread)), point))
+	return true
 
-static func stand_dead(groups: Dictionary[String, Array], point: Vector3, height: float, yaw: float) -> void:
+static func stand_dead(groups: Dictionary[String, Array], point: Vector3, height: float, yaw: float) -> bool:
 	if not fits(dressing_area(), point, height * 0.03, -1.0, dressing_roads()):
-		return
+		return false
 	if not groups.has("tree_dead"):
 		groups["tree_dead"] = []
 	groups["tree_dead"].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * height), point))
+	return true
 
 static var _dead_tree: ArrayMesh
 static func dead_tree_mesh() -> ArrayMesh:
@@ -594,7 +523,8 @@ static func crown_mesh() -> ArrayMesh:
 	_crown.surface_set_material(0, leaves)
 	return _crown
 
-static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dictionary[String, Array], count: int) -> void:
+static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dictionary[String, Array], count: int, area: ActiveArea,
+		roads: Dictionary) -> void:
 	if count <= 0:
 		return
 	var trunks: Array[Vector3] = []
@@ -621,7 +551,7 @@ static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dic
 		if first == second or gap < 1.4 or gap > 3.6:
 			continue
 		var middle: Vector3 = (a + b) * 0.5
-		if not fits(dressing_area(), middle, 0.4, -1.0, dressing_roads()):
+		if not fits(area, middle, 0.4, -1.0, roads):
 			continue
 		var across: Vector3 = Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
 		var basis := Basis(across, Vector3.UP, across.cross(Vector3.UP)).scaled(Vector3.ONE * gap * 0.5)
@@ -927,35 +857,6 @@ static func scatter(groups: Dictionary[String, Array], room: MapRoomView, rng: R
 		else:
 			plant(groups, kind, point, size, rng.randf_range(0.0, TAU))
 
-static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind: String,
-		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable()) -> void:
-	var stone: bool = NatureKit.is_rock(kind)
-	var known: bool = NatureKit.has(kind)
-	var per: int = 0
-	var points := PackedVector3Array()
-	for pose: Transform3D in placements:
-		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
-		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
-		var foot: Array[Vector3] = RoomBorders.footprint(at, reach)
-		per = foot.size() + 1
-		points.append(at)
-		points.append_array(PackedVector3Array(foot))
-	var ground_at := PackedFloat64Array()
-	if heights.is_valid():
-		ground_at = heights.call(points)
-	else:
-		ground_at.resize(points.size())
-		for i: int in range(points.size()):
-			ground_at[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
-	for i: int in range(placements.size()):
-		var pose: Transform3D = placements[i]
-		var ground: float = ground_at[i * per]
-		var lowest: float = ground
-		for k: int in range(1, per):
-			lowest = minf(lowest, ground_at[i * per + k])
-		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
-		placements[i] = Placement.lay_pose(pose, ground, pose.origin.y - sink)
-
 static var _toned: Dictionary[String, Mesh] = {}
 static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
 	var make: Callable = func() -> Mesh:
@@ -972,19 +873,22 @@ static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
 
 static func fits(area: ActiveArea, point: Vector3, radius: float, trunk: float = -1.0, roads: Dictionary = NO_ROADS,
 		height: float = INF) -> bool:
-	var clear: bool = area.keeps_clear_tree(point, radius, trunk) if trunk >= 0.0 else area.allows(point, radius, height)
-	return clear and (roads.is_empty() or MapTerrain.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
+	return area.allows(point, radius, height, trunk) and (roads.is_empty() or RoadLines.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
 
 static func add(groups: Dictionary[String, Array], kind: String, point: Vector3, size: Vector3,
 		yaw: float, footprint: float = -1.0, area: ActiveArea = null) -> bool:
-	var radius: float = footprint if footprint >= 0.0 else minf(maxf(size.x, size.z), MAX_FOOTPRINT)
-	var tree: bool = kind.begins_with("tree") or NatureKit.is_kit_tree(kind)
-	var tall: float = NatureKit.height_of(kind) * size.y if NatureKit.has(kind) else INF
-	if radius > MAX_FOOTPRINT or not fits(area if area != null else dressing_area(), point, radius, radius * TRUNK_SHARE if tree else -1.0, dressing_roads(), tall) or not SideDressing.keeps(kind, point):
+	if not stands(area if area != null else dressing_area(), dressing_roads(), SideDressing.state(), kind, point, size, footprint):
 		return false
 	if not groups.has(kind): groups[kind] = []
 	groups[kind].append(Transform3D(Basis(Vector3.UP, yaw).scaled(size), point))
 	return true
+
+static func stands(area: ActiveArea, roads: Dictionary, side: SideDressing.Wood, kind: String, point: Vector3, size: Vector3,
+		footprint: float = -1.0) -> bool:
+	var radius: float = footprint if footprint >= 0.0 else minf(maxf(size.x, size.z), MAX_FOOTPRINT)
+	var tree: bool = kind.begins_with("tree") or NatureKit.is_kit_tree(kind)
+	var tall: float = NatureKit.height_of(kind) * size.y if NatureKit.has(kind) else INF
+	return radius <= MAX_FOOTPRINT and fits(area, point, radius, radius * TRUNK_SHARE if tree else -1.0, roads, tall) and side.keeps(kind, point)
 
 const REED_BEDS := Vector2i(2, 4)
 const REED_CLUMP := Vector2i(15, 32)

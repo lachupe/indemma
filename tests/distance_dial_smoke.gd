@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The distance dial's rules (FEAT.294, DistanceDial, DialRanks, DialFollow), on made-up rooms of every outdoor terrain; no map
-# is read. Rules, not numbers: they hold for any numbers in data/render/distance_dial.json.
-# - Near is today: with the figure in the room at the play zoom, the room's own pieces are the same pieces at the same places
-#   and sizes as with the dial off, and every extra rank is at size nothing.
-# - Monotone: a room's own piece is never bigger farther off or zoomed out; an extra rank, once grown in, neither; a room
-#   never shows fewer pieces as t rises, and far off it shows more than near.
-# - Keep-outs at every t: no piece of an extra rank, at the largest size it ever has, stands on the active area (all but its core for a far rank), a way, a road or a
-#   stairwell (TerrainDressing.fits(), RoomExits.in_stairwell(), the rules the room's own pieces are placed by).
-# - The budget only lowers (FEAT.300): a tier's row never raises a class's count_far or most_extra, and a room built in a tier
-#   carries no more extra ranks of a class than with no budget at all.
-# - Off means off: the dial off, a miniature's room or an indoor one carries no class; a batch without one is untouched.
-# - The saving is invisible: every piece DialFollow leaves undrawn is at size nothing wherever the figure goes before the
-#   next count (within SLACK) and at any zoom up to the counted one.
-# The shader's own sizes against DistanceDial.size_at(): tests/distance_dial_twin_smoke.gd (a renderer is needed).
-#
-#   ./run.sh --headless --script tests/distance_dial_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
@@ -26,7 +10,6 @@ var shipped: Dictionary = {}
 func _initialize() -> void:
 	call_deferred("run")
 
-## A row of rooms of each outdoor terrain, joined east-west, with a road through the middle row.
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var terrains: Array[String] = ["FOREST", "FOREST", "FIELD", "BRUSH", "HILLS", "MOUNTAINS", "SHALLOW", "FOREST", "ROAD", "ROAD"]
@@ -47,7 +30,6 @@ func build(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictiona
 	view.position = Vector3(float(int(id) - 100) * Grid.SIZE, 0.0, 0.0)
 	return view
 
-## The room's dressing batches by name.
 func batches(view: MapRoomView) -> Dictionary:
 	var found: Dictionary = {}
 	for child: Node in view.get_children():
@@ -57,7 +39,6 @@ func batches(view: MapRoomView) -> Dictionary:
 			found[str(batch.name)] = batch
 	return found
 
-## (Headless, the renderer keeps no instance data: the batch's own record of it, DialRanks.custom_at().)
 func custom(batch: MultiMeshInstance3D, i: int) -> Color:
 	return DialRanks.custom_at(batch, i)
 
@@ -134,7 +115,7 @@ func run() -> void:
 					var kind: String = str(name).trim_prefix("Terrain_")
 					var foot: float = PiecePlacer.footprint(kind, pose.basis.get_scale().x) * most
 					var tree: bool = NatureKit.is_tree(kind)
-					var area: ActiveArea = RoomArea.of(after).core() if DialRanks.custom_at(batch, i).r >= DistanceDial.area_start(shipped) else RoomArea.of(after)
+					var area: ActiveArea = RoomArea.of(after)
 					var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y * most if NatureKit.has(kind) else INF
 					if not TerrainDressing.fits(area, pose.origin, foot, foot * TerrainDressing.TRUNK_SHARE if tree else -1.0, after.ground_facts.road_lines, tall) \
 							or RoomExits.in_stairwell(after, pose.origin, 0.3):
@@ -171,9 +152,9 @@ func run() -> void:
 	print("Distance dial smoke: %d rooms, %d own pieces, %d extras; by class %s" % [map.rooms.size(), own, extras, classes])
 	off_means_off(map, overlay)
 	budget_only_lowers(map, overlay)
+	extras_are_a_prefix(map, overlay)
 	finish()
 
-## A miniature's room and an indoor one are off the dial, and a piece without a class keeps its size at every t.
 func off_means_off(map: MapCatalogue, overlay: MapOverlay) -> void:
 	DistanceDial.use(map, shipped)
 	var view := MapRoomView.new()
@@ -191,8 +172,6 @@ func off_means_off(map: MapCatalogue, overlay: MapOverlay) -> void:
 		untouched = untouched and is_equal_approx(DistanceDial.size_at(shipped, k / 10.0, Color(0, 0, 0, 0)), 1.0)
 	check(untouched, "A piece without a class keeps its size at every t")
 
-## Every tier's budget row lowers or keeps each class's counts, and a forest room built in a tier has no more extras of a class
-## than built without the budget.
 func budget_only_lowers(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var raised: Array[String] = []
 	var unbudgeted: Dictionary = shipped.duplicate(true)
@@ -213,7 +192,34 @@ func budget_only_lowers(map: MapCatalogue, overlay: MapOverlay) -> void:
 					raised.append("%s room %s %s: %d extras, %d without the budget" % [tier, id, DistanceDial.NAMES[kind_class], capped[kind_class], free.get(kind_class, 0)])
 	check(not tiers.is_empty() and raised.is_empty(), "The budget of tiers %s never raises a count: %s" % [tiers, raised.slice(0, 8)])
 
-## How many extra ranks of each class room `id` carries built with `numbers`.
+func extras_are_a_prefix(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var richest: Dictionary = shipped.duplicate(true)
+	richest["tier"] = DistanceDial.RICHEST
+	var strays: Array[String] = []
+	var compared: int = 0
+	for tier: String in ["near", "normal"]:
+		var tiered: Dictionary = shipped.duplicate(true)
+		tiered["tier"] = tier
+		for id: String in ["100", "102", "107"]:
+			var whole: Dictionary = extra_spots(map, overlay, id, richest)
+			var part: Dictionary = extra_spots(map, overlay, id, tiered)
+			for spot: Vector2i in part:
+				compared += 1
+				if not whole.has(spot):
+					strays.append("%s room %s: an extra at %s is not in the richest list" % [tier, id, spot])
+	check(compared > 0 and strays.is_empty(), "Each preset's extras are a prefix of the richest list (%d compared): %s" % [compared, strays.slice(0, 8)])
+
+func extra_spots(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictionary) -> Dictionary:
+	var view: MapRoomView = build(map, overlay, id, numbers)
+	var found: Dictionary = {}
+	for batch: MultiMeshInstance3D in batches(view).values():
+		var base: int = int(batch.get_meta(DialRanks.BASE, batch.multimesh.instance_count))
+		for i: int in range(base, batch.multimesh.instance_count):
+			var at: Vector3 = (BatchPoses.of(batch)[i] as Transform3D).origin
+			found[Vector2i(roundi(at.x * 100.0), roundi(at.z * 100.0))] = true
+	view.free()
+	return found
+
 func extras_by_class(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictionary) -> Dictionary:
 	var view: MapRoomView = build(map, overlay, id, numbers)
 	var found: Dictionary = {}

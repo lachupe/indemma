@@ -11,10 +11,10 @@ static func build(view: RoomObjectView, ruined: bool) -> void:
 	if ruined:
 		build_ruined(view, marble)
 		return
-	ObjectBridges.build_stone_deck(view, false, ObjectBridges.DECK_LENGTH, ObjectBridges.DECK_WIDTH, true)
+	ObjectBridges.build_stone_deck(view, false, ObjectBridges.DECK_LENGTH, WayShape.deck_width(), true)
 	ObjectBridges.build_arch_under(view, ObjectBridges.deck_stone(false), 3.0)
 	for x: float in [-ObjectBridges.DECK_LENGTH / 2 + 0.8, ObjectBridges.DECK_LENGTH / 2 - 0.8]:
-		for z: float in [-ObjectBridges.DECK_WIDTH / 2 + 0.8, ObjectBridges.DECK_WIDTH / 2 - 0.8]:
+		for z: float in [-WayShape.deck_width() / 2 + 0.8, WayShape.deck_width() / 2 - 0.8]:
 			view.box(Vector3(x, -0.4 - VIADUCT_DEPTH / 2, z), Vector3(1.3, VIADUCT_DEPTH, 1.3), marble)
 			view.box(Vector3(x, -0.6, z), Vector3(1.7, 0.4, 1.7), marble)
 
@@ -42,25 +42,21 @@ static func build_ruined(view: RoomObjectView, marble: Material) -> void:
 	var along: float = ObjectBridges.DECK_LENGTH / slabs
 	for k: int in range(slabs):
 		var tilt: float = SLAB_TILTS[k]
-		# Each slab turns about its high corner, its top at the walk there: across the way it falls from its high edge (roll), and along it
-		# from its high end (SLAB_PITCH), each slab high at its west end, so a broken step down at each crack.
-		var pivot: float = ObjectBridges.DECK_WIDTH / 2.0 * (1.0 if tilt < 0.0 else -1.0)
+		var pivot: float = WayShape.deck_width() / 2.0 * (1.0 if tilt < 0.0 else -1.0)
 		var high_end: float = -along / 2.0
 		var slab := Node3D.new()
 		slab.position = Vector3(-ObjectBridges.DECK_LENGTH / 2 + along * (k + 0.5) + high_end, 0.0, pivot)
 		slab.rotation.x = tilt
 		slab.rotation.z = SLAB_PITCH * signf(high_end)
 		view.add_child(slab)
-		var piece: MeshInstance3D = view.box(Vector3(-high_end, -0.25, -pivot), Vector3(along - CRACK, 0.5, ObjectBridges.DECK_WIDTH), paving)
+		var piece: MeshInstance3D = view.box(Vector3(-high_end, -0.25, -pivot), Vector3(along - CRACK, 0.5, WayShape.deck_width()), paving)
 		piece.reparent(slab, false)
-	# No arch under them: the slabs lie on the columns' heads, the arch's top stood up through the sunken slabs.
 	for x: float in [-ObjectBridges.DECK_LENGTH / 2 + 0.8, ObjectBridges.DECK_LENGTH / 2 - 0.8]:
-		for z: float in [-ObjectBridges.DECK_WIDTH / 2 + 0.8, ObjectBridges.DECK_WIDTH / 2 - 0.8]:
+		for z: float in [-WayShape.deck_width() / 2 + 0.8, WayShape.deck_width() / 2 - 0.8]:
 			if z > 0.0:
 				view.box(Vector3(x, -0.4 - VIADUCT_DEPTH / 2, z), Vector3(1.3, VIADUCT_DEPTH, 1.3), marble)
 				view.box(Vector3(x, -0.6, z), Vector3(1.7, 0.4, 1.7), marble)
 				continue
-			# A north column broken off a third of the way up, its drums lying round its foot.
 			var stump: float = VIADUCT_DEPTH * 0.35
 			view.box(Vector3(x, -0.4 - VIADUCT_DEPTH + stump / 2, z), Vector3(1.3, stump, 1.3), marble)
 			for d: int in range(3):
@@ -68,20 +64,18 @@ static func build_ruined(view: RoomObjectView, marble: Material) -> void:
 					z - 1.2 - 0.8 * d), 0.62, 1.2, marble)
 				drum.rotation.z = PI / 2
 				drum.rotation.y = 0.5 + 0.7 * d
-	# What is left of the parapet: stretches on the south (+z), one stone left on the north.
-	for z: float in [-ObjectBridges.DECK_WIDTH / 2 + 0.15, ObjectBridges.DECK_WIDTH / 2 - 0.15]:
+	for z: float in [-WayShape.deck_width() / 2 + 0.15, WayShape.deck_width() / 2 - 0.15]:
 		for k: int in range(5):
 			if ObjectBridges.ruin_pick(k + (0 if z < 0.0 else 50), 3) == 0 or (z < 0.0 and k != 2):
 				continue
 			view.box(Vector3(-6.4 + 3.2 * k, 0.25, z), Vector3(2.4 if z > 0.0 else 1.1, 0.5, 0.3), stone)
-	# The flood's debris heaped against the north face at the ends: willow trunks leaning on it, roots, a bank of mud.
 	var wood: Material = view.material(Color(0.33, 0.28, 0.21))
 	var mud: Material = view.material(Color(0.29, 0.25, 0.19))
 	for end: float in [-1.0, 1.0]:
 		var x: float = end * (ObjectBridges.DECK_LENGTH / 2 - 0.6)
-		view.box(Vector3(x, -0.4 - VIADUCT_DEPTH + 1.1, -ObjectBridges.DECK_WIDTH / 2 - 0.4), Vector3(3.4, 2.2, 3.0), mud)
+		view.box(Vector3(x, -0.4 - VIADUCT_DEPTH + 1.1, -WayShape.deck_width() / 2 - 0.4), Vector3(3.4, 2.2, 3.0), mud)
 		for t: int in range(3):
-			var trunk: MeshInstance3D = view.cylinder(Vector3(end * (6.9 + 0.6 * t), -0.4 - VIADUCT_DEPTH * 0.55, -ObjectBridges.DECK_WIDTH / 2 - 0.9 - 0.3 * t),
+			var trunk: MeshInstance3D = view.cylinder(Vector3(end * (6.9 + 0.6 * t), -0.4 - VIADUCT_DEPTH * 0.55, -WayShape.deck_width() / 2 - 0.9 - 0.3 * t),
 				0.32 - 0.05 * t, VIADUCT_DEPTH * 0.75, wood)
 			trunk.rotation.x = -0.35 - 0.1 * t
 			trunk.rotation.z = end * (0.12 + 0.08 * t)

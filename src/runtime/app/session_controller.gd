@@ -1187,17 +1187,15 @@ func show_body() -> void:
 ## says anything: Char.Name is sent on login and Room.Info only in the game. A Room.Info naming the
 ## room MMapper last put the body in puts it there again, since MMapper has no reason to repeat it.
 func on_game_package(package: String, payload: Variant) -> void:
-	# A refusal MMapper reports (MMapper.Char.Refused {action, reason, text, target, dir}): learnt by its action and
-	# its reason, whoever sent the command.
 	var frame: Dictionary = payload if payload is Dictionary else {}
+	if package == Protocol.ROOM_INFO and not ports.body_view.body_placed():
+		ports.ui.update_room_details()
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
 		group.following.refused(frame)
-	# A move MUME refused answers the oldest step typed ahead (G.6).
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary and str(frame.get("kind", "")) == "refused" \
 			and str(frame.get("detail", "")) in STEP_REFUSALS:
 		step_cautions.answered()
-	# MUME's account menu after a login the login window saw: now the character select may ask for its list.
 	if _login_ended and package in [Protocol.MMAPPER_ACCOUNT_MENU, Protocol.MMAPPER_ACCOUNT_CHARS]:
 		_login_ended = false
 		ports.ui.account_screen().reopen()
@@ -1268,15 +1266,13 @@ func say_corpse() -> void:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
 			CorpseRoute.short(steps)])
 func apply_remote_position() -> bool:
-	# MUME's id decides; without one the built-in core's position sync (ADR 0176, MapMatch.place()): a tracked room
-	# places the body solid, a guess places it as a spirit (the user, 2026-11-29: jump to the best guess), searching
-	# leaves it where it stood, no longer sure. Only a room MUME named makes lasting records (BodyView.body_how).
 	var placed: Dictionary = map_match.place(ports.map.catalogue(), ports.session.last_position())
 	var how: String = str(placed["how"])
 	var id: String = str(placed["room"])
 	if how == MapMatch.SEARCHING:
 		ports.body_view.place_synced(MapMatch.SEARCHING)
 		update_body_look()
+		ports.ui.update_room_details()
 		ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
 		return false
 	if id.is_empty():
@@ -1285,6 +1281,7 @@ func apply_remote_position() -> bool:
 			else "MUME's room \"%s\" is not in the loaded map.") % described, "#c4a000")
 		ports.body_view.confirm_body(false)
 		update_body_look()
+		ports.ui.update_room_details()
 		return false
 	var was: String = ports.body_view.body_how
 	ports.body_view.place_synced(how)

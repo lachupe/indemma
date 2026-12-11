@@ -50,9 +50,10 @@ const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
 const LIP_DEPTH: float = 0.4
-## How far past the record's opening (the cut and WayShape.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
-## stones on it (tests/stairs_smoke.gd holds the drawn way to it).
-const REACH: float = CLEAR + BAND - WayShape.OPENING_MARGIN + 0.35
+
+static func reach() -> float:
+	return CLEAR + BAND - WayShape.opening_margin() + 0.35
+
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9

@@ -18,6 +18,7 @@ import pickle
 import zlib
 
 from bake.planes.named import rooms_named
+from bake.planes.planes_faces import READ_CELLS, window_points
 
 
 class NoKeep:
@@ -25,7 +26,7 @@ class NoKeep:
     keep = None
 
     def __init__(self):
-        self.reuse, self.replayed, self.land_moved = set(), set(), set()
+        self.reuse = set()
 
     def replay(self, k, land=None):
         return None
@@ -34,19 +35,8 @@ class NoKeep:
         pass
 
 
-MARGIN_CELLS = 32
-
-
 def tile_key(cells):
     return "%d_%d_%d_%d" % tuple(int(v) for v in cells)
-
-
-def fine_window(cells, box, margin):
-    """The fine points (j0, j1, i0, i1) of a tile's cells (x0, x1, y0, y1) grown by `margin` cells (planes_faces.window_points())."""
-    from bake.shared.grid import FINE
-    x0, x1, y0, y1 = cells
-    return ((box["north"] - y1 - margin) * FINE, (box["north"] - y0 + margin + 1) * FINE,
-            (x0 - margin - box["west"]) * FINE, (x1 + margin - box["west"] + 1) * FINE)
 
 
 ROOM, ROOMS_IN, PAIRS, CELLS, GRID, WHOLE, NOT_READ, APART = "room", "rooms_in", "pairs", "cells", "grid", "whole", "not_read", "apart"
@@ -102,7 +92,7 @@ TILE_READS = {
     "in.levels": not_read("tools/room_planes.py (the whole map's plane solve); reaches a tile as `plane`"),
     "in.water_of_the_land": not_read("tools/room_planes.py (a land room keeps its own floor); reaches a tile as `plane`"),
     "in.fine_old": not_read("bake/surface/surface_bake.py solve_all (the surface's land before it)"),
-    "in.ledges": not_read("bake/surface/surface_bake.py build (notch_ledges); the tiles read the world's ledges.json, keyed as ledges"),
+    "in.ledges": not_read("bake/surface/surface_bake.py build (notch_ledges); the notch reaches a tile as its land, the live part"),
     "in.waded": not_read("tools/planes_faces_stage.py run_in; reaches a tile as pc.waded"),
     "in.house_sizes": WHOLE,
     "in.sockets_refused": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
@@ -142,6 +132,7 @@ TILE_READS = {
     "water.marsh_steps": WHOLE,
     "tiles": WHOLE,
     "box": WHOLE,
+    "whole.land": GRID,
 }
 
 
@@ -215,17 +206,22 @@ class Inputs:
             self.fields[name] = {r: sorted(v) for r, v in by_room.items()}
 
     def rooms(self):
+        """{room: tile_pieces.record() of its fields}, the rooms' records made on the pool (piece_runner.map_ordered(): pure, by the fork)."""
+        from bake.shared import piece_runner
         from bake.shared.tile_pieces import record
         out = {}
         for name, by_room in self.fields.items():
             for room, v in by_room.items():
                 out.setdefault(room, {})[name] = v
-        return {room: record(f) for room, f in out.items()}
+        names = list(out)
+        made = piece_runner.map_ordered(lambda room: record(out[room]), names, piece_runner.workers_for("planes_records", len(names)),
+                                        "planes_records")
+        return dict(zip(names, made))
 
-    def tile_in(self, cells, box, margin=MARGIN_CELLS):
+    def tile_in(self, cells, box, margin=READ_CELLS):
         """The window parts of one tile: each grid under its cells grown by `margin`, each cell set within them."""
         from bake.shared.tile_pieces import digest_of, window_digest
-        win = fine_window(cells, box, margin)
+        win = window_points(cells, box, margin)
         x0, x1, y0, y1 = cells
         out = {"w." + n: window_digest(a, win, self.fine_shape) for n, a in self.windows.items()}
         for n, s in self.cells.items():
@@ -265,22 +261,21 @@ def context_fields(pc):
 
 
 class PieceKeep:
-    """The planes tiles against the store: the same face to planes_faces_stage.run_in() as Keep (keep, reuse, replayed, land_moved,
-    replay(), save()), and finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land",
+    """The planes tiles against the store: the same face to planes_faces_stage.run_in() as NoKeep (keep, reuse, replay(), save()), and
+    finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land",
     "planes.world"), `base` the step whose pieces stand for "last time" where this one has none (release stage 2: "planes.land").
-    `scratch` a folder the tiles' processes hand their outcomes back through."""
+    `scratch` a folder the tiles' processes hand their outcomes back through; `whole` the whole map's parts the windows take
+    (surface_bake.whole_map_of()), its filled land keyed as a grid."""
 
-    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, store=None):
+    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
         import time
         import numpy as np
         from bake.shared import tile_pieces, touched
         began = time.time()
-        from bake.shared.tile_pieces import digest_of
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
         self.keys = [tile_key(c) for c in self.cells]
         self.keep = os.path.join(scratch, "tile-pieces")
         os.makedirs(self.keep, exist_ok=True)
-        self.replayed, self.land_moved = set(), set()
         self.rec = tile_pieces.TileRecords(step, base=base, store=store)
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
@@ -305,6 +300,7 @@ class PieceKeep:
             got.add("water." + name, wdoc.get(name))
         got.add("tiles", self.cells)
         got.add("box", box)
+        got.add("whole.land", whole["up_land"].coarse)
         rooms = got.rooms()
         for room, rec in rooms.items():
             core = (hdoc.get("rooms", {}).get(room) or {}).get("core") or ((inputs.get("info") or {}).get(room) or {}).get("core")
@@ -316,14 +312,6 @@ class PieceKeep:
                     x, y, w, h = r
                     rec["_rect"] = list(touched.points_of((int(np.floor(x + 0.5)), int(np.floor(y + 0.5)),
                                                            int(np.ceil(x + w - 0.5)), int(np.ceil(y + h - 0.5))), box))
-        ledges = {}
-        try:
-            with open(os.path.join(world, "ledges.json")) as handle:
-                for x in json.load(handle).get("ledges", []):
-                    if x.get("course"):
-                        ledges[digest_of(touched._ledge_key(x))] = {"rooms": [str(r) for r in x.get("rooms", [])], "course": x["course"]}
-        except FileNotFoundError:
-            pass
         self._rooms_new = rooms
         self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}
         tile_in = {k: got.tile_in(c, box) for k, c in zip(self.keys, self.cells)}
@@ -333,17 +321,13 @@ class PieceKeep:
             out = []
             for rec in (rooms.get(room), self.rec.prev["room"].get(room)):
                 if rec and rec.get("_rect"):
-                    out.append(touched.grow(tuple(rec["_rect"]), MARGIN_CELLS))
+                    out.append(touched.grow(tuple(rec["_rect"]), READ_CELLS))
             return out
-
-        def ledge_rect(course):
-            return touched.ledge_rects(None, {"ledges": [course]}, box, MARGIN_CELLS)
 
         def meets(rects):
             return {self.keys[k] for k in touched.planes_tiles(rects, self.cells, box)}
 
-        dirty = self.rec.plan(self.keys, rooms=rooms, ledges=ledges, ctx=got.ctx, tile_in=tile_in, room_rect=room_rect,
-                              ledge_rect=ledge_rect, meets=meets)
+        dirty = self.rec.plan(self.keys, rooms=rooms, ctx=got.ctx, tile_in=tile_in, room_rect=room_rect, meets=meets)
         self.reuse = {by_key[t] for t in self.keys if t not in dirty}
         say("planes and faces (pieces, %s): %s (records %.1fs)" % (step, tile_pieces.summary(self.rec, dirty, self.reuse), time.time() - began))
 
@@ -353,13 +337,11 @@ class PieceKeep:
             return None
         t = self.keys[k]
         if land is not None and not self.rec.replay_ok(t, {"land": land}):
-            self.land_moved.add(k)
             return None
         data = self.rec.replay_bytes(t)
         if data is None:
             return None
         kind, rep, res = pickle.loads(zlib.decompress(data))
-        self.replayed.add(k)
         self._live(k, land, None)
         return kind, rep, res, None
 
@@ -379,8 +361,9 @@ class PieceKeep:
             self._live(k, land, outcome_bytes(outcome[1], outcome[2]))
 
     def finish(self, rows):
-        """After the tiles (in the parent): every tile's outcome and live part put, the order piece, the cursor; `rows` {k: report row}."""
-        outcomes, live, failed, replayed = {}, {}, set(), 0
+        """After the tiles (in the parent): every tile's outcome and live part put, the order piece, the cursor; `rows` {k: report row}.
+        A clean tile solved all the same had other land under it than its kept outcome (replay()): the log counts it as `land moved`."""
+        outcomes, live, failed, replayed, moved = {}, {}, set(), 0, 0
         for k, t in enumerate(self.keys):
             path = os.path.join(self.keep, t)
             row = rows.get(k) or {}
@@ -392,6 +375,7 @@ class PieceKeep:
             if os.path.exists(path + ".pkz"):
                 with open(path + ".pkz", "rb") as handle:
                     outcomes[t] = handle.read()
+                moved += k in self.reuse
                 continue
             replayed += 1
             if self.rec.source == self.rec.step:
@@ -407,8 +391,9 @@ class PieceKeep:
         for room in old_planes - set(self._planes):
             d.remove(self.rec.kind("plane"), room)
         counts = self.rec.finish(outcomes, live=live, order=order, failed=failed)
-        self.say("planes and faces (pieces, %s): put %s; %d tiles replayed, %d solved, %d failed"
-                 % (self.rec.step, json.dumps(counts, sort_keys=True), replayed, len(self.keys) - replayed - len(failed), len(failed)))
+        self.say("planes and faces (pieces, %s): put %s; %d tiles replayed, %d solved (%d dirty, %d land moved), %d failed"
+                 % (self.rec.step, json.dumps(counts, sort_keys=True), replayed, len(self.keys) - replayed - len(failed),
+                    len(self.keys) - replayed - len(failed) - moved, moved, len(failed)))
         self.rec.close()
         return counts
 

@@ -59,7 +59,6 @@ slid?, with?, steps?, inside?, back?, outside?, model?, gate?, tall?, laid, why?
 side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot under it."""
 from __future__ import annotations
 
-import gzip
 import json
 import math
 import re
@@ -1117,7 +1116,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     people = folk.ids_of(world.load(folk.PEOPLE_FILE))
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")  # noqa: E731
-    frames = json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}
+    frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
     fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
                         plates=plates, culture_of=culture)
@@ -1164,7 +1163,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     classes = read_raster(world, spec, depth=4) if spec and world.exists(spec["file"]) else None
     water = world.load("water.json") if world.exists("water.json") else {}
     surface = world.load(world.load("world.json")["surface"]["document"])
-    built = house_faults.built_houses(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("models") or {}, plates)
+    built = house_faults.built_houses(world.parsed("edges.json.gz").get("models") or {}, plates)
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
     rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.states(desolation.record()[0]),
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses, people)

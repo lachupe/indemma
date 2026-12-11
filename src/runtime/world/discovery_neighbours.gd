@@ -40,7 +40,7 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 ## Discovery mode on (FIX.38, FIX.39): the rooms beside the space's footprint, which wall that side while the space
 ## stands undrawn (MapRoomView.neighbouring_building()), the rooms beside a hole of the frame one of `found` flanks,
 ## whose closed mass stands only between rooms drawn (DiscoveryPolicy.hole_drawn()), and the room a miniature stands
-## inside, whose floor is cut only under its rooms drawn (MapTerrain.inner_floors()).
+## inside, whose floor is cut only under its rooms drawn (RoomFloor.inner_floors()).
 static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout

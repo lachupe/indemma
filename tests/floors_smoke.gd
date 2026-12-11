@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # Floors and the land between them, hole-free by construction (docs/current/map-layout.md, "Rooms as rectangles"): "any gaps
 # make it look broken and silly" (the user, 2026-09-29). The land (world_terrain.gdshader) gives way where the room
-# mask marks a texel; a room's floor is drawn over its rectangle and a skirt past it (MapTerrain.FLOOR_SKIRT). Every
+# mask marks a texel; a room's floor is drawn over its rectangle and a skirt past it (RoomFloor.FLOOR_SKIRT). Every
 # point must be under a floor or the land: overlap, never gap.
 #
 # - a made-up surface and rooms not of whole cells, a row of three rooms 0.75 wide from a cell's edge and a room of one
@@ -80,7 +80,7 @@ func covered(label: String, rooms: Array[Rect2]) -> void:
 		for j: int in range(texels.position.y, texels.end.y):
 			for i: int in range(texels.position.x, texels.end.x):
 				old[j * stride + i] = 255
-	var skirt: float = MapTerrain.FLOOR_SKIRT / Grid.SIZE
+	var skirt: float = RoomFloor.FLOOR_SKIRT / Grid.SIZE
 	var box: Rect2 = rooms[0]
 	for rect: Rect2 in rooms:
 		box = box.merge(rect)

@@ -81,7 +81,7 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 		if catalogue.field(room, "terrain", "") in ["CITY", "INDOORS", "ROAD"]:
 			return true
 		if catalogue.layout != null:
-			if catalogue.layout.family_of(catalogue.layout.space_of(room)) in WayShape.BUILT_SPACES:
+			if catalogue.layout.family_of(catalogue.layout.space_of(room)) in WayShape.built_spaces():
 				return true
 		var words: String = RoomWords.joined(catalogue, room)
 		if worked_words.search(words) != null:
@@ -94,14 +94,14 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if overlay == null:
 		return ""
 	var own: String = str((overlay.resolve(catalogue, id).get("ways", {}) as Dictionary).get(direction, ""))
-	if own in WayShape.KINDS:
+	if own in WayShape.kinds():
 		return own
 	var other: String = far_end(catalogue, id, direction)
 	if other.is_empty():
 		return ""
 	var theirs: String = str((overlay.resolve(catalogue, other).get("ways", {}) as Dictionary).get(
 		MapPresentation.opposite(direction), ""))
-	return theirs if theirs in WayShape.KINDS else ""
+	return theirs if theirs in WayShape.kinds() else ""
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
@@ -119,7 +119,7 @@ static func deck_over_water(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 		return ""
 	var deck: String = id if direction == "down" else other
 	var water: String = other if direction == "down" else id
-	if not catalogue.field(water, "terrain", "FIELD") in WayShape.WATER_TERRAINS or catalogue.field(deck, "terrain", "FIELD") in WayShape.WATER_TERRAINS:
+	if not catalogue.field(water, "terrain", "FIELD") in Vocab.terrain("water_and_under") or catalogue.field(deck, "terrain", "FIELD") in Vocab.terrain("water_and_under"):
 		return ""
 	return deck if not MapPresentation.deck_over_water(catalogue, overlay, deck, catalogue.layout).is_empty() else ""
 
@@ -131,7 +131,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	var flags: Array = (entry.get("flags", []) as Array).duplicate()
 	var ends: Array[String] = terrains_of(catalogue, id, direction)
-	if ends.has("UNDERWATER") and ends.all(func(terrain: String) -> bool: return terrain in WayShape.WATER_TERRAINS):
+	if ends.has("UNDERWATER") and ends.all(func(terrain: String) -> bool: return terrain in Vocab.terrain("water_and_under")):
 		return {"kind": "water", "origin": "terrain", "evidence": "both ends are water, one the bottom of it",
 			"material": "earth", "door": "DOOR" in flags}
 	var door_name: String = str(entry.get("door_name", ""))
@@ -203,7 +203,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 				break
 		result["origin"] = "terrain"
 		result["evidence"] = "the words say nothing; the default for %s" % " and ".join(PackedStringArray(terrains))
-	result["kind"] = kind if kind in WayShape.KINDS else "stairs"
+	result["kind"] = kind if kind in WayShape.kinds() else "stairs"
 	result["material"] = material_for(str(result["kind"]), "", terrains)
 	return result
 
@@ -303,13 +303,13 @@ static func wall_depths(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, null, layout)
 		var kit: bool = (not family.is_empty() and kind != "none" and WallKits.available(family)) \
 			or (kind == "stone" and WallKits.available(masonry))
-		var depth: float = WayShape.WALL_OPEN
+		var depth: float = WayShape.wall_open()
 		if aloft and not bool(boundary["door"]) and kind != "none":
-			depth = WayShape.WALL_CANOPY
+			depth = WayShape.wall_canopy()
 		elif kit:
-			depth = WayShape.WALL_KIT
+			depth = WayShape.wall_kit()
 		elif kind in ["rock", "hedge"]:
-			depth = WayShape.WALL_NATURAL
+			depth = WayShape.wall_natural()
 		result.append(maxf(depth, FaceDepth.face_depth(catalogue, id, side, layout)))
 	return result
 
@@ -329,18 +329,18 @@ const PEOPLE: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(3.0, 0.0), Vector2(-3
 const PERSON: float = 0.45
 
 static func place_in_corner(kind: String, direction: String, back: int, beside: int, depths: Array[float]) -> Dictionary:
-	var size: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
+	var size: Vector2 = WayShape.size(kind)
 	var half: float = Grid.SIZE / 2.0
 	var side_depth: float = depths[beside]
 	var back_depth: float = depths[back]
 	var landing: float = LANDING if kind in RUNS else 0.0
 	for attempt: int in range(2):
 		if kind in RUNS:
-			size.y = clampf(half - back_depth - landing - SIDE_CLEAR, SHORTEST_RUN, float((WayShape.SIZES[kind] as Vector2).y))
-		if is_equal_approx(back_depth, WayShape.WALL_KIT) and half - side_depth - size.x < WayShape.SEAM_AT + WayShape.SEAM_HALF:
-			back_depth = WayShape.SEAM_DEPTH
-		if is_equal_approx(side_depth, WayShape.WALL_KIT) and half - back_depth - landing - size.y < WayShape.SEAM_AT + WayShape.SEAM_HALF:
-			side_depth = WayShape.SEAM_DEPTH
+			size.y = clampf(half - back_depth - landing - SIDE_CLEAR, SHORTEST_RUN, WayShape.size(kind).y)
+		if is_equal_approx(back_depth, WayShape.wall_kit()) and half - side_depth - size.x < WayShape.seam_at() + WayShape.seam_half():
+			back_depth = WayShape.seam_depth()
+		if is_equal_approx(side_depth, WayShape.wall_kit()) and half - back_depth - landing - size.y < WayShape.seam_at() + WayShape.seam_half():
+			side_depth = WayShape.seam_depth()
 	var at: Vector2 = NORMALS[back] * (half - back_depth - landing - size.y / 2.0) + NORMALS[beside] * (half - side_depth - size.x / 2.0)
 	return {"at": [snappedf(at.x, 0.01), snappedf(at.y, 0.01)], "size": [snappedf(size.x, 0.01), snappedf(size.y, 0.01)],
 		"facing": facing_to(direction, back)}
@@ -348,7 +348,7 @@ static func place_in_corner(kind: String, direction: String, back: int, beside: 
 static func place_against(kind: String, direction: String, side: int, toward: int, doorway: bool, depths: Array[float]) -> Dictionary:
 	if kind in RUNS or kind == "winding":
 		return place_in_corner(kind, direction, side, toward, depths)
-	var size: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
+	var size: Vector2 = WayShape.size(kind)
 	var half: float = Grid.SIZE / 2.0
 	var result: Dictionary = {}
 	for along: float in [0.0, half - depths[toward] - size.x / 2.0]:
@@ -375,12 +375,12 @@ static func place_in_slot(kind: String, direction: String, slot: String, depths:
 	return place_against(kind, direction, int(sides[0]), corner_of(direction, int(sides[0])), doorways[int(sides[0])], depths)
 
 static func facing_to(direction: String, side: int) -> float:
-	return fposmod(float(WayShape.EXITS[direction]["facing"]) - BACK_TURNS[side], 360.0)
+	return fposmod(float(WayShape.exit_place(direction)["facing"]) - BACK_TURNS[side], 360.0)
 
 static func linked(partner: Dictionary, kind: String) -> Dictionary:
 	var at: Array = partner.get("at", [0.0, 0.0])
 	var size: Vector2 = WayShape.size_of(partner)
-	var facing: float = float(partner.get("facing", WayShape.EXITS["up"]["facing"]))
+	var facing: float = float(partner.get("facing", WayShape.exit_place("up")["facing"]))
 	if not kind in RUNS:
 		facing += 180.0
 	return {"at": [float(at[0]), float(at[1])], "size": [snappedf(size.x, 0.01), snappedf(size.y, 0.01)],
@@ -395,9 +395,9 @@ static func well_places(kind: String, direction: String, size: Vector2, anchor: 
 	var anchor_kind: String = str(anchor.get("way", ""))
 	for column: Array in COLUMNS:
 		if kind in column and anchor_kind in column and not anchor.has("border"):
-			var post: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
+			var post: Vector2 = WayShape.size(kind)
 			var at: Array = anchor.get("at", [0.0, 0.0])
-			var facing: float = fposmod(float(WayShape.EXITS[direction]["facing"]) - rad_to_deg(turn), 360.0)
+			var facing: float = fposmod(float(WayShape.exit_place(direction)["facing"]) - rad_to_deg(turn), 360.0)
 			result.append({"at": [float(at[0]), float(at[1])], "size": [post.x, post.y],
 				"facing": fposmod(snappedf(facing, 90.0), 360.0) if direction == "down" else snappedf(facing, 0.01), "joined": "post"})
 	var own: Vector2 = WayShape.size_of(anchor)
@@ -428,7 +428,7 @@ static func well_places(kind: String, direction: String, size: Vector2, anchor: 
 						turns.append(PI)
 				for i: int in range(offsets.size()):
 					var centre: Vector3 = pivot + basis * Vector3(offsets[i].x, 0.0, offsets[i].y)
-					var facing: float = fposmod(float(WayShape.EXITS[direction]["facing"]) - rad_to_deg(turn + turns[i]), 360.0)
+					var facing: float = fposmod(float(WayShape.exit_place(direction)["facing"]) - rad_to_deg(turn + turns[i]), 360.0)
 					if direction == "down" and not is_zero_approx(wrapf(facing - snappedf(facing, 90.0), -180.0, 180.0)):
 						continue
 					if direction == "down":
@@ -441,13 +441,13 @@ static func seams(depths: Array[float]) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var half: float = Grid.SIZE / 2.0
 	for side: int in range(4):
-		if not is_equal_approx(depths[side], WayShape.WALL_KIT):
+		if not is_equal_approx(depths[side], WayShape.wall_kit()):
 			continue
 		var normal := Vector2(NORMALS[side].x, -NORMALS[side].y)
 		var along := Vector2(-normal.y, normal.x)
 		for sign: float in [-1.0, 1.0]:
-			var middle: Vector2 = normal * (half - WayShape.SEAM_DEPTH / 2.0) + along * sign * WayShape.SEAM_AT
-			var extent: Vector2 = (normal * WayShape.SEAM_DEPTH / 2.0).abs() + (along * WayShape.SEAM_HALF).abs()
+			var middle: Vector2 = normal * (half - WayShape.seam_depth() / 2.0) + along * sign * WayShape.seam_at()
+			var extent: Vector2 = (normal * WayShape.seam_depth() / 2.0).abs() + (along * WayShape.seam_half()).abs()
 			result.append(Rect2(middle - extent, extent * 2.0))
 	return result
 
@@ -496,4 +496,4 @@ static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:
 	if terrain in ["CITY", "INDOORS"] or catalogue == null:
 		return false
-	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.built_spaces()

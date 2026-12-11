@@ -22,7 +22,7 @@ extends RefCounted
 ## A room the layer does not name, beside rooms it does not name, is left exactly as built. Nothing here is darker than
 ## the kit's own (MaterialRule's tints are at least white).
 
-## Where a room view's floor material is (MapTerrain.lay_floor(), GroundCover.floor_material()).
+## Where a room view's floor material is (RoomFloor.lay(), GroundCover.floor_material()).
 const FLOOR_NODE: String = "Ground/TerrainSurface"
 ## The kit's pieces a wall is built of that a look swaps (WallPieces.PIECES); a cave's mouth and the rock spurs stay.
 const SWAPPED: Array[String] = ["wall", "wall_half", "wall_detail", "gate"]
