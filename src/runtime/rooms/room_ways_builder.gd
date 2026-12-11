@@ -28,6 +28,8 @@ const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
 
+const THIN_WINDING: Array[String] = ["wood", "iron"]
+
 static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> void:
 	var kind: String = str(anchor.get("way", "stairs"))
 	var material: String = str(anchor.get("way_material", ""))
@@ -818,10 +820,10 @@ class Mesher:
 		var count: int = WayShape.WINDING_STEPS
 		var rise: float = h / count
 		var sx: float = 1.0 if up else -1.0
-		var thick: float = 0.07 if stuff == "wood" else 0.3
+		var cast: String = stuff if stuff in THIN_WINDING else "stone"
+		var thick: float = 0.07 if stuff in THIN_WINDING else 0.3
 		if post:
-			tube(Vector3(0.0, 0.0 if up else -h, 0.0), Vector3(0.0, h if up else 0.0, 0.0), 0.17, 0.17,
-				stuff if stuff == "wood" else "stone", 8)
+			tube(Vector3(0.0, 0.0 if up else -h, 0.0), Vector3(0.0, h if up else 0.0, 0.0), 0.17, 0.17, cast, 8)
 		for i: int in range(count):
 			var a0: float = i * TAU / count - 0.01
 			var a1: float = (i + 1) * TAU / count + 0.01
@@ -835,7 +837,7 @@ class Mesher:
 				p.append(Vector3(sx * sin(a0) * outer, y, -cos(a0) * outer))
 				p.append(Vector3(sx * sin(a1) * outer, y, -cos(a1) * outer))
 				p.append(Vector3(sx * sin(a1) * inner, y, -cos(a1) * inner))
-			hexa(p, stuff if stuff == "wood" else "stone")
+			hexa(p, cast)
 			steps += 1
 
 	func flight(up: bool, size: Vector2, stuff: String) -> void:
