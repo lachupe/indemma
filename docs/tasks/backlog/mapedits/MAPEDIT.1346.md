@@ -122,3 +122,13 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.792: the door floating; this ticket is the rocks in this room and a proper entrance north. The request was REQ of the root-cause folder 2026-12-02.
+
+## Handoff / resume (2026-12-10, fix/flying-doors)
+
+Cause of "the door is a flying black square": bake/side_frame.py frame_pieces() laid a near-black 'recess' sheet (MOUTH_H tall, 0.08 thick) for
+every framed entrance in a rock family; 14677:north|14679:south stands in a cliff_face course of loose rocks, so the sheet stood upright and
+free before the cliff (seen edge-on in 14677-w.png). Fixed at the owner: no recess sheet is laid (the frame 'recess' keeps its cut, the
+boulder leaf stands in the gap); rule tests/test_side_frame.py NothingUnheld, census tests/frame_pieces_ratchet.json (28 -> 0 after the
+bake), facts face.wall forbid. Evidence: the hunt note doors-notes.md (storage, tmp, hunt); pictures <storage>/shots/flying-doors/now/ (main 2da5f9ba54).
+Left: the ask's other parts (bigger rocks in THIS room, a proper entrance north) are a hand edit, not done; so no Fixes: trailer.
+Needs the bake: 14677 north without the black sheet; lower tests/frame_pieces_ratchet.json to 0.

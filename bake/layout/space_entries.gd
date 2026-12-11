@@ -192,6 +192,8 @@ static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> voi
 				portal["look"] = drawn_look(layout, record, portal, hand_of.get(key, {}))
 			if hand_of.has(key):
 				portal["evidence"] = str((hand_of[key] as Dictionary).get("evidence", ""))
+				if not bool(portal["front"]) and str((hand_of[key] as Dictionary).get("stands", "")) == "room":
+					portal["stands"] = "room"
 			found.append(portal)
 		found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			if bool(a["front"]) != bool(b["front"]):

@@ -312,3 +312,10 @@ changes the seat of 14 way_object leaf ways (101637 W, 105465 N, 13784 S, 21893 
 wall (leaf_seat_ratchet 0 holds). The drawn-land lead of slice 8 was wrong: the leaf stands on its view's ground.
 The Coordinator's rule with it: no closing piece in a door's opening, tools/door_fit.py crossed() and tests/door_opening_ratchet.json
 (only falls; 1 today, 1919 N's 0.32 m reed of 2661 S); FIX.949 empties it.
+
+Flying doors hunt (2026-12-10, fix/flying-doors; the user: "esp. interested in broken terrain and flying door"): of the six cases only
+MAPEDIT.1346 had a door piece nothing holds: the side stage's dark 'recess' sheet in a rock course (28 in the world). Fixed in side_frame.
+frame_pieces() (no sheet), rule NothingUnheld, census tests/frame_pieces_ratchet.json. The others have other causes (notes in each ticket
+and the hunt note doors-notes.md (storage, tmp, hunt); pictures <storage>/shots/flying-doors/now/ (main 2da5f9ba54)): FIX.524 mineworks props, MAPEDIT.827 which room is Tharbad's gate, FIX.1020 already a 1.4 field gate (yard_gate), FIX.1000 the
+vertical way's drawer in open air, MAPEDIT.1355 the land mouth and the kit's gate_rock as two drawers of one opening. Still open from slice 9:
+leaves on a model face with no doorway (FIX.934/935).

@@ -77,7 +77,8 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 				"front": bool(portal["front"]), "look": str(portal["look"]), "display": display, "icon": str(portal["icon"]), "by": str(portal["by"]),
 				"at": [snappedf(at.x, 0.001), snappedf(at.y, 0.001)], "size": [snappedf(size.x, 0.001), snappedf(size.y, 0.001)],
 				"facing": snappedf(float(portal["facing"]), 0.001), "storey": int(portal["storey"]), "cells": cells.duplicate(true)}
-			if bool(portal["front"]) and str(layout.space(StringName(str(id))).get("stands", "")) == "room":
+			if (bool(portal["front"]) and str(layout.space(StringName(str(id))).get("stands", "")) == "room") \
+					or str(portal.get("stands", "")) == "room":
 				said["stands"] = "room"
 			portals.append(said)
 		spaces[id]["front"] = front

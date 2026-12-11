@@ -12,7 +12,6 @@ The rooms woken run in chunks on the bake's fork pool (bake/shared/piece_runner.
 """
 from __future__ import annotations
 
-import gzip
 import json
 import os
 import sys
@@ -21,6 +20,7 @@ from bake.shared import game_rows
 from bake.shared.common import PROJECT
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs.transform import PER_CALL
+from bake.shared.gzip_io import gzip_writer
 
 NAME = "rooms"
 REACH = PER_CALL
@@ -142,8 +142,8 @@ def write(doc, out):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     data = json.dumps(doc, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
     temp = out + ".tmp"
-    with open(temp, "wb") as handle:
-        handle.write(gzip.compress(data, mtime=0))
+    with gzip_writer(temp) as handle:
+        handle.write(data)
     os.replace(temp, out)
     game_rows.write(out, doc)
 

@@ -50,6 +50,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -940,9 +941,8 @@ def main(argv=None):
                 n, r["id"], r["name"], r["terrain"], r["area"], e["source"], e["kind"], e["side"], e.get("way"), e["size"],
                 e["size_why"], e["confidence"], e.get("also", []), e["quote"], re.sub(r"\s+", " ", mm[r["id"]]["desc"])))
     if a.out:
-        import gzip
-        opener = gzip.open if a.out.endswith(".gz") else open
-        with opener(a.out, "wt", **({"compresslevel": 9} if a.out.endswith(".gz") else {})) as fh:
+        stream = gzip_writer(a.out, "wt") if a.out.endswith(".gz") else open(a.out, "wt", encoding="utf-8")
+        with stream as fh:
             fh.write('{"schema": 1,\n"generated_by": "tools/feature_catalogue.py",\n')
             fh.write('"_comment": "GENERATED; never edit by hand: put corrections in data/world/features_hand.json and run the tool. '
                      'See docs/tasks/archive/height-field/features.md. Sizes in units (0.3 a foot).",\n')

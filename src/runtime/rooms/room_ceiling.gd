@@ -140,9 +140,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 					and aligned(catalogue.layout.rect_of(view.id), catalogue.layout.rect_of(beyond), side)
 	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
 	var room_hole := Rect2()
-	if "up" in view.vertical_exits and view.anchors.has("exit:up") \
-			and WayShape.top_of(view.anchors["exit:up"], "up") > edge - 0.4:
-		room_hole = opening_for(WayShape.stairwell_rect("up", view.anchors["exit:up"]))
+	var up: Dictionary = view.anchors.get("exit:up", {})
+	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
+		room_hole = opening_for(WayShape.stairwell_rect("up", up))
 	var skirts: Array[float] = []
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	for side: int in range(4):
