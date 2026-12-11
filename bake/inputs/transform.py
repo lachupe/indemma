@@ -95,7 +95,7 @@ def compute(T, calls, tx, got):
 def arguments(description, default_out):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--map", default=None)
-    parser.add_argument("--out", default=default_out)
+    parser.add_argument("--out", default=default_out, required=default_out is None)
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
     parser.add_argument("--no-ingest", action="store_true", help="read the inputs, put none: the bake's driver ingested them at its start "

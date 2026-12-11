@@ -19,7 +19,6 @@ import os
 import sys
 
 from bake.facts import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
-from bake.shared.common import PROJECT  # noqa: E402
 from bake.inputs.transform import WHOLE_MAP  # noqa: E402
 
 BY = 'bake/facts/terrain_facts.py reading_facts(), every room the mask, area "*"'
@@ -33,7 +32,6 @@ SKIPPABLE = True       # no input piece changed and the code key (below: the rul
 OUTPUT = "fact"
 ## the data tables the rules read besides pieces (the audit of tests/test_transform_rules.py: directions and terrain kinds at import, the
 ## recipe's heights.step_max through bake.shared.grid); they are part of the code key, so an edit to one computes every fact again
-OUT = os.path.join(PROJECT, "data", "world", "reading_facts.json")
 
 
 def all_calls(got):
@@ -99,7 +97,7 @@ def export(tx, got, out, say=print):
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store: reading_facts.json.",
-                          OUT, argv)
+                          None, argv)
 
 
 if __name__ == "__main__":

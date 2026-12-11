@@ -54,9 +54,9 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tier, out, **more):
         work, inputs = self.paths()
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=inputs + "/settle_input.json", census=inputs + "/census_storyoff.json",
-                              edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json",
-                              people=recipe.people_file(inputs),
-                              front_stairs=recipe.front_stairs_file(inputs), rooms=recipe.rooms_file(inputs), **more)
+                              edges=recipe.step_file(work, "3", "edges.json.gz"), readings=recipe.step_file(work, "2", "reading_facts.json"),
+                              people=recipe.people_file(work),
+                              front_stairs=recipe.front_stairs_file(work), rooms=recipe.rooms_file(work), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         work, inputs = self.paths()
@@ -96,16 +96,16 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_the_inputs_are_the_recipes(self):
         work, inputs = self.paths()
-        made = recipe.inputs(MAP, inputs, inputs + "/reading_facts.json")
+        made = recipe.inputs(MAP, work)
         self.assertEqual(len(made), 6)
         for argv in [argv for _, _, argv in made]:
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for _, title, argv in made}
         self.assertEqual(by["people"][:3], ["python3", "-m", "bake.people.transform_people"])
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
-        self.assertIn("--out=%s" % recipe.people_file(inputs), by["people"])
-        self.assertNotIn("--people=%s" % recipe.people_file(inputs), by["edges"])
-        self.assertIn("--people=%s" % recipe.people_file(inputs), by["bake facts"])
+        self.assertIn("--out=%s" % recipe.people_file(work), by["people"])
+        self.assertNotIn("--people=%s" % recipe.people_file(work), by["edges"])
+        self.assertIn("--people=%s" % recipe.people_file(work), by["bake facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         godot = by["bake facts"]
@@ -116,12 +116,12 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertNotIn("env", godot)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",
-                                            recipe.people_file(inputs), inputs + "/ledges.json")])
+                                            recipe.people_file(work), inputs + "/ledges.json")])
 
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
         _, inputs = self.paths()
-        order = [title.split(":")[0] for _, title, _ in recipe.inputs(MAP, inputs, inputs + "/reading_facts.json")]
+        order = [title.split(":")[0] for _, title, _ in recipe.inputs(MAP, os.path.dirname(inputs))]
         self.assertLess(order.index("people"), order.index("rooms layout"))
         self.assertLess(order.index("rooms layout"), order.index("edges"))
         self.assertLess(order.index("edges"), order.index("rooms"))

@@ -99,7 +99,7 @@ def export(tx, got, out, say=print):
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The people of every room (facts.json place.people) on the piece store: people.json.",
-                          folk.RECORD, argv)
+                          None, argv)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,6 @@ from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
 from bake.shared import game_rows
-from bake.shared.common import PROJECT
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -43,7 +42,6 @@ KINDS = per_room.KINDS
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
-OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 RUN = {"map": None, "report": None}
 
 
@@ -179,7 +177,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", OUT)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", None)
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)
