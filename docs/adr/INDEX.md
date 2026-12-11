@@ -146,6 +146,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0314 — Each bake step owns a code folder, and each kept piece is keyed by the code it ran](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md) · accepted · bake, store, perf, architecture
 - [0317 — The room you stand in is built whole first, then rooms by distance](0317-the-room-you-stand-in-is-built-whole-first-then-rooms-by-distance.md) · accepted · perf, streaming, rooms
 - [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
+- [0326 — Meshy 7.5 is not adopted; meshy-t2.5 stays the house model](0326-meshy-7-5-not-adopted-meshy-t2-5-stays-the-house-model.md) · accepted · models, meshy
 
 ## Land, layout and sides
 
@@ -411,10 +412,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
 - **memory**: 0244, 0316
 - **menus**: 0165
-- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
+- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
 - **mmapper**: 0009, 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188, 0255, 0265
-- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259
+- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326
 - **mountains**: 0004, 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278
