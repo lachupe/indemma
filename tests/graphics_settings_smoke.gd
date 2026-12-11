@@ -152,13 +152,13 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, 2 cascades")
+		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "cache_max": 3072},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, 2 cascades, a 3 GB room cache")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2},
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2, "cache_max": 0},
 		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "cascades": 4, "cache_max": 0},
 		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
@@ -167,7 +167,7 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["cascades"] == preset["cascades"],
+			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)

@@ -29,6 +29,11 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
 
 ## Decisions and evidence
 
+- The user, 2026-12-10, on the coordinator's proposal "Proposal: one memory track, PERF.81 + PERF.84 + PERF.2 together, on one Opus
+  worker, about 1–1.5 days. 1. Measure where the 5.9 GB sits. 2. Read the layout by key. 3. Give the laptop preset its own cache limit,
+  sized from the RAM left over. 4. Prove "no swap" with a laptop tour.": "Mmmm, ok, do it". Earlier: "what about a perf ticket to
+  peoperly size the room cache and avoid swapping out? This helped a lot back when i manually turned it on."
+
 Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
 
 
@@ -57,3 +62,22 @@ Blockers / unverified: the tour (PERF.1)
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+### Slice 2026-12-10 (memory track, branch perf/81-layout-by-key): the presets carry the room cache's ceiling (ADR 0316)
+
+Implemented: each Graphics preset has a `cache_max` row (MB), written by GraphicsSettings.store_preset() to `[indemma]
+memory/cache_max_mb`, the setting MemoryBudget already reads as what may only lower the ceiling: Minimum 2048, Laptop 3072,
+Balanced and Full 0 (no lowering); Auto forgets it (START_KEYS); a file without the row still reads as its preset. No new switch;
+MemoryBudget stays the one reader (fact memory.room_budget, words updated; tests/launcher_graphics_smoke.gd and
+graphics_settings_smoke.gd hold it). The perf tour's `--preset=laptop` writes the row too, so a laptop tour on this branch runs
+with it. MemoryBudget's comments deleted (the why is in docs/current/world-streaming.md "The memory budget" and ADR 0244/0316).
+Sizing: the edit machine has 30.5 GB RAM (not 16), the game holds ~10.5 GB beside its rooms there (its budget line), so the share
+gives the cache 4.8 GB today; the user's hand ceiling of 4 GB helped; 3 GB keeps game and cache near 13.5 GB.
+Finding: on the laptop the game's rss settles at 10.7 GB of which Godot counts 3.7; malloc_trim(0) once settled gave back 4.06 GB
+(`<storage>/perf/2-memory/NOTES.md`, 2026-12-06). That freed-but-kept heap is the largest cut left and it also inflates `own`, so
+the share shrinks the cache for heap nobody uses. Not in the tree yet.
+Finding: round D2 (2026-12-10) shows swap used 7885 MB before and after the tour, unchanged: old pages, not the game paging. The
+proof reads swap-in (pswpin of /proc/vmstat) and the game's VmSwap.
+Validation: launcher_graphics_smoke, graphics_settings_smoke, start_ladder_smoke, frame_cache_smoke, scripts_compile_smoke.
+Next action: the laptop tour order below (the coordinator posts it), then malloc_trim once the start settles (native, glibc).
+Laptop order: see `<storage>/perf/memory-1210/NOTES.md` section 4 and the hand-over.

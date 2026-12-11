@@ -1,11 +1,14 @@
 ---
 id: "FEAT.481"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "9acfe24fda24 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.481 — Transcript mode: a full-screen transcript over the room view, the HUD's fight pieces on top, for intense PK
@@ -59,6 +62,13 @@ Ctrl+T tapped toggles World and the last other view chosen; Ctrl held with T tap
 Transcript in a small strip by the log, committed when Ctrl is released. This replaces the toggle by the log as the way
 to pick Ctrl+T's partner; that toggle stays optional, as a hint.
 
+## Answer 2026-12-11: what stays on top, what hides (the user, via the coordinator)
+
+The user (exact words): "avatars, group, minimap must stay on top of the maxed transcript. room info is hidden, quick
+actions panel is hidden, fight popups is hidden. Settings, important dialogs appear on top". Decided: over the full
+transcript the avatars, the group column and the minimap; hidden the room info (this replaces "room info reduced:
+later"), the quick actions panel and the fight popups; Settings and the important dialogs over everything.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
@@ -80,3 +90,17 @@ Unverified: absolute frame times (the test machine was loaded all morning, idle 
 slice: the label's top trim, remove_paragraph(0), walks the whole label per line in Godot 4.7: ~0.4 ms a line at 1000
 lines, ~16 ms a package at 5000, ~85 ms at 10000 -- the larger scrollback settings would sink under a flood; the trim
 needs a way that does not cost the label's size per line (writing it whole costs 31/156/496 ms, no better as a hitch).
+
+Slice 2 (branch feat/481-transcript-mode): the mode. Hud.view_mode (world, log, transcript) is the one owner:
+set_view_mode(mode, keep) and apply_view() drive the log opened up, the world not drawn (the root viewport's
+disable_3d), the ground, the "Transcript · Ctrl+T" chip, the cells, extras, variables line and quick actions held back,
+the transcript's layer under the avatars, group and minimap; layout() places the transcript from the top row to over
+the fight line, left of the minimap's column. `#mode world|log|transcript`; `#list view=world, log, transcript`; View
+menu "Transcript mode"; settings key hud.view (only views the player chose). The opponent marker and the hover card
+stand down while the world is not drawn (the fight popups). Smoke: tests/transcript_mode_smoke.gd. Flood
+(tools/transcript_flood_probe.gd now switches the real mode for `full`; RTX 3060 Ti, Forward+, 1920x1080, 1000-line
+scrollback, 200 lines/s for 60 s, the package bake running beside it): Transcript mode idle p50 5.8 ms / p95 8.3 ms;
+flood p50 13.2 ms, p95 22.6 ms, p99 30.7 ms, 72.8 fps, 1242 of 4370 frames over 16.7 ms, one long frame (440 ms);
+feed p50 2.7 / p95 8.5 ms a frame, layout p95 0.38 ms; static memory flat (3461 -> 3460 MB). Per package: console.write
+0.96 ms, the label's remove_paragraph(0) trim 2.6 ms at 1000 lines, append 0.02 ms. Verdict: within 60 fps on average
+but the p95 is over the budget at a 200 lines/s wall; the trim is the largest single cost and is the next slice.

@@ -79,3 +79,8 @@ More: `python3 tools/task_index.py list --priority=P1`.
 
 Accounting: 3182 records; blocked=7; done=1516; needs-decision=8; needs-review=6; needs-verification=130; open=1321; parked=19; superseded=175.
 Accounting: 3178 records; blocked=7; done=1509; needs-decision=8; needs-review=6; needs-verification=129; open=1328; parked=19; superseded=172.
+- … 75 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+
+More: `python3 tools/task_index.py list --priority=P1`.
+
+Accounting: 3183 records; blocked=7; done=1509; needs-decision=8; needs-review=6; needs-verification=135; open=1327; parked=19; superseded=172.

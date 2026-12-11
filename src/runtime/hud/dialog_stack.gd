@@ -35,7 +35,7 @@ static func join(node: Control, close: Callable, is_open: Callable = Callable())
 	node.set_meta(OPENED, next() if open_now(node) else 0)
 	node.visibility_changed.connect(func() -> void:
 		if node.visible:
-			node.set_meta(OPENED, next()))
+			raise(node))
 
 ## Whether `key` is a bare letter (A-Z, no Ctrl or Meta): an open window that takes the keyboard (the inventory, the sheet, the
 ## trade windows) swallows these so the play keys on the letters do not also run under it. The one guard they share.
@@ -47,6 +47,16 @@ static func swallows_letters(key: InputEventKey) -> bool:
 static func raise(node: Control) -> void:
 	if node != null:
 		node.set_meta(OPENED, next())
+		front(node)
+
+## The one place that orders windows in front of each other: the canvas item that carries `node` straight under its
+## layer is made the last child there, so the newest dialog is the one drawn on top and the one Escape closes.
+static func front(node: Control) -> void:
+	var item: Node = node
+	while item != null and not item.get_parent() is CanvasLayer:
+		item = item.get_parent()
+	if item != null:
+		item.get_parent().move_child(item, -1)
 
 ## When `node` last opened, on the opening count (0 for never seen open).
 static func opened_at(node: Control) -> int:

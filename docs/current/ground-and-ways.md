@@ -104,7 +104,9 @@ another footprint as `GROUND` (`room_meets_foot()`, `feet_meet()`); its roads ar
 from the map layer only (`SkyRule`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `MapPresentation`), never a view.
 `MapTerrain` and `LocalSpaceRoot` keep forwarders.
 
-The land lies `TerrainFacts.LAND_UNDER` (0.3) under every plate. Where a plate's drawn edge stands more than
+The land lies `SurfaceRank.LAND_UNDER` (0.3) under every plate. Every other surface that may lie at a walked height has one
+rank of one step in `SurfaceRank` (FIX.796 step 4: `bake/surface_rank.py` owns the values, `tools/gen_surface_rank.py`
+writes `src/shared/map/height/surface_rank.gd`; read `SurfaceRank.offset(layer)`, never a private lift). Where a plate's drawn edge stands more than
 `SoilSkirt.EPSILON` over the ground across, the upper room hangs a **soil skirt** (`SoilSkirt`, built last in
 `build_map_room()` into the room's `Ground`): it follows the floor's drawn, wandering edge, reaches `FOOT` under the lower
 ground, fades from the ground's tint to earth and rock by vertex colour, and casts no shadow. Sides a face or a plinth

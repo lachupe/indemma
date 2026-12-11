@@ -5414,18 +5414,20 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the game's own swap counts as low water (ADR 0244)",
+   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the ceiling lowered by the Graphics preset's cache_max row (Minimum and Laptop lower, ADR 0316); the game's own swap counts as low water (ADR 0244)",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
    "readers": [
     "src/runtime/world/map_window.gd",
-    "src/runtime/app/map_explorer.gd"
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/render/graphics_settings.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/frame_cache_smoke.gd"
+    "tests/frame_cache_smoke.gd",
+    "tests/launcher_graphics_smoke.gd"
    ],
    "drawn_check": "tests/frame_cache_smoke.gd (for any input the game and its rooms plan past the share only at the floor; own swap over the mark gives low)",
    "ticket": "PERF.2",
@@ -8778,6 +8780,152 @@
    ],
    "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
    "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "ceiling.room_form",
+   "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it, its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
+   "stage": "game: room build",
+   "owner": "src/runtime/rooms/room_ceiling.gd:plan_for",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ceilings_smoke.gd"
+   ],
+   "drawn_check": "tests/ceilings_smoke.gd (rounds on the real map as the game opens it: no ceiling hangs over a mouth, looking up from the floor always shows a ceiling, a read rise drawn under its cap)",
+   "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
+   "id": "side.wall_top",
+   "sees": "how high the bake's wall on a room's side stands over the room's floor: the top of the side's kit pieces whose base stands at or below that floor, each piece's base taken in its frame from its tile's storey (a storey's tile holds its pieces over that storey's level, bake/side_frames.py), the floor the room's own in its frame (FIX.1019: Moria's and Rivendell's storeys read no wall, so a risen ceiling stood over a slot)",
+   "stage": "game: side pieces read",
+   "owner": "src/runtime/rooms/side_pieces.gd:wall_top",
+   "record": "data/world/side_pieces.bin (records sorted by frame, storey and tile; the tile rows' storey)",
+   "readers": [
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/room_ceiling.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ceilings_smoke.gd"
+   ],
+   "drawn_check": "tests/ceilings_smoke.gd (every wall reaches its risen ceiling round Moria's rounds, on the real map); tests/town_sides_smoke.gd (a town lid sits on its walls)",
+   "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
+   "id": "window.front",
+   "sees": "which window is drawn over which: the newest one opened or shown again (a window the player opens, a prompt that asks, the room details window, the sheet) is the last item on the HUD's popup layer and the top-most dialog Escape closes; nothing else orders windows, no move_to_front and no layer of its own (FIX.920, the user 2026-12-03: \"bug report is hidden behind other dialogs, same will happen with tell and others\")",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:front",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/window_place.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/prompt_field.gd",
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "move_to_front\\(|FOREGROUND_LAYER",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.920: the prompt's own move_to_front and the room details window's own canvas layer deleted"
+    }
+   ],
+   "guards": [
+    "tests/window_front_smoke.gd",
+    "tests/room_window_interaction_smoke.gd",
+    "tests/test_hud_window_rules.py"
+   ],
+   "drawn_check": "tests/window_front_smoke.gd (every window the HUD takes in, the room details window and the tell prompt opened over the others, each the last item on the popup layer)",
+   "ticket": "FIX.920",
+   "state": "settled"
+  },
+  {
+   "id": "cover.edge_pull",
+   "sees": "how a wood thins toward its soft sides: the pull at a point of the land (1 on the line, falling over the across edge kind's band, grained and wandered as the ground's own edge) and the edge kind it looks into (open, road, brush, water; a bank by the unwandered shore); trees and undergrowth stand by SideFalloff.keep() of it, so the pieces thin where the ground turns",
+   "stage": "bake: ground field",
+   "owner": "bake/cover_field.py:edge_pull",
+   "record": "ground_field.bin (the field's pull picture, FIELD_PULL_AT)",
+   "readers": [
+    "src/runtime/world/ground_field_file.gd",
+    "src/runtime/world/side_falloff.gd",
+    "src/runtime/rooms/side_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(WARP_TABLE|EDGE_GRAIN_AMP|EDGE_GRAIN_SCALE)\\b",
+     "allow": [
+      "src/shared/map/cover_codecs.gd",
+      "src/runtime/world/shaders/cover_codecs.gdshaderinc",
+      "bake/cover_codecs.py",
+      "bake/cover_field.py",
+      "tools/gen_cover_codecs.py"
+     ],
+     "known": [],
+     "removed_by": "PERF.94"
+    }
+   ],
+   "guards": [
+    "tests/test_cover_field.py",
+    "tests/side_falloff_smoke.gd",
+    "tests/test_cover_bin_readers.py"
+   ],
+   "drawn_check": "tests/side_falloff_smoke.gd room_reads_the_field() (a room beside a road reads the baked pull: it meets 1 at the soft side with the road's kind, 0 in its far corner, and on a field point the pull is the point's own)",
+   "ticket": "PERF.94",
+   "state": "settled"
+  },
+  {
+   "id": "surface.rank",
+   "sees": "two surfaces at one walked height never flicker: every layer that may lie there (the world's land, a frame's land, a space's foot ground, an instance's surround ground, a room's plate, a pad, a deck, a way's piece, a well's lining, a prop's base, water, the cave shell's floor, an instance's apron, the place cover, the trodden track) stands on one rank of one separation step over the walked floor, the world's land LAND_UNDER under every plate and a plate eased onto it EASE_OVER_LAND over it",
+   "stage": "shared numbers",
+   "owner": "bake/surface_rank.py:offset",
+   "record": "",
+   "readers": [
+    "bake/frame_land.py:make",
+    "bake/ground/terrain_facts.gd",
+    "bake/tools/two_surfaces_census.py",
+    "src/runtime/world/frame_land.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/surround_field.gd",
+    "src/runtime/world/place_cover.gd",
+    "src/runtime/world/place_envelope.gd",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/shared/map/foot_read.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/height/surface_rank.gd",
+     "of": "bake/surface_rank.py",
+     "parity": "tests/test_surface_rank.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "ReliefMaths\\.(LAND_UNDER|EASE_LIFT)|FrameLand\\.UNDER_ROOM|LocalSpaceRoot\\.(LAND_UNDER|GROUND_DROP)|InstanceSurround\\.GROUND_SINK|PlaceCover\\.LIFT|PlaceEnvelope\\.(TRACK_)?LIFT\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.796 step 4 (SurfaceRank: one rank each, one step)"
+    }
+   ],
+   "guards": [
+    "tests/test_surface_rank.py",
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tools/flicker_census.gd (every visible mesh of the window and the world's land as drawn: faces of two meshes within SurfaceRank.STEP over one place)",
+   "ticket": "FIX.796 step 4",
    "state": "open"
   }
  ],

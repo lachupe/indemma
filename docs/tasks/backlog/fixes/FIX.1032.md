@@ -1,11 +1,14 @@
 ---
 id: "FIX.1032"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "ad9f0d80e3ef 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1032 — A way down linked to the way up under it stands outside its own room where the two rooms' rectangles differ (17493, 104840, 38943, 95897)
@@ -45,8 +48,8 @@ tests.test_way_supports, tests.test_vertical_ways_census, tests.test_way_columns
 ## Handoff / resume
 
 Updated: 2026-12-10 Europe/Riga
-Commit: fix/after-bake-bake
-Implemented: the bound, the well check, the real-partner rule, the rule tests
-Validation: tests.test_way_columns on today's world: 31 lone, 5 outside, 0 apart (red until the bake, as it must be). tests/way_piece_rooms_smoke.gd green alone (2026-12-10).
-Next action: the bake; then tests.test_way_columns, test_way_arrive, test_way_supports, test_vertical_ways_census (piece_into_neighbour at or under 3)
-Blockers / unverified: no bake was run; 21429 and 105221 (stairs at the default corner crossing into 21430, 105229) are older rows with a different cause, not looked at: with them alone piece_into_neighbour is 2, under its ceiling
+Commit: fix/1032-way-in-own-room
+Implemented: fix/after-bake-bake (WayRules.under(), the well check, way_up_of) is on main and in the release bake 758d56d358. On that stored world 17493, 38943, 95897, 104840 are gone: tests.test_vertical_ways_census (piece_into_neighbour 2, ceiling 3), tests.test_way_supports, tests.test_way_arrive, tests.test_way_columns all green (2026-12-10). This branch carries the same rule to rooms a space draws a level up on the same storey (WayRules.stacked(): the far room's rectangle over this one and its floor a level up or down, GroundHeight.floor_gap()), so their way up stands under the room it leads to and the way down shares its column; FIX.930 Slice 3.
+Validation: tests/way_piece_rooms_smoke.gd raised_floor() green (red without the change); Python way tests green on the stored world.
+Next action: the next bake; then tests.test_way_columns, test_way_supports, test_vertical_ways_census (piece_into_neighbour expected 0).
+Blockers / unverified: about 150 way ends of floor-raised pairs move (their way down joins the column of the way up); not seen on a bake.

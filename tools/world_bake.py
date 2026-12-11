@@ -68,7 +68,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 from bake import reads  # noqa: E402
 PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
-from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
+from bake import house_solve, keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
 from bake.fineio import read_fine, write_fine  # noqa: E402,F401
@@ -296,6 +296,7 @@ def argument_parser():
 def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
+    keys.require_map_lineage(args.map)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.manifest_only:
         write_twins(args.out)

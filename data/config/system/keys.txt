@@ -128,9 +128,9 @@
 #bind Shift+M=#window map
 # Lists a key cycles through (FEAT.478): `#cycle NAME` on a key. A tap toggles the current option and the last other
 # one chosen; with the modifier held each further tap steps through the list (a strip shows it), and letting the
-# modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world or
-# the opened-up log), the mood, the spellcasting effort, the alertness. The three modes ship with no key.
-#list view=world, log
+# modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world, the
+# opened-up log or Transcript mode), the mood, the spellcasting effort, the alertness. The three modes ship with no key.
+#list view=world, log, transcript
 #list mood=wimpy, normal, aggressive, berserk
 #list cast=quick, fast, normal, careful, thorough
 #list alert=normal, paranoid

@@ -66,6 +66,11 @@ class HudWindowRules(unittest.TestCase):
         self.assertEqual(lines(CLOSE_WORD, ["src/runtime"]), [],
                          "a window closes by the head's x (HudStyle.window_head()), not a Close button (FEAT.234)")
 
+    def test_one_owner_orders_windows(self):
+        found = lines(re.compile(r"move_to_front\(|\.layer\s*=\s*\w*FOREGROUND"), ["src/runtime/hud", "src/runtime/app", "src/runtime/features"],
+                      code_only=True)
+        self.assertEqual(found, [], "windows are ordered by DialogStack.front() alone (FIX.920): no move_to_front, no layer of its own")
+
 
 if __name__ == "__main__":
     unittest.main()
