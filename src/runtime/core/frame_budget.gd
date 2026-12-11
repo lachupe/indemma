@@ -28,6 +28,7 @@ var log_path: String = "user://logs/frames.jsonl"
 var log_limit_bytes: int = LOG_LIMIT_BYTES
 
 var mode: Mode = Mode.REST
+var still: bool = false
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
 var _slice: int = SLICE_CAP_USEC
@@ -284,15 +285,19 @@ func mark_nodes_end() -> void:
 func noted() -> Dictionary:
 	return _noted.duplicate()
 
-func begin_frame(frame_mode: Mode) -> void:
+func begin_frame(frame_mode: Mode, standing_still: bool = false) -> void:
 	roll()
 	mode = frame_mode
+	still = standing_still
+	_slice = stream_slice()
 
 func take(_owner: StringName, _priority: int = 0) -> int:
 	roll()
 	return maxi(0, _slice - _cap_used)
 
 func stream_slice() -> int:
+	if still:
+		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
 
 func note_base(held: int, streamed: int) -> void:

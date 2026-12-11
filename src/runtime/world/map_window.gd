@@ -366,6 +366,9 @@ func refresh(id: String) -> void:
 	if pending.has(id):
 		pending.erase(id)
 		pending.push_front(id)
+	if not walking and overlay != null:
+		warmer.follow(catalogue, overlay)
+		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -513,7 +516,7 @@ func stream(delta: float) -> void:
 		follow_budget()
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
-	budget.begin_frame(frame_mode(stepped))
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
@@ -704,6 +707,7 @@ func distant_made() -> void:
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
 
 const WARM_SCAN_PENDING: int = 16
+const ARRIVAL_ROOMS: int = 9
 
 func warm_ahead(until: int) -> void:
 	warmer.follow(catalogue, overlay)
