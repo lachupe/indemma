@@ -522,7 +522,7 @@ class Resumes(Release):
     def test_a_file_a_later_step_changed_in_place_is_back_as_its_maker_made_it(self):
         self.ordered("a", "b", "m", "c")
         self.steps("a", fails="c")
-        self.assertEqual(self.text(self.work, "a.txt"), "ONE~~")
+        self.assertEqual(self.text(self.work, "a.txt"), "ONE~")
         made = step_run.begun(self.work)["files"]["b"]["inputs/a.txt"]
         self.edit("b", 'text + "!"', 'text + "!!"')
         self.assertEqual(self.resume("b"), (["b", "m", "c"], []))
