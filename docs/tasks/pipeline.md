@@ -4,12 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 96, gate 27, package 0, baking 0, shots 91, live 0, user 23 (237 in flight).
-Counts: fixing 98, gate 26, package 0, baking 0, shots 90, live 0, user 23 (237 in flight).
-Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 in flight).
-Counts: fixing 98, gate 27, package 0, baking 0, shots 98, live 0, user 23 (246 in flight).
+Counts: fixing 98, gate 28, package 0, baking 0, shots 98, live 0, user 23 (247 in flight).
 
-## fixing (96) — a worker is on it
+## fixing (98) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -107,8 +104,10 @@ Counts: fixing 98, gate 27, package 0, baking 0, shots 98, live 0, user 23 (246 
 - [MAPEDIT.1315](../../docs/tasks/backlog/mapedits/MAPEDIT.1315.md) whats up with the icon to the east? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
+- [FIX.988](../../docs/tasks/backlog/fixes/FIX.988.md) World files not byte-stable: ways.json.gz, side_ways.json.gz and room… (open, P3) — fix/988-codex — Gzip and facts checks passed. The Git index is read-only.
+- [FIX.989](../../docs/tasks/backlog/fixes/FIX.989.md) planes_faces.json ships per-tile timing and seconds fields: timings b… (open, P3) — fix/989-no-time-in-planes — Focused Python tests passed. Worktree index is read-only.
 
-## gate (27) — branch pushed, waiting for or in the quick gate
+## gate (28) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -133,6 +132,7 @@ Counts: fixing 98, gate 27, package 0, baking 0, shots 98, live 0, user 23 (246 
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.1073](../../docs/tasks/backlog/fixes/FIX.1073.md) Arrow ways up have no reach, but the ceiling and the hatch read it fo… (open, P2) — fix/1073-codex — Headless gate with the user
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
