@@ -3,14 +3,17 @@ extends VBoxContainer
 signal selected(id: String)
 const Catalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const Portrait = preload("res://src/runtime/hud/avatar_portrait.gd")
-## A portrait card's size: the 76 px portrait and its margins.
 const CARD := Vector2(90, 86)
 var catalogue := Catalogue.new()
 var selected_id: String = ""
 var _profile: Dictionary = {}
 var _filter := OptionButton.new()
 var _classes: Array[String] = [""]
-var _grid := GridContainer.new()
+var _cards := HBoxContainer.new()
+var _browser := HBoxContainer.new()
+var _previous := Button.new()
+var _next := Button.new()
+var _position: int = 0
 var _empty := Label.new()
 var _buttons: Array[Button] = []
 var _group := ButtonGroup.new()
@@ -31,15 +34,19 @@ func _init() -> void:
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	add_child(_empty)
-	var scroll := ScrollContainer.new()
-	# One row of cards in sight (the cards are CARD tall), the rest scrolling: the creation form's height goes to its
-	# Discovery section, which the verdict of 2026-12-03 found cut at the form's foot (FIX.857 point 4).
-	scroll.custom_minimum_size.y = CARD.y + 6.0
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_grid.columns = 5
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_grid)
-	add_child(scroll)
+	HudStyle.window_button(_previous, "‹", &"", browse.bind(-1))
+	HudStyle.window_button(_next, "›", &"", browse.bind(1))
+	_previous.tooltip_text = "Previous portrait"
+	_next.tooltip_text = "Next portrait"
+	_previous.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_browser.add_child(_previous)
+	_browser.add_child(_cards)
+	_browser.add_child(_next)
+	add_child(_browser)
+	_browser.hide()
 
 func configure(profile: Dictionary, keep: String = "") -> void:
 	_profile = profile.duplicate(true)
@@ -62,15 +69,15 @@ func configure(profile: Dictionary, keep: String = "") -> void:
 
 func choose(id: String) -> void:
 	selected_id = id
-	for button: Button in _buttons:
-		button.set_pressed_no_signal(str(button.get_meta("avatar_id")) == id)
+	show_selected()
 	selected.emit(id)
 
 func _fill() -> void:
-	for child: Node in _grid.get_children():
-		_grid.remove_child(child)
+	for child: Node in _cards.get_children():
+		_cards.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	_position = 0
 	var choices: Array[Dictionary] = catalogue.choices(_profile)
 	_empty.visible = choices.is_empty()
 	_empty.text = "No portraits available for this race and sex yet. The race silhouette will be used."
@@ -80,8 +87,6 @@ func _fill() -> void:
 			continue
 		var id: String = str(item["id"])
 		var button := Button.new()
-		# A picture card, uncaptioned: the catalogue's variation number counts within a class, so the cards read
-		# "2, 2, 1" (the picture verdict of 2026-12-03, FIX.857 point 5); the tooltip names the portrait.
 		button.custom_minimum_size = CARD
 		button.toggle_mode = true
 		button.button_group = _group
@@ -93,7 +98,6 @@ func _fill() -> void:
 		button.add_theme_stylebox_override("pressed", highlight)
 		button.set_meta("avatar_id", id)
 		button.tooltip_text = Catalogue.caption(item)
-		button.set_pressed_no_signal(id == selected_id)
 		var portrait := Portrait.new()
 		portrait.catalogue = catalogue
 		portrait.position = Vector2(7, 5)
@@ -101,5 +105,26 @@ func _fill() -> void:
 		portrait.set_avatar(id)
 		button.add_child(portrait)
 		button.pressed.connect(func() -> void: choose(id))
-		_grid.add_child(button)
+		_cards.add_child(button)
 		_buttons.append(button)
+	show_selected()
+
+func show_selected() -> void:
+	for index: int in _buttons.size():
+		var button: Button = _buttons[index]
+		var picked: bool = str(button.get_meta("avatar_id")) == selected_id
+		button.set_pressed_no_signal(picked)
+		if picked:
+			_position = index
+	update_browser()
+
+func browse(step: int) -> void:
+	_position += step
+	update_browser()
+
+func update_browser() -> void:
+	_browser.visible = not _buttons.is_empty()
+	_previous.disabled = _position == 0
+	_next.disabled = _position >= _buttons.size() - 1
+	for index: int in _buttons.size():
+		_buttons[index].visible = index == _position
