@@ -325,8 +325,6 @@ ALLOWLIST = {
     "bake/surface/land_compile.py:33": "land_compile OUT: writes landform_groups.json into data/world, no step reads it from there",
     "bake/tools/cave_owner_census.py:289": "census tool default edges_path",
     "bake/tools/masonry_census.py:26": "census tool reads the last release's edge table",
-    "tools/world_bake.py:243": "world_bake --edges default: steps 5 and 7 are handed --edges by the recipe",
-    "tools/world_bake.py:245": "world_bake --people default: steps 5 and 7 are handed --people by the recipe",
 }
 
 
