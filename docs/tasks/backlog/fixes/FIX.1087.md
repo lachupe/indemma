@@ -57,6 +57,11 @@ town_sides_smoke by name, alone (map tier); buildings_smoke and lid_height_map_s
   house (4.6 x 0.707 = 3.25 room units = 4.6 lid units; lid 0.6 over the walls, as everywhere). Rejected: raising a squeezed house's
   walls to a full storey (a bake change to every house with a way, and the lid's y scale a second owner); the way through the lid
   (the brief: the way up must fit under the lid).
+- Revised 2026-12-11 (coordinator, after stairs_smoke went red on the scaled well: "a way's run always meets its far end's foot. Only
+  its width and footprint in the room may take the room's scale, and the lid fit must still hold"): WayShape.frame() has no y scale
+  again (the run reaches the far end's foot); the lid's owner MapRoof.fit() clears a room's way up at the room's drawn scale
+  (tallest_in(Ascent) x MapRoomView.wall_scale): 1 for a full-size room (unchanged), and in a squeezed house the lid sits on its
+  walls as in a full house while the way runs on through it to the room above.
 
 ## Handoff / resume
 

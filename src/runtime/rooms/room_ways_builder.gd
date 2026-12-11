@@ -180,7 +180,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	var fit: float = least
 	var shift := Vector2(0.0, front)
 	var tall: float = HEAD_TALLEST; var found: bool = false
-	var way_frame: Transform3D = WayShape.frame(direction, anchor, view.way_scale(anchor))
+	var way_frame: Transform3D = WayShape.frame(direction, anchor)
 	var ground_of: Callable = func(at: Vector3) -> float: return WayShape.ground_in_frame(way_frame, DrawnGround.in_room(view, way_frame * at), at)
 	while tall > box.size.y * least and not found:
 		var trial: float = tall / maxf(box.size.y, 0.001)
