@@ -14,8 +14,10 @@ drawn whole by the frame's `base` ("land" in the world, "surround" in a frame).
 CHAIN is [[DRAWER, WHEN], ..., [DRAWER, ""]]: the owner of the rect is the first entry whose WHEN holds; the last entry has no
 condition, so every point has exactly one owner in every state. DRAWER: "land", "surround", "room:<id>" (the room's own floor),
 "foot:<place>" (the footprint ground of a place), "model:<place>" (a place whose model is its ground). WHEN: "seen:<room>" (the
-window draws the room), "shown:<place>" (the place is drawn), "inside:<place>" (the body is within a place that stands a model over
-its rooms; a hand's house model is a place, "house:<key>" of its building), "" (always).
+window draws the room), "floor:<room>" (the window draws the room's own floor: a room whose building's lid may stand a house model
+over it, roof `model_over`, MapRoof.build_turf_model(), whose floor the window hides while the model stands over it and the body is
+outside, or always under a model that keeps the body outside), "shown:<place>" (the place is drawn), "inside:<place>" (the body is
+within a place that stands a model over its rooms), "" (always).
 """
 from __future__ import annotations
 
@@ -40,10 +42,10 @@ MODEL = "model:"
 SEEN = "seen:"
 SHOWN = "shown:"
 INSIDE = "inside:"
-HOUSE = "house:"
+FLOOR = "floor:"
 DRAWERS = (LAND, SURROUND)
 DRAWER_KINDS = (ROOM, FOOT, MODEL)
-WHENS = (SEEN, SHOWN, INSIDE)
+WHENS = (SEEN, FLOOR, SHOWN, INSIDE)
 MINIATURE = "miniature"
 HIDDEN = "hidden"
 CAVE_ICON = "cave"
@@ -130,7 +132,7 @@ class Inputs:
     """What the writer reads, as plain values: rooms {id: (frame, storey, rect)}, room flags, spaces, claims, the land's cells."""
 
     def __init__(self, rooms, space_of, spaces, claims, holds=(), fixed=(), lifted=(), owned=lambda cell: False, frame_lands=(), space_grounds=None,
-                 rooms_cells=None, modelled=None):
+                 rooms_cells=None, modelled=()):
         self.rooms = rooms
         self.space_of = space_of
         self.spaces = spaces
@@ -142,7 +144,7 @@ class Inputs:
         self.frame_lands = set(frame_lands)
         self.space_grounds = space_grounds or {}
         self.rooms_cells = rooms_cells or {}
-        self.modelled = modelled or {}
+        self.modelled = set(modelled)
 
 
 def owned_reader(world):
@@ -173,13 +175,10 @@ LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "place
 
 
 def modelled_rooms(buildings):
-    found = {}
-    for key, cluster in (buildings.get("clusters") or {}).items():
-        roof = cluster.get("roof") or {}
-        if not str((roof.get("house") or {}).get("model", "")):
-            continue
-        for rid in cluster.get("rooms") or []:
-            found[str(rid)] = (str(key), bool(roof.get("keeps_inside")))
+    found = set()
+    for cluster in (buildings.get("clusters") or {}).values():
+        if (cluster.get("roof") or {}).get("model_over"):
+            found.update(str(rid) for rid in cluster.get("rooms") or [])
     return found
 
 
@@ -253,10 +252,7 @@ def drawn_when(inputs, rid):
     place = inputs.space_of.get(rid, WORLD)
     if place != frame and shelled(inputs.spaces.get(place) or {}):
         return INSIDE + place
-    house = inputs.modelled.get(rid)
-    if house is None:
-        return SEEN + rid
-    return "" if house[1] else INSIDE + HOUSE + house[0]
+    return (FLOOR if rid in inputs.modelled else SEEN) + rid
 
 
 def land_owns_foot(inputs, place, cells):
@@ -347,10 +343,8 @@ def compose(inputs):
         if frame == WORLD and (storey != 0 or land_draws(inputs, rid)):
             continue
         when = drawn_when(inputs, rid)
-        counts["shelled_rooms"] += int(when.startswith(INSIDE) and not when.startswith(INSIDE + HOUSE))
-        counts["housed_rooms"] += int(rid in inputs.modelled)
-        if not when:
-            continue
+        counts["shelled_rooms"] += int(when.startswith(INSIDE))
+        counts["housed_rooms"] += int(when.startswith(FLOOR))
         entry = [ROOM + rid, when]
         for cell in cells_of(rect):
             part = clipped(rect, cell)

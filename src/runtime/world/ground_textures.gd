@@ -216,6 +216,9 @@ static func detail_cells(texels: Rect2i) -> Rect2:
 	var per: float = float(MASK_TEXELS)
 	return Rect2(float(texels.position.x) / per - 0.5, -float(texels.end.y) / per + 0.5, float(texels.size.x) / per, float(texels.size.y) / per)
 
+static func left_to_land(land_draws: bool, held: Dictionary[String, bool], id: String, floor_drawn: Callable) -> bool:
+	return land_draws or (held.has(id) and not bool(floor_drawn.call(id)))
+
 func update_detail() -> void:
 	if terrain._horizon == null or terrain.surface == null or not terrain.surface.loaded or terrain.materials.is_empty():
 		return
@@ -224,8 +227,8 @@ func update_detail() -> void:
 		return
 	var layout: MapLayout = catalogue.layout
 	var centre := Vector2i(roundi(terrain.focus_xz.x / Grid.SIZE) + terrain.origin.x, roundi(-terrain.focus_xz.y / Grid.SIZE) + terrain.origin.y)
-	var key: String = "%d|%d|%d|%s|%d|%s" % [terrain._horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, terrain._horizon.level,
-		terrain._horizon.frame]
+	var key: String = "%d|%d|%d|%s|%d|%s|%s" % [terrain._horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, terrain._horizon.level,
+		terrain._horizon.frame, terrain.held_floors_drawn()]
 	if key == _detail_key:
 		return
 	_detail_key = key
@@ -238,8 +241,9 @@ func update_detail() -> void:
 	var box := Rect2(west - 0.5, north - DETAIL_CELLS + 0.5, DETAIL_CELLS, DETAIL_CELLS)
 	if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
 		var surfaced: bool = layout.ground != null and layout.ground.owns_any()
+		var held: Dictionary[String, bool] = terrain.held_rooms()
 		for id: String in terrain._horizon.hidden_ids:
-			if surfaced and (layout.ground.land_draws(id) or terrain.land_holds_until_drawn(id)):
+			if surfaced and left_to_land(layout.ground.land_draws(id), held, id, terrain.floor_drawn):
 				continue
 			var rect: Rect2 = layout.rect_of(id)
 			var x: float = rect.position.x + 0.5

@@ -67,3 +67,28 @@ Blockers / unverified: the same class in frames (49 rooms under house models dra
 them unconditionally) is not fixed here; with discovery on, a plate room not yet entered is not built and its land cut stays
 (another case of a cut that ignores whether the room draws). The flat olive rectangles of 113197's miniature (its rooms drawn as
 plates, the miniature not "on land" because of its cellar) are not changed.
+
+Review round 2026-12-11 (Codex review, review-terrain.md in the storage folder; verdict hold; answers by finding):
+- One rule for the rooms a house model may hide (fact house.model_over, new row): the layout's roof facts carry `model_over`
+  (MapBuildings.model_over(): a Shire smial or a named house model); MapRoof tries build_turf_model() only there, and
+  ground_owners.modelled_rooms() reads the same flag. The pool pick stays a run-time fit, so the record says "may hide": such a room
+  owns its rect only while its floor draws (WHEN `floor:<room>`; `inside:house:<key>` and the keeps_inside branch are gone: a model
+  that keeps the body out never shows the floor, a pool pick that fails shows it whenever seen; the land follows either).
+- The held cut follows the floor, not the Ground container: MapRoomView.floor_drawn() (Ground/TerrainSurface visible in tree, so a
+  floor seen through to its cellar is not drawn).
+- No 16-rect budget for held rooms: follow_held_floors() and the "held" rect set are deleted; the detail mask (GroundTextures
+  update_detail(), budget-free, the path every near plate takes) marks a held room only while its floor draws
+  (GroundTextures.left_to_land()); its key carries the drawn held floors. land_inputs.bin v2 names the rooms (`held_rooms`), no rects.
+  A room under a model that keeps the body out is held too (the review's ground_textures.gd:242 finding).
+- A land_inputs.bin the reader refuses (another version, missing) stops the map load with a message (BakedMapLoad.open_map, when
+  the surface fits the map: "... the world was baked for another client; bake it again"); far_tiles.gd reports the same refusal.
+- drawn_ground_smoke: an unreadable land inputs file fails; the world part runs with the held floors hidden and drawn and decides
+  the held cut by GroundTextures.left_to_land(). tests/held_floor_land_smoke.gd (fast) holds floor_drawn(), left_to_land() and the
+  version refusal on made-up input.
+- test_ground_owners: the land is computed from the exported inputs and a window rule of its own (seen, model standing or not,
+  body in or out, keeps_inside), never from the record's owner; discovery-on states (a held room not yet seen); a held room cut for
+  good is shown to be a hole.
+- Filed: FIX.1069 (seen:<room> plates cut for good before the room draws: discovery, streaming), FIX.1070 (frame land under a house
+  model: InstanceSurround). FIX.962's note corrected (its hollow is two other rooms in space:bree's frame, unprobed).
+Not run here: the map-tier drawn_ground_smoke (the worktree's world is land_inputs v1 and its layout has no `model_over` until the
+bake; no bake by a worker). Needs the bake: the layout step (roof facts), ground_owners, land_inputs.

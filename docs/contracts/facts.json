@@ -6805,18 +6805,23 @@
   },
   {
    "id": "ground.owner",
-   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw",
+   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise",
    "stage": "bake (after found land, release step 8)",
    "owner": "bake/ground_owners/ground_owners.py:compose",
    "record": "data/world/ground_owners.json.gz#frames",
-   "readers": [],
+   "readers": [
+    "bake/land_inputs/land_inputs.py",
+    "src/shared/map/land_inputs_file.gd",
+    "src/runtime/world/ground_textures.gd"
+   ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_ground_owners.py"
+    "tests/test_ground_owners.py",
+    "tests/held_floor_land_smoke.gd"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no point of the land or of a frame's footprint cut with nothing drawn in it, in both shell states; it judges the game's own deciders until each reader moves onto the record, then the record's owner against the drawn meshes)",
-   "ticket": "hunt 2026-12-09 lane cover (the five readers still decide alone: WorldTerrain.plate_cut, LocalSpaceRoot.build_ground, InstanceSurround.claimed_cut, MapTerrain.lay_floor, MapRoof; each moves onto the record with its decider deleted)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no point of the land or of a frame's footprint cut with nothing drawn in it, in both shell states and with the held floors hidden or drawn, the held rooms' cut decided by GroundTextures.left_to_land(); it judges the game's own deciders until each reader moves onto the record, then the record's owner against the drawn meshes)",
+   "ticket": "hunt 2026-12-09 lane cover (the readers still deciding alone: WorldTerrain.plate_cut, LocalSpaceRoot.build_ground, InstanceSurround.claimed_cut (FIX.1070), MapTerrain.lay_floor, MapRoof; each moves onto the record with its decider deleted); FIX.998 (floor:<room>); FIX.1069 (seen:<room> plates cut for good before the room draws)",
    "state": "open"
   },
   {
@@ -7796,6 +7801,25 @@
    "state": "settled"
   },
   {
+   "id": "house.model_over",
+   "sees": "which rooms a house model may stand over and hide (their ground, walls and ceiling while the body is outside, MapWindow.turf_walled()): the rooms of a building whose roof is a Shire smial or names a house model; the lid only tries a model there (MapRoof.build_turf_model(): a named file, or a smial model picked from the pool when one fits), and the ground owner record holds the land under exactly these rooms until their floor draws (fact ground.owner `floor:<room>`), so a pool pick that fails or succeeds at run time leaves no hole either way",
+   "stage": "bake (layout: the buildings' roof facts)",
+   "owner": "bake/rooms/map_buildings.gd:model_over",
+   "record": "data/world/layout.var buildings.clusters[key].roof.model_over (MapBuildings.roof_facts)",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "bake/ground_owners/ground_owners.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_ground_owners.py"
+   ],
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, exactly these on the world's land, leave no point cut with nothing drawn with their floors hidden or drawn)",
+   "ticket": "FIX.998",
+   "state": "settled"
+  },
+  {
    "id": "guide.walk",
    "sees": "whether a start walks the newcomer guide (FEAT.442) and from which page, or shows its slide show: the first start walks every page of data/guide/pages.json in its order, an interrupted walk resumes at the page reached, later starts and the time after the walk show the slide show (least seen first, no settings, no data question); none in a start that restarts for its renderer, nor in a test or tool run",
    "stage": "game runtime",
@@ -8770,22 +8794,26 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when()); a room under a house model (its building's roof house model, MapRoof's turf model) draws it only while the body is inside the house, so the land keeps its cells and the game cuts its rect (land_inputs.bin `held_cuts`) only while the room's own ground is drawn (WorldTerrain.follow_held_floors()); under a model that keeps the body outside, never",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
-   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin with `plate_cuts` and `held_cuts`",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 2) with `plate_cuts` and `held_rooms`",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/world/ground_textures.gd",
+    "src/runtime/app/baked_map_load.gd",
+    "bake/steps/far_tiles.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_land_inputs.py",
-    "tests/test_ground_owners.py"
+    "tests/test_ground_owners.py",
+    "tests/held_floor_land_smoke.gd"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn, a room under a house model counted as drawn only while the body is inside its house; on the stored world 104 points before FIX.998, 0 after)",
-   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms under a house model: the land keeps them until the body is inside)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn; a held room cut only while its floor draws, by GroundTextures.left_to_land(), with the held floors hidden and drawn)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws)",
    "state": "open"
   },
   {

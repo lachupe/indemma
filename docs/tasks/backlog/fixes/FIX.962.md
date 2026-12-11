@@ -40,6 +40,7 @@ Validation: none
 Next action: the laptop probes the window at 117089 (the hollow's nodes and their rooms), then fixes the cause
 Blockers / unverified: the cause is a guess until the probe
 
-Note 2026-12-10 (fix/terrain-under-models, FIX.998): the world's land under rooms of a house model is fixed there (the land kept
-until the body is inside). The Prancing Pony's rooms carry no house model (their building's house record is empty), so the blue
-round the inn in space:bree's frame land is another cause; not covered by that branch.
+Note 2026-12-11 (fix/terrain-under-models, FIX.998): that branch keeps the world's land under the rooms a house model may hide
+until their floor draws. It does not explain this hollow: the rooms here are 117612 Game Room and 117692 A Hillside Burrow in
+space:bree's frame, not the world's land, and nothing about them was probed there. The window probe at 117089 above still decides
+the cause (do not read FIX.893's Prancing Pony note as evidence about these two rooms).

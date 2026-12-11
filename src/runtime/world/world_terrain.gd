@@ -313,7 +313,6 @@ func process_frame_work(_delta: float) -> void:
 	if not _preparing.is_empty():
 		prepare_mask()
 	follow_way_holes()
-	follow_held_floors()
 	if not visible:
 		LandBakeScript.frame(self, true)
 		return
@@ -575,20 +574,22 @@ func follow_way_holes() -> void:
 	else:
 		push_cuts()
 
-func land_holds_until_drawn(id: String) -> bool:
-	return land_inputs != null and land_inputs.held_cuts.has(id)
+func held_rooms() -> Dictionary[String, bool]:
+	if land_inputs == null:
+		return {}
+	return land_inputs.held_rooms
 
-func follow_held_floors() -> void:
+func floor_drawn(id: String) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
-	if window == null or land_inputs == null:
-		return
-	var drawn: Array[Rect2] = []
-	for id: String in land_inputs.held_cuts:
-		var view: MapRoomView = window.view_of(id)
-		if view != null and view.ground != null and is_instance_valid(view.ground) and view.ground.is_visible_in_tree():
-			drawn.append(land_inputs.held_cuts[id])
-	if drawn != cuts_of(&"held"):
-		set_cuts(&"held", drawn)
+	var view: MapRoomView = window.view_of(id) if window != null else null
+	return view != null and view.floor_drawn()
+
+func held_floors_drawn() -> String:
+	var drawn := PackedStringArray()
+	for id: String in held_rooms():
+		if floor_drawn(id):
+			drawn.append(id)
+	return ",".join(drawn)
 
 func _secret_found(_id: String, _direction: String) -> void:
 	_holes_key = []
@@ -782,10 +783,10 @@ var land_texture: Texture2DArray
 var country: Image
 var _pictures: Dictionary = {}
 
-static func land_pictures(loaded: WorldSurfaceScript) -> Dictionary:
+static func land_pictures(loaded: WorldSurfaceScript, inputs: LandInputsFile) -> Dictionary:
 	if loaded == null or not loaded.loaded:
 		return {}
-	return {"surface": loaded, "inputs": LandInputsFile.open(loaded.bake_dir), "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
+	return {"surface": loaded, "inputs": inputs, "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made

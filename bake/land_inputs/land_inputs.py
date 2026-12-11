@@ -284,9 +284,9 @@ def cut(array, box, part):
 
 
 class Inputs:
-    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates, held=None):
+    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates, held=()):
         self.box, self.rooms, self.overlay, self.ranges, self.spots, self.mask, self.plates = box, rooms, overlay, ranges, spots, mask, plates
-        self.held = held or {}
+        self.held = sorted(held, key=lambda rid: (len(rid), rid))
         self.palette = palette(overlay)
         self.whole, self.partial = plate_cut(plates)
         self.said = rock_said(rooms, ranges, spots_reaching(spots, box), overlay)
@@ -373,7 +373,7 @@ def game_value(inputs, images):
         "rock": bytes(images["rock"].tobytes()) if "rock" in images else b"",
         "owned": bytes(images["owned"].tobytes()),
         "plate_cuts": [game_file.Rect(x0, y0, x1 - x0, y1 - y0) for x0, y0, x1, y1 in inputs.partial],
-        "held_cuts": {rid: game_file.Rect(x0, y0, x1 - x0, y1 - y0) for rid, (x0, y0, x1, y1) in sorted(inputs.held.items())},
+        "held_rooms": list(inputs.held),
     }
 
 
@@ -384,7 +384,7 @@ def file_bytes(inputs, images):
 
 def export(world, inputs, images, say=print):
     world.write_bytes(FILE, file_bytes(inputs, images))
-    say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts, %d held under house models)" % (
+    say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts, %d held until their floor draws)" % (
         FILE, inputs.box.wide, inputs.box.deep, "yes" if inputs.said else "none", len(inputs.partial), len(inputs.held)))
 
 
@@ -444,14 +444,13 @@ def world_rooms(layout, mm, keys, overlay):
 
 def plates_of(owners):
     from bake.ground_owners import ground_owners
-    plates, held = {}, {}
+    plates, held = {}, []
     for rid, (frame, storey, rect) in owners.rooms.items():
         if frame != WORLD or storey != 0 or ground_owners.land_draws(owners, rid):
             continue
-        when = ground_owners.drawn_when(owners, rid)
-        if when.startswith(ground_owners.INSIDE + ground_owners.HOUSE):
-            held[rid] = rect
-        elif when:
+        if ground_owners.drawn_when(owners, rid).startswith(ground_owners.FLOOR):
+            held.append(rid)
+        else:
             plates[rid] = rect
     return plates, held
 
