@@ -167,6 +167,14 @@ func walk(map: MapCatalogue) -> void:
 	check(placed["room"] == "4" and placed["how"] in [MapMatch.TRACKED, MapMatch.GUESS],
 		"east into the dark: the exit leads to room 4: %s" % [dark.get("sync")])
 	check(MumeLink.server_id(dark) < 0, "and MUME gave no id")
+	var dim_back: Dictionary = shown("west", "East Road", "", "road", ["e", "w"], false)
+	placed = match.place(map, dim_back)
+	check(placed["room"] == "3" and placed["how"] == MapMatch.TRACKED, "west into a dim room: the exit leads to room 3: %s" % [dim_back.get("sync")])
+	var dim_gate: Dictionary = shown("east", "The East Gate", "", "city", ["n", "w"], false)
+	placed = match.place(map, dim_gate)
+	check(placed["room"] == "4" and placed["how"] == MapMatch.TRACKED,
+		"east into a dim room whose map room MUME numbers: name and exits fit, no id and no description: %s" % [dim_gate.get("sync")])
+	check(MumeLink.server_id(dim_gate) < 0, "and MUME gave no id")
 	var lost: Dictionary = shown("none", "A Room Nobody Mapped", "Nothing here is on the map.", "field", ["n"])
 	check(match.place(map, lost)["how"] == MapMatch.SEARCHING, "a room no candidate fits: searching: %s" % [lost.get("sync")])
 	link.close()
@@ -174,8 +182,8 @@ func walk(map: MapCatalogue) -> void:
 	await process_frame
 
 ## One room display as MUME's bytes, without its id: Event.Moved (`dir`), Room.Info, a prompt. "" name: the dark (no
-## name, no exits). Answers the Map.Position it brought.
-func shown(dir: String, name: String, desc: String, environment: String, exits: Array) -> Dictionary:
+## name, no exits); without the description: a dim room (name and exits only). Answers the Map.Position it brought.
+func shown(dir: String, name: String, desc: String, environment: String, exits: Array, with_desc: bool = true) -> Dictionary:
 	positions.clear()
 	var out := PackedByteArray()
 	out.append_array(Bytes.gmcp("Event.Moved " + JSON.stringify({"dir": dir})))
@@ -184,7 +192,8 @@ func shown(dir: String, name: String, desc: String, environment: String, exits: 
 		info["exits"][letter] = {}
 	if not name.is_empty():
 		info["name"] = name
-		info["desc"] = desc
+		if with_desc:
+			info["desc"] = desc
 		info["environment"] = environment
 	out.append_array(Bytes.gmcp("Room.Info " + JSON.stringify(info)))
 	out.append_array(Bytes.prompt())

@@ -380,6 +380,8 @@ func _build_details() -> void:
 	details_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	details_host.add_child(details)
+	details_host.visible = false
+	details.visibility_changed.connect(_show_details_host)
 	details_requested.connect(toggle_details)
 	set_notify_transform(true)
 
@@ -416,16 +418,16 @@ func open_details() -> void:
 	if is_inside_tree():
 		details.open_beside(get_global_rect())
 
-## Keeps the open window beside the card when the card moves or is resized (Hud.layout()).
+func _show_details_host() -> void:
+	details_host.visible = details.visible and is_visible_in_tree()
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
-		details_host.visible = is_visible_in_tree()
+		_show_details_host()
 	if what == NOTIFICATION_RESIZED:
-		# The column's lines take their new widths after the card's own, so the prose pass runs again next frame.
 		_prose_settling = true
 		_update_prose_wrap()
 	if what == NOTIFICATION_PREDELETE:
-		# The lines kept for basic_dossier() stand in no tree: they go with the card.
 		for kept: Node in [place_column, exit_flags]:
 			if is_instance_valid(kept) and kept.get_parent() == null:
 				kept.free()

@@ -60,6 +60,8 @@ var contents: Node = null
 var shown: Array[Dictionary] = []
 var shown_room: String = ""
 var _shown_view: Node3D = null
+var _ground: GroundField = null
+var _ground_version: int = -1
 var _corpse_at: Dictionary = {}
 var _dirty: bool = false
 var _menu_index: int = -1
@@ -127,6 +129,8 @@ func process_frame_work(_delta: float) -> void:
 	var room: String = ctx.body.room()
 	if room != shown_room or _dirty or not _still_standing():
 		refresh()
+		return
+	settle_heights()
 	fade()
 
 func _still_standing() -> bool:
@@ -209,33 +213,30 @@ func refresh() -> void:
 				spawned += 1
 				record["moved_from"] = prop.transform
 				var spot: Vector3 = moved["position"]
-				var world: Vector3 = view.to_global(spot + Vector3.UP * DrawnGround.in_room(view, spot))
-				prop.position = (prop.get_parent() as Node3D).to_local(world)
+				record["floor_spot"] = spot
+				record["footing_extent"] = (prop as MeshInstance3D).get_aabb() if prop is MeshInstance3D else MapProps.extent_of(prop)
 				prop.rotation.y = float(moved["yaw"])
-				prop.set_meta("stood_for_view", [record["moved_from"], prop.transform])
 				taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
 		else:
 			var node: Node3D = stand_in(keyword, contents.state_of(index), view)
-			var at: Vector3 = Vector3.INF
+			var spot: Vector3
 			var yaw: float = 0.0
 			if corpse.is_empty():
 				var slot: Dictionary = loot_slot(view, taken, spawned)
 				spawned += 1
-				at = view.to_global(Vector3(slot["position"].x, 0.0, slot["position"].z)
-					+ Vector3.UP * DrawnGround.in_room(view, slot["position"]))
+				spot = slot["position"]
 				yaw = float(slot["yaw"])
-				taken.append(Vector3(slot["position"].x, slot["position"].z, STAND_RADIUS))
 			else:
-				var lie: Vector3 = view.to_local(Vector3(corpse["place"]))
-				lie.y = 0.0
-				at = view.to_global(lie + Vector3.UP * DrawnGround.in_room(view, lie))
+				spot = view.to_local(Vector3(corpse["place"]))
 				yaw = float(corpse.get("yaw", 0.0))
 				used_places.append(Vector3(corpse["place"]))
-				taken.append(Vector3(lie.x, lie.z, STAND_RADIUS))
-			node.position = at
+			taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
 			node.rotation.y = yaw
 			_holder.add_child(node)
-			node.set_meta("extent", MapProps.extent_of(node))
+			var extent: AABB = MapProps.extent_of(node)
+			node.set_meta("extent", extent)
+			record["floor_spot"] = spot
+			record["footing_extent"] = extent
 			if corpse.has("title"):
 				record["label"] = words_over(node, str(corpse["title"]))
 			record["node"] = node
@@ -244,7 +245,39 @@ func refresh() -> void:
 	for record: Dictionary in FixtureTies.tie(contents.objects, props, used, ctx.session.readers.room_objects.fixed, shown_room):
 		shown.append(record)
 		show_state(record, view)
+	settle_heights()
 	fade()
+
+func settle_heights() -> void:
+	if shown.is_empty():
+		return
+	var ground: GroundField = ctx.session.occupants.ground_field()
+	var version: int = ground.shaped_version()
+	if ground == _ground and version == _ground_version:
+		return
+	_ground = ground
+	_ground_version = version
+	for record: Dictionary in shown:
+		if record.has("floor_spot"):
+			stand_on_floor(record)
+
+func stand_on_floor(record: Dictionary) -> void:
+	var node: Node3D = record["node"]
+	var parent: Node3D = node.get_parent() as Node3D
+	var spot: Vector3 = record["floor_spot"]
+	var world: Vector3 = _shown_view.to_global(Vector3(spot.x, 0.0, spot.z))
+	var height: float = _ground.stand_y(world.x, world.z, world.y, world.y)
+	var foot: Vector3 = parent.to_local(Vector3(world.x, height, world.z))
+	var extent: AABB = record["footing_extent"]
+	var where: Placement.Spot = Placement.spot(func(_at: Vector3) -> float: return foot.y,
+		Vector2(foot.x, foot.z), -Placement.bottom_of(node, extent))
+	where.box = extent
+	var previous: Variant = node.get_meta(Placement.META) if node.has_meta(Placement.META) else null
+	Placement.place(node, where, Placement.Footing.STAND)
+	if record.has("moved_from"):
+		node.set_meta(Placement.META, previous)
+		node.set_meta("stood_for_view", [record["moved_from"], node.transform])
+	place_ring(record, height)
 
 func corpse_spot(record: Dictionary, used: Array[Vector3]) -> Dictionary:
 	if str(record["keyword"]) != "corpse":
@@ -294,6 +327,8 @@ func clear_shown() -> void:
 		else:
 			(node as Node).free()
 	shown.clear()
+	_ground = null
+	_ground_version = -1
 
 func loot_slot(view: Node3D, taken: Array[Vector3], order: int) -> Dictionary:
 	var anchors: Dictionary = view.get("anchors") if "anchors" in view else {}
@@ -430,6 +465,8 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 			lid.position.z = extent.get_center().z
 			node.add_child(lid)
 			(record["added"] as Array).append(lid)
+			if record.has("floor_spot"):
+				record["footing_extent"] = lid.transform * lid.get_aabb()
 	if (state.get("locked") == true or state.get("pickproof") == true) and not open:
 		var padlock: MeshInstance3D = padlock_for(node, state.get("pickproof") == true)
 		if padlock != null:
@@ -453,12 +490,16 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 	DrawReach.none(ring)
 	ring.set_meta("strength", strength)
 	_holder.add_child(ring)
-	var centre: Vector3 = node.global_transform * extent.get_center() if node.is_inside_tree() else node.position
-	ring.global_position = Vector3(centre.x, _floor_height(node) + RING_LIFT, centre.z)
 	record["ring"] = ring
+	if not record.has("floor_spot"):
+		place_ring(record, node.global_position.y)
 
-func _floor_height(node: Node3D) -> float:
-	return node.global_position.y if node.is_inside_tree() else node.position.y
+func place_ring(record: Dictionary, height: float) -> void:
+	var node: Node3D = record["node"]
+	var ring: MeshInstance3D = record["ring"]
+	var extent: AABB = node.get_meta("extent", AABB())
+	var centre: Vector3 = node.to_global(extent.get_center())
+	ring.global_position = Vector3(centre.x, height + RING_LIFT, centre.z)
 
 func _is_chest(record: Dictionary) -> bool:
 	if str(record["keyword"]) in CHEST_WORDS:
@@ -497,7 +538,11 @@ func fade() -> void:
 	if camera == null:
 		return
 	for record: Dictionary in shown:
+		var node: Node3D = record["node"]
+		var scale_x: float = node.scale.x
 		ReadableSize.hold_stand_in(camera, record)
+		if record.has("floor_spot") and not is_equal_approx(node.scale.x, scale_x):
+			stand_on_floor(record)
 		var ring: MeshInstance3D = record.get("ring") as MeshInstance3D
 		if not is_instance_valid(ring):
 			continue

@@ -141,13 +141,10 @@ func nodes_under(node: Node) -> int:
 		total += nodes_under(child)
 	return total
 
-## The game's frames until nothing waits, then everything else at once, so that counts compare. With the reach on
-## (as the game runs, and as run.sh runs a test unless INDEMMA_REACH=off) the rooms, the spaces' roots and the
-## surrounds built ahead of the body are part of what must have settled: left building in the background, two counts
-## of nodes at one place were counts of two moments of the fill.
 func settle_scene() -> void:
 	await await_frames_until(func() -> bool:
-		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building, 120.0)
+		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building \
+			and not window.hooks_building(), 120.0)
 	window.surround.finish()
 	if window.reach_preload.reach_on():
 		window.reach_preload.settle_reach_now()
