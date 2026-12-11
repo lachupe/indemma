@@ -64,6 +64,8 @@ var cap_wide: int = 0
 var cap_deep: int = 0
 var cap_lift: float = 0.0
 var cap_box := Rect2()
+var has_kinds: bool = false
+var kind_rock := PackedByteArray()
 var seas := PackedByteArray()
 var has_sea: bool = false
 var sea_y: float = NAN
@@ -173,18 +175,21 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	var land: Dictionary = look.get("land_cap", {})
 	if not land.is_empty():
 		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])))
-		var box: Rect2i = said.get("box", Rect2i())
-		if box.has_area():
+		if not said.is_empty():
 			var origin: Vector3i = land["origin"]
 			cap = said["cap"]
+			kind_rock = said["rock"]
 			cap_step = Grid.SIZE / float(said["per"])
 			cap_x = (float(said["west"]) - 0.5 - origin.x) * Grid.SIZE
 			cap_z = (-float(said["north"]) - 0.5 + origin.y) * Grid.SIZE
 			cap_wide = int(said["wide"])
 			cap_deep = int(said["deep"])
 			cap_lift = float(origin.z) * float(said["level_height"])
-			cap_box = Rect2(cap_x + box.position.x * cap_step, cap_z + box.position.y * cap_step, box.size.x * cap_step, box.size.y * cap_step)
-			has_cap = true
+			has_kinds = cap_wide > 0 and cap_deep > 0
+			var box: Rect2i = said.get("box", Rect2i())
+			if box.has_area():
+				cap_box = Rect2(cap_x + box.position.x * cap_step, cap_z + box.position.y * cap_step, box.size.x * cap_step, box.size.y * cap_step)
+				has_cap = true
 	var shell: Dictionary = look.get("shell_plane", {})
 	if not shell.is_empty():
 		var file: FrameLandFile = shell["file"]
@@ -503,6 +508,18 @@ func rockness_at(lattice_point: Vector2i) -> float:
 ## most of the surround's, so it does only what the point needs: inside a room nothing but its depth, and
 ## the colours of rock or ground only where there is some.
 ## The baked land's ceiling at a window point (has_cap), INF where no room or water of the frame holds it.
+func rock_at(at: Vector2) -> float:
+	var u: float = (at.x - cap_x) / cap_step - 0.5
+	var v: float = (at.y - cap_z) / cap_step - 0.5
+	var i: int = floori(u)
+	var j: int = floori(v)
+	var fu: float = u - i
+	var fv: float = v - j
+	return lerpf(lerpf(kind_rock_of(i, j), kind_rock_of(i + 1, j), fu), lerpf(kind_rock_of(i, j + 1), kind_rock_of(i + 1, j + 1), fu), fv)
+
+func kind_rock_of(i: int, j: int) -> float:
+	return float(kind_rock[clampi(j, 0, cap_deep - 1) * cap_wide + clampi(i, 0, cap_wide - 1)])
+
 func cap_at(at: Vector2) -> float:
 	var i: int = floori((at.x - cap_x) / cap_step)
 	var j: int = floori((at.y - cap_z) / cap_step)
@@ -623,17 +640,14 @@ func sample(at: Vector2) -> void:
 				distance += maxf(distance - InstanceSurround.WAY_REACH, 0.0) * 3.0
 			near_ground = minf(near_ground, distance)
 	var rockness: float = 1.0
-	if not has_ground:
+	if has_kinds:
+		rockness = rock_at(at)
+	elif not has_ground:
 		rockness = 1.0
 	elif not has_rock:
 		rockness = 0.0
-	elif near_ground == INF:
-		rockness = 1.0
-	elif near_rock == INF:
-		rockness = 0.0
 	else:
 		rockness = smoothstep(-InstanceSurround.BLEND, InstanceSurround.BLEND, (near_ground + wander_noise.get_noise_2d(at.x, at.y) * InstanceSurround.WANDER) - near_rock)
-	# The instance sea (FIX.69): the sea's share, over the same kind of wandering line as rock and ground.
 	var sea_share: float = 0.0
 	if has_sea and near_sea < INF:
 		var dry: float = minf(minf(near_ground, near_rock), near_foot)

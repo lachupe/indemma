@@ -472,12 +472,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     fall = np.ceil(np.maximum(ring - reach, 0) / TERRACE) * LEVEL_HEIGHT
     past = np.maximum(base, seed - fall)
     if shell:
-        # In a frame the cave shell draws, the land is only the ground round its rooms under the open sky, as far as they spread (and the
-        # strip past a mouth): the rest is inside the rock. One field under the sky (Goblin-town's 9340) spread its land over 280 rooms of
-        # caves, and a cave's roofed tombs and laboratories (weathertop-2 by 5114) stood on pale terraces (FIX.640/641).
-        sky_open = np.array([row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED) for rid in order] or [False], bool)
-        under_sky = (source >= 0) & sky_open[np.clip(source, 0, None)] & (ring <= reach)
-        kind[~held & (kind == OPEN) & ~under_sky & ~outside(rects, mouths, px, py)] = ROCK
+        kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
     height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)   # open land sinks as a room's own points do: coplanar with no floor
     for body in described:                            # R4: every river and lake has its bank (the sea's: lay_sea())
@@ -583,6 +578,12 @@ def water_faults(land, rows):
             if best > 2 * PER:
                 out["straight"].append(round(best / PER, 2))
     return out
+
+
+def inside_rock(rows, order, source):
+    surface = {int(rows[rid][4]) for rid in order if row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED)}
+    under = np.array([int(rows[rid][4]) not in surface for rid in order] or [True], bool)
+    return (source < 0) | under[np.clip(source, 0, None)]
 
 
 def shell_rock(rects, shell, order, px, py):
