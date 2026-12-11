@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.696"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -78,3 +78,7 @@ Outcome (2026-11-14, FIX.496): not FIX.496's class. 5400 west's cave wall leaves
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o696): the cave room's west wall stands with the twin room's way through it (FIX.503's class, moved there). Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

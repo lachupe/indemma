@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.900"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01)
 Room 13234, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.900/13234-play-south.png (one orbit view, laptop).
 
 Verdict: pass. Walls now stand on north (arched door), west, east and a low south wall around the cobbled floor.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: pass (Walls now stand on north (arched door), west, east and a low south wall around the cobbled floor.)

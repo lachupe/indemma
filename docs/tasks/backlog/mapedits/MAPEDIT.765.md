@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.765"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,9 @@ Room 13228, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.76
 Verdict: retake. Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.
 
 Missing view: Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.)

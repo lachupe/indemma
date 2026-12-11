@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1408"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -145,3 +145,9 @@ Pictures:
 - Existing models checked: ticket evidence: the rule that a house model stands only where it offers a doorway on every exit landed 2026-12-09; 36 houses short before, 1 after
 - Verdict: NOT-A-MODEL: a rule that is landed; confirm in a capture that the hut now has a south door, then close. For the coordinator.
 - Not a model request: no row; the ticket stays as it is.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: fail (no: seen from the south the hut's south face is a closed planked wall, no door or opening, same model as before)
