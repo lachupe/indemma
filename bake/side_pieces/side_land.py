@@ -565,40 +565,56 @@ def _way_digest(land, way, win):
                   None if land.loose is None else land.loose[sl], None if land.bank is None else land.bank[sl], owners)
 
 
-def grade_kept(land, way, seed, pieces):
-    """grade_way() as an object of `pieces` (bake/join_pieces.Patches): read back where the way and all it reads in its window are
-    byte-equal, else graded and put. The patch: the window's points it set, its outcome, and what it added to the way (steps, notch)."""
+def grade_patch(land, way, seed):
+    """grade_way() as a patch of `land.fine` in the way's window (way_window()): (outcome, moved, the window's flat indices it set, their
+    values, what it added to the way, the keys it took from it)."""
+    j0, j1, i0, i1 = way_window(land, way)
+    before = land.fine[j0:j1, i0:i1].copy()
+    old = dict(way)
+    outcome, moved = grade_way(land, way, seed)
+    after = np.ascontiguousarray(land.fine[j0:j1, i0:i1])
+    flat = np.flatnonzero(before.view("u%d" % before.itemsize) != after.view("u%d" % after.itemsize))
+    return (outcome, moved, flat, after.ravel()[flat].copy(), {k: way[k] for k in way if k not in old or way[k] is not old[k]},
+            sorted(set(old) - set(way)))
+
+
+def grade_task(land, way, pieces):
+    """grade_way() of one way in a worker of grade_all(): ("plain", payload) for a way the walk rule passes or with no `pieces`, else as an
+    object of `pieces` (bake/join_pieces.Patches): ("kept", digest, source, stored bytes) where the way and all it reads in its window are
+    byte-equal, else ("made", digest, None, payload)."""
+    seed = zlib.crc32(way["key"].encode("utf-8"))
     if pieces is None or not steep(profile(land, way, HALF_LEN)[1], way_limits(way)[0]):
-        return grade_way(land, way, seed)
-    win = way_window(land, way)
-    j0, j1, i0, i1 = win
-    dig = _way_digest(land, way, win)
-    got = pieces.get(way["key"], dig)
-    if got is None:
-        before = land.fine[j0:j1, i0:i1].copy()
-        old = dict(way)
-        outcome, moved = grade_way(land, way, seed)
-        after = np.ascontiguousarray(land.fine[j0:j1, i0:i1])
-        flat = np.flatnonzero(before.view("u%d" % before.itemsize) != after.view("u%d" % after.itemsize))
-        got = (outcome, moved, flat, after.ravel()[flat].copy(), {k: way[k] for k in way if k not in old or way[k] is not old[k]},
-               sorted(set(old) - set(way)))
-        pieces.put(way["key"], dig, got)
-        return outcome, moved
-    outcome, moved, flat, values, added, gone = got
-    sub = land.fine[j0:j1, i0:i1]
-    sub[np.unravel_index(flat, sub.shape)] = values
-    for k in gone:
-        way.pop(k, None)
-    way.update(added)
-    return outcome, moved
+        return "plain", None, None, grade_patch(land, way, seed)
+    dig = _way_digest(land, way, way_window(land, way))
+    source, data = pieces.find(way["key"], dig)
+    if source is not None:
+        return "kept", dig, source, data
+    return "made", dig, None, grade_patch(land, way, seed)
 
 
 def grade_all(land, ways, pieces=None):
-    """Every way, in key order (seeded by its key). Returns {by: outcomes by kind (made, wild, water), points, steep: the ways left steep}.
-    `pieces`: bake/join_pieces.Patches: each way left steep by the walk rule an object (grade_kept())."""
+    """Every way, in key order (seeded by its key), on the pool (piece_runner.in_order(): a way reads and sets the land in its window only,
+    way_window()). Returns {by: outcomes by kind (made, wild, water), points, steep: the ways left steep}. `pieces`: bake/join_pieces.Patches:
+    each way left steep by the walk rule an object (grade_task())."""
+    from bake.shared import piece_runner
     out = {"by": Counter(), "points": 0, "steep": [], "steps": []}
-    for w in sorted(ways, key=lambda w_: w_["key"]):
-        outcome, moved = grade_kept(land, w, zlib.crc32(w["key"].encode("utf-8")), pieces)
+    if pieces is not None:
+        pieces.preload()
+
+    def commit(w, task):
+        kind, dig, source, payload = task
+        if kind == "kept":
+            payload = pieces.took(w["key"], source, payload)
+        elif kind == "made":
+            pieces.took(w["key"], None, None)
+            pieces.put(w["key"], dig, payload)
+        outcome, moved, flat, values, added, gone = payload
+        j0, j1, i0, i1 = way_window(land, w)
+        sub = land.fine[j0:j1, i0:i1]
+        sub[np.unravel_index(flat, sub.shape)] = values
+        for k in gone:
+            w.pop(k, None)
+        w.update(added)
         out["by"]["%s:%s" % ("water" if w["water"] else ("made" if w["made"] else "wild"), outcome)] += 1
         out["points"] += moved
         if outcome.startswith("steep"):
@@ -607,6 +623,8 @@ def grade_all(land, ways, pieces=None):
             out["steps"].append(w.pop("steps"))
         if "notch" in w:
             out["steps"].append(w.pop("notch"))
+    piece_runner.in_order("side_land", sorted(ways, key=lambda w_: w_["key"]), lambda w: {"fine": way_window(land, w)},
+                          lambda w: grade_task(land, w, pieces), commit, {"fine": land.fine})
     return out
 
 
