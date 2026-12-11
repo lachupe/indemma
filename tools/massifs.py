@@ -31,7 +31,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
-from bake import shape_checks  # noqa: E402
+from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
 from bake.land import face_line
@@ -848,7 +848,7 @@ def apply(states, world, say=print, steps=(), steps_report=None):
         return {"massifs": []}
     from bake.planes import planes_faces as pf
     meta = world.load("world.json")
-    fine = np.array(shape_checks.load_fine(world)).astype(np.float32)
+    fine = np.array(load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]
     cuts = read_raster(world, cspec).copy()
     rspec = meta["surface"]["rock"]

@@ -2,7 +2,7 @@
 (FEAT.223 J0, bake/shared/common.py Clock, one "clock join" line)."""
 import collections
 
-from bake import shape_checks
+from bake.shared.land_samples import load_fine
 from bake.side_pieces import side_land
 from bake.water import water_model
 from bake.shared.common import is_deck
@@ -127,7 +127,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         opened.append((name, got))
         return got
     world = as_folder(world)
-    fine = np.array(shape_checks.load_fine(world)).astype(np.float32)
+    fine = np.array(load_fine(world)).astype(np.float32)
     guard = None                    # the cave mouths' land (mouth_land.Held), from when it is laid (below): every pass after it leaves it
     flat = [np.ravel_multi_index((h["rows"], h["columns"]), fine.shape) for h in held_faces if len(h["rows"])]
     faces = abrupt_face.Guard(fine.shape, np.concatenate(flat) if flat else (),

@@ -44,7 +44,8 @@ import numpy as np
 import massifs as ms
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import shape_checks  # noqa: E402
+from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
+from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
@@ -495,21 +496,21 @@ def apply(sides, world, say=print):
     path = report_path()
     from bake.planes import planes_faces as pf
     meta = world.load("world.json")
-    fine = np.array(shape_checks.load_fine(world)).astype(np.float32)
+    fine = np.array(load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]
     cuts = read_raster(world, cspec).copy()
     rspec = meta["surface"]["rock"]
     rock = read_raster(world, rspec, np.uint8, 2).copy()
     heights = world.load("heights.json")
     # the world's water, the sea's included (the tiles' keep holds only their own reaches): kept as it is, a point round it too
-    wet = shape_checks.water_surface(world, fine) > fine + 0.05
+    wet = water_surface(world, fine) > fine + 0.05
     if world.exists("sea_mask.json"):
         sm = world.load("sea_mask.json")
         sea = read_raster(world, sm) > 0
         k = fine.shape[0] // sm["height"]
         wet |= np.repeat(np.repeat(sea, k, 0), k, 1)[:fine.shape[0], :fine.shape[1]]
     cores = [(str(k), tuple(int(v) for v in r["core"])) for k, r in heights["rooms"].items() if len(r.get("core") or ()) == 4]
-    surface = shape_checks.surface_of(world)
+    surface = surface_of(world)
     corridors = surface["corridor_rows"] if surface else []
     rows = []
     counts = collections.Counter()

@@ -32,12 +32,12 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.planes import abrupt_face, footprint_levels  # noqa: E402
-from bake.surface import surface_plates  # noqa: E402
-from bake.surface import surface_bake as sb  # noqa: E402
-from bake.water import marsh as marsh_rule  # noqa: E402
-from bake.land import landform_field  # noqa: E402
-from bake.land import house_solve  # noqa: E402
+from bake.planes import abrupt_face, footprint_levels
+from bake.surface import surface_plates
+from bake.surface import surface_bake as sb
+from bake.water import marsh as marsh_rule
+from bake.land import landform_field
+from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -486,7 +486,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
 
     ahead = None                                    # WindowsAhead, when the tiles run side by side
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
-    held_faces = []
+    held_faces = []                                 # the tiles' held points (bake/planes/canyon_planes.py result()), for the join's abrupt_face.Guard
     rows = {}
     tile_clocks = {}
 
