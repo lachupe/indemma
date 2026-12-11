@@ -1,5 +1,5 @@
 {
-	"tool": "bake/mouth_land.py",
+	"tool": "bake/planes/mouth_land.py",
 	"seats": {
 		"101888:east": [
 			0.0,
