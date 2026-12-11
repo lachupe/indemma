@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.547"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,9 @@ Room 13155, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.54
 Verdict: retake. Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.
 
 Missing view: Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.)

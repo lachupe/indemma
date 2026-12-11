@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.470"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,9 @@ Room 12379, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.47
 Verdict: retake. A bridge spans the river just north of the room; from above it cannot be told whether the room has an open way north. Need a view from the river looking north under the bridge.
 
 Missing view: A bridge spans the river just north of the room; from above it cannot be told whether the room has an open way north. Need a view from the river looking north under the bridge.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (A bridge spans the river just north of the room; from above it cannot be told whether the room has an open way north. Need a view from the river looking north under the bridge.)

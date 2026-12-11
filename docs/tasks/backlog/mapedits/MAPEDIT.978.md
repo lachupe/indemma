@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.978"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,9 @@ Room 14532, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.97
 Verdict: retake. Ladder is not readable in one still; flicker needs a close view or a frame sequence at the ladder.
 
 Missing view: Ladder is not readable in one still; flicker needs a close view or a frame sequence at the ladder.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Ladder is not readable in one still; flicker needs a close view or a frame sequence at the ladder.)

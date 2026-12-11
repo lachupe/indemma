@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.217"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.246"
+owner: "unassigned"
 request_id: "3b4867706e2e4d2797fe6c1aa1069506"
 requested_at: "2026-10-31T13:44:02Z"
 ---
@@ -81,3 +81,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Routed to the water track (BAKE.5, FIX.246): the general rule, no land below the water beside a shore.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.246 (open); stays open until that fix lands.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
