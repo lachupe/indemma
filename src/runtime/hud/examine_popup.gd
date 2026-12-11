@@ -36,9 +36,7 @@ const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 ## How long an examine waits for its reply before it is forgotten; the capture gives a look up after 6 s.
 const WAIT_MS: int = 8000
 const WIDTH: float = 460.0
-const INFO_WIDTH: float = 300.0
-## The action column on the right.
-const ACTIONS_WIDTH: float = 124.0
+const INFO_WIDTH: float = 360.0
 const MARGIN: float = 12.0
 const ICON: float = 14.0
 const SLOT_WIDTH: float = 112.0
@@ -167,7 +165,7 @@ func give() -> bool:
 	return bool(inventory.call("enter_give", figure))
 
 ## The figure's verbs on the right, one button each (ThingCard.figure_verbs() less Examine).
-var actions := VBoxContainer.new()
+var actions := HFlowContainer.new()
 ## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
 ## in a foot").
 var foot := HFlowContainer.new()
@@ -243,9 +241,9 @@ func _init() -> void:
 	body.add_child(info)
 	actions.name = "Actions"
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
-	actions.add_theme_constant_override("separation", 3)
-	body.add_child(actions)
+	actions.add_theme_constant_override("h_separation", 4)
+	actions.add_theme_constant_override("v_separation", 3)
+	info.add_child(actions)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_size_override("font_size", HudStyle.TITLE_SIZE)
@@ -699,24 +697,18 @@ func marks_started() -> bool:
 ## The action column beside the left one, or under it where the region is narrower than both (FEAT.437, "stack when
 ## narrow").
 func stack(narrow: bool) -> void:
-	if narrow == stacked and actions.get_parent() != null:
+	if narrow == stacked and info.get_parent() != null:
 		return
 	stacked = narrow
-	for part: Control in [info, actions]:
-		if part.get_parent() != null:
-			part.get_parent().remove_child(part)
+	if info.get_parent() != null:
+		info.get_parent().remove_child(info)
 	if narrow:
 		column.add_child(info)
 		column.move_child(info, health.get_index() + 1)
-		column.add_child(actions)
-		column.move_child(actions, info.get_index() + 1)
 		info.custom_minimum_size = Vector2.ZERO
-		actions.custom_minimum_size = Vector2.ZERO
 	else:
 		body.add_child(info)
-		body.add_child(actions)
 		info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
-		actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
 
 ## A verb's button pressed: what the room menu's item did. The row of buttons is made again from the figure's state.
 func take(verb: Dictionary) -> void:
@@ -800,10 +792,10 @@ func place() -> void:
 	if board != null:
 		var region: Rect2 = board.full_dialog_region()
 		if not region.has_area():
-			region = board.dialog_region(Vector2(WIDTH + INFO_WIDTH + ACTIONS_WIDTH + 50.0, 0.0))
+			region = board.dialog_region(Vector2(WIDTH + INFO_WIDTH + 40.0, 0.0))
 		if region.has_area():
 			bounds = region
-	stack(bounds.size.x < WIDTH + INFO_WIDTH + ACTIONS_WIDTH + 40.0 + 2.0 * MARGIN)
+	stack(bounds.size.x < WIDTH + INFO_WIDTH + 30.0 + 2.0 * MARGIN)
 	scroll.custom_minimum_size = Vector2.ZERO
 	var on_doll: bool = doll != null and doll.visible
 	if on_doll:
@@ -811,7 +803,7 @@ func place() -> void:
 	# What the left column holds besides the list, and the card's own frame round the taller of its two columns: the
 	# action column beside the list does not take the list's room.
 	var column_rest: float = column.get_combined_minimum_size().y
-	var frame: float = card.get_combined_minimum_size().y - maxf(column_rest, actions.get_combined_minimum_size().y)
+	var frame: float = card.get_combined_minimum_size().y - maxf(column_rest, info.get_combined_minimum_size().y if not stacked else 0.0)
 	var room_left: float = maxf(80.0, bounds.size.y - 2.0 * MARGIN - frame - column_rest)
 	if on_doll:
 		# The doll as tall as its shape at the column's width, or what the region leaves after a few rows of what it

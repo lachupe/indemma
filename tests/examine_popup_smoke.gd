@@ -376,12 +376,12 @@ func run() -> void:
 		and popup.stats_box.get_index() < popup.short_line.get_index() and popup.short_line.get_index() < popup.description_line.get_index(),
 		"the condition on the left, the facts then the prose in the info bar")
 	popup.stack(true)
-	check(popup.stacked and popup.info.get_parent() == popup.column and popup.actions.get_parent() == popup.column
-		and popup.actions.get_index() == popup.info.get_index() + 1 and popup.info.get_index() == popup.health.get_index() + 1,
-		"narrow, the info bar and the actions stand right under the condition lines (FIX.776 E1)")
+	check(popup.stacked and popup.info.get_parent() == popup.column and popup.actions.get_parent() == popup.info
+		and popup.info.get_index() == popup.health.get_index() + 1,
+		"narrow, the info bar with the actions stands right under the condition lines (FIX.776 E1)")
 	popup.stack(false)
-	check(not popup.stacked and popup.actions.get_parent() == popup.body and popup.info.get_parent() == popup.body
-		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() < popup.actions.get_index(),
+	check(not popup.stacked and popup.actions.get_parent() == popup.info and popup.info.get_parent() == popup.body
+		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() > popup.column.get_index(),
 		"and beside it again where there is room, the info bar taking the width the card gains")
 	if friend != null:
 		friend.pressed.emit()
