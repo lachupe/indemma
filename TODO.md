@@ -40,7 +40,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1096](docs/tasks/backlog/mapedits/MAPEDIT.1096.md) barricade to the west (open, P1)
 - [MAPEDIT.1100](docs/tasks/backlog/mapedits/MAPEDIT.1100.md) place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance (open, P1)
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
-- [MAPEDIT.1139](docs/tasks/backlog/mapedits/MAPEDIT.1139.md) this room may be place normally and scaled ok. as it is (open, P1)
 - [MAPEDIT.1140](docs/tasks/backlog/mapedits/MAPEDIT.1140.md) this whole block, like all rooms east, south etc including this one, may be placed further north. Ju (open, P1)
 - [MAPEDIT.1196](docs/tasks/backlog/mapedits/MAPEDIT.1196.md) add this room to the western instance (open, P1)
 - [MAPEDIT.1205](docs/tasks/backlog/mapedits/MAPEDIT.1205.md) this cave ... there is for sure room for normal hill with proper entrance to the south? (open, P1)
@@ -68,13 +67,14 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1337](docs/tasks/backlog/mapedits/MAPEDIT.1337.md) move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern (open, P1)
 - [MAPEDIT.1338](docs/tasks/backlog/mapedits/MAPEDIT.1338.md) the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered (open, P1)
 - [MAPEDIT.1339](docs/tasks/backlog/mapedits/MAPEDIT.1339.md) leaving the village from the south leaves you visually still standing in the village. I guess the vi (open, P1)
-- [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
 - [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- … 90 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
+- [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
+- … 87 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3229 records; blocked=7; done=1528; needs-decision=8; needs-review=8; needs-verification=159; open=1322; parked=19; superseded=178.
+Accounting: 3229 records; blocked=7; done=1540; needs-decision=7; needs-review=8; needs-verification=160; open=1303; parked=20; superseded=184.
