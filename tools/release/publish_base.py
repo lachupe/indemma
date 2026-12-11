@@ -24,7 +24,6 @@ different bytes, more than GitHub's ASSET_LIMIT assets, an asset over 2 GiB.
 """
 import argparse
 import hashlib
-import gzip
 import json
 import os
 import shutil
@@ -42,6 +41,7 @@ import service_addresses  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
 from bake.shared import paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 ASSET_LIMIT = 1000
 ASSET_BYTES = 2 << 30
@@ -69,17 +69,16 @@ def launcher_archive(folder, name, files, out_path):
                 with open(os.path.join(folder, file), "rb") as handle:
                     archive.writestr(info, handle.read())
         return True
-    stamp = 1577836800  # ARCHIVE_TIME in UTC seconds
-    with open(out_path, "wb") as raw:
-        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=stamp, filename="") as packed:
-            with tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as archive:
-                for file, executable in files:
-                    info = tarfile.TarInfo(f"{ARCHIVE_FOLDER}/{file}")
-                    info.size = os.path.getsize(os.path.join(folder, file))
-                    info.mode = 0o755 if executable else 0o644
-                    info.mtime = stamp
-                    with open(os.path.join(folder, file), "rb") as handle:
-                        archive.addfile(info, handle)
+    stamp = 1577836800
+    with gzip_writer(out_path, mtime=stamp) as packed:
+        with tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+            for file, executable in files:
+                info = tarfile.TarInfo(f"{ARCHIVE_FOLDER}/{file}")
+                info.size = os.path.getsize(os.path.join(folder, file))
+                info.mode = 0o755 if executable else 0o644
+                info.mtime = stamp
+                with open(os.path.join(folder, file), "rb") as handle:
+                    archive.addfile(info, handle)
     return True
 SUMS = "SHA256SUMS"
 DEFAULT_REPO = os.environ.get("RELEASE_REPOSITORY") or service_addresses.address("releases_repository")
