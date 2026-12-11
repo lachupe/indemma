@@ -20,7 +20,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1011](docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards… (needs-verification, P0)
-- [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
+- [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (needs-verification, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
@@ -77,4 +77,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3230 records; blocked=7; done=1528; needs-decision=8; needs-review=8; needs-verification=159; open=1323; parked=19; superseded=178.
+Accounting: 3230 records; blocked=7; done=1528; needs-decision=8; needs-review=8; needs-verification=160; open=1322; parked=19; superseded=178.

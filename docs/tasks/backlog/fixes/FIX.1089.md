@@ -1,13 +1,16 @@
 ---
 id: "FIX.1089"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "6b3ed9c50125 2026-12-11"
+stage: "shots"
 branch: "fix/release-fixture-bake"
+stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)"
+prove_by: "props_smoke,variance_smoke"
 ---
 
 # FIX.1089 — Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the empty unbaked folder
