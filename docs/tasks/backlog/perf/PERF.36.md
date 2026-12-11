@@ -194,3 +194,15 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   Tours before/after are within noise: the ground alone gains nothing a player feels (~0.3 ms a room).
 - Notes: storage perf/tiles-1210/SESSION5.md. Next: trees' placement to src/shared, P rows in the step, sides;
   then TileStream and relocation.
+
+### Slice 7 (2026-12-11): room tiles on the piece store (branch perf/36-tiles-store)
+- Steps 8t produce (Godot shards produce only rooms whose stamp differs from `room_tiles.in`; Variant hand-over through
+  `paths.handover`, put per chunk of 256), 8tp packed (Dirty, changed tiles only, per-tile K keys), 8te export
+  (`room_tiles.bin` RTL1: binary sorted tables, no JSON). Ground and trees (perf/36-trees-bake merged in) are families.
+- The game reads a room when the file's code stamp holds, the room's overlay digest is the game's and the player's
+  knowledge answers the producer's recorded questions alike (RecordingKnowledge); trees also need the dial stamp.
+- Deleted: bake/room_tiles/step.py, rooms.py, RoomSink.to_dump/dump_line, the JSON-lines scratch; forbidden in facts.json.
+  Cave shell's TIL1 header: PERF.97.
+- Trial (whole map, one shard, scratch store): cold produce 593-759 s, packed 64 s, export 2 s, 27.4 MB; no change: produce
+  50-86 s (every room gathered, none produced), packed and export nothing; one room changed: 3 families produced, 1 tile
+  packed, 50 s in all. Probe: every stored ground and every dressed room (full and light) read; 213/213 place the stored rows.
