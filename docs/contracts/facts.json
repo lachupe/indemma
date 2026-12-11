@@ -7945,8 +7945,8 @@
   },
   {
    "id": "bake.run_timings",
-   "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same",
-   "stage": "3-4 bake",
+   "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same. The planes report (planes_faces.json) holds no durations",
+   "stage": "3-5 bake",
    "owner": "bake/shared/common.py:durations_line",
    "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
    "readers": [
@@ -7954,16 +7954,20 @@
     "bake/surface/surface_bake.py",
     "bake/mountain/field.py",
     "bake/paint/paint_stage.py",
-    "tools/world_bake.py"
+    "tools/world_bake.py",
+    "tools/planes_faces_stage.py",
+    "tools/room_planes.py",
+    "bake/planes/face_kinds.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_land_files_same.py",
-    "tests/test_mountain_blocks.py"
+    "tests/test_mountain_blocks.py",
+    "tests/test_planes_tiles.py"
    ],
-   "drawn_check": "tests/test_land_files_same.py (what the surface stage and the mountains' field write and report, from a run that computes and a run that reads back on clocks of other rates: the same bytes)",
-   "ticket": "FIX.975",
+   "drawn_check": "tests/test_land_files_same.py (surface and mountain outputs match across cold and warm runs with different clocks), tests/test_planes_tiles.py (planes_faces.json is byte-equal across clocks and holds no timing keys)",
+   "ticket": "FIX.975, FIX.989",
    "state": "settled"
   },
   {
