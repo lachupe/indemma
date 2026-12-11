@@ -97,7 +97,7 @@ static func stand_named(groups: Dictionary[String, Array], room: MapRoomView, ca
 			continue
 		var trial: Dictionary[String, Array] = {}
 		TerrainDressing.stand_tall(trial, kind, place, LONE_TALL.y, yaw)
-		DressingKeepOuts.apply(room, catalogue, trial, TerrainDressing.dressing_roads())
+		DressingKeepOuts.of(room, catalogue, TerrainDressing.dressing_roads()).apply(trial)
 		if (trial.get(kind, []) as Array).is_empty():
 			continue
 		var drop: float = floor_ - float(ground.call(place))

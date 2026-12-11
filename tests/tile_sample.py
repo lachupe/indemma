@@ -41,7 +41,7 @@ def placements():
     for room, kind, own, extra in ((0, 2, 3, 5), (1, 0, 4, 0)):
         n = own + extra
         out.append({"room": room, "kind": kind, "own": own, "extra": extra, "position": rng.uniform([0, 0, 0], [128, 12, 128], (n, 3)),
-                    "yaw": rng.uniform(0, 2 * np.pi, n), "scale": rng.uniform(0.5, 2.0, n), "colour": rng.uniform(0, 1, (n, 3)),
+                    "yaw": rng.uniform(0, 2 * np.pi, n), "scale": rng.uniform(0.5, 2.0, n), "rise": rng.uniform(0.4, 9.0, n), "colour": rng.uniform(0, 1, (n, 3)),
                     "class": rng.integers(0, 4, n), "rank": np.concatenate([np.zeros(own), np.arange(extra)]), "start": rng.uniform(0.05, 0.85, n)})
     return out
 
@@ -76,5 +76,19 @@ def write(folder):
         json.dump(plain(expected), handle)
 
 
+def write_rows(folder, rows_path):
+    with open(rows_path, encoding="utf-8") as handle:
+        given = json.load(handle)
+    groups = [{name: np.asarray(value, float) if isinstance(value, list) else value for name, value in group.items()} for group in given["groups"]]
+    raw = pack.pack_tile({pack.PLACEMENTS: pack.pack_placements(groups)})
+    packed = pack.compress(raw)
+    header = {"tile": pack.TILE, "materials": [], "kinds": given["kinds"],
+              "frames": {"space:rows": {"storeys": {"0": {"0,0": [0, len(packed), len(raw)]}}}}}
+    pack.write_store(os.path.join(folder, "rows.bin"), header, [packed])
+
+
 if __name__ == "__main__":
-    write(sys.argv[1])
+    if len(sys.argv) > 2:
+        write_rows(sys.argv[1], sys.argv[2])
+    else:
+        write(sys.argv[1])

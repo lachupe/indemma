@@ -189,7 +189,7 @@ func decodes_what_python_packed(folder: String) -> void:
 		var where: Array = []
 		for p: Array in want["position"]:
 			where.append_array(p)
-		check(near(flat3(group["position"]), where) and near(group["yaw"], want["yaw"]) and near(group["scale"], want["scale"])
+		check(near(flat3(group["position"]), where) and near(group["yaw"], want["yaw"]) and near(group["scale"], want["scale"]) and near(group["rise"], want["rise"])
 			and near(group["start"], want["start"]) and near(group["rank"], want["rank"], 0.0) and near(group["class"], want["class"], 0.0),
 			"group %d: rows as Python reads them" % k)
 	var worker: Array = []

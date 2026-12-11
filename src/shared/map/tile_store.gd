@@ -23,7 +23,7 @@ const TONE_STEPS: float = 128.0
 const QUANTUM: float = 64.0
 const UV_STEPS: float = 4096.0
 const SCALE_STEPS: float = 4096.0
-const ROW_SCALE_STEPS: float = 32.0
+const ROW_SCALE_STEPS: float = 16.0
 
 var frames: Dictionary = {}
 var owned: Dictionary[String, bool] = {}
@@ -408,29 +408,32 @@ static func placements(raw: PackedByteArray, at: int, end: int, store: TileStore
 	if count != total:
 		_fault(store, "a placements section whose groups do not add up to its rows")
 		return out
-	if at + count * 15 > end:
+	if at + count * 16 > end:
 		_fault(store, "a placements section's rows run past its end")
 		return out
 	var where: PackedVector3Array = row_positions(raw, at, count, base)
 	var yaw: PackedInt32Array = planes(raw, at + count * 6, count, 1)
 	var scale: PackedInt32Array = planes(raw, at + count * 7, count, 1)
-	var colour: PackedColorArray = row_colours(raw, at + count * 8, count)
-	var kind_class: PackedInt32Array = planes(raw, at + count * 11, count, 1)
-	var rank: PackedInt32Array = planes(raw, at + count * 12, count, 2)
-	var start_at: PackedInt32Array = planes(raw, at + count * 14, count, 1)
+	var rise: PackedInt32Array = planes(raw, at + count * 8, count, 1)
+	var colour: PackedColorArray = row_colours(raw, at + count * 9, count)
+	var kind_class: PackedInt32Array = planes(raw, at + count * 12, count, 1)
+	var rank: PackedInt32Array = planes(raw, at + count * 13, count, 2)
+	var start_at: PackedInt32Array = planes(raw, at + count * 15, count, 1)
 	var from: int = 0
 	for head: PackedInt32Array in heads:
 		var to: int = from + head[2] + head[3]
 		var turns := PackedFloat32Array()
 		var sizes := PackedFloat32Array()
+		var rises := PackedFloat32Array()
 		var starts := PackedFloat32Array()
 		var classes := PackedByteArray()
 		for k: int in range(from, to):
 			turns.append(yaw[k] / 256.0 * TAU)
 			sizes.append(pow(2.0, (scale[k] - 128) / ROW_SCALE_STEPS))
+			rises.append(pow(2.0, (rise[k] - 128) / ROW_SCALE_STEPS))
 			starts.append(start_at[k] / 255.0)
 			classes.append(kind_class[k])
 		out.append({"room": head[0], "kind": head[1], "own": head[2], "extra": head[3], "position": where.slice(from, to), "yaw": turns,
-			"scale": sizes, "colour": colour.slice(from, to), "class": classes, "rank": rank.slice(from, to), "start": starts})
+			"scale": sizes, "rise": rises, "colour": colour.slice(from, to), "class": classes, "rank": rank.slice(from, to), "start": starts})
 		from = to
 	return out

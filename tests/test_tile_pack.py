@@ -69,7 +69,8 @@ class RoundTrip(unittest.TestCase):
         for given, got in zip(groups, back):
             self.assertLessEqual(np.abs(got["position"] - given["position"]).max(), STEP)
             self.assertLessEqual(angle(got["yaw"], given["yaw"]).max(), np.pi / 256 + 1e-6)
-            self.assertLessEqual(np.abs(np.log2(got["scale"]) - np.log2(given["scale"])).max(), 0.5 / pack.ROW_SCALE_STEPS + 1e-6)
+            for name in ("scale", "rise"):
+                self.assertLessEqual(np.abs(np.log2(got[name]) - np.log2(given[name])).max(), 0.5 / pack.ROW_SCALE_STEPS + 1e-6)
             self.assertTrue((got["class"] == given["class"]).all() and (got["rank"] == given["rank"]).all())
             self.assertLessEqual(np.abs(got["start"] - given["start"]).max(), 0.5 / 255 + 1e-6)
 

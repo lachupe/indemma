@@ -3275,7 +3275,8 @@
    "readers": [
     "src/runtime/rooms/piece_placer.gd",
     "src/runtime/world/map_filler.gd",
-    "src/runtime/world/cover_clutter.gd"
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/rooms/dressing_rows.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -3294,7 +3295,7 @@
    "record": "",
    "readers": [
     "src/runtime/rooms/terrain_dressing.gd",
-    "src/runtime/rooms/dial_ranks.gd",
+    "src/runtime/rooms/dressing_plan.gd",
     "src/runtime/rooms/canopy_wood.gd",
     "src/runtime/rooms/piece_placer.gd"
    ],
@@ -3330,6 +3331,56 @@
     "tests/distance_dial_smoke.gd"
    ],
    "drawn_check": "tests/active_area_smoke.gd check_dressing() (no own or extra piece taller than ActiveArea.LOW on a room's walking area, none at all on a way)",
+   "ticket": "PERF.36",
+   "state": "settled"
+  },
+  {
+   "id": "room.dressing_rows",
+   "sees": "where each tree, rock, shrub and grass piece of a room stands, its size, turn, colour, distance-dial class, rank and start: placed once for the richest preset (the room's own pieces, then the extra ranks), each on the ground under it; a preset shows the own rows and a prefix of the extras",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/dressing_plan.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/dressing_rows.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/world/dial_follow.gd",
+    "bake/tiles/pack.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "settle_on_ground\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (the ground under a piece is in its row)"
+    },
+    {
+     "pattern": "DialRanks\\.extras\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (extra ranks are placed by DressingPlan only)"
+    },
+    {
+     "pattern": "set_instance_(transform|color|custom_data)\\(",
+     "paths": [
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/rooms/dressing_job.gd",
+      "src/runtime/rooms/dressing_plan.gd"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/rooms/terrain_dressing.gd"
+     ],
+     "removed_by": "PERF.36 slice 2b (a room's dressing batches take their rows as one buffer; the cave pieces, webs and eyes still set instances one by one)"
+    }
+   ],
+   "guards": [
+    "tests/dressing_rows_smoke.gd",
+    "tests/distance_dial_smoke.gd",
+    "tests/active_area_smoke.gd"
+   ],
+   "drawn_check": "tests/dressing_rows_smoke.gd check_laid() (each dressing batch draws exactly the rows DressingPlan made, own then the laid prefix; the rows packed by bake/tiles/pack.py read back the same)",
    "ticket": "PERF.36",
    "state": "settled"
   },

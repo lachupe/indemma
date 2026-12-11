@@ -56,6 +56,10 @@ func enter(view: MapRoomView) -> void:
 	deferring = true
 	_collecting = _open[view.get_instance_id()]
 
+func open_jobs(view: MapRoomView) -> Array[PlanJob]:
+	var none: Array[PlanJob] = []
+	return (_open.get(view.get_instance_id(), {}) as Dictionary).get("jobs", none)
+
 func leave() -> void:
 	deferring = false
 	_collecting = {}
@@ -383,4 +387,5 @@ static func warm() -> float:
 	sum += DrawnGround.room_deferred_at([hills, uncut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += DrawnGround.room_deferred_at([hills, cut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += RoomBorders.warm_sites()
+	sum += DressingPlan.warm()
 	return sum

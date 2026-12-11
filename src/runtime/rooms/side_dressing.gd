@@ -5,26 +5,25 @@ extends RefCounted
 ## band pieces (edge_band(): grass tufts toward open ground and along a verge, the brush's bushes, a bank's reeds); an open room stands a few of
 ## the wood's trees and bushes over the line (spill()). State is set by begin() and cleared by end() inside TerrainDressing.build_details().
 
-## Starts a room's dressing: reads the cover at its soft sides (null where none, or for a terrain that takes no border).
 static func begin(catalogue: MapCatalogue, id: String, border: bool) -> void:
-	_edge = SideFalloff.room_of(catalogue, id) if border else null
+	_wood = Wood.new()
+	_wood.edge = SideFalloff.room_of(catalogue, id) if border else null
 
-## Lays the room's band at its own soft sides and its spill (open ground beside a wood) into `groups`.
+static func state() -> Wood:
+	return _wood
+
 static func dress(groups: Dictionary[String, Array], room: MapRoomView, catalogue: MapCatalogue) -> void:
-	if _edge == null:
+	if _wood.edge == null:
 		return
 	var edge_rng := RandomNumberGenerator.new()
 	edge_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":side-edge-v1").hash()
-	if _edge.band:
+	if _wood.edge.band:
 		edge_band(groups, room, edge_rng)
-	if _edge.facing != 0 and room.terrain in SPILL_TERRAINS:
+	if _wood.edge.facing != 0 and room.terrain in SPILL_TERRAINS:
 		spill(groups, room, edge_rng)
 
 static func end() -> void:
-	_edge = null
-	_wood.spill_kinds.clear()
-	_wood.gaps.clear()
-	_wood.closed.clear()
+	_wood = Wood.new()
 
 ## FEAT.320, a wood reads its sides (the user, 2026-11-19, in Mirkwood: "It is VERY hard to understand where the edges of the room are,
 ## which exits are open and which are not"). The same per-side rule as the soft sides above, for a wood's sides toward its own woods: the
@@ -39,8 +38,38 @@ static func end() -> void:
 class Wood:
 	var gaps: Array[PackedVector2Array] = []
 	var closed: Array[int] = []
-	## The open room's kinds spill() stood (build_details() clears them with _edge).
 	var spill_kinds: Dictionary = {}
+	var edge: SideFalloff.Room = null
+
+	func in_gap(kind: String, point: Vector3) -> bool:
+		if gaps.is_empty() or not SideDressing.thins(kind):
+			return false
+		var reach: float = GAP_TREE if NatureKit.is_tree(kind) or kind.begins_with("tree") else GAP_LOW
+		var at := Vector2(point.x, point.z)
+		var tree: bool = reach == GAP_TREE
+		for gap: PackedVector2Array in gaps:
+			var near: Vector2 = Geometry2D.get_closest_point_to_segment(at, gap[0], gap[1])
+			var gone: float = reach
+			if tree and gap[0].distance_to(near) >= OUTER_FROM * gap[0].distance_to(gap[1]) \
+					and ValueHash.cell(roundi(point.x * 100.0), roundi(point.z * 100.0), 30617) < OUTER_TREES:
+				gone = GAP_TREE_OUTER
+			if near.distance_to(at) < gone:
+				return true
+		return false
+
+	func keeps(kind: String, point: Vector3) -> bool:
+		if in_gap(kind, point):
+			return false
+		if edge == null or not edge.band or not SideDressing.thins(kind):
+			return true
+		var at: Array = edge.edge_at(point)
+		if float(at[0]) <= 0.0 or SideDressing.band_piece(kind, int(at[1])):
+			return true
+		var tree: bool = NatureKit.is_tree(kind) or kind.begins_with("tree")
+		return ValueHash.cell(roundi(point.x * 100.0), roundi(point.z * 100.0), 30616) < SideFalloff.keep(at[0], at[1], tree)
+
+	func spilled(kind: String) -> bool:
+		return spill_kinds.has(kind)
 static var _wood := Wood.new()
 const GAP_TREE: float = 1.6
 const GAP_LOW: float = 0.9
@@ -90,23 +119,6 @@ static func closed_spots(rng: RandomNumberGenerator) -> Array[Vector3]:
 					spots.append(normal * (depth + rng.randf_range(-0.4, 0.4)) + along * (step + rng.randf_range(-0.4, 0.4)))
 	return spots
 
-## Whether a piece of `kind` at room-local `point` stands in an open side's gap (wood_sides()): a tree by its trunk, GAP_TREE; else GAP_LOW.
-static func in_gap(kind: String, point: Vector3) -> bool:
-	if _wood.gaps.is_empty() or not thins(kind):
-		return false
-	var reach: float = GAP_TREE if NatureKit.is_tree(kind) or kind.begins_with("tree") else GAP_LOW
-	var at := Vector2(point.x, point.z)
-	var tree: bool = reach == GAP_TREE
-	for gap: PackedVector2Array in _wood.gaps:
-		var near: Vector2 = Geometry2D.get_closest_point_to_segment(at, gap[0], gap[1])
-		var gone: float = reach
-		if tree and gap[0].distance_to(near) >= OUTER_FROM * gap[0].distance_to(gap[1]) \
-				and ValueHash.cell(roundi(point.x * 100.0), roundi(point.z * 100.0), 30617) < OUTER_TREES:
-			gone = GAP_TREE_OUTER
-		if near.distance_to(at) < gone:
-			return true
-	return false
-
 ## A closed side's band (wood_sides()): for each closed side, `trunks` close trunks drawn by `stand` (Callable (point: Vector3) -> void,
 ## the wood's own tree: a dark wood's tall one, an ordinary wood's of its kind), thickets of `under`, and a fallen trunk lying along it.
 static func band(groups: Dictionary[String, Array], room: MapRoomView, rng: RandomNumberGenerator, trunks: Vector2i, stand: Callable,
@@ -146,9 +158,6 @@ static func lining(groups: Dictionary[String, Array], room: MapRoomView, rng: Ra
 				continue
 			TerrainDressing.plant(groups, str(under[rng.randi() % under.size()]), point, rng.randf_range(0.5, 0.8), rng.randf_range(0.0, TAU))
 
-## The cover as the room build_details() is dressing sees it at its soft sides (SideFalloff.room_of()), null where none: main thread,
-## set and read inside build_details(), like _dressing_room.
-static var _edge: SideFalloff.Room = null
 ## The open grounds that stand a wood's trees and bushes over the line (cover_stage.py EDGE_ACROSS's open kind).
 const SPILL_TERRAINS: Array[String] = ["FIELD", "HILLS"]
 ## A soft side's spill: trees and bushes each side, how far into the open room they stand (units from the line), and how many grass
@@ -166,24 +175,6 @@ const BAND_PIECES: Array = [["tufts", 0.34, 0.34], ["tufts", 0.34, 0.34], ["brus
 static func thins(kind: String) -> bool:
 	return not NatureKit.is_rock(kind) and not kind in NatureKit.UNDERGROWTH["tufts"] and not kind in NatureKit.UNDERGROWTH["stones"]
 
-## Whether a wood's piece at room-local `point` stands: never in an open side's gap (in_gap(), FEAT.320), and by the pull of its soft
-## sides: by SideFalloff.keep(), against the point's own hash (the same piece at the same point always, the dial's far ranks too).
-static func keeps(kind: String, point: Vector3) -> bool:
-	if in_gap(kind, point):
-		return false
-	if _edge == null or not _edge.band or not thins(kind):
-		return true
-	var edge: Array = _edge.edge_at(point)
-	if float(edge[0]) <= 0.0 or band_piece(kind, int(edge[1])):
-		return true
-	var tree: bool = NatureKit.is_tree(kind) or kind.begins_with("tree")
-	return ValueHash.cell(roundi(point.x * 100.0), roundi(point.z * 100.0), 30616) < SideFalloff.keep(edge[0], edge[1], tree)
-
-## Whether `kind` is a piece only the spill stood in this room: it takes no extra ranks on the dial (DialRanks.extras()), which would
-## put its copies elsewhere in the room and count the spill again.
-static func spilled(kind: String) -> bool:
-	return _wood.spill_kinds.has(kind)
-
 ## Whether `kind` is a band piece of edge kind `edge` (BAND_PIECES): the band's own pieces never thin by it.
 static func band_piece(kind: String, edge: int) -> bool:
 	var piece: Array = BAND_PIECES[clampi(edge, 0, BAND_PIECES.size() - 1)]
@@ -194,7 +185,7 @@ static func band_piece(kind: String, edge: int) -> bool:
 static func edge_band(groups: Dictionary[String, Array], room: MapRoomView, rng: RandomNumberGenerator) -> void:
 	for i: int in range(EDGE_DRAWS):
 		var point := Vector3(rng.randf_range(-7.6, 7.6), 0.0, rng.randf_range(-7.6, 7.6))
-		var edge: Array = _edge.edge_at(point)
+		var edge: Array = _wood.edge.edge_at(point)
 		var piece: Array = BAND_PIECES[clampi(int(edge[1]), 0, BAND_PIECES.size() - 1)]
 		if rng.randf() >= float(edge[0]) * float(piece[2]) or RoomExits.in_stairwell(room, point, 0.3):
 			continue
@@ -206,7 +197,7 @@ static func spill(groups: Dictionary[String, Array], room: MapRoomView, rng: Ran
 	var trees: Array = NatureKit.trial_trees(room.id, 0, NatureKit.TREES[NatureKit.FOREST_TREES[0]], room.tree_mood, room.region, room.tree_species)
 	var bushes: Array = NatureKit.UNDERGROWTH["shrubs"]
 	for side: int in range(4):
-		if ((_edge.facing >> side) & 1) == 0:
+		if ((_wood.edge.facing >> side) & 1) == 0:
 			continue
 		var count: int = rng.randi_range(SPILL_TREES.x, SPILL_TREES.y)
 		var total: int = count + rng.randi_range(SPILL_BUSHES.x, SPILL_BUSHES.y)

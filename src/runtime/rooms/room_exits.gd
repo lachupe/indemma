@@ -462,6 +462,10 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 const WAY_APPROACH: float = 2.0
 
 static func in_stairwell(view: MapRoomView, point: Vector3, radius: float) -> bool:
+	return in_wells(stairwells(view), point, radius)
+
+static func stairwells(view: MapRoomView) -> Array[Rect2]:
+	var out: Array[Rect2] = []
 	for direction: String in view.vertical_exits:
 		var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 		if anchor.is_empty():
@@ -471,9 +475,12 @@ static func in_stairwell(view: MapRoomView, point: Vector3, radius: float) -> bo
 			var normal: Vector3 = RectIndex.side_normal(int(anchor["border"]))
 			var inward: Vector2 = -Vector2(normal.x, normal.z) * WAY_APPROACH
 			well = well.merge(Rect2(well.position + inward, well.size))
-		if well.grow(radius).has_point(Vector2(point.x, point.z)):
-			return true
-	for rect: Rect2 in view.kept_clear:
+		out.append(well)
+	out.append_array(view.kept_clear)
+	return out
+
+static func in_wells(wells: Array[Rect2], point: Vector3, radius: float) -> bool:
+	for rect: Rect2 in wells:
 		if rect.grow(radius).has_point(Vector2(point.x, point.z)):
 			return true
 	return false

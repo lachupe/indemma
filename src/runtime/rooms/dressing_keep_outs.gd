@@ -1,7 +1,23 @@
 class_name DressingKeepOuts
 extends RefCounted
 
-static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], roads: Dictionary) -> void:
+var roads: Dictionary = {}
+var kept_clear: Array[Rect2] = []
+var cut: Array[Rect2] = []
+var middle := Vector2.ZERO
+var cliffs: Array = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+
+static func of(room: MapRoomView, catalogue: MapCatalogue, room_roads: Dictionary) -> DressingKeepOuts:
+	var out := DressingKeepOuts.new()
+	out.roads = room_roads
+	out.kept_clear = room.kept_clear.duplicate()
+	out.middle = catalogue.layout.centre_of(room.id)
+	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
+		out.cut = FootRead.cut_feet_near(catalogue.layout, catalogue.layout.cell_of(room.id))
+	out.cliffs = RoomFaces.cliff_facts(room, catalogue)
+	return out
+
+func apply(groups: Dictionary[String, Array]) -> void:
 	if not roads.is_empty():
 		for group: String in groups:
 			if group in TerrainDressing.GROUND_PIECES:
@@ -9,33 +25,26 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 			var tree: bool = group.begins_with("tree") or NatureKit.is_kit_tree(group)
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				return MapTerrain.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
-	if not room.kept_clear.is_empty():
-		var kept: Array[Rect2] = room.kept_clear
+	if not kept_clear.is_empty():
 		for group: String in groups:
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				var at: Transform3D = pose
 				var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT)
-				for rect: Rect2 in kept:
+				for rect: Rect2 in kept_clear:
 					if rect.grow(reach).has_point(Vector2(at.origin.x, at.origin.z)):
 						return false
 				return true)
-	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
-		var home: Vector3i = catalogue.layout.cell_of(room.id)
-		var middle: Vector2 = catalogue.layout.centre_of(room.id)
-		var cut: Array[Rect2] = FootRead.cut_feet_near(catalogue.layout, home)
-		if not cut.is_empty():
-			for group: String in groups:
-				groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
-					var at: Transform3D = pose
-					var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT) / Grid.SIZE
-					var point := Vector2(middle.x + at.origin.x / Grid.SIZE, middle.y - at.origin.z / Grid.SIZE)
-					for foot: Rect2 in cut:
-						if foot.grow(reach).has_point(point):
-							return false
-					return true)
-	var cliffs: Array = RoomFaces.cliff_facts(room, catalogue)
+	if not cut.is_empty():
+		for group: String in groups:
+			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
+				var at: Transform3D = pose
+				var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT) / Grid.SIZE
+				var point := Vector2(middle.x + at.origin.x / Grid.SIZE, middle.y - at.origin.z / Grid.SIZE)
+				for foot: Rect2 in cut:
+					if foot.grow(reach).has_point(point):
+						return false
+				return true)
 	if cliffs[0] != Vector4.ZERO or cliffs[2] != Vector4.ZERO:
-		var middle: Vector2 = catalogue.layout.centre_of(room.id)
 		for group: String in groups:
 			var reach: float = 1.0 if group in TerrainDressing.GROUND_PIECES else 0.3
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:

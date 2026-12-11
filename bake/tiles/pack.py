@@ -14,7 +14,7 @@ QUANTUM = 64
 TONE_STEPS = 128.0
 UV_STEPS = 4096.0
 SCALE_STEPS = 4096.0
-ROW_SCALE_STEPS = 32.0
+ROW_SCALE_STEPS = 16.0
 LEVEL = 19
 NO_ROOM = 0xFFFF
 MOST_LAYERS = 8
@@ -224,14 +224,15 @@ def pack_placements(groups):
     for group in groups:
         out += GROUP_HEAD.pack(group["room"], group["kind"], group["own"], group["extra"])
     joined = {name: np.concatenate([np.asarray(g[name], float).reshape(g["own"] + g["extra"], -1) for g in groups]) if groups else np.zeros((0, 1))
-              for name in ("position", "yaw", "scale", "colour", "class", "rank", "start")}
+              for name in ("position", "yaw", "scale", "rise", "colour", "class", "rank", "start")}
     q, base = _position(joined["position"])
     count = len(q)
     out += ROWS_HEAD.pack(count, *[int(b) for b in base])
     for axis in range(3):
         out += _planes(q[:, axis], 2)
     out += _planes(np.rint((joined["yaw"].ravel() % (2 * np.pi)) / (2 * np.pi) * 256).astype(np.int64) & 0xFF, 1)
-    out += _planes(np.clip(np.rint(np.log2(np.maximum(joined["scale"].ravel(), 1e-6)) * ROW_SCALE_STEPS) + 128, 0, 255).astype(np.int64), 1)
+    for name in ("scale", "rise"):
+        out += _planes(np.clip(np.rint(np.log2(np.maximum(joined[name].ravel(), 1e-6)) * ROW_SCALE_STEPS) + 128, 0, 255).astype(np.int64), 1)
     colour = _byte(joined["colour"], 255.0).reshape(-1, 3) if count else np.zeros((0, 3), np.int64)
     for channel in range(3):
         out += _planes(colour[:, channel], 1)
@@ -250,6 +251,7 @@ def unpack_placements(body):
     position = (np.stack([read.planes(count, 2) for _ in range(3)], axis=1) + [bx, by, bz]) / QUANTUM
     yaw = read.planes(count, 1) / 256.0 * 2 * np.pi
     scale = np.exp2((read.planes(count, 1) - 128) / ROW_SCALE_STEPS)
+    rise = np.exp2((read.planes(count, 1) - 128) / ROW_SCALE_STEPS)
     colour = np.stack([read.planes(count, 1) for _ in range(3)], axis=1) / 255.0
     kind_class = read.planes(count, 1)
     rank = read.planes(count, 2)
@@ -258,7 +260,7 @@ def unpack_placements(body):
     for room, kind, own, extra in heads:
         end = at + own + extra
         groups.append({"room": room, "kind": kind, "own": own, "extra": extra, "position": position[at:end], "yaw": yaw[at:end],
-                       "scale": scale[at:end], "colour": colour[at:end], "class": kind_class[at:end], "rank": rank[at:end], "start": start[at:end]})
+                       "scale": scale[at:end], "rise": rise[at:end], "colour": colour[at:end], "class": kind_class[at:end], "rank": rank[at:end], "start": start[at:end]})
         at = end
     return groups
 
