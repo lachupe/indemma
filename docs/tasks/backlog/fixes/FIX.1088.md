@@ -1,11 +1,12 @@
 ---
 id: "FIX.1088"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 variance_smoke"
 ---
 
 # FIX.1088 — variance_smoke measures an unbaked map: it loads the map and layers by hand, so no baked looks or grounds; opened as the game opens it, 9 checks go red

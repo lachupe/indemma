@@ -1,15 +1,14 @@
 ---
 id: "FIX.725"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.795"
 landed: "79f450773333 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "470966baa114 2026-12-11 door_ways_down_smoke,stairs_smoke"
 ---
 
 # FIX.725 — stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)

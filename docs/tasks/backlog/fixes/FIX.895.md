@@ -1,11 +1,12 @@
 ---
 id: "FIX.895"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 terrain_smoke"
 ---
 
 # FIX.895 — terrain_smoke R2c red on main: one cell of the surface mask is not its room's (after bake1204; FIX.807's decks a suspect)
