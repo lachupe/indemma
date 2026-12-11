@@ -28,16 +28,13 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 ## Map edits and presentation checks
 
-- [MAPEDIT.415](docs/tasks/backlog/mapedits/MAPEDIT.415.md) this should be a hill! and western room should have a "drawn on its western side (open, P1)
 - [MAPEDIT.753](docs/tasks/backlog/mapedits/MAPEDIT.753.md) There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed (open, P1)
-- [MAPEDIT.770](docs/tasks/backlog/mapedits/MAPEDIT.770.md) south exit here is blocked (open, P1)
 - [MAPEDIT.840](docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its place is right (open, P1)
 - [MAPEDIT.903](docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1)
 - [MAPEDIT.942](docs/tasks/backlog/mapedits/MAPEDIT.942.md) this fissure became a way too deep canyon and the bridge over it disappeared. Also the trail from no (open, P1)
 - [MAPEDIT.959](docs/tasks/backlog/mapedits/MAPEDIT.959.md) this room has mountain spike to the north. remove it. it even covers the exit n (open, P1)
 - [MAPEDIT.1052](docs/tasks/backlog/mapedits/MAPEDIT.1052.md) likely can be an instance too (open, P1)
 - [MAPEDIT.1062](docs/tasks/backlog/mapedits/MAPEDIT.1062.md) west is not covered anyhow. there is just this ancienttrees exit and the rest is open (open, P1)
-- [MAPEDIT.1096](docs/tasks/backlog/mapedits/MAPEDIT.1096.md) barricade to the west (open, P1)
 - [MAPEDIT.1100](docs/tasks/backlog/mapedits/MAPEDIT.1100.md) place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance (open, P1)
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
 - [MAPEDIT.1139](docs/tasks/backlog/mapedits/MAPEDIT.1139.md) this room may be place normally and scaled ok. as it is (open, P1)
@@ -48,7 +45,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1224](docs/tasks/backlog/mapedits/MAPEDIT.1224.md) this 3 rooms -> instance (open, P1)
 - [MAPEDIT.1231](docs/tasks/backlog/mapedits/MAPEDIT.1231.md) the entrance east does not touch the wall (open, P1)
 - [MAPEDIT.1233](docs/tasks/backlog/mapedits/MAPEDIT.1233.md) landing takes too much space, looks like a bridge. Or may be thats ok (open, P1)
-- [MAPEDIT.1240](docs/tasks/backlog/mapedits/MAPEDIT.1240.md) i end up standing in the boulder here, on the edge, but still (open, P1)
 - [MAPEDIT.1244](docs/tasks/backlog/mapedits/MAPEDIT.1244.md) the door of the southern model stands like 1m in front of the house (open, P1)
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
@@ -73,8 +69,12 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- … 90 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
+- [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
+- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
+- [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
+- … 86 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3229 records; blocked=7; done=1528; needs-decision=8; needs-review=8; needs-verification=159; open=1322; parked=19; superseded=178.
+Accounting: 3229 records; blocked=7; done=1531; needs-decision=8; needs-review=8; needs-verification=167; open=1302; parked=19; superseded=187.

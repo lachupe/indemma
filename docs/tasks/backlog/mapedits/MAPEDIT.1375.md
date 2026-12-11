@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1375"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -122,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1375.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 8554 Mountain Stream, west side: a hand rock side line (data/overlays/sides_hand.json, the gorge line of MAPEDIT.322 lists 8554 west) is on main. Take a picture of 8554 looking west.
