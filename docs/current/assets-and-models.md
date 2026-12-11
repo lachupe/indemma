@@ -17,7 +17,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/store_paths.py` | Where the store, its job folders, downloads and the map are on this machine; the path records |
 | `tools/worktree_setup.sh` | Readies a worktree: import cache, `store.sh pull --local` (the town pack included), native libraries |
 | `tools/install-town-pack.sh` | The town pack's new downloads into the store's emaceart pack |
-| `src/runtime/rooms/cave_kit.gd`, `src/runtime/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | Semantic pieces: room code asks for a wall or a conifer, never a file |
+| `src/runtime/rooms/cave_kit.gd`, `src/shared/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | Semantic pieces: room code asks for a wall or a conifer, never a file |
 | `bake/rooms/wall_kit_rule.gd` | Wall kits: who built a room's walls and which kit's pieces stand in |
 | `data/props/imported_pieces.json` | Pieces installed from Meshy kits, read beside `NatureKit.PIECES` |
 | `src/runtime/data/creature_catalogue.gd`, `data/creature_catalogue.json` | Name words → archetype → models found under `assets/creatures` |
@@ -106,7 +106,7 @@ Room code never names a model file. It asks a kit for a semantic piece and the k
 replacing a pack is a change in one place:
 - `CaveKit` (`src/runtime/rooms/cave_kit.gd`): walls, corners, gates from `assets/cavekit` and `assets/dungeonkit`; a room's
   `masonry` picks the family. Pieces are open-topped and tinted towards the room's ground colour.
-- `NatureKit` (`src/runtime/rooms/nature_kit.gd`): `PIECES` maps a name (`tree_conifer`, `boulder`, `stump`) to pack, file
+- `NatureKit` (`src/shared/rooms/nature_kit.gd`): `PIECES` maps a name (`tree_conifer`, `boulder`, `stump`) to pack, file
   and native width and height; `ROOT` is `res://assets/nature/<pack>/<file>.glb`. Each pack keeps its own folder
   because each ships its own colour map. `entry_of()` reads `data/props/imported_pieces.json` beside `PIECES`
   (`PIECES` wins a clash). The bush roles (`plant`, `bush`, `bush_small`, `bush_large`, `bush_triangle` and more) are the

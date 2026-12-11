@@ -479,20 +479,18 @@ static func trial_on() -> bool:
 	return OS.get_environment(TREE_TRIAL_ENV) != "0"
 
 static func tree_trial() -> Dictionary:
-	if not ResourceLoader.exists(TREE_TRIAL_PATH):
+	var read: Variant = JsonFile.fixed(TREE_TRIAL_PATH)
+	if not read is Dictionary:
 		return {}
-	var file: JSON = load(TREE_TRIAL_PATH) as JSON
-	if file == null or not file.data is Dictionary:
-		return {}
-	var data: Dictionary = file.data
+	var data: Dictionary = read
 	return data if trial_on() else {}
 
 static func trial_wood_names() -> PackedStringArray:
-	var file: JSON = load(TREE_TRIAL_PATH) as JSON if ResourceLoader.exists(TREE_TRIAL_PATH) else null
+	var read: Variant = JsonFile.fixed(TREE_TRIAL_PATH)
 	var names := PackedStringArray()
-	if file == null or not file.data is Dictionary:
+	if not read is Dictionary:
 		return names
-	var data: Dictionary = file.data
+	var data: Dictionary = read
 	names.append(str(data.get("wood", "Chetwood")).get_slice(",", 0))
 	for name: String in data.get("woods", {}):
 		names.append(name.capitalize())

@@ -25,7 +25,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/world/room_occupants.gd` (+ `_floor`, `_crowd`, `_fight`, `_party`, `_bodies`, `_departure`, `_hints`) | `RoomOccupants`: the room's people around the player |
 | `src/runtime/features/container_view.gd` | Containers from MUME's live object list (`MMapper.Room.Contents`) |
 | `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse (never its evidence: that is the room's details', ADR 0226) |
-| `src/runtime/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
+| `src/shared/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
 | `data/overlays/readings.json`, `data/overlays/props.json.gz`, `data/overlays/regions.json` | Shipped layers: hand readings, the props layer (FEAT.126), region accents |
 | `tools/bake_props.gd` | The props bake's word dump (`--dump`): what the word rules say of every room, an input of `props_bake.py` |
 | `tools/props_bake.py` (`tools/props_bake.sh`), `tools/props_census.py` | The props bake: decides every room's props from its reading and writes `data/overlays/props.json.gz`, which the client draws (FEAT.126 stage 3); counts of props over a map |
