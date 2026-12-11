@@ -5,16 +5,17 @@ class OrderReader:
 	extends KitLoad.Reader
 
 	var asked: Array[String] = []
+	var done: bool = false
 
 	func ask(resolved: String) -> bool:
 		asked.append(resolved)
 		return true
 
 	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
-		return ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
-	func take(_resolved: String) -> Resource:
-		return null
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
 
 func run() -> void:
 	var paths: Array[String] = kit_paths()
@@ -27,6 +28,7 @@ func run() -> void:
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
 	rooms_before_the_kit(paths, reader)
+	reader.done = true
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
