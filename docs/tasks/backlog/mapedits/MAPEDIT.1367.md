@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1367.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: raise the river a bit. Direction: the Bruinen sits higher in Rivendell's gorge so the city and its bridge read from outside; start with a hand height line near 7491 and judge it on a picture.
