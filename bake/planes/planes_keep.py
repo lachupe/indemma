@@ -414,7 +414,4 @@ class PieceKeep:
 
 
 def outcome_bytes(rep, res):
-    """A solved tile's outcome as its piece's bytes: its report without the seconds it took (`timing`: the clock, not the outcome) and
-    its result, pickled and compressed."""
-    rep = {k: v for k, v in rep.items() if k != "timing"}
     return zlib.compress(pickle.dumps(("solved", rep, res), protocol=pickle.HIGHEST_PROTOCOL), 1)

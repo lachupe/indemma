@@ -70,7 +70,7 @@ SCHEMA, TILE = 1, 64.0
 ENCLOSURE_BAND = 3.2
 FILL_H = 1.15
 WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
-MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "recess", "step", "cobble",
+MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "step", "cobble",
           "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "block",
           "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")

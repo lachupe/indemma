@@ -101,3 +101,14 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open as before,
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer 2026-12-11
+
+The question (asked in the session, not on the acceptance page): which hills, the High Ridge 5716, the slope 5721, the land north over the tunnels 5719, or the temple's hill?
+The user's words:
+
+> The hills currently north and north east and east of the temple model (the one i saw before the bake)
+>
+> right now (before your changes) the temple is sitting in a valley and the hills around are at least too high. I think they are actuall the hills the temple stands on
+
+So: the hills round the temple's cell (325,-74) to its north (Withered Forest 5703, whose south side the bake raises 10 as "an almost vertical side of a hill rises before you"), north-east (Edge of the Forest 5719) and east (On the Ridge of Hills 5718) are the temple's own hill, not a ridge over it. The temple now stands on the hill of Among the Ruins 5705 at 8.4 (branch mapedit/east-temple-1210, a hand's ground room); the land round it must come down to that hill, never rise over the temple. Next: after that branch's bake, look from 5703 and 5718 and cap what still stands over the temple's level (the 5703 south face's rise of 10, LH.67).

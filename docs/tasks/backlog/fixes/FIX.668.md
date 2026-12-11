@@ -74,3 +74,7 @@ The user's words (tools/accept.py, 2026-11-28-1321.json):
 > Room 9904, haus north sits on a green platform. May be because its a miniature it is still broken
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/houses-a3 gone (2026-12-01); back to the open pool.
+
+Note 2026-12-10 (fix/terrain-under-models, FIX.998): under a house model whose rooms are plates (a miniature with a cellar, not
+on the land), the land is now drawn while the body is outside (it was cut and nothing drew); the pad rule here (house_floor) is
+unchanged.

@@ -3,16 +3,15 @@ import json
 import os
 
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared.gzip_io import gzip_writer
 
 
 def write_gz(path, data):
     """The layer in overlay_layer's canonical text, gzipped (level 9, no name or time in the header: the same inputs give the
     same bytes), through a temporary file and an atomic replace."""
-    import gzip
     temporary = path + '.tmp'
-    with open(temporary, 'wb') as raw:
-        with gzip.GzipFile(filename='', mode='wb', fileobj=raw, compresslevel=9, mtime=0) as z:
-            z.write(overlay_layer.text(data).encode('utf-8'))
+    with gzip_writer(temporary, 'wt') as handle:
+        handle.write(overlay_layer.text(data))
     os.replace(temporary, path)
 
 

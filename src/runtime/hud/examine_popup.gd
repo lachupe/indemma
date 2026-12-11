@@ -5,15 +5,6 @@ extends Control
 # popup, which does not block hotkeys etc. Popup should show the condition and equipment, maybe also the short desc.
 # Only if I trigger it, not capture mode. Log may skip this."
 #
-# When the player examines a figure of the room himself -- Examine on its card or in the room menu
-# (ThingCard.take_figure()), or `exa`/`examine <word>` typed on the command line (SessionController.run_line()) --
-# and MUME's reply has come (ExamineCapture.replied, up to its prompt), a small card stands at the top right of the
-# world's part of the screen: the figure's name, its line in the room (Room.Chars' `desc`), the condition line of
-# the reply and what MMapper.Char.Equipment {owner} listed it as using (slot, art and name). Only the player's own
-# examine: the collector's looks, the quiet reads and every other command the client sends itself go out by
-# send_to_mume() without passing here, and are never shown. Capture mode (LiveCapture) only writes down and is not
-# asked.
-#
 # FEAT.58 step 1 (the user, 2026-10-17): it is now the details dialog. A right-click on a figure
 # (RoomMenu.show_room_context() -> ThingCard.examine_dialog()) sends the examine and opens it at once, at a fixed spot
 # beside the room info panel (Hud.dialog_region(), never over the panel), one dialog reused for the next figure. Left:
@@ -39,9 +30,6 @@ extends Control
 # keeper verbs (SubjectVerbs.mount(), through ThingCard.figure_verbs()).
 #
 # It takes no keys: nothing in it can hold the focus, so hotkeys and the command line work as before.
-#
-# Text: MUME's reply is parsed by MMapper; here only the condition is taken from the reply as the capture hands it
-# (the last line before "<Name> is using:", or the reply's last line). The items are MMapper's.
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 
@@ -172,11 +160,9 @@ class TipRow extends HBoxContainer:
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		return tip.call() if tip.is_valid() else null
 
-## The player's examines waiting for MUME's reply, oldest first: {command, id, name, short, room, at}.
 var _mine: Array[Dictionary] = []
-## The command being sent by send_examine() this moment, for the capture's resolver.
 var _sending: String = ""
-## MMapper.Char.Equipment of others while an examine of the player's waits, by owner (lower case).
+var _quiet_examines: int = 0
 var _gear: Dictionary = {}
 var _room: String = ""
 var _capture: ExamineCapture = null
@@ -316,20 +302,52 @@ func watch(capture: ExamineCapture) -> void:
 	capture.replied.connect(on_replied)
 	capture.given_up.connect(on_given_up)
 
-## Sends `command`, the player's own examine of the figure `id` of the room, by `send` (a send_to_mume() that says
-## whether it went); MUME's reply will bring the card up. Says whether it went.
-func send_examine(command: String, id: int, send: Callable) -> bool:
-	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
-	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
+func send_typed_examine(command: String, id: int, send: Callable) -> bool:
+	var asked: Dictionary = figure_request(id)
 	_sending = command.strip_edges()
 	var went: bool = bool(send.call(command))
 	_sending = ""
-	if not went or mob.is_empty():
-		return went
-	expire()
-	_mine.append({"command": command.strip_edges(), "id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(),
-		"room": ctx.body.room() if ctx != null else "", "at": Time.get_ticks_msec()})
+	if went and not asked.is_empty():
+		expire()
+		asked["command"] = command.strip_edges()
+		asked["at"] = Time.get_ticks_msec()
+		_mine.append(asked)
 	return went
+
+func figure_request(id: int) -> Dictionary:
+	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
+	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
+	if mob.is_empty():
+		return {}
+	return {"id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(), "room": ctx.body.room()}
+
+func request_examine(command: String, id: int) -> bool:
+	var asked: Dictionary = figure_request(id)
+	if asked.is_empty() or ctx.session.quiet == null:
+		return false
+	var mob_db: MobDatabase = ctx.session.mob_db
+	var target: Dictionary = mob_db.resolve_look(command) if mob_db != null else {}
+	_quiet_examines += 1
+	if ctx.session.quiet.ask(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
+		return true
+	_quiet_examines -= 1
+	return false
+
+func on_quiet_examine(reply: Dictionary, asked: Dictionary, target: Dictionary) -> void:
+	_quiet_examines -= 1
+	if str(reply.get("status", "")) != "done":
+		if waiting() == 0:
+			_gear = {}
+		return
+	var lines: Array = reply.get("lines", [])
+	var text: String = "\n".join(PackedStringArray(lines))
+	var gear_now: Dictionary = _gear
+	_gear = {}
+	if text.is_empty() or ctx == null or str(asked["room"]) != ctx.body.room():
+		return
+	if ctx.session.mob_db != null:
+		ctx.session.mob_db.on_replied(target, str(reply.get("text", "")), text)
+	show_reply(asked, text, gear_now)
 
 ## The figure of the room a typed line examines (`exa melrandir`, `examine 2.orc`), or -1: a look at an object, at
 ## the room or in a direction, and every other line, is not one.
@@ -343,7 +361,6 @@ func typed_figure(line: String) -> int:
 		return -1
 	return chars.nth_answering(str(target["word"]), int(target["index"]))
 
-## The capture's resolver: the command send_examine() is sending now, when no store took it (a player).
 func resolve_look(command: String) -> Dictionary:
 	if _sending.is_empty() or command.strip_edges() != _sending:
 		return {}
@@ -356,7 +373,7 @@ func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_INVENTORY and payload is Dictionary and bool((payload as Dictionary).get("peek", false)):
 		on_peek(AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges(), (payload as Dictionary).get("items", []))
 		return
-	if package != Protocol.MMAPPER_CHAR_EQUIPMENT or not payload is Dictionary or _mine.is_empty():
+	if package != Protocol.MMAPPER_CHAR_EQUIPMENT or not payload is Dictionary or waiting() == 0:
 		return
 	var owner: String = AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges()
 	if owner.is_empty() or GroupState.names_you(owner):
@@ -421,8 +438,10 @@ func on_replied(_target: Dictionary, command: String, text: String) -> void:
 	var asked: Dictionary = _mine[at]
 	_mine.remove_at(at)
 	var gear_now: Dictionary = _gear
-	if _mine.is_empty():
-		_gear = {}
+	_gear = {}
+	show_reply(asked, text, gear_now)
+
+func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 	if not ExamineCapture.reply_kind(text).is_empty():
 		return
 	if ctx != null and str(asked["room"]) != ctx.body.room():
@@ -458,7 +477,7 @@ func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
 	var at: int = mine_at(command)
 	if at >= 0:
 		_mine.remove_at(at)
-	if _mine.is_empty():
+	if waiting() == 0:
 		_gear = {}
 
 func mine_at(command: String) -> int:
@@ -467,27 +486,21 @@ func mine_at(command: String) -> int:
 			return index
 	return -1
 
-## Forgets the examines that waited past WAIT_MS.
 func expire() -> void:
 	var now: int = Time.get_ticks_msec()
 	while not _mine.is_empty() and now - int(_mine[0]["at"]) > WAIT_MS:
 		_mine.pop_front()
-	if _mine.is_empty():
+	if waiting() == 0:
 		_gear = {}
 
-## Whether the player's examines wait for a reply.
 func waiting() -> int:
-	return _mine.size()
+	return _mine.size() + _quiet_examines
 
-## The dialog up for the figure `id` at once, before MUME's reply (which fills in the condition, description and gear):
-## its name and line from Room.Chars. The examine itself is sent by the caller (ThingCard.examine_dialog()).
 func open_figure(id: int) -> void:
-	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
-	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
-	if mob.is_empty():
+	var asked: Dictionary = figure_request(id)
+	if asked.is_empty():
 		return
-	show_examined({"id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(), "condition": "",
-		"owner": "", "items": []})
+	show_examined(asked)
 
 ## The dialog up with `what`: {id, name, short, condition, description, owner, items (MMapper.Char.Equipment's)}.
 func show_examined(what: Dictionary) -> void:

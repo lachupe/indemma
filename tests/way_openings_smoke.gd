@@ -18,6 +18,32 @@ func disc(radius: float) -> Dictionary:
 	rim.fill(radius)
 	return PlateRim.plate_from({"rim": rim, "c": [0.0, 0.0]}, Vector2.ZERO)
 
+func shut_lids_cover(anchor: Dictionary, kind: String) -> void:
+	for finish: String in [WayShape.FINISH_NATURAL, WayShape.FINISH_ROUGH, WayShape.FINISHED]:
+		for variant: int in range(WayMouth.SEEDS):
+			for shell: bool in [false, true]:
+				var end: Dictionary = anchor.duplicate()
+				end[WayMouth.FINISH] = finish
+				end[WayMouth.SEED] = variant
+				if shell:
+					end["shell_cut"] = true
+				var place: Dictionary = WayMouth.cover(end, "down")
+				var middle: Vector3 = place["center"]
+				var lid_leaves: Array = [""] + RoomExits.LID_MADE.keys()
+				for leaf: String in lid_leaves:
+					var size: Vector3 = RoomExits.lid_size(leaf, place["size"])
+					var shut := Rect2(Vector2(middle.x, middle.z) - Vector2(size.x, size.z) / 2.0, Vector2(size.x, size.z)).grow(0.001)
+					var hole: Rect2 = WayShape.hole(end)
+					var open: Array[Vector2] = [hole.position, hole.end, hole.grow(WayShape.OPENING_MARGIN).position, hole.grow(WayShape.OPENING_MARGIN).end]
+					if WayMouth.round_opening(end) and not shell:
+						for p: Vector2 in WayMouth.ring(hole, variant):
+							open.append(p)
+					var bare: int = 0
+					for p: Vector2 in open:
+						if not shut.has_point(p):
+							bare += 1
+					check(bare == 0, "A %s's shut lid '%s' (%s room, variant %d, shell %s) covers its whole opening: %d points bare" % [kind, leaf, finish, variant, shell, bare])
+
 func run() -> void:
 	var stairs: Dictionary = {"at": [0.4, 0.3], "facing": 0.0, "way": "stairs", "size": [1.8, 5.0]}
 	var wide: Dictionary = WayRules.fit_on(disc(6.0), stairs)
@@ -64,14 +90,16 @@ func run() -> void:
 			var hole: Rect2 = WayShape.hole(anchor)
 			var lid: Dictionary = WayShape.hatch(anchor, "down")
 			var centre: Vector3 = lid["center"]
-			check(Vector2(centre.x, centre.z).is_equal_approx(hole.get_center()) and (lid["size"] as Vector2).is_equal_approx(hole.size),
-				"A %s's lid lies over exactly its opening: lid %s %s, opening %s" % [kind, centre, lid["size"], hole])
+			var cut: Rect2 = hole.grow(WayShape.OPENING_MARGIN)
+			check(Vector2(centre.x, centre.z).is_equal_approx(cut.get_center()) and (lid["size"] as Vector2).is_equal_approx(cut.size),
+				"A %s's lid lies over exactly its opening and the one cut margin: lid %s %s, opening %s" % [kind, centre, lid["size"], cut])
+			shut_lids_cover(anchor, kind)
 			var row: Dictionary = WayRecords.encode("down", anchor)
-			var cut: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+			var turned: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
 			var off: Array = row["opening_off"]
 			var here := Vector2(1.0, -2.0)
-			check(absf(float(off[0]) + here.x - cut.position.x) < 0.02 and absf(float(off[2]) + here.x - cut.end.x) < 0.02
-					and absf(float(off[1]) + here.y + cut.end.y) < 0.02 and absf(float(off[3]) + here.y + cut.position.y) < 0.02,
-				"A %s facing %s: the record's opening is its outline and the one cut margin: %s against %s" % [kind, facing, off, cut])
+			check(absf(float(off[0]) + here.x - turned.position.x) < 0.02 and absf(float(off[2]) + here.x - turned.end.x) < 0.02
+					and absf(float(off[1]) + here.y + turned.end.y) < 0.02 and absf(float(off[3]) + here.y + turned.position.y) < 0.02,
+				"A %s facing %s: the record's opening is its outline and the one cut margin: %s against %s" % [kind, facing, off, turned])
 	print("Way openings smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

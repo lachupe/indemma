@@ -11,6 +11,7 @@
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
+    "bake.shared.gzip_io",
     "bake.shared.exit_rule",
     "bake.shared.fineio",
     "bake.shared.game_defaults",

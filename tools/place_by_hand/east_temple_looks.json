@@ -1,0 +1,17 @@
+{
+ "name": "east-temple-looks",
+ "who": "the user, 2026-12-10",
+ "rooms": [
+  {"room": "map:5704", "frame": "space:the-last-bridge-fortress", "at": [329.875, -69.25, 0], "size": [1.25, 1.0],
+   "evidence": "The Entrance Hall of the Temple behind the collapse (the user, 2026-12-10: \"the hut has no way past rubble to the north and in the tower there is a room E E S from the entrance, where there is the other side of this collapse\"): south of Dark Hallway 5622, a quarter cell of rubble between them (5622: \"a draught of cold air coming from the south where the hallway is choked by debris\"; 5704: \"The large domed hall ... The back part of the hall is completely choked by the debris\"), a large hall, 1.25 cells wide. Undo: drop this line"},
+  {"room": "map:119746", "frame": "space:the-last-bridge-fortress", "at": [330.0, -66.0, 0], "size": [1.5, 1.0],
+   "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10: \"make some rooms much bigger\"). Undo: drop this line"},
+  {"room": "map:103161", "frame": "space:the-last-bridge-fortress", "at": [329.125, -67.0, 0], "size": [1.25, 1.0],
+   "evidence": "Domed Chamber, \"greater in width than in height\": a quarter cell wider, into the hallway's side (the user, 2026-12-10). Undo: drop this line"},
+  {"room": "map:5621", "frame": "space:the-last-bridge-fortress", "at": [330.0, -67.0, 0], "size": [0.5, 1.0],
+   "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\": half a cell wide (the user, 2026-12-10). Undo: drop this line"},
+  {"room": "map:5622", "frame": "space:the-last-bridge-fortress", "at": [330.0, -68.0, 0], "size": [0.5, 1.0],
+   "evidence": "Dark Hallway's choked south end, as wide as the hallway (the user, 2026-12-10). Undo: drop this line"}
+ ],
+ "watch": [5704, 5705, 5622, 5621, 119746, 103161, 103155, 5620, 5617, 5611]
+}

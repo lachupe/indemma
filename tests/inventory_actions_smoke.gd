@@ -36,6 +36,7 @@ var quiet: QuietRead
 var inventory: InventoryScript
 var catalogue := MapCatalogue.new()
 var body_room: String = "street"
+var serial: int = 0
 
 func feed(package: String, payload: Variant) -> void:
 	link.feed([[package, payload]])
@@ -115,6 +116,7 @@ func run() -> void:
 	check_more_actions()
 	await check_loot()
 	await check_nothing_worn()
+	await check_sync()
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -554,6 +556,125 @@ func check_nothing_worn() -> void:
 	mark = link.sent.size()
 	window.transfer(drag_of("inventory", 1), window.doll.hand("right").target())
 	check(since(mark) == ["wield sword"], "nothing worn, unconfirmed: a drag onto the right Hand wields: %s" % [since(mark)])
+	inventory.close()
+
+func in_hands() -> Array[String]:
+	var found: Array[String] = []
+	for side: String in ["right", "left"]:
+		var cell: Control = inventory.window.doll.hand(side)
+		if not cell.item.is_empty() and not bool(cell.get("shared")):
+			found.append(str(cell.item.get("name", "")) + ("?" if bool(cell.item.get("pending", false)) else ""))
+	return found
+
+func carried() -> Array[String]:
+	var found: Array[String] = []
+	for i: int in range(inventory.model.inventory.size()):
+		var cell: Control = inventory.window.cell_for("inventory", i)
+		if cell != null and not cell.item.is_empty():
+			found.append(str(cell.item.get("name", "")) + ("?" if bool(cell.item.get("pending", false)) else ""))
+	return found
+
+func answer(command: String, status: String, replies: Array[Dictionary], lines: Array = []) -> void:
+	serial += 1
+	var id: String = "sync%d" % serial
+	feed("MMapper.Char.Command", {"id": id, "command": command, "status": "pending"})
+	for reply: Dictionary in replies:
+		feed("MMapper.Char.Item", reply)
+	feed("MMapper.Char.Command", {"id": id, "status": status, "replies": replies, "text": lines})
+
+func drain() -> void:
+	for lap: int in range(10):
+		if inventory.operations.active and inventory.operations.command in ["equipment", "inventory", "examine", "look"]:
+			answer(inventory.operations.command, "observed", [])
+		await settle(2)
+		if not inventory.operations.active and lap > 1:
+			return
+
+func last_sent() -> String:
+	return str(link.sent.back()) if not link.sent.is_empty() else ""
+
+func check_sync() -> void:
+	var window: Variant = inventory.window
+	inventory.forget()
+	state(7)
+	wear([])
+	carry([thing("a torch"), thing("a dagger")])
+	inventory.open()
+	await drain()
+	check(carried() == ["a torch", "a dagger"] and in_hands().is_empty(), "sync: a torch and a dagger carried: %s %s" % [carried(), in_hands()])
+
+	window.transfer(drag_of("inventory", 0), window.doll.hand("left").target())
+	check(last_sent() == "hold torch", "sync: the torch onto a Hand holds it: %s" % last_sent())
+	check(in_hands() == ["a torch?"] and carried() == ["a dagger"], "sync: the torch shows in the Hand at once, pending: %s %s" % [in_hands(), carried()])
+	answer("hold torch", "observed", [{"action": "hold", "item": "a torch", "text": "You hold a torch."}])
+	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: MUME's answer settles it without a listing: %s %s" % [in_hands(), carried()])
+	check(not inventory.operations.active, "sync: nothing waits after the answer")
+
+	window.transfer(drag_of("inventory", 0), window.doll.hand("right").target())
+	check(last_sent() == "wield dagger", "sync: the dagger onto the other Hand wields it: %s" % last_sent())
+	check(in_hands().has("a dagger?") and carried().is_empty(), "sync: the dagger shows at once, pending: %s %s" % [in_hands(), carried()])
+	answer("wield dagger", "refused", [{"action": "refused", "item": "a dagger", "text": "You can't wield a dagger."}], ["You can't wield a dagger."])
+	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: a refusal puts it back: %s %s" % [in_hands(), carried()])
+
+	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
+	check(last_sent() == "remove torch", "sync: the torch back to the carried list removes it: %s" % last_sent())
+	check(in_hands().is_empty() and carried() == ["a dagger", "a torch?"], "sync: it shows carried at once, pending: %s %s" % [in_hands(), carried()])
+	answer("remove torch", "observed", [{"action": "remove", "item": "a torch", "text": "You stop using a torch."}])
+	check(in_hands().is_empty() and carried() == ["a dagger", "a torch"], "sync: and settles on MUME's answer: %s %s" % [in_hands(), carried()])
+
+	window.transfer(drag_of("inventory", 1), window.doll.hand("left").target())
+	answer("hold torch", "observed", [{"action": "light", "item": "a torch", "text": "You light a torch."}])
+	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: another wording of the reply settles the move once: %s %s" % [in_hands(), carried()])
+
+	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
+	inventory.close()
+	check(inventory.model.equipment.size() == 1 and inventory.model.inventory.size() == 1, "sync: closing before the answer puts the shown move back: %s" % [inventory.model.equipment])
+	feed("MMapper.Char.Item", {"action": "remove", "item": "a torch", "text": "You stop using a torch."})
+	inventory.open()
+	check(in_hands().is_empty() and carried() == ["a dagger", "a torch"], "sync: a reply arriving while closed shows on reopening, once: %s %s" % [in_hands(), carried()])
+	check(inventory.operations.active and inventory.operations.command == "equipment", "sync: reopening asks for the equipment: %s" % inventory.operations.command)
+	window.transfer(drag_of("inventory", 1), window.doll.hand("left").target())
+	check(in_hands() == ["a torch?"] and carried() == ["a dagger"], "sync: a move queued behind that read shows at once: %s %s" % [in_hands(), carried()])
+	await drain()
+	check(last_sent() == "hold torch" and in_hands() == ["a torch?"] and carried() == ["a dagger"], "sync: it goes once the read ends, shown once: %s %s %s" % [last_sent(), in_hands(), carried()])
+	answer("hold torch", "observed", [{"action": "hold", "item": "a torch", "text": "You hold a torch."}])
+	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: and settles: %s %s" % [in_hands(), carried()])
+	await drain()
+
+	window.enter_give({"id": 7, "name": "the cityguard", "word": "cityguard"}, {})
+	if not window.give_item.is_connected(inventory.give_item):
+		window.give_item.connect(inventory.give_item)
+	window.select_item(window.cell_for("inventory", 0))
+	check(last_sent() == "give dagger cityguard", "sync: give mode gives the dagger: %s" % last_sent())
+	check(carried().is_empty(), "sync: the given dagger leaves the list at once: %s" % [carried()])
+	answer("give dagger cityguard", "observed", [{"action": "give", "item": "a dagger", "other": "the cityguard", "text": "You give a dagger to the cityguard."}])
+	check(carried().is_empty(), "sync: and stays gone on MUME's answer: %s" % [carried()])
+	feed("MMapper.Char.Item", {"action": "receive", "item": "a dagger", "other": "The cityguard", "text": "The cityguard gives you a dagger."})
+	check(carried() == ["a dagger"], "sync: a mob handing it back shows it back at once: %s" % [carried()])
+	check(window.status.text.contains("gives you a dagger") and window.give_receipt.text.contains("gives you a dagger"),
+		"sync: and its line is in the window and on the receipt: %s / %s" % [window.status.text, window.give_receipt.text])
+	window.leave_give()
+	inventory.close()
+
+	inventory.open()
+	var first: String = inventory.operations.command
+	check(inventory.operations.active and not first.is_empty(), "sync: opening reads: %s" % first)
+	answer(first, "ambiguous", [])
+	check(not inventory.operations.active, "sync: a read overlapped by another command ends")
+	await create_timer(InventoryScript.ASK_GAP_MS / 1000.0 + 0.3).timeout
+	await settle(2)
+	check(inventory.operations.active and inventory.operations.command == first, "sync: the overlapped read goes again without a reopen: %s" % inventory.operations.command)
+	inventory.operations.cancel()
+	check(not inventory.operations.active, "sync: a cancelled read ends")
+	await create_timer(InventoryScript.ASK_GAP_MS / 1000.0 + 0.3).timeout
+	await settle(2)
+	check(inventory.operations.active and inventory.operations.command == first, "sync: the cancelled read goes again without a reopen: %s" % inventory.operations.command)
+	serial += 1
+	feed("MMapper.Char.Command", {"id": "sync%d" % serial, "command": first, "status": "pending"})
+	wear([])
+	carry([thing("a dagger"), thing("a torch"), thing("a loaf of bread")])
+	feed("MMapper.Char.Command", {"id": "sync%d" % serial, "status": "observed"})
+	check(in_hands().is_empty() and carried() == ["a dagger", "a torch", "a loaf of bread"], "sync: the changed listing shows without a reopen: %s %s" % [in_hands(), carried()])
 	inventory.close()
 
 ## The commands sent since the last call.

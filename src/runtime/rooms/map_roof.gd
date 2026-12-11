@@ -119,6 +119,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		covering = "turf"
 	house = (cluster.get("roof", {}) as Dictionary).get("house", {})
 	named_model = str(house.get("model", ""))
+	model_over = TypedRead.flag(roof_facts, "model_over")
 	if not named_model.is_empty():
 		covering = "turf"
 		keeps_inside = TypedRead.flag(roof_facts, "keeps_inside")
@@ -245,7 +246,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	turf_colour = shown.get("turf", Smial.TURF)
 	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.rooms.has(outside):
 		turf_colour = catalogue.layout.ground.ground_colour(outside)
-	if (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
+	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
 		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
@@ -350,6 +351,7 @@ var named_model: String = ""
 var house: Dictionary = {}
 var keeps_inside: bool = false
 var dug_in: bool = false
+var model_over: bool = false
 
 static func file_parts(path: String) -> Array[Array]:
 	var found: Array[Array] = []

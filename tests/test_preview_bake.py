@@ -4,6 +4,7 @@
     python3 -m unittest tests.test_preview_bake
 """
 # reads: world
+import fcntl
 import os
 import subprocess
 import sys
@@ -134,13 +135,20 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 5, said)
         self.assertIn("baked at 0000000", said)
 
+    def hold_package(self):
+        live = open(self.slots / "package.live", "a")
+        self.addCleanup(live.close)
+        fcntl.flock(live, fcntl.LOCK_EX)
+
     def test_a_running_package_is_yielded_to(self):
+        self.hold_package()
         (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
         code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
         self.assertEqual(code, 75, said)
         self.assertIn("packages first", said)
 
     def test_a_running_package_is_waited_for_with_nothing_locked(self):
+        self.hold_package()
         (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
         self.env["PREVIEW_PACKAGE_WAIT"] = "1"
         code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
