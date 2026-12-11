@@ -48,7 +48,7 @@ def git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
 
 def changes_dir() -> Path:
     sys.path.insert(0, str(ROOT))
-    from bake import paths  # noqa: PLC0415
+    from bake.shared import paths  # noqa: PLC0415
     return Path(paths.storage()) / "room-changes"
 
 

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from bake.edges import accents, doors, kinds
-from bake.room_facts import presentation as p, words
-from bake.room_facts.secrets_hidden import SecretsHidden
-from bake.sides import boundary, geometry
+from bake.room_rules.room_facts import presentation as p, words
+from bake.room_rules.room_facts.secrets_hidden import SecretsHidden
+from bake.room_rules.side_records import boundary, geometry
 
 SIDES = ("west", "north", "east", "south")
 WHOLE_SIDE = "*"

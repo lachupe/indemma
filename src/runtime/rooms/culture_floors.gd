@@ -8,7 +8,7 @@ extends RefCounted
 ## tools/readings_materials.py from data/vocab/dwarven_floor_words.json); a room with none takes DEFAULT_VARIANT. A look is the ground
 ## shader's `culture_floor` number; a row with a `picture` also sets `culture_floor_picture`. A new people is a row here (and its
 ## look in terrain_body.gdshaderinc), never a branch on a culture elsewhere (tests/test_culture_floors.py forbids one). The land's
-## streets say the same through bake/road_surfaces.py's STREET_PEOPLE.
+## streets say the same through bake/surface/road_surfaces.py's STREET_PEOPLE.
 
 const DEFAULT_VARIANT: String = "common"
 const LOOKS: Dictionary = {

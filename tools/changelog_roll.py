@@ -72,7 +72,7 @@ def roll(text, today, max_lines=300, max_days=7):
 
 def default_archive():
     sys.path.insert(0, os.path.dirname(HERE))
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.keep(), 'archive', 'indemma-docs', 'history', 'changelog-rolled.md')
 
 

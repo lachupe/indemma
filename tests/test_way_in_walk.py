@@ -17,8 +17,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import exit_rule, paths  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.shared import exit_rule, paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 from room_planes import WALK_CAP  # noqa: E402
 
 HEIGHTS = os.path.join(ROOT, "data", "world", "heights.json")

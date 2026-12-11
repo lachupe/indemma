@@ -20,7 +20,7 @@ sys.path[:0] = [ROOT, HERE]
 
 import gem_spec  # noqa: E402
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 PILOT = {"11344", "11230", "11331", "11360", "11394", "11404"}       # wave 0
 WAVES = ("shire", 1, 2, 3)                                                   # THE SCOPE LINE: the waves written besides the pilot; 3 added 2026-11-28 (the user: "land the pads fixes")
 WAVE_DATA = os.path.join(HERE, "place_by_hand", "house_waves.json")  # each building's place, type and seat (tools/house_waves.py, its dry run)
@@ -45,7 +45,7 @@ def kind_of(name):
 def size_of(kind, direction):
     """The layout's claim on the land in cells on the frame's [x, y] for a way going `direction` (a portal `size` with `claim`): the model's
     longest side at its kind's SHARE of a room, its own proportions kept. Only the layout reads it (where the house stands and what it leaves
-    its neighbours); the drawn model is the near rule's (bake/building_size.py, FIX.797 slice 2), never this."""
+    its neighbours); the drawn model is the near rule's (bake/planes/building_size.py, FIX.797 slice 2), never this."""
     size = gem_spec.measure(os.path.join(ROOT, MODELS[kind].replace("res://", "")))["size"]
     scale = SHARE[kind] / max(size)
     across, deep = round(size[0] * scale, 3), round(size[1] * scale, 3)
@@ -87,7 +87,7 @@ def wave_line(row):
     """The hand line of a proposed row of tools/place_by_hand/house_waves.json (only its fields: exits and readings are not touched)."""
     front = "map:" + row["front"]
     # the layout's claim (`claim`): where the house stands and what it leaves its neighbours; the drawn model is the bake's near rule's
-    # (bake/building_size.py, FIX.797 slice 2). Without it the layout laid whole cells and pushed its neighbours (w7: 118427 W, 13420 N)
+    # (bake/planes/building_size.py, FIX.797 slice 2). Without it the layout laid whole cells and pushed its neighbours (w7: 118427 W, 13420 N)
     portal = {"size": row["size"] if row["front"].split()[1] in ("north", "south") else row["size"][::-1], "claim": True}
     if row["seat"]["how"] != "as it stands":
         portal["at"] = row["seat"]["at"]
@@ -96,11 +96,11 @@ def wave_line(row):
             "evidence": "FEAT.271 wave %s, by rule (tools/house_waves.py): %s %s is a %s outside on a level pad at its main way's floor (%s), its inside %s" % (
                 row["wave"], row["rooms"][0], row["name"], row["type"], row["seat"]["how"], "an instance" if row["display"] == "instance" else "a miniature")}
     # No `model`: the way-in's model is the one chooser's (DoorLook.entrance_model(), facts.json wayin.look) and the bake's pick of its
-    # look (bake/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
+    # look (bake/planes/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
     if row.get("under"):
-        line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/house_solve.py stand_under())
+        line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/land/house_solve.py stand_under())
     if row.get("apart"):
-        line["house_apart"] = True      # a place of its own before it took a model: its rooms stay out of the land's solve (bake/house_solve.py held())
+        line["house_apart"] = True      # a place of its own before it took a model: its rooms stay out of the land's solve (bake/land/house_solve.py held())
     if not row["space"].startswith("space:house-"):
         return row["space"], line
     line.update(name=row["name"], rooms=["map:" + r for r in row["rooms"]])
@@ -206,7 +206,8 @@ def write_in_place():
     a place (`joins`) is added to that place's hand line. A legend home's model goes in the census (write_apart()). Safe to run again."""
     import house_waves
     import place_by_hand as hand
-    from bake import mapxml, paths, story
+    from bake.land import story
+    from bake.shared import mapxml, paths
     map_path = mapxml.default_map()
     rooms = mapxml.read_map(paths.map_path())
     key_of = {room: key for key, room in story.overlay_ids(rooms, map_path).items()}
@@ -240,7 +241,7 @@ def write_in_place():
                 line["add"].append(key_of[room])
                 changed += 1
             if key_of.get(room) and key_of[room] not in line.setdefault("house_join", []):
-                line["house_join"].append(key_of[room])        # rooms of the land until the join (bake/house_solve.py held()): the land round them keeps its floors
+                line["house_join"].append(key_of[room])        # rooms of the land until the join (bake/land/house_solve.py held()): the land round them keeps its floors
                 changed += 1
     changed += place_in_place(layer, in_place_rows(), key_of)
     if changed:
@@ -251,7 +252,7 @@ def write_in_place():
 
 
 def spec_of(world):
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     names = {k: v["name"] for k, v in rooms.items()}
     heights = json.load(open(os.path.join(world, "heights.json")))
@@ -278,7 +279,7 @@ def drop_outside_copies(spec):
     """The doorstep room's baked prop that drew this building beside its way (a reading's `watermill@west`) is now the model: a hand's
     `remove` on that room in the hand layer takes the drawing out, and the read row stays in the props layer. Safe to run again."""
     import place_by_hand as hand
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     props = json.load(gzip.open(os.path.join(ROOT, "data", "overlays", "props.json.gz")))["rooms"]
     with open(hand.LAYER, encoding="utf-8") as handle:

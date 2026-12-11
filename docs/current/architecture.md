@@ -230,7 +230,7 @@ library is then not used and the start line says why. Renaming a kit piece needs
 needs both sides. The ctx keys C++ reads (`NativeBandConfig.CTX_KEYS`) and the nine side-kind names it dispatches on
 (`SideKindBands.STYLE_*`) are handed over the same way, so C++ holds no key or kind string; `native_bands_smoke` holds the
 config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the noises are one definition per language
-(`ValueHash`, `terrain.cpp`, `bake/noise.py`) from `data/vocab/hash_noise.json`, held by `test_vocab_parity.py`,
+(`ValueHash`, `terrain.cpp`, `bake/shared/noise.py`) from `data/vocab/hash_noise.json`, held by `test_vocab_parity.py`,
 `vocab_parity_smoke` and `native_bands_smoke`. `native_bands_smoke` fails, not skips, on Linux x86_64 where the library is unusable.
 
 ## How subsystems talk

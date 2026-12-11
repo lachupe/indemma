@@ -2,7 +2,7 @@ class_name FolkSize
 extends RefCounted
 
 # How tall a storey and a door are for each people (folk): the game's reader of res://data/folk_sizes.json, the one home of the fact
-# (docs/contracts/facts.json `folk.sizes`, ADR 0215). bake/folk.py reads the same file; neither holds a number of its own. An unknown
+# (docs/contracts/facts.json `folk.sizes`, ADR 0215). bake/inputs/folk.py reads the same file; neither holds a number of its own. An unknown
 # or empty folk is the file's default row (mannish). tests/folk_sizes_smoke.gd holds the base to WallPieces.HEIGHT and MapRoof.RISE.
 
 const PATH: String = "res://data/folk_sizes.json"

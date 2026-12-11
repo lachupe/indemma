@@ -23,7 +23,7 @@ import sys
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 REPO = store_paths.ROOT
 sys.path.insert(0, os.path.join(REPO, "tools"))
 PARCHMENT = (0.93, 0.89, 0.78)

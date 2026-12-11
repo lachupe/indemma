@@ -33,7 +33,7 @@ static func end() -> void:
 ##     own pieces, a dark wood's tall trees and the dial's far ranks alike, so a far copy never stands in a way either). The ground's
 ##     trodden track along it is the land paint's walk (land_paint.gdshaderinc, a wood's walk).
 ##   - a closed side: a dense band, BAND deep along it (band()): close trunks, thicket and tangled undergrowth, a fallen trunk along it;
-##     the bake's side course on the line keeps its own kind (webs, thorns, rock, a wall: bake/side_pieces.py), the band stands behind it.
+##     the bake's side course on the line keeps its own kind (webs, thorns, rock, a wall: bake/side_pieces/side_pieces.py), the band stands behind it.
 ## Set by wood_sides() for a room dressed as a wood (a FOREST room, a dark wood's), cleared by end().
 class Wood:
 	var gaps: Array[PackedVector2Array] = []
@@ -134,7 +134,7 @@ static func band(groups: Dictionary[String, Array], room: MapRoomView, rng: Rand
 			var point: Vector3 = normal * (Grid.SIZE * 0.5 - rng.randf_range(0.9, BAND - 0.6)) + along * t
 			if not RoomExits.in_stairwell(room, point, 0.6):
 				stand.call(point)
-		# one thicket a side: the bake's side course on the line is already thicket and brush (bake/side_pieces.py)
+		# one thicket a side: the bake's side course on the line is already thicket and brush (bake/side_pieces/side_pieces.py)
 		var centre: Vector3 = normal * (Grid.SIZE * 0.5 - rng.randf_range(1.6, BAND)) + along * rng.randf_range(-3.5, 3.5)
 		TerrainDressing.thicket(groups, room, rng, centre, 2.6, rng.randi_range(4, 6), under, 0.75)
 		var log_at: Vector3 = normal * (Grid.SIZE * 0.5 - rng.randf_range(1.8, BAND)) + along * rng.randf_range(-3.5, 3.5)

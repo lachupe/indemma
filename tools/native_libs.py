@@ -29,8 +29,8 @@ import argparse, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import native_cache  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import native_cache  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = os.path.dirname(HERE)
 # (library, its sources' folder under native/)
 LIBS = (('band_body', 'band_body'), ('gag_index', 'gags'), ('mumecore_godot', 'mumecore_godot'))

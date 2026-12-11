@@ -16,7 +16,7 @@ extends Node3D
 # (SidePieces.over_wall, Fable's calls A and D) is its marker alone (MARKER): the wall stands, the window holds nothing.
 # Door names come from the map at run time (MMapper's exit data), never from the row: nothing here names a door.
 # FIX.907 (Fable, 2026-12-04; fact face.wall): what stands on each face (`wall`), the window's depth and the face the leaf hangs on
-# (leaf.hinge, its seat) are the side stage's (bake/side_pieces.py face_walls(), stamped by bake/way_records.py set_walls()); this drawer
+# (leaf.hinge, its seat) are the side stage's (bake/side_pieces/side_pieces.py face_walls(), stamped by bake/ways/way_records.py set_walls()); this drawer
 # reads them and decides none. A row that lacks them is an unfinished bake: refused loudly (refusal()), never drawn on a default.
 
 ## What fills the window (filling(), `shown`).
@@ -106,7 +106,7 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 		return null
 	var why: String = refusal(row_in)
 	if not why.is_empty():
-		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/way_records.py set_walls() never stamped it); nothing drawn"
+		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/ways/way_records.py set_walls() never stamped it); nothing drawn"
 				% [str(row_in.get("key", "")), why])
 		return null
 	var way := WayObject.new()
@@ -206,7 +206,7 @@ static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transfo
 
 ## Stands the window on its room's floor at window.at, read from the game's one ground (`ground`: Placement.view_ground() of the face's
 ## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
-## the bake stands the opening (bake/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
+## the bake stands the opening (bake/side_pieces/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
 ## each face's cover on its own room's floor; so each face reads its own room. Where the reader has no height (NAN), the view's floor, 0.
 ## (A frame WayObject draws, a palisade gate's towers, stands each tower on the hinge face's room ground: frame_node().)
 func stand_on(ground: Callable) -> void:

@@ -1,6 +1,6 @@
 """A hand statement naming a river under a deck is held, not refused (MAPEDIT.1312: HS.771/772 named Mountain River 8552 under A Creaking
 Bridge 8537 and were refused as "not on the land of the world frame", so the water fell east from 8553 into 8552 against the user's chain).
-Rules on made-up rooms, no map: story_begin() hands such a statement to the keeper (bake/hand.py keep_statements()), which holds it after the
+Rules on made-up rooms, no map: story_begin() hands such a statement to the keeper (bake/land/hand.py keep_statements()), which holds it after the
 settle; a statement naming any other room off the land stays refused, and verify names every refused statement.
 
     python3 -m unittest tests.test_river_under_statements
@@ -13,8 +13,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import story  # noqa: E402
-from bake.hand import keep_statements  # noqa: E402
+from bake.land import story  # noqa: E402
+from bake.land.hand import keep_statements  # noqa: E402
 from bake.tools.verify import refused_statements  # noqa: E402
 
 

@@ -1,5 +1,5 @@
 """The canyons' walls (FEAT.227 round R2; the user: "an actual crevice, not a smooth hill-like function"): the shared hold of the
-abrupt face (bake/abrupt_face.py sweep(), hold(), Guard, crossings()) and the planes' canyon step (bake/canyon_planes.py), on made-up
+abrupt face (bake/planes/abrupt_face.py sweep(), hold(), Guard, crossings()) and the planes' canyon step (bake/planes/canyon_planes.py), on made-up
 windows. Rules only: the wall is sharp (no slope wider than its angle asks), the bed is as wide as asked, the lip stands at the rim, a
 room across is the rim, nothing of another room's stand is taken, held points stay held, an exit is a notch (no held wall on its tube),
 a brook-like gully's banks follow its surroundings (CU2)."""
@@ -13,9 +13,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from bake import abrupt_face as af  # noqa: E402
-from bake import canyon_planes as cp  # noqa: E402
-from bake.grid import FINE, UNIT  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
+from bake.planes import canyon_planes as cp  # noqa: E402
+from bake.shared.grid import FINE, UNIT  # noqa: E402
 
 BOX = {"west": 0, "north": 9}
 
@@ -196,7 +196,7 @@ class CanyonStep(unittest.TestCase):
         self.assertTrue(np.all(np.isin(ctx.canyon_part[along & held], (af.BED,))))
 
     def test_a_gorge_under_a_deck_has_a_bed_walls_to_the_land_and_free_ends(self):
-        # a body with no members (bake/canyon_gorge.py): the deck 9 at (2, 7) between its banks 10 and 11, the gorge's axis across the
+        # a body with no members (bake/surface/canyon_gorge.py): the deck 9 at (2, 7) between its banks 10 and 11, the gorge's axis across the
         # span from (2, 8.5) to (2, 5.5), its bed at 10, the land at 20
         ctx = window({}, {"9": (2, 7, 20.0), "10": (1, 7, 20.0), "11": (3, 7, 20.0)}, {}, [], bridges=("9",))
         ctx.pc.canyons[:] = [{"members": [], "floors": [], "rooms": {}, "gorge": {"deck": "9"}}]
@@ -248,7 +248,7 @@ class BrookBanks(unittest.TestCase):
     """The user's CU2: a brook-like gully is walled low, rock in rocky, hill or mountain surroundings, earth in the fields."""
 
     def compile(self, terrain_beside):
-        import land_compile
+        from bake.surface import land_compile
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from test_canyon_body import world
         rooms = world({1: ('A Gully', 'gully', 0, 0), 2: ('A Gully', 'gully', 0, 1), 3: ('Fields', 'plain', 1, 0)},

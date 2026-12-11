@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite the repository's room keys for a new export of the same map (taking in a new MMapper map).
 
-Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/keys.py): `mume:<server id>`, else
+Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/shared/keys.py): `mume:<server id>`, else
 `mm:<map id>` (FIX.915, ADR 0255). A new export of the same rooms can change a room's key: a room MUME gave an id since
 is `mume:` now (its `mm:` key still names its room, MapCatalogue.room_of_key(), but is rewritten to the room's key here). This works out each room's key in both exports with the bake's own
 rules and rewrites every stored key that changed, in the git-tracked text files of data/, src/, tests/ and tools/.
@@ -25,7 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import keys, paths  # noqa: E402
+from bake.shared import keys, paths  # noqa: E402
 
 ROOT = paths.ROOT
 KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|mm:\d+)(?![0-9a-zA-Z])')
@@ -133,7 +133,7 @@ def main(argv=None):
     ap.add_argument('--again', action='store_true', help='rewrite even where these key changes are already recorded as done')
     ap.add_argument('--root', default=ROOT)
     a = ap.parse_args(argv)
-    from bake.pandora_survey import load_mmapper
+    from bake.inputs.pandora_survey import load_mmapper
     old_mm, new_mm = load_mmapper(a.old), load_mmapper(a.new)
     differ = same_rooms(old_mm, new_mm)
     if differ:

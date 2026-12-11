@@ -12,7 +12,7 @@ RoomBuild.in_shell()); a city's own builders (the header's `city`, SidePieces.ci
 (RoomFaces). Nothing else: a side the header marks `held` ("another drawer shows it": a model, a twin's pieces on the same line, a miniature) is
 marked drawn with no pieces of its own, and where the other drawer does not stand there, nothing is drawn. So the census does not trust a
 listing: it looks for what stands on the side's line, in the room's own frame and storey, at the room's floor, shown with the body in the room
-(a building model's kit wall, `inside_only`, only in its rooms). The stage holds a side by the same rule (bake/side_checks.py on_line(),
+(a building model's kit wall, `inside_only`, only in its rooms). The stage holds a side by the same rule (bake/side_pieces/closer_band.py on_line(),
 holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census reads its functions:
 
   pieces        pieces of the side's own edge that close it (the CLOSES bit) on its line, covering COVER_MOST of its length or more;
@@ -20,7 +20,7 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
                 drawn with the body: a cellar drawn on its house's rectangle sees none of the house's walls, side_miniature.drawn_with());
   model         a `model` hold the body sees: the model is the room's inside (ADR 0093), or the room is across from it (a street before the
                 house, its wall the model's inside); a model taken off with the body inside its building closes nothing;
-  canopy        a tree room's leaves and limb on the side (bake/side_canopy.py, drawer "bake" for a room aloft);
+  canopy        a tree room's leaves and limb on the side (bake/side_pieces/side_canopy.py, drawer "bake" for a room aloft);
   pieces_other  closing pieces of another edge of the same place on its line (a twin's wall, a room's rest, a ring): drawn with the room;
   shell         the room is a cave shell's: its rock closes every side;
   city          the city's own rooms draw the side (the header's `city`); `interface` (the city's icon beside it) likewise;
@@ -29,7 +29,7 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
   flush         a room of the same frame and storey across the line with its floor within FACE_STEP: the floor goes on (no void);
   open_floor    the edge table's kind is `open` (a passage the bake keeps open, drawer "open"): nothing should stand there;
   stated_open   a side the bake holds `unstated` WITH a reason the edge table states (a face's closure `open_by`: a waterfront's quay, a ferry's
-                or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_open.py stated_open(), the stage's own rule);
+                or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_pieces/side_open.py stated_open(), the stage's own rule);
   bridge        a side the bake holds `bridge`: the bridge's deck draws its own parapet there (side_small.deck_sides());
   mouth         a side the bake holds `mouth` where a laid cave mouth's footprint covers its line (side_small.under_mouth(), the stage's own test,
                 read on mouth_seats.json): the mouth's rock is that side's;
@@ -73,29 +73,31 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import side_checks as chk  # noqa: E402
-from bake import side_open  # noqa: E402
-from bake import side_miniature  # noqa: E402
-from bake import side_small  # noqa: E402
-from bake.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
-from bake.paths import ROOT  # noqa: E402
+from bake.side_pieces import closer_band
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import gap_rule
+from bake.side_pieces import side_open  # noqa: E402
+from bake.side_pieces import side_miniature  # noqa: E402
+from bake.side_pieces import side_small  # noqa: E402
+from bake.side_plan.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
+from bake.shared.paths import ROOT  # noqa: E402
 
 CLASSES = ("closed_no_closer", "partly_closed", "flush_only", "open_air", "fall_open", "rect_mismatch", "stacked", "no_record")
-FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_compose.py): a fall room is left undrawn on purpose
+FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_pieces/side_compose.py): a fall room is left undrawn on purpose
 CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city", "interface", "land", "face", "flush", "open_floor", "stated_open",
            "bridge", "mouth", "water")
 SIDES = ("west", "north", "east", "south")
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 CLOSES_BIT = 0x80           # SidePieces.CLOSES_BIT: the piece closes its side
-COVER_MOST, ACROSS = chk.COVER_MOST, chk.ACROSS       # the stage's rule (bake/side_checks.py on_line(), holder_stands())
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+COVER_MOST, ACROSS = closer_band.COVER_MOST, closer_band.ACROSS       # the stage's rule (bake/side_pieces/closer_band.py on_line(), holder_stands())
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 STACK_SHARE = 0.8           # share of the smaller rectangle another covers to be drawn on it
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line
 PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's centre
 LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
-CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_canopy.py)
-BUILT_TERRAIN = set(chk.BUILT_TERRAIN)
+CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_pieces/side_canopy.py)
+BUILT_TERRAIN = set(hold_proofs.BUILT_TERRAIN)
 
 
 # --- the baked inputs ---------------------------------------------------------------------------------------------------------------------
@@ -111,7 +113,7 @@ def world_dir(given=""):
 def read_pieces(path):
     """(header, columns) of side_pieces.bin: columns {frame, storey, x, y, z, w, h, closes, edge} per piece, x and y in units of the frame
     (SidePieces.piece()), frame an index into the header's `frames` (0 the world)."""
-    from bake import side_pieces_file  # noqa: PLC0415  (the file's one reader)
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415  (the file's one reader)
     head, rec = side_pieces_file.read(path)
     n = len(rec)
     where = side_pieces_file.placed(head, rec)
@@ -213,7 +215,7 @@ class Room:
         return "y", self.y + self.h, self.x, self.x + self.w
 
     def open_air(self):
-        return chk.open_air(self.terrain, self.sky)
+        return hold_proofs.open_air(self.terrain, self.sky)
 
 
 def load_rooms(table, heights, places, terrains, names, cells=None):
@@ -270,7 +272,7 @@ def faces_of(table):
 
 
 def line_of(room, side):
-    """side_checks.on_line()'s line of `room`'s side `side`, in units: (axis, at, lo, hi, the room's depth across it)."""
+    """closer_band.on_line()'s line of `room`'s side `side`, in units: (axis, at, lo, hi, the room's depth across it)."""
     axis, at, lo, hi = room.line(side)
     return axis, at * CELL, lo * CELL, hi * CELL, (room.w if axis == "x" else room.h) * CELL
 
@@ -284,10 +286,10 @@ def shown_in(pieces, room, idx):
 
 
 def on_line(pieces, room, side, idx, level=True):
-    """side_checks.on_line() (the stage's rule) of pieces `idx` on `room`'s side `side`, at the height each stands at as the room's floor is
+    """closer_band.on_line() (the stage's rule) of pieces `idx` on `room`'s side `side`, at the height each stands at as the room's floor is
     given (height_of())."""
     cols = dict(pieces.cols, z=pieces.cols["z_world"] if not room.frame else pieces.cols["z"])
-    return chk.on_line(cols, np.asarray(idx, np.int64), line_of(room, side), room.floor, room.scale, room.open_air(), level)
+    return closer_band.on_line(cols, np.asarray(idx, np.int64), line_of(room, side), room.floor, room.scale, room.open_air(), level)
 
 
 def height_of(c, idx, room):
@@ -334,7 +336,7 @@ def frame_water(ctx, room, side):
     land = (ctx.get("lands") or {}).get(room.frame)
     if land is None or not room.frame:
         return False
-    from bake import frame_land
+    from bake.side_pieces import frame_land
     per = float(frame_land.PER)
     axis, at, lo, hi = room.line(side)
     out = 1.0 if side in ("north", "east") else -1.0
@@ -403,7 +405,7 @@ def closers(ctx, room, side):
         found["canopy"] = "a tree room's canopy (%d leaf clumps and limbs of %s)" % (int(p.cols["canopy"][own].sum()), own_key)
     elif len(own) and not len(shown_in(p, room, own)):     # the edge's kit wall is a building model's inside, the model the face this room sees
         across = e.get("b" if k == "a" else "a")
-        if chk.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]) and not room.open_air():
+        if hold_proofs.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]) and not room.open_air():
             found["model"] = "a building model's wall, its inside shown only in %s" % ",".join(sorted(p.inside.get(p.index.get(own_key, -1), ())))
     elif len(own):
         here = own[(p.cols["frame"][own] == (frame if frame is not None else -1)) & ((p.cols["storey"][own] == room.storey) | (not room.frame))]
@@ -454,14 +456,14 @@ def closers(ctx, room, side):
             spans += mine
         if foreign:
             notes["pieces_of_other_place"] = ", ".join("%s (%d)" % kv for kv in foreign.most_common(3))
-        if held == "twin":      # a twin's pieces on the line close the side where they are shown to a body in the room (side_checks.holder_stands())
-            shown = [s for k, ss in theirs.items() if chk.holder_stands("twin", room.id, twin_laid=True, shown_to=ctx["inside_only"].get(k)) for s in ss]
-            if shown and chk.holder_stands("twin", room.id, twin_laid=True, share=chk.covered(spans + shown, span_lo, span_hi)):
+        if held == "twin":      # a twin's pieces on the line close the side where they are shown to a body in the room (hold_proofs.holder_stands())
+            shown = [s for k, ss in theirs.items() if hold_proofs.holder_stands("twin", room.id, twin_laid=True, shown_to=ctx["inside_only"].get(k)) for s in ss]
+            if shown and hold_proofs.holder_stands("twin", room.id, twin_laid=True, share=gap_rule.covered(spans + shown, span_lo, span_hi)):
                 found["twin"] = "%d closing pieces of its twin's wall, shown with the body in %s" % (len(shown), room.id)
                 spans += shown
     across = e.get("b" if k == "a" else "a")
-    if held == "model" and not room.open_air() and chk.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]):
-        found["model"] = "the model is shown in the room (%s)" % (ctx["over"].get(room.id) or "the model across")      # side_checks.holder_stands()
+    if held == "model" and not room.open_air() and hold_proofs.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]):
+        found["model"] = "the model is shown in the room (%s)" % (ctx["over"].get(room.id) or "the model across")      # hold_proofs.holder_stands()
     flush_share = 0.0
     for o, share in across_rooms(ctx["grid"], room, side):
         if o.floor - room.floor >= FACE_STEP:
@@ -473,9 +475,9 @@ def closers(ctx, room, side):
         else:
             notes["drop"] = "%s lies %.1f lower" % (o.id, room.floor - o.floor)
     whole = {"open_floor", "shell", "city", "interface", "land", "canopy", "model", "stated_open", "bridge", "mouth", "water"} & set(found)
-    share = chk.covered(spans, span_lo, span_hi) + flush_share
+    share = gap_rule.covered(spans, span_lo, span_hi) + flush_share
     if whole or share >= COVER_MOST:
-        if chk.covered(spans, span_lo, span_hi) < COVER_MOST and not whole and not room.open_air():
+        if gap_rule.covered(spans, span_lo, span_hi) < COVER_MOST and not whole and not room.open_air():
             return "flush_only", found, notes
         return "closed", found, notes
     return ("partly" if share > 0.05 else "open"), found, notes
@@ -522,7 +524,7 @@ def context(world, map_path=""):
         with open(path, encoding="utf-8") as handle:
             return json.load(handle)
     heights_doc = read("heights.json", {})
-    from bake.spaces import drawn_floors
+    from bake.inputs.spaces import drawn_floors
     drawn = drawn_floors(heights_doc.get("rooms", {}), fixed=heights_doc.get("fixed"))      # the floor the stage lays a room's sides at (a realised room's `stand`, not its `floor`)
     heights = {r: dict(row, floor=drawn.get(r, row.get("floor", 0.0))) for r, row in heights_doc.get("rooms", {}).items()}
     plates = read("surface.json", {}).get("plates", {})
@@ -535,7 +537,7 @@ def context(world, map_path=""):
     places = {r: str(v.get("space") or "world") for r, v in levels.items() if isinstance(v, dict)}
     names, terrains, cells = {}, {}, None
     if map_path and os.path.exists(map_path):
-        from bake import mapxml
+        from bake.shared import mapxml
         m = mapxml.read_map(map_path)
         names = {r: v["name"] for r, v in m.items()}
         terrains = {r: v["terrain"] for r, v in m.items()}
@@ -543,7 +545,7 @@ def context(world, map_path=""):
     rooms = load_rooms(table, heights, places, terrains, names, cells)
     lands = {}
     if os.path.exists(os.path.join(world, "frame_land.bin")):
-        from bake import frame_land
+        from bake.side_pieces import frame_land
         with open(os.path.join(world, "frame_land.bin"), "rb") as handle:
             lands = frame_land.decode(handle.read())[1]
     box = read("world.json", {}).get("box")
@@ -609,7 +611,7 @@ def census(ctx, frames=None):
 def floating_pieces(pieces, floors, land):
     """{edge key: count} of the world frame's pieces (a tree's canopy aside, aloft by design) whose base stands more than a storey over the
     land (the highest of the 3x3 map cells round its point: land(cx, cy) -> height or None) AND over the drawn floor of every room of its edge
-    (`floors` {room: floor}): a wall or stone hanging in the air. Read-only; the stage lays them (bake/side_pieces.py)."""
+    (`floors` {room: floor}): a wall or stone hanging in the air. Read-only; the stage lays them (bake/side_pieces/side_pieces.py)."""
     c = pieces.cols
     found = collections.Counter()
     for i in np.flatnonzero((c["frame"] == 0) & ~c["canopy"]):
@@ -645,7 +647,7 @@ def stand_in_masses(world_rows, cells, floors, land, taken, drawn_elsewhere=lamb
 
 def floating_report(world, ctx, map_path):
     """(pieces {edge: count}, masses [rows a face step or more off]) of the baked world; needs world.json's land and the map's cells."""
-    from bake import mapxml, world_io
+    from bake.shared import mapxml, world_io
     land = world_io.cell_heights(world)
     with open(os.path.join(world, "heights.json"), encoding="utf-8") as handle:
         floors = {r: float(v.get("floor", 0.0)) for r, v in json.load(handle).get("rooms", {}).items()}
@@ -661,7 +663,7 @@ def floating_report(world, ctx, map_path):
 
 def floating_bands(pieces, masses):
     """The report-only band lines of data/count_bands.json: floating pieces' edges and hole boxes off their room's floor. Never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     return [count_bands.check("floating_piece_edges", len(pieces), "world pieces hanging over land and floor: %d edges" % len(pieces))[1],
             count_bands.check("stand_in_mass_off_floor", len(masses), "hole boxes a face step off the floor of the room that left: %d" % len(masses))[1]]
 
@@ -685,7 +687,7 @@ def explain(ctx, ids):
 
 def bands(counts):
     """The report-only band line of data/count_bands.json for the census's counts (census()["sides_by_class"]): never a failure (ADR 0149)."""
-    from bake import count_bands
+    from bake.tools import count_bands
     n = counts["closed_no_closer"]
     return [count_bands.check("side_closers_closed_no_closer", n, "side closers closed_no_closer: %d sides" % n)[1]]
 
@@ -704,7 +706,7 @@ def main(argv=None):
     map_path = args.map
     if not map_path:
         try:
-            from bake import mapxml
+            from bake.shared import mapxml
             map_path = mapxml.default_map() or ""
         except Exception:      # noqa: BLE001 -- no map: the census runs without names and the world's neighbours
             map_path = ""

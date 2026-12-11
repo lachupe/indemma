@@ -26,7 +26,7 @@ const TUCK: float = 0.25
 const EDGE_IN: float = 0.7
 const EDGE_GAP: float = 0.3
 const FOOT_ROCKS: Array[String] = ["boulder", "rock", "rocks_large", "boulder_round_a", "boulder_round_b", "cobble_b"]
-## A chalk cliff (the bake's face family over the sea, bake/face_kinds.py; FEAT.91 package 8, the user's photo of 2026-10-25:
+## A chalk cliff (the bake's face family over the sea, bake/planes/face_kinds.py; FEAT.91 package 8, the user's photo of 2026-10-25:
 ## white chalk sea cliffs, a green top, a pale shingle foot): the face and its fallen stones in this tone over the cliff's own
 ## (NatureKit.ROCK_TONES "cliff"), white rather than the land's grey.
 const CHALK_TONE := Color(2.3, 2.26, 2.12)

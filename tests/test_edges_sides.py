@@ -5,7 +5,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import folk, wall_kits  # noqa: E402
+from bake.room_rules import wall_kits
+from bake.inputs import folk  # noqa: E402
 from bake.edges import doorway_openings, way_opening, way_sides  # noqa: E402
 from tests.test_door_local_parity import world_of  # noqa: E402
 

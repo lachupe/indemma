@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The sea's colour line stands on the rooms' side (FIX.298; the user, 2026-10-26, at the Gulf of Lhun: "the line where water colour
 # differs and divides accessable area from non accessable is somehow at least one room to the west then it should be"). The sea's
-# reach runs SEA_REACH units and more past an open side (FIX.271, bake/open_sides.py) and its sheet (WaterReaches) drew all of it in the
+# reach runs SEA_REACH units and more past an open side (FIX.271, bake/side_plan/open_sides.py) and its sheet (WaterReaches) drew all of it in the
 # rooms' calm sea colour, so the deep sea began most of a cell past the rooms. On a made-up map, no map file:
 #   beyond   a cell where no room of the world stands, on the storeys round the ground, is the deep sea's (WaterReaches.sea_beyond()) where
 #            the land draws the sea there (WaterReaches.cell_beyond(), FIX.372);

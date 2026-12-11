@@ -4,7 +4,7 @@ import hashlib, json, os, random, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import log_templates as lt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 RUN = os.path.join(os.environ.get('LOG_SURVEY', os.path.join(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')), 'storage', 'logs-survey')), 'pass0')
 FOLDERS = [os.path.join(store_paths.keep(), 'info', 'logs'), os.path.join(store_paths.keep(), 'mume-logs', 'elvenrunes')]
 W, N, QUIET = 300, 1800, 0.15

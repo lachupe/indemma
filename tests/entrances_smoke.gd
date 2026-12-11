@@ -42,7 +42,7 @@ const MOUTHS_HAND: String = "res://data/world/mouths_hand.json"
 ## ground within OPEN_LIMIT of its base: the player walks up to the door), and at its face across the opening (-INSET_HALF, 0,
 ## +INSET_HALF; the ground the opening's height, CaveMouth.crawl_of()'s low one too, or more over its base: a door in something). The
 ## face is read where the bake's pocket has its back wall (back_behind()): the first point of the land's grid past the pocket's depth
-## behind its seat (bake/mouth_land.py regions() `back`: POCKET_DEPTH 0.65 behind the seat, just behind the plate, the front
+## behind its seat (bake/planes/mouth_land.py regions() `back`: POCKET_DEPTH 0.65 behind the seat, just behind the plate, the front
 ## CaveMouth.SEAT_FRONT before it), up to a grid step deeper, where a cut wall and a neighbour's step (no cut) alike stand full height.
 ## Never inside the recess. And behind the plate (the opening's dark, its "Mouth" panel) the land is whole (MAPEDIT.887, FIX.531): read
 ## BEHIND_READS behind the pocket's back line (or the panel, where deeper; a frame model's own opening between its dark and that line is
@@ -183,7 +183,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				continue
 			var house_door: String = str(BuildingFront.of(catalogue, way).get("with", ""))
 			if made.icon == null and not house_door.is_empty():
-				# A door of one house (ADR 0163, bake/building_fronts.py house_of()): the house's one model stands at the front its row names
+				# A door of one house (ADR 0163, bake/planes/building_fronts.py house_of()): the house's one model stands at the front its row names
 				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
 				var house: Dictionary = BuildingFront.of(catalogue, {"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
 				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
@@ -237,7 +237,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 						faced = minf(faced, layout.ground.at(at.x, at.z) - base)
 					var open: float = layout.ground.at(door.x, door.z) - base
 					if catalogue.field(room, "terrain", "FIELD") in WayShape.WATER_TERRAINS:
-						open = maxf(open, 0.0)       # a room of water's threshold is its water (bake/mouth_land.py pocket_fault(water), E20)
+						open = maxf(open, 0.0)       # a room of water's threshold is its water (bake/planes/mouth_land.py pocket_fault(water), E20)
 					var tall: float = CaveMouth.CRAWL_SIZE.y if CaveMouth.crawl_of(catalogue, made.record, way) else PortalIcon.INSET_HEIGHT
 					if made.icon.has_meta(MouthFrame.BARE_HIGH):
 						# a bare opening is as high as the bake fitted it under its face, that face BARE_UNDER over its top

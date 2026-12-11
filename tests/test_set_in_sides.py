@@ -16,7 +16,7 @@ import numpy as np  # noqa: E402
 
 def solve(rooms, slope, side_facts=None):
     """The planes of a made-up map over a base that rises `slope` units a cell to the east."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     import room_planes as rp
     box = {"west": 0, "east": 10, "south": 0, "north": 10}
     inputs = sb.synthetic(box, rooms, land=10.0)

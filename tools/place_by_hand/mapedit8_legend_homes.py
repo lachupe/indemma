@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # the project, for the package bake
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # How a legend home is drawn (the kind's one switch): its own display kind.
@@ -163,5 +163,5 @@ def main(map_path):
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(store_paths.beside_checkout(), "adra.xml"))

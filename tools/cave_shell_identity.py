@@ -42,7 +42,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 ROOT = paths.ROOT
 
@@ -193,7 +193,7 @@ def child(args):
 
 
 def inputs(edges, map_path):
-    from bake import map_seed
+    from bake.shared import map_seed
     return {"edges": file_sha(edges), "map": map_seed.file_digest(map_path, "sha256")}
 
 
@@ -315,7 +315,7 @@ def main():
         args.jobs = args.jobs or None
         child(args)
         return 0
-    from bake.mapxml import default_map
+    from bake.shared.mapxml import default_map
     map_path = args.map or default_map()
     path = args.reference or default_reference()
     if args.command == "show":

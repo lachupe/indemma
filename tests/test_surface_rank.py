@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
-from bake import surface_rank as sr  # noqa: E402
+from bake.shared import surface_rank as sr  # noqa: E402
 import gen_surface_rank  # noqa: E402
 
 ALLOW = ROOT / "tests" / "surface_offset_allow.json"
@@ -64,7 +64,7 @@ class SurfaceRankTest(unittest.TestCase):
             self.assertTrue(reason.strip(), "%s has no reason" % key)
         found = gd_offsets() | py_copies()
         new = sorted(found - set(allow))
-        self.assertEqual(new, [], "a private lift or under at a walked height: put it on a rank in bake/surface_rank.py and read "
+        self.assertEqual(new, [], "a private lift or under at a walked height: put it on a rank in bake/shared/surface_rank.py and read "
                          "SurfaceRank.offset(), or add it to %s with the reason it is no surface" % ALLOW.relative_to(ROOT))
         gone = sorted(set(allow) - found)
         self.assertEqual(gone, [], "gone from the tree: take them off %s" % ALLOW.relative_to(ROOT))

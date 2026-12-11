@@ -10,7 +10,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import native_cache  # noqa: E402
+from bake.shared import native_cache  # noqa: E402
 
 HAS_CC = native_cache.compiler_for("c") is not None
 
@@ -58,7 +58,7 @@ class Fallback(unittest.TestCase):
 
 class Kernel(unittest.TestCase):
     def test_the_bake_kernel_says_what_ran(self):
-        from bake import native
+        from bake.shared import native
         if not HAS_CC:
             self.skipTest("no C compiler")
         self.assertIsNotNone(native.story_sweeps(), native_cache.status("story_sweeps"))   # a compiler exists: the build must work
@@ -68,7 +68,8 @@ class Kernel(unittest.TestCase):
             self.assertEqual(native.kernel_status("story_sweeps"), {"kernel": "python", "why": "MUME_BAKE_NATIVE=off"})
 
     def test_a_broken_kernel_runs_python_and_the_report_says_why(self):
-        from bake import native, story
+        from bake.land import story
+        from bake.shared import native
         real = native.library
         with mock.patch.object(native, "library", lambda name: None), mock.patch.dict(native._WHY, {"story_sweeps": "the build failed (cc, exit 1)"}), \
                 mock.patch.dict(native._LOADED, {"story_sweeps": None}):  # kernel_status reads _LOADED; an earlier test may have loaded the real library

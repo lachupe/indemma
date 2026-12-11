@@ -1,0 +1,5 @@
+[
+["bake.shared.story_cache", "bake.bake_inputs", "the sums of the bake's handed files and the arguments that name an input: the story key's inputs part, the whole input declaration; story_cache still builds that key, only its code rule moved to code_ran"],
+["bake.shared.surface_recipe", "a dynamic import", "__import__('re'): the standard library, spelled that way for a one-line pattern table"],
+["bake.edge_land.transform_edge_land", "bake.bake_inputs", "the face answers are keyed by the bake's input sums: the whole input declaration"]
+]

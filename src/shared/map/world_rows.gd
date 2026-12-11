@@ -47,7 +47,7 @@ static func read(file_path: String, writer: String = "") -> WorldRows:
 
 func take_file(writer: String = "") -> String:
 	if writer.is_empty():
-		writer = "the bake's export writes it (python3 -m bake.game_rows twin --all %s)" % path.get_base_dir()
+		writer = "the bake's export writes it (python3 -m bake.shared.game_rows twin --all %s)" % path.get_base_dir()
 	if not FileAccess.file_exists(path):
 		return "WorldRows: no row file %s: %s" % [path, writer]
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
@@ -254,4 +254,4 @@ func _tell(what: String, sentence: String) -> void:
 	_told[what] = true
 	_lock.unlock()
 	if not said:
-		push_error("WorldRows %s: %s (the writer's error: bake/game_rows.py)" % [path, sentence])
+		push_error("WorldRows %s: %s (the writer's error: bake/shared/game_rows.py)" % [path, sentence])

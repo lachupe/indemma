@@ -6,12 +6,13 @@ stretch, never none, never two; the entrance row places the leaf from each room'
 """
 import unittest
 
-from bake import coarse_bodies as cb
-from bake import side_checks as chk
-from bake import side_compose as sc
-from bake import side_frames as sf
-from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import entrance_stretch
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
 from tests import test_side_frames as tf
 from tests import test_side_kits as tk
 
@@ -51,12 +52,12 @@ class Stretches(unittest.TestCase):
     def test_an_edge_stands_on_the_stretch_its_rooms_share(self):
         rooms = {"w": {"rect": (300, 90, 303, 91)}, "n": {"rect": (300, 89, 301, 90)}}
         e = {"a": "w", "dir_a": "south", "b": "n", "dir_b": "north"}
-        self.assertEqual(cb.stretch_of(rooms, e), ((300, 90), (301, 90)))
-        self.assertEqual(cb.stretch_of(rooms, dict(e, a="n", dir_a="north", b="w", dir_b="south")), ((300, 90), (301, 90)))
-        self.assertEqual(cb.stretch_of(rooms, dict(e, b="")), ((300, 90), (303, 90)))                    # no room across: the whole side
+        self.assertEqual(pw.stretch_of(rooms, e), ((300, 90), (301, 90)))
+        self.assertEqual(pw.stretch_of(rooms, dict(e, a="n", dir_a="north", b="w", dir_b="south")), ((300, 90), (301, 90)))
+        self.assertEqual(pw.stretch_of(rooms, dict(e, b="")), ((300, 90), (303, 90)))                    # no room across: the whole side
         far = dict(rooms, n={"rect": (304, 89, 305, 90)})
-        self.assertEqual(cb.stretch_of(far, e), ((300, 90), (303, 90)))                                  # a long way: no stretch shared
-        self.assertEqual(cb.stretch_of({"n": rooms["n"]}, e), ((300, 90), (301, 90)))                     # face a elsewhere: b's side
+        self.assertEqual(pw.stretch_of(far, e), ((300, 90), (303, 90)))                                  # a long way: no stretch shared
+        self.assertEqual(pw.stretch_of({"n": rooms["n"]}, e), ((300, 90), (301, 90)))                     # face a elsewhere: b's side
 
     def test_a_room_drawn_inside_another_stands_its_way_on_its_own_side(self):
         """FIX.663: two rooms drawn smaller than their cells whose sides stand apart (a miniature inside a miniature: Rushey 3176's way south into
@@ -64,9 +65,9 @@ class Stretches(unittest.TestCase):
         side at the smaller one's scale; a larger room's side stays where the smaller is a's."""
         square, inn = {"rect": (179.0, -88.5, 179.5, -88.17), "scale": 0.333}, {"rect": (179.25, -88.5, 179.36, -88.35), "scale": 0.073}
         e = {"a": "s", "dir_a": "south", "b": "i", "dir_b": "north"}
-        self.assertEqual(cb.stretch_of({"s": square, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))
-        self.assertEqual(cb.stretch_of({"s": dict(square, scale=0.05), "i": inn}, e), ((179.0, -88.5), (179.5, -88.5)))
-        self.assertEqual(cb.stretch_of({"s": {"rect": square["rect"]}, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))   # a full room: b's, as before
+        self.assertEqual(pw.stretch_of({"s": square, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))
+        self.assertEqual(pw.stretch_of({"s": dict(square, scale=0.05), "i": inn}, e), ((179.0, -88.5), (179.5, -88.5)))
+        self.assertEqual(pw.stretch_of({"s": {"rect": square["rect"]}, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))   # a full room: b's, as before
 
     def test_a_wide_rooms_side_is_one_edge_a_stretch_never_none_never_two(self):
         table, facts, door = hall_frame()
@@ -81,7 +82,7 @@ class Stretches(unittest.TestCase):
         self.assertAlmostEqual(spans[-1][1], side[1], delta=1e-6)
         for (_, hi), (lo, _) in zip(spans, spans[1:]):
             self.assertAlmostEqual(hi, lo, delta=1e-6)                       # end to end: no stretch bare, none laid twice
-        self.assertTrue(all(abs(b - a - cb.CELL) < 1e-6 for a, b in spans))
+        self.assertTrue(all(abs(b - a - CELL) < 1e-6 for a, b in spans))
 
     def test_the_doorway_stands_on_the_shared_stretch_and_each_room_hangs_the_leaf_from_its_own_side(self):
         table, facts, door = hall_frame()
@@ -94,17 +95,17 @@ class Stretches(unittest.TestCase):
         self.assertTrue(all(lo - 1e-6 <= p.x <= hi + 1e-6 for p in ps if p.role == "kit_wall"))
         head, _ = tf.decoded(sp.encode(tf.land_result(), framed))
         row = head["entrances"][door["key"]]
-        self.assertAlmostEqual(row[0], -cb.CELL, delta=1e-3)                # the hall's west cell, a cell west of its side's middle
+        self.assertAlmostEqual(row[0], -CELL, delta=1e-3)                # the hall's west cell, a cell west of its side's middle
         self.assertAlmostEqual(row[5], 0.0, delta=1e-3)                     # the room under it: its own side's middle
 
     def test_t7_fails_an_entrance_off_its_stretch_or_measured_from_another_rooms_side(self):
         rooms = {"w": {"rect": (300, 90, 303, 91)}, "n": {"rect": (300, 89, 301, 90)}}
-        at = [300.5 * cb.CELL, 90 * cb.CELL]
-        ent = {"at": at, "faces": {"a": {"room": "w", "side": "south", "along": -cb.CELL}, "b": {"room": "n", "side": "north", "along": 0.0}}}
-        self.assertEqual(chk.entrance_off(cb.CELL / 2, 2.0, cb.CELL, ent, rooms, cb.CELL), [])
-        self.assertEqual(chk.entrance_off(1.5 * cb.CELL, 2.0, cb.CELL, ent, rooms, cb.CELL), ["entrance off the stretch"])
+        at = [300.5 * CELL, 90 * CELL]
+        ent = {"at": at, "faces": {"a": {"room": "w", "side": "south", "along": -CELL}, "b": {"room": "n", "side": "north", "along": 0.0}}}
+        self.assertEqual(entrance_stretch.entrance_off(CELL / 2, 2.0, CELL, ent, rooms, CELL), [])
+        self.assertEqual(entrance_stretch.entrance_off(1.5 * CELL, 2.0, CELL, ent, rooms, CELL), ["entrance off the stretch"])
         whole = {"at": at, "faces": dict(ent["faces"], a={"room": "w", "side": "south", "along": 0.0})}
-        self.assertEqual(chk.entrance_off(cb.CELL / 2, 2.0, cb.CELL, whole, rooms, cb.CELL), ["along off its room's side"])
+        self.assertEqual(entrance_stretch.entrance_off(CELL / 2, 2.0, CELL, whole, rooms, CELL), ["along off its room's side"])
 
 
 if __name__ == "__main__":

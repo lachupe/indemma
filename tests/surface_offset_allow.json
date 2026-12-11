@@ -2,7 +2,7 @@
  "bake/cave_shell/mesh.py UNDER_ROOM": "another fact: how high a cave ceiling stands under a room of the storey above",
  "bake/ground/layout_land.gd UNDER_DECK_LEAST": "the least clearance under a deck, not a drawn surface",
  "bake/ground/sea_level.gd UNDER_SURFACE": "a storey's depth under the sea's surface, not a drawn surface",
- "bake/surface_rank.py LAND_UNDER": "the owner",
+ "bake/shared/surface_rank.py LAND_UNDER": "the owner",
  "src/runtime/bodies/ground_items_view.gd ROW_LIFT": "label: a row of item names over a marker's ground",
  "src/runtime/bodies/label_kinds.gd LIFT_GAP": "label: screen spacing of stacked labels",
  "src/runtime/bodies/label_kinds.gd LIFT_SPEED": "label: how fast a label rises on screen",

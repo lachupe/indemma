@@ -6,7 +6,9 @@ side and drop_rows() keeps the drop at least a cliff where it stands one.
 """
 import unittest
 
-from bake import area_solve, story
+from bake.land import story
+from bake.land import area_solve
+from bake.shared import story_levels
 
 
 class HoldSteps(unittest.TestCase):
@@ -29,7 +31,7 @@ class HoldSteps(unittest.TestCase):
         self.assertAlmostEqual(moved["b"] - 1.0, 10.0 - 4.6 + story.floor_quantum(10.0), places=2)
 
     def test_a_step_held_is_within_its_limit_as_written(self):
-        """heights.json stores a floor as float16 (bake/fine_stage.py): near 100 a floor is a multiple of 0.0625, so a step held at its
+        """heights.json stores a floor as float16 (bake/land/fine_stage.py): near 100 a floor is a multiple of 0.0625, so a step held at its
         limit in floats read over it (the Redhorn road's 15267-15275: held 4.604, written 4.69, redhorn_pass_smoke)."""
         import numpy as np
         for top in (9.93, 52.37, 64.81, 108.31, 140.11):      # (64.81, 108.31, 140.11 read over before)
@@ -48,7 +50,7 @@ class HoldSteps(unittest.TestCase):
         moved = {"a": 10.0, "b": 5.1, "c": 5.0}
         story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [("c", "b", 0.1)], {"a": "held"}, [], dict(moved), {"b", "c"})
         self.assertLessEqual(moved["a"] - moved["b"], 4.6 + story.STEP_HOLD_TOLERANCE)
-        self.assertGreaterEqual(moved["c"] - moved["b"], 0.1 - story.STORY_TOLERANCE)
+        self.assertGreaterEqual(moved["c"] - moved["b"], 0.1 - story_levels.STORY_TOLERANCE)
 
     def test_a_weighted_bound_is_not_a_full_one(self):
         moved = {"a": 10.0, "b": 0.0}

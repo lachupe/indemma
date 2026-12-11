@@ -7,7 +7,8 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import cover_codecs as cc, cover_field as cf, land_table  # noqa: E402
+from bake.surface import cover_field as cf, land_table
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 NEAR = land_table.NEAR_FADE
 
@@ -279,7 +280,7 @@ if __name__ == "__main__":
 class TilesInTheStore(unittest.TestCase):
     def setUp(self):
         import tempfile
-        from bake import store as store_mod
+        from bake.shared import store as store_mod
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.window = made_up(31, 70, 54, -23, -9)

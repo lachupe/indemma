@@ -16,7 +16,7 @@ from contextlib import redirect_stdout
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.tools import verify  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 
 class Verdicts(unittest.TestCase):

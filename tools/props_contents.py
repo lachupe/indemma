@@ -5,8 +5,8 @@ import json
 import os
 import sys
 
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 import props_registry as pr  # noqa: E402
 
 # Areas whose lines are not drawn: Valinor is the Ainur's land, closed to players (the user, 2026-11-03).

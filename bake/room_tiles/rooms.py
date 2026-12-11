@@ -3,47 +3,23 @@ one JSON object a line) packed into TIL1 tiles of 8 x 8 cells of one frame and s
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 import os
-import re
 import sys
 
 import numpy as np
 
-from bake import manifest
+from bake.shared import manifest
 from bake.tiles import pack
 
 CELLS = 8
 PRODUCER = "src/shared/rooms/ground_producer.gd"
 
 
-def script_reach(entry, root=manifest.PROJECT):
-    """The scripts `entry` names, by class name, extends and preload, at every level (what RoomTiles checks against the store's stamp)."""
-    classes = manifest._gd_classes(root)
-    seen, stack = {entry}, [entry]
-    while stack:
-        rel = stack.pop()
-        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
-            text = handle.read()
-        code = manifest._gd_strip(text, False)
-        named = {classes[word] for word in set(re.findall(r"\b[A-Za-z_]\w+\b", code)) if word in classes}
-        named |= set(manifest._GD_LOAD.findall(manifest._gd_strip(text, True)))
-        named |= set(manifest._GD_EXTENDS.findall(manifest._gd_strip(text, True)))
-        for other in sorted(named):
-            if other.endswith(".gd") and other not in seen and os.path.isfile(os.path.join(root, other)):
-                seen.add(other)
-                stack.append(other)
-    return sorted(seen)
-
-
 def code_stamp(root=manifest.PROJECT):
-    """{script: sha256 of its bytes} of the producer's reach: the game reads a stored room only while every one is unchanged."""
-    out = {}
-    for rel in script_reach(PRODUCER, root):
-        with open(os.path.join(root, rel), "rb") as handle:
-            out[rel] = hashlib.sha256(handle.read()).hexdigest()
-    return out
+    """{file: sha256 of its bytes} of the producer's reach as the bake keys a Godot step (manifest.gd_files()): the game reads a stored
+    room only while every one is unchanged."""
+    return {rel: manifest.file_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, root=root)}
 
 
 def _floats(text, width):

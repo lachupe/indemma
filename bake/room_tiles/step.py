@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-from bake import paths
+from bake.shared import paths
 from bake.room_tiles import rooms
 from bake.tiles import pack
 

@@ -231,7 +231,7 @@ func check_creation_orders(row: Dictionary) -> void:
 	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
 
 ## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
-## bake/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
+## bake/ways/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
 ## default; a doorless way needs no seat. A leaf in a face where nothing stands (depth 0) keeps its own thickness, a board.
 func check_unstamped(rows: Dictionary) -> void:
 	var plain: Dictionary = rows["1:east|2:west"]

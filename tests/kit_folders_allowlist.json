@@ -1,7 +1,7 @@
 {
  "_what": "tests/test_kit_folders_forbid.py (FEAT.399): per file, the lines that read a Kenney or Quaternius kit folder; only shrinks (python3 tests/test_kit_folders_forbid.py --lower)",
  "files": {
-  "bake/side_kits.py": 1,
+  "bake/side_pieces/side_kits.py": 1,
   "data/animation_packs.json": 2,
   "data/demo/smob_proposals.json": 2,
   "data/items/categories.json": 1,

@@ -1,14 +1,14 @@
-"""BAKE.11: the water's rules shared by the first solve and an area's solve (bake/water_rules.py), on made-up rooms."""
+"""BAKE.11: the water's rules shared by the first solve and an area's solve (bake/land/water_rules.py), on made-up rooms."""
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import water_rules  # noqa: E402
+from bake.land import water_rules  # noqa: E402
 COMPASS_STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-from bake.knowledge import LAYER_DEFAULTS  # noqa: E402
-from bake.room_heights import room_heights  # noqa: E402
+from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
+from bake.land.room_heights import room_heights  # noqa: E402
 
 SIZE = 8
 SETTINGS = {"prior_weight": 0.12, "step_max": 2.4, "rough_step_max": 4.6, "climb_max": 6.9, "terrain_lift": {},

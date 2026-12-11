@@ -21,9 +21,9 @@ Exit 1 only when a catalogue cannot be read.
 import argparse, glob, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 # A source as it stands in a catalogue: a string, or a record on one line (no nested braces).
 SOURCE = re.compile(r'"(%s)": ("(?:[^"\\]|\\.)*"|\{[^{}]*\})' % '|'.join(store_paths.SOURCE_KEYS))
