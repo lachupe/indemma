@@ -1,7 +1,7 @@
 ---
 id: "PERF.89"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -66,3 +66,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after PERF.88 lands, the sub-scope tour, then the placement PlanJob
 Blockers / unverified: the placement vs node split is unmeasured; which props behave (fire, doors, afloat, pick) must be listed from the code
+
+## Superseded by PERF.36 (2026-12-11)
+
+Folded into PERF.36 by its design (2026-12-10, section 5): its four items are PERF.36 session 4 (the props producer: placement decided once, I rows, pieces off the main thread). Owner: the perf session.

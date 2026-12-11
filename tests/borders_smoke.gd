@@ -101,7 +101,7 @@ func visit(room: String) -> void:
 		var view: MapRoomView = window.views[id]
 		if view == null or not is_instance_valid(view) or not view.surfaced or not view.is_visible_in_tree() or seen.has(id):
 			continue
-		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view, 0).is_empty():
+		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view, 0, app.catalogue).is_empty():
 			continue
 		seen[id] = true
 		judge_view(view)
