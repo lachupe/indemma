@@ -1,9 +1,11 @@
 # guards: bake/room_rules/room_facts/floor.py
+import json
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from bake.room_rules.room_facts.floor import Floors  # noqa: E402
 
@@ -30,38 +32,46 @@ class Overlay:
 class Layout:
     WORLD = "world"
 
+    def __init__(self, spaces):
+        self.spaces = {"space:%d" % k: spec for k, spec in enumerate(spaces)}
+
     def space_of(self, rid):
-        return "space:cave"
+        for space, spec in self.spaces.items():
+            if rid in spec["rooms"]:
+                return space
+        return self.WORLD
 
     def family_of(self, space):
-        return "cave"
+        return self.spaces[space]["family"]
 
     def space_rooms(self, space):
-        return ["1", "2"]
+        return self.spaces[space]["rooms"]
 
 
-def room(name, terrain, exits):
-    return {"name": name, "fields": {"terrain": terrain, "description": "", "sundeath": ""},
-            "exits": {side: {"outgoing": [to]} for side, to in exits.items()}}
+def room(spec):
+    return {"name": spec["name"], "fields": {"terrain": spec["terrain"], "description": "", "sundeath": ""},
+            "exits": {side: {"outgoing": [to]} for side, to in spec["exits"].items()}}
 
 
-def rooms():
-    return {"1": room("By the Dark Altar", "INDOORS", {"south": "2"}), "2": room("Dark Hallway", "INDOORS", {"north": "1"})}
+FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "laid_floors.json")
 
 
 class LaidFloors(unittest.TestCase):
-    def test_the_guess_without_a_look_is_the_land(self):
-        floors = Floors(Catalogue(rooms()), Overlay({}), Layout())
-        self.assertTrue(floors.natural_terrain("1"))
-
-    def test_a_named_floor_look_is_a_laid_floor(self):
-        overlay = Overlay({"1": {"materials": {"floor_look": "temple"}}, "2": {"materials": {"roof": "stone"}}})
-        floors = Floors(Catalogue(rooms()), overlay, Layout())
-        for rid, entry in overlay.rooms().items():
-            if entry["materials"].get("floor_look"):
-                self.assertEqual(floors.natural_terrain(rid), "")
-                self.assertEqual(floors.terrain_of(rid), "INDOORS")
-        self.assertTrue(floors.natural_terrain("2"))
+    def test_the_fixture_cases(self):
+        with open(FIXTURE, encoding="utf-8") as handle:
+            cases = json.load(handle)["cases"]
+        for case in cases:
+            rooms = {spec["id"]: room(spec) for spec in case["rooms"]}
+            floors = Floors(Catalogue(rooms), Overlay(case["overlay"]), Layout(case["spaces"]))
+            for rid, expect in case["expect"].items():
+                natural = floors.natural_terrain(rid)
+                label = "%s: room %s" % (case["name"], rid)
+                if expect["natural"] == "*":
+                    self.assertTrue(natural, label)
+                else:
+                    self.assertEqual(natural, expect["natural"], label)
+                if "terrain" in expect:
+                    self.assertEqual(floors.terrain_of(rid), expect["terrain"], label)
 
 
 if __name__ == "__main__":

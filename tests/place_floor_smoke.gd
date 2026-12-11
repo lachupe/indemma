@@ -18,6 +18,40 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 var failed: bool = false
 
+const FIXTURE: String = "res://tests/fixtures/parity/laid_floors.json"
+
+func _fixture_cases() -> void:
+	var cases: Array = (JsonFile.read(FIXTURE) as Dictionary).get("cases", [])
+	check(not cases.is_empty(), "the laid floor fixture has cases")
+	for case: Dictionary in cases:
+		var catalogue := MapCatalogue.new()
+		for spec: Dictionary in case["rooms"]:
+			var exits: Dictionary = {}
+			for direction: String in spec["exits"]:
+				exits[direction] = spec["exits"][direction]
+			catalogue.index_room(room(str(spec["id"]), str(spec["terrain"]), str(spec["name"]), spec["at"], exits))
+		var overlay := MapOverlay.new()
+		for id: String in case["overlay"]:
+			overlay.set_room_entry(id, case["overlay"][id])
+		var spaces: Dictionary = {}
+		for k: int in (case["spaces"] as Array).size():
+			var spec: Dictionary = case["spaces"][k]
+			spaces["space:%d" % k] = {"rooms": spec["rooms"], "front": spec["front"], "origin": "hand", "display": "instance",
+				"family": spec["family"]}
+		if not spaces.is_empty():
+			LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
+		catalogue.open_skies = RoomLook.open_skies(overlay)
+		catalogue.laid_floors = RoomLook.laid_floors(overlay)
+		for id: String in case["expect"]:
+			var expect: Dictionary = case["expect"][id]
+			var natural: String = PlaceFloor.natural_terrain(catalogue, id)
+			if str(expect["natural"]) == "*":
+				check(not natural.is_empty(), "%s: room %s is a natural place" % [case["name"], id])
+			else:
+				check_eq(natural, str(expect["natural"]), "%s: room %s" % [case["name"], id])
+			if expect.has("terrain"):
+				check_eq(PlaceFloor.terrain_of(catalogue, id), str(expect["terrain"]), "%s: terrain of room %s" % [case["name"], id])
+
 func room(id: String, terrain: String, name: String, position: Array, exits: Dictionary = {}) -> Dictionary:
 	var entry: Dictionary = {"room_id": id, "server_id": "", "name": name, "attributes": {}, "map_position_enu": position,
 		"fields": {"terrain": [terrain], "description": ["A place."], "sundeath": ["SUNDEATH"]}, "exits": {}}
@@ -27,32 +61,7 @@ func room(id: String, terrain: String, name: String, position: Array, exits: Dic
 	return entry
 
 func run() -> void:
-	var catalogue := MapCatalogue.new()
-	var names: Array[String] = ["Animal Pen", "Ruined Farmhouse", "Top of the Tower", "Ferry in the Anduin", "On the Battlements",
-		"Before the Castle Gate"]
-	for k: int in names.size():
-		var id: String = str(10 + k)
-		var hills: String = str(20 + k)
-		catalogue.index_room(room(id, "INDOORS", names[k], [k * 2, 0, 0], {"north": hills}))
-		catalogue.index_room(room(hills, "HILLS", "Rocky Hills", [k * 2, 1, 0], {"south": id}))
-	var overlay := MapOverlay.new()
-	for k: int in names.size():
-		overlay.set_room_entry(str(10 + k), {"sky": "open"})
-	overlay.set_room_entry("20", {"sky": "roofed"})
-	var open: Dictionary = RoomLook.open_skies(overlay)
-	check(open.has("10") and open.has("14") and open.has("15") and not open.has("20"), "MapOverlay.open_skies(): the rooms stated under the open sky: %s" % [open.keys()])
-	for k: int in names.size():
-		check(PlaceFloor.natural_terrain(catalogue, str(10 + k)).is_empty(), "with no sky stated, %s is a built floor" % names[k])
-	catalogue.open_skies = open
-	check(PlaceFloor.natural_terrain(catalogue, "10") == "HILLS", "the Animal Pen under the open sky is its land's, HILLS: '%s'" % PlaceFloor.natural_terrain(catalogue, "10"))
-	check(PlaceFloor.natural_terrain(catalogue, "11") == "HILLS", "a Ruined Farmhouse under the open sky is its land's: '%s'" % PlaceFloor.natural_terrain(catalogue, "11"))
-	for k: int in [2, 3, 4]:
-		check(PlaceFloor.natural_terrain(catalogue, str(10 + k)).is_empty(), "%s keeps its built floor under the open sky" % names[k])
-	check(PlaceFloor.natural_terrain(catalogue, "15") == "HILLS", "Before the Castle Gate under the open sky is its land's: '%s'" % PlaceFloor.natural_terrain(catalogue, "15"))
-	check(PlaceFloor.terrain_of(catalogue, "10") == "HILLS" and PlaceFloor.terrain_of(catalogue, "12") == "INDOORS",
-		"terrain_of() follows: the pen HILLS, the tower's top INDOORS")
-	catalogue.open_skies = {}
-	check(PlaceFloor.natural_terrain(catalogue, "10").is_empty(), "the sky no longer stated, the pen is a built floor again (asked each time)")
+	_fixture_cases()
 	var framed := MapCatalogue.new()
 	framed.index_room(room("50", "INDOORS", "Underground Cavern", [0, 0, 0]))
 	framed.index_room(room("51", "INDOORS", "The Armoury", [1, 0, 0]))
@@ -76,40 +85,6 @@ func run() -> void:
 		check(surface != null and surface.mesh != null and material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
 		view.free()
-	var houses := MapCatalogue.new()
-	houses.index_room(room("70", "INDOORS", "A Musty Old Room", [0, 0, 0], {"east": "71", "north": "79"}))
-	houses.index_room(room("71", "INDOORS", "A Dusty Hallway", [1, 0, 0], {"west": "70", "north": "78"}))
-	houses.index_room(room("72", "INDOORS", "At a Caravanserai", [0, -1, 0], {"north": "70"}))
-	houses.index_room(room("78", "FIELD", "A Concealed Enclosure", [1, 1, 0], {"south": "71"}))
-	houses.index_room(room("79", "FIELD", "A Wide Clearing", [0, 1, 0], {"south": "70"}))
-	houses.index_room(room("80", "INDOORS", "Mossy Den", [5, 0, 0], {"east": "81", "north": "89"}))
-	houses.index_room(room("81", "INDOORS", "Under the Mound", [6, 0, 0], {"west": "80"}))
-	houses.index_room(room("89", "FIELD", "A Meadow", [5, 1, 0], {"south": "80"}))
-	houses.index_room(room("90", "INDOORS", "A Damp Passage", [10, 0, 0], {"east": "91", "north": "99"}))
-	houses.index_room(room("91", "INDOORS", "A Small Chamber", [11, 0, 0], {"west": "90"}))
-	houses.index_room(room("99", "FIELD", "A Hillside", [10, 1, 0], {"south": "90"}))
-	LayoutSpaces.apply_spaces(houses.layout, SpaceFixture.section({
-		"space:house": {"rooms": ["70", "71", "72"], "front": "79 south", "origin": "hand", "display": "instance", "family": "house"},
-		"space:den": {"rooms": ["80", "81"], "front": "89 south", "origin": "hand", "display": "instance", "family": "house"},
-		"space:cave": {"rooms": ["90", "91"], "front": "99 south", "origin": "hand", "display": "instance", "family": "cave"}}))
-	check(houses.layout.family_of(houses.layout.space_of("71")) == "house", "the made-up house is a house space")
-	check(not str((PlaceFloor.table(houses)["plain"] as Dictionary).get("71", "")).is_empty(),
-		"by its name alone the Dusty Hallway beside a field would be a natural place")
-	for id: String in ["70", "71", "72"]:
-		check(PlaceFloor.natural_terrain(houses, id).is_empty() and PlaceFloor.terrain_of(houses, id) == "INDOORS",
-			"every room of the house space is a built floor: %s is %s" % [id, PlaceFloor.terrain_of(houses, id)])
-	for id: String in ["80", "81"]:
-		check(not PlaceFloor.natural_terrain(houses, id).is_empty(), "a house space with no built room keeps %s natural" % id)
-	check(not PlaceFloor.natural_terrain(houses, "90").is_empty() and PlaceFloor.natural_terrain(houses, "91").is_empty(),
-		"a cave's space keeps the room by room rule: the passage natural, the chamber built")
-	var looks := MapOverlay.new()
-	looks.set_room_entry("90", {"materials": {"floor_look": "temple"}})
-	looks.set_room_entry("91", {"materials": {"roof": "stone"}})
-	houses.laid_floors = RoomLook.laid_floors(looks)
-	check(houses.laid_floors.has("90") and not houses.laid_floors.has("91"), "RoomLook.laid_floors(): the rooms whose materials name a floor look: %s" % [houses.laid_floors.keys()])
-	check(PlaceFloor.natural_terrain(houses, "90").is_empty() and PlaceFloor.terrain_of(houses, "90") == "INDOORS",
-		"a room whose materials name a floor look stands on that laid floor, never the land, in any space: %s" % PlaceFloor.terrain_of(houses, "90"))
-	houses.laid_floors = {}
 	for name: String in CultureFloors.NAMED:
 		for culture: String in ["", "mannish", "numenorean", "dwarven", "elven"]:
 			check(CultureFloors.look_of(culture, name) != 0 and CultureFloors.look_of(culture, name) == CultureFloors.look_of("", name),
