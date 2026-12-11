@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 95, gate 27, package 0, baking 0, shots 122, live 1, user 21 (266 in flight).
+Counts: fixing 95, gate 27, package 0, baking 0, shots 123, live 1, user 21 (267 in flight).
 
 ## fixing (95) — a worker is on it
 
@@ -142,7 +142,7 @@ none
 
 none
 
-## shots (122) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (123) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.922](../../docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0) — fix/922-door-fit-zero — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)
 - [PERF.63](../../docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -179,6 +179,7 @@ none
 - [FIX.1077](../../docs/tasks/backlog/fixes/FIX.1077.md) Giving an item to a mob does nothing visible (maybe the mob gives it… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1078](../../docs/tasks/backlog/fixes/FIX.1078.md) The hover card never comes: the room details window's host stays visi… (needs-review, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1079](../../docs/tasks/backlog/fixes/FIX.1079.md) First-person riding: the horse runs ahead of the rider; rider and mou… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1083](../../docs/tasks/backlog/fixes/FIX.1083.md) Death and a lost level never reach the notifications: 'You are dead'… (needs-verification, P1) — fix/1083-death-notice — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
