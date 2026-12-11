@@ -10,7 +10,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
-from bake import cover_field as cf, far_levels as fl, far_levels_file as flf, land_table, manifest  # noqa: E402
+from bake.surface import cover_field as cf, land_table
+from bake.far import far_levels as fl, far_levels_file as flf, far_packed
+from bake.shared import manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 
 SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
@@ -96,7 +98,7 @@ class World:
 
 class FarLevels(unittest.TestCase):
     def setUp(self):
-        from bake import store as store_mod
+        from bake.shared import store as store_mod
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.levels = fl.LEVELS
@@ -200,6 +202,20 @@ class FarLevels(unittest.TestCase):
             for key, blob in blobs.items():
                 self.assertEqual(len(flf.passes_of(SMALL[key[0]], blob)), SMALL[key[0]]["passes"])
 
+    def test_a_new_packing_rule_repacks_every_tile_and_redraws_none(self):
+        world = World(self.window)
+        first = fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        rule = far_packed.MIP_RULE
+        far_packed.MIP_RULE = rule + " changed"
+        packed = []
+        pack = far_packed.pack_drawn
+        far_packed.pack_drawn = lambda level, raw: packed.append(1) or pack(level, raw)
+        try:
+            self.assertEqual(self.redrawn(world), [])
+            self.assertEqual(len(packed), len(first))
+        finally:
+            far_packed.MIP_RULE, far_packed.pack_drawn = rule, pack
+
     def test_the_harness_runs_on_the_table_method_with_time_for_every_tile(self):
         first = self.build(self.window, Drawer())
         edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
@@ -256,8 +272,8 @@ class FarLevels(unittest.TestCase):
                 fl.picture_sums(project)
 
     def test_drawing_and_packing_are_two_steps(self):
-        self.assertIn("bake.far_packed", manifest.STEP_CODE["far_levels"].stop)
-        self.assertEqual(manifest.STEP_CODE["far_packed"].python, ("bake.far_packed",))
+        self.assertIn("bake.far.far_packed", manifest.STEP_CODE["far_levels"].stop)
+        self.assertEqual(manifest.STEP_CODE["far_packed"].python, ("bake.far.far_packed",))
 
 
 class Rules(unittest.TestCase):
@@ -265,7 +281,7 @@ class Rules(unittest.TestCase):
         readers = []
         for path in glob.glob(os.path.join(ROOT, "bake", "**", "*.py"), recursive=True):
             rel = os.path.relpath(path, ROOT)
-            if rel in ("bake/far_levels.py", "bake/far_packed.py"):
+            if rel in ("bake/far/far_levels.py", "bake/far/far_packed.py"):
                 continue
             if re.search(r"far_levels\.(tile|drawn_by)|TileRecords\(\s*[\"']far_levels[\"']", open(path, encoding="utf-8").read()):
                 readers.append(rel)

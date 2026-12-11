@@ -822,8 +822,8 @@ static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary,
 				continue
 			var p := Vector2(p3.x, p3.z)
 			var cells := Vector2(p.x / Grid.SIZE + land.origin.x, -p.y / Grid.SIZE + land.origin.y)
-			var rooms_drawn: float = GroundHeight.land_drawn(layout, cells) - ReliefMaths.LAND_UNDER
-			var rooms_between: float = GroundHeight.land_between(layout, cells) - ReliefMaths.LAND_UNDER
+			var rooms_drawn: float = GroundHeight.land_drawn(layout, cells) - SurfaceRank.LAND_UNDER
+			var rooms_between: float = GroundHeight.land_between(layout, cells) - SurfaceRank.LAND_UNDER
 			var finest: float = land_mesh(land, p, LandHeight.FINEST)
 			var pairs: Array = [["land_drawn vs the finest ring (4)", rooms_drawn - finest],
 				["land_between vs the finest ring (4)", rooms_between - finest],

@@ -1,4 +1,4 @@
-"""The land codecs named once (BAKE.20, bake/land_codecs.py): the generated client files are what the module makes, a cuts byte
+"""The land codecs named once (BAKE.20, bake/shared/land_codecs.py): the generated client files are what the module makes, a cuts byte
 packs and splits back, the cut rule of see_through.py gives the fixture's heights (tests/land_codecs_smoke.gd holds GroundHeight to the
 same fixture), and no source but the codec modules writes the literals out.
 
@@ -17,7 +17,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import numpy as np  # noqa: E402
-from bake import face_kinds, land_codecs as lc, sea  # noqa: E402
+from bake.planes import face_kinds
+from bake.land import sea
+from bake.shared import land_codecs as lc  # noqa: E402
 import gen_land_codecs  # noqa: E402
 import see_through  # noqa: E402
 
@@ -105,13 +107,12 @@ class Codecs(unittest.TestCase):
         self.assertEqual(lc.faces_spec()["families"], list(lc.SOFT_ORDER_NAMES))
 
     def test_water_sheet_file_is_the_codecs_layout(self):
-        from bake import water_verdict
         runs = np.array([[3, 4, 2, 7], [3, 9, 1, -7]], np.int32)
         heights = np.array([5.5, 5.25, 5.0], np.float16)
-        raw = water_verdict.encode_sheet(runs, heights)
+        raw = lc.encode_sheet(runs, heights)
         self.assertEqual(len(raw), len(runs) * lc.SHEET_RUN_BYTES + len(heights) * lc.SHEET_POINT_BYTES)
         self.assertEqual(lc.SHEET_RUN_BYTES, 4 * lc.SHEET_RUN_INTS)
-        back_runs, back_heights = water_verdict.decode_sheet(raw, 2, 3)
+        back_runs, back_heights = lc.decode_sheet(raw, 2, 3)
         self.assertTrue((back_runs == runs).all() and (back_heights == heights).all())
         spec = lc.water_sheet_spec()
         self.assertEqual(spec["codec"], "deflate")
@@ -124,7 +125,7 @@ class Codecs(unittest.TestCase):
         self.assertGreater(sum(1 for c in fixture["cases"] for v in c["h"] if v is not None), 300)
 
     def test_literals_are_written_once(self):
-        owners = {"bake/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/runtime/world/shaders/land_codecs.gdshaderinc",
+        owners = {"bake/shared/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/runtime/world/shaders/land_codecs.gdshaderinc",
                   "src/shared/map/baked_file.gd"}
         pattern = re.compile(r"200\.0 / 255|>> 2\) & 7|>> 5\) & 7|FAMILY_STEP\s*=\s*\d|VARIANT_STEP\s*=\s*\d")
         found = []

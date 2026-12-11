@@ -11,7 +11,12 @@ import unittest
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake import code_stages, manifest  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
+
+
+TOP = "*"
+ENTRY = "world_bake"
 
 
 def named_paths(statements):
@@ -32,7 +37,7 @@ def named_paths(statements):
 
 
 def reached_statements(tree, reached):
-    """The top-level statements of a module the bake runs: a def or a class a stage reaches (code_stages' walk), the rest of the module's
+    """The top-level statements of a module the bake runs: a def or a class a stage reaches (every def and class of a module in a step's import closure), the rest of the module's
     top level where it is imported (never its main guard), and a named value those use."""
     values, out = {}, []
     for statement in tree.body:
@@ -43,7 +48,7 @@ def reached_statements(tree, reached):
             targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
             for name in (n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name)):
                 values.setdefault(name, []).append(statement)
-        elif not (isinstance(statement, ast.If) and "__name__" in ast.dump(statement.test)) and code_stages.TOP in reached:
+        elif not (isinstance(statement, ast.If) and "__name__" in ast.dump(statement.test)) and TOP in reached:
             out.append(statement)
     used = set()
     queue = list(out)
@@ -59,21 +64,21 @@ def reached_statements(tree, reached):
 def keyed(rel):
     """Whether the bake's key holds the bytes of project file `rel`: an input by its own name, under an input folder, by a pattern summed
     whole, or a step's data."""
-    if rel in manifest.INPUTS and rel not in manifest.PATTERN_SUMS:
+    if rel in bake_inputs.INPUTS and rel not in bake_inputs.PATTERN_SUMS:
         return True
-    for name in manifest.INPUTS:
+    for name in bake_inputs.INPUTS:
         if name.endswith("/") and rel.startswith(name):
             return True
-        if "*" in name and name not in manifest.PATTERN_SUMS and fnmatch.fnmatch(rel, name):
+        if "*" in name and name not in bake_inputs.PATTERN_SUMS and fnmatch.fnmatch(rel, name):
             return True
     return any(rel in step.data for table in (manifest.STEP_CODE, manifest.TOOL_CODE) for step in table.values())
 
 
 def selectors():
-    """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (manifest._found_sum's found_read,
+    """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (bake_inputs._found_sum's found_read,
     _waterfall_sum's waterfalls)."""
     out = {}
-    for rel, summed in manifest.PART_SUMS.items():
+    for rel, summed in bake_inputs.PART_SUMS.items():
         tree = ast.parse(inspect.getsource(summed))
         out[rel] = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
     return out
@@ -86,7 +91,7 @@ def opens(statement):
 
 
 def module_rel(dotted):
-    """The project path of a module named `dotted` (bake.spaces -> bake/spaces.py), "" where it is none of the project's."""
+    """The project path of a module named `dotted` (bake.inputs.spaces -> bake/inputs/spaces.py), "" where it is none of the project's."""
     found = manifest.module_file(dotted, manifest.ROOTS)
     return os.path.relpath(found, PROJECT).replace(os.sep, "/") if found else ""
 
@@ -131,23 +136,24 @@ def used(statement, rel_module, local):
 
 def step_entries():
     """Every entry module a step of the bake runs: world_bake.py's stages and each STEP_CODE row's Python (the piece-store transforms)."""
-    entries = [code_stages.ENTRY]
+    entries = [ENTRY]
     for row in manifest.STEP_CODE.values():
         entries += [name for name in row.python if name not in entries]
     return entries
 
 
 def walked():
-    """code_stages' walk from every step entry, merged: ({file: stage}, {file: {symbol: stage}}); a step's own entry runs no other step's
-    subprocess, so only world_bake.py's walk takes RUN_BY_PATH."""
+    """The bake's code as its steps' import closures hold it: ({file: the entry that holds it}, {file: {symbol: True}}) with every def and class of a module
+    reached but its command line main()."""
     stages, symbols = {}, {}
     for entry in step_entries():
-        found, reached = code_stages._walked(entry) if entry == code_stages.ENTRY else code_stages._walked(entry, run_by_path={})
-        for path, stage in found.items():
-            stages.setdefault(path, stage if entry == code_stages.ENTRY else "%s %s" % (entry, stage))
-        for path, names in reached.items():
-            for name, stage in names.items():
-                symbols.setdefault(path, {}).setdefault(name, stage)
+        for path in manifest.code_files(entry, stop=manifest.STOP):
+            if path in stages or not path.endswith(".py"):
+                continue
+            stages[path] = entry
+            with open(path, encoding="utf-8") as handle:
+                names = {node.name: True for node in ast.parse(handle.read()).body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name != "main"}
+            symbols[path] = dict(names, **{TOP: True})
     return stages, symbols
 
 
@@ -169,7 +175,7 @@ class BakeInputReads(unittest.TestCase):
         self.assertEqual(loose, [], "files a bake stage reads that no input of the bake's key holds")
 
     def test_a_stage_reads_a_part_summed_file_through_its_selector(self):
-        chosen = {rel: {where(manifest.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
+        chosen = {rel: {where(bake_inputs.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
         stages, symbols = walked()
         defs = []
         for path in sorted(stages):

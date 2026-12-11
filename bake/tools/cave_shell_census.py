@@ -50,7 +50,7 @@
               (rooms.side_point()) and FRAME_BACK inside the room (the rock closing a way out's side stands inside it, field.necks()),
               along the side at EYE over the ground, the hollow runs on more than FRAME_GAP past the window's edge on either side
               before a wall meets it, at both (not a way into a built room);
-  way_out_rock a way out of the frame (bake/frame_land.py frame_ways_out(): a level way into a room the frame does not hold, with an
+  way_out_rock a way out of the frame (bake/side_pieces/frame_land.py frame_ways_out(): a level way into a room the frame does not hold, with an
               outside cell past its side) whose walking line from the room's middle to OUT_PAST past the side (onto the outside cell, where
               the game's surround lays its ground: InstanceSurround.way_tiles()) meets the shell's wall (MAPEDIT.1417, A Damp Cave 986:
               "exit out of the cave is full solid, there should be opening out": the way ended in a flat rock face past the side);
@@ -77,7 +77,7 @@ import time
 
 import numpy as np
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 
@@ -1271,7 +1271,7 @@ def census(world, frames=None, say=None, lid=False):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     say = "cave shell %s: %d rooms"
     return [count_bands.check("cave_shell_no_hollow", counts["no_hollow"], say % ("no_hollow", counts["no_hollow"]))[1],
             count_bands.check("cave_shell_open_edge", counts["open_edge"], say % ("open_edge", counts["open_edge"]))[1],

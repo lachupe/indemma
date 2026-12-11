@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import hand_layers, regions  # noqa: E402
+from bake.inputs import hand_layers, regions  # noqa: E402
 
 ROCK_HAND = os.path.join(ROOT, "data", "overlays", "rock_hand.json")
 

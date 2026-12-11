@@ -54,7 +54,7 @@ so a release pushed from a branch that never lands does not leave main without i
 The packs (PACKS; S1 of docs/tasks/optimize/PLAN.md, 2026-10-21): folders of the checkout that Indemma's git no longer
 tracks and that move to the store as a unit, everything in them (models, pictures, .import and .uid files, READMEs
 and licences): no scene, resource or script names one of their files by uid://, only by path, so Godot's uids travel
-in the .import files. The world pack is the bake's outputs in data/world (bake/manifest.py OUTPUTS) and the fine
+in the .import files. The world pack is the bake's outputs in data/world (bake/shared/manifest.py OUTPUTS) and the fine
 grid height_fine.bin, one pack a bake, packs/world-<id8>, on the world branch (its manifest's `inputs` is the sha256 of
 the bake's manifest data/world/manifest.json); the others keep their name and the store's history keeps their older
 versions. A pack's manifest (packs/<store name>.json: every file by its path
@@ -87,8 +87,8 @@ import argparse, contextlib, datetime, fcntl, glob, hashlib, json, os, shutil, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import paths as store_paths  # noqa: E402
-from bake import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
@@ -112,7 +112,7 @@ KEPT_DIR = 'store-kept'
 KEEP_PREVIOUS = 3
 # Left by the old keepers (before 2026-10-29): skipped and listed by check, never written.
 LEGACY_KEPT = '.before-pull'
-# The bake's outputs in data/world, the world pack: bake/manifest.py OUTPUTS kept "world" (BAKE.2: the one list of
+# The bake's outputs in data/world, the world pack: bake/shared/manifest.py OUTPUTS kept "world" (BAKE.2: the one list of
 # what a bake writes), and reading_targets.json (tools/reading_targets.py, manifest.PACK_EXTRAS). The rest of data/world
 # stays in git: world.json, massifs.json and steps.json are the bake's committed outputs; height_fine.bin, the grid, is a
 # file of the pack (one carrier for one bake, BAKE.14), the *_hand.json, bake.json and pandora_*.json are made by hand or read
@@ -340,7 +340,7 @@ def by_sha(files, prefix, sha):
 
 def seed_digest(root=ROOT):
     """The sha256 of the checkout's map seed, data/map (ADR 0265: the map is the repository's own); None where there is none."""
-    from bake import map_seed
+    from bake.shared import map_seed
     path = os.path.join(root, 'data', 'map')
     return map_seed.file_digest(path, 'sha256') if map_seed.is_seed(path) else None
 
@@ -628,7 +628,7 @@ def main_checkout(root):
 
 
 def renamed_cache(common, name):
-    """<common>/<name>, a cache in the git common dir; the same cache under the project's old name (bake/paths.py
+    """<common>/<name>, a cache in the git common dir; the same cache under the project's old name (bake/shared/paths.py
     OLD_NAMES) is copied there first, so the rename costs no rehash of the store (a copy: a checkout still on the old
     code keeps its own)."""
     new = os.path.join(common, name)
@@ -1664,7 +1664,7 @@ def write_record(root=ROOT, repo=None, sent=None):
 # --- the map run.sh is given -----------------------------------------------------------------------------------------
 
 def map_warning(path, root=ROOT):
-    from bake import map_seed
+    from bake.shared import map_seed
     made = world_made(root)
     if not os.path.exists(path) or not (made['map_sha256'] or made['map_sha1']): return ''
     seed = map_seed.is_seed(path)
@@ -1726,7 +1726,7 @@ def world_ready(root=ROOT):
 
 # FIX.686: bake/release.sh writes it when step 10 (verify) passes. The manifest is written at step 9, before verify; only this
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
-# not an output the manifest names) and the verifier's code, by the bake's own code key (bake/manifest.py code_key()).
+# not an output the manifest names) and the verifier's code, by the bake's own code key (bake/shared/manifest.py code_key()).
 VERIFIED = 'verified.json'
 VERIFIER = 'verify'
 

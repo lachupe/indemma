@@ -5,7 +5,7 @@ const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # A way up climbs (FIX.716, FEAT.272): wherever a room has an exit up to a room drawn in the same frame, the room it goes up to
 # stands over it on the floors the game draws (GroundHeight.room_floor()), never under it, and by more than a token step. The rule
-# is MMapper's sense of the exit ("exits always win", bake/story.py); a way the land, a hand or the water turns round is a fault at
+# is MMapper's sense of the exit ("exits always win", bake/land/story.py); a way the land, a hand or the water turns round is a fault at
 # its floor's source, never an exit to swap. The census is over any map supplied, never a stored room list.
 #
 #   ./run.sh --headless --script tests/ways_climb_smoke.gd -- --map=$(tools/store_paths.py map)

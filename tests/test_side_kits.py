@@ -1,4 +1,4 @@
-"""Kit walls (FEAT.67 P2.2 S3.3 B1 a cave's rock, B2 buildings and dressed stone; bake/side_kits.py) as a frame's storey lays them, on synthetic maps:
+"""Kit walls (FEAT.67 P2.2 S3.3 B1 a cave's rock, B2 buildings and dressed stone; bake/side_pieces/side_kits.py) as a frame's storey lays them, on synthetic maps:
 rules any correct map satisfies. The open world keeps none but a building model's inside: tests/test_open_world_kits.py (FEAT.271 step 5).
 
     python3 -m unittest tests.test_side_kits
@@ -13,11 +13,12 @@ import zlib
 
 import numpy as np
 
-from bake import wall_kits  # noqa: E402
-from bake import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.room_rules import wall_kits  # noqa: E402
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +29,7 @@ def ground_of(fn):
     per, west, north, wide, deep = 8, -20, 19, 40, 40
     px = (np.arange(wide * per) + 0.5) / per + (west - 0.5)
     py = (north + 0.5) - (np.arange(deep * per) + 0.5) / per
-    X, Y = np.meshgrid(px * cb.CELL, py * cb.CELL)
+    X, Y = np.meshgrid(px * CELL, py * CELL)
     return sp.Ground(fn(X, Y), west, north, wide, deep, per)
 
 
@@ -90,7 +91,7 @@ def cave_map(kit_b=None, cave_floor=10.0):
 
 
 def laid(rooms, edges, ground):
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"] = {}
     composed = sc.compose(world, edges)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -102,7 +103,7 @@ class NoRoomKeeps(unittest.TestCase):
 
     def test_a_closed_kit_client_side_the_kit_lays_is_its_own_kit_wall(self):
         rooms, edges = house_map()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         key = "h:north|"
@@ -122,7 +123,7 @@ class NoRoomKeeps(unittest.TestCase):
 
     def test_a_plates_course_is_laid(self):
         rooms, edges = border_room()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
         key = next(k for k, r in composed["sides"].items() if "blocker" in r)
@@ -213,7 +214,7 @@ class Laid(unittest.TestCase):
             turn = (pair[0].yaw - pair[1].yaw) % (2 * math.pi)
             self.assertAlmostEqual(abs(turn - math.pi), 0.0, delta=0.06)
             self.assertTrue(all(abs(p.v) < 1e-9 for p in pair))
-        self.assertGreaterEqual(sum(2 * p.ar for p in walls) / 2.0, cb.CELL)        # the segments cover the side
+        self.assertGreaterEqual(sum(2 * p.ar for p in walls) / 2.0, CELL)        # the segments cover the side
         for rule in ("T0", "T1", "T3", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
@@ -308,7 +309,7 @@ class RockBehind(unittest.TestCase):
 
     def lay(self, underground):
         rooms, edges = house_map()
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         world["underground"] = frozenset(underground)
         composed = sc.compose(world, edges)
@@ -447,7 +448,7 @@ class Buildings(unittest.TestCase):
 
     def test_no_post_at_the_corners_of_a_side_the_ring_took(self):
         """MAPEDIT.602: a street's side whose pieces are the town ring's own stands no post of the room's kit alone at its corners."""
-        from bake import city_ring
+        from bake.side_pieces import city_ring
         with mock.patch.object(city_ring, "is_ring_piece", lambda p: True):
             _, result = self.flat(house_map("dwarven"))
         self.assertFalse([p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"])
@@ -539,12 +540,12 @@ class InAWay(unittest.TestCase):
     def lay(self, *ways):
         index = {}
         for w in ways:
-            index.setdefault((int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))), []).append(w)
+            index.setdefault((int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))), []).append(w)
         return sk.lay(sp, self.g, self.rec, self.ground, index)
 
     def hits(self, ps, w):
-        from bake import side_checks as chk
-        return chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
+        from bake.side_pieces import way_clear
+        return way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
                                  w["ax"], w["ay"], w["hw"], w["hl"])
 
     def test_a_side_with_no_exit_stands_whole_under_another_rooms_way(self):
@@ -553,7 +554,7 @@ class InAWay(unittest.TestCase):
         for u in (self.g.L / 2.0, 4.0, 9.9, 0.0, self.g.L):
             w = corridor(self.g, u)
             over = {}
-            index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+            index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
             ps = sk.lay(sp, self.g, self.rec, self.ground, index, left := [], over)
             walls = [p for p in ps if p.role == "kit_wall"]
             self.assertEqual(len(walls), 8, u)                                 # the whole wall, as with no way near
@@ -564,14 +565,14 @@ class InAWay(unittest.TestCase):
     def test_stands_is_the_predicate_lay_lays_by(self):
         """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
         for w in (corridor(self.g, self.g.L / 2.0, along_side=True), corridor(self.g, self.g.L / 2.0), corridor(self.g, 2.0, bridge=True)):
-            index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+            index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
             for shared in (None, lambda way: True):
                 self.assertEqual(sk.stands(sp, self.g, self.rec, self.ground, index, shared), bool(sk.lay(sp, self.g, self.rec, self.ground, index, [], {}, shared)))
 
     def test_a_side_with_no_exit_opens_for_the_way_of_a_room_on_its_own_rectangle(self):
         # two rooms the layout draws as one place (a twin): the other's exit is a real way out of the place the wall stands in
         w = corridor(self.g, self.g.L / 2.0)
-        index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
         ps = sk.lay(sp, self.g, self.rec, self.ground, index, left := [], over := {}, lambda way: True)
         self.assertTrue(ps)
         self.assertEqual(len(self.hits(ps, w)), 0)                             # T3: nothing stands in the way
@@ -583,11 +584,11 @@ class InAWay(unittest.TestCase):
         # B5 gaps (the user on 6169 A Storage Cellar, 2026-11-28: "wall to the north with an opening and no door"): a cellar drawn on its
         # house's rectangle is drawn alone (another storey of the miniature), so the house's door on the same line is no way through the
         # cellar's wall: no door-wide gap, the way listed for the layout, as any side with no exit
-        from bake import side_small as sm
+        from bake.side_pieces import side_small as sm
         edge = {"key": self.KEY, "a": "f", "b": "c"}
         house = {"mini_storeys": {"f": ("space:h", -1), "c": ("space:h", -1), "other": ("space:h", 0)}, "rooms": {}}
         w = corridor(self.g, self.g.L / 2.0)
-        index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
         ps = sk.lay(sp, self.g, self.rec, self.ground, index, left := [], over := {}, lambda way: sm.same_place(house, edge, way))
         walls = [p for p in ps if p.role == "kit_wall"]
         self.assertEqual(len(walls), 8)
@@ -599,7 +600,7 @@ class InAWay(unittest.TestCase):
         rec = dict(self.rec, doorway={"piece": "", "file": "", "family": self.rec["family"], "kit": ""})
         for u in (4.0, 12.0):
             w = corridor(self.g, u)
-            index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+            index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
             ps = sk.lay(sp, self.g, rec, self.ground, index, over=(over := {}))
             self.assertTrue(ps, u)
             self.assertEqual(len(self.hits(ps, w)), 0, u)                     # T3: nothing stands in the way
@@ -636,7 +637,7 @@ class InAWay(unittest.TestCase):
         # under 123147's way south): the wall stands with its doorway's gap and the other's gap, nothing in either way, the gaps reported
         rec = dict(self.rec, doorway={"piece": "", "file": "", "family": self.rec["family"], "kit": ""})
         w = corridor(self.g, self.g.L / 2.0 - 1.8)
-        index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
         left = []
         ps = sk.lay(sp, self.g, rec, self.ground, index, left)
         walls = [p for p in ps if p.role == "kit_wall"]

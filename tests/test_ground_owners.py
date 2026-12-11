@@ -1,7 +1,7 @@
 import itertools
 import unittest
 
-from bake import ground_owners as owners
+from bake.ground_owners import ground_owners as owners
 
 
 def cell_rect(x, y):
@@ -152,7 +152,7 @@ class OneOwner(unittest.TestCase):
 class TheLandFollowsTheOwners(unittest.TestCase):
 
     def setUp(self):
-        from bake import land_inputs
+        from bake.land_inputs import land_inputs
         self.inputs = fixture()
         self.record = owners.compose(self.inputs)
         plates, self.held = land_inputs.plates_of(self.inputs)

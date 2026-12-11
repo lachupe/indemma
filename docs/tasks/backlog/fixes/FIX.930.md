@@ -55,3 +55,15 @@ Implemented: the enclosing room is no neighbour; clear_of_rooms() steps crossing
 Validation: tests/way_piece_rooms_smoke.gd; tests/test_vertical_ways_census.py; census over dedc11603: 6 rooms.
 Next action: the 6 left have no clear slot in their room: a hand's move each, or a smaller kind (a ladder for stairs) when crossed.
 Blockers / unverified: no picture of the stepped ways yet (views: 105221, 105508).
+
+Slice 3 (2026-12-10, fix/1032-way-in-own-room): the last two rows, 21429 up into 21430 and 105221 up into 105229, are rooms a space
+draws on the same storey a level up (the edge table's floor 4.6, MUME's up exit to a room drawn beside). WayRules.stacked() knew only
+a room one storey up in the same cell, so the way up was placed as on a plain floor (21429's happened to stand under its own room
+above; 105221's stood under 105229, a room of the floor above it does not lead to). stacked() now also takes a room of the same
+frame and storey whose rectangle stands over this one a level up or down (GroundHeight.floor_gap()): the way up is seated under it
+(under()), the way down over it links to its column (column_under()). The room a way rises or drops into is no neighbour of its piece
+(WayRules.crossed_rooms() and clear_of_rooms() take the far room; the census's column_of() mirrors it); any other room of the floor
+above still counts. Rule tests: tests/way_piece_rooms_smoke.gd raised_floor(), tests/test_vertical_ways_census.py Column. Census on
+the stored world with the new measure: piece_into_neighbour 1 (105221, its placement moves on the next bake); expected 0 after it.
+About 150 way ends of such pairs are placed anew by the bake.
+

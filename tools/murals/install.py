@@ -15,9 +15,9 @@ import json, os, struct, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 IMAGES = store_paths.store("images")
 STORAGE = store_paths.storage()

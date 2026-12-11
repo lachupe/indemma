@@ -1,34 +1,6 @@
 #!/usr/bin/env python3
-"""Gate results kept outside the repo (docs/tasks/agent-efficiency/PLAN.md, F and B).
+"""Store main's results, record a gate's verdict, and check its evidence for landing."""
 
-    tools/gate_results.py main-put RESULTS.txt --sha=REV [--tier=map]   keep main's result (a run_all results.txt) for REV
-    tools/gate_results.py main-get [--sha=REV]                              print main's stored result's path (exit 3: none)
-    tools/gate_results.py compare RESULTS.txt [--sha=REV]                   reds new on the branch / shared with main
-    tools/gate_results.py record --kind=K --status=N --line=TEXT [--results RESULTS.txt] [--main=SHA] [--dirty]
-    tools/gate_results.py show [--head=REV]                                 the record for a commit (exit 3: none)
-    tools/gate_results.py accept [--head=REV] [--since=EPOCH] [--record=PATH] whether a landing takes the gate (exit 0 yes, 1 no)
-
-ACCEPT (ADR 0285, the user 2026-12-07: "Land or merge asap, ignore red, fix them later"): a gate passes a landing when its record
-passed, or when it failed on test reds alone and main's stored result has every one of them, each for the same failing checks (main
-known, no new red, no other check failed, the tree clean, recorded at or after --since). A red main has under the same name for other
-checks stops the landing, naming both (FIX.981: ground_edges_smoke on 2026-12-07); a main result stored before its failing checks were
-kept is compared by name. Each accepted red is said on its own line, "ACCEPTED shared red: <test> (main
-<sha>)"; any other failure stops the landing as before, with the reason.
-
-Main's map-tier result (F) is stored in storage/gate-results/main/ beside the main checkout (MUME_GATE_STORAGE names
-another folder) by its commit (<sha>.json) and by what a map-tier run reads (key-<key>.json, tree_key(): the commit's tree
-but the text, so a commit that changes only docs/ or the top's *.md finds its parent's result; BAKE.17). A branch's
-comparison never reruns main: compare() takes main's result by commit, else by key, else the nearest stored first-parent
-ancestor (said: reds main gained since are then counted as the branch's). tools/verifier.sh stores every whole map tier it
-runs on main. A gate's own record (B) is `<git common dir>/gate-results/<head sha>.json`: what tools/
-handover_check.sh reads to say a branch's last gate and its reds, new and shared with main.
-
-RESULTS.txt is tests/run_all.sh's results.txt: `name code rest...` a line. Red: a code other than 0 (passed) and 75 (no slot).
-MAIN IS RED: main-put (a whole main result) and record (a gate's reds shared with main) post one channel line per test newly
-red on main, naming the landing that first turned it red (main_red_alarm(): once per red until it is green again; never blocks).
-Exit of compare: 0 no red new on the branch, 1 some, 3 no stored result of main or of an ancestor (the reds uncompared:
-quick_gate.sh says them and does not fail on them).
-"""
 from __future__ import annotations
 
 import argparse
@@ -37,14 +9,18 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared.paths import ROOT as REPO_ROOT  # noqa: E402
+
+ROOT = Path(REPO_ROOT)
 
 
-def git(*args: str) -> str:
-    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def git(*args: str, root: Path | None = None) -> str:
+    done = subprocess.run(["git", *args], cwd=root or ROOT, capture_output=True, text=True)
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
@@ -55,8 +31,12 @@ def storage() -> Path:
     return common.parent.parent / "storage" / "gate-results"
 
 
-def records() -> Path:
-    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "gate-results"
+def records(root: Path | None = None) -> Path:
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)) / "gate-results"
+
+
+def record_path(head: str, root: Path | None = None) -> Path:
+    return records(root) / f"{head}.json"
 
 
 def resolve(rev: str | None, default: str) -> str:
@@ -87,7 +67,7 @@ def check_name(line: str) -> str:
 def checks_of(results: Path | None, names: list[str]) -> dict[str, list[str]]:
     """{test: its failing checks' names} of the reds `names`, read from each test's log beside `results` (tests/run_all.sh writes
     NAME.log there; tools/py_tests.sh NAME.py.log): a Godot check's "FAILED CHECK: <name>: <numbers>", a Python test's "FAIL: <test>" or "ERROR: <test>". A test
-    whose log is not there is left out. quick_gate.sh's results-all.txt has the logs in tests/ and python/ beside it."""
+    whose log is missing is left out."""
     out: dict[str, list[str]] = {}
     if results is None:
         return out
@@ -136,6 +116,15 @@ def put_main(sha: str, text: str, tier: str = "map", results: Path | None = None
     return path
 
 
+def same_tree_main(sha: str) -> Path | None:
+    if not sha:
+        return None
+    if main_file(sha).is_file():
+        return main_file(sha)
+    key = tree_key(sha)
+    return key_file(key) if key and key_file(key).is_file() else None
+
+
 def find_main(sha: str) -> tuple[Path | None, str]:
     """main's stored result for `sha`: (its file, how it was found: "" exact, "by key ..." or "nearest ancestor ..."), or (None, "")."""
     if main_file(sha).is_file():
@@ -153,53 +142,132 @@ def find_main(sha: str) -> tuple[Path | None, str]:
     return None, ""
 
 
-def compare(sha: str, text: str, results: Path | None = None) -> tuple[bool, list[str], list[str], str, dict]:
-    """(main known, reds new on the branch, reds shared with main, how main's result was found, {test: {"main": [checks], "here":
-    [checks]}} of the reds main has under the same name with other failing checks: a red is shared only when its failing checks are
-    main's, where both carry them; FIX.981)."""
-    path, how = find_main(sha)
-    reds = reds_of(parse(text))
+def compare(sha: str, text: str, results: Path | None = None) -> tuple[bool, list[str], list[str], dict]:
+    verdicts = parse(text)
+    reds = reds_of(verdicts)
+    path = same_tree_main(sha)
     if path is None:
-        return False, reds, [], "", {}
+        return False, reds, [], {}
     stored = json.loads(path.read_text())
-    main_reds, main_checks = set(stored["reds"]), stored.get("failed_checks")
-    here = checks_of(results, [n for n in reds if n in main_reds])
-    changed = {n: {"main": main_checks[n], "here": here[n]} for n in sorted(here)
-               if main_checks is not None and n in main_checks and main_checks[n] != here[n]}
-    return (True, [n for n in reds if n not in main_reds], [n for n in reds if n in main_reds and n not in changed], how, changed)
+    main_reds = set(stored["reds"])
+    main_checks = stored.get("failed_checks") or {}
+    candidates = [name for name in reds if name in main_reds and name != "scripts_compile_smoke"
+                  and verdicts[name] not in (124, 129, 130, 137, 143)]
+    here = checks_of(results, candidates)
+    changed = {name: {"main": main_checks[name], "here": here[name]} for name in sorted(here)
+               if name in main_checks and main_checks[name] != here[name]}
+    shared = [name for name in candidates if name not in changed]
+    return True, [name for name in reds if name not in main_reds], shared, changed
 
 
-def accepted(record: dict, since: int = 0) -> tuple[bool, list[str]]:
-    """(whether a landing takes the gate of `record`, the lines to say: the accepted reds, or why it does not)."""
-    if int(record.get("recorded") or 0) < since:
-        return False, [f"the gate record of {str(record.get('head', ''))[:9]} is older than this gate: the gate stopped before writing one"]
-    if record.get("status") == 0:
-        return True, []
-    reds, shared = list(record.get("reds") or []), set(record.get("shared_reds") or [])
-    main = str(record.get("main") or "")[:9]
-    why = []
-    if record.get("status") != 1:
-        why.append(f"status {record.get('status')}")
-    if record.get("dirty"):
-        why.append("the tree was dirty")
-    if record.get("checks_failed", True):
-        why.append("a check other than the tests failed")
-    if not record.get("main_known"):
-        why.append("no stored result of main to compare with")
-    if record.get("new_reds"):
-        why.append("new red(s): " + ", ".join(record["new_reds"]))
-    if not reds:
-        why.append("no test red to account for the failure")
+def tests_new_to_main(head: str, base: str, names: list[str]) -> list[str]:
+    new = []
+    for name in names:
+        stem = name.split("@")[0].removeprefix("tests.").removesuffix(".py")
+        paths = (f"tests/{stem}.gd", f"tests/{stem}.py")
+        if any(git("ls-tree", head, "--", path) for path in paths) and not any(
+                git("ls-tree", base, "--", path) for path in paths):
+            new.append(name)
+    return new
+
+
+def unresolved_reds(record: dict) -> list[str]:
+    reds = set(record.get("reds") or [])
+    known = record.get("main_known")
+    shared = set(record.get("shared_reds") or []) if known else set()
+    waiting = set(record.get("bake_reds" if known else "own_reds") or [])
+    unresolved = sorted(reds - shared - waiting)
+    if not unresolved:
+        return []
+    if not known:
+        return ["no stored result of main at the branch base for: " + ", ".join(unresolved)]
+    lines = []
     changed = record.get("changed_reds") or {}
-    for name, both in sorted(changed.items()):
-        why.append(f"{name} is red on main for other checks (main: {'; '.join(both['main']) or 'none named'}; "
-                   f"here: {'; '.join(both['here']) or 'none named'})")
-    unshared = [n for n in reds if n not in shared and n not in changed]
-    if unshared:
-        why.append("red(s) main does not share: " + ", ".join(unshared))
-    if why:
-        return False, ["the gate failed: " + "; ".join(why)]
-    return True, [f"ACCEPTED shared red: {n} (main {main})" for n in reds]
+    for name in unresolved:
+        if name in changed:
+            both = changed[name]
+            lines.append(f"{name} is red on main for other checks (main: {', '.join(both['main']) or 'none named'}, "
+                         f"here: {', '.join(both['here']) or 'none named'})")
+    other = [name for name in unresolved if name not in changed]
+    if other:
+        lines.append("red(s) main does not share: " + ", ".join(other))
+    return lines
+
+
+def accepted(record: dict, since: int = 0, phase: str = "") -> tuple[bool, list[str]]:
+    if int(record.get("recorded") or 0) < since:
+        return False, ["the gate record is older than this gate"]
+    if phase:
+        if record.get("phase") != phase or record.get("named"):
+            return False, [f"the record does not cover the {phase} gate phase"]
+    elif record.get("full_gate") is not True:
+        return False, ["the record is not a full gate"]
+    if record.get("dirty"):
+        return False, ["the gate ran on a dirty tree"]
+    reasons = unresolved_reds(record)
+    if record.get("checks_failed"):
+        reasons.append("a gate check failed")
+    if record.get("status") != 0 or reasons:
+        return False, reasons or [f"the gate failed (status {record.get('status')})"]
+    main = str(record.get("main") or "")[:9]
+    return True, [f"ACCEPTED shared red: {name} (main {main})" for name in record.get("shared_reds", [])]
+
+
+def gate_summary(record: dict, wall: int) -> str:
+    status = record["status"]
+    if status == 75:
+        return f"NO SLOT in {wall} s (not a failure: no Godot slot came; run it again)"
+    if status != 0:
+        return f"FAILED in {wall} s"
+    waiting = record["bake_reds"]
+    bake = f", {len(waiting)} waiting for the bake ({' '.join(waiting)})" if waiting else ""
+    if waiting or record["needs_bake"]:
+        bake += "; needs a bake (the package bakes)"
+    return f"PASSED in {wall} s{bake}"
+
+
+def record_gate(args: argparse.Namespace) -> Path:
+    head = resolve(args.head, "HEAD")
+    results = Path(args.results_opt or args.results) if args.results_opt or args.results else None
+    content = results.read_text() if results else ""
+    verdicts = parse(content)
+    main_ref = "origin/main" if args.main is None else args.main
+    base = git("merge-base", main_ref, head) if main_ref else ""
+    known, new, shared, changed = compare(base, content, results)
+    bake_reds = sorted(set(args.bake_reds.split()))
+    reds = reds_of(verdicts)
+    named = args.named.split()
+    record = {
+        "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
+        "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
+        "reds": reds, "passed": sorted(name for name, code in verdicts.items() if code == 0),
+        "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
+        "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
+        "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
+        "checks_failed": bool(args.checks_failed), "full_gate": not named and not args.phase,
+        "named": named, "phase": args.phase,
+    }
+    faults = unresolved_reds(record)
+    if args.status == 0 and (faults or args.checks_failed):
+        record["status"] = 1
+    elif (args.status == 1 and not args.checks_failed and reds and not faults and 75 not in verdicts.values()
+          and (not args.dirty or set(reds) <= set(bake_reds))):
+        record["status"] = 0
+    record["red_faults"] = faults
+    if args.wall is not None:
+        record["summary"] = gate_summary(record, args.wall)
+        record["line"] = "; ".join(filter(None, (args.line, record["summary"])))
+    path = record_path(head)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps(record, indent=1) + "\n"
+    if args.output:
+        Path(args.output).write_text(body)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
+        handle.write(body)
+    Path(handle.name).replace(path)
+    if shared:
+        main_red_alarm(base, shared, complete=False)
+    return path
 
 
 def channel() -> Path:
@@ -248,7 +316,7 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
                 print(line, file=sys.stderr)
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
-    except Exception as error:  # noqa: BLE001 - an alarm never stops a gate
+    except Exception as error:  # noqa: BLE001
         print(f"gate_results: main red alarm skipped: {error}", file=sys.stderr)
     return posted
 
@@ -270,6 +338,10 @@ def main() -> int:
     parser.add_argument("--bake-reds", default="")
     parser.add_argument("--checks-failed", type=int, default=1)
     parser.add_argument("--since", type=int, default=0)
+    parser.add_argument("--named", default="")
+    parser.add_argument("--phase", choices=("", "before", "after"), default="")
+    parser.add_argument("--wall", type=int)
+    parser.add_argument("--output")
     parser.add_argument("--record", dest="record_path")
     args = parser.parse_args()
     if args.command == "main-put":
@@ -289,50 +361,32 @@ def main() -> int:
     if args.command == "compare":
         if not args.results:
             sys.exit("compare needs RESULTS.txt")
-        sha = resolve(args.sha, "origin/main")
-        known, new, shared, how, changed = compare(sha, Path(args.results).read_text(), Path(args.results))
+        sha = resolve(args.sha, "origin/main") if args.sha else git("merge-base", "origin/main", "HEAD")
+        results = Path(args.results)
+        content = results.read_text()
+        known, new, shared, changed = compare(sha, content, results)
         if not known:
-            print(f"reds: no map-tier result of main {sha[:9]} or of its last {ANCESTORS} commits is stored (tools/verifier.sh stores "
-                  f"each whole map tier; quick_gate.sh --record-main at origin/main); all {len(new)} red(s) uncompared: {', '.join(new) or 'none'}")
+            print(f"reds: no stored map-tier result for main at the branch base {sha[:9] or '(unknown)'}")
             return 3
         print(f"reds: new on the branch {len(new)}: {', '.join(new) or 'none'}; shared with main {len(shared)}: "
-              f"{', '.join(shared) or 'none'}" + (f" (main's result {how})" if how else ""))
+              f"{', '.join(shared) or 'none'}")
         for name, both in changed.items():
-            print(f"reds: {name} is red on main for other checks: main {'; '.join(both['main']) or 'none named'}; "
-                  f"here {'; '.join(both['here']) or 'none named'}")
-        return 1 if new or changed else 0
+            print(f"reds: {name} is red on main for other checks: main {', '.join(both['main']) or 'none named'}, "
+                  f"here {', '.join(both['here']) or 'none named'}")
+        return 1 if set(reds_of(parse(content))) - set(shared) else 0
     if args.command == "record":
-        head = resolve(args.head, "HEAD")
-        results = args.results_opt or args.results
-        verdicts = parse(Path(results).read_text()) if results else {}
-        main_sha = args.main or git("rev-parse", "--verify", "-q", "origin/main")
-        known, new, shared, _how, changed = (compare(main_sha, Path(results).read_text(), Path(results)) if results and main_sha
-                                             else (False, reds_of(verdicts), [], "", {}))
-        bake_reds = sorted(set(args.bake_reds.split()))
-        new = [name for name in new if name not in bake_reds]
-        changed = {name: both for name, both in changed.items() if name not in bake_reds}
-        path = records() / f"{head}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({
-            "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
-            "line": args.line, "dirty": args.dirty, "main": main_sha, "main_known": known, "recorded": int(time.time()),
-            "reds": reds_of(verdicts), "passed": sorted(n for n, code in verdicts.items() if code == 0), "new_reds": new, "shared_reds": shared, "changed_reds": changed,
-            "failed_checks": checks_of(Path(results) if results else None, reds_of(verdicts)),
-            "needs_bake": args.needs_bake, "bake_reds": bake_reds, "checks_failed": bool(args.checks_failed)}, indent=1) + "\n")
-        print(path)
-        if known and shared and main_sha:
-            main_red_alarm(main_sha, shared, complete=False)
+        print(record_gate(args))
         return 0
     if args.command == "accept":
-        path = Path(args.record_path) if args.record_path else records() / f"{resolve(args.head, 'HEAD')}.json"
+        path = Path(args.record_path) if args.record_path else record_path(resolve(args.head, "HEAD"))
         if not path.is_file():
             print(f"gate_results: no gate record {path.name}", file=sys.stderr)
             return 1
-        ok, lines = accepted(json.loads(path.read_text()), args.since)
+        ok, lines = accepted(json.loads(path.read_text()), args.since, args.phase)
         for line in lines:
             print(line)
         return 0 if ok else 1
-    path = records() / f"{resolve(args.head, 'HEAD')}.json"
+    path = record_path(resolve(args.head, "HEAD"))
     if not path.is_file():
         return 3
     print(path.read_text(), end="")

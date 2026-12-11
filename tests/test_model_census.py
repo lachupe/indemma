@@ -51,7 +51,7 @@ class NamingTest(unittest.TestCase):
         for p in ("data/props/imported_pieces.json", "data/things/a.json", "docs/notes", "tests/a.py", "tools/a.py",
                   "data/props/meshy_kits/k.json", "data/meshy_texture_variants.json", "data/asset-provenance.json"):
             self.assertFalse(mc.is_source(p), p)
-        for p in ("src/runtime/rooms/cave_mouth.gd", "bake/building_fronts.py", "data/props/bridges.json", "data/world/edges.json.gz"):
+        for p in ("src/runtime/rooms/cave_mouth.gd", "bake/planes/building_fronts.py", "data/props/bridges.json", "data/world/edges.json.gz"):
             self.assertTrue(mc.is_source(p), p)
 
     def test_json_walk_labels_the_system(self):

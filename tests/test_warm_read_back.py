@@ -2,7 +2,7 @@
 folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows
 (land_compile, hold_people, hold_front_stairs, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,
 the store, the forked workers, the process's reads), on a found layer of the test's own (--found) and a readings layer in a folder of
-its own (hand_layers.OVERLAYS). Two things are small stand-ins: what an Arda entry holds (arda_cache.make and make_pictures need the
+its own (hand_layer_files.OVERLAYS). Two things are small stand-ins: what an Arda entry holds (arda_cache.make and make_pictures need the
 ME-DEM heightmap and the ME-GIS shapefiles) and a window's solve (it reads the prior through the real warp): the stand-in reads the
 hand's readings through the solve's own three readers and returns what they give the rooms of its window."""
 import copy
@@ -21,8 +21,15 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake import arda_cache, hand_layers, reads, side_hand, solve_regions, story, water_falls  # noqa: E402
-from bake.store import ENV as STORE_ENV, Store  # noqa: E402
+from bake.land import water_falls
+from bake.land import story
+from bake.land import solve_regions
+from bake.land import arda_cache
+from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
+from bake.side_plan import side_hand
+from bake.shared import hand_layer_files
+from bake.shared import code_ran, reads  # noqa: E402
+from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
 import world_bake  # noqa: E402
 
 ROOMS = 60
@@ -56,7 +63,7 @@ def solve_window(ctx, region):
         people["twin"] = handle.read()
     inside = {i for i, room in ctx.rooms.items() if solve_regions.in_window(room, region)}
     ids = world_bake.overlay_ids(ctx.rooms, ctx.args.map)
-    overlays = hand_layers.OVERLAYS
+    overlays = hand_layer_files.OVERLAYS
     return {"block": list(region), "people": people, "shifts": ctx.story_shifts, "rooms": sorted(inside),
             "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
@@ -99,14 +106,15 @@ class Fixture:
         cls.readings = {"rooms": {}}
         cls.found = found_layer()
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
-        shutil.copy(hand_layers.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
-        cls.real_window_regions, cls.real_main = world_bake.window_regions, world_bake.main
+        shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
+        cls.real_window_regions, cls.real_main = window_regions_module.window_regions, world_bake.main
         for patch in (mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(home, "cache"), STORE_ENV: os.path.join(home, "pieces.sqlite"),
                                                    "SCRATCH": cls.scratch, "MUME_BAKE_ARDA_CACHE": "on"}),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
-                      mock.patch.object(world_bake, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
+                      mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
-                      mock.patch.object(hand_layers, "OVERLAYS", cls.overlays)):
+                      *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
+                      mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays)):
             patch.start()
             cls.addClassCleanup(patch.stop)
         cls.people = {"people": {}}
@@ -126,9 +134,8 @@ class Fixture:
             handle.write("\n".join(rooms))
 
     @classmethod
-    def window_regions(cls, ctx, rooms, body):
-        with mock.patch.object(world_bake, "solve_stage", solve_window):
-            regions = cls.real_window_regions(ctx, rooms, body)
+    def window_regions(cls, ctx, rooms, body, solve):
+        regions = cls.real_window_regions(ctx, rooms, body, solve_window)
         cls.recording_after_windows.append(ctx.reads in reads._ACTIVE)
         results = regions.take()
         regions.store.close()
@@ -177,7 +184,7 @@ class Fixture:
     @classmethod
     def arda_entries(cls):
         folder = arda_cache.cache_dir()
-        return {name: os.stat(os.path.join(folder, name)).st_mtime_ns for name in sorted(os.listdir(folder))}
+        return {name: os.stat(os.path.join(folder, name)).st_mtime_ns for name in sorted(os.listdir(folder)) if name.endswith(".pkl")}
 
     @classmethod
     def pieces(cls):
@@ -262,10 +269,19 @@ class Replay(Fixture, unittest.TestCase):
         self.assertEqual((regions.solving, sorted(regions.reused)), ([], regions.blocks))
         self.assertEqual(results, self.cold["real"][1])
 
-    def test_a_window_piece_holds_the_code_its_solve_ran(self):
-        for name in ("trial-a", "trial-b"):
-            for piece in self.pieces()[name]:
-                self.assertIn(os.path.realpath(os.path.join(ROOT, "tools", "world_bake.py")), piece["code"], name)
+    def test_a_window_piece_names_the_code_set_its_solve_ran(self):
+        held = self.pieces()
+        store = Store(os.environ[STORE_ENV])
+        try:
+            with store.tx() as tx:
+                for name in ("trial-a", "trial-b"):
+                    step = "solve_regions.land." + name
+                    for piece in held[name]:
+                        recorded = code_ran.load(tx, step, piece["code_set"])
+                        self.assertTrue(recorded, name)
+                        self.assertTrue([f for f in recorded if f.endswith("solve_regions.py")], name)
+        finally:
+            store.close()
 
 
 class KeyedByValue(Fixture, unittest.TestCase):

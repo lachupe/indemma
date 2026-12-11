@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.edges import accents, doors, portal_look
-from bake.room_facts import presentation as p, sky, words
-from bake.room_facts.catalogue import SIDES
-from bake.sides import boundary
+from bake.room_rules.room_facts import presentation as p, sky, words
+from bake.room_rules.room_facts.catalogue import SIDES
+from bake.room_rules.side_records import boundary
 
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")

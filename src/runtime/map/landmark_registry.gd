@@ -1,7 +1,7 @@
 class_name LandmarkRegistry
 extends RefCounted
 
-# FEAT.137 P1: the client's reader of the landmark registry (data/overlays/landmarks_hand.json; the Python reader bake/hand_layers.py
+# FEAT.137 P1: the client's reader of the landmark registry (data/overlays/landmarks_hand.json; the Python reader bake/inputs/hand_layers.py
 # is the gate and the only judge). Entries as written; no verdicts are read here. P5 draws the labels from labels().
 #
 #   LandmarkRegistry.read(path)    the registry; a missing or broken file is an empty one and one push_warning, never a crash

@@ -108,7 +108,7 @@ def main(argv=None):
         if a.family not in ('mob', 'item'):
             ap.error('stale: --family=mob or item')
         if a.map is None:
-            from bake import paths as store_paths
+            from bake.shared import paths as store_paths
             a.map = store_paths.map_path()
         return cmd_stale(a)
     return {'status': cmd_status, 'check': cmd_check, 'placeholders': cmd_placeholders}[a.command](a)

@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import side_frames as sf  # noqa: E402
+from bake.side_pieces import side_frames as sf  # noqa: E402
 
 ROW = [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0]
 

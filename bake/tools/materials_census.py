@@ -5,7 +5,7 @@ material its words state for rock, ground and water against the material the bak
 and the proof rooms are not special cased.
 
 What a room STATES (never decided here a second time; the project's readers):
-  ice          bake/words.py ICE_FACE (the land face's own words) and, wider, ICE_ROOM here: ice, icy, frozen, glacier, icicles, frost;
+  ice          bake/shared/words.py ICE_FACE (the land face's own words) and, wider, ICE_ROOM here: ice, icy, frozen, glacier, icicles, frost;
   frozen_pool  FROZEN_WATER here: a frozen pool, pond, lake, stream, or water iced over (the surface of the water, not the rock);
   hewn_stone   HAND_CUT_WORDS reduced to its stone-finish words (hewn, carved, chiselled; not mines: a place) and
                the readings' walls `hewn_rock` (data/overlays/readings_materials.json, tools/readings_materials.py);
@@ -17,8 +17,8 @@ What the bake and the game DRAW, by who owns the room (bake/cave_shell/rooms.py 
   shell    the cave shell's rock: its finish (natural, rough, finished) and a tint (tone.TONES soot, damp, rust, pale); NO material: no ice,
            no hewn texture, no floor but rock;
   kit      a people's wall kit (the built room): its masonry, no ice;
-  land     the open land: the face family of a side (bake/face_kinds.py edge_kind(): ICE_FACE words give the `ice` family) and the terrain's
-           paint; the stated floor of every terrain (bake/room_floors.py decide(): the bake writes room_floors.json, the game lays it; the shell's and water's left out;
+  land     the open land: the face family of a side (bake/planes/face_kinds.py edge_kind(): ICE_FACE words give the `ice` family) and the terrain's
+           paint; the stated floor of every terrain (bake/rooms/room_floors.py decide(): the bake writes room_floors.json, the game lays it; the shell's and water's left out;
            that file) only on terrain INDOORS and on a CITY street.
 
 Classes (a room once a class per material; each row names the room, its frame, owner, terrain and what it said):
@@ -44,11 +44,11 @@ import re
 import sys
 import time
 
-from bake.paths import ROOT
-from bake import words as W
+from bake.shared.paths import ROOT
+from bake.shared import words as W
 from bake.cave_shell import rooms as R
 from bake.cave_shell import tone as T
-from bake import room_floors as RF
+from bake.rooms import room_floors as RF
 
 ICE_ROOM = re.compile(r"\b(?:ice|icy|icicles?|frozen|glaciers?|permafrost|frost\w*|rime)\b", re.I)
 FROZEN_WATER = re.compile(r"\b(?:frozen (?:pools?|ponds?|lakes?|streams?|rivers?|water|brooks?|puddles?|surface)"
@@ -67,7 +67,7 @@ NO_CLASS = {   # materials the game has no class or texture for at all: a model/
 }
 
 
-game_tables = RF.game_tables   # the game's one table of floors it has a texture for (bake/room_floors.py reads it from the file)
+game_tables = RF.game_tables   # the game's one table of floors it has a texture for (bake/rooms/room_floors.py reads it from the file)
 
 
 # --- the rules (pure: tests/test_materials_census.py) ---------------------------------------------------------------------------------
@@ -129,7 +129,7 @@ def classify(said: dict, owner: str, kit: str, terrain: str, tone: str, tables: 
                 out.append(("stated_not_drawn", "pale_rock", "shell tone " + (tone or "none")))
         elif base == "floor":
             kind = material.split(":")[1]
-            laid, why = RF.decide(kind, terrain, owner, tables, hand_streets, R.FINISHES)
+            laid, why = RF.decide(kind, terrain, owner in R.FINISHES, tables, hand_streets)
             if laid:
                 out.append(("met", material, "bake floor " + terrain))
             else:
@@ -193,7 +193,7 @@ def totals(out: dict) -> dict:
 
 def bands(out: dict) -> list:
     """The report-only band lines of data/count_bands.json (B9), one a material: never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     n = totals(out)
     say = "materials census: %d rooms whose words state %s that nothing draws"
     return [count_bands.check("materials_ice_not_drawn", n["ice"], say % (n["ice"], "ice"))[1],

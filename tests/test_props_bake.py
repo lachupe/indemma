@@ -477,7 +477,7 @@ class Houses(unittest.TestCase):
     DESC = 'A field of barley. To the north lies a small farmhouse.'
 
     def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
-        # the room's people is the owner's (bake/folk.py, O1): the Shire's hobbits, elsewhere Men
+        # the room's people is the owner's (bake/inputs/folk.py, O1): the Shire's hobbits, elsewhere Men
         pb.PEOPLE = {key: 'hobbit' if region == 'shire' else 'mannish'}
         self.addCleanup(setattr, pb, 'PEOPLE', None)
         mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
@@ -507,7 +507,7 @@ class Houses(unittest.TestCase):
 
     def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
         self.assertEqual(pb.frontage_look('house', 'hobbit', 'a small stone building', 'k'), 'shire_stone')
-        # the people is the room's (bake/folk.py, O1): who built it is decided once, never by the hut's own reading here
+        # the people is the room's (bake/inputs/folk.py, O1): who built it is decided once, never by the hut's own reading here
         pb.PEOPLE = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
         self.addCleanup(setattr, pb, 'PEOPLE', None)
         self.assertEqual(pb.hut_culture('mume:1')[0], 'mannish')

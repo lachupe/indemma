@@ -27,7 +27,7 @@ def reach_of(graph, start):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="The files in each bake step's code key today (bake/manifest.py's import graph, read by ast): "
+    parser = argparse.ArgumentParser(description="The files in each bake step's code key today (bake/shared/manifest.py's import graph, read by ast): "
                                      "per row, their union, how many steps hold a file, and the largest ring of files importing each other.")
     parser.add_argument("--root", default=key_reach.PROJECT)
     parser.add_argument("--ring", action="store_true", help="list the ring's files")

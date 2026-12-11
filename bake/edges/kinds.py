@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 
 CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID = "closed", "open", "opening", "drawn", "vertical", "void"
 UNDER = ("TUNNEL", "CAVERN")

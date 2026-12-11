@@ -1,5 +1,5 @@
 """FIX.731: a way down's flat core grows to hold the small kind's opening only over land already at its floor
-(bake/planes_region.py core_holding_opening()): never more than a step off, never past its block, never over a face side."""
+(bake/planes/planes_region.py core_holding_opening()): never more than a step off, never past its block, never over a face side."""
 from __future__ import annotations
 
 import os
@@ -7,10 +7,10 @@ import unittest
 
 import numpy as np
 
-os.environ.setdefault("PYTHONHASHSEED", "0")      # bake/planes_faces.py asks for it (tests/test_canyon_walls.py does the same)
+os.environ.setdefault("PYTHONHASHSEED", "0")      # bake/planes/planes_faces.py asks for it (tests/test_canyon_walls.py does the same)
 
-from bake import planes_faces as pf  # noqa: E402
-from bake import planes_region as R  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import planes_region as R  # noqa: E402
 
 REACH = 1.65        # a synthetic reach (the bake reads WayRules.small_plate_reach() from the settle input)
 FLOOR = 10.0

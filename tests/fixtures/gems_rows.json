@@ -1,5 +1,5 @@
 {
-	"what": "FEAT.287: a sound gem row and the faults both readers refuse (bake/hand_layers.py gem_fault(), GemSchema.gem_fault()); each bad row is the good one with `set` laid over it and `drop` taken out. tests/test_gems.py and tests/gems_schema_smoke.gd read it.",
+	"what": "FEAT.287: a sound gem row and the faults both readers refuse (bake/inputs/hand_layers.py gem_fault(), GemSchema.gem_fault()); each bad row is the good one with `set` laid over it and `drop` taken out. tests/test_gems.py and tests/gems_schema_smoke.gd read it.",
 	"good": {"id": "gem.test", "socket": "land", "gem": "room_model", "piece": "test_piece", "rooms": {"mume:1": "atop", "mume:2": "on"},
 		"cells": [1, 1], "turn": 90, "base": "sunk", "share": "auto", "replaces": ["sides"], "reason": "a test", "author": "a test", "made": "2026-11-15"},
 	"good_too": [

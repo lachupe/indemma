@@ -1,4 +1,4 @@
-"""The edges on the land (bake/transform_edge_land.py, FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map
+"""The edges on the land (bake/edge_land/transform_edge_land.py, FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map
 reproducible"): the edge step's table, whose records asked the land (`land_if`), answered by a land's answers: a record whose answers
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
@@ -19,9 +19,12 @@ sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
-from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_land as tel  # noqa: E402
-from bake.land_cells import NoLand  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.edge_land import transform_edge_land as tel
+from bake.edges import edge_pieces
+from bake.inputs import room_reading
+from bake.shared import keys as keys_mod  # noqa: E402
+from bake.edge_land.land_cells import NoLand  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 SEA = "sea|2|2|3,0"
 BANK = "bank|3|2"

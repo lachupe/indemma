@@ -19,8 +19,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import land_features as lf  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.planes import land_features as lf  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
 FEATURES = os.path.join(ROOT, 'data', 'world', 'features.json.gz')
@@ -262,7 +262,7 @@ class Tile(unittest.TestCase):
 class RealRooms(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake import side_facts
+        from bake.side_plan import side_facts
         cls.have, _c = side_facts.facts_for_map(MAP)
         import land_features as cli
         cls.out = cli.catalogue(MAP, cls.have, FEATURES, canyons=set())   # the catalogue's own reading: no canyon body takes a cleft

@@ -1,0 +1,118 @@
+"""The transformer driver (option A, ADR 0256; FABLE-per-room-bake.md B.3): one run of one step on the piece store (bake/shared/store.py).
+
+In ONE transaction (D4): the ingest (bake/inputs/ingest.py); the calls to make (every call where the step's code key differs from the one it last
+ran with, or where its declared reach is the whole map; else the calls its reach wakes for the pieces changed since its cursor); the
+step's compute of those calls only; its outputs put read-on-write, the woken calls' old outputs not made again removed; the outputs index
+and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
+
+A transformer T (a module) declares:
+    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code: the set its run recorded (bake/shared/code_ran.py), kept in its step row
+    REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
+                                         puts per piece, read-on-write: the outputs that really changed are the only ones that move)
+    all_calls(got)                       every call on the map now
+    wakes(changed, tx, got)              (PER_CALL only) the calls `changed` [(kind, key)] wake
+    compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
+    POOLED                               optional, True: compute() reads `got` only (tx is None) and a call's outputs are its own: the calls run
+                                         in forked workers, a part each (bake/shared/piece_runner.py), the parent alone puts
+    makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
+    export(tx, got, out)                 the file the bake reads, from the pieces
+    SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
+                                         key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
+                                         FEAT.517 worker D).
+    KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
+                                         is removed (the step's own kinds, and the kinds it wrote once and writes no more).
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+
+from bake.inputs import ingest as ingest_mod
+from bake.shared import code_ran, manifest, piece_runner
+from bake.shared.store import Store, store_path
+
+PER_CALL = "per call"
+WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+
+
+def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
+    """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
+    from bake.shared.common import PROJECT
+    project = project or PROJECT
+    t0 = time.time()
+    with store.tx() as tx:
+        got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
+        state = tx.step(T.NAME)
+        with code_ran.step(T.NAME) as run:
+            kept = code_ran.Kept(tx, T.NAME, state["code"], manifest.static_code(T.NAME))
+            if kept.current and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
+                calls, why = set(), "none (step skip: no input piece changed, code key equal)"
+            elif not kept.current or T.REACH == WHOLE_MAP:
+                calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
+                why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why)
+            else:
+                calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
+                why = "woken"
+            produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
+            before = dict(tx.puts)
+            old = set()
+            for call in calls:
+                old.update(tx.made(T.NAME, call))
+            if calls and T.REACH == WHOLE_MAP:
+                for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
+                    old.update((kind, key) for key in tx.keys(kind))
+            for (kind, key), value in sorted(produced.items()):
+                tx.put(kind, key, value, T.NAME)
+                for call in T.makers(kind, key, value):
+                    tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
+            for kind, key in sorted(old - set(produced)):
+                tx.remove(kind, key, T.NAME)
+                tx.unmake(T.NAME, kind, key)
+            changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
+            result = T.export(tx, got, out, say=say)
+        tx.set_step(T.NAME, kept.settle(tx, run))
+    counts = {"rooms": len(got.keys), "woken": len(calls), "computed": len(produced), "changed": changed}
+    say("%s: %s" % (T.NAME, kept.line(max(0, len(got.keys) - len(calls)) if kept.current else 0, len(calls) if not kept.current else 0)))
+    say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed -> %s (%.1fs)" % (
+        T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], out, time.time() - t0))
+    return dict(counts, export=result)
+
+
+def compute(T, calls, tx, got):
+    """T.compute() of `calls`: for a transformer that declares POOLED (its compute reads `got` only, never the store, and a call's outputs
+    depend on that call alone: PER_CALL), in the bake's one pool (bake/shared/piece_runner.py parts(): forked workers, one part of the sorted calls
+    each); the parent puts the outputs, sorted, as before."""
+    if not getattr(T, "POOLED", False) or len(calls) < piece_runner.MIN_KEYS:
+        return T.compute(calls, tx, got)
+    out = {}
+    for _, made in piece_runner.parts(T.NAME, calls, lambda part: T.compute(set(part), None, got)):
+        out.update(made)
+    return out
+
+
+def arguments(description, default_out):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--map", default=None)
+    parser.add_argument("--out", default=default_out)
+    parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
+    parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
+    parser.add_argument("--no-ingest", action="store_true", help="read the inputs, put none: the bake's driver ingested them at its start "
+                        "(bake/bake_store_driver.py begin; FEAT.517 F3: one ingest a bake)")
+    return parser
+
+
+def main(T, description, default_out, argv=None):
+    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
+        # F7 (FEAT.517): a step's set iteration order must not change between runs: started from a shell, it starts itself again with the
+        # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
+        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
+    a = arguments(description, default_out).parse_args(argv)
+    from bake.shared import paths
+    store = Store(a.store or store_path())
+    try:
+        run(T, store, a.map or paths.map_path(), a.out, a.readings, ingest=not a.no_ingest)
+    finally:
+        store.close()
+    return 0

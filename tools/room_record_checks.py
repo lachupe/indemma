@@ -449,7 +449,7 @@ def side_row(ctx, row):
         # the card says the cliff stands in as the slope drawn, never that a cliff is drawn (FIX.499)
         return 'sides', standin(d('generic', 'heights.json:sides', letter), SLOPE_WORD[letter]) if want == 'C' else d('drawn', 'heights.json:sides', letter)
     if not ok and kind == 'scree' and letter == 'C' and NAME_DIR.get(side, '') in (ctx.heights.get('canyon_walls') or ''):
-        ok = True   # a canyon-walled side the words call scree keeps its wall and gets the scree at its foot (bake/canyon_dress.py; the user, 2026-11-13)
+        ok = True   # a canyon-walled side the words call scree keeps its wall and gets the scree at its foot (bake/side_pieces/canyon_dress.py; the user, 2026-11-13)
     if not ok:
         return 'sides', d('disagree', 'heights.json:sides', '%s→%s' % (kind, letter), 'sides')
     if letter == 'C' and want == 'C':
@@ -460,7 +460,7 @@ def side_row(ctx, row):
 
 
 # FIX.499: a C letter is the bake's closed side, not a face: the bake keeps C where the words name a cliff even where the final land does
-# not step (bake/closed_sides.py "cliff_words", a water room's own closed side), so the card's "cliff north" stood on flat land. A cliff
+# not step (bake/side_plan/closed_sides.py "cliff_words", a water room's own closed side), so the card's "cliff north" stood on flat land. A cliff
 # counts drawn only where the land steps across the side (bake/closed_sides.face(): over LAND_STEP at CLIFF_POINTS of 5 points, the
 # client's rule); a face at fewer points is a low face standing in for it; none is missing.
 CLIFF_POINTS = 4

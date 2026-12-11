@@ -7,7 +7,7 @@ doubles   a side's kit wall shown under a building model while another model sta
           that takes a model off (`cluster`: the model's own rooms, before FIX.768's second slice; `lists`: its rooms and every
           room its kit walls are shown from, MapRoof.holds() on SidePieces.together); and pieces laid on a model room's side
           that no list hides, so they stand beside the model from outside
-          and the lines whose kit pieces are not one wear's (bake/side_one_wall.py: two kits, two looks, another family's pack, a kit and a look)
+          and the lines whose kit pieces are not one wear's (bake/side_pieces/side_one_wall.py: two kits, two looks, another family's pack, a kit and a look)
 wear      rooms, buildings (one model's rooms) and frames whose kit faces wear more than one kit or look, or more than one tint
 models    the model paths of the baked records with no row in data/render/model_stand_ins.json as written and as their file
           (a path with no row stands in as the unit block while it loads)"""
@@ -21,8 +21,8 @@ import posixpath
 import re
 from collections import Counter, defaultdict
 
-from bake import side_one_wall, side_pieces_file, side_small
-from bake.paths import ROOT
+from bake.side_pieces import side_one_wall, side_pieces_file, side_small
+from bake.shared.paths import ROOT
 
 MODEL_PATH = re.compile(rb"res://[A-Za-z0-9_./ -]+?\.(?:glb|tscn|gltf)")
 

@@ -41,6 +41,10 @@ every code key once) and one warm bake.
 - Measured on main 2f2abe0b81: 162 of 337 bake modules are in the code of 17 steps at once. Paint reaches the cave shell through
   paint_stage → surface_io → house_pads → side_small → side_compose → way_records → cave_shell. Ground owners reach it
   through frame_land. world_bake imports cave_shell directly.
+- 2026-12-10, the user on rules shared between steps: "dont make all rules into one library. create files for each. to separate them
+  even on file basis or so". So: one rule per file, kept in the folder of the step that owns the fact, and declared file by file by
+  each step that uses it (bake/folders.json `imports`). Libraries hold machinery only. A step that needs another step's result
+  reads its pieces.
 - Order (the user's): (a) folders, contract test, dependency review; then (b) keys by the code each piece ran.
 
 ## Price
@@ -70,3 +74,9 @@ Implemented: nothing yet
 Validation: none
 Next action: (a1) Opus makes the dependency map and folder plan, after the coordinator's pure warm bake of PERF.79
 Blockers / unverified: no bake-code landing before that warm bake; a2 waits for FEAT.586 2a+2b to land
+
+Review fixes (2026-12-10): the final pre-landing review's blockers F1-F5 and SHOULDs S1-S4, S6-S11 fixed on feat/perf91-folders, each with a
+test seen failing first; S5 filed as PERF.96. Every recorded release step now runs through `python3 -m bake.shared.step_record ENTRY` (its
+record begins before the entry's imports), Python children of a step add to its record, kept states record spans, a copied base piece brings
+its code, and the resume check asks the step records. Notes: `<storage>/bake-model/switch/perf91/REVIEW-FIXES.md`; the second release's
+acceptance line ("step TAG: kept or reason"): `<storage>/bake-model/switch/perf91/B4-STATE.md`.

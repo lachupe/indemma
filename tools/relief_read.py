@@ -38,11 +38,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-from bake import exit_rule  # noqa: E402
-from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake.common import log  # noqa: E402
-from bake import knowledge, mapxml, vocab  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.common import log  # noqa: E402
+from bake.land import knowledge
+from bake.shared import mapxml, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 # Every number of the design, by name (docs/current/map-knowledge.md, "The relief reading"); --set name=value changes one for a run.
@@ -581,10 +582,10 @@ def gaussian(grid, sigma):
 
 def bake_heightmap(map_path, arda, spaces_path, recipe_path, found_path=None, allow_stale=False):
     """The bake's heightmap over its whole box, in world units at its texels: the Arda stage the bake runs (arda_cache.prepared(), through
-    the same spaces, found.json and positions as world_bake.read_stage()), its `level` through the height curve (arda.heights_of())."""
+    the same spaces, found.json and positions as bake.land.read_stage()), its `level` through the height curve (arda.heights_of())."""
     import world_bake as wb
-    from bake import arda_cache
-    from bake.arda import heights_of
+    from bake.land import arda_cache
+    from bake.land.arda import heights_of
     with open(recipe_path) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)
@@ -620,7 +621,7 @@ def bake_channel(map_path, spaces_path, recipe_path):
 
 def read_land(world_dir):
     """The shipped land (height.bin beside world.json) at its texels, and its box."""
-    from bake.world_io import read_coarse
+    from bake.shared.world_io import read_coarse
     with open(os.path.join(world_dir, "world.json")) as handle:
         world = json.load(handle)
     grid = read_coarse(world_dir, world).astype(np.float32)
@@ -2934,7 +2935,7 @@ def main(argv=None):
                         help="write the climbs the ledge can draw as an overlay layer: a DRAFT under data/overlays/drafts/ for a draft area; data/overlays/relief_climbs.json, a shipped layer, for an area that is none")
     parser.add_argument("--climbs-report", default=None, metavar="FILE", help="write what was placed and what was not, and why (JSON)")
     args = parser.parse_args(argv)
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     params = dict(PARAMS)
     for item in args.set:
         name, _, value = item.partition("=")
@@ -2949,7 +2950,7 @@ def main(argv=None):
     key_of = pm.overlay_keys(rooms)
     with open(args.match) as handle:
         match = json.load(handle)
-    from bake import map_seed
+    from bake.shared import map_seed
     map_sha = map_seed.file_digest(map_path, "sha1")
     if match["map"]["sha1"] != map_sha:
         sys.exit("%s was matched on another map" % args.match)
@@ -2973,7 +2974,7 @@ def main(argv=None):
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
-    from bake import map_seed
+    from bake.shared import map_seed
     inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
     in_space, body = None, None
     if args.spaces:

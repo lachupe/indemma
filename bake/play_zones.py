@@ -8,7 +8,7 @@ Every place is in the ROOM'S OWN FRAME, never the world's: x east and z south of
 (16 across, as ActiveArea), so a room moved, a cavern lowered a storey or a frame changed keeps its zone. Rows are keyed by room id.
 
 The sources, in order; the first that names a room wins (the others' rows for it are listed under `shadowed`):
-  1. hand    data/overlays/play_zones_hand.json `play_zones` (read through bake/hand_layers.py), one row per place or room group:
+  1. hand    data/overlays/play_zones_hand.json `play_zones` (read through bake/inputs/hand_layers.py), one row per place or room group:
              {id, place, scale, zone?, dressing?, rooms: {room id: {zone?, scale?, dressing?, note?}}, reason, author, made}. A
              room's own zone, scale or dressing overrides the row's. A zone is one of
                {"disc": {"at": [x, z], "radius": r}}           radius default DISC_RADIUS * scale (FEAT.303's disc at the figure's size)
@@ -41,7 +41,7 @@ import json
 import math
 import os
 
-from bake import hand_layers
+from bake.inputs import hand_layers
 
 FILE = "play_zones.json"
 CAVE_FILE = "play_zones_cave.json"

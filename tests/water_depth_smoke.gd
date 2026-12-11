@@ -70,7 +70,7 @@ func check_row(row: Dictionary, who: String) -> void:
 		check(shoulders >= SHOULDERS_OVER, "%s%s: and the shoulders: %+.3f" % [who, id, shoulders])
 
 ## The bake and the game agree on "waded" (the user, 2026-10-21: "bake waded rooms shallow"): WaterRooms.waded() is the one rule;
-## bake/steps/bake_facts.gd hands its rooms to the bake, which carves their bed WADE_DEPTH (bake/planes_faces.py) under their water and
+## bake/steps/bake_facts.gd hands its rooms to the bake, which carves their bed WADE_DEPTH (bake/planes/planes_faces.py) under their water and
 ## lists them in water.json `waded` (GroundHeight.waded(), read by swum_level() and walker.room_water(): their figures stand on the
 ## bed). Every room of the world's land with a reach of the bake's water that the rule wades is listed, and its bed at its middle lies
 ## no deeper than WADE_DEPTH under its water (a swum room's channel is 1.6 deep): a rule changed without a bake, or a bake that

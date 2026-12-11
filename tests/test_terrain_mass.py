@@ -13,7 +13,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import side_facts as sf  # noqa: E402
+from bake.side_plan import side_facts as sf  # noqa: E402
 
 
 def room(terrain, at, exs=None):

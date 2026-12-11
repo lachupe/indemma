@@ -107,7 +107,7 @@ func _run_pieces() -> void:
 	check(small[0].x - small[0].y * 0.5 >= -5.6 - 1e-3 and small[0].x + small[0].y * 0.5 <= -1.9 + 1e-3, "a wing's piece stays on its side: %s" % small[0])
 
 ## A hedge gem's row (Bree): the schema accepts the kind's `open` spans and its ditch, and refuses a bad one. Its ring is the bake's
-## (bake/city_ring.py lay_gems(), FIX.773: tests/test_city_ring.py), so the game stands none.
+## (bake/side_pieces/city_ring.py lay_gems(), FIX.773: tests/test_city_ring.py), so the game stands none.
 func _hedge_ring() -> void:
 	var row: Dictionary = {"size": [15.0, 15.0], "enclosure": {"kind": "hedge", "open": [["north", 1.5, 7.5]]}}
 	check(not PalisadeRing.palisaded_row(row) and PalisadeRing.of_row(row) == null, "a hedge row stands no ring in the game")

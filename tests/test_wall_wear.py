@@ -5,8 +5,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.room_facts import wear  # noqa: E402
-from bake.room_facts.layout import WORLD  # noqa: E402
+from bake.room_rules.room_facts import wear  # noqa: E402
+from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
 class Catalogue:

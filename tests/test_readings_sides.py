@@ -15,8 +15,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import readings_sides as rs  # noqa: E402
-from bake import words as word_lists  # noqa: E402
+from bake.inputs import readings_sides as rs  # noqa: E402
+from bake.shared import words as word_lists  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_sides.json')
 
@@ -202,7 +202,7 @@ class Plan(unittest.TestCase):
 
 class QuotedRock(unittest.TestCase):
     """FEAT.226: a quoted rock or cliff row closes its side wherever it is; the land follows the closed side
-    (bake/landform_field.py), never the other way round (the 2026-10-03 flat-land veto is gone)."""
+    (bake/land/landform_field.py), never the other way round (the 2026-10-03 flat-land veto is gone)."""
 
     def setUp(self):
         self.mm = {1: room(0, 0), 2: room(10, 0, terrain='HILLS'),

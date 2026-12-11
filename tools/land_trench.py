@@ -1,6 +1,6 @@
 """Step 6 of land_compile (FEAT.227 round R1): `trench` objects, the canyon bodies (storage-notes canyons/canyon-design-2026-11-12.md
-section 1, Fable C1-C5). A canyon is one thing per chain of rooms: it goes DOWN into the land (bake/landform_field.py canyon_sinks()
-sinks its members' floors; the plain round it stays put), its walls are abrupt faces (drawn by bake/abrupt_face.py from round R2).
+section 1, Fable C1-C5). A canyon is one thing per chain of rooms: it goes DOWN into the land (bake/land/landform_field.py canyon_sinks()
+sinks its members' floors; the plain round it stays put), its walls are abrupt faces (drawn by bake/planes/abrupt_face.py from round R2).
 
 members  outdoor rooms whose name names a canyon form (the lexicon's `canyon_forms`: crevice, crevasse, fissure, cleft, gully, gulch,
          ravine, gorge, canyon, defile, chasm, abyss, rift), unless the landform is a rim or a wall (a "Canyon Trail" on the cliff top is
@@ -28,17 +28,18 @@ bridges  the decks (the settle's bridges and decks) touching the chain or spanni
 falls    a fall cell in no chain is no body (FIX.493, the user, 2026-11-13: "The death trap is just an EXIT, no need to draw stuff as
          a whole room behind it. If there is a DROP in height right after room edge in that direction - this is enough!"), nor is a
          chain whose members are all deathtraps: a deathtrap draws no bed, no walls, no plate; the room stepping into it owns the drop
-         (bake/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
+         (bake/side_plan/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
 gorge    a memberless body (gorges()): a deck spanning no member whose words name a cut or a river under it is a gorge of its own,
-         its axis across the span (bake/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
+         its axis across the span (bake/surface/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
 """
 import collections
 import re
 
 from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
-from bake import canyon_gorge, lexicon  # noqa: E402 (land_world puts the project on the path)
-from bake import sky as room_sky  # noqa: E402
-from bake.grid import STEEP_MIN  # noqa: E402
+from bake.surface import canyon_gorge
+from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.shared.grid import STEEP_MIN  # noqa: E402
 
 CANYON_FORMS = lexicon.CANYON_FORMS
 # the room's land shape (land_world.form(): the land reading lc-3, FEAT.289) that makes it a member, a rim, or never a bed
@@ -58,7 +59,7 @@ DEPTH_CLASS = {'crevice': STEEP_MIN, 'gully': STEEP_MIN, 'ravine': 6.0, 'gorge':
 DEEP, SHALLOW = 1.3, 0.6
 DEPTH_MOST = 19.0
 FALL_LEAST = 3 * STEEP_MIN
-FOOT = 0.3                      # units a foot (bake/side_facts.py FOOT: the user, "fifty feet" is 15)
+FOOT = 0.3                      # units a foot (bake/side_plan/side_facts.py FOOT: the user, "fifty feet" is 15)
 # The bed's half width by class (units; the design's P1 "a slot about 4 units wide", P2 "a canyon floor about 12 units wide").
 HALF_CLASS = {'crevice': 2.0, 'gully': 2.5, 'ravine': 3.5, 'gorge': 5.0, 'canyon': 6.0}
 NARROW, WIDE, HALF_LEAST = 0.6, 1.5, 1.5
@@ -140,7 +141,7 @@ def words_of(room):
 
 def feet_of(text):
     """The largest number of feet (or yards) the words quote, in feet, or None."""
-    from bake.side_facts import word_number
+    from bake.side_plan.side_facts import word_number
     best = None
     for m in FEET.finditer(text or ''):
         n = word_number(m.group(1).replace('\n', ' '))
@@ -196,7 +197,7 @@ def bank_of(room, form, rooms, at):
 
 def _walls(room, chain, rooms, at, verdict_only, bank=None, opens=()):
     """{letter: kind} of the member's four compass sides (see the module text). `opens`: the letters of the room's open-water sides
-    (bake/open_sides.py hand_open_sides()): its water runs out over them, so they are "water", never a wall (FEAT.289: 6969's east,
+    (bake/side_plan/open_sides.py hand_open_sides()): its water runs out over them, so they are "water", never a wall (FEAT.289: 6969's east,
     where the River Bruinen leaves its gorge, stood a canyon wall over the river)."""
     text = words_of(room)
     walled = not verdict_only or bank is not None or bool(features(room, 'relief', 'cliff')) or bool(lexicon.canyon_word('narrow').search(text))
@@ -225,9 +226,9 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
     that touch its chain (an exit or a cell beside), whose clearance the planes keep under them. `surface` (the settle's surface_ids:
     the rooms the bake lays on the land): a member or fall cell is one of them, whatever its reading ("Beneath an Overhang", 107794, a
     cave behind a ravine's mouth read outdoors: no plate, so no bed; None: every room). A fall in no chain, and a chain of deathtraps
-    alone, is no body (FIX.493: the step into it is a drop at the room's edge, bake/side_facts.py death_facts()). `open_sides` ({room
-    id: [side names]}, bake/open_sides.py hand_open_sides(); an empty list: every side): a member's open-water side is "water", never a
-    wall. `not_canyon` (room ids, land_hand.json's `not_canyon`, bake/hand.py read_land_extras(); MAPEDIT.1146): rooms the hand says are
+    alone, is no body (FIX.493: the step into it is a drop at the room's edge, bake/side_plan/side_facts.py death_facts()). `open_sides` ({room
+    id: [side names]}, bake/side_plan/open_sides.py hand_open_sides(); an empty list: every side): a member's open-water side is "water", never a
+    wall. `not_canyon` (room ids, land_hand.json's `not_canyon`, bake/inputs/hand_readers.py read_land_extras(); MAPEDIT.1146): rooms the hand says are
     never a member or a fall cell, whatever their words or reading (15267, a cleft on the Redhorn ledge road): out of every body, so the
     sink, the census and the room_land edges never see them as canyon."""
     bridges = {str(b) for b in bridges or ()}
@@ -349,7 +350,7 @@ def _spans(rooms, deck, inside):
 
 
 def gorges(rooms, decks):
-    """The memberless bodies (bake/canyon_gorge.py): a bridge spanning no member whose words name a cut or a river under it is a gorge of
+    """The memberless bodies (bake/surface/canyon_gorge.py): a bridge spanning no member whose words name a cut or a river under it is a gorge of
     its own, its axis across the span (the surface places it: canyon_gorge.place()). The body's `gorge`: {deck, river, depth, depth_by,
     reach, along, half}; no members, rims, axis or rooms."""
     out = []

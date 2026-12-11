@@ -6,7 +6,7 @@
 RUN is a snapshot run of a land bake (a release's scratch folder runs/<stamp>-release-land, kept by hand); its `write` snapshot (the world
 before the planes stage) is copied into a scratch folder and the planes stage (tools/planes_faces_stage.py run()) runs there over the
 one block --cells (a planes tile's cells, as planes_faces_stage.tiles_of() cuts them: a kept tile's file name tile_X0_X1_Y0_Y1.pkl),
-the surface's INPUTS (the bake's surface_inputs.pkl). After each step of bake/planes_region.py (STEPS), the region context's numpy
+the surface's INPUTS (the bake's surface_inputs.pkl). After each step of bake/planes/planes_region.py (STEPS), the region context's numpy
 arrays of the window are written to DIR/NN-step.npz (--steps: only these), with DIR/fields.json (the window, the face pairs, the
 rooms' planes). The copy is removed after; the bake's folders are only read. Read the arrays with numpy (rows: the window's from
 `win` j0, columns from i0)."""
@@ -34,7 +34,8 @@ def main(argv=None):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ["BAKE_JOBS"] = "1"                   # the tile in this process: the step hook below sees it
     import numpy as np
-    from bake import paths as store_paths, planes_region
+    from bake.planes import planes_region
+    from bake.shared import paths as store_paths
     import planes_faces_stage
     run = json.load(open(os.path.join(args.run, "run.json")))
     world_src = [os.path.join(args.run, s["folder"], "world") for s in run["snapshots"] if s["name"] == "write"]

@@ -1,7 +1,7 @@
 ---
 id: "PERF.94"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -35,8 +35,12 @@ Left out of the CoverPlan slice (feat/cover-plan-field, 2026-12-10) to keep it o
 ## Handoff / resume
 
 Updated: 2026-12-10
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: add the pull to the ground field's pictures and read it in SideFalloff
-Blockers / unverified: lands after PERF.15's CoverPlan slice
+Commit: perf/94-side-pull-field
+Implemented: the ground field (version 3) carries a seventh picture, the pull share and its edge kind (bake/cover_field.py
+edge_pull, the shader does not draw it). GroundFieldFile owns reading points (tile cache, point(), corners_of(), pull_at());
+CoverPlan.read() and SideFalloff.Room.edge_at() both read through it. SideFalloff's pull(), wander() and edge_noise() are
+deleted; it keeps the cell bits (edges_of, kind_of) and keep(). Fact row cover.edge_pull; tests/test_cover_bin_readers.py
+forbids GDScript reading the shader's wander and grain constants.
+Validation: tests/test_cover_field.py ThePull, side_falloff_smoke room_reads_the_field(), cover_plan_smoke; gate below.
+Next action: land with a bake (every field tile redraws)
+Blockers / unverified: none

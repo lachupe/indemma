@@ -1,4 +1,4 @@
-"""A marsh's water from its words (bake/marsh.py, FEAT.93): the reading of a SHALLOW room's description and the share of its
+"""A marsh's water from its words (bake/water/marsh.py, FEAT.93): the reading of a SHALLOW room's description and the share of its
 points that are water.
 
     python3 -m unittest tests.test_marsh
@@ -10,7 +10,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import marsh  # noqa: E402
+from bake.water import marsh  # noqa: E402
 
 SOGGY = ("The ground is soft and wet beneath your feet, and with every step you sink to your ankles in the mud. There is no clear "
          "water here though, only the occasional feet-deep mudhole.")
@@ -175,7 +175,7 @@ class OneMarshRule(unittest.TestCase):
         table = open(os.path.join(self.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8").read()
         if "MARSH_WORDS" in table:
             found.append("data/vocab/room_words.json: MARSH_WORDS")
-        self.assertEqual(found, [], "the marsh rule lives in bake/marsh.py alone")
+        self.assertEqual(found, [], "the marsh rule lives in bake/water/marsh.py alone")
 
 
 if __name__ == "__main__":
@@ -187,7 +187,7 @@ class MarshRooms(unittest.TestCase):
     neighbouring marsh, nor a field with no marsh word; marsh_land() lists the open-land ones."""
 
     def test_marsh_rooms(self):
-        from bake import marsh
+        from bake.water import marsh
         rooms = {1: {"terrain": "FIELD", "name": "Soggy Plains", "desc": "", "x": 0, "y": 0, "z": 0},
                  2: {"terrain": "FIELD", "name": "Edge of the Marshes", "desc": "", "x": 1, "y": 0, "z": 0},
                  3: {"terrain": "FIELD", "name": "A Dry Meadow", "desc": "The marsh to the south.", "x": 2, "y": 0, "z": 0},

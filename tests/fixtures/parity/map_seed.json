@@ -1,5 +1,5 @@
 {
- "what": "The map seed tests/fixtures/parity/map_seed/ as both readers give it (bake/map_seed.py neutral(); MapSeed through MapCatalogue.load_map(), tests/map_seed_smoke.gd). ADR 0265.",
+ "what": "The map seed tests/fixtures/parity/map_seed/ as both readers give it (bake/shared/map_seed.py neutral(); MapSeed through MapCatalogue.load_map(), tests/map_seed_smoke.gd). ADR 0265.",
  "rooms": [
   {
    "id": "3",

@@ -1,4 +1,4 @@
-"""FIX.716 (b): a way up or down with an end off storey 0 climbs its step in its sense (bake/story.py story_storey_ways()). Those ways are in
+"""FIX.716 (b): a way up or down with an end off storey 0 climbs its step in its sense (bake/land/story.py story_storey_ways()). Those ways are in
 no solve, and a room off storey 0 stands on the ground at its rect plus its storey, which may be under the plate of the room its way leads
 from (22735 In a Tree under 8425 Small Forest). The end off storey 0 moves, away from the land: a room over it rises, one under it sinks; a
 room of storey 0 never moves; no room moves more than STORY_CAP.
@@ -10,9 +10,10 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import story  # noqa: E402
+from bake.land import story  # noqa: E402
+from bake.shared import story_levels
 
-STEP = story.STORY_STEP_DEFAULT
+STEP = story_levels.STORY_STEP_DEFAULT
 
 
 def rooms_of(*ids):
@@ -42,8 +43,8 @@ class StoreyWays(unittest.TestCase):
         floors = {"foot": 10.0, "low": 10.5, "high": 10.0}
         s = {"storeys": {"low": {"storey": 1}, "high": {"storey": 1}}, "links": [link("high", "low"), link("low", "foot")]}
         _moved, short = story.story_storey_ways(s, rooms_of("foot", "low", "high"), floors)
-        self.assertGreaterEqual(floors["low"] - floors["foot"], STEP - story.STORY_TOLERANCE)
-        self.assertGreaterEqual(floors["high"] - floors["low"], STEP - story.STORY_TOLERANCE)
+        self.assertGreaterEqual(floors["low"] - floors["foot"], STEP - story_levels.STORY_TOLERANCE)
+        self.assertGreaterEqual(floors["high"] - floors["low"], STEP - story_levels.STORY_TOLERANCE)
         self.assertEqual(short, [])
 
     def test_no_room_moves_past_the_cap_and_the_rest_is_short(self):

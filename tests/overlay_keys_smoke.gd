@@ -571,7 +571,7 @@ func rekey_checks(first: MapCatalogue) -> void:
 
 ## The fixture tests/fixtures/room_keys.json read into a catalogue the way the XML loader makes one (an exit has the EXIT flag
 ## unless the export marks it NO_EXIT), its rooms' own fingerprints and keys held to the fixture's; the same file is held by
-## tests/test_room_keys.py to bake/keys.py and by MMapper's TestMapStorage to RoomFingerprint.cpp. Then RoomKey's own
+## tests/test_room_keys.py to bake/shared/keys.py and by MMapper's TestMapStorage to RoomFingerprint.cpp. Then RoomKey's own
 ## rules: the kinds, the three purposes, the resolving, and a key of one scheme given to the resolver of another.
 func room_key_checks() -> void:
 	var fixture: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/room_keys.json"))
