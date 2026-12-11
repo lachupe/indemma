@@ -94,6 +94,7 @@ func follow_mount() -> void:
 		view.position = seat_point - Vector3(0.0, seat_height(), 0.0)
 		view.rotation.y = mount.rotation.y
 	view.target_position = view.position
+	view.placed.emit()
 
 ## How far below the saddle the rider's feet hang, in the space the saddle point is given in (the world's,
 ## or the parent's outside the tree): its hips' height above them in the ride pose, which keeps the hips
