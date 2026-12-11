@@ -522,7 +522,7 @@ class Resumes(Release):
     def test_a_file_a_later_step_changed_in_place_is_back_as_its_maker_made_it(self):
         self.ordered("a", "b", "m", "c")
         self.steps("a", fails="c")
-        self.assertEqual(self.text(self.work, "a.txt"), "ONE~")
+        self.assertEqual(self.text(self.work, "a.txt"), "ONE~~")
         made = step_run.begun(self.work)["files"]["b"]["inputs/a.txt"]
         self.edit("b", 'text + "!"', 'text + "!!"')
         self.assertEqual(self.resume("b"), (["b", "m", "c"], []))
@@ -594,6 +594,40 @@ class Resumes(Release):
         self.assertTrue(os.path.isdir(os.path.join(paths.bake_steps(), "release_t")))
         self.assertEqual(self.resume(), (["c"], []))
         self.assertEqual(self.text(self.work, "t.txt"), "one#")
+
+    def manual(self, start):
+        start, reasons = release_resume.override(self.work, start, self.map, [])
+        release_resume.rewind(self.work, start, manual=True)
+        return reasons, self.steps(start)
+
+    def test_a_manual_resume_continues_from_its_step_past_a_changed_code_and_records_why(self):
+        self.steps("a", fails="c")
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.resume()[0], "a")
+        reasons, ran = self.manual("c")
+        self.assertEqual(ran, (["c"], []))
+        self.assertIn("a", [step for step, _ in reasons])
+        overrides = release_resume._record(self.work)["overrides"]
+        self.assertEqual(overrides[-1]["from"], "c")
+        self.assertEqual([row["step"] for row in overrides[-1]["reasons"]], [step for step, _ in reasons])
+
+    def test_a_manual_resume_past_a_changed_input_and_a_lost_kept_copy_takes_the_folder_as_it_is(self):
+        self.ordered("a", "b", "m", "c")
+        self.steps("a", fails="c")
+        shutil.rmtree(os.path.join(paths.bake_steps(), "release_a"))
+        self.write(self.data, "d.txt", "uno")
+        reasons, ran = self.manual("b")
+        self.assertEqual(ran[0][0], "b")
+        whys = " ".join(why for _, why in reasons)
+        self.assertIn("d.txt", whys)
+        self.assertIn("inputs/a.txt", whys)
+        self.assertEqual(self.text(self.work, "a.txt"), "ONE~~")
+
+    def test_without_manual_the_same_resume_is_still_refused(self):
+        self.steps("a", fails="c")
+        self.write(self.data, "d.txt", "uno")
+        self.assertEqual(self.resume("c")[0], "a")
+        self.assertNotIn("overrides", release_resume._record(self.work))
 
 
 if __name__ == "__main__":

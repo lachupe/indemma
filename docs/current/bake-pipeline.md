@@ -394,8 +394,12 @@ in run order, each tag with the code its command runs (Python entries, Godot scr
   that maker), or when the options leave out other steps than the failed run did. A file changed only in later
   steps' code is fine. The check is per file: one shared file (an autoload in the Godot reach) refuses every step that reaches it;
   PERF.91 makes it per piece.
+- **Manual (the operator's override, 2026-12-11).** `--resume=DIR --from=TAG --manual` continues from TAG whatever the check says: every
+  reason it would refuse for is printed (`release resume override (--manual): would start from ...`) and appended to `failed.json`
+  `overrides` (from, when, commit, reasons); the folder is rewound as far as kept copies allow, and the steps before TAG are taken as
+  the kept folder holds them. For a coordinator who knows a change before TAG does not matter.
 
-`tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG]` passes the resume on, `--bake-record=FILE` the record;
+`tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
 `tools/land_package.sh --resume` uses both (docs/manual/landing.md, "Resume").
 
 **A step's code key (A4).** Every step of the piece store takes its code key from one table, `manifest.STEP_CODE` (`step_code()`:

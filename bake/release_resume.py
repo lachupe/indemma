@@ -13,7 +13,9 @@ Runs as `python3 -m bake.release_resume VERB` from the project (bake/release.sh)
     check  --work DIR [--from T] --map MAP --left-out "T ..."
            exit 0 and two lines (the tag to start from, the folder the run began in) when every step before it ran with today's
            code and inputs and the folder can be made what it was at that step's start; exit 4 and the step to start from otherwise
-    rewind --work DIR --from T
+    check ... --manual
+           the operator's override: every reason it would refuse printed and kept in failed.json "overrides"; exit 0 and the same two lines
+    rewind --work DIR --from T [--manual]
            the folder made what it was at step T's start (bake/step_run.py begun()): the files and folders made since removed, the files
            changed since brought back from the kept copy of the step that made them. The steps from T then run as in any run
     sweep  [--except DIR]
@@ -175,21 +177,27 @@ def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
     return dest
 
 
-def rewound(work, start):
+def rewound(work, start, manual=False):
     """What makes `work` the folder step `start` began in (bake/step_run.py begun()): {"remove": the files made since, "folders": the folders made
     since, deepest first, "missing": the folders gone since, "back": {file changed or gone since: the step that made it, whose kept copy holds
     it}}, or {"refused": (the step to start from, why)}: the folder has no note of that start, or a file a step before `start` made was changed
-    since and that step kept no copy of it, so only its maker can make it again."""
+    since and that step kept no copy of it, so only its maker can make it again. With `manual` nothing is refused: what cannot be rewound
+    stays as the kept folder holds it and is listed under "refusals" [(step, why), ...]."""
     from bake import step_run
     from bake.shared import step_keep
     note = step_run.begun(work)
     order = note["order"]
+    refusals = []
     if start not in note["files"]:
         first = order[0] if order else list(recipe.RELEASE_STEPS)[0]
         if not order:
-            return {"refused": (first, "the kept run has no note of its folder at its steps' starts (%s): it cannot be resumed, run the bake anew"
-                                % step_run.BEGUN)}
-        return {"refused": (order[-1], "step %s never began in the kept run" % start)}
+            refusal = (first, "the kept run has no note of its folder at its steps' starts (%s): it cannot be resumed, run the bake anew"
+                       % step_run.BEGUN)
+        else:
+            refusal = (order[-1], "step %s never began in the kept run" % start)
+        if not manual:
+            return {"refused": refusal}
+        return {"remove": [], "folders": [], "missing": [], "back": {}, "refusals": [refusal]}
     then, folders_then = note["files"][start], note["folders"][start]
     now, folders_now = step_run.state(work)
     at = order.index(start)
@@ -197,23 +205,32 @@ def rewound(work, start):
     for rel in sorted(rel for rel, stamp in then.items() if now.get(rel) != stamp):
         maker = next((order[i - 1] for i in range(at, 0, -1) if note["files"][order[i]].get(rel) != note["files"][order[i - 1]].get(rel)), None)
         if maker is None:
-            return {"refused": (order[0], "%s, in the folder before its first step, was changed since: it cannot be resumed, run the bake anew" % rel)}
-        if maker not in copies:
-            key = note["kept"].get(maker)
-            copies[maker] = step_keep.held(step_run.step_name(maker), key)[0] if key else None
-        if copies[maker] is None or rel not in copies[maker]["files"]:
-            return {"refused": (maker, "a later step changed %s, which step %s made, and no kept copy of step %s holds it" % (rel, maker, maker))}
-        back[rel] = maker
-    return {"remove": sorted(set(now) - set(then)), "folders": sorted(set(folders_now) - set(folders_then), key=lambda rel: (-rel.count("/"), rel)),
+            refusal = (order[0], "%s, in the folder before its first step, was changed since: it cannot be resumed, run the bake anew" % rel)
+        else:
+            if maker not in copies:
+                key = note["kept"].get(maker)
+                copies[maker] = step_keep.held(step_run.step_name(maker), key)[0] if key else None
+            if copies[maker] is not None and rel in copies[maker]["files"]:
+                back[rel] = maker
+                continue
+            refusal = (maker, "a later step changed %s, which step %s made, and no kept copy of step %s holds it" % (rel, maker, maker))
+        if not manual:
+            return {"refused": refusal}
+        refusals.append(refusal)
+    plan = {"remove": sorted(set(now) - set(then)), "folders": sorted(set(folders_now) - set(folders_then), key=lambda rel: (-rel.count("/"), rel)),
             "missing": sorted(set(folders_then) - set(folders_now)), "back": back}
+    if manual:
+        plan["refusals"] = refusals
+    return plan
 
 
-def rewind(work, start):
-    """Make `work` the folder step `start` began in (rewound()); the lines saying what was done. ValueError where it cannot be."""
+def rewind(work, start, manual=False):
+    """Make `work` the folder step `start` began in (rewound()); the lines saying what was done. ValueError where it cannot be, unless `manual`:
+    then what cannot be rewound is left as the kept folder holds it."""
     from bake import step_run
     from bake.shared import step_keep
     work = os.path.realpath(work)
-    plan = rewound(work, start)
+    plan = rewound(work, start, manual)
     if "refused" in plan:
         raise ValueError("start from %s: %s" % plan["refused"])
     for rel in plan["remove"]:
@@ -246,27 +263,34 @@ def check(work, start, map_path, left_out):
 
 def steps_hold(work, start, map_path, left_out):
     """(start tag, None) when every step before `start` (default: the failed step of `work`) ran with today's code and inputs, else (the step to
-    start from, why). A step whose record (bake/step_run.py) is the failed run's own is checked by that record's rule (step_run.still()); a step
-    with none by its code sums and the bake's inputs as the failed run kept them."""
+    start from, why): the first of step_reasons()."""
+    start, reasons = step_reasons(work, start, map_path, left_out)
+    return reasons[0] if reasons else (start, None)
+
+
+def step_reasons(work, start, map_path, left_out):
+    """(start tag, [(the step to start from, why), ...]): every reason a resume of `work` from `start` (default: its failed step) would be
+    refused for a step before it, in step order. A step whose record (bake/step_run.py) is the failed run's own is checked by that record's
+    rule (step_run.still()); a step with none by its code sums and the bake's inputs as the failed run kept them."""
     failed = _record(work)
     order = list(recipe.RELEASE_STEPS)
     tag = failed.get("tag") or ""
     start = start or tag or order[0]
     if start not in order:
-        return order[0], "no step %s (the steps: %s)" % (start, " ".join(order))
+        return start, [(order[0], "no step %s (the steps: %s)" % (start, " ".join(order)))]
+    reasons = []
     if tag in order and order.index(start) > order.index(tag):
-        return tag, "--from=%s is after the failed step %s" % (start, tag)
+        reasons.append((tag, "--from=%s is after the failed step %s" % (start, tag)))
     while start in left_out and order.index(start) + 1 < len(order):
         start = order[order.index(start) + 1]
     if sorted(left_out) != sorted(failed.get("left_out", [])):
-        return order[0], "the failed run left out %s, this one %s: resume with the same options" % (
-            " ".join(failed.get("left_out", [])) or "nothing", " ".join(left_out) or "nothing")
+        reasons.append((order[0], "the failed run left out %s, this one %s: resume with the same options" % (
+            " ".join(failed.get("left_out", [])) or "nothing", " ".join(left_out) or "nothing")))
     before = [t for t in order[:order.index(start)] if t not in left_out]
+    reasons += [(t, "step %s did not finish in the failed run" % t) for t in before if t not in failed.get("done", [])]
+    before = [t for t in before if t in failed.get("done", [])]
     if not before:
-        return start, None
-    missing = [t for t in before if t not in failed.get("done", [])]
-    if missing:
-        return missing[0], "step %s did not finish in the failed run" % missing[0]
+        return start, reasons
     from bake import step_run
     from bake.shared import store
     kept = failed.get("records", {})
@@ -280,27 +304,41 @@ def steps_hold(work, start, map_path, left_out):
             if row and kept.get(step) == row["key"]:
                 ok, why = step_run.still(step, row, os.path.realpath(work), reader)
                 if not ok:
-                    return step, why
+                    reasons.append((step, why))
             else:
                 static.append(step)
     finally:
         if held is not None:
             held.close()
     if not static:
-        return start, None
+        return start, reasons
     if failed.get("code_error") or not failed.get("code"):
-        return static[0], "the failed run's code was not recorded (%s)" % (failed.get("code_error") or "no code sums")
+        reasons.append((static[0], "the failed run's code was not recorded (%s)" % (failed.get("code_error") or "no code sums")))
+        return start, reasons
     held_inputs, now_inputs = failed.get("inputs", {}), input_sums(map_path)
     moved = sorted(f for f in set(held_inputs) | set(now_inputs) if held_inputs.get(f) != now_inputs.get(f))
     if moved:
-        return static[0], "an input changed: %s" % ", ".join(moved[:5]) + (" and %d more" % (len(moved) - 5) if len(moved) > 5 else "")
+        reasons.append((static[0], "an input changed: %s" % ", ".join(moved[:5]) + (" and %d more" % (len(moved) - 5) if len(moved) > 5 else "")))
     now = code_sums()
     for step in static:
         held_sums, sums = failed["code"].get(step, {}), now.get(step, {})
         changed = sorted(f for f in set(held_sums) | set(sums) if held_sums.get(f) != sums.get(f))
         if changed:
-            return step, "%s changed" % ", ".join(changed[:5]) + (" and %d more" % (len(changed) - 5) if len(changed) > 5 else "")
-    return start, None
+            reasons.append((step, "%s changed" % ", ".join(changed[:5]) + (" and %d more" % (len(changed) - 5) if len(changed) > 5 else "")))
+    return start, reasons
+
+
+def override(work, start, map_path, left_out):
+    """A manual resume (release.sh --manual): (start tag, every reason check() would refuse it for). The reasons are written into failed.json
+    as an operator override; the folder is rewound as far as it can be and the steps from `start` run whatever the reasons."""
+    start, reasons = step_reasons(work, start, map_path, left_out)
+    if start in recipe.RELEASE_STEPS:
+        reasons += rewound(os.path.realpath(work), start, manual=True).get("refusals", [])
+    failed = _record(work)
+    failed.setdefault("overrides", []).append({"from": start, "when": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": _commit(),
+                                               "reasons": [{"step": step, "why": why} for step, why in reasons]})
+    paths.write_json(os.path.join(work, FAILED), failed, sort_keys=True)
+    return start, reasons
 
 
 def sweep(keep_except=None):
@@ -335,9 +373,11 @@ def main(argv=None):
     two = sub.add_parser("check")
     for name in ("work", "from", "map", "left-out"):
         two.add_argument("--" + name, default="")
+    two.add_argument("--manual", action="store_true")
     four = sub.add_parser("rewind")
     for name in ("work", "from"):
         four.add_argument("--" + name, default="")
+    four.add_argument("--manual", action="store_true")
     three = sub.add_parser("sweep")
     three.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -348,6 +388,16 @@ def main(argv=None):
         if not os.path.isfile(os.path.join(a.work, FAILED)):
             print("release resume: %s holds no %s (a failed run kept by bake/release.sh)" % (a.work, FAILED), file=sys.stderr)
             return REFUSED
+        if a.manual:
+            start, reasons = override(a.work, getattr(a, "from"), a.map, _words(a.left_out))
+            if start not in recipe.RELEASE_STEPS:
+                print("release resume refused: no step %s" % start, file=sys.stderr)
+                return REFUSED
+            for step, why in reasons:
+                print("release resume override (--manual): would start from %s: %s" % (step, why), file=sys.stderr)
+            print(start)
+            print(_record(a.work).get("began_in", ""))
+            return 0
         start, why = check(a.work, getattr(a, "from"), a.map, _words(a.left_out))
         if why:
             print("release resume refused: start from %s: %s" % (start, why), file=sys.stderr)
@@ -357,7 +407,7 @@ def main(argv=None):
         return 0
     if a.what == "rewind":
         try:
-            print("\n".join(rewind(a.work, getattr(a, "from"))))
+            print("\n".join(rewind(a.work, getattr(a, "from"), a.manual)))
         except ValueError as refusal:
             print("release resume refused: %s" % refusal, file=sys.stderr)
             return REFUSED

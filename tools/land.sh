@@ -2,7 +2,7 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake [--bake-resume=DIR [--bake-from=TAG]] [--bake-record=FILE]]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake [--bake-resume=DIR [--bake-from=TAG [--bake-manual]]] [--bake-record=FILE]]
 #                 [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
@@ -79,7 +79,7 @@ cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0 bake_resume="" bake_from="" bake_record=""
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -98,6 +98,7 @@ for argument in "$@"; do
     --bake) bake=1 ;;
     --bake-resume=*) bake_resume="$(realpath -m "${argument#--bake-resume=}")" ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
+    --bake-manual) bake_manual="--manual" ;;
     --bake-record=*) bake_record="$(realpath -m "${argument#--bake-record=}")" ;;
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
@@ -117,6 +118,7 @@ for argument in "$@"; do
 done
 [[ -n "$session" ]] || { echo "land.sh: --session=\"<your session's name>\" is required" >&2; exit 5; }
 [[ -z "$bake_resume$bake_from$bake_record" ]] || (( bake )) || { echo "land.sh: --bake-resume, --bake-from and --bake-record go with --bake" >&2; exit 5; }
+[[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land.sh: --bake-manual goes with --bake-resume=DIR --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" || -n "$bake_resume" ]] || { echo "land.sh: --bake-from=TAG goes with --bake-resume=DIR" >&2; exit 5; }
 [[ -z "$changelog_file" || -f "$changelog_file" ]] || { echo "land.sh: --changelog-file=$changelog_file: no such file" >&2; exit 5; }
 [[ -z "$changelog_file" ]] || changelog_file="$(realpath "$changelog_file")"
@@ -602,14 +604,14 @@ for round in 1 2 3; do
       GATE_PHASE=before run_tests "$base" || { note "tests failed ($result) before the bake; nothing baked, nothing pushed" >&2; exit 1; }
       gated_before_bake=1
       push_args="--take-mine --only=world"
-      release_args=(--run --no-found ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_record:+"--kept-record=$bake_record"})
+      release_args=(--run --no-found ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
       disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 9>&-; baked=$?
       if (( baked == 4 )); then note "the resume of the kept bake $bake_resume was refused (above: the step to start from); run again with --bake-from=TAG; nothing pushed" >&2; exit 1; fi
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
-      bake_resume="" bake_from=""
+      bake_resume="" bake_from="" bake_manual=""
       made_by="Release bake for the landing of $branch (world, store push)"
       mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
