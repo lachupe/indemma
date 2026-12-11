@@ -310,6 +310,9 @@ def bake(argv, made, *, landforms=None):
     if args.manifest_only:
         write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
+    if landforms is None:
+        from bake.shared import native
+        native.prepare_land()
     if not args.story_shifts_only:
         log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))
         hold_people(args)
@@ -353,6 +356,11 @@ def bake(argv, made, *, landforms=None):
     return run_stages(ctx, STAGES, run)
 
 
+def copy_output(source, target):
+    reads.output(target)
+    shutil.copyfile(source, target)
+
+
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/inputs/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
@@ -361,7 +369,7 @@ def hold_people(args):
     os.makedirs(args.out, exist_ok=True)
     people = folk.load_record(args.people)
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
-        shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
+        copy_output(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
 
 
@@ -372,8 +380,8 @@ def hold_rooms(args):
     shipped = os.path.join(args.out, "rooms.json.gz")
     if os.path.realpath(args.rooms) == os.path.realpath(shipped):
         return
-    shutil.copyfile(args.rooms, shipped)
-    shutil.copyfile(godot_variant.twin_path(args.rooms), godot_variant.twin_path(shipped))
+    copy_output(args.rooms, shipped)
+    copy_output(godot_variant.twin_path(args.rooms), godot_variant.twin_path(shipped))
     log("  rooms: %s" % args.rooms)
 
 
@@ -384,7 +392,7 @@ def hold_front_stairs(args):
     if os.path.realpath(args.front_stairs) == os.path.realpath(shipped):
         return
     if os.path.exists(args.front_stairs):
-        shutil.copyfile(args.front_stairs, shipped)
+        copy_output(args.front_stairs, shipped)
         log("  front stairs: %s" % args.front_stairs)
     elif os.path.exists(shipped):
         os.remove(shipped)

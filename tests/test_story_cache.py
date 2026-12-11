@@ -10,9 +10,11 @@ import importlib
 import json
 import os
 import pickle
+import subprocess
 import sys
 import tempfile
 import textwrap
+import traceback
 import unittest
 import unittest.mock
 import uuid
@@ -281,6 +283,7 @@ class Passes(Fixture):
             try:
                 work()
             except BaseException:
+                traceback.print_exc()
                 os._exit(1)
             os._exit(0)
         _, status = os.waitpid(child, 0)
@@ -343,7 +346,8 @@ class Passes(Fixture):
         def work():
             self.assertEqual(list(piece_runner.imap(solve, [1], workers=1, isolate=True)), [2])
 
-        with tempfile.TemporaryDirectory() as folder:
+        with (tempfile.TemporaryDirectory() as folder,
+              unittest.mock.patch.dict(os.environ, {"MUME_STORAGE": "", "MUME_BAKE_RUNS": ""})):
             shifts, code, calls, said = self.run_with(folder, in_pass=work)
             self.assertEqual((code, calls), (0, 2))
             self.assertTrue(any("the shifts kept" in m for m in said), said)
@@ -351,6 +355,50 @@ class Passes(Fixture):
             with open(self.path("window"), "a") as handle:
                 handle.write("\nRATE = 3\n")
             self.assertEqual(self.run_with(folder, in_pass=work)[1:3], (0, 2))
+
+    def test_a_pass_that_launches_an_unrecorded_executable_cannot_publish(self):
+        def python_child():
+            subprocess.run([sys.executable, "-c", "pass"], check=True)
+
+        def shell_child():
+            self.assertEqual(os.system(":"), 0)
+
+        for work, event in ((python_child, "subprocess.Popen"), (shell_child, "os.system")):
+            with self.subTest(event=event), tempfile.TemporaryDirectory() as folder:
+                _, code, calls, said = self.run_with(folder, in_pass=work, passes=2)
+                self.assertEqual((code, calls), (0, 1))
+                self.assertTrue(any(event in line for line in said), said)
+                self.assertEqual(os.listdir(folder), [])
+
+    def test_a_pass_can_keep_shifts_from_a_prepared_native_kernel(self):
+        from bake.shared import native, solver
+        from bake.shared.native_cache import compiler_for
+
+        if compiler_for() is None:
+            self.skipTest("no C compiler")
+
+        def replay():
+            with (tempfile.TemporaryDirectory() as folder,
+                  unittest.mock.patch.dict(os.environ, {"MUME_BAKE_NATIVE": "on", "MUME_CACHE": os.path.join(self.root, "cache")})):
+                native.prepare_land()
+
+                def solve(room):
+                    values = {room: 0.0}
+                    kernel = solver.SweepsKernel.make(values, values, {room: 1.0}, {room: 1.0}, values,
+                                                      {room: 2.0}, (), {}, {}, 0.0, {})
+                    self.assertIsNotNone(kernel)
+                    self.assertEqual(kernel.run([room], 1.0, 0.1, 1), 1)
+                    return values[room]
+
+                def work():
+                    self.assertEqual(piece_runner.compute("window", ["room"], solve, workers=1, isolate=True), {"room": 1.0})
+
+                shifts, code, calls, said = self.run_with(folder, in_pass=work, passes=2)
+                self.assertEqual((code, calls), (0, 1))
+                self.assertTrue(any("the shifts kept" in line for line in said), said)
+                self.assertEqual(self.run_with(folder, in_pass=work, passes=2)[:3], (shifts, 0, 0))
+
+        self.fork_and_wait(replay)
 
     def test_worker_code_edited_after_it_returns_cannot_publish_the_old_result(self):
         write(self.path("window"), "def shift():\n    return 3\n")

@@ -199,9 +199,11 @@ ADR_INDEX = """# ADRs
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/stale_tools.sh",
+             "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py")
+             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/__init__.py",
+             "bake/shared/paths.py", "bake/shared/code_ran.py", "bake/shared/worker_report.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -40,7 +40,8 @@ def write_lineage_fixture(root, foreign=True):
 
 def copy_lineage_checker(root):
     for name in ("bake/__init__.py", "bake/shared/__init__.py", "bake/shared/code_ran.py", "bake/shared/exit_rule.py", "bake/shared/keys.py",
-                 "bake/shared/map_seed.py", "bake/shared/paths.py", "bake/shared/vocab.py", "tools/preflight.py"):
+                 "bake/shared/map_seed.py", "bake/shared/paths.py", "bake/shared/vocab.py", "bake/shared/worker_report.py",
+                 "tools/preflight.py"):
         dest = Path(root, name)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(Path(ROOT, name), dest)

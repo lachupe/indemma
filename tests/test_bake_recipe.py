@@ -208,7 +208,8 @@ class StubRelease(unittest.TestCase):
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
         real = ("bake/release.sh", "bake/release_resume.py", "bake/step_run.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_keep.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/folders.json")
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/worker_report.py", "bake/shared/step_rows.py",
+                "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest

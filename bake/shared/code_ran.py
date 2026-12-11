@@ -132,6 +132,12 @@ def unkeyed(reason):
         run.reject(reason)
 
 
+def native_kernel(name, library):
+    for run in _strict_runs():
+        if not run.runtime.covers_kernel(name, library):
+            run.reject("native kernel " + name)
+
+
 def _called(code, offset, target, arg):
     if isinstance(target, (types.FunctionType, types.MethodType)):
         return
@@ -144,7 +150,9 @@ def _called(code, offset, target, arg):
             return
     ctypes = sys.modules.get("_ctypes")
     if ctypes is not None and isinstance(target, ctypes.CFuncPtr):
-        unkeyed("foreign native call")
+        for run in active:
+            if not run.runtime.covers_native_call(target):
+                run.reject("foreign native call")
         return
     bound = getattr(target, "__self__", None)
     if bound is sys.monitoring:
@@ -166,8 +174,12 @@ def _called(code, offset, target, arg):
 
 
 def _audit(event, args):
-    if event in ("ctypes.dlopen", "ctypes.dlsym", "ctypes.call_function", "mmap.__new__",
-                 "subprocess.Popen", "_posixsubprocess.fork_exec", "os.posix_spawn", "os.exec"):
+    if event == "ctypes.call_function":
+        for run in _strict_runs():
+            if not run.runtime.covers_native_address(args[0]):
+                run.reject(event)
+    elif event in ("ctypes.dlopen", "ctypes.dlsym", "mmap.__new__", "subprocess.Popen",
+                   "_posixsubprocess.fork_exec", "os.posix_spawn", "os.exec", "os.system", "os.forkpty"):
         unkeyed(event)
     elif event == "import" and isinstance(args[1], str) and args[1].endswith(".so"):
         for run in _strict_runs():
@@ -254,6 +266,8 @@ class Run:
             from bake.shared import paths, reads
             handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
+            if self.runtime is not None:
+                reads.machinery()
         _STACK.append(self)
         if self.runtime is not None and not self.runtime.complete:
             self.reject("unresolved solve runtime")
@@ -488,10 +502,7 @@ def _sum_of(path):
     held = _FILE_SUMS.get(path)
     if held is not None and held[0] == stamp:
         return held[1]
-    with open(path, "rb") as handle:
-        source = handle.read()
-    if path.endswith(".py"):
-        source = manifest.normal_tree(ast.parse(source, path))
+    source = manifest.source_bytes(path)
     digest = hashlib.sha256(source).hexdigest()
     if _stamp(path) != stamp:
         raise OSError("the source changed while it was hashed")

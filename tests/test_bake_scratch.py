@@ -95,7 +95,7 @@ class Scratch(unittest.TestCase):
         import world_bake
         made_in = []
 
-        def bake(argv, made):
+        def bake(argv, made, *, landforms):
             made.append(store_paths.scratch_dir("planes-faces-"))
             made.append(store_paths.scratch_dir("bake-shifts-"))
             made_in.extend(made)

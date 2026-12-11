@@ -21,6 +21,7 @@ from bake.shared.common import env  # noqa: E402
 
 _LOADED = {}
 _WHY = {}
+_LAND = ("story_sweeps", "mountain_kernels")
 
 
 def library(name, kind="c"):
@@ -29,9 +30,9 @@ def library(name, kind="c"):
     if env("MUME_BAKE_NATIVE", "on") == "off":
         _WHY[name] = "MUME_BAKE_NATIVE=off"
         return None
-    code_ran.unkeyed("native kernel " + name)
     source = os.path.join(HERE, name + (".cpp" if kind == "c++" else ".c"))
     code_ran.kernel(source)
+    code_ran.native_kernel(name, _LOADED.get(name))
     if name in _LOADED:
         return _LOADED[name]
     _LOADED[name] = None
@@ -91,6 +92,30 @@ def mountain():
     lib.mountain_noise.argtypes = [i64, p, p, p, i64]
     lib.mountain_noise.restype = None
     return lib
+
+
+def prepare_land():
+    """Resolve the land's two kernels before dependency recording and before the window workers fork."""
+    story_sweeps()
+    mountain()
+
+
+def land_runtime():
+    """The selected backends and the functions the land's records can attribute to those binaries."""
+    if env("MUME_BAKE_NATIVE", "on") == "off":
+        return ()
+    selected = []
+    for name in _LAND:
+        if name not in _LOADED:
+            continue
+        lib = _LOADED[name]
+        if lib is None:
+            selected.append((name, None, ()))
+        elif isinstance(lib, ctypes.CDLL):
+            symbols = tuple((id(value), ctypes.c_void_p.from_buffer(value).value)
+                            for value in vars(lib).values() if isinstance(value, lib._FuncPtr))
+            selected.append((name, os.path.realpath(lib._name), symbols))
+    return tuple(selected)
 
 
 def surface():

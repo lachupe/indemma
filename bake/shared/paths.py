@@ -59,12 +59,7 @@ PATH_KEYS = ('source_file', 'from', 'source', 'path', 'file', 'dir', 'folder', '
 
 def beside_checkout():
     """The directory above the repository's main checkout (a worktree's too): where storage/ and adra.xml are."""
-    try:
-        common = subprocess.run(['git', '-C', HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
-                                capture_output=True, text=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        common = ''
-    # No git (an unpacked copy): the folder above this checkout.
+    common = common_dir()
     return os.path.dirname(os.path.dirname(common)) if common else os.path.dirname(ROOT)
 
 
@@ -73,11 +68,21 @@ MACHINE_KEYS = ('GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'NICE', 'SCRATCH', 'BAKE_
 
 def common_dir():
     """The repository's git common directory (shared by the main checkout and its worktrees), '' outside git."""
+    overrides = tuple((name, value) for name, value in sorted(os.environ.items()) if name.startswith("GIT_"))
+    return _common_dir(HERE, overrides)
+
+
+def _common_dir(here, _git_env):
     try:
-        return subprocess.run(['git', '-C', HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+        return subprocess.run(['git', '-C', here, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
                               capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return ''
+
+
+if __package__:
+    from bake.shared import code_ran
+    _common_dir = code_ran.memo(maxsize=1)(_common_dir)
 
 
 _machine_cache = {}

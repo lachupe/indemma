@@ -7884,7 +7884,7 @@
   },
   {
    "id": "bake.solve_runtime_identity",
-   "sees": "Whether story shifts, height windows and the Arda inputs that feed them can be reused with the current installed runtime. The identity covers the interpreter, installed Python and extension files, import hooks and mapped linked libraries.",
+   "sees": "Whether story shifts, height windows and the Arda inputs that feed them can be reused with the current installed runtime. The identity covers the interpreter, installed Python and extension files, import hooks, mapped linked libraries and the selected native land kernels or their Python fallbacks.",
    "stage": "3-4 bake",
    "owner": "bake/shared/solve_runtime.py:capture",
    "record": "The runtime part of the story, height-window and Arda cache keys",

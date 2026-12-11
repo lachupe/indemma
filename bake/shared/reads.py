@@ -12,6 +12,7 @@ import atexit
 import contextlib
 import hashlib
 import os
+import stat
 import sys
 import tempfile
 
@@ -59,9 +60,9 @@ class Recording:
         path = os.path.abspath(os.fsdecode(path))
         if (kind, path) in self._reads or path in self.created:
             return
-        stamp = _stamp(path)
+        stamp = _stamp(path, kind)
         self._reads[(kind, path)] = stamp
-        if os.getpid() != self.owner and self.spool is not None and not _left_in_child(kind, path):
+        if os.getpid() != self.owner and self.spool is not None and not _left_in_child(kind, path, self.strict):
             if not worker_report.append(self.spool, [kind, path, stamp]):
                 self.report_failed = True
 
@@ -72,7 +73,7 @@ class Recording:
         for path in created:
             path = os.path.abspath(path)
             for kind in ("f", "d", "s"):
-                if (kind, path) in self._reads and self._reads[(kind, path)] == _stamp(path):
+                if (kind, path) in self._reads and self._reads[(kind, path)] == _stamp(path, kind):
                     del self._reads[(kind, path)]
             self.created.add(path)
         for kind, path, stamp in rows:
@@ -108,7 +109,8 @@ class Recording:
             for row in rows:
                 if not (isinstance(row, list) and len(row) == 3 and row[0] in ("f", "d", "s", "l")
                         and isinstance(row[1], str) and os.path.isabs(row[1])
-                        and (row[2] is None or isinstance(row[2], list) and len(row[2]) == 4
+                        and (row[2] is None or isinstance(row[2], list)
+                             and len(row[2]) in ((0, 1) if row[0] == "s" else (4,))
                              and all(type(value) is int for value in row[2]))):
                     raise ValueError("invalid reads report")
                 kind, path, stamp = row
@@ -123,8 +125,9 @@ _SPOOLS = []
 _CHILD_LEFT = []
 
 
-def _left_in_child(kind, path):
-    return ignored(path, kind, _CHILD_LEFT[0])
+def _left_in_child(kind, path, strict):
+    held, scratch = _CHILD_LEFT[0]
+    return ignored(path, kind, held) or (not strict and _under(path, (scratch,)))
 
 
 def active_recordings():
@@ -145,7 +148,7 @@ def _before_fork():
         return
     for rec in _ACTIVE:
         rec.open_spool()
-    _CHILD_LEFT[:] = [machinery()]
+    _CHILD_LEFT[:] = [(machinery(), os.path.abspath(paths.scratch(create=False)))]
 
 
 def _remove_spools():
@@ -162,11 +165,13 @@ if hasattr(os, "register_at_fork"):
 atexit.register(_remove_spools)
 
 
-def _stamp(path):
+def _stamp(path, kind="f"):
     try:
         st = _REAL_STAT(path)
     except OSError:
         return None
+    if kind == "s":
+        return () if stat.S_ISDIR(st.st_mode) else (st.st_size,)
     return (st.st_size, st.st_mtime_ns, st.st_ino, st.st_ctime_ns)
 
 
@@ -205,7 +210,8 @@ def _add(kind, path):
         rec.add(kind, path)
 
 
-def _wrote(path):
+def output(path):
+    """Declare a destination before the writer checks its metadata."""
     for rec in _ACTIVE:
         rec.wrote(path)
 
@@ -216,12 +222,14 @@ def touch(path):
         _add("f", path)
 
 
-def _opened(path, caller):
+def _opened(path, code):
     path = os.path.abspath(os.fsdecode(path))
+    caller = code.co_filename
     folder, source = os.path.split(os.path.abspath(caller))
     internal = (caller.startswith("<frozen importlib.")
                 or (folder == os.path.dirname(os.path.abspath(__file__))
-                    and source in ("code_ran.py", "reads.py", "solve_runtime.py", "worker_report.py")))
+                    and (source in ("code_ran.py", "reads.py", "solve_runtime.py", "worker_report.py")
+                         or source == "manifest.py" and code.co_name in ("_parse", "source_bytes"))))
     excluded = (path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path
                 or any(path.startswith(prefix + os.sep) for prefix in (sys.prefix, sys.base_prefix, sys.exec_prefix)))
     for rec in _ACTIVE:
@@ -237,15 +245,15 @@ def _audit(event, args):
             return
         if mode is not None:
             if any(c in str(mode) for c in "wax+"):
-                _wrote(path)
+                output(path)
                 return
         elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
-            _wrote(path)
+            output(path)
             return
-        _opened(path, sys._getframe(1).f_code.co_filename)
+        _opened(path, sys._getframe(1).f_code)
     elif event == "os.rename":
         if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
-            _wrote(args[1])
+            output(args[1])
     elif event in ("os.listdir", "os.scandir"):
         path = args[0] if args else "."
         if path is None or isinstance(path, int):
@@ -288,7 +296,7 @@ def process():
     return _PROCESS[0] if _PROCESS else None
 
 
-def data_fingerprint(*recordings, leave=None):
+def data_fingerprint(*recordings, leave=None, names=None):
     """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
     process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
     ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
@@ -296,7 +304,7 @@ def data_fingerprint(*recordings, leave=None):
     for rec in (process(),) + recordings:
         if rec is not None:
             merged.inherit(rec)
-    return merged.fingerprint(leave=[paths.scratch(create=False)] if leave is None else leave)
+    return merged.fingerprint(names, leave=[paths.scratch(create=False)] if leave is None else leave)
 
 
 def stop(rec):
@@ -335,10 +343,10 @@ def digest(kind, path):
     if kind in ("f", "d"):
         return file_sha(path) if os.path.isfile(path) else "none"
     if kind == "s":
-        stamp = _stamp(path)
+        stamp = _stamp(path, kind)
         if stamp is None:
             return "none"
-        return "dir" if os.path.isdir(path) else "file %d" % stamp[0]
+        return "file %d" % stamp[0] if stamp else "dir"
     try:
         return hashlib.sha256("\0".join(sorted(os.listdir(path))).encode()).hexdigest()
     except OSError:
@@ -389,7 +397,7 @@ def _path_of(name, paths):
     root, slash, rest = name.partition("/")
     if slash and root in paths:
         return None if paths[root] is None else os.path.normpath(os.path.join(paths[root], rest))
-    return name
+    return name if os.path.isabs(name) else None
 
 
 def fingerprint(reads, names=None, leave=(), *, conflicts=(), complete=True):
@@ -405,7 +413,7 @@ def fingerprint(reads, names=None, leave=(), *, conflicts=(), complete=True):
         if ignored(path, kind, held) or _under(path, leave):
             continue
         now = digest(kind, path)
-        if (kind, path) in conflicts or kind in ("f", "d", "l") and stamp != _stamp(path):
+        if (kind, path) in conflicts or stamp != _stamp(path, kind):
             now = REWRITTEN
         out.append([kind, name_of(path), now])
     return sorted(out)

@@ -90,7 +90,7 @@ class Fixture:
     @classmethod
     def start(cls):
         cls.home = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.home.cleanup)
+        unittest.addModuleCleanup(cls.home.cleanup)
         home = cls.home.name
         cls.arda, cls.map, cls.scratch = (os.path.join(home, name) for name in ("arda", "map", "scratch"))
         with open(os.path.join(ROOT, "data", "world", "bake.json")) as handle:
@@ -145,9 +145,9 @@ class Fixture:
         raise WindowsBegun()
 
     @classmethod
-    def main(cls, argv=None):
+    def main(cls, argv=None, *, landforms=None):
         try:
-            return cls.real_main(argv)
+            return cls.real_main(argv, landforms=landforms)
         except WindowsBegun:
             return 0
 

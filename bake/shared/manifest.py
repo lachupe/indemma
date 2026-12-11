@@ -320,7 +320,7 @@ def pack_files(pack):
 # The code
 # =============================================================================================================================
 _PARSED_SOURCE: dict = {}   # (package, source bytes) -> ([module names], normalised source): the same source in a copied tree (FIX.814)
-_PARSED: dict = {}          # (root, path) -> ((mtime_ns, size), [module names], normalised source)
+_PARSED: dict = {}
 _KEYS: dict = {}            # (root, entries) -> (signature, key)
 
 
@@ -368,7 +368,7 @@ def normal_tree(tree):
 def _parse(path, root):
     root = root_of(path, root)
     stat = os.stat(path)
-    signature = (stat.st_mtime_ns, stat.st_size)
+    signature = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
     held = _PARSED.get((root, path))
     if held and held[0] == signature:
         return held[1], held[2]

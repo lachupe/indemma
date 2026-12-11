@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "fix/982-codex"
-stage_note: "Review B1–B6 addressed in fixture tests. Worktree index is read-only. Native build identity and warm release verification remain."
+stage_note: "Gate regressions addressed in fix/982-codex. The worktree index is read-only. Full release warm verification remains."
 ---
 
 # FIX.982 — The story cache never keeps shifts: every pass forks its window workers and a fork is marked unseen
@@ -41,8 +41,8 @@ A rule test in tests/ for the fork case; the step-5 log of the second of two ide
 
 ## Handoff / resume
 
-Updated 2026-12-11. The earlier fork-recording commit is `731ea6aaa0`. The review changes are in the worktree.
-Git refused the index lock on the read-only worktree index.
+Updated 2026-12-11. The fork-recording commit is `731ea6aaa0` and the review commit is `1a229c872e`.
+The gate fixes remain in the worktree because Git refused the index lock.
 
 The review applies the dependency rules of ADR 0291 and ADR 0314. A result can be kept when its inputs and the code
 and data it used are covered by the key. Uncertain observations make the result ineligible.
@@ -61,10 +61,17 @@ and data it used are covered by the key. Uncertain observations make the result 
 - B6. Code and data frames are checked for length and integrity. Each managed future acknowledges the inherited
   reports. Missing or malformed reports and unmanaged child execution make the result unseen.
 
-B2 follow-up. Resolve the compiler, flags, loaded repository kernel binary and Python fallback selection into the
-shared runtime identity. Carry the identity through retained relief areas as well so their use can qualify a story pass
-for reuse.
+Checkout discovery is resolved before recording and shared between path lookups. The land entry point prepares the story
+and mountain kernels before recording and forking. The runtime key includes each selected backend and the mapped native
+binary's digest. Calls to a prepared kernel are attributed to its recorded symbols. Other subprocesses and foreign calls
+still make a pass ineligible.
 
-131 tests passed with temporary storage. The story cache, code recorder, height-window, bake-folder,
-Arda cache, read-recording, worker-pool and fact registry suites ran serially. The step-5 warm release proof
-remains pending.
+Read fingerprints resolve handed paths against the current run. Output destinations are declared before copy helpers probe
+them, and story shift directories are recorded as outputs. Worker reports still retain undeclared scratch reads in strict
+recordings.
+
+The warm replay fixture skipped both trial passes on its second run and reused the saved height windows. All 59
+requested Python files ran serially with temporary storage and no failures. Six tracing checks skipped without
+`strace`, and the hand-receipts check skipped without the package's baked receipts.
+
+The step-5 warm release proof remains pending.

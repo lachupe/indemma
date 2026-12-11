@@ -98,7 +98,7 @@ def _entries(folder):
             yield key, parts, fingerprint, shifts
 
 
-def lookup(folder, base, root=ROOTS):
+def lookup(folder, base, root=ROOTS, *, paths=None):
     from bake.shared import reads, surface_resume
     newest = None
     for key, kept, fingerprint, shifts in _entries(folder):
@@ -107,7 +107,7 @@ def lookup(folder, base, root=ROOTS):
         parts = dict(base, **{"code " + name: value for name, value in code_ran.sums(files, root).items()})
         if newest is None:
             newest = key, kept, parts
-        if recorded and surface_resume.key_of_parts(parts) == key and reads.unchanged(fingerprint) and code_ran.hit(recorded, root):
+        if recorded and surface_resume.key_of_parts(parts) == key and reads.unchanged(fingerprint, paths) and code_ran.hit(recorded, root):
             return key, shifts
     return None, newest
 
@@ -151,14 +151,24 @@ def run_passes(args, kept, made, main, arguments, log, *, landforms, keyed_paths
     their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
     `arguments`: the input-naming arguments as the bake resolved them (world_bake.manifest_arguments()); `made`: the bake's scratch
     folders, removed when it ends. Returns (the last pass's shifts file, an exit code or 0)."""
-    from bake.shared import paths as store_paths
+    from bake.shared import paths as store_paths, reads
+
+    def shifts_destination():
+        folder = store_paths.scratch_dir("bake-shifts-")
+        made.append(folder)
+        reads.output(folder)
+        return os.path.join(folder, "shifts.json")
+
     folder = cache_dir(args.story_cache)
     runtime = solve_runtime.capture() if folder else None
     base = base_parts(args, arguments, landforms=landforms, runtime=runtime) if folder else None
-    kept_key, found = lookup(folder, base, root) if runtime is not None and runtime.complete else (None, None)
+    paths = {"arg:" + name: os.path.abspath(path) for name, path in (arguments or {}).items() if path}
+    paths["out"] = os.path.abspath(args.out)
+    if args.story_shifts:
+        paths["story_shifts"] = os.path.abspath(args.story_shifts)
+    kept_key, found = lookup(folder, base, root, paths=paths) if runtime is not None and runtime.complete else (None, None)
     if kept_key is not None and not args.story_check:
-        made.append(store_paths.scratch_dir("bake-shifts-"))
-        shifts_file = os.path.join(made[-1], "shifts.json")
+        shifts_file = shifts_destination()
         with open(shifts_file, "wb") as handle:
             handle.write(found)
         log("story passes: the shifts read back from the story cache (%s, the same inputs, arguments and code; %d passes skipped)"
@@ -166,12 +176,10 @@ def run_passes(args, kept, made, main, arguments, log, *, landforms, keyed_paths
         return shifts_file, 0
     if folder and kept_key is None:
         log("  story cache: no shifts kept under this key; %s" % _miss_reason(found))
-    from bake.shared import reads
     shifts_file = args.story_shifts
     with code_ran.span("story", root, runtime=runtime) as record, reads.recording(strict=bool(folder)) as passes_read:
         for number in range(args.story_passes - 1):
-            made.append(store_paths.scratch_dir("bake-shifts-"))
-            trial = os.path.join(made[-1], "shifts.json")
+            trial = shifts_destination()
             log("story pass %d of %d (writes nothing but the floor shifts)" % (number + 1, args.story_passes))
             code = main(kept + ["--story-shifts-out", trial, "--story-shifts-only"] + (["--story-shifts", shifts_file] if shifts_file else []),
                         landforms=landforms)
@@ -188,7 +196,7 @@ def run_passes(args, kept, made, main, arguments, log, *, landforms, keyed_paths
         if runtime != solve_runtime.capture():
             record.reject("solve runtime changed")
         recorded = record.code()
-        fingerprint = reads.data_fingerprint(passes_read, leave=[folder, *keyed_paths])
+        fingerprint = reads.data_fingerprint(passes_read, leave=[folder, *keyed_paths], names={path: name for name, path in paths.items()})
         entry = store(folder, base, recorded, shifts, made_reads=fingerprint)
         if entry is None:
             names = ", ".join(sorted({os.path.basename(path) for path in record.unseen})) or "unverified reads or code"

@@ -46,7 +46,8 @@ class WorktreeRemove(unittest.TestCase):
         tmp_path = Path(self.tmp.name)
         main = tmp_path / "main"
         main.mkdir()
-        files = [TOOL, Path("bake/shared/paths.py"), Path("bake/shared/__init__.py"), Path("bake/__init__.py")]
+        files = [TOOL, *(Path(name) for name in ("bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py",
+                                                "bake/shared/code_ran.py", "bake/shared/worker_report.py"))]
         for path in files:
             (main / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, main / path)
