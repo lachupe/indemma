@@ -50,7 +50,7 @@ specific step is as independent as possible."
 | Ways and layout to Python, way facts as pieces | Bake reshaping | FEAT.586 | feat/ways-store | in progress, one branch to the end |
 | Stages 1 and 2 into steps, file caches into the store | Bake reshaping | (to file) | — | after the ways and layout port |
 | Room tiles on the store (ground, trees, props) | perf session | PERF.36 (with PERF.89, PERF.13) | perf/36-tiles-store | in progress |
-| Cave shell file onto the RTL1 tables | Caves owner | (ticket being filed) | — | open |
+| Cave shell file onto the RTL1 tables | Caves owner | PERF.97 | — | open |
 | Landing, packages, the store push | Coordinator | — | — | pkg28 running, pkg29 next |
 | Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |
 | Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
