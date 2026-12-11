@@ -81,7 +81,6 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func synthetic() -> void:
-	# The fade, on its own: whole by day in clear weather, gone at night and in light fog, halved by "faint".
 	check(is_equal_approx(MazeMist.place_fade(1.0, 0.0, 1.0), 1.0), "A clear day shows the place mist whole")
 	check(MazeMist.place_fade(0.0, 0.0, 1.0) == 0.0, "Night shows none")
 	var dawn: float = MazeMist.place_fade(0.35, 0.0, 1.0)
@@ -96,6 +95,7 @@ func synthetic() -> void:
 	var made: Array = made_up()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
+	bake_made_up(map, overlay)
 	check(MazeMist.mist_of(map, overlay, "1").get("density") == 0.3, "Room 1 is misty")
 	check(MazeMist.mist_of(map, overlay, "3").is_empty(), "Room 3 is not")
 	check(MazeMist.mist_of(map, overlay, "7").is_empty(), "A misty room indoors has no place mist")
@@ -123,7 +123,6 @@ func synthetic() -> void:
 		"Room 2's side towards the ordinary room is a boundary, light")
 	check(not side_at(mist, "4", window.center("4") + Vector3.FORWARD * Grid.SIZE * 0.5).is_empty(), "Room 4's is its north side")
 	check(not side_at(mist, "5", window.center("5") + Vector3.RIGHT * Grid.SIZE * 0.5).is_empty(), "Room 5's is its water side")
-	# Its own mesh and material, the maze's shader: unshaded, no depth write; whole by day without a lighting bound.
 	check(mist.place_instance.visible and mist.place_instance.get_parent() == mist, "The place mist shows")
 	var material: ShaderMaterial = mist.place_instance.material_override
 	check(material != null and material != mist.mesh_instance.material_override, "with a material of its own")
@@ -147,7 +146,6 @@ func synthetic() -> void:
 						and absf(point.z - middle.z) < Grid.SIZE * 0.5 - inward - 0.01:
 					clear = false
 		check(clear, "No mist in the middle of a misty room")
-	# The setting, the hour and the weather, through a lighting of its own (not in the tree: nothing eases them back).
 	var lighting := MapLighting.new()
 	mist.lighting = lighting
 	lighting.set_ground_mist("faint")
@@ -177,7 +175,6 @@ func synthetic() -> void:
 	lighting.mix["fog"] = 0.0
 	await frames(2)
 	check(mist.place_instance.visible, "and back once the fog has gone")
-	# Discovery mode: a misty room not entered has none, and its neighbour's side towards it is a boundary.
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	for id: String in ["1", "3", "4", "5"]:

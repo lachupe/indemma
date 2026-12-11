@@ -204,12 +204,13 @@ func knowledge() -> void:
 	check(known._writer == null and known.error.is_empty(), "the thread is joined and the save went well")
 	check(bytes_of(file) == in_place_bytes, "the file is byte for byte what a flush writes")
 
-	# The thread writes from a copy of each section and shares the records, which holds only while a
-	# record is replaced and never changed in place, and rekey(), which changes them, waits for it.
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["7"] = {"room_id": 7, "server_id": "7", "name": "A room", "exits": {}}
-	catalogue.rooms["50"] = {"room_id": 50, "server_id": "50", "name": "A cave", "exits": {
-		"west": {"flags": ["DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["7"]}}}
+	catalogue.index_room({"room_id": "7", "server_id": "7", "name": "A room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	catalogue.index_room({"room_id": "50", "server_id": "50", "name": "A cave", "attributes": {}, "map_position_enu": [1, 0, 0],
+		"fields": {"terrain": ["CAVERN"]}, "exits": {
+		"west": {"flags": ["DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["7"], "fields": {}}}})
+	bake_made_up(catalogue)
 	var visit: Dictionary = rooms["mume:7"]
 	var visit_as_filed: Dictionary = visit.duplicate(true)
 	known.record_visit(catalogue, "7", "live", 1800000000)
@@ -223,7 +224,6 @@ func knowledge() -> void:
 	check(known._writer == null, "rekey() waits for the save under way before changing records in place")
 	known.flush()
 
-	# A change while the save is being written.
 	known.touch()
 	known.save_in_background()
 	(known.data["rooms"] as Dictionary)["mume:1000001"] = {"first": 1, "last": 1, "visits": 1, "src": "live"}
@@ -237,7 +237,6 @@ func knowledge() -> void:
 	known.finish_writing()
 	check(not known.dirty and FileAccess.get_file_as_string(file).contains("mume:1000001"), "the change is saved after it")
 
-	# Switching profiles, closing and freeing wait for the save under way and write what is left.
 	(known.data["rooms"] as Dictionary)["mume:1000002"] = {"first": 2, "last": 2, "visits": 1, "src": "live"}
 	known.touch()
 	known.save_in_background()

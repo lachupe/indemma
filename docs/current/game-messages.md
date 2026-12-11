@@ -58,6 +58,7 @@ draws it.
 | Room happenings that are not a fight: portals, teleport, summon, transfer, recall, a mushroom made, sneaking and hiding, the icy ring (FEAT.522) | see the spec's `MMapper.Room.Event` table | `MMapper.Room.Event`; the mushroom also joins `MMapper.Room.Contents` | a portal closing; the icy ring's middle stages; the falling-disappear line (a fall room, no effect) |
 | Delayed skills that are no spell: bandage, pick, search, track, hide, the player's own bash (FEAT.522) | a start line each (bash none: its command) | `Combat.Event` `skill` started, done at the prompt, broken | others' finishes (`X successfully binds his wound.`, `X skilfully picks the lock ...`) |
 | A watched room's lines (watch room, FEAT.522) | every line of that room with `[name] ` before it | told apart before any reader: the Log with route `watch`, nothing else | a name MMapper did not see cast (it started while the spell was up) |
+| The character's own moments: a death, a level gained or lost, experience lost (FIX.1083) | `You are dead! Sorry...`, `Ouch! You lose a level!`, `You gain a level!` | the death as `Combat.Event` `death` naming you; the level and experience from MUME's own figures (Char.StatusVars, the `info MMXP` reply asked at once on an experience fall, Char.Vitals' xp), never from the wording: CharMoments, into the change notices with the time | a level-loss line has no event of its own: the level comes with the reply a few seconds later |
 | Replies to commands: stat, score, info, eat, drink, inventory | many | stat, score and info as packages | they are replies, not effects: they stay in the game text |
 
 Conflicts between the sources, kept open until a capture settles them: `A warm feeling runs through your body.` is the
@@ -87,6 +88,7 @@ lasts; the row for class, phase and severity says where the moment is said:
 | lock, being, other | none (the status line, or a later group, shows it) | | | | none |
 | heal | - | - | - | change | - |
 | reply | the game text only | | | | |
+| event (death, level, experience) | change; a death critical | - | - | - | change; a level lost critical |
 
 The rules (the review of 2026-11-30): the Log and the game text always hold the line too, and nothing else is shown
 twice; a continuing message updates its cell and never notifies again; change notices in a fight join into one line per
