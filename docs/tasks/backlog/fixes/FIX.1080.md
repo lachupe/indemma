@@ -37,11 +37,25 @@ quick_gate.
 
 Filed from the user's report above.
 
+Cause (2026-12-11): the room is in no map we had. data/map's base export (store maps/nazgum-faine-2026-11-25-541dc62a.xml)
+and the store's other maps (adra, both Pandora) lack 4 of MMapper's 9 seed rooms: 10578781 Halls of Mandos, 5495709 Hall of
+Orcs, 7854852 The Frozen North, 4831075 Cosy Room. MMapper's seeds only start its walk where the room exists; they create
+nothing. MUME's own map (github.com/MUME/arda tag 42, which MMapper's build downloads to <build>/map/arda) holds all nine.
+The client then said "MUME's room "Halls of Mandos" is not in the loaded map." and left the body a spirit where it died
+(session_controller apply_remote_position): the "not recognised".
+
+Fix: tools/map_import.py reads MMapper's seed list from its source (World-BaseMap.cpp) and refuses an import lacking a seed
+room unless --reference names a map holding it; then it adds the seed room and the rooms its ways reach that the map lacks,
+placed by the nearest shared room's offset (docs/current/map-seed.md, "MMapper's seed rooms"). Run once with the arda map:
+22 rooms added to data/map/rooms/123.txt (Mandos at -5 -112 0, beside the Halls of Awaiting). Facts row map.room_set.
+Notes: the hunt notes in the storage folder (hunt/mandos1080-notes.md).
+
 ## Handoff / resume
 
 Updated: 2026-12-11 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: find where the room is lost
-Blockers / unverified: none
+Commit: this branch, fix/mandos-room
+Implemented: seed-room rule in tools/map_import.py; data/map gains the 22 rooms; the unknown-room notice is in profiles_smoke
+Validation: tests/test_map_seed.py SeedRooms (the checkout test red on main: 4 seeds missing; green here); quick_gate
+Next action: the package bakes (data/map is a bake input); readings for the new rooms come with the next readings pass
+Blockers / unverified: the new rooms have no readings or hand layout yet; how the bake draws a lone room (Mandos) unseen;
+the arda map is not in the store (MMapper's build holds it), so a later re-import that needs it names it by --reference

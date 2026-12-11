@@ -165,6 +165,25 @@
    "state": "settled"
   },
   {
+   "id": "map.room_set",
+   "sees": "which rooms the map holds: MMapper's export merged into the seed, and every room MMapper seeds its base map with (World-BaseMap.cpp: the death halls and start rooms, no way in), taken with the rooms it reaches from MUME's arda map where the export lacks it (FIX.1080)",
+   "stage": "map import",
+   "owner": "tools/map_import.py:run",
+   "record": "data/map/rooms",
+   "readers": [
+    "bake/shared/map_seed.py",
+    "src/shared/map/map_seed.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_map_seed.py"
+   ],
+   "drawn_check": "tests/test_map_seed.py (every room MMapper seeds is in the checkout's map; a seed room the export lacks comes from the reference with the rooms it reaches)",
+   "ticket": "FIX.1080",
+   "state": "settled"
+  },
+  {
    "id": "room.key",
    "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words)",
    "stage": "2 found layer",
