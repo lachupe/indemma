@@ -149,6 +149,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0324 — A code set holds the code that ran for its step and decides its output](0324-a-code-set-holds-the-code-that-ran-for-its-step-and-decides-its-output.md) · accepted · bake, store, perf, architecture
 - [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
 - [0328 — The bake is inputs, Python transformers and pieces in the store; files are written only by the exporters at the end](0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) · accepted · bake, store, architecture, perf
+- [0329 — Houses and entrance models seen from afar are read and placed first](0329-houses-and-entrance-models-seen-from-afar-are-read-and-placed-first.md) · accepted · perf, streaming, rooms
 
 ## Land, layout and sides
 
@@ -427,7 +428,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -446,7 +447,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259
-- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325
+- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297
 - **security**: 0207
@@ -463,7 +464,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0322, 0324, 0328
-- **streaming**: 0244, 0313, 0316, 0317, 0325
+- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290

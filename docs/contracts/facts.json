@@ -5986,7 +5986,7 @@
   },
   {
    "id": "room.readiness",
-   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; a room that leaves the window is cancelled before it is finished (ADR 0313)",
+   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; once the body's room is whole, a space's model whose files are read (nearest first, built or not the room its way leads in from) is placed before any other room's piece (ADR 0329); a room that leaves the window is cancelled before it is finished (ADR 0313)",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_ladder.gd:rung_of",
    "record": "user://logs/frames.jsonl (fill.ladder in the owners; ladder.over pieces by room:rung past 4 ms)",
@@ -9551,12 +9551,13 @@
   },
   {
    "id": "kit.read_order",
-   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead) before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
+   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the spaces' models waiting to be placed (houses, huts, towers, gates, entrance pieces: LocalSpaceRoot.model_files(), nearest first; ADR 0329) before the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead), and both before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
    "stage": "game runtime",
    "owner": "src/runtime/world/kit_warmer.gd:poll",
    "record": "KitWarmer.counters() (requested, queued, flight); KitLoad.counts() stand_ins",
    "readers": [
     "src/runtime/world/map_window.gd:refresh",
+    "src/runtime/world/local_spaces.gd:next_space",
     "src/runtime/world/map_window.gd:warm_ahead"
    ],
    "mirrors": [],
@@ -9564,7 +9565,7 @@
    "guards": [
     "tests/kit_warmer_smoke.gd"
    ],
-   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight)",
+   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight) and houses_before_rooms() (a house's model is asked before the rooms' files and the sweep, and the house is not placed before its model is in)",
    "ticket": "PERF.95",
    "state": "settled"
   },
@@ -9722,11 +9723,11 @@
   ],
   "known": [
    "bake/cave_shell/step.py",
-   "bake/land/hand.py",
    "bake/held_over_drops.py",
+   "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/planes/mouth_setin.py",
    "bake/land/story.py",
+   "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",
