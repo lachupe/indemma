@@ -390,12 +390,11 @@ func in_group_area(what: String, rect: Rect2, marks: Dictionary) -> void:
 	check(not rect.intersects(roster) or rect.size.y > under + 0.5,
 		"%s covers the roster %s only where it cannot stand under it (%.0f px there)" % [at, roster, under])
 
-## Every window (WindowFrameSmoke.window_scripts()) made bare, and a Characters window with a 24-row list, in viewing.
 func made_windows() -> Array[Control]:
 	var windows: Array[Control] = []
 	for path: String in WindowFrameSmoke.window_scripts():
 		var script := load(path) as GDScript
-		var made := script.new() as Control if script != null and script.can_instantiate() else null
+		var made := WindowFrameSmoke.bare_window(script)
 		if made != null:
 			made.name = path.get_file().get_basename()
 			windows.append(made)

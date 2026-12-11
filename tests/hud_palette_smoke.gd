@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
+
 # The HUD's palette service (HudPalette, src/runtime/hud/hud_palette.gd; docs/specs/hud-v1.md §3), synthetic, no map:
 #   - the palettes are files (data/ui/themes, UiTheme, FEAT.493); the default is "claude", the user's "Claude" (today's
 #     values kept, 2026-12-03); the HUD shows each file's colours exactly;
@@ -397,7 +399,7 @@ func swap() -> void:
 		if not FileAccess.get_file_as_string(path).contains("HudStyle.window_ground(self"):
 			continue
 		var script := load(path) as GDScript
-		var window := script.new() as Control if script != null and script.can_instantiate() else null
+		var window := WindowFrameSmoke.bare_window(script)
 		if window == null:
 			continue
 		window.name = path.get_file().get_basename()

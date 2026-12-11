@@ -1,6 +1,8 @@
 extends SceneTree
 
 const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
+
+
 const LIVE_OVERLAY: String = OverlaySchema.GAME_OVERLAY
 
 var checks_run: int = 0
@@ -362,9 +364,10 @@ static func _remove_path(path: String) -> void:
 		DirAccess.remove_absolute(path)
 
 func _finalize() -> void:
-	var standalone: bool = not Engine.has_meta(RUNNER_META)
 	OS.remove_logger(_script_errors)
 	MaterialLibrary.clear()
+	if not Engine.has_meta(RUNNER_META):
+		ScriptKeeper.hold_loaded()
 	if _fast_rooms_before != null:
 		if str(_fast_rooms_before).is_empty():
 			OS.unset_environment("INDEMMA_FAST_ROOMS")
@@ -386,7 +389,7 @@ func _finalize() -> void:
 		var answer: Variant = _world_call(&"held_change")
 		if answer is String and not str(answer).is_empty():
 			reasons.append(str(answer))
-	if standalone:
+	if not Engine.has_meta(RUNNER_META):
 		_world_call(&"release")
 	if checks_run == 0 and not _skipped:
 		reasons.append("no check ran")
@@ -395,5 +398,3 @@ func _finalize() -> void:
 		end_test(1)
 	else:
 		print("test_support: ok, %d checks ran" % checks_run)
-	if standalone:
-		ScriptKeeper.hold_loaded()

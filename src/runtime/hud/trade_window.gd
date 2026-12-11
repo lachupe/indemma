@@ -1,3 +1,4 @@
+@abstract
 extends PanelContainer
 
 # What the shop, guild, inn and trophies windows share (docs/current/session-and-protocol.md, "The protocol"):

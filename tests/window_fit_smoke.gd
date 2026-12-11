@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
+
 # Every window fits (FIX.739, the dialogs review of 2026-11-30; ADR 0235): at 1280x800 and 1920x1080, with the room
 # panel at its standard share and at the widest a drag gives it, each window taken in by Hud.add_popup() and shown
 # stands whole on the screen and inside the window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take
@@ -65,11 +67,10 @@ func run() -> void:
 			var room: Rect2 = hud.room_panel_rect()
 			check(room.has_area(), "the room panel stands at %s, %.0f %%" % [screen, share * 100.0])
 			var label: String = "%s at %s %%, room %.0f %%" % [screen, scale, share * 100.0]
-			# Fresh windows for each Hud, as tests/window_region_smoke.gd makes them.
 			var made: Array[Control] = []
 			for path: String in scripts:
 				var script := load(path) as GDScript
-				var window := script.new() as Control if script != null and script.can_instantiate() else null
+				var window := WindowFrameSmoke.bare_window(script)
 				if window != null:
 					window.name = path.get_file().get_basename()
 					made.append(window)
