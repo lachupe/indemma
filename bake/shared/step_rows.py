@@ -23,3 +23,7 @@ def row_of(record, code):
     else:
         python, extra = record["python"], record.get("stop", [])
     return tuple(python), tuple(extra)
+
+
+def runner(doc):
+    return tuple(doc.get("runner", {}).get("modules", ()))

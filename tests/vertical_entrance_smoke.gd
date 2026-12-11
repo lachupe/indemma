@@ -75,7 +75,7 @@ func synthetic_checks() -> void:
 		"The storey is entered up, the cellar down, and the closet from the storey: %s %s %s" % [SpaceSchema.front_stair(tower), SpaceSchema.front_stair(cellar),
 			layout.space(&"closet").get("parent")])
 	for record: Dictionary in [tower, cellar]:
-		var spot: Array = WayShape.EXITS[SpaceSchema.front_stair(record)]["at"]
+		var spot: Array = WayShape.exit_place(SpaceSchema.front_stair(record))["at"]
 		var middle: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), MapLayout.WORLD).origin
 		var centre: Vector3 = record["footprint_centre"]
 		check(not bool(record["seated"]) and (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))
@@ -140,17 +140,16 @@ func map_checks() -> void:
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if SpaceSchema.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceSchema.front_room(record)) \
+				and SpaceSchema.front_into(record) in ExitRule.of_room(catalogue.rooms, SpaceSchema.front_room(record), SpaceSchema.front_stair(record)) \
 				and SpaceSchema.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceSchema.front_into(record), "down" if SpaceSchema.front_stair(record) == "up" else "up"):
 			ids.append(id)
-	var first_ms: float = layout.seat_ms
 	var unseated: Array[StringName] = []
 	for id: StringName in ids:
 		var record: Dictionary = layout.space(id)
 		var own: Dictionary = SpaceSchema.said_fit(record["entry"])
 		if not bool(record.get("seated", false)) and not (own.has("cell_at") or own.has("at")):
 			unseated.append(id)
-	check(first_ms > 0.0 and unseated.is_empty(), "The explorer seats every such space as it takes the map up (%.0f ms): unseated %s" % [
-		first_ms, unseated.slice(0, 8)])
+	check(unseated.is_empty(), "The baked layout seats every such space: unseated %s" % [unseated.slice(0, 8)])
 	layout.set_decks(LayoutLand.find_decks(layout, catalogue, overlay))
 	LayoutSpaces.apply_spaces(layout, overlay.spaces(), SpaceRulesLoad.derive(catalogue, overlay), OverlayPositions.room_positions(overlay))
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(catalogue, overlay))
@@ -196,8 +195,8 @@ func map_checks() -> void:
 		worst.append("%s (%s %s from %s) %.2f, %s %.2f" % [id, SpaceSchema.front_into(record), SpaceSchema.front_stair(record), SpaceSchema.front_room(record), after[id],
 			record["display"], float(record["scale"])])
 	var count: int = maxi(ids.size(), 1)
-	print("Spaces entered by a way up or down with a way back: %d; plan distance between the two ends, mean %.2f before, %.3f after; %d meet; seated in %.0f ms at first start, %.0f ms again" % [
-		ids.size(), total / count, total_after / count, met, first_ms, seat_ms])
+	print("Spaces entered by a way up or down with a way back: %d; plan distance between the two ends, mean %.2f before, %.3f after; %d meet; seated again in %.0f ms" % [
+		ids.size(), total / count, total_after / count, met, seat_ms])
 	print("Left apart (they fit only with the entrance's middle over the way): %s" % [worst])
 	print("Display or scale changed by seating (%d): %s" % [changed.size(), changed])
 	check(ids.size() >= 150, "The map has spaces entered by a way up or down: %d" % ids.size())

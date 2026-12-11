@@ -697,7 +697,7 @@ func make_tiles(catalogue: MapCatalogue, origin: Vector3i, in_frame: StringName,
 	var colours: Array[Color] = []
 	for space: StringName in spaces:
 		var record: Dictionary = layout.space(space)
-		var colour := Color(str(MapRoomView.COLORS.get(str(record["terrain"]), "73796c")))
+		var colour := Color(str(RoomFloor.COLORS.get(str(record["terrain"]), "73796c")))
 		var lift := Vector3(0.0, 0.03 - float(record.get("land", 0.0)), 0.0)
 		var own: PackedInt32Array = []
 		if record.has("cells"):

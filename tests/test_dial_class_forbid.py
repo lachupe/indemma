@@ -2,7 +2,7 @@
 src/runtime/rooms/piece_placer.gd (ratchet 0):
 
   - naming a standing piece's class: DistanceDial.TREE, UNDERGROWTH, STONE, ROCK, PIECE, COUNTED or LANDMARK, or building its custom data with
-    DistanceDial.custom() (PiecePlacer.class_of(), tree_custom(), customs_of(), landmark_of());
+    DistanceDial.custom() (PiecePlacer.class_of(), own_class(), row_custom(), tree_custom(), landmark_of());
   - a rank loop of its own: DistanceDial.count_far(), most_extra() or peak() read to lay extra ranks (PiecePlacer.extra_ranks());
   - a spacing crowd of its own (class Crowd: PiecePlacer.Crowd).
 

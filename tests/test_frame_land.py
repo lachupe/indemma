@@ -12,7 +12,7 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.side_pieces import frame_land as fl
-from bake.cave_shell import shell_rock  # noqa: E402
+from bake.side_pieces import shell_rock  # noqa: E402
 from bake.side_pieces import side_frames as sf  # noqa: E402
 from bake.shared import surface_rank  # noqa: E402
 

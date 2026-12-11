@@ -27,7 +27,7 @@ static func face_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null
 
 ## "room:direction" of the same hidden way's other end in the shell, "" for none.
 static func back_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> String:
-	var file: CaveShellFile = CaveShellFile.of(catalogue if catalogue != null else view.room_build.catalogue)
+	var file: TileStore = TileStore.of(catalogue if catalogue != null else view.room_build.catalogue)
 	if not file.frame_of.has(view.id):
 		return ""
 	var row: Dictionary = ((file.frames[file.frame_of[view.id]] as Dictionary).get("secrets", {}) as Dictionary).get("%s:%s" % [view.id, Grid.SIDES[side]], {})

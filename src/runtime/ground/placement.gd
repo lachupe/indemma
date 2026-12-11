@@ -393,6 +393,14 @@ static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transf
 			out[i] = home[i].y
 		return out
 
+static func frozen_heights(view: Node) -> Callable:
+	if view == null or view.get("surfaced") != true or not view.has_meta(LAND):
+		return Callable()
+	var land: Dictionary = view.get_meta(LAND)
+	var kept_ground: GroundHeight = land["ground"]
+	var placed: Transform3D = land["placed"]
+	return land_heights(kept_ground.frozen(), Vector3i.ZERO, placed)
+
 static func view_heights(view: Node) -> Callable:
 	if view != null and view.get("surfaced") == true and view.has_meta(LAND):
 		var land: Dictionary = view.get_meta(LAND)

@@ -1,54 +1,50 @@
 class_name DressingKeepOuts
 extends RefCounted
-## Where nothing of a room's dressing may stand, taken off the groups TerrainDressing.lay_groups() is about to draw (moved out
-## of it for FEAT.294, whose extra ranks of trees go through the same keep-outs as today's): the room's roads, a miniature's
-## buildings beside it, a place whose model is its ground, where a cliff cut the floor. `groups` is edited in place;
-## `roads` is the room's road lines (MapRoomView.ground_facts.road_lines), empty for none.
 
-static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], roads: Dictionary) -> void:
-	# What was planted past the clearance rule -- a dark wood's trunks at the room's edge, beyond where people stand
-	# (stand_tall()) -- is taken off a road it would stand on, now that the roads leave their sides off the middle.
+var roads: Dictionary = {}
+var kept_clear: Array[Rect2] = []
+var cut: Array[Rect2] = []
+var middle := Vector2.ZERO
+var cliffs: Array = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+
+static func of(room: MapRoomView, catalogue: MapCatalogue, room_roads: Dictionary) -> DressingKeepOuts:
+	var out := DressingKeepOuts.new()
+	out.roads = room_roads
+	out.kept_clear = room.kept_clear.duplicate()
+	out.middle = catalogue.layout.centre_of(room.id)
+	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
+		out.cut = FootRead.cut_feet_near(catalogue.layout, catalogue.layout.cell_of(room.id))
+	out.cliffs = RoomFaces.cliff_facts(room, catalogue)
+	return out
+
+func apply(groups: Dictionary[String, Array]) -> void:
 	if not roads.is_empty():
 		for group: String in groups:
 			if group in TerrainDressing.GROUND_PIECES:
 				continue
 			var tree: bool = group.begins_with("tree") or NatureKit.is_kit_tree(group)
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
-				return MapTerrain.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
-	# Nor on what the room keeps clear (MapRoomView.kept_clear, RoomExits): a miniature's buildings beside it (E10: Hidden Islet's rocks through the
-	# Shanty's wall), a world room's footprints, ways and bake-stood buildings (FIX.539: a tree through 101718's home), each piece by its reach.
-	if not room.kept_clear.is_empty():
-		var kept: Array[Rect2] = room.kept_clear
+				return RoadLines.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
+	if not kept_clear.is_empty():
 		for group: String in groups:
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				var at: Transform3D = pose
 				var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT)
-				for rect: Rect2 in kept:
+				for rect: Rect2 in kept_clear:
 					if rect.grow(reach).has_point(Vector2(at.origin.x, at.origin.z)):
 						return false
 				return true)
-	# Nor over a place whose model is its ground where the land is cut away under it (FootRead.cuts_land(), FIX.308): the pines of
-	# Stony Hill and the Forested Valley stood on the edge of Fornost's tile, their crowns over its walls. Each piece by its reach.
-	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
-		var home: Vector3i = catalogue.layout.cell_of(room.id)
-		var middle: Vector2 = catalogue.layout.centre_of(room.id)    # (a room set off the grid: its middle, not its cell's)
-		var cut: Array[Rect2] = FootRead.cut_feet_near(catalogue.layout, home)
-		if not cut.is_empty():
-			for group: String in groups:
-				groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
-					var at: Transform3D = pose
-					var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT) / Grid.SIZE
-					var point := Vector2(middle.x + at.origin.x / Grid.SIZE, middle.y - at.origin.z / Grid.SIZE)
-					for foot: Rect2 in cut:
-						if foot.grow(reach).has_point(point):
-							return false
-					return true)
-	# Nor does anything stand where a cliff has cut the room's floor away, or under a cliff's foot on its floor (round
-	# 9; GroundKinds.cliff_clear()): a tree by its trunk, a mound whole. Taken off after the draws, as off the roads,
-	# so that everything else stands where it stood.
-	var cliffs: Array = RoomFaces.cliff_facts(room, catalogue)
+	if not cut.is_empty():
+		for group: String in groups:
+			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
+				var at: Transform3D = pose
+				var reach: float = minf(maxf(at.basis.x.length(), at.basis.z.length()), TerrainDressing.MAX_FOOTPRINT) / Grid.SIZE
+				var point := Vector2(middle.x + at.origin.x / Grid.SIZE, middle.y - at.origin.z / Grid.SIZE)
+				for foot: Rect2 in cut:
+					if foot.grow(reach).has_point(point):
+						return false
+				return true)
 	if cliffs[0] != Vector4.ZERO or cliffs[2] != Vector4.ZERO:
-		var middle: Vector2 = catalogue.layout.centre_of(room.id)
 		for group: String in groups:
 			var reach: float = 1.0 if group in TerrainDressing.GROUND_PIECES else 0.3
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:

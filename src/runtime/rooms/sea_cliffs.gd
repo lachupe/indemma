@@ -51,7 +51,7 @@ static func applies(view: MapRoomView, side: int, door: bool) -> bool:
 
 ## How far under this room's floor the sea beside its side `side` lies (negative), in the room's frame: in an instance's
 ## frame the frame's sea (SeaLevel.of_room()); in the world the floor of the rooms of water across that side, else of any
-## water beside the room (MapTerrain.water_beside()), else the land drawn beyond the side; at least LEAST_DROP.
+## water beside the room (RoomFloor.water_beside()), else the land drawn beyond the side; at least LEAST_DROP.
 static func sea_drop(view: MapRoomView, side: int) -> float:
 	var catalogue: MapCatalogue = view._catalogue
 	var layout: MapLayout = catalogue.layout
@@ -65,7 +65,7 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 		drop = SeaRead.water_drop_across(catalogue, view.id, side)
 		if is_nan(drop):
 			var own: float = SpaceRead.world_floor(layout, view.id)
-			var lowest: float = MapTerrain.water_beside(catalogue, view.id)
+			var lowest: float = RoomFloor.water_beside(catalogue, view.id)
 			if lowest == INF or is_nan(lowest):
 				var cell: Vector3i = view.cell()
 				var beyond: Vector3i = cell + Grid.OFFSETS[side]

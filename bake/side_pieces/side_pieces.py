@@ -496,28 +496,29 @@ def entrance_gap(g, rec):
     return g.uv(ent["at"][0] - PLAN_SHIFT, ent["at"][1] - PLAN_SHIFT)[0], ent["width"]
 
 
-def exit_way(g, uc, width, e=None, scale=1.0):
+def exit_way(g, uc, width, e=None, scale=1.0, leaf=False):
     """The ONE window of a way through side `g` (FIX.833 hole 2): its corridor, a rectangle centred on the line at `uc`, along the side's normal
-    (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line; at a room's `scale` (FEAT.210: a room drawn smaller
-    than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
+    (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line, clear of every piece over CLEAR_H; a way with a
+    leaf (`leaf`: leaf_way()) of every piece, LEAF_CLEAR_H (FIX.949: the leaf hangs and swings in its opening, so a tuft under CLEAR_H stood
+    in it); at a room's `scale` (FEAT.210: a room drawn smaller than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
     (flagged_ways()) and a town ring's way laid apart (city_ring.way_apart()); the pass clears its pieces out of it (clear_ways()), verify()'s T3
     holds it (way_clear.corridor_hits()) and writes it beside the file (way_row(), side_frames.WAYS_FILE), where the census of the drawn file reads it."""
     cx, cy = g.xy(uc, 0.0)
     w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, way_clear.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
-         "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
+         "to": str((e or {}).get("across") or (e or {}).get("b") or ""), "h": way_clear.LEAF_CLEAR_H if leaf else way_clear.CLEAR_H}
     if scale < 1.0:
-        w.update(hw=w["hw"] * scale, w=w["w"] * scale, hl=w["hl"] * scale, h=way_clear.CLEAR_H * scale)
+        w.update(hw=w["hw"] * scale, w=w["w"] * scale, hl=w["hl"] * scale, h=w["h"] * scale)
     return w
 
 
-def corridor_of(g, rec, e=None, scale=1.0):
+def corridor_of(g, rec, e=None, scale=1.0, leaf=False):
     """The exit's way as a record ({"to": the room it leads into, from edge `e`}): every way, a secret's too (FIX.793 S3: no wall runs whole
     over a way; the game draws its cover). A plate's entrance the bake lays (a frame's room, a way out of a frame laid on its face alone,
     side_portals) and a secret whose doorway or leaf shows (FIX.512: `whole` false) are ways like any (batch D4, FIX.597, decision 2): with no
     corridor a frame's ring ran across the door (Fornost 3893 north: ring:town modules over its doorway) and T0 filled the gap; the land pass
     leaves a plate's way laid apart before it asks (run()). exit_way() at the entrance's gap."""
     uc, w = entrance_gap(g, rec)
-    return exit_way(g, uc, w, e, scale)
+    return exit_way(g, uc, w, e, scale, leaf)
 
 
 def window_width(way_sides, e, rid=None):
@@ -531,11 +532,11 @@ def window_width(way_sides, e, rid=None):
     return way_clear.CLEAR_WAY
 
 
-def way_on(rooms, e, width, scale=1.0):
+def way_on(rooms, e, width, scale=1.0, leaf=False):
     """exit_way() at the middle of edge `e`'s stretch (coarse_bodies.stretch_of() on `rooms`: where side_compose stands every entrance), None
     where the edge has no line in `rooms`."""
     g = geo_of({"rooms": rooms}, e, {}, {})
-    return exit_way(g, g.L / 2.0, width, e, scale) if g is not None else None
+    return exit_way(g, g.L / 2.0, width, e, scale, leaf) if g is not None else None
 
 
 def flagged_ways(world, edges, ways, skip=()):
@@ -548,7 +549,7 @@ def flagged_ways(world, edges, ways, skip=()):
         key = e["key"]
         if key in ways or key in skip or key in out or e.get("dir_a") not in pw.SIDES or not (e.get("exit_a") or e.get("exit_b")):
             continue
-        w = way_on(world["rooms"], e, window_width(world.get("way_sides") or {}, e), sm.scale_of(world, e))
+        w = way_on(world["rooms"], e, window_width(world.get("way_sides") or {}, e), sm.scale_of(world, e), leaf_way(world, e))
         if w is not None:
             out[key] = w
     return out
@@ -1016,7 +1017,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             over_wall[key] = wall; held[key] = OVER_WALL; counts["bent_ways_over_walls"] += 1; continue
         geos[key] = g
         if "entrance" in rec:
-            ways[key] = corridor_of(g, rec, e, sm.scale_of(world, e))
+            ways[key] = corridor_of(g, rec, e, sm.scale_of(world, e), leaf_way(world, e))
     framed_lines = stretches.closed_lines(world["rooms"], [by_key[k] for k in ways if k in by_key])
     for e in world.get("storey_edges") or edges:
         k = e["key"]

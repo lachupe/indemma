@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from bake.shared import paths, touched  # noqa: E402
 from bake.shared.store import Tx  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
-from bake.planes.planes_keep import MARGIN_CELLS  # noqa: E402
+from bake.planes.planes_faces import READ_CELLS  # noqa: E402
 from bake.surface.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
 from bake.shared.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
 
@@ -90,8 +90,8 @@ def ledge_report(world):
             planes = json.load(handle)
         tiles = [t for t in planes.get("tiles", []) if t.get("cells")]
         cells_of = [tuple(t["cells"]) for t in tiles]
-        for margin in (0, MARGIN_CELLS):
-            grown = [touched.grow(touched._ledge_rect(x, box), margin) for x in ledges if x.get("course")]
+        for margin in (0, READ_CELLS):
+            grown = [touched.grow(touched.ledge_rect(x, box), margin) for x in ledges if x.get("course")]
             met = sorted(set(touched.planes_tiles(grown, cells_of, box)))
             lines.append("  planes tiles a course's rectangle grown by %d cells meets: %d of %d (%.0f %%)" % (
                 margin, len(met), len(tiles), 100.0 * len(met) / max(len(tiles), 1)))

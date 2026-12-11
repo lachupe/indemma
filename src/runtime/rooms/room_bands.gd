@@ -147,11 +147,12 @@ static func style_part(style: Dictionary, side: int) -> Vector2:
 	var reach: float = 0.0 if along.ends_with("half") else Grid.SIZE * 0.5 * 0.4
 	return Vector2(-INF, -reach) if way in ["west", "north"] else Vector2(reach, INF)
 
-static func side_facts(view: MapRoomView, side: int) -> Dictionary:
-	if view.room_build == null:
+static func side_facts(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> Dictionary:
+	catalogue = catalogue if catalogue != null else view.room_build.catalogue if view.room_build != null else null
+	if catalogue == null:
 		return {}
-	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else view.room_build.layout.beside(view.id, side)
-	return BakedEdges.side_facts_on(view.room_build.catalogue, view.id, side, beside)
+	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else catalogue.layout.beside(view.id, side)
+	return BakedEdges.side_facts_on(catalogue, view.id, side, beside)
 
 static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary:
 	return BakedEdges.side_style_of(side_facts(view, side), kind)
@@ -372,8 +373,8 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
 	var plus_ways: bool = mine if into > 0.0 else theirs
 	var minus_ways: bool = theirs if into > 0.0 else mine
-	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else WayShape.WALL_NATURAL) if plus_ok else float(ctx["high"])
-	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else WayShape.WALL_NATURAL) if minus_ok else -float(ctx["low"])
+	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else WayShape.wall_natural()) if plus_ok else float(ctx["high"])
+	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else WayShape.wall_natural()) if minus_ok else -float(ctx["low"])
 	var line: Dictionary = {"mode": "two", "plus": 0.0, "minus": 0.0, "land": false}
 	if shore_only:
 		line["plus"] = BAND_LINE_SHORE
@@ -390,7 +391,7 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	else:
 		line["mode"] = "one"
 		var ways: bool = plus_ways if plus_ok else minus_ways
-		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else WayShape.WALL_NATURAL - BAND_REACH
+		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else WayShape.wall_natural() - BAND_REACH
 		line["plus"] = most if plus_ok else 0.0
 		line["minus"] = most if minus_ok else 0.0
 		line["land"] = beside.is_empty()

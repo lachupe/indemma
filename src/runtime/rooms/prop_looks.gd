@@ -87,7 +87,7 @@ static func piece_spec(piece: String, drawn: float, ground: Color = Color.WHITE)
 ## The colour an accent is toned towards: the room's ground as the room draws it, lifted towards
 ## white as the terrain's ground cover is, since the tint multiplies the piece's own colours.
 static func accent_ground(patch: Dictionary, room: MapRoomView) -> Color:
-	var ground := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(room.terrain, "73796c"))))
+	var ground := Color(str(patch.get("ground_color", RoomFloor.COLORS.get(room.terrain, "73796c"))))
 	return ground.lerp(Color.WHITE, 0.35)
 
 ## The kinds of bridge whose look the words of the rooms at their ends may give (banks_look()): not the drawbridge,

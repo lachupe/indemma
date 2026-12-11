@@ -1,6 +1,6 @@
 """Rectangles of fine points and the planes tiles they meet (FEAT.163 step 3; since the reshaping's final merge, FEAT.517, only what the
-planes tiles' pieces read: bake/planes/planes_keep.py PieceKeep grows a changed room's core or ledge course by its margin and names the tiles it
-meets). The old touched area (a 1 mm floor compare, a 1e-4 plane compare, the surface tiles a hand height edit touched, the stage 2 notch
+planes tiles' pieces read: bake/planes/planes_keep.py PieceKeep grows a changed room's core by the tiles' read reach, planes_faces.READ_CELLS,
+and names the tiles it meets; bake/tools/stage_twice.py counts the tiles a ledge course meets). The old touched area (a 1 mm floor compare, a 1e-4 plane compare, the surface tiles a hand height edit touched, the stage 2 notch
 area) is deleted: a tile is solved again where an input piece it reads changed (bake/shared/tile_pieces.py), never by a tolerance.
 
 Rectangles are (i0, i1, j0, j1), columns and rows of the fine grid, inclusive, y down.
@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.shared.grid import FINE  # noqa: E402  (fine points a cell)
+from bake.shared.grid import FINE  # noqa: E402
 
 
 def grow(rect, cells):
@@ -42,23 +42,10 @@ def planes_tiles(rects, tiles, box):
     return out
 
 
-def _ledge_key(ledge):
-    return (tuple(str(r) for r in ledge.get("rooms", [])), tuple((round(p[0], 3), round(p[1], 3), round(p[2], 3)) for p in ledge.get("course", [])))
-
-
-def _ledge_rect(ledge, box):
+def ledge_rect(ledge, box):
     """The fine-point rectangle (i0, i1, j0, j1) holding a ledge course (world units: x east, y up, z south)."""
     from bake.shared.grid import CELL_UNITS
     pts = ledge.get("course", [])
     i = [((p[0] / CELL_UNITS) - box["west"] + 0.5) * FINE - 0.5 for p in pts]
     j = [(box["north"] + 0.5 + p[2] / CELL_UNITS) * FINE - 0.5 for p in pts]
     return (int(min(i)) - 1, int(max(i)) + 1, int(min(j)) - 1, int(max(j)) + 1)
-
-
-def ledge_rects(old, new, box, margin):
-    """The rectangles (grown by `margin`) of the ledge courses that differ between two ledges documents ({"ledges": [...]}, the planner's
-    file or the shipped ledges.json): a course in one and not the other, by its rooms and its course points at 1 mm. `old` None: all differ."""
-    a = {} if old is None else {_ledge_key(x): x for x in old.get("ledges", [])}
-    b = {_ledge_key(x): x for x in new.get("ledges", [])}
-    differ = [b[k] for k in b if k not in a] + [a[k] for k in a if k not in b]
-    return [grow(_ledge_rect(x, box), margin) for x in differ if x.get("course")]

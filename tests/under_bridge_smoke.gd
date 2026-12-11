@@ -62,18 +62,26 @@ func ways_checks() -> void:
 		and int(down.get("border", -1)) == 2 and bool(up.get("beside_deck", false)),
 		"Its stairs stand beside the deck, both ends: %s" % [down])
 	var rect: Rect2 = WayShape.stairwell_rect("down", down)
-	var half: float = ObjectBridges.DECK_WIDTH / 2.0
+	var half: float = WayShape.deck_width() / 2.0
 	check(rect.position.x >= 0.0 and rect.end.x <= 8.01 and (rect.position.y >= half - 0.01 or rect.end.y <= -half + 0.01)
 		and absf(rect.position.y) <= 8.01 and absf(rect.end.y) <= 8.01,
 		"between the deck's edge and the side of the cell, in the east half: %s" % rect)
-	var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	var size: Vector2 = WayShape.size_of(down)
-	RoomWaysBuilder.shape(mesher, "stairs", "down", size, "stone", "earth", false, down)
-	var head: ArrayMesh = mesher.plain_mesh()
-	var box: AABB = head.get_aabb() if head != null else AABB()
-	check(head != null and box.end.z <= size.y / 2.0 + 0.05 and box.position.z < -size.y / 2.0 + 1.0
-		and absf(box.position.x) <= size.x / 2.0 + 0.05,
-		"Its head's posts and rails stay inside the flight's width and run down it, not out past its back: %s" % box)
+	if down.has("ground_way"):
+		var profile: PackedVector3Array = (down["ground_way"] as Dictionary).get("profile", PackedVector3Array())
+		var finite: bool = profile.size() >= 2
+		for point: Vector3 in profile:
+			finite = finite and point.is_finite()
+		check(finite and profile[0].y > profile[profile.size() - 1].y,
+			"Its stairs are laid on the ground and run down from the deck towards the river: %s" % [profile])
+	else:
+		var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		var size: Vector2 = WayShape.size_of(down)
+		RoomWaysBuilder.shape(mesher, "stairs", "down", size, "stone", "earth", false, down)
+		var head: ArrayMesh = mesher.plain_mesh()
+		var box: AABB = head.get_aabb() if head != null else AABB()
+		check(head != null and box.end.z <= size.y / 2.0 + 0.05 and box.position.z < -size.y / 2.0 + 1.0
+			and absf(box.position.x) <= size.x / 2.0 + 0.05,
+			"Its head's posts and rails stay inside the flight's width and run down it, not out past its back: %s" % box)
 	if catalogue.rooms.has("116166") and catalogue.rooms.has("12034"):
 		var drop: Dictionary = RoomLayout.placed_ways(catalogue, app.overlay, "116166", []).get("down", {})
 		check(not drop.is_empty() and bool(drop.get("beside_deck", false)) and not bool(drop.get("beneath", true))
@@ -153,17 +161,19 @@ func made_up_under() -> void:
 	var bridge_cell: Array = layout.rooms_at(MapLayout.WORLD, layout.cell_of("11"))
 	layout.paths_drawn = false
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up river's layout is baked with the paths off")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up river's edges and ways are baked")
 	check(MapLayout.waters_under(layout, "11").is_empty(), "Off, the bridge is registered for nobody")
 	check(LandRead.facing_in(layout, "", bridge_cell) == "11", "Off, the bridge's cell is the bridge's ground")
-	var a_off: Vector4 = MapTerrain.course_sides(map, "10")
+	var a_off: Vector4 = RoomFloor.course_sides(map, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on into the bridge's cell: %s" % a_off)
 	var off: Array = bridge_water(map, overlay, "11")
-	var beside: float = MapTerrain.water_beside(map, "11") - layout.ground.room_floor("11")
-	var expected: float = minf(beside, -MapTerrain.BRIDGE_SHEET)
+	var beside: float = RoomFloor.water_beside(map, "11") - layout.ground.room_floor("11")
+	var expected: float = minf(beside, -RoomFloor.BRIDGE_SHEET)
 	check(off[3] and is_equal_approx(float(off[0]), expected) and (off[1] == null or off[1] == Vector4.ZERO) and (off[2] as PackedColorArray).is_empty(),
 		"Off, the bridge lays a flat square sheet at %.2f with no course: %s" % [expected, off])
 	layout.paths_drawn = true
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up river's layout is baked with the paths on")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up river's edges and ways are baked")
 	check(MapLayout.waters_under(layout, "11") == ["10", "12"], "On, the bridge is registered over A and B: %s" % [MapLayout.waters_under(layout, "11")])
 	check(LandRead.facing_in(layout, "", bridge_cell) == "10", "On, the bridge's cell is the river's ground")
 	check(LandRead.facing_in(layout, "10", bridge_cell) == "12" and LandRead.facing_in(layout, "12", bridge_cell) == "10",
@@ -171,8 +181,8 @@ func made_up_under() -> void:
 	check(LandRead.facing_in(layout, "13", bridge_cell) == "11" and LandRead.facing_in(layout, "14", bridge_cell) == "11",
 		"On, the deck's road banks still meet the deck")
 	check(layout.ground.cell_room("10", 1, 0) == "10", "On, A's ground east is the river's: '%s'" % layout.ground.cell_room("10", 1, 0))
-	var a_on: Vector4 = MapTerrain.course_sides(map, "10")
-	var b_on: Vector4 = MapTerrain.course_sides(map, "12")
+	var a_on: Vector4 = RoomFloor.course_sides(map, "10")
+	var b_on: Vector4 = RoomFloor.course_sides(map, "12")
 	check(a_on[2] == 1.0 and b_on[0] == 1.0, "On, A's and B's channels open towards the bridge's cell: %s %s" % [a_on, b_on])
 	var on: Array = bridge_water(map, overlay, "11")
 	var grounds: PackedColorArray = on[2]

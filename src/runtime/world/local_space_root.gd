@@ -62,6 +62,21 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
 
+static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
+	var files := PackedStringArray()
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty() or str(record.get("display", "portal")) == "miniature":
+		return files
+	var way: Dictionary = map.layout.front_way(id)
+	var front: Dictionary = BuildingFront.of(map, way)
+	var wanted: Array[String] = [PortalIcon.named_model(record), str(record.get("stairwell_model", "")),
+		NatureKit.path_of(str(front.get("model", ""))), NatureKit.path_of(str(front.get("gate", ""))),
+		NatureKit.path_of(BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, way)))]
+	for path: String in wanted:
+		if path.begins_with("res://") and not path in files and ResourceLoader.exists(path):
+			files.append(path)
+	return files
+
 func outside_room() -> String:
 	return str(entry.get("room", ""))
 
@@ -434,7 +449,7 @@ func build_cap() -> void:
 	var known: bool = catalogue.rooms.has(entered_from)
 	var country: String = catalogue.field(entered_from, "terrain", "FIELD") if known else "FIELD"
 	var turf: Color = Color(str((overlay.resolve(catalogue, entered_from) if known else {}).get("ground_color",
-		MapRoomView.COLORS.get(country, "6a7357"))))
+		RoomFloor.COLORS.get(country, "6a7357"))))
 	var outside: Dictionary = look()
 	var shown: Dictionary = {"rock_colour": rock_colour(outside["tint"] as Color), "turf_colour": turf * Color(1.04, 1.06, 1.0),
 		"tint": (outside["tint"] as Color) * Color(0.86, 0.85, 0.84), "saturation": outside["saturation"]}
@@ -863,8 +878,8 @@ func build_ground() -> void:
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	var tint := Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
+	var tint := Color(str(RoomFloor.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
+		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
 	var holes: Array[Rect2] = []
 	if display == "miniature":
 		for id: String in wanted:
@@ -872,7 +887,7 @@ func build_ground() -> void:
 				continue
 			var size: Vector2 = RectIndex.authored_rect(layout, id).size
 			var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
-			var reach := Vector3(size.x * Grid.SIZE * 0.5 - GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - GROUND_TUCK)
+			var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
 			var low := Vector2(INF, INF)
 			var high := Vector2(-INF, -INF)
 			for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
@@ -907,7 +922,7 @@ func build_ground() -> void:
 			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
 				var road: Dictionary = BakedRooms.exit_record(catalogue, room, Grid.SIDES[(side + 2) % 4], "road")
 				if not road.is_empty():
-					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
+					styles[side] = float(RoadLines.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)
 		var parts: Array[Rect2] = [Rect2(middle.x - Grid.SIZE * 0.5, middle.z - Grid.SIZE * 0.5, Grid.SIZE, Grid.SIZE)]
 		var fills: Array[Rect2] = []
@@ -1119,7 +1134,6 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-const GROUND_TUCK: float = 0.05
 
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),

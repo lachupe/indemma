@@ -74,7 +74,7 @@ func covers_opening(view: MapRoomView, named: String) -> void:
 	var box: AABB = piece.transform * piece.mesh.get_aabb()
 	var flat := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
 	var plank: bool = not piece.has_meta("made")
-	check(flat.grow(0.02).encloses(hole) and (not plank or hole.grow(WayMouth.CLEAR + WayMouth.BAND - WayShape.OPENING_MARGIN + 0.02).encloses(flat)),
+	check(flat.grow(0.02).encloses(hole) and (not plank or hole.grow(WayMouth.CLEAR + WayMouth.BAND - WayShape.opening_margin() + 0.02).encloses(flat)),
 		"%s's way down: its %s (%s) covers its whole opening %s" % [view.id, named, flat, hole])
 
 func blocked(meshes: Array[PackedVector3Array], from: Vector3, to: Vector3) -> bool:

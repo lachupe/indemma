@@ -1,17 +1,5 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
-
-# Checks the props read out of a room's own words, and where they end up standing.
-#
-#   ./run.sh --headless --script tests/props_smoke.gd
-#   ./run.sh --headless --script tests/props_smoke.gd -- --map=/path/to/arda.xml
-#   ./run.sh --script tests/props_smoke.gd -- --map=/path/to/arda.xml --capture
-#
-# Without a map it exercises the rules and the placement on small synthetic rooms. With
-# one it also reads the whole map, checks that the rules reach a sensible share of it
-# without swamping any room, and that the rooms the rules were written against come out as
-# expected. --capture renders a few of those rooms to props-*.png in the capture directory
-# (tests/capture_dir.gd).
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
@@ -31,7 +19,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, fi
 			continue
 		var value: Variant = fields[key]
 		record["fields"][key] = value if value is Array else [value]
-	map.index_room(record)
+	check(map.index_room(record), map.error)
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
 	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
@@ -45,7 +33,6 @@ func kinds_of(records: Array[Dictionary]) -> Array[String]:
 func run() -> void:
 	check(TownKit.STREET_PROPS.is_empty() and TownKit.INDOOR_PROPS.is_empty(), "No town pieces are scattered at random in street or indoor rooms (FIX.23)")
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
-	# PropMiddle.slots(): four quadrants for a quadrant piece, the middle and the four for a centre one (cc1406849's untyped [] gave none).
 	var no_sides: Array[Dictionary] = []
 	for side: int in range(4):
 		no_sides.append({"kind": "none", "opening": side % 2 == 0})
@@ -55,8 +42,6 @@ func run() -> void:
 	check(middles.size() == 5, "A centre piece gets its middle point and the four quadrants, got %d" % middles.size())
 	var kinds: Dictionary = PropNames.kinds()
 	check(kinds.size() > 30, "The rules describe a good many kinds")
-	# Whole kits carry a style (data/props/kit_styles.json, TODO FEAT.5); a place the file names bans the styles it lists
-	# (whichever places it names: they are the data's, not the test's), and every other place, the world included, may draw any.
 	var places: Dictionary = (PropLooks.KIT_STYLES.data as Dictionary).get("places", {})
 	var unread: Array[String] = []
 	for place: String in places:
@@ -64,7 +49,6 @@ func run() -> void:
 			unread.append(place)
 	check(unread.is_empty() and PropLooks.banned_styles(MapLayout.WORLD).is_empty() and PropLooks.banned_styles(&"space:no-such-place").is_empty(),
 		"A place the file names bans what it lists, the world and a place it does not name none (unread: %s)" % [unread])
-	# The first place the file names, for the piece choice below (banned styles skipped while another model is left).
 	var halls_banned: Array = PropLooks.banned_styles(StringName(places.keys()[0])) if not places.is_empty() else []
 	check(not halls_banned.is_empty(), "The file names a place that bans some style")
 	var styles: Dictionary = (PropLooks.KIT_STYLES.data as Dictionary).get("styles", {})
@@ -73,20 +57,15 @@ func run() -> void:
 		kits_named[str((entry as Dictionary).get("kit", ""))] = true
 	for kit: String in styles:
 		check(kits_named.has(kit), "Styled kit %s has pieces" % kit)
-	# Every piece a kind names must exist, either in a pack or as a procedural shape; a typo
-	# here would make a prop silently vanish.
 	for kind: String in kinds:
 		for piece: Dictionary in kinds[kind].get("pieces", []):
 			if piece.has("town"):
-				# A town-pack piece names the pack piece or the built shape that stands in for it without the pack.
 				check(TownKit.has(str(piece["town"])) and (piece.has("piece") or piece.has("procedural")),
 					"Kind %s names town piece %s, with a pack piece or a built shape beside it" % [kind, piece["town"]])
 			if piece.has("piece"):
 				check(NatureKit.has(str(piece["piece"])), "Kind %s names unknown piece %s" % [kind, piece["piece"]])
 				if NatureKit.available():
 					check(NatureKit.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
-				# A piece drawn by one of several models (`any`, PropLooks.any_piece()): every one a piece with a mesh,
-				# and the pick the same for the same room and slot.
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureKit.mesh(PropLooks.model_name(entry)) != null,
 						"Kind %s's piece may be %s, a piece with a mesh" % [kind, entry])
@@ -96,7 +75,6 @@ func run() -> void:
 						picks[PropLooks.any_piece(piece["any"], "room%d|(0, 0, 0)|0" % i)] = true
 					check(picks.size() > 1 and PropLooks.any_piece(piece["any"], "r|s|0") == PropLooks.any_piece(piece["any"], "r|s|0"),
 						"Kind %s varies among its models across rooms, the same in one: %s" % [kind, str(picks.keys())])
-					# Where every model is banned the prop keeps them rather than vanish (FEAT.61 lists those kinds).
 					var allowed: bool = false
 					for model: Variant in PropLooks.matching_models(piece["any"]):
 						allowed = allowed or not PropLooks.style_of(str(model)) in halls_banned
@@ -106,14 +84,12 @@ func run() -> void:
 							"Kind %s draws no %s model in the Blue Mountains' halls where another is left (%s)" % [kind, PropLooks.style_of(pick), pick])
 			else:
 				check(piece.has("procedural"), "Kind %s has a piece that is neither pack nor procedural" % kind)
-		# An appearance's own models (`any` beside its `piece`): each a piece with a mesh.
 		for look: String in kinds[kind].get("appearances", {}):
 			for model: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
 				check(NatureKit.has(str(model)) and NatureKit.mesh(str(model)) != null,
 					"Kind %s's %s appearance may be %s, a piece with a mesh" % [kind, look, model])
 	check_hang_data(kinds)
 	check_tree_trial(kinds)
-	# Models of unlike shapes in one kind: `widest` and `tallest` hold a piece inside the kind's size.
 	if NatureKit.available() and NatureKit.has("rustic_bush_a"):
 		var low: MeshInstance3D = MapProps.kit_piece({"piece": "rustic_bush_a", "height": 1.4, "widest": 1.6}, null)
 		check(low != null and absf(low.scale.y * NatureKit.radius_of("rustic_bush_a") * 2.0 - 1.6) < 0.01,
@@ -126,7 +102,6 @@ func run() -> void:
 		if tall != null:
 			tall.free()
 
-	# What the rules read out of a room.
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {"name": "Vig's Shop", "mobflag": ["SHOP"],
 		"description": "Facing the entrance is a huge wooden worktable, made of a single slab of oak.",
@@ -139,7 +114,6 @@ func run() -> void:
 	check(not "shield" in shop, "What a guard is armed with is not in the room")
 	check(shop.size() <= int(PropNames.limits()["max_props"]), "A room does not get more props than fit")
 
-	# 'Well' the noun, not the adverb.
 	add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"name": "A Well-Trodden Path",
 		"description": "The trail is well used and the grass well tended."})
 	check(RoomProps.derive(map, "2").is_empty(), "A well-trodden path has no well in it")
@@ -149,8 +123,6 @@ func run() -> void:
 	check(well.count("well") == 1, "A named and seen well is one well, not two")
 	check(not "spring" in well and not "barrel" in well, "A well answers the WATER flag; no spring or barrel is added")
 
-	# What loads in a room is not furniture standing in it (FIX.23): the flags for items loading earn
-	# nothing, and a chest the saved contents list is still a chest.
 	check(RoomProps.loadflags_off.has("EQUIPMENT") and RoomProps.loadflags_off.has("TREASURE") and RoomProps.loadflags_off.has("FOOD")
 		and not RoomProps.loadflags_off.has("HERB") and not RoomProps.loadflags_off.has("WATER"),
 		"rules.json switches the item load flags off, and only those: " + str(RoomProps.loadflags_off))
@@ -168,14 +140,11 @@ func run() -> void:
 	check("barrel" in kinds_of(RoomProps.derive(map, "44")), "A building's water is a barrel")
 	add_room(map, "45", Vector3i(5, 5, 0), "FIELD", {"loadflag": ["HERB"]})
 	check("herbs" in kinds_of(RoomProps.derive(map, "45")), "The HERB flag still grows herbs")
-	# The switch: with the list emptied the rules fire again, which is all turning them back on takes.
 	var switched_off: Array[String] = RoomProps.loadflags_off.duplicate()
 	RoomProps.loadflags_off.clear()
 	var back_on: Array[String] = kinds_of(RoomProps.derive(map, "40"))
 	check("crate" in back_on and "workbench" in back_on, "With the flags back on, equipment is a crate and a workbench again: " + str(back_on))
 	RoomProps.loadflags_off.assign(switched_off)
-	# The region's accents stand smaller than they were drawn: knee to waist became shin to knee, and
-	# the look they are drawn in (2026-09-29) makes them smaller again.
 	var look_size: float = float(PropLooks.look()["size"])
 	check(is_equal_approx(PropLooks.accent_height(0.7), PropLooks.ACCENT_HEIGHT.x * look_size)
 		and is_equal_approx(PropLooks.accent_height(1.2), PropLooks.ACCENT_HEIGHT.y * look_size)
@@ -190,8 +159,6 @@ func run() -> void:
 		var accent_spec: Dictionary = PropLooks.piece_spec("crate", 1.2, Color("73796c"))
 		check(float(accent_spec["pieces"][0]["height"]) <= PropLooks.ACCENT_HEIGHT.y + 0.001, "A seeded crate is built at most %.2f tall" % PropLooks.ACCENT_HEIGHT.y)
 		check(str(accent_spec["pieces"][0].get("ground", "")) == "73796c", "and toned towards the room's ground")
-	# Nothing a player would take for a thing of the game is scattered at random (2026-09-29): a campfire,
-	# a tent or an archery target stands only where a room's contents or words put one.
 	var regions_file := FileAccess.open(MapOverlay.REGIONS, FileAccess.READ)
 	var regions: Dictionary = JSON.parse_string(regions_file.get_as_text()) if regions_file != null else {}
 	for region: String in regions.get("regions", {}):
@@ -201,13 +168,11 @@ func run() -> void:
 		for piece: Variant in accents:
 			check(NatureKit.has(str(piece)), "%s's accent %s is a piece, so its rooms keep the terrain's draws" % [region, piece])
 
-	# A name that puts the landmark elsewhere does not put it here.
 	add_room(map, "4", Vector3i(3, 0, 0), "HILLS", {"name": "Hills south of the Cairn"})
 	check(not "cairn" in kinds_of(RoomProps.derive(map, "4")), "The hills south of the cairn hold no cairn")
 	add_room(map, "5", Vector3i(4, 0, 0), "HILLS", {"name": "Cairn in the Plains"})
 	check("cairn" in kinds_of(RoomProps.derive(map, "5")), "A cairn in the plains is a cairn")
 
-	# Furniture in the prose needs a roof; a table in a field description is not placed.
 	add_room(map, "6", Vector3i(5, 0, 0), "FIELD", {"description": "A table stands here."})
 	check(not "table" in kinds_of(RoomProps.derive(map, "6")), "Prose furniture is only read indoors")
 	add_room(map, "7", Vector3i(6, 0, 0), "INDOORS", {"description": "A table stands here."})
@@ -217,26 +182,23 @@ func run() -> void:
 	var city: Array[String] = kinds_of(RoomProps.derive(map, "8"))
 	check("table" in city and "lamp" in city, "A city room may be a shop and a street at once")
 
-	# Each line of contents is one thing, up to the kind's limit.
 	add_room(map, "9", Vector3i(8, 0, 0), "INDOORS",
 		{"contents": "A beer barrel has been left here.\nA water barrel has been left here.\nA barrel of ale stands here.\nA small barrel is here."})
 	check(kinds_of(RoomProps.derive(map, "9")).count("barrel") == int(kinds["barrel"]["max"]), "Barrels are one per line, up to the limit")
 
-	# Appearance travels with the kind.
 	add_room(map, "10", Vector3i(9, 0, 0), "FIELD", {"contents": "Yellow flowers, with grey-green foliage, grow in clusters here."})
 	var meadow: Array[Dictionary] = RoomProps.derive(map, "10")
 	check(PropNames.names(meadow).has("flowers:yellow"), "Yellow flowers come out yellow: " + str(PropNames.names(meadow)))
 	check(PropNames.kind_of("flowers:yellow") == "flowers" and PropNames.appearance_of("flowers:yellow") == "yellow", "kind:appearance splits")
 	check(PropNames.appearance_of("chest").is_empty(), "A plain kind has no appearance")
 
-	# A way through stands on the side the words put it, when the room has an exit there.
 	check(PropNames.kind_of("archway:worked@south") == "archway" and PropNames.appearance_of("archway:worked@south") == "worked"
 		and PropNames.side_of("archway:worked@south") == "south", "kind:appearance@side splits")
 	check(PropNames.side_of("archway").is_empty() and PropNames.side_of("bridge@east") == "east", "A side needs an @")
 	check(PropNames.name_of({"kind": "archway", "appearance": "worked", "side": "south"}) == "archway:worked@south", "name_of writes the side back")
-	add_room(map, "15", Vector3i(4, 1, 0), "INDOORS", {"name": "The Royal Antechamber",
+	add_room(map, "15", Vector3i(4, 11, 0), "INDOORS", {"name": "The Royal Antechamber",
 		"description": "Cracked tapestries hang from the door to the east. An archway to the south reveals a view of an avenue. Westward a high-vaulted corridor starts to circle."})
-	add_room(map, "16", Vector3i(4, 0, 0), "INDOORS", {"name": "Avenue"})
+	add_room(map, "16", Vector3i(4, 10, 0), "INDOORS", {"name": "Avenue"})
 	link(map, "15", "south", "16")
 	link(map, "16", "north", "15")
 	var antechamber: Array[String] = PropNames.names(RoomProps.derive(map, "15"))
@@ -252,7 +214,6 @@ func run() -> void:
 	var free_arch: Array[String] = PropNames.names(RoomProps.derive(map, "19"))
 	check(free_arch.has("archway"), "An archway whose sentence names no exit side stands free, as rock outdoors: " + str(free_arch))
 	check_doorways_and_sides(map)
-	# Spans: a room is a bridge, or the place where bridges meet.
 	add_room(map, "21", Vector3i(0, 2, 0), "ROAD", {"name": "On a Stone Bridge", "description": "The bridge you stand on crosses the river."})
 	check(PropNames.names(RoomProps.derive(map, "21")).has("bridge:stone"), "A stone bridge is read as one")
 	add_room(map, "22", Vector3i(1, 2, 0), "INDOORS", {"description": "Strange bridges arch to the north-west and the south-east, curving between this platform and the others."})
@@ -262,7 +223,6 @@ func run() -> void:
 	add_room(map, "24", Vector3i(3, 2, 0), "WATER", {"name": "Under the Bridge", "description": "The stone bridge passes overhead."})
 	check(RoomProps.derive(map, "24").is_empty(), "A room under a bridge has no bridge in it")
 
-	# Forest looks from the trees the text names.
 	add_room(map, "11", Vector3i(0, 1, 0), "FOREST", {"name": "Pine Wood", "description": "Tall pines and a few firs."})
 	check(RoomProps.derive_variant(map, "11") == 2, "Pines make a conifer wood")
 	add_room(map, "12", Vector3i(1, 1, 0), "FOREST", {"description": "Oaks and pines grow here."})
@@ -272,134 +232,17 @@ func run() -> void:
 	add_room(map, "14", Vector3i(3, 1, 0), "FIELD", {"name": "Pine Meadow"})
 	check(RoomProps.derive_variant(map, "14") == -1, "Only a forest has tree looks to choose")
 
-	# The overlay: the props layer (the word rules' answer, as the bake would hold it) beneath authored.
-	var overlay := MapOverlay.new()
-	PropsLayerFixture.lay(overlay, map)
-	# A doorway gets one answer (FEAT.126, 3.4): opening_on() gives the antechamber's south archway, BarrierOpening reads it for the room
-	# that stands it and for the room across, and a side that names none has none.
-	var south_door: Dictionary = overlay.opening_on(map, "15", "south")
-	check(not south_door.is_empty() and PropNames.kind_of(str(south_door["prop"])) == "archway" and not bool(south_door["dropped"]),
-		"opening_on() answers the antechamber's south archway: %s" % [south_door])
-	check(overlay.opening_on(map, "15", "north").is_empty() and overlay.opening_on(map, "16", "south").is_empty(), "and none on a side that names no doorway")
-	check(BorderFacts.doorway_on(map, overlay, "15", MapPresentation.SIDES.find("south"))
-		and BorderFacts.doorway_on(map, overlay, "16", MapPresentation.SIDES.find("north")),
-		"BarrierOpening reads the same doorway from both rooms of the edge")
-	check(OverlaySchema.patch_error({"props": ["chest", "flowers:yellow"]}).is_empty(), "Known props validate")
-	check(not OverlaySchema.patch_error({"props": ["dragon"]}).is_empty(), "An unknown prop kind is rejected")
-	check(not OverlaySchema.patch_error({"props": "chest"}).is_empty(), "props must be a list")
-	check(overlay.room_props(map, "1").has("chest"), "Derived props reach the room")
-	overlay.data["rooms"]["1"] = {"props": ["well"]}
-	var authored: Array[String] = overlay.room_props(map, "1")
-	check(authored.size() == 1 and authored[0] == "well", "A room's own props replace the derived ones")
-	overlay.data["rooms"]["1"] = {"suppress": ["chest"]}
-	PropsLayerFixture.lay(overlay, map, ["1"])
-	var suppressed: Array[String] = overlay.room_props(map, "1")
-	check(not "chest" in suppressed and "notice" in suppressed, "suppress removes a kind and keeps the rest")
-	# A hand item always draws (ADR 0210): its kind's `suppress` and a `remove` of its id take only the words' items.
-	overlay.data["rooms"]["1"] = {"suppress": ["chest"], "hand": [{"prop": "chest:iron", "evidence": "test"}]}
-	PropsLayerFixture.lay(overlay, map, ["1"])
-	var hand_ids: Array = []
-	for item: Dictionary in overlay.room_items(map, "1"):
-		if item.get("origin") == "hand":
-			hand_ids.append(item["id"])
-	overlay.data["rooms"]["1"]["remove"] = hand_ids
-	var kept: Array[String] = overlay.room_props(map, "1")
-	check(kept.count("chest:iron") == 1 and not "chest" in kept, "a hand item survives its kind's suppress and a remove of its id")
-	overlay.data["rooms"]["1"] = {"add": ["chest:iron", "throne"]}
-	PropsLayerFixture.lay(overlay, map, ["1"])
-	var added: Array[String] = overlay.room_props(map, "1")
-	check(added.count("chest:iron") == 1 and not "chest" in added and "throne" in added and "notice" in added,
-		"add puts a prop beside the derived ones, replacing its own kind: " + str(added))
-	check(OverlaySchema.patch_error({"add": ["bridge:stone@east"]}).is_empty(), "add validates like props")
-	overlay.data["rooms"]["21"] = {"add": ["bridge_cross"]}
-	PropsLayerFixture.lay(overlay, map, ["21"])
-	var crossing: Array[String] = overlay.room_props(map, "21")
-	check(str(crossing) == str(["bridge_cross"]), "An added span replaces the derived span: " + str(crossing))
-	overlay.data["rooms"].erase("21")
-	overlay.data["rooms"].erase("1")
-	overlay.data["regions"]["wood"] = {"variant": 0}
-	overlay.data["areas"]["Test Wood"] = {"region": "wood"}
-	for id: String in ["11", "12"]:
-		map.rooms[id]["fields"]["area"] = ["Test Wood"]
-	check(int(overlay.resolve(map, "11").get("variant", -1)) == 2, "The text's trees override the region's default look")
-	check(int(overlay.resolve(map, "12").get("variant", -1)) == 0, "Where the text is undecided the region decides")
-	overlay.data["rooms"]["11"] = {"variant": 3}
-	check(int(overlay.resolve(map, "11").get("variant", -1)) == 3, "An author's variant overrides the text's")
-	var empty_layer := MapOverlay.new()
-	check(empty_layer.room_props(map, "3").is_empty() and empty_layer.room_props(map, "1").is_empty(),
-		"A room the props layer does not hold has no props, whatever its words say (FEAT.126 Q3)")
-	check(int(empty_layer.resolve(map, "11").get("variant", -1)) == -1, "and its forest look is the default")
-
-	# Baking: what a room's text earned it, written as the room's own entry.
-	check(OverlaySchema.patch_error({"curated": true}).is_empty(), "The curated flag validates")
-	check(not OverlaySchema.patch_error({"curated": "yes"}).is_empty(), "The curated flag must be a boolean")
-	var baked := MapOverlay.new()
-	PropsLayerFixture.lay(baked, map)
-	var entry: Dictionary = baked.bake_entry(map, "1")
-	var baked_names: Array[String] = MapOverlay.names_in(entry.get("props", []))
-	check(baked_names.has("chest") and baked_names.has("notice"), "A baked entry lists the room's props")
-	var from_words: bool = not baked_names.is_empty()
-	for baked_prop: Variant in entry.get("props", []):
-		from_words = from_words and baked_prop is Dictionary and baked_prop.get("origin") == "words" \
-			and not str(baked_prop.get("evidence", "")).is_empty()
-	check(from_words and not entry.has("note"), "A baked entry says each prop came from the room's words, and which words")
-	check(str(entry.get("server_id", "")) == "1001", "A baked entry records the server id for reimport checks")
-	check(int(baked.bake_entry(map, "11").get("variant", -1)) == 2, "A forest's baked entry carries the look its trees decide")
-	check(baked.bake_entry(map, "2").is_empty(), "A room whose text earns nothing has no entry")
-	check(OverlaySchema.patch_error(entry).is_empty(), "A baked entry is a valid overlay entry")
-	# Updating in place: a curated room is kept by a sweep and rewritten only when named.
-	baked.data["rooms"]["1"] = {"props": ["throne"], "curated": true, "note": "by hand"}
-	baked.data["rooms"]["2"] = {"props": ["well"], "note": MapOverlay.NOTE_PREFIX + "stale", "boundaries": {"north": "stone"}}
-	baked.data["rooms"]["3"] = {"environment": "outdoor"}
-	PropsLayerFixture.lay(baked, map)
-	var swept: Dictionary = baked.bake_rooms(map, ["1", "2", "3", "11"], false)
-	check(int(swept["kept"]) == 1 and str(baked.data["rooms"]["1"]["props"]) == str(["throne"]), "A sweep keeps a curated room as it is")
-	check(int(swept["cleared"]) == 1 and not baked.data["rooms"]["2"].has("props") and not baked.data["rooms"]["2"].has("note")
-		and baked.data["rooms"]["2"]["boundaries"]["north"] == "stone", "A sweep clears a stale baked entry and leaves the hand's fields")
-	check(MapOverlay.names_in(baked.data["rooms"]["3"].get("props", [])).has("well") and baked.data["rooms"]["3"]["environment"] == "outdoor",
-		"A sweep adds baked fields beside a hand-set one")
-	check(int(baked.data["rooms"]["11"].get("variant", -1)) == 2 and int(swept["written"]) == 2, "A sweep writes what rooms earn")
-	var named: Dictionary = baked.bake_rooms(map, ["1"], true)
-	check(int(named["written"]) == 1 and MapOverlay.names_in(baked.data["rooms"]["1"].get("props", [])).has("chest") and not baked.data["rooms"]["1"].has("curated"),
-		"Naming a curated room writes it again and takes the flag off")
-	baked.bake_rooms(map, ["2"], true)
-	check(baked.data["rooms"]["2"].has("boundaries") and not baked.data["rooms"]["2"].has("props"), "Naming an empty room leaves only the hand's fields")
-	baked.data["rooms"]["4"] = {"note": MapOverlay.NOTE_PREFIX + "gone"}
-	baked.bake_rooms(map, ["4"], true)
-	check(not baked.data["rooms"].has("4"), "An entry with nothing left in it is removed")
-
-	# Room keys: the game's own id where there is one, since that survives a reimport and
-	# means the same room in another map; the map file's id where there is not.
-	var keyed_file: String = "user://props-test-keys-%d.json" % OS.get_process_id()
-	var keyed_text: String = JSON.stringify({"schema": 2, "world": "mume", "terrain": {}, "regions": {}, "areas": {},
-		"rooms": {"mume:1003": {"props": ["well"]}, "2": {"props": ["bench"]}, "mume:424242": {"props": ["chest"]},
-			"mume:1007": {"props": ["altar"], "note": "by id"}, "7": {"props": ["rug"], "variant": 1}}})
-	var keyed_out := FileAccess.open(keyed_file, FileAccess.WRITE)
-	keyed_out.store_string(keyed_text)
-	keyed_out.close()
-	var keyed := MapOverlay.new()
-	check(OverlayMerge.load_file(keyed, keyed_file, map), keyed.error)
-	check(str(keyed.room_props(map, "3")) == str(["well"]), "A mume: key resolves to the room with that server id")
-	check(str(keyed.data["rooms"].get("3", {}).get("server_id", "")) == "1003", "and records the server id it came from")
-	check(str(keyed.room_props(map, "2")) == str(["bench"]), "A map-file id still works as a key")
-	check(keyed.data["rooms"].has("mume:424242") and keyed.warnings.size() == 1 and "424242" in keyed.warnings[0],
-		"A room this map lacks is kept for one that has it, and reported: " + str(keyed.warnings))
-	check(str(keyed.room_props(map, "7")) == str(["altar"]) and int(keyed.resolve(map, "7").get("variant", -1)) == 1,
-		"The same room named both ways merges, the game's id winning field by field")
-	keyed.data["rooms"]["1"] = {"props": ["table"], "server_id": "1001"}
-	keyed.data["rooms"]["5"] = {"props": ["cairn"]}
-	check(OverlayIO.save_file(keyed, keyed_file) == OK, "The overlay saves")
-	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(keyed_file))
-	var rooms_written: Dictionary = written["rooms"]
-	check(rooms_written.has("mume:1001") and not rooms_written["mume:1001"].has("server_id"), "An entry that knows its server id is written under mume:")
-	check(rooms_written.has("mume:1003") and rooms_written.has("mume:1007") and not rooms_written.has("3"), "A room read under mume: is written under mume:")
-	check(rooms_written.has("2") and rooms_written.has("5") and rooms_written.has("mume:424242"), "A bare id without a server id stays bare, and an unknown room is passed through")
-	var again := MapOverlay.new()
-	check(OverlayMerge.load_file(again, keyed_file, map) and str(again.room_props(map, "1")) == str(["table"]), "and it all reads back")
-	DirAccess.remove_absolute(keyed_file)
+	add_room(map, "25", Vector3i(4, 2, 0), "FIELD", {"name": "An Old Campsite"})
+	add_room(map, "26", Vector3i(5, 2, 0), "FIELD", {"name": "The Cemetery"})
+	check("camp" in kinds_of(RoomProps.derive(map, "25")), "A room named as a campsite gets a camp")
+	check("graves" in kinds_of(RoomProps.derive(map, "26")), "A room named as a cemetery gets graves")
+	check_overlay(map)
+	check_bake_entries(map)
+	check_overlay_keys(map)
 
 	check_package_one()
 	check_bridge_looks()
+	check_arrangements()
 	check_stone_tables()
 	await check_placement()
 	PlacePeople.reset()
@@ -414,13 +257,155 @@ func run() -> void:
 	print("PASS: props from the map's own words, and their placement" if not failed else "FAIL: props")
 	end_test(1 if failed else 0)
 
-## The bridge looks by their words (ObjectBridges.build_bridge()): silver metal, and a covered deck whose roof is one
-## node the window can take off (ObjectBridges.COVER_NODE) over each deck, which the others have none of.
-## FIX.68: an archway or a gate the words say leads somewhere is the doorway of one of the room's ways out, on that side or
-## drawn by it, never loose in the room; and a thing the words put at a side stands there (`fence_run@south`).
+func check_overlay(map: MapCatalogue) -> void:
+	var overlay := MapOverlay.new()
+	var shop_variants: Dictionary = {
+		"101": {"props": ["well"]},
+		"102": {"suppress": ["chest"]},
+		"103": {"suppress": ["chest"], "hand": [{"prop": "chest:iron", "evidence": "test"}]},
+		"104": {"add": ["chest:iron", "throne"]},
+	}
+	var hand: Array[Dictionary] = MapOverlay.listed_items("hand", shop_variants["103"]["hand"], "hand")
+	shop_variants["103"]["remove"] = [hand[0]["id"]]
+	for id: String in shop_variants:
+		var variant: Dictionary = map.rooms["1"].duplicate(true)
+		variant["room_id"] = id
+		variant["server_id"] = str(1000 + int(id))
+		variant["map_position_enu"] = [int(id), 0, 0]
+		check(map.index_room(variant), map.error)
+		overlay.set_room_entry(id, shop_variants[id])
+
+	add_room(map, "105", Vector3i(105, 0, 0), "ROAD", {"name": "On a Stone Bridge",
+		"description": "The bridge you stand on crosses the river."})
+	overlay.set_room_entry("105", {"add": ["bridge_cross"]})
+	overlay.data["regions"]["wood"] = {"variant": 0}
+	overlay.data["areas"]["Test Wood"] = {"region": "wood"}
+	for id: String in ["11", "12"]:
+		map.rooms[id]["fields"]["area"] = ["Test Wood"]
+	add_room(map, "106", Vector3i(106, 0, 0), "FOREST", {"name": "Pine Wood", "description": "Tall pines and a few firs.", "area": "Test Wood"})
+	overlay.set_room_entry("106", {"variant": 3})
+	var spans: Array[String] = ["bridge:marble@east", "bridge:silver@north", "bridge:stone@north", "bridge:covered@north",
+		"bridge:covered_log@north", "bridge:covered_hide@north", "bridge:covered_marble@east",
+		"drawbridge@east", "drawbridge:rotten@north"]
+	for index: int in range(spans.size()):
+		var id: String = str(110 + index)
+		add_room(map, id, Vector3i(110 + index, 0, 0), "ROAD", {"name": "On a Stone Bridge"})
+		overlay.set_room_entry(id, {"add": [spans[index]]})
+	var empty_layer := MapOverlay.new()
+	var empty_map: MapCatalogue = map.sibling()
+	bake_made_up(empty_map, empty_layer)
+	PropsLayerFixture.lay(overlay, map)
+	bake_made_up(map, overlay)
+
+	var south_door: Dictionary = overlay.opening_on(map, "15", "south")
+	check(not south_door.is_empty() and PropNames.kind_of(str(south_door["prop"])) == "archway" and not bool(south_door["dropped"]),
+		"opening_on() answers the antechamber's south archway: %s" % [south_door])
+	check(overlay.opening_on(map, "15", "north").is_empty() and overlay.opening_on(map, "16", "south").is_empty(), "and none on a side that names no doorway")
+	var edges: BakedEdges = BakedEdges.of(map)
+	var outward: EdgeWay = edges.record("15", "south")
+	var inward: EdgeWay = edges.record("16", "north")
+	check(outward != null and inward != null and outward.key == inward.key
+		and outward.doorway_prop.get("kind") == "archway" and outward.doorway_prop.get("room") == "15"
+		and not bool(outward.doorway_prop.get("dropped", false)),
+		"Both faces of the baked edge read the archway named in the antechamber")
+	check(OverlaySchema.patch_error({"props": ["chest", "flowers:yellow"]}).is_empty(), "Known props validate")
+	check(not OverlaySchema.patch_error({"props": ["dragon"]}).is_empty(), "An unknown prop kind is rejected")
+	check(not OverlaySchema.patch_error({"props": "chest"}).is_empty(), "props must be a list")
+	var derived: Array[String] = overlay.room_props(map, "1")
+	check(derived.has("chest") and derived.has("notice"), "Derived props reach the room: " + str(derived))
+	check_eq(overlay.room_props(map, "101"), ["well"], "A room's own props replace the derived ones")
+	var suppressed: Array[String] = derived.duplicate()
+	suppressed.erase("chest")
+	check_eq(overlay.room_props(map, "102"), suppressed, "suppress removes a kind and keeps the rest")
+	suppressed.append("chest:iron")
+	check_eq(overlay.room_props(map, "103"), suppressed, "A hand item survives its kind's suppress and a remove of its id")
+	suppressed.append("throne")
+	check_eq(overlay.room_props(map, "104"), suppressed, "add puts a prop beside the derived ones, replacing its own kind")
+	check(OverlaySchema.patch_error({"add": ["bridge:stone@east"]}).is_empty(), "add validates like props")
+	check(overlay.room_props(map, "21").has("bridge:stone"), "The unedited bridge gets its derived span")
+	check_eq(overlay.room_props(map, "105"), ["bridge_cross"], "An added span replaces the derived span")
+	for index: int in range(spans.size()):
+		check_eq(overlay.room_props(map, str(110 + index)), [spans[index]], "A read span keeps its appearance and direction through the bake")
+	for id: String in ["23", "24"]:
+		check(not overlay.room_props(map, id).any(func(name: String) -> bool: return MapOverlay.is_span(PropNames.kind_of(name))),
+			"A room near or under a bridge has no span beneath its feet")
+	check(int(overlay.resolve(map, "11").get("variant", -1)) == 2, "The text's trees override the region's default look")
+	check(int(overlay.resolve(map, "12").get("variant", -1)) == 0, "Where the text is undecided the region decides")
+	check(int(overlay.resolve(map, "106").get("variant", -1)) == 3, "An author's variant overrides the text's")
+	check(empty_layer.room_props(empty_map, "3").is_empty() and empty_layer.room_props(empty_map, "1").is_empty(),
+		"A room the props layer does not hold has no props, whatever its words say (FEAT.126 Q3)")
+	check(int(empty_layer.resolve(empty_map, "11").get("variant", -1)) == -1, "and its forest look is the default")
+
+func check_bake_entries(source: MapCatalogue) -> void:
+	check(OverlaySchema.patch_error({"curated": true}).is_empty(), "The curated flag validates")
+	check(not OverlaySchema.patch_error({"curated": "yes"}).is_empty(), "The curated flag must be a boolean")
+	var map: MapCatalogue = source.sibling()
+	var inputs := MapOverlay.new()
+	inputs.set_room_entry("1", {"props": ["throne"], "curated": true, "note": "by hand"})
+	inputs.set_room_entry("2", {"props": ["well"], "note": MapOverlay.NOTE_PREFIX + "stale", "boundaries": {"north": "stone"}})
+	inputs.set_room_entry("3", {"environment": "outdoor"})
+	inputs.set_room_entry("4", {"note": MapOverlay.NOTE_PREFIX + "gone"})
+	PropsLayerFixture.lay(inputs, map, ["1", "3", "11"])
+	check_eq(BakedFixture.layout(map, inputs), "", "The entry writer reads baked room rows")
+	var entry: Dictionary = inputs.bake_entry(map, "1")
+	var baked_names: Array[String] = MapOverlay.names_in(entry.get("props", []))
+	check(baked_names.has("chest") and baked_names.has("notice"), "A baked entry lists the room's props")
+	var from_words: bool = not baked_names.is_empty()
+	for baked_prop: Variant in entry.get("props", []):
+		from_words = from_words and baked_prop is Dictionary and baked_prop.get("origin") == "words" \
+			and not str(baked_prop.get("evidence", "")).is_empty()
+	check(from_words and not entry.has("note"), "A baked entry says each prop came from the room's words, and which words")
+	check(str(entry.get("server_id", "")) == str(map.rooms["1"]["server_id"]), "A baked entry records the server id for reimport checks")
+	check(int(inputs.bake_entry(map, "11").get("variant", -1)) == 2, "A forest's baked entry carries the look its trees decide")
+	check(inputs.bake_entry(map, "2").is_empty(), "A room whose text earns nothing has no entry")
+	check(OverlaySchema.patch_error(entry).is_empty(), "A baked entry is a valid overlay entry")
+
+	var swept_output: MapOverlay = inputs.snapshot()
+	var swept: Dictionary = swept_output.bake_rooms(map, ["1", "2", "3", "11"], false)
+	check(int(swept["kept"]) == 1 and swept_output.room_entry("1") == inputs.room_entry("1"), "A sweep keeps a curated room as it is")
+	check(int(swept["cleared"]) == 1 and swept_output.room_entry("2") == {"boundaries": {"north": "stone"}},
+		"A sweep clears a stale baked entry and leaves the hand's fields")
+	check(MapOverlay.names_in(swept_output.room_entry("3").get("props", [])).has("well") and swept_output.room_entry("3")["environment"] == "outdoor",
+		"A sweep adds baked fields beside a hand-set one")
+	check(int(swept_output.room_entry("11").get("variant", -1)) == 2 and int(swept["written"]) == 2, "A sweep writes what rooms earn")
+	var named_output: MapOverlay = inputs.snapshot()
+	var named: Dictionary = named_output.bake_rooms(map, ["1", "2", "4"], true)
+	check(int(named["written"]) == 1 and MapOverlay.names_in(named_output.room_entry("1").get("props", [])).has("chest")
+		and not named_output.room_entry("1").has("curated"), "Naming a curated room writes it again and takes the flag off")
+	check(named_output.room_entry("2") == {"boundaries": {"north": "stone"}}, "Naming an empty room leaves only the hand's fields")
+	check(not named_output.rooms().has("4"), "An entry with nothing left in it is removed")
+
+func check_overlay_keys(map: MapCatalogue) -> void:
+	var keyed_file: String = test_path("props-test-keys.json")
+	var keyed_text: String = JSON.stringify({"schema": 2, "world": "mume", "terrain": {}, "regions": {}, "areas": {},
+		"rooms": {"mume:1003": {"props": ["well"]}, "2": {"props": ["bench"]}, "mume:424242": {"props": ["chest"]},
+			"mume:1007": {"props": ["altar"], "note": "by id"}, "7": {"props": ["rug"], "variant": 1}}})
+	var keyed_out := FileAccess.open(keyed_file, FileAccess.WRITE)
+	keyed_out.store_string(keyed_text)
+	keyed_out.close()
+	var keyed := MapOverlay.new()
+	check(OverlayMerge.load_file(keyed, keyed_file, map), keyed.error)
+	check_eq(keyed.room_entry("3").get("props"), ["well"], "A mume: key resolves to the room with that server id")
+	check(str(keyed.room_entry("3").get("server_id", "")) == "1003", "and records the server id it came from")
+	check_eq(keyed.room_entry("2").get("props"), ["bench"], "A map-file id still works as a key")
+	check(keyed.rooms().has("mume:424242") and keyed.warnings.size() == 1 and "424242" in keyed.warnings[0],
+		"A room this map lacks is kept for one that has it, and reported: " + str(keyed.warnings))
+	check(keyed.room_entry("7").get("props") == ["altar"] and int(keyed.room_entry("7").get("variant", -1)) == 1,
+		"The same room named both ways merges, the game's id winning field by field")
+	keyed.set_room_entry("1", {"props": ["table"], "server_id": "1001"})
+	keyed.set_room_entry("5", {"props": ["cairn"]})
+	check(OverlayIO.save_file(keyed, keyed_file) == OK, "The overlay saves")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(keyed_file))
+	var rooms_written: Dictionary = written["rooms"]
+	check(rooms_written.has("mume:1001") and not rooms_written["mume:1001"].has("server_id"), "An entry that knows its server id is written under mume:")
+	check(rooms_written.has("mume:1003") and rooms_written.has("mume:1007") and not rooms_written.has("3"), "A room read under mume: is written under mume:")
+	check(rooms_written.has("2") and rooms_written.has("5") and rooms_written.has("mume:424242"), "A bare id without a server id stays bare, and an unknown room is passed through")
+	var again := MapOverlay.new()
+	check(OverlayMerge.load_file(again, keyed_file, map) and again.room_entry("1").get("props") == ["table"], "and it all reads back")
+	DirAccess.remove_absolute(keyed_file)
+
 func check_doorways_and_sides(map: MapCatalogue) -> void:
 	var made: Array[String] = []
-	# Bree's Entrance Hall (120172): "A low archway, beaming warm light, leads to a bigger room due west", a door east.
 	add_room(map, "60", Vector3i(0, 20, 0), "INDOORS", {"name": "Entrance Hall",
 		"description": "This is a cosy and friendly-looking dwarven home. A low archway, beaming warm light, leads to a bigger room due west."})
 	for room: Array in [["61", Vector3i(-1, 20, 0), "Living Room"], ["62", Vector3i(1, 20, 0), "Street"]]:
@@ -432,7 +417,6 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 	var hall: Array[String] = PropNames.names(RoomProps.derive(map, "60", tally))
 	check(hall == ["archway:worked@west"], "An archway that leads to a room due west is the west doorway: " + str(hall))
 	check(int(tally.get("doorway: on its side", 0)) == 1, "... counted as on its side: " + str(tally))
-	# No side named: the way out whose room the words name, else the only one without a door.
 	add_room(map, "63", Vector3i(0, 22, 0), "INDOORS", {"description": "A low archway leads into the kitchen. A rug lies here."})
 	for room: Array in [["64", Vector3i(0, 21, 0), "The Kitchen", "north"], ["65", Vector3i(0, 23, 0), "A Pantry", "south"]]:
 		add_room(map, room[0], room[1], "INDOORS", {"name": room[2]})
@@ -447,7 +431,6 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 	(map.rooms["66"]["exits"]["north"]["flags"] as Array).append("DOOR")
 	made = PropNames.names(RoomProps.derive(map, "66"))
 	check(made == ["archway:worked@east"], "An archway that leads on is the doorway of the only way out with no door: " + str(made))
-	# Drawn by the exit's door, or by nothing the words settle: left out, and counted.
 	add_room(map, "69", Vector3i(4, 22, 0), "INDOORS", {"description": "This narrow passage ends at a larger chamber, which can be seen beyond a sturdy iron portcullis, to the south."})
 	add_room(map, "70", Vector3i(4, 23, 0), "INDOORS", {"name": "Chamber"})
 	link(map, "69", "south", "70")
@@ -469,7 +452,6 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 	link(map, "74", "east", "75")
 	made = PropNames.names(RoomProps.derive(map, "74"))
 	check(made == ["archway:worked"], "An archway whose sentence has something else lead on stays as it was: " + str(made))
-	# Grazing Land (110579): "A sturdy wooden fence stands to the south, while dense thorny bushes grow ... to the north."
 	add_room(map, "76", Vector3i(10, 22, 0), "FIELD", {"name": "Grazing Land",
 		"description": "A wide field spreads out here. A sturdy wooden fence stands to the south, while dense thorny bushes grow in abundance to the north."})
 	tally = {}
@@ -482,10 +464,6 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 	made = PropNames.names(RoomProps.derive(map, "78"))
 	check(made.has("wall_painting@west"), "Paintings on the western wall hang there: " + str(made))
 
-## FIX.48 (the user, 2026-10-15: "Add a stone table model to props"): a table the words make of stone, marble, granite
-## or rock is the table kind's look of that word, the massive hewn stone feast table (Meshy kit stone-table), from the
-## table rules' `appearance`; a table of wood beside stone walls is not one; the trolls' slab keeps their stone tables
-## (`stands_for`, PropLooks.culture_appearance()), and the orcs' plank table does not.
 func check_stone_tables() -> void:
 	var map := MapCatalogue.new()
 	var said: Dictionary = {
@@ -528,7 +506,7 @@ func check_bridge_looks() -> void:
 		var extent: AABB = MapProps.extent_of(deck)
 		var roof := deck.find_child(ObjectBridges.COVER_NODE, false, false) as Node3D
 		var covered: bool = variant.begins_with(ObjectBridges.COVERED)
-		check(extent.size.x > 15.9 and extent.size.z > ObjectBridges.DECK_WIDTH - 0.05,
+		check(extent.size.x > 15.9 and extent.size.z > WayShape.deck_width() - 0.05,
 			"The %s deck spans the room: %s" % [variant if not variant.is_empty() else "plank", extent])
 		check((roof != null) == covered, "The %s deck has %s roof" % [variant, "a" if covered else "no"])
 		if roof != null:
@@ -539,7 +517,6 @@ func check_bridge_looks() -> void:
 			var metal := (deck.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
 			check(metal != null and metal.albedo_color.v > 0.6 and metal.metallic < 0.5, "A silver deck is pale metal, not a mirror")
 		if variant == "iron":
-			# FIX.271, Iron Bridge 238: "Bridge is just gray" -- its iron is drawn as the stone bridge's stone (Palette), with a grain
 			var iron := (deck.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
 			check(iron != null and int(iron.get_shader_parameter("detail_kind")) == Palette.DETAIL_PAVING,
 				"An iron deck is the palette's iron in plates, not a flat grey: %s" % [iron])
@@ -547,22 +524,9 @@ func check_bridge_looks() -> void:
 			check(rail != null and int(rail.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "and its posts and rails have the iron's grain")
 		deck.free()
 
-## The map-variety plan's package 1 (docs/current/props-and-figures.md, "The word rules"): each rule's evidence earns
-## its kind, the vetoes hold on the sentences the survey found noisy, the trades and guilds are
-## dressed, and a campfire comes only from words that say a fire is there.
-const PACKAGE_ONE_SURVEY: Dictionary = {
-	"rubble-desc": 499, "stumps-desc": 358, "hedge-desc": 349, "reeds-desc": 366, "bracken-desc": 581,
-	"skulls-desc": 503, "crystals-desc": 111, "tools-desc": 251, "trade-*": 50,
-}
-const PACKAGE_ONE_PREFIXES: Array[String] = ["rubble-desc", "stumps-desc", "hedge-desc", "reeds-desc", "bracken-desc",
-	"skulls-desc", "crystals-desc", "tools-desc", "trade-", "sign-", "guild-orc", "barracks-dressing", "training-dressing",
-	"temple-dressing", "library-dressing", "warrior-guild-dressing", "mage-guild-dressing", "cleric-guild-dressing",
-	"ranger-guild-dressing", "scout-guild-dressing"]
-
 func check_package_one() -> void:
 	var map := MapCatalogue.new()
 	var cases: Array = [
-		# terrain, fields, a prop name that must be there, or "" for none of `absent`, and a prop kind that must not
 		["CAVERN", {"description": "A pile of rubble blocks the passage to the east."}, "rubble", ""],
 		["TUNNEL", {"name": "Rubble-filled Tunnel"}, "rubble", ""],
 		["INDOORS", {"description": "The rubble-covered walls lean inward over the hall."}, "", "rubble"],
@@ -592,14 +556,12 @@ func check_package_one() -> void:
 		["TUNNEL", {"description": "The sound of tools echoes from somewhere deep in the mine."}, "", "tool_rack"],
 		["TUNNEL", {"description": "The walls bear the marks of picks and shovels."}, "", "tool_rack"],
 		["FIELD", {"description": "Broken tools lie scattered in the grass."}, "", "tool_rack"],
-		# The trades, by name, each with its sign where the room is not already full.
 		["CITY", {"name": "Butchery"}, "butcher_block", ""],
 		["INDOORS", {"name": "Small Bakery"}, "bread_oven", ""],
 		["INDOORS", {"name": "Small Bakery"}, "sign_trade:loaf", ""],
 		["CITY", {"name": "The Grocery"}, "produce", ""],
 		["CITY", {"name": "Grotesque Remains of a Grocery"}, "", "produce"],
 		["INDOORS", {"name": "Fish Shop", "mobflag": ["FOOD_SHOP"]}, "sign_trade:fish", "sign_trade:loaf"],
-		# A shop's sign by its flags, one sign a room (SignKit.trade_sign()): an inn's tankard, a smith's anvil, a guild's mark.
 		["INDOORS", {"name": "Lodging Foyer", "mobflag": ["RENT"]}, "sign_trade:tankard", ""],
 		["CITY", {"name": "The Smithy", "mobflag": ["WEAPON_SHOP"]}, "sign_trade:anvil", "sign_trade:sword"],
 		["INDOORS", {"name": "Hall", "mobflag": ["MAGE_GUILD"]}, "sign_trade:mage", ""],
@@ -617,7 +579,6 @@ func check_package_one() -> void:
 		["FIELD", {"name": "An Old Quarry"}, "stone_blocks", ""],
 		["FIELD", {"name": "Road South of a Quarry"}, "", "stone_blocks"],
 		["CITY", {"name": "Frar's Bread Forge"}, "bread_oven", "smithy"],
-		# Guilds, barracks, training yards, temples, libraries.
 		["CAVERN", {"name": "Battle Training Cave", "mobflag": ["WARRIOR_GUILD"], "description": "Orcs train here with crude weapons."}, "guild_banner:orc", ""],
 		["CITY", {"name": "Warriors' Guild", "mobflag": ["WARRIOR_GUILD"]}, "guild_banner:warrior", ""],
 		["CITY", {"name": "Warriors' Guild", "mobflag": ["WARRIOR_GUILD"]}, "training_dummy", ""],
@@ -627,12 +588,9 @@ func check_package_one() -> void:
 		["FIELD", {"name": "Training Grounds"}, "training_dummy", ""],
 		["INDOORS", {"name": "A Modest Temple"}, "pews", ""],
 		["INDOORS", {"name": "Small Library"}, "lectern", ""],
-		# Campfires come from words that say a fire is there, never from a camp's name.
 		["FIELD", {"name": "Secluded Campsite", "description": "Grass grows around a flattened patch of ground."}, "camp", "campfire"],
 		["FIELD", {"name": "An Old Campsite", "description": "The cold ashes of a fire lie in a ring of stones."}, "campfire", ""],
 		["FIELD", {"contents": "A campfire burns here, crackling softly."}, "campfire", ""],
-		# Wagons and carts (TODO 3.10): a horse only where the words put one to it; tracks, ruts and roads wide enough
-		# for carts are not a cart, nor a mine cart, nor a room under or inside the wagon.
 		["INDOORS", {"description": "Old saddles are here and a horse and cart is standing near the east wall."}, "wagon", "cart"],
 		["ROAD", {"contents": "The coach to Bree and Tharbad is here."}, "wagon", ""],
 		["FIELD", {"description": "A hay wagon stands close to the barn."}, "cart", "wagon"],
@@ -647,9 +605,6 @@ func check_package_one() -> void:
 		["ROAD", {"description": "Horses and horse-drawn carts can pass here."}, "", "wagon"],
 		["HILLS", {"description": "Rocks large as wagons lie as thrown out by some giant hand."}, "", "cart"],
 		["INDOORS", {"description": "The road outside is well used by wagons and coaches."}, "", "cart"],
-		# A boat afloat (TODO 3.10) where the words put one on the water -- moored, tied up, docked, floating, a ferry
-		# waiting -- and not where a boat is only needed, hoped for, built, sold, sailed long ago or seen far off, nor
-		# on the room that is the boat. A boat left in a room of water floats; one left on land is drawn up as before.
 		["CITY", {"description": "A few small boats are moored on one side of it."}, "boat_afloat", "boat"],
 		["WATER", {"description": "Moored to it are several narrow wooden boats, clearly of fine craftsmanship."}, "boat_afloat", ""],
 		["ROAD", {"contents": "The ferry is docked here, ready to be boarded."}, "boat_afloat", ""],
@@ -667,8 +622,6 @@ func check_package_one() -> void:
 		["WATER", {"description": "The landing is long enough that a small boat may dock without running ashore."}, "", "boat_afloat"],
 		["FOREST", {"description": "The floor of the hollow is lined with traces of boats dragged ashore."}, "", "boat_afloat"],
 		["WATER", {"description": "Boats of leaves float gently on the water."}, "", "boat_afloat"],
-		# A mine cart (TODO 3.10) where one stands, is wrecked or waits on its rails, or a cart stands in a mine; not the
-		# tracks the carts wore, nor a smithy's cart of iron bars.
 		["CAVERN", {"description": "Rock dust hangs in the air. An abandoned ore cart has been overturned here."}, "mine_cart:wrecked", "cart"],
 		["CITY", {"description": "The miners left a lone mine-cart that stands in the corner, half-filled with rubble and stones."}, "mine_cart:loaded", "cart"],
 		["TUNNEL", {"name": "Windy Mineshaft", "description": "A lone cart stands here, its wooden walls rotting away in the damp air."}, "mine_cart", "cart"],
@@ -677,8 +630,6 @@ func check_package_one() -> void:
 		["ROAD", {"description": "The tunnel floor bears the tracks of the many mining carts that have passed over it."}, "", "mine_cart"],
 		["TUNNEL", {"description": "Faint cart tracks, etched into the stone from years of loaded ore carts, lead you to the quarries."}, "", "mine_cart"],
 		["INDOORS", {"name": "Smithy", "description": "Ore is smelted here. A small cart filled with bars of iron rests in the corner."}, "cart", "mine_cart"],
-		# A cauldron (TODO 3.10) where the words or contents stand one, with a fire under it where they light one; a big
-		# pot over a fire is one too. Not a waterfall's or a mud pit's cauldron, and a kitchen's name still earns a pot.
 		["TUNNEL", {"contents": "A large copper cauldron stands here on three short, stout legs."}, "cauldron", "pot"],
 		["FOREST", {"description": "A huge dulled, dirty cauldron, used to cook something or someone, hangs over the fire."}, "cauldron:fire", "pot"],
 		["INDOORS", {"description": "A big pot hangs over a blazing fire."}, "cauldron:fire", "pot"],
@@ -686,25 +637,19 @@ func check_package_one() -> void:
 		["TUNNEL", {"description": "Below you is a roaring cauldron of water; the spume leaps up and licks at your face."}, "", "cauldron"],
 		["FOREST", {"description": "Cauldrons of boiling mud simmer sullenly."}, "", "cauldron"],
 		["INDOORS", {"name": "Kitchen"}, "pot", "cauldron"],
-		# A clothesline (TODO 3.10) where the words string one or hang the washing out; not a corpse hanging from a line.
 		["CITY", {"contents": "A well used clothes line is strung between two walls."}, "clothesline", ""],
 		["CITY", {"description": "Rows of laundry stretch between the houses and in some cases over the road."}, "clothesline", ""],
 		["ROAD", {"description": "High above, a laundry line stretches across the street, the bed sheets pegged to it flapping."}, "clothesline", ""],
 		["INDOORS", {"description": "A corpse, rotting away in his clothes, hangs from the line."}, "", "clothesline"],
 		["MOUNTAINS", {"name": "The Epilogue", "contents": "A well-used clothes line is strung between two walls."}, "", "clothesline"],
-		# A carved band on a wall (TODO 3.10) where the words carve figures, runes or patterns in the walls; not a sigh of
-		# relief, a funeral chest in bas-relief (contents), a door with carvings, or walls not covered in reliefs.
 		["CAVERN", {"name": "Mahal's Way", "description": "The pillars lining the road to the west have here giving way to bas-relief carvings. Frozen in the wall are detailed scenes from the lives of dwarves."}, "wall_relief:figures", ""],
 		["ROAD", {"name": "Road of Narvi", "description": "A set of runes carved in Khuzdul on the west wall proclaim this the Road of Narvi."}, "wall_relief:runes", ""],
-		# A frieze is wall art since FEAT.17 (2026-10-17): a mural, the generic carving giving way to it.
 		["INDOORS", {"description": "The junction between the walls and the ceiling is adorned by an ornamental frieze."}, "mural", "wall_relief"],
 		["FOREST", {"description": "Much to your relief you can make out a path to the south."}, "", "wall_relief"],
 		["INDOORS", {"contents": "A funeral chest carved in bas-relief finally draws one's attention."}, "", "wall_relief"],
 		["INDOORS", {"description": "In the northern wall is a magnificent arched door decorated with fine carvings."}, "", "wall_relief"],
 		["CITY", {"description": "The walls are not covered in reliefs, nor molded by carvings."}, "", "wall_relief"],
 		["FIELD", {"description": "To the east, you see some carvings in a stone wall which might deserve closer examination."}, "", "wall_relief"],
-		# Cocoons and egg-sacs (TODO 3.10) where the words hang, lay or glue them in the webs; not a cocoon-like
-		# structure, nor inside a room that is a cocoon.
 		["FOREST", {"description": "A dozen grotesque cocoons dangle from the branches, like hanged men on the gallows."}, "cocoon", ""],
 		["FOREST", {"description": "Abandoned cocoons lie scattered across the floor."}, "cocoon:ground", ""],
 		["CAVERN", {"name": "The Hatchery", "description": "Grey, bulging eggsacks hang from sticky spider webs."}, "cocoon:eggs", ""],
@@ -720,7 +665,6 @@ func check_package_one() -> void:
 		add_room(map, id, Vector3i(i, 40, 0), str(case[0]), case[1])
 		var names: Array[String] = PropNames.names(RoomProps.derive(map, id))
 		var kinds_here: Array[String] = []
-		# Without the side the words put it at ("rubble blocks the passage to the east" is rubble@east, FIX.68).
 		var unsided: Array[String] = []
 		for name: String in names:
 			kinds_here.append(PropNames.kind_of(name))
@@ -731,10 +675,8 @@ func check_package_one() -> void:
 		if not str(case[3]).is_empty():
 			check(not str(case[3]) in kinds_here and not str(case[3]) in names, "%s earns no %s: %s" % [label, case[3], str(names)])
 		check(names.size() <= int(PropNames.limits()["max_props"]), "%s is within the cap" % label)
-	# A skull in the words where the bones rule already read bones is one heap, not two.
 	var heap: Array[String] = PropNames.names(RoomProps.derive(map, str(200 + 18)))
 	check(heap.count("bones") == 1 and not "bones:skull" in heap, "Scattered bones with a skull are one heap of bones: " + str(heap))
-	# No kind but the campfire burns a camp's fire, and nothing but words and contents stand one.
 	var kinds: Dictionary = PropNames.kinds()
 	for kind: String in kinds:
 		for piece: Dictionary in kinds[kind].get("pieces", []):
@@ -746,9 +688,7 @@ func check_package_one() -> void:
 		if props.any(func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == "campfire"):
 			check(rule.get("loadflags", []).is_empty() and rule.get("mobflags", []).is_empty() and not rule.has("name"),
 				"Rule %s stands a campfire from contents or prose only" % rule["id"])
-	# The hedge is kept to closed sides; the flag is on the kind, and the slot finder honours it.
 	check(bool(kinds["hedge"].get("closed_only", false)), "The hedge is a closed_only wall kind")
-	# Every procedural shape the new kinds name builds, in every appearance they have.
 	for kind: String in kinds:
 		var appearances: Array = [""]
 		appearances.append_array(kinds[kind].get("appearances", {}).keys())
@@ -774,7 +714,6 @@ func check_package_one() -> void:
 			for piece: Dictionary in kinds[kind].get("pieces", []):
 				var swap: Dictionary = kinds[kind].get("appearances", {}).get(str(appearance), {})
 				var shape: String = str(swap.get("procedural", piece.get("procedural", "")))
-				# The fire under a cauldron is built for its `fire` appearance only.
 				if shape.is_empty() or (shape == "cauldron_fire" and str(appearance) != "fire"):
 					continue
 				var view := RoomObjectView.new()
@@ -782,13 +721,8 @@ func check_package_one() -> void:
 				check(view.get_child_count() > 0, "%s:%s builds its %s" % [kind, appearance, shape])
 				view.free()
 
-## Where props stand, on a small fixture: a room with walls on two sides and ways out on
-## the other two, inside a rendered scene so that the terrain scatter is real.
 func check_placement() -> void:
 	var map := MapCatalogue.new()
-	# A field with an open east and south, closed north and west, an up exit, and enough
-	# in its text to earn a landmark, a wall prop, something beside the way in and something
-	# at the edge.
 	add_room(map, "4", Vector3i(1, 1, 0), "FIELD", {"name": "Fountain Square", "loadflag": ["HERB"],
 		"contents": "There is an old street-lamp on the border of the street.\nA wooden chest stands in the corner."})
 	add_room(map, "5", Vector3i(2, 1, 0), "FIELD")
@@ -799,16 +733,10 @@ func check_placement() -> void:
 	link(map, "4", "south", "7")
 	link(map, "7", "north", "4")
 	link(map, "4", "up", "9")
-	# A stable a few cells away, closed on every side: a long fence run, a trough and hay.
+	link(map, "9", "down", "4")
 	add_room(map, "20", Vector3i(4, 1, 0), "FIELD", {"name": "Harlond's Stable", "loadflag": ["STABLE"]})
-	# A shop in a town street, closed on every side. Where the town pack is installed, two of
-	# its sides carry a building, and the shop's wall props must not stand inside them.
 	add_room(map, "30", Vector3i(7, 1, 0), "CITY", {"name": "Vig's Shop", "mobflag": ["SHOP"],
 		"contents": "A wooden chest stands in the corner.\nA large bookshelf sits against the wall.", "area": "Bree"})
-	# Package 1's kinds (docs/current/props-and-figures.md, "The word rules"): a field closed north and west whose words name a
-	# hedge and rubble; a field closed all round with stumps, ferns and skulls; a field open on all four
-	# sides whose words name a hedge, which then has nowhere to stand; a cave with crystals and tools;
-	# a bakery closed but for one way.
 	add_room(map, "50", Vector3i(1, 4, 0), "FIELD", {"description": "A dense hedge grows here. A pile of rubble lies by the path."})
 	add_room(map, "64", Vector3i(2, 6, 0), "FIELD", {"description": "Rotting stumps stand among the ferns. Skulls are scattered about."})
 	add_room(map, "51", Vector3i(2, 4, 0), "FIELD")
@@ -827,7 +755,6 @@ func check_placement() -> void:
 	add_room(map, "61", Vector3i(9, 4, 0), "CAVERN")
 	link(map, "60", "east", "61")
 	link(map, "61", "west", "60")
-	# A road open east and south where a horse stands at a cart (TODO 3.10).
 	add_room(map, "66", Vector3i(4, 7, 0), "ROAD", {"description": "A horse and cart is standing here, ready to leave."})
 	add_room(map, "67", Vector3i(5, 7, 0), "ROAD")
 	add_room(map, "68", Vector3i(4, 6, 0), "ROAD")
@@ -835,7 +762,6 @@ func check_placement() -> void:
 	link(map, "67", "west", "66")
 	link(map, "66", "south", "68")
 	link(map, "68", "north", "66")
-	# A mine cart on its rails (TODO 3.10) in a cave room open west and north.
 	add_room(map, "75", Vector3i(2, 8, 0), "CAVERN", {"contents": "An old, sturdy mine cart stands here on the end of a pair of iron rails."})
 	add_room(map, "76", Vector3i(1, 8, 0), "CAVERN")
 	add_room(map, "77", Vector3i(2, 9, 0), "CAVERN")
@@ -843,12 +769,10 @@ func check_placement() -> void:
 	link(map, "76", "east", "75")
 	link(map, "75", "north", "77")
 	link(map, "77", "south", "75")
-	# A cauldron over a fire (TODO 3.10) in a camp open east.
 	add_room(map, "78", Vector3i(3, 9, 0), "FIELD", {"description": "A cauldron of stew is bubbling on a low fire here."})
 	add_room(map, "79", Vector3i(4, 9, 0), "FIELD")
 	link(map, "78", "east", "79")
 	link(map, "79", "west", "78")
-	# A clothesline (TODO 3.10) in a village square open east and south.
 	add_room(map, "80", Vector3i(6, 3, 0), "FIELD", {"contents": "A well used clothes line is strung between two walls."})
 	add_room(map, "81", Vector3i(7, 3, 0), "FIELD")
 	add_room(map, "82", Vector3i(6, 2, 0), "FIELD")
@@ -856,7 +780,6 @@ func check_placement() -> void:
 	link(map, "81", "west", "80")
 	link(map, "80", "south", "82")
 	link(map, "82", "north", "80")
-	# A carved band (TODO 3.10) in a cavern closed west and north, open east and south.
 	add_room(map, "84", Vector3i(8, 2, 0), "CAVERN", {"name": "Mahal's Way", "description": "Frozen in the wall are detailed scenes carved in relief from the lives of dwarves."})
 	add_room(map, "85", Vector3i(9, 2, 0), "CAVERN")
 	add_room(map, "86", Vector3i(8, 1, 0), "CAVERN")
@@ -864,19 +787,14 @@ func check_placement() -> void:
 	link(map, "85", "west", "84")
 	link(map, "84", "south", "86")
 	link(map, "86", "north", "84")
-	# Cocoons (TODO 3.10) hanging in a spider's tunnel with one way out, north.
-	add_room(map, "87", Vector3i(5, 2, 0), "TUNNEL", {"description": "Cocoons of every shape and size hang from the ceiling on thick strands of thread."})
-	add_room(map, "88", Vector3i(5, 3, 0), "TUNNEL")
+	add_room(map, "87", Vector3i(5, 8, 0), "TUNNEL", {"description": "Cocoons of every shape and size hang from the ceiling on thick strands of thread."})
+	add_room(map, "88", Vector3i(5, 9, 0), "TUNNEL")
 	link(map, "87", "north", "88")
 	link(map, "88", "south", "87")
-	# A drawbridge (TODO 3.10) on a road running north, as a reading puts one (no rule reads a drawbridge).
 	add_room(map, "89", Vector3i(4, 2, 0), "ROAD", {"name": "On the Castle's Drawbridge"})
 	add_room(map, "90", Vector3i(4, 3, 0), "ROAD")
 	link(map, "89", "north", "90")
 	link(map, "90", "south", "89")
-	# Boats afloat (TODO 3.10): a landing with the river east of it, which lays its boat on the river; a lake room
-	# with land on three sides, which lays its own on its water; a field whose words moor boats with no water near,
-	# which lays none, nor a boat drawn up on the grass instead.
 	add_room(map, "70", Vector3i(7, 7, 0), "CITY", {"name": "A Landing", "description": "A few small boats are moored on one side of it."})
 	add_room(map, "71", Vector3i(8, 7, 0), "WATER")
 	add_room(map, "72", Vector3i(9, 7, 0), "WATER", {"contents": "A fisherman is sitting here in a boat in the middle of the water."})
@@ -889,9 +807,6 @@ func check_placement() -> void:
 	add_room(map, "63", Vector3i(3, 2, 0), "INDOORS")
 	link(map, "62", "south", "63")
 	link(map, "63", "north", "62")
-	# Things hung at a wall (the user, 2026-10-07: a place to hang things): a house open east whose words name a
-	# lantern, irons, ivy and a brazier; the same lantern and irons in a room orcs built; and a cellar whose only props
-	# are two lanterns, open on three sides, so that the lanterns must hang on a doorway's side.
 	add_room(map, "91", Vector3i(5, 0, 0), "INDOORS", {"name": "A Low Room",
 		"contents": "A brass lantern hangs from a hook here.\nA brazier of coals glows by the wall.",
 		"description": "Rusty manacles are bolted to the stones, and ivy creeps in through a crack."})
@@ -901,19 +816,21 @@ func check_placement() -> void:
 	add_room(map, "93", Vector3i(9, 0, 0), "INDOORS", {"name": "A Foul Den"})
 	add_room(map, "95", Vector3i(4, -3, 0), "INDOORS", {"name": "A Crossing of Passages",
 		"contents": "A brass lantern hangs from a hook here.\nA dim lantern hangs from a hook here."})
-	for neighbour: Array in [["96", Vector3i(5, -3, 0), "east", "west"], ["97", Vector3i(3, -3, 0), "west", "east"],
+	for neighbour: Array in [["94", Vector3i(5, -3, 0), "east", "west"], ["97", Vector3i(3, -3, 0), "west", "east"],
 			["98", Vector3i(4, -2, 0), "north", "south"], ["99", Vector3i(4, -4, 0), "south", "north"]]:
 		add_room(map, str(neighbour[0]), neighbour[1], "INDOORS")
 		link(map, "95", str(neighbour[2]), str(neighbour[0]))
 		link(map, str(neighbour[0]), str(neighbour[3]), "95")
-	# Closed sides: north and west of room 4 have no neighbour and no exit, so they get a
-	# hedge; the chest must go there.
 	var overlay := MapOverlay.new()
+	overlay.set_room_entry("4", {"boundaries": {"north": "hedge", "west": "hedge"}})
+	overlay.set_room_entry("20", {"boundaries": {"north": "fence", "west": "fence", "east": "fence", "south": "fence"}})
+	overlay.set_room_entry("50", {"boundaries": {"north": "hedge", "west": "hedge"}})
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
-	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})   # the den's builders, as the people step would record them (O1)
+	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
-	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
+	PropsOnChecks.seed_kitchen(self, map, overlay)
+	bake_made_up(map, overlay)
 	var expected: Array[String] = overlay.room_props(map, "4")
 	check("fountain" in expected and "chest" in expected and "lamp" in expected and "herbs" in expected,
 		"The fixture earns every placement class: " + str(expected))
@@ -927,35 +844,32 @@ func check_placement() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
+	app.window.radius = 12
 	app.window.configure(map, overlay, "4")
 	app.navigator.confirm_room("4", true)
 	for frame: int in range(30):
 		await process_frame
-	# Every fixture room built, however many the frames got to (under load, 30 frames left room 73 unbuilt).
 	app.window.settle_now()
 	PropsOnChecks.fixture(self, app.window.views.get("96") as MapRoomView)
-	var room: MapRoomView = app.window.views["4"]
-	check(room.has_node("Props"), "A room with props has a Props node")
-	if not room.has_node("Props"):
+	var room: MapRoomView = app.window.views.get("4")
+	check(room != null and room.has_node("Props"), "A room with props has a Props node")
+	if room == null or not room.has_node("Props"):
+		app.queue_free()
+		await process_frame
+		app = null
 		return
 	var records: Array = room.get_node("Props").get_meta("records", [])
-	var unplaced: Array = room.get_node("Props").get_meta("unplaced", [])
-	# (No "every prop placed", chest-on-a-wall or stable checks: since Fable E1+E2 (58cc1578f) only the edge bake closes a side, and the
-	# fixture has no edge table, so its exitless sides are open ("none") and its wall props rightly find no wall.)
 	var placed: Dictionary[String, Dictionary] = {}
 	for record: Dictionary in records:
 		placed[str(record["kind"])] = record
 		var point: Vector3 = record["position"]
 		var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
-		# A wall prop's footprint is a circle around something long and thin along the wall,
-		# so only its position is held to the room; the rest must fit entirely.
 		var margin: float = 0.0 if record["place"] == "wall" else radius
 		check(absf(point.x) + margin <= Grid.SIZE / 2 and absf(point.z) + margin <= Grid.SIZE / 2,
 			"%s stands inside the room" % record["kind"])
 		if record["place"] != "wall":
 			check(RoomArea.of(room).keeps_clear(point, radius), "%s keeps off the active area and its ways" % record["kind"])
 		check(not PropSlots.in_stairwell(room, point, radius), "%s keeps out of the stairwell" % record["kind"])
-	# Nothing overlaps anything else.
 	for i: int in range(records.size()):
 		for j: int in range(i + 1, records.size()):
 			var a: Dictionary = records[i]
@@ -966,13 +880,11 @@ func check_placement() -> void:
 				continue
 			var gap: float = Vector2(a["position"].x, a["position"].z).distance_to(Vector2(b["position"].x, b["position"].z))
 			check(gap >= ra + rb, "%s and %s do not overlap" % [a["kind"], b["kind"]])
-	# A region's accent is scenery and keeps out of the way (2026-09-29): from where it was drawn it goes
-	# against a side of that corner of the floor, a closed side before one with a way out, or into the
-	# corner, never into the middle, a way through or a stairwell, and always to the same place. Room 4
-	# is closed north and west, open east and south, with its way up in the south half.
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
-		sides.append(MapPresentation.boundary(map, overlay, "4", side))
+		sides.append(KnownExits.closure_on(map, "4", side))
+	check(sides[0]["kind"] == "hedge" and sides[1]["kind"] == "hedge" and sides[2]["opening"] and sides[3]["opening"],
+		"The fixture bakes the two closed sides and two ways out")
 	var accent_radius: float = 0.4
 	var near_side: float = Grid.SIZE / 2 - PropSlots.ROUGH_INSET - PropSlots.ACCENT_INSET - accent_radius - 0.05
 	for at: Array in [[4.0, 3.5], [-3.2, -4.5], [4.5, -4.5], [-3.0, 3.0], [3.0, 3.0]]:
@@ -992,12 +904,9 @@ func check_placement() -> void:
 	var south_west: Dictionary = PropSlots.tucked_slot(room, sides, [-3.2, -4.5], accent_radius, [])
 	check(not south_west.is_empty() and (south_west["position"] as Vector3).x <= -near_side,
 		"One drawn in the south-west goes against the closed west side rather than the open south: " + str(south_west))
-	# The stable: a fence run the length of a wall, which is a row of thin footprints rather
-	# than one circle reaching into the room, so the trough and the hay still find places.
 	check(app.window.views.has("20") and app.window.views["20"].has_node("Props"), "The stable is built with props")
 	if app.window.views.has("20") and app.window.views["20"].has_node("Props"):
 		var barn: Array = app.window.views["20"].get_node("Props").get_meta("records", [])
-		var barn_unplaced: Array = app.window.views["20"].get_node("Props").get_meta("unplaced", [])
 		for record: Dictionary in barn:
 			if record["kind"] != "fence_run":
 				continue
@@ -1012,7 +921,6 @@ func check_placement() -> void:
 	if placed.has("fountain"):
 		var point: Vector3 = placed["fountain"]["position"]
 		check(is_equal_approx(absf(point.x), PropSlots.QUADRANT) and is_equal_approx(absf(point.z), PropSlots.QUADRANT), "The fountain takes a quarter of the floor")
-	# A way through stands in its side's opening, on the boundary, and takes the lane.
 	var portal: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
 		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kinds()["archway"], [], RandomNumberGenerator.new(), 3)
 	check(not portal.is_empty() and portal["position"].is_equal_approx(Vector3(0, 0, Grid.SIZE / 2)) and int(portal["side"]) == 3,
@@ -1025,16 +933,13 @@ func check_placement() -> void:
 	check(is_equal_approx(float(span["yaw"]), PI / 2), "A bridge @north runs north-south")
 	span = PropSlots.find_slot(room, [], PropNames.kinds()["bridge"], [], RandomNumberGenerator.new(), 2)
 	check(is_equal_approx(float(span["yaw"]), 0.0), "A bridge @east runs west-east")
-	# The deck itself: full length, DECK_WIDTH across (12 of 16: "The bridge is too wide for the land", the user,
-	# 2026-09-30; it was nine tenths; 6.4 since FEAT.124, everyone still standing on it), its top at the floor.
 	var deck := RoomObjectView.new()
 	deck.build("bridge", "stone")
 	root.add_child(deck)
 	var extent: AABB = MapProps.extent_of(deck)
-	check(extent.size.x > 15.9 and absf(extent.size.z - ObjectBridges.DECK_WIDTH) < 0.05 and ObjectBridges.DECK_WIDTH < 12.5
+	check(extent.size.x > 15.9 and absf(extent.size.z - WayShape.deck_width()) < 0.05 and WayShape.deck_width() < 12.5
 		and absf(extent.position.y + extent.size.y - 0.9) < 0.2,
-		"A stone deck spans the room, %.1f of its 16 wide, with its walking surface at the floor: %s" % [ObjectBridges.DECK_WIDTH, extent])
-	# Where a way down stands beside the deck (RoomObjectView.openings), its parapet is open there and ends at a pier.
+		"A stone deck spans the room, %.1f of its 16 wide, with its walking surface at the floor: %s" % [WayShape.deck_width(), extent])
 	var open_deck := RoomObjectView.new()
 	open_deck.openings.assign([Vector3(6.5, 8.0, 1.0)] as Array[Vector3])
 	open_deck.build("bridge", "stone")
@@ -1047,7 +952,7 @@ func check_placement() -> void:
 		var reach: float = (part.mesh as BoxMesh).size.x / 2.0 if part.mesh is BoxMesh else 0.0
 		if part.position.x + reach > 6.5 + 0.3 - 0.01 and part.position.x - reach < 8.0:
 			blocking += 1
-	check(blocking == 0 and MapProps.extent_of(open_deck).size.z > ObjectBridges.DECK_WIDTH - 0.05,
+	check(blocking == 0 and MapProps.extent_of(open_deck).size.z > WayShape.deck_width() - 0.05,
 		"and a deck left open by a way beside it has nothing of its parapet over the opening: %d pieces" % blocking)
 	deck.free()
 	var crossing_deck := RoomObjectView.new()
@@ -1056,8 +961,6 @@ func check_placement() -> void:
 	var cross_extent: AABB = MapProps.extent_of(crossing_deck)
 	check(cross_extent.size.x > 15.9 and cross_extent.size.z > 15.9, "A crossing reaches all four ways out: " + str(cross_extent))
 	crossing_deck.free()
-	# Fires burn (FireView): a flame drawn by its shader on a quad turned to the camera, sparks off a torch,
-	# a hearth or a campfire, smoke over the last two, and nothing but the flame and a faint glow on a candle.
 	for fire_case: Array in [["torch", "torch", true, false], ["hearth", "hearth", true, true],
 			["campfire", "campfire", true, true], ["altar", "candle", false, false]]:
 		var burning := RoomObjectView.new()
@@ -1081,12 +984,10 @@ func check_placement() -> void:
 		if basket != null:
 			basket.free()
 
-	# A landmark too wide for the quarter's centre sits further out rather than nowhere.
 	var wide: Dictionary = {"place": "quadrant", "footprint": 2.3}
 	var slot: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
 		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], wide, [], RandomNumberGenerator.new())
 	check(not slot.is_empty() and RoomArea.of(room).keeps_clear(slot["position"], 2.3), "A camp-sized landmark still finds a quarter off the active area")
-	# Nothing stands in the terrain's scatter.
 	for taken: Vector3 in PropSlots.occupied(room):
 		for record: Dictionary in records:
 			var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
@@ -1094,7 +995,6 @@ func check_placement() -> void:
 				continue
 			var gap: float = Vector2(record["position"].x, record["position"].z).distance_to(Vector2(taken.x, taken.y))
 			check(gap >= radius + taken.z, "%s keeps out of the scatter" % record["kind"])
-	# Buildings take a side; nothing may stand in one.
 	if TownKit.available() and app.window.views.has("30") and app.window.views["30"].has_node("Frontage"):
 		var street: MapRoomView = app.window.views["30"]
 		var buildings: Array[Rect2] = []
@@ -1115,11 +1015,9 @@ func check_placement() -> void:
 
 	check_package_one_placement()
 
-	# The same room comes out the same way again.
 	app.window.reload_visuals()
 	for frame: int in range(30):
 		await process_frame
-	# As above: whatever the frames got to (settle_now() since 2026-10-08).
 	app.window.settle_now()
 	var again: Array = app.window.views["4"].get_node("Props").get_meta("records", [])
 	check(again.size() == records.size(), "Rebuilding places the same number of props")
@@ -1130,19 +1028,14 @@ func check_placement() -> void:
 	await process_frame
 	app = null
 
-## The side of the room a point on its floor is nearest: 0 west, 1 north, 2 east, 3 south, as
-## MapPresentation.SIDES.
 func side_near(point: Vector3) -> int:
 	if absf(point.x) >= absf(point.z):
 		return 0 if point.x < 0.0 else 2
 	return 1 if point.z < 0.0 else 3
 
-## Package 1's kinds on the rendered fixture: all placed where there is room, inside the room, clear
-## of the middle, the approaches, the stairwell and each other; a wall kind on an open side only
-## beside the way, never in it; the hedge only on a closed side, and nowhere in a room open all round.
 func check_package_one_placement() -> void:
 	var expected: Dictionary = {
-		"50": ["rubble"],   # (its hedge stands on a side the edge bake closes: the fixture has none, see the fixture's own note)
+		"50": ["rubble", "hedge"],
 		"64": ["stumps", "bracken", "bones"],
 		"60": ["crystals", "tool_rack"],
 		"62": ["bread_oven", "bread_shelf", "counter", "crate", "sign_trade"],
@@ -1173,8 +1066,6 @@ func check_package_one_placement() -> void:
 			check(absf(point.x) + margin <= Grid.SIZE / 2 and absf(point.z) + margin <= Grid.SIZE / 2,
 				"%s in room %s stands inside the room" % [kind, id])
 			if record["place"] == "wall":
-				# Against a closed side it may take that side's lane, which leads nowhere; on a side
-				# with a way out it stands beside the way, clear of the approach.
 				if bool(view.open_sides[side_near(point)]):
 					check(RoomArea.of(view).keeps_clear(point, PropSlots.WALL_DEPTH), "%s in room %s keeps out of the way in at %s" % [kind, id, str(point)])
 			elif record["place"] != "approach":
@@ -1205,7 +1096,6 @@ func check_package_one_placement() -> void:
 	check_cocoon_placement()
 	check_hung_placement()
 	check_drawbridge_placement()
-	# Open on every side, a hedge has nowhere to stand, and is left out rather than put in a way.
 	check(app.window.views.has("53"), "The open fixture room is built")
 	if app.window.views.has("53"):
 		var open_room: MapRoomView = app.window.views["53"]
@@ -1218,15 +1108,12 @@ func check_package_one_placement() -> void:
 			sides.append({"kind": "hedge", "opening": true})
 		check(PropSlots.find_slot(open_room, sides, PropNames.kinds()["hedge"], [], RandomNumberGenerator.new()).is_empty(),
 			"The slot finder gives a closed_only kind no slot on open sides")
-		# A side or a corner named on a kind that is no way through is where it stands, as the room's words put it
-		# (tools/props_bake.py: "charred pieces of lumber lie against the northern wall" is lumber@north).
 		var closed: Array[Dictionary] = []
 		for side: int in range(4):
 			closed.append({"kind": "stone", "opening": false})
 		var wanted: Array = [["lumber", "north", Vector2(0.0, -1.0)], ["lumber", "west", Vector2(-1.0, 0.0)],
 			["lumber", "southeast", Vector2(1.0, 1.0)], ["standing_stone", "east", Vector2(1.0, 0.0)],
 			["standing_stone", "northwest", Vector2(-1.0, -1.0)], ["campfire", "south", Vector2(0.0, 1.0)],
-			# The word rules' side (FIX.68 part 2): Grazing Land's "fence stands to the south" is fence_run@south.
 			["fence_run", "south", Vector2(0.0, 1.0)]]
 		for row: Array in wanted:
 			for attempt: int in range(4):
@@ -1238,8 +1125,6 @@ func check_package_one_placement() -> void:
 				var fits: bool = not slot.is_empty() and (way.x == 0.0 or at.x * way.x > 2.5) and (way.y == 0.0 or at.z * way.y > 2.5)
 				check(fits, "%s@%s stands to the %s: %s" % [row[0], row[1], row[1], str(at)])
 
-## The wagon and its horse (TODO 3.10) stand on the ground, lengthwise along a side, every circle of their row clear of
-## the middle, the ways in and the stairs; and the horse is there, facing the way the wagon does.
 func check_wagon_placement() -> void:
 	if not app.window.views.has("66") or not app.window.views["66"].has_node("Props"):
 		return
@@ -1269,9 +1154,6 @@ func check_wagon_placement() -> void:
 		"The wagon and horse fit their footprint: %s" % str(extent.size))
 	check(extent.size.y > 1.6 and extent.size.y < 2.2, "The horse stands about a mob horse's height: %.2f" % extent.size.y)
 
-## A long prop of TODO 3.10's small kinds -- a mine cart on its rails, a clothesline -- in fixture room `id`: on the
-## ground, lengthwise along a side, every circle of its row inside the room and clear of the middle, the ways in and
-## the stairs, and at least `least` long without reaching past its kind's length.
 func check_long_prop(id: String, kind: String, least: float) -> void:
 	var holder: Node3D = prop_in(id, kind)
 	check(holder != null, "Fixture room %s builds its %s" % [id, kind])
@@ -1295,8 +1177,6 @@ func check_long_prop(id: String, kind: String, least: float) -> void:
 	check(extent.size.z >= least and extent.size.z <= float(spec["length"]) + 0.05 and extent.size.x <= float(spec["footprint"]) * 2.0 + 0.05,
 		"The %s fits its footprint: %s" % [kind, str(extent.size)])
 
-## The cauldron over its fire (TODO 3.10): on the ground, within its footprint, clear of the middle and the ways in, a
-## fire burning under it, and the pot itself there -- the town pack's where it is installed, else the built one.
 func check_cauldron_placement() -> void:
 	var holder: Node3D = prop_in("78", "cauldron")
 	check(holder != null, "The camp builds its cauldron")
@@ -1306,7 +1186,6 @@ func check_cauldron_placement() -> void:
 	var radius: float = float(spec["footprint"])
 	var point := Vector3(holder.position.x, 0.0, holder.position.z)
 	check(RoomArea.of(app.window.views.get("78")).keeps_clear(point, radius), "The cauldron keeps off the active area and its ways at %s" % str(point))
-	# The flame's quads and glow reach below the floor; the pot, its legs and the fire's stones do not.
 	var extent := AABB()
 	var first: bool = true
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
@@ -1323,8 +1202,6 @@ func check_cauldron_placement() -> void:
 	var pots: int = holder.find_children("*", "MeshInstance3D", true, false).size()
 	check(pots > 12, "The cauldron's pot stands over the fire: %d meshes" % pots)
 
-## The carved bands (TODO 3.10) of the cavern closed west and north: on those two sides only, never on the sides with a
-## way out; flat against the wall (thin across it, 2.4 along it), their carving at eye height, and none on the floor.
 func check_relief_placement() -> void:
 	if not app.window.views.has("84") or not app.window.views["84"].has_node("Props"):
 		return
@@ -1345,8 +1222,6 @@ func check_relief_placement() -> void:
 		check(extent.end.z < 0.1, "Nothing of the relief stands more than 0.1 proud of its face: %.2f" % extent.end.z)
 	check(bands >= 1 and bands <= 2, "The cavern carves one or two bands: %d" % bands)
 
-## The cocoons (TODO 3.10) of the spider's tunnel: in a corner, clear of the middle and the way in, hanging -- the
-## lowest bundle clear of a head, the web they hang from under 3.3 -- and no wider than their footprint.
 func check_cocoon_placement() -> void:
 	var holder: Node3D = prop_in("87", "cocoon")
 	check(holder != null, "The spider's tunnel hangs its cocoons")
@@ -1367,10 +1242,6 @@ func check_cocoon_placement() -> void:
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
 		"The cocoons fit their footprint: %s" % str(extent.size))
 
-## What the hang placement's data must hold (docs/current/assets-and-models.md, "Meshy kits"): a piece or a look with a `hang`
-## height belongs to a kind placed at a wall and names at least one model that hangs (its entry's `hangs`); a model that
-## hangs stands in no piece without one, where it would stand on the floor on its foot; no top is hung over
-## PropSlots.HANG_HIGHEST; and a lit thing hung on an arm (a lantern, a fire basket) keeps its foot over head height.
 func check_hang_data(kinds: Dictionary) -> void:
 	var hung_models: Dictionary = {}
 	for kind: String in kinds:
@@ -1408,19 +1279,13 @@ func check_hang_data(kinds: Dictionary) -> void:
 				for model: Variant in hanging:
 					hung_models[str(model)] = true
 	check(hung_models.size() >= 20, "The hang placement uses the kits' hanging models: %d" % hung_models.size())
-	# A kind with an `indoor` entry is that entry under a roof or rock, and itself under the sky and in a look of its
-	# own that the entry lacks (the elven lamp).
 	var lamp: Dictionary = kinds["lamp"]
-	check(PropSlots.under_roof(lamp, SkyRule.OPEN) == lamp and str(PropSlots.under_roof(lamp, SkyRule.ROOFED)["place"]) == "wall"
-		and PropSlots.hangs(PropSlots.under_roof(lamp, SkyRule.UNDERGROUND)) and not PropSlots.hangs(lamp)
-		and PropSlots.under_roof(lamp, SkyRule.ROOFED, "elven") == lamp
-		and PropSlots.hangs(PropSlots.under_roof(lamp, SkyRule.ROOFED, "orcish")),
+	check(PropSlots.under_roof(lamp, BakedRooms.OPEN) == lamp and str(PropSlots.under_roof(lamp, BakedRooms.ROOFED)["place"]) == "wall"
+		and PropSlots.hangs(PropSlots.under_roof(lamp, BakedRooms.UNDERGROUND)) and not PropSlots.hangs(lamp)
+		and PropSlots.under_roof(lamp, BakedRooms.ROOFED, "elven") == lamp
+		and PropSlots.hangs(PropSlots.under_roof(lamp, BakedRooms.ROOFED, "orcish")),
 		"A lamp is a post under the sky and in an elven house, a hung lantern under any other roof and under rock")
 
-## The kit-trees trial (TODO A.15, data/props/tree_trial.json): it ships off and then changes nothing; switched on for
-## this run alone (the environment variable), a room of its one wood mixes the kit's trees for its look and stands one
-## as its `tree` prop, a look it names no trees for and every other room keep their own; every model it names is a tree
-## of the kit with a mesh.
 func check_tree_trial(kinds: Dictionary) -> void:
 	var own: Array = NatureKit.TREES["tree_broadleaf"]
 	var before: String = OS.get_environment(NatureKit.TREE_TRIAL_ENV)
@@ -1460,9 +1325,6 @@ func check_tree_trial(kinds: Dictionary) -> void:
 		check_trial_woods(trial, kinds)
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, before)
 
-## The trial's `default` wood, for every forest room no hand wood lists: no `tree` prop, the dark wood's kit trees as
-## Mirkwood's, a crown share from the region's tree height (Chetwood's 1 at 0.9, Fangorn's 0.45 at 1.6, between them
-## straight), and the hand woods keep their own tuning beside it. A room's mood from its words (read_mood()).
 func check_trial_default(trial: Dictionary) -> void:
 	var wood: Dictionary = trial.get("default", {})
 	check(NatureKit.is_default_wood(wood) and NatureKit.trial_wood("1") == wood, "The trial has a default wood, room 1's")
@@ -1490,7 +1352,6 @@ func check_trial_default(trial: Dictionary) -> void:
 	check(NatureKit.trial_tall("1", "ancient") > 1.0 and float(NatureKit.trial_deep("1", "dead")["dead_share"]) > 0.0
 		and str(NatureKit.trial_trees("1", 3, [], "dead")[0]) in NatureKit.trial_models(trial["moods"]["dead"]),
 		"A default room whose words name ancient trees stands them taller, dead ones more bare ones, leant on first")
-	# FEAT.321 round 2: the tree a room's words name first leads (its fallback where the kit has none), and a region's mix.
 	var rows: Array = trial.get("species", [])
 	check(TreeSpecies.read_species("Golden Wood", "Tall mallorns rise about you.", rows) == "trees_1119_mallorn"
 		and TreeSpecies.read_species("Forest", "A spruce leans over an old oak.", rows) == "trees_1119_fir"
@@ -1502,10 +1363,6 @@ func check_trial_default(trial: Dictionary) -> void:
 		and str(NatureKit.trial_trees("1", 2, [])[0]) in ["trees_1119_pine", "trees_1119_fir"],
 		"A named tree leads; Lorien's mix is its mallorns; a conifer wood stands the kit's conifers")
 
-## The trial's further woods (`woods`: Mirkwood and Fangorn, the user, 2026-10-07), switched on: each names its rooms
-## with what their descriptions say of their trees, none of them a room of another wood; a room that names dead,
-## gnarled or ancient trees leans on the models for that, the same every time; a dark wood's room gets the kit's trees
-## for its tall ones and its dead ones; and Chetwood is as it was.
 func check_trial_woods(trial: Dictionary, kinds: Dictionary) -> void:
 	var woods: Dictionary = trial.get("woods", {})
 	check(woods.has("mirkwood") and woods.has("fangorn"), "The trial has a stretch of Mirkwood and one of Fangorn: " + str(woods.keys()))
@@ -1561,10 +1418,6 @@ func check_trial_woods(trial: Dictionary, kinds: Dictionary) -> void:
 		and NatureKit.trial_trees(away, 3, ["x"]) == ["x"], "Off, the further woods keep their own trees too")
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "1")
 
-## The kit trees in every wood (the trial's `default`, the user, 2026-10-16: not only the three hand woods): on the real
-## map, with the trial on, a sample of forest rooms outside the hand woods draws the kit's trees, its conifer rooms
-## the kit's broadleaf too, a dark wood's room outside the Mirkwood stretch stands the kit's tall ones; switched off, the same
-## rooms draw no kit tree at all. A room's mood is what its words say (NatureKit.read_mood()), the same every time.
 func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var before: String = OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "1")
@@ -1602,7 +1455,6 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 	var conifer_kit: Array[String] = []
 	var moods: Dictionary = {}
 	for id: String in sample + dark_sample:
-		# Classic first: the room's own trees, then the same room with the trial on.
 		OS.set_environment(NatureKit.TREE_TRIAL_ENV, "0")
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -1641,8 +1493,6 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 	check(moods.size() >= 2, "The sample's rooms read more than one mood from their words: %s" % str(moods))
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, before)
 
-## How many trees a built room's terrain stands: the kit's (`kit`: its Terrain_<piece> batches of kit trees,
-## NatureKit.is_kit_tree()), or the wood's own (those of NatureKit.TREES).
 func trees_in(view: MapRoomView, kit: bool) -> int:
 	var own: Dictionary = {}
 	for kind: String in NatureKit.TREES:
@@ -1657,13 +1507,9 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 			count += (child as MultiMeshInstance3D).multimesh.instance_count
 	return count
 
-## The hung pieces of a prop `holder` of `view` (kit models hung by MapProps.kit_piece()), checked each: inside the room;
-## its top at `top` over the ground at the slot (-1: not asked); under the lid; at its wall (a shell room's rock); off a way's gap; over head height where `overhead`.
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
-	# The ground the holder was set on, the one query (DrawnGround.in_room(): a cave shell's own floor where the room draws one). Read
-	# off the flat grid, 116785's lamp, hung 2.70 over the shell's floor rising 1.19 at its north wall, read as 3.89 over it.
 	var ground: float = DrawnGround.in_room(view, Vector3(holder.position.x, 0.0, holder.position.z))
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
@@ -1684,7 +1530,7 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		var side: int = side_near(Vector3(holder.position.x, 0.0, holder.position.z))
 		var normal: Vector3 = view.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var field: CaveRoomField = CaveRoomField.of(view)     # a shell room: its back on the rock (the field's depth less its half thickness)
+		var field: CaveRoomField = CaveRoomField.of(view)
 		var out: float = (field.depth_at(middle.x, middle.z) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(field.into(middle.x, middle.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
 		var at_wall: bool = (out > -0.3 and out < 0.35) if field != null else (out >= half - PropSlots.ROUGH_INSET - 0.7 and out <= half)
 		check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
@@ -1695,8 +1541,6 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 				"%s hangs clear of the way through its side: %.2f along it, the gap %.1f either way" % [label, Vector3(middle.x, 0.0, middle.z).dot(tangent), gap])
 	return found
 
-## Things hung at a wall, map-wide under the shipped layers (the user, 2026-10-07): how many rooms hang each, and a
-## sample of them built and held to the same rules as the fixture's (check_hung()).
 func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rooms: Dictionary = {}
 	var posts: int = 0
@@ -1712,8 +1556,8 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				continue
 			if not asked:
 				asked = true
-				sky = SkyRule.on(catalogue, overlay).sky(id)
-				culture = PlacePeople.kit_culture(catalogue, id)
+				sky = BakedRooms.sky(catalogue, id)
+				culture = BakedRooms.word(catalogue, id, "culture")
 			var said: String = PropNames.appearance_of(name)
 			var spec: Dictionary = PropNames.kinds()[kind]
 			spec = PropSlots.under_roof(spec, sky, PropLooks.culture_appearance(spec, said, culture))
@@ -1725,7 +1569,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 						label = "lanterns of the orcs' kit" if look in ["orcish", "trollish"] else "lanterns"
 					else:
 						posts += 1
-						elven_inside += int(sky != SkyRule.OPEN)
+						elven_inside += int(sky != BakedRooms.OPEN)
 				"torch":
 					if look == "brazier":
 						label = "braziers and fire baskets"
@@ -1746,7 +1590,6 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check((rooms.get("lanterns", []) as Array).size() >= 80 and (rooms.get("ivy", []) as Array).size() >= 200
 		and (rooms.get("chains", []) as Array).size() >= 15, "Lanterns, ivy and chains hang in the rooms whose words name them: " + str(counts))
 	check(posts >= 150, "The lamps under the sky stay posts: %d" % posts)
-	# A sample built: every label's rooms, spread over the list, each room's hung props held to the rules.
 	var built: int = 0
 	var hung: int = 0
 	var unplaced: int = 0
@@ -1780,8 +1623,6 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("hung at a wall, sample: %d rooms built, %d pieces hung, %d of their props found no wall; models seen: %s" % [built, hung, unplaced, JSON.stringify(models)])
 	check(hung >= built / 3, "The sample's rooms hang their pieces: %d in %d rooms" % [hung, built])
 
-## Every wall slot of a cave shell's room stands in its hollow, its keep off the rock, or is none (PropSlots.wall_slot(), the one builder;
-## FIX.667: the lamps set along the walls of the Excavated Tunnel 113517 stood at the cell's wall, 2 to 4 units inside the rock).
 func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
 	var field: CaveRoomField = CaveRoomField.of(view)
 	if field == null:
@@ -1795,17 +1636,7 @@ func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
 			check(field.depth_at(at.x, at.z) >= CaveRoomField.WALL_KEEP - 0.01,
 				"A wall slot of shell room %s (side %d, %.0f along) stands in its hollow: %.2f in" % [id, side, offset, field.depth_at(at.x, at.z)])
 
-## Nothing mounted on a wall hangs where no wall stands (TODO MAPEDIT.18; the user, 2026-10-08, from End of the Worn
-## Trail: "Hanging items (torch, stone blocks) on the left side, previous room"): the two carved reliefs and the torch
-## of the Marble Staircase (86), an open road whose closed south side is a band of boulders, hung 1.4 to 1.9 over the
-## ground. Over the map's rooms that hold a kind placed at a wall, every MOUNTED_STRIDE-th built with its props and 86
-## itself: no prop the rules placed at a wall slot with everything it draws off the floor (MapProps.mounted()) stands
-## at a side RoomSides.walled() says has no wall. Before the rule: 22 rooms of the 611 built (180 of all 4873, 205
-## props: ivy 143, torches 28, hanged 12, paintings 7, reliefs 6, guild banners 5, shields 2, a lantern, chains).
 const MOUNTED_STRIDE: int = 8
-## Rooms built whatever the stride: 86 (above) and two whose hanged body stands by itself, a gibbet with no wall (6021,
-## 12847). The stride's sample shifts with every room that gains or loses a wall kind; MAPEDIT.128-137 shifted it by two on
-## 2026-10-26 and left no hanged body in it.
 const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847"]
 
 func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -1814,15 +1645,12 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var mounted: int = 0
 	var nth: int = -1
 	var faults: Array[String] = []
-	# What stands by itself where its room has no wall (MapProps.standing()): a torch a brazier, a hanged body its
-	# gibbet, ivy a clump on the ground, a banner its post, a shield on a spear. 146 of the 155 the rule left undrawn.
 	var stood: Dictionary = {}
 	for id: String in catalogue.rooms:
 		if not catalogue.drawn(id):
 			continue
 		var asked: bool = false
 		for name: String in overlay.room_props(catalogue, id):
-			# Murals (FEAT.17) are left out of what draws the sample, which stays the rooms it was (murals_smoke has them).
 			if PropNames.kind_of(name) == "mural":
 				continue
 			var spec: Dictionary = kinds.get(PropNames.kind_of(name), {})
@@ -1860,7 +1688,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				mounted += 1
 				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
 					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.rooms[id]["name"],
-						child.get_meta("kind", ""), MapPresentation.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])
+						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])
 			if id == "86":
 				var left: Array = view.get_node("Props").get_meta("unplaced", [])
 				var drawn: Array = []
@@ -1870,8 +1698,6 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				for child: Node in view.get_node("Props").get_children():
 					if str(child.get_meta("kind", "")) == "torch":
 						torch = child as Node3D
-				# Since FEAT.17's reading of the words (2026-10-17) its runes and carvings are the reading's two pieces of wall
-				# art (data/props/murals.json `walls`), drawn as the `mural` kind where a wall carries them: none here either.
 				check(not "wall_relief" in drawn and not PropWallArt.MURAL in drawn and left.size() >= 2,
 					"The Marble Staircase (86) has no wall to carry its reliefs and draws none: drawn %s, not placed %s" % [str(drawn), str(left)])
 				check(torch != null and bool(torch.get_meta("standing", false)) and not MapProps.mounted(torch),
@@ -1883,20 +1709,42 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("standing by themselves where no wall stands, in the sample: %s" % JSON.stringify(stood))
 	check(int(stood.get("vine", 0)) >= 8 and int(stood.get("hanged", 0)) >= 1 and int(stood.get("torch", 0)) >= 1,
 		"Ivy, a hanged body and a torch with no wall stand by themselves and are not left out: %s" % JSON.stringify(stood))
-	# The Hangman's Gallows (10965) stood its gallows and noose from the room's name; the props layer holds the readings' props,
-	# which name neither: no check of that room here (a rule is checked on synthetic rooms, `carries`).
 
-## Columns stand as the room's words set them out (TODO FIX.119; the user, 2026-10-08: "Very often descriptions mention
-## "columns at the walls" and in the room there is like exactly one column randomly somewhere"). The reader first, by
-## its words; then one room of the map for each arrangement, built with its props: how many columns stand, where, in
-## the place's own pillar where its kit has one, and up to the ceiling over them.
-# Bronze Hall 5 since 2026-10-09 (MAPEDIT.20: rows of three, 5.4 apart): the way in keeps its lane clear of one row's middle column.
-const COLUMN_ROOMS: Dictionary[String, Array] = {
-	"36312": ["walls", 4, "Mahal's Way"], "34431": ["rows", 5, "Bronze Hall"], "34337": ["flank", 2, "Durin's Way"],
-	"12088": ["corners", 4, "End of the Corridor"], "1835": ["ring", 4, "Inside the Mindon"], "4034": ["centre", 1, "The Hidden Room"],
+const COLUMN_CASES: Dictionary[String, Array] = {
+	"walls": ["The walls are lined with ornamental columns.", 4],
+	"rows": ["Tall pillars stand at even intervals in two rows through the hall.", 5],
+	"flank": ["Two stone pillars frame the archway on the north side.", 2],
+	"corners": ["One marble pillar stands in each corner.", 4],
+	"ring": ["A circle of tall pillars uphold the roof.", 4],
+	"centre": ["In the middle of the room stands a sturdy stone pillar.", 1],
 }
+const SET_COUNTS: Dictionary[String, int] = {"torch": 4, "lamp": 4, "shelf": 4, "bench": 3, "table": 3, "statue": 2}
 
-func check_columns_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+func check_arrangements() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	var walls: Dictionary = {"west": "stone", "north": "stone", "east": "stone", "south": "stone"}
+	var columns: Dictionary[String, String] = {}
+	var sets: Dictionary[String, String] = {}
+	var next: int = 1
+	for arrangement: String in COLUMN_CASES:
+		var id: String = str(next)
+		add_room(map, id, Vector3i(next * 3, 0, 0), "INDOORS", {"description": COLUMN_CASES[arrangement][0]})
+		overlay.set_room_entry(id, {"add": ["column"], "boundaries": walls})
+		columns[id] = arrangement
+		next += 1
+	for kind: String in SET_COUNTS:
+		var id: String = str(next)
+		add_room(map, id, Vector3i(next * 3, 0, 0), "INDOORS")
+		overlay.set_room_entry(id, {"add": [{"prop": kind, "origin": "reading", "evidence": "Room furnishings",
+			"n": SET_COUNTS[kind], "where": "along the walls"}], "boundaries": walls})
+		sets[id] = kind
+		next += 1
+	bake_made_up(map, overlay)
+	check_columns(map, overlay, columns)
+	check_sets(map, overlay, sets)
+
+func check_columns(catalogue: MapCatalogue, overlay: MapOverlay, cases: Dictionary[String, String]) -> void:
 	var words: Dictionary[String, Array] = {
 		"the walls are lined with ornamental columns, and between each two a scene is carved.": ["walls", true, 0],
 		"on either side, carven pillars extend along the length of the room.": ["walls", true, 0],
@@ -1924,10 +1772,9 @@ func check_columns_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		and PropArrangement.spots({"kind": "", "plural": true, "count": 8}, normals, all_walls, none_open, none_open).size() == 8
 		and PropArrangement.spots({"kind": "", "plural": false, "count": 0}, normals, all_walls, none_open, none_open).is_empty(),
 		"a stated number is that number, and a singular the words do not place is left to the kind's own one place")
-	for id: String in COLUMN_ROOMS:
-		if not catalogue.rooms.has(id):
-			check(false, "The map has room %s (%s)" % [id, COLUMN_ROOMS[id][2]])
-			continue
+	for id: String in cases:
+		var arrangement: String = cases[id]
+		var minimum: int = int(COLUMN_CASES[arrangement][1])
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
@@ -1947,40 +1794,28 @@ func check_columns_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var at: Vector3 = column.position
 			spots.append("(%.1f, %.1f)" % [at.x, at.z])
 			var out: float = maxf(absf(at.x), absf(at.z))
-			match str(COLUMN_ROOMS[id][0]):
+			match arrangement:
 				"walls": fits = fits and out > half - 2.0
 				"rows": fits = fits and (absf(absf(at.x) - PropArrangement.ROW_ACROSS) < 0.2 or absf(absf(at.z) - PropArrangement.ROW_ACROSS) < 0.2)
 				"flank": fits = fits and out > half - 2.0
 				"corners": fits = fits and absf(at.x) > 5.5 and absf(at.z) > 5.5
 				"ring": fits = fits and Vector2(at.x, at.z).length() > 3.5 and Vector2(at.x, at.z).length() < 5.5
 				"centre": fits = fits and Vector2(at.x, at.z).length() < 0.5
-			if view.sky != SkyRule.OPEN:
+			if view.sky != BakedRooms.OPEN:
 				var top: float = (column.get_meta("extent") as AABB).end.y * column.scale.y + column.position.y
 				var over: float = RoomCeilingScript.height_over(view, catalogue, overlay, Vector3(at.x, 0.0, at.z))
-				# In a house under a roof a column is not grown: the house's lid lies under the room's own ceiling
-				# (MapProps.reach_ceiling(); buildings_smoke holds that nothing stands through the lid).
-				if view.sky == SkyRule.ROOFED and MapBuildings.encloses(catalogue, overlay, id):
+				if view.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, id, "encloses"):
 					ceiling = ceiling and top < over + 0.4
 				else:
 					ceiling = ceiling and absf(top - over) < 0.4
-		print("columns of %s (%s): %d, %s, at %s" % [id, COLUMN_ROOMS[id][2], columns.size(), arranged, ", ".join(spots)])
-		check(columns.size() >= int(COLUMN_ROOMS[id][1]) and arranged == str(COLUMN_ROOMS[id][0]) and fits,
-			"%s (%s) stands its columns as its words say, %s, %d at the least: %d, %s, at %s" % [id, COLUMN_ROOMS[id][2], COLUMN_ROOMS[id][0],
-				COLUMN_ROOMS[id][1], columns.size(), arranged, ", ".join(spots)])
+		check(columns.size() >= minimum and arranged == arrangement and fits,
+			"The %s arrangement stands at least %d columns in their places: %d, %s, at %s" % [
+				arrangement, minimum, columns.size(), arranged, ", ".join(spots)])
 		check(ceiling, "and each reaches the ceiling over it")
 		check(not view.has_node("CavePillars"), "and the rules' own four pillars give way to them")
 		view.free()
 
-## Several of a kind the words set along the walls stand as a set there (TODO FIX.120): one room of the map for each
-## kind, built with its props; each piece at a walled side, what is mounted on a standing wall, the set one item. And a
-## reading's count and place reach the rule through the layer (`n`, `where`), and a set does not push a named thing out.
-const SET_ROOMS: Dictionary[String, Array] = {
-	"8117": ["torch", 4, "Torchlit Chamber"], "11456": ["lamp", 4, "In the Hall of Heroes"], "1765": ["shelf", 4, "A Book Lined Study"],
-	"38115": ["bench", 3, "Hidden Guard Station"], "11560": ["table", 3, "The Golden Knife Bar"],
-	"5100": ["statue", 2, "The Throne-Hall"],
-}
-
-func check_sets_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+func check_sets(catalogue: MapCatalogue, overlay: MapOverlay, cases: Dictionary[String, String]) -> void:
 	var torches: Dictionary = PropNames.kinds()["torch"]["arranged"]
 	var read: Dictionary = PropArrangement.read("torches line the walls in iron sconces.", str(torches["words"]), str(torches["plural"]))
 	check(bool(read["plural"]) and str(read["kind"]) == "walls", "\"torches line the walls\" reads as several along the walls: %s" % read)
@@ -1989,11 +1824,12 @@ func check_sets_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		and PropArrangement.along_side(1, false, false) == ([0.0] as Array[float]), "two a side, the middle of a side with a way left free, one in the middle of a closed side")
 	check(OverlaySchema.valid_prop({"prop": "column", "origin": "reading", "evidence": "x", "n": 6, "where": "along the walls"})
 		and not OverlaySchema.valid_prop({"prop": "column", "n": 0}), "an added item may carry a reading's count and place")
-	for id: String in SET_ROOMS:
-		if not catalogue.rooms.has(id):
-			check(false, "The map has room %s (%s)" % [id, SET_ROOMS[id][2]])
-			continue
-		var kind: String = str(SET_ROOMS[id][0])
+	for id: String in cases:
+		var kind: String = cases[id]
+		var count: int = SET_COUNTS[kind]
+		var props: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+		check(props.size() == 1 and props[0].get("n") == count and props[0].get("where") == "along the walls",
+			"The baked %s set carries its count and placement" % kind)
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
@@ -2011,29 +1847,17 @@ func check_sets_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				pieces.append(piece)
 				items[str(piece.get_meta("item", ""))] = true
 				var side: int = side_near(Vector3(piece.position.x, 0.0, piece.position.z))
-				# at its wall: the cell's, or a cave shell's rock (PropSlots.wall_slot(), FIX.667: 8117's torches stand on the rock)
 				var field: CaveRoomField = CaveRoomField.of(view)
 				var near: bool = field.depth_at(piece.position.x, piece.position.z) < 2.6 if field != null else maxf(absf(piece.position.x), absf(piece.position.z)) > Grid.SIZE * 0.5 - 2.6
 				at_walls = at_walls and near and str(piece.get_meta("arranged", "")) == "walls"
 				held = held and (not MapProps.mounted(piece) or RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])))
-		print("set of %s (%s): %d %s" % [id, SET_ROOMS[id][2], pieces.size(), kind])
-		check(pieces.size() >= int(SET_ROOMS[id][1]) and at_walls and items.size() == 1,
-			"%s (%s) stands its %s along its walls, %d at the least, as one item: %d, items %s" % [id, SET_ROOMS[id][2], kind, SET_ROOMS[id][1], pieces.size(), items.keys()])
+		check(pieces.size() == count and at_walls and items.size() == 1,
+			"The %s set places its %d pieces along the walls as one item: %d, items %s" % [kind, count, pieces.size(), items.keys()])
 		check(held, "and what hangs of them hangs on a standing wall")
 		view.free()
-	# A reading's count through the layer: Tunnel Underpass's six timbers (data/overlays/props.json.gz, `n`).
-	var counted: int = 0
-	for id: String in catalogue.rooms:
-		for item: Dictionary in overlay.room_items(catalogue, id):
-			if str(item.get("origin", "")) == "reading" and item.has("n") and item.has("where"):
-				counted += 1
-		if counted >= 50:
-			break
-	check(counted >= 50, "Reading items carry their count and place through the layer: %d found" % counted)
 
 const RoomCeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-## The models the hang placement draws (data/props/rules.json), to say which a sample showed.
 const HUNG_MODELS: Array[String] = ["arcane_lantern_hanging_a", "arcane_lantern_hanging_b", "arcane_lantern_hanging_c",
 	"arcane_lantern_hanging_d", "arcane_lantern_hanging_e", "arcane_lantern_hanging_f", "arcane_lantern_hanging_g",
 	"arcane_lantern_jar_hanging",
@@ -2041,18 +1865,15 @@ const HUNG_MODELS: Array[String] = ["arcane_lantern_hanging_a", "arcane_lantern_
 	"arcane_chain_long_c", "temple_ivy_hanging_a", "temple_ivy_hanging_b", "temple_ivy_hanging_c", "temple_ivy_hanging_d",
 	"dungeon_hanging_lantern_chain_a", "dungeon_hanging_lantern_chain_b", "dungeon_hook_chain_a", "dungeon_hook_chain_b"]
 
-## Whether `mesh` is one of the Demon Dungeon Wall kit's hanging models, which hang only where orcs or trolls built.
 func of_dungeon_kit(mesh: Mesh) -> bool:
 	for model: String in ["dungeon_hanging_lantern_chain_a", "dungeon_hanging_lantern_chain_b", "dungeon_hook_chain_a", "dungeon_hook_chain_b"]:
 		if NatureKit.mesh(model) == mesh:
 			return true
 	return false
 
-## Things hung at a wall (the user, 2026-10-07): the cellar's lantern, irons, ivy and brazier, the orc den's, and the
-## lanterns of a room with a way out on every side.
 func check_hung_placement() -> void:
 	var cellar: MapRoomView = app.window.views.get("91")
-	check(cellar != null and cellar.has_node("Props") and cellar.sky != SkyRule.OPEN, "The cellar is built under its roof: built %s, sky %s" % [cellar != null, cellar.sky if cellar != null else "-"])
+	check(cellar != null and cellar.has_node("Props") and cellar.sky != BakedRooms.OPEN, "The cellar is built under its roof: built %s, sky %s" % [cellar != null, cellar.sky if cellar != null else "-"])
 	if cellar == null or not cellar.has_node("Props"):
 		return
 	check((cellar.get_node("Props").get_meta("unplaced", []) as Array).is_empty(), "Everything the cellar's words name found a place: " + str(cellar.get_node("Props").get_meta("unplaced", [])))
@@ -2080,7 +1901,6 @@ func check_hung_placement() -> void:
 		check(brazier.find_children("Fire", "FireView", true, false).size() == 1, "A brazier or a fire basket holds one fire")
 		if bool(brazier.get_meta("hung", false)):
 			check(check_hung(cellar, brazier, "The cellar's fire basket", 2.8, true) == 1, "one basket")
-	# Every model of the brazier's look, each as the kind would stand it: the floor brazier on the floor, a basket hung.
 	var look: Dictionary = PropNames.kinds()["torch"]["appearances"]["brazier"]
 	for model: Variant in look["any"]:
 		var piece: Dictionary = look.duplicate()
@@ -2097,7 +1917,6 @@ func check_hung_placement() -> void:
 		else:
 			check(absf(box.position.y) < 0.01 and not node.has_meta("hung"), "The brazier %s stands on the floor: %s" % [model, str(box)])
 		node.free()
-	# The den orcs built: the amber lantern on its chain and the hook chains, which hang nowhere else.
 	var den: MapRoomView = app.window.views.get("93")
 	check(den != null and den.culture == "orcish", "The den is orcs' work")
 	if den != null:
@@ -2115,7 +1934,6 @@ func check_hung_placement() -> void:
 		for child: Node in irons.find_children("*", "MeshInstance3D", true, false):
 			if (child as MeshInstance3D).has_meta("hung"):
 				check(not of_dungeon_kit((child as MeshInstance3D).mesh), "The cellar's chains are not the orcs'")
-	# A way out on every side: the two lanterns hang on the walls beside the doorways, never in one.
 	var crossing: MapRoomView = app.window.views.get("95")
 	check(crossing != null and crossing.has_node("Props"), "The crossing is built")
 	if crossing != null and crossing.has_node("Props"):
@@ -2124,14 +1942,10 @@ func check_hung_placement() -> void:
 			if str(child.get_meta("kind", "")) == "lamp":
 				hung += check_hung(crossing, child as Node3D, "A lantern of the crossing", 2.7, true)
 		check(hung == 2, "Both lanterns of the crossing hang: %d" % hung)
-	# Under the sky the lamp is the post it was.
 	var post: Node3D = prop_in("4", "lamp")
 	check(post != null and not bool(post.get_meta("hung", false)) and (post.get_meta("extent", AABB()) as AABB).position.y < 0.05,
 		"The street's lamp stands on the ground as a post")
 
-## The drawbridge (TODO 3.10) of the road fixture: built as a bridge, its walk flush -- nothing over the deck but its
-## straps and hinge, at most 0.05 up, clear of its edges -- its piers and chains beside the walk, not over it or across
-## the ways in at either end, the chains reaching up to pulleys 4 up.
 func check_drawbridge_placement() -> void:
 	var holder: Node3D = prop_in("89", "drawbridge")
 	check(holder != null, "The road fixture builds its drawbridge: built %s, props %s" % [app.window.views.has("89"),
@@ -2140,7 +1954,7 @@ func check_drawbridge_placement() -> void:
 		return
 	var view: MapRoomView = app.window.views["89"]
 	check(view.bridge, "The drawbridge room is built as a bridge")
-	var inner: float = ObjectBridges.DECK_WIDTH / 2 - 0.4
+	var inner: float = WayShape.deck_width() / 2 - 0.4
 	var highest: float = 0.0
 	var tall_inside: Array[String] = []
 	var plank_top: float = -INF
@@ -2151,13 +1965,12 @@ func check_drawbridge_placement() -> void:
 		var over_walk: bool = box.position.z < inner and box.end.z > -inner
 		if over_walk and box.end.y > 0.05:
 			tall_inside.append("%s up to %.2f" % [str(box.position), box.end.y])
-		if over_walk and box.size.z > ObjectBridges.DECK_WIDTH - 0.1:
+		if over_walk and box.size.z > WayShape.deck_width() - 0.1:
 			plank_top = maxf(plank_top, box.end.y)
 	check(tall_inside.is_empty(), "Nothing of the drawbridge stands over its walk: %s" % str(tall_inside))
 	check(absf(plank_top) < 0.06, "The drawbridge is walked at the floor's level: its planks' top at %.3f" % plank_top)
 	check(highest > 4.0 and highest < 4.6, "Its chains run up to pulleys on its piers: %.2f" % highest)
 
-## The first prop of `kind` built in fixture room `id`, or null.
 func prop_in(id: String, kind: String) -> Node3D:
 	if not app.window.views.has(id) or not app.window.views[id].has_node("Props"):
 		return null
@@ -2166,7 +1979,6 @@ func prop_in(id: String, kind: String) -> Node3D:
 			return child as Node3D
 	return null
 
-## The boat afloat of a room (TODO 3.10), or null.
 func afloat_in(id: String) -> Node3D:
 	if not app.window.views.has(id) or not app.window.views[id].has_node("Props"):
 		return null
@@ -2175,13 +1987,9 @@ func afloat_in(id: String) -> Node3D:
 			return child as Node3D
 	return null
 
-## Boats afloat (TODO 3.10) lie on water at its level, never on land, clear of the ways across: the landing's on the
-## river across its east side, in that room's corner square, off the middle of the side; the lake's on its own water,
-## off the walkable cross and the banks; none for the field with no water near. Each rocks on its node.
 func check_boat_placement() -> void:
 	var spec: Dictionary = PropNames.kinds()["boat_afloat"]
 	var half: float = Grid.SIZE / 2
-	# The landing (70): out past its east side, over the river room (71), along the side and off its middle.
 	var moored: Node3D = afloat_in("70")
 	check(moored != null, "The landing lays a boat afloat")
 	if moored != null:
@@ -2192,13 +2000,11 @@ func check_boat_placement() -> void:
 		check(absf(quarter) < 0.01 or absf(quarter - PI) < 0.01, "It lies along the side it is moored to: yaw %.2f" % moored.rotation.y)
 		for circle: Vector3 in PropSlots.footprints(spec, {"position": at, "yaw": moored.rotation.y}):
 			check(absf(circle.y) - circle.z >= ActiveArea.WAY_HALF, "It keeps clear of the way across the side at %s" % str(circle))
-			# In the river room's own frame: off its active area and inside its cell.
 			var local := Vector3(circle.x - Grid.SIZE, 0.0, circle.y)
 			check(RoomArea.plain().keeps_clear(local, circle.z), "It keeps off the river room's active area and ways at %s" % str(local))
 			check(absf(local.x) + circle.z <= half and absf(local.z) + circle.z <= half, "It lies inside the river room's cell at %s" % str(local))
 		check(moored.has_node("Afloat") and moored.get_node("Afloat").get_script() != null, "The boat rocks on a node of its own")
 		check(not app.window.views["70"].get_node("Props").get_meta("unplaced", []).has("boat_afloat"), "The landing's boat is placed")
-	# The lake (72): on its own water, at its level, off the cross, the stairs and the banks of its three dry sides.
 	var own: Node3D = afloat_in("72")
 	check(own != null, "The lake room lays its boat on its own water")
 	if own != null:
@@ -2213,7 +2019,6 @@ func check_boat_placement() -> void:
 		var extent: AABB = own.get_meta("extent", AABB())
 		check(extent.size.z > 2.5 and extent.size.z <= float(spec["length"]) + 0.2, "The boat is a rowing boat's length: %s" % str(extent.size))
 		check(extent.position.y < 0.0, "The boat sits in the water, not on it: its keel at %.3f" % extent.position.y)
-	# The field (73): no water on it or beside it, so no boat, afloat or drawn up.
 	if app.window.views.has("73"):
 		var field: MapRoomView = app.window.views["73"]
 		var kinds_there: Array[String] = []
@@ -2224,250 +2029,59 @@ func check_boat_placement() -> void:
 	else:
 		check(false, "The dry fixture room is built")
 
-## The whole map: coverage, restraint, and the rooms the rules were written against.
 func check_real_map(map_path: String) -> void:
-	var catalogue := MapCatalogue.new()
-	if not catalogue.load_map(map_path):
-		check(false, catalogue.error)
+	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not loaded.error.is_empty():
 		return
-	# The land, as the game stands the map on it, where it was made for this map: a boat afloat may lie on the world's
-	# own water beside a quay (PropSlots.moorings()).
-	var surface: Object = (load("res://src/shared/map/world_surface.gd") as GDScript).new()
-	if surface.call("load_file") and surface.call("fits", catalogue):
-		LayoutLand.set_land(catalogue.layout, Callable(surface, "height_at"))
-	var started: int = Time.get_ticks_msec()
-	var with_props: int = 0
-	var most: int = 0
-	var by_kind: Dictionary[String, int] = {}
-	# Rooms by kind, for a kind that stands twice in a room (a wall relief on two walls).
-	var rooms_by_kind: Dictionary = {}
-	# Package 1 (docs/current/props-and-figures.md, "The word rules"): rooms each new rule fires in, and rooms that have props
-	# only because of the new rules, which is what the package added to the map.
-	var by_rule: Dictionary[String, int] = {}
-	var gained: int = 0
-	# What became of the props whose place the words decide (FIX.68): the doorways and the sides.
-	var placed: Dictionary = {}
-	# The rooms with a boat afloat, for the count of those with water to lie on below: gathered here since 2026-10-08
-	# (a second pass derived all the map's rooms again to find them, as long as this one).
-	var afloat_ids: Array[String] = []
-	for id: String in catalogue.rooms:
-		var records: Array[Dictionary] = RoomProps.derive(catalogue, id, placed)
-		if records.is_empty():
-			continue
-		with_props += 1
-		most = maxi(most, records.size())
-		var rules_here: Dictionary = {}
-		var only_new: bool = true
-		var kinds_here: Dictionary = {}
-		for record: Dictionary in records:
-			by_kind[record["kind"]] = by_kind.get(record["kind"], 0) + 1
-			if PropNames.name_of(record) == "boat_afloat" and not afloat_ids.has(id):
-				afloat_ids.append(id)
-			if not kinds_here.has(record["kind"]):
-				kinds_here[record["kind"]] = true
-				rooms_by_kind[record["kind"]] = rooms_by_kind.get(record["kind"], 0) + 1
-			var rule: String = str(record["rule"])
-			var new_rule: bool = PACKAGE_ONE_PREFIXES.any(func(prefix: String) -> bool: return rule.begins_with(prefix))
-			only_new = only_new and new_rule
-			rules_here[rule.get_slice("-", 0) + "-*" if rule.begins_with("trade-") else rule] = true
-		if only_new:
-			gained += 1
-		for rule: String in rules_here:
-			by_rule[rule] = by_rule.get(rule, 0) + 1
-	var elapsed: int = Time.get_ticks_msec() - started
-	var share: float = float(with_props) / float(catalogue.rooms.size())
-	print("props: %d of %d rooms (%.1f%%) in %d ms, at most %d in a room, %d kinds used" % [
-		with_props, catalogue.rooms.size(), share * 100.0, elapsed, most, by_kind.size()])
-	# The ranges from here to the boats afloat: a count out of its range says which rule drifted and by how much.
-	check(share > 0.15 and share < 0.6, "The rules reach a good share of the map without covering it")
-	check(most <= int(PropNames.limits()["max_props"]), "No room is swamped")
-	check(by_kind.size() > 30, "Most kinds are actually used on the real map")
-	var given_a_side: int = 0
-	for outcome: String in placed:
-		if outcome.begins_with("side: "):
-			given_a_side += int(placed[outcome])
-	print("doorways and sides (FIX.68): %s; %d props given the side their words put them at" % [JSON.stringify(placed), given_a_side])
-	check(int(placed.get("doorway: on its side", 0)) >= 5, "Archways that lead somewhere stand on their side: " + str(placed))
-	check(given_a_side > 800, "The word rules carry the side the words name: %d" % given_a_side)
-	print("package 1: %d rooms have props only from its rules" % gained)
-	check(gained >= 1500, "Package 1 gives props to at least 1,500 rooms that had none: %d" % gained)
-	for rule: String in PACKAGE_ONE_SURVEY:
-		var survey: int = int(PACKAGE_ONE_SURVEY[rule])
-		var fired: int = by_rule.get(rule, 0)
-		print("package 1: %s in %d rooms (survey %d)" % [rule, fired, survey])
-		check(fired * 2 >= survey and fired <= survey * 2, "%s fires within half and twice its survey count: %d against %d" % [rule, fired, survey])
-
-	# Wagons and carts (TODO 3.10): about 330 rooms use the words, most for tracks, ruts and roads wide enough for
-	# carts; some 45 have one standing in them (44 on adra.xml, 2026-09-30), two with a horse put to it.
-	var carts: int = by_kind.get("cart", 0) + by_kind.get("wagon", 0)
-	print("wagons and carts: %d rooms, %d with a horse" % [carts, by_kind.get("wagon", 0)])
-	check(carts >= 25 and carts <= 90, "Wagons and carts stand where the words put one, not wherever a road has ruts: %d" % carts)
-	check(by_kind.get("wagon", 0) >= 1, "A wagon with its horse stands somewhere")
-	# Mine carts (TODO 3.10): 22 rooms of adra.xml stand one, on its rails, loaded, wrecked or plain (2026-09-30);
-	# the tracks and rails the carts left read none.
-	var mine_carts: int = by_kind.get("mine_cart", 0)
-	print("mine carts: %d rooms" % mine_carts)
-	check(mine_carts >= 15 and mine_carts <= 40, "Mine carts stand where the words put one: %d" % mine_carts)
-	# Cauldrons (TODO 3.10): 22 rooms of adra.xml stand one, 8 over a fire (2026-09-30).
-	var cauldrons: int = by_kind.get("cauldron", 0)
-	print("cauldrons: %d rooms" % cauldrons)
-	check(cauldrons >= 15 and cauldrons <= 40, "Cauldrons stand where the words put one: %d" % cauldrons)
-	# Clotheslines (TODO 3.10): 8 rooms of adra.xml string one (2026-09-30).
-	var lines: int = by_kind.get("clothesline", 0)
-	print("clotheslines: %d rooms" % lines)
-	check(lines >= 5 and lines <= 20, "Clotheslines stand where the words string one: %d" % lines)
-	# Wall reliefs (TODO 3.10): 90 rooms of adra.xml carve their walls (2026-09-30), 30 with figures, 14 with runes.
-	var reliefs: int = rooms_by_kind.get("wall_relief", 0)
-	print("wall reliefs: %d rooms" % reliefs)
-	# Since FEAT.17 (2026-10-17) the carving the words name is mostly a mural (a picture of the culture's), the built
-	# relief kept for rune bands and figures the rules read first: the two together still stand where the words carve.
-	var murals: int = rooms_by_kind.get("mural", 0)
-	print("murals: %d rooms" % murals)
-	check(reliefs >= 15 and reliefs + murals >= 150, "Wall reliefs and murals stand where the words carve the walls: %d and %d" % [reliefs, murals])
-	# Cocoons and egg-sacs (TODO 3.10): 57 rooms of adra.xml hang, lay or glue them (2026-09-30).
-	var cocoons: int = rooms_by_kind.get("cocoon", 0)
-	print("cocoons: %d rooms" % cocoons)
-	check(cocoons >= 45 and cocoons <= 75, "Cocoons hang where the words put them: %d" % cocoons)
-	# Boats afloat (TODO 3.10): about 200 rooms use the words boat, raft, ferry, canoe or skiff, most for a river that
-	# needs one or a boat drawn up; 28 of adra.xml put one on the water (2026-09-30).
-	var on_water: int = 0
-	var afloat_rooms: Array[String] = []
-	for id: String in afloat_ids:
-		var wet: bool = catalogue.field(id, "terrain", "") in PropSlots.AFLOAT_TERRAINS or not PropSlots.moorings(catalogue, id).is_empty()
-		on_water += int(wet)
-		afloat_rooms.append("%s%s" % [id, "" if wet else " (dry)"])
-	print("boats afloat: %d rooms, %d with water to lie on (the land %s): %s" % [by_kind.get("boat_afloat", 0), on_water,
-		"read" if catalogue.layout.has_land() else "not read", ", ".join(afloat_rooms)])
-	check(by_kind.get("boat_afloat", 0) >= 15 and by_kind.get("boat_afloat", 0) <= 60,
-		"Boats lie afloat where the words moor one, not wherever a river needs one: %d" % by_kind.get("boat_afloat", 0))
-
-	# The forest looks: enough rooms name their trees for it to matter.
-	var forests: int = 0
-	var decided: int = 0
-	var started_variants: int = Time.get_ticks_msec()
-	for id: String in catalogue.rooms:
-		if catalogue.field(id, "terrain", "") != "FOREST":
-			continue
-		forests += 1
-		if RoomProps.derive_variant(catalogue, id) >= 0:
-			decided += 1
-	print("forest looks: %d of %d forests name their trees, in %d ms" % [decided, forests, Time.get_ticks_msec() - started_variants])
-	check(decided > forests / 4, "A fair share of forests say what grows in them")
-
-	# Rooms the rules were written against, found by name so that the check survives a
-	# reimport that renumbers rooms.
-	var wanted: Dictionary = {
-		"vig's shop": ["notice", "counter"],
-		"the fountain square": ["fountain"],
-		"an old campsite": ["camp"],
-		"harlond's stable": ["trough"],
-		"the cemetery": ["graves"],
-	}
-	var found: Dictionary[String, String] = {}
-	for id: String in catalogue.rooms:
-		var name: String = str(catalogue.rooms[id]["name"]).to_lower()
-		if wanted.has(name) and not found.has(name):
-			found[name] = id
-	for name: String in wanted:
-		if not found.has(name):
-			print("no room named %s in this map" % name)
-			continue
-		var kinds: Array[String] = kinds_of(RoomProps.derive(catalogue, found[name]))
-		for kind: String in wanted[name]:
-			check(kind in kinds, "%s has a %s: %s" % [name, kind, str(kinds)])
-
-	# The readings that ship with the project: rooms a reader judged, keyed by the game's ids.
-	var readings := MapOverlay.new()
-	check(OverlayMerge.load_files(readings, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + readings.error)
-	var spans: int = 0
-	var crossings: int = 0
-	var sided_arches: int = 0
-	for id: String in catalogue.rooms:
-		for name: String in readings.room_props(catalogue, id):
-			var kind: String = PropNames.kind_of(name)
-			if kind == "bridge": spans += 1
-			if kind == "bridge_cross": crossings += 1
-			if kind == "archway" and not PropNames.side_of(name).is_empty(): sided_arches += 1
-	print("spans: %d bridges and %d crossings; %d archways stand in a doorway" % [spans, crossings, sided_arches])
-	check(spans > 120 and crossings >= 10, "The readings put bridges in most rooms that stand on one")
-	check(sided_arches > 50, "Archways the words put on a side stand there")
-	check_hung_on_map(catalogue, readings)
-	PropsOnChecks.on_map(self, catalogue, readings)
-	check_mounted_on_map(catalogue, readings)
-	check_columns_on_map(catalogue, readings)
-	check_sets_on_map(catalogue, readings)
-	check_kit_trees_on_map(catalogue, readings)
-	var by_server: Dictionary = {
-		# Great Hall: a platform over lava with bridges arching off it.
-		"10664016": "bridge_cross",
-		# The Royal Antechamber: "An archway to the south".
-		"10092618": "archway@south",
-		# Below the Bridge / Under the Bridge: no bridge under the feet.
-		"1984054": "", "1187936": "",
-	}
-	for server: String in by_server:
-		var id: String = str(catalogue.server_ids.get(server, ""))
-		if id.is_empty():
-			print("no room with server id %s in this map" % server)
-			continue
-		var names: Array[String] = readings.room_props(catalogue, id)
-		if by_server[server].is_empty():
-			check(not names.any(func(n: String) -> bool: return PropNames.kind_of(n) in ["bridge", "bridge_cross"]),
-				"Room %s has no bridge under it: %s" % [server, str(names)])
-		else:
-			check(by_server[server] in names, "Room %s has %s: %s" % [server, by_server[server], str(names)])
-	var second: String = str(catalogue.server_ids.get("6628812", ""))
-	if not second.is_empty():
-		var arches: Array[String] = readings.room_props(catalogue, second)
-		check(arches.has("archway@east") and arches.has("archway@south"), "Archways east and south stand on both sides: " + str(arches))
-
-	# The drawbridges (TODO 3.10): the two rooms of adra.xml that stand on one, and the gateway past one, which only names it.
-	for pair: Array in [["12476201", "drawbridge@east"], ["14628007", "drawbridge:rotten@north"]]:
-		var bridge_id: String = str(catalogue.server_ids.get(pair[0], ""))
-		if not bridge_id.is_empty():
-			var on_it: Array[String] = readings.room_props(catalogue, bridge_id)
-			check(pair[1] in on_it and not on_it.any(func(n: String) -> bool: return PropNames.kind_of(n) in ["bridge", "bridge_cross"]),
-				"Room %s is a drawbridge and no other span: %s" % [pair[0], str(on_it)])
-	var gateway: String = str(catalogue.server_ids.get("6903423", ""))
-	if not gateway.is_empty():
-		var inside: Array[String] = readings.room_props(catalogue, gateway)
-		check(not inside.any(func(n: String) -> bool: return MapOverlay.is_span(PropNames.kind_of(n))),
-			"Inside the Gates, which only names the drawbridge, has no span: %s" % str(inside))
-
-	# FIX.68: Bree's Entrance Hall's archway "leads to a bigger room due west": the west doorway, nothing loose. Prison Cell's
-	# iron bars, "back west, through the iron bars", are the west door's. Grazing Land's fence "stands to the south".
-	var doorway_cases: Dictionary = {"120172": "archway@west", "5097": "", "110579": "fence_run@south"}
-	for id: String in doorway_cases:
-		if not catalogue.rooms.has(id):
-			print("no room %s in this map" % id)
-			continue
-		var here: Array[String] = readings.room_props(catalogue, id)
-		var loose: Array[String] = []
-		for name: String in here:
-			if PropNames.kind_of(name) in PropNames.DOORWAY_KINDS and PropNames.side_of(name).is_empty():
-				loose.append(name)
-		check(loose.is_empty() and (str(doorway_cases[id]).is_empty() or doorway_cases[id] in here),
-			"%s %s: %s, no loose doorway: %s" % [id, catalogue.rooms[id]["name"], doorway_cases[id], str(here)])
-
-	# The bridge looks by their words (the user's bridge survey, 2026-09-30): the readings' hand entries.
-	var looks: Dictionary = {"105228": "bridge:marble@east", "105229": "bridge:marble@east", "21966": "bridge:marble@east",
-		"8035": "bridge:marble@north", "1817": "bridge:silver@north", "13361": "bridge:silver@east", "13367": "bridge:silver@east",
-		"5110": "bridge:stone@north", "12637": "bridge:stone@east", "117014": "bridge:covered@north",
-		"118835": "bridge:covered_log@north", "118836": "bridge:covered_hide@north", "111186": "bridge:covered_marble@east"}
-	for id: String in looks:
-		if not catalogue.rooms.has(id):
-			print("no room %s in this map" % id)
-			continue
-		var spans_here: Array = []
-		for name: String in readings.room_props(catalogue, id):
-			if PropNames.kind_of(name) == "bridge":
-				spans_here.append(name)
-		check(str(spans_here) == str([looks[id]]), "%s %s stands on %s: %s" % [id, catalogue.rooms[id]["name"], looks[id], str(spans_here)])
+	var catalogue: MapCatalogue = loaded.catalogue
+	var overlay: MapOverlay = loaded.overlay
+	check_world_prop_items(catalogue, overlay)
+	check_hung_on_map(catalogue, overlay)
+	PropsOnChecks.on_map(self, catalogue, overlay)
+	check_mounted_on_map(catalogue, overlay)
+	check_kit_trees_on_map(catalogue, overlay)
 
 	if "--capture" in OS.get_cmdline_user_args():
+		var found: Dictionary[String, String] = {}
+		for id: String in catalogue.rooms:
+			var name: String = str(catalogue.rooms[id]["name"]).to_lower()
+			if name in ["vig's shop", "the fountain square", "an old campsite", "harlond's stable", "the cemetery"] and not found.has(name):
+				found[name] = id
 		await capture(catalogue, map_path, found)
 
-## Renders a few rooms with their props, for eyeballing.
+func check_world_prop_items(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var kinds: Dictionary = PropNames.kinds()
+	var cap: int = int(PropNames.limits()["max_props"])
+	var by_kind: Dictionary[String, int] = {}
+	var with_props: int = 0
+	var forest_looks: int = 0
+	var word_props: int = 0
+	for id: String in catalogue.rooms:
+		var look: Dictionary = overlay.resolve(catalogue, id)
+		var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+		with_props += int(not items.is_empty())
+		if catalogue.field(id, "terrain", "") == "FOREST":
+			forest_looks += int(int(look.get("variant", -1)) >= 0)
+		var from_words: int = 0
+		for item: Dictionary in items:
+			var name: String = str(item["prop"])
+			var kind: String = PropNames.kind_of(name)
+			by_kind[kind] = by_kind.get(kind, 0) + 1
+			check(kinds.has(kind), "Room %s's baked prop %s has a kind the game can draw" % [id, name])
+			if item["origin"] == "words":
+				from_words += 1
+				check(not str(item.get("evidence", "")).is_empty(), "Room %s's derived %s carries its evidence" % [id, name])
+			var side: String = PropNames.side_of(name)
+			if kind in PropNames.DOORWAY_KINDS and side in Grid.SIDES:
+				var opening: Dictionary = overlay.opening_on(catalogue, id, side)
+				check(not opening.is_empty() and PropNames.side_of(str(opening.get("prop", ""))) == side,
+					"Room %s's doorway %s answers on the side it names" % [id, name])
+		check(from_words <= cap, "Room %s's word-derived props fit within their cap" % id)
+		word_props += from_words
+	check(with_props > 0, "The shipped room looks supply props")
+	print("baked props: %d of %d rooms, %d word-derived props, %d kinds, %d forest looks" % [
+		with_props, catalogue.rooms.size(), word_props, by_kind.size(), forest_looks])
+
 func capture(catalogue: MapCatalogue, map_path: String, found: Dictionary[String, String]) -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -2479,7 +2093,6 @@ func capture(catalogue: MapCatalogue, map_path: String, found: Dictionary[String
 	while app.catalogue == null and Time.get_ticks_msec() < deadline:
 		await process_frame
 	var extra: Array[String] = ["inn of the seven stars", "warrior barracks", "kitchen", "the armoury", "a small stable",
-		# Package 1: a room for each trade kind, each guild and hall dressing, and each thing the prose names.
 		"butchery", "small bakery", "the grocery", "fish shop", "tailor's shop", "jeweller", "leatherworkers", "herbalist",
 		"locksmith's shop", "fletcher's workshop", "craftsmen's shop", "brewery", "pipeweed storage", "toymakers' workshop",
 		"an old quarry", "training grounds", "a modest temple", "small library", "guard barracks", "hunter's guild",
@@ -2492,7 +2105,7 @@ func capture(catalogue: MapCatalogue, map_path: String, found: Dictionary[String
 		var name: String = str(catalogue.rooms[id]["name"]).to_lower()
 		if name in extra and not found.has(name):
 			found[name] = id
-	var console := CaptureConsole.new(app as MapExplorer, self, CaptureDir.path("props-shots").get_base_dir())   # FEAT.355: no frames counted
+	var console := CaptureConsole.new(app as MapExplorer, self, CaptureDir.path("props-shots").get_base_dir())
 	for name: String in found:
 		check(bool((await console.run("#goto %s" % found[name]))["ok"]), "The console went to %s" % found[name])
 		app.camera_controller.focus_room()

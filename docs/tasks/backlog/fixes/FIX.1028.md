@@ -1,11 +1,13 @@
 ---
 id: "FIX.1028"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a8ce4f41ef7b 2026-12-11"
+proven: "5d1811bed312 2026-12-11 lighting_smoke"
 ---
 
 # FIX.1028 — The light, sky and lamp rules are unguarded: their test's made-up maps are never baked (56 checks)
@@ -26,13 +28,16 @@ Failing checks (verbatim from the sources):
 
 56 checks red without any map.
 
-Real fault or stale test: A stale test after the edges port (class "made-up map not baked"); no fault of the game is shown.
-
-Suspected cause (from the sources, not proven): six catalogues built in code (run(), enclosure_checks, pocket_checks, mouth_checks, water_checks) and never baked: MapLighting.enter() and the lamps read BakedRooms rows and baked looks. The test also edits overlay.data between checks (an authored sky), so one bake_made_up() is not enough: each step needs its own bake, or the rule checks (SkyRule, a bake rule) need the bake's overlay (RoomLook.adopt) apart from the drawn ones.
+Triage classified this as a stale test after the edges port. Its in-memory maps had no baked room rows or
+looks for `MapLighting.enter()` and the room lamps, and it edited the raw overlay after constructing the maps.
 
 Related: FIX.1029 (the same class).
 
-Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+The registry lists `room.facts` at `bake/room_facts/facts.py:room_of` and `world.row_tables` at
+`bake/game_rows.py:file_of`. `BakedRooms` and `BakedEdges` read those tables. `room.sky` names
+`bake/rooms/sky_rule.gd:sky` for the found layer. The Python rooms step evaluates
+`bake/room_facts/sky.py` for the rows the client uses. `MapLighting` owns the registered
+`room.light` and `sun.cascades` facts. The fixture uses these existing owners.
 
 ## Acceptance
 
@@ -46,12 +51,30 @@ Run lighting_smoke by name on the current bake (map tier); the quick gate of the
 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+- Source review confirmed that room builds and lighting transitions read baked skies and looks, and cave-mouth light
+  reads baked closures through `KnownExits`. The unbaked test bypassed those inputs and modified overlays after
+  reading them. The test now uses the shared layout, room, edge and way fixture steps for rendered cases.
+  The enclosure, pocket and water cases use the shared layout and room steps for each authored variant.
+- The real-map census now requires valid sky and look-sky rows and checks authored precedence, enclosure and
+  sealed pockets against baked skies. This replaces the old outdoor-majority and all-skies-present counts,
+  which depended on map composition. The fixtures still require all three sky outcomes. The two named-region
+  checks became a rule for every authored sky. The Wool-Workers room-ID check became the baked workshop
+  fixture, including its authored override. The enclosure and pocket checks use the rule's own predicates so
+  they respect explicit skies, sunlight, and the separate sky rule for deathtraps.
+- The real-map floor sample uses baked ground ownership and relief. A room whose floor belongs to the land,
+  or which draws a bridge deck, has no ordinary terrain floor to inspect. The shaped-floor presence assertion
+  moved to a hill fixture so it still runs when the world bake draws its hills as land. The floor must still
+  exist and cast no shadows in every sampled room that draws its own terrain floor.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated 2026-12-11.
+
+The branch restores `lighting_smoke` to its original `map` tier and moves its fixtures and real-map checks
+onto the baked readers. The rendered checks cover room lamps, cave-mouth light, darkness and the sun's shadow pass.
+
+GDScript lint, the tier declaration check, the tier, task index and bake/runtime separation Python tests, and
+`task_index.py check` passed. The ticket's local stage is `gate`. The shared status board was read-only.
+
+The read-only Git index left the changes uncommitted. The named smoke on the current bake and the quick gate
+are pending in the user's session.

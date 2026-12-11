@@ -1,16 +1,14 @@
 ---
 id: "FEAT.475"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
-prove_by: "list_row_smoke,tooltips_smoke,window_fit_smoke,test_hud_style_contract.py"
 asked_user: "2026-12-08 749bf731cf5f 1924eaa6a49b5d4a the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
-branch: "feat/ux-a-foundations"
+proven: "470966baa114 2026-12-11 list_row_smoke,test_hud_style_contract.py,tooltips_smoke,window_fit_smoke"
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)
