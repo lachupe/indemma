@@ -328,11 +328,38 @@ static func rim_gap(node: Node3D, box: AABB, y: float, ground: Callable) -> floa
 static func set_to_line(node: Node3D, box: AABB, y: float, ground: Callable, sink: float) -> void:
 	node.position.y += rim_gap(node, box, y, ground) - sink
 
-## Raises or lowers `node` till the point `local` of its own frame lies on the land: a door's lid where no way is drawn under it.
-static func lay_point(node: Node3D, local: Vector3, ground: Callable) -> void:
-	var at: Vector3 = node.transform * local
-	var land_at: float = ground.call(at)
-	node.position.y += land_at - at.y
+static func lay_on_land(node: Node3D, box: AABB, ground: Callable) -> void:
+	var y: float = box.position.y
+	var mid: Vector3 = box.get_center()
+	if box.size.x > 0.0 and box.size.z > 0.0:
+		var west: Vector3 = node.transform * Vector3(box.position.x, y, mid.z)
+		var east: Vector3 = node.transform * Vector3(box.end.x, y, mid.z)
+		var north: Vector3 = node.transform * Vector3(mid.x, y, box.position.z)
+		var south: Vector3 = node.transform * Vector3(mid.x, y, box.end.z)
+		var east_land: float = ground.call(east)
+		var west_land: float = ground.call(west)
+		var south_land: float = ground.call(south)
+		var north_land: float = ground.call(north)
+		var across := Vector3(east.x - west.x, east_land - west_land, east.z - west.z)
+		var along := Vector3(south.x - north.x, south_land - north_land, south.z - north.z)
+		var normal: Vector3 = along.cross(across).normalized()
+		if normal.y < 0.0:
+			normal = -normal
+		var angle: float = Vector3.UP.angle_to(normal)
+		if angle >= 0.01:
+			var pivot: Vector3 = node.transform * Vector3(mid.x, y, mid.z)
+			var turn := Basis(Vector3.UP.cross(normal).normalized(), minf(angle, MAX_LEAN))
+			node.transform = Transform3D(turn, pivot - turn * pivot) * node.transform
+	var over: float = -INF
+	for side: int in range(4):
+		for step: int in range(RIM_POINTS + 1):
+			var t: float = float(step) / float(RIM_POINTS)
+			var local := Vector3(box.position.x + box.size.x * t, y, box.position.z if side == 0 else box.end.z) if side < 2 \
+				else Vector3(box.position.x if side == 2 else box.end.x, y, box.position.z + box.size.z * t)
+			var at: Vector3 = node.transform * local
+			var land_at: float = ground.call(at)
+			over = maxf(over, at.y - land_at)
+	node.position.y -= over
 
 # --- The grounds a spot reads -------------------------------------------------------------------------------------------------
 
