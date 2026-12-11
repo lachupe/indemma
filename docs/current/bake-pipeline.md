@@ -152,6 +152,11 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    `TileInputs`, which raises on a `not_read` name or a name the table lacks;
 6. joins neighbouring tiles' reaches (`planes_join.join_tiles`), lays steps, massifs and word cliffs, rewrites `sea_mask.bin`.
    Before step 1's side facts the stage makes the sea mask of this bake's classes and the side-kinds table on this bake's land (`side_kinds.stage()`), written to the folder as `side_kinds.json`: nothing a bake wrote earlier is read.
+   The passes whose objects change the land one after another (the word cliffs, the ways' grading, the cave mouths) run on the pool
+   through `piece_runner.in_order()` (PERF.77). Each object names the boxes it reads and writes. An object starts once every earlier
+   object whose box meets its own is committed, and commits go in today's order in the stage's process, so the bytes are the serial
+   pass's. With `BAKE_PIECE_CHECK=1` a worker sees poison outside its boxes, so a read past a box shows in a test. The edge table is
+   parsed once per stage (`WorldFolder.parsed()`).
 Every natural face the stage makes stands on one wandering line, `bake/land/face_line.py` (the user: nothing natural on a cell line):
 a face band's top off the bisector of the two stand areas (within the gap the band leaves, `bounded()`), a side strip's, a word
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
