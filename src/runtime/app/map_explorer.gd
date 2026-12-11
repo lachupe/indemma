@@ -791,6 +791,7 @@ var _quitting: bool = false
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
 	render_scale.unwatch()
+	LabelKinds.end_frame()
 	if worker != null: worker.wait_to_finish()
 	zones.finish()
 	if _error_ring_added:
