@@ -44,7 +44,7 @@ from html import unescape
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 import mob_sides  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

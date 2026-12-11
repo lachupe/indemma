@@ -42,6 +42,7 @@ var _recovery_due: int = -1
 var recovery_dialog := ConfirmationDialog.new()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "OverlayEditor"
 	panel.editor = self
 	panel.visible = false
@@ -234,8 +235,9 @@ func begin_drag() -> void:
 	if RoomSpots.is_place(item):
 		start = WayShape.point(view.anchors[item])
 		facing = float(view.anchors[item].get("facing", 0.0))
-		if item.begins_with("exit:") and view.stair_frames.has(item.trim_prefix("exit:")):
-			node = view.stair_frames[item.trim_prefix("exit:")].get_parent() as Node3D
+		var direction: String = item.trim_prefix("exit:")
+		if item.begins_with("exit:") and direction in MapLayout.VERTICAL:
+			node = RoomGroundFrame.ground_node(view).get_node_or_null(NodePath(MapRoomView.way_well_name(direction))) as Node3D
 	else:
 		node = found.get("holder")
 		if node == null or not is_instance_valid(node) or not bool(node.get_meta("movable", true)):

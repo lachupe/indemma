@@ -62,6 +62,21 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
 
+static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
+	var files := PackedStringArray()
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty() or str(record.get("display", "portal")) == "miniature":
+		return files
+	var way: Dictionary = map.layout.front_way(id)
+	var front: Dictionary = BuildingFront.of(map, way)
+	var wanted: Array[String] = [PortalIcon.named_model(record), str(record.get("stairwell_model", "")),
+		NatureKit.path_of(str(front.get("model", ""))), NatureKit.path_of(str(front.get("gate", ""))),
+		NatureKit.path_of(BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, way)))]
+	for path: String in wanted:
+		if path.begins_with("res://") and not path in files and ResourceLoader.exists(path):
+			files.append(path)
+	return files
+
 func outside_room() -> String:
 	return str(entry.get("room", ""))
 
@@ -726,39 +741,8 @@ func build_masses() -> void:
 	for cell: Vector3i in SpaceRead.holes(catalogue.layout, space):
 		if cell.z != level or not DiscoveryPolicy.of(catalogue).hole_drawn(catalogue, space, cell):
 			continue
-		var mass := Node3D.new()
-		mass.name = "VacatedMass_%d_%d_%d" % [cell.x, cell.y, cell.z]
-		mass.set_meta("origin", "vacated")
-		mass.set_meta("evidence", "a room of %s stood in this cell and is drawn with a space nested in it" % space)
-		add_child(mass)
-		mass.position = RectIndex.units(cell)
-		var flank: String = ""
-		var flanking: Array = []
-		for side: int in range(4):
-			for room: String in catalogue.layout.rooms_at(space, cell + Grid.OFFSETS[side]):
-				flanking.append(room)
-				if flank.is_empty():
-					flank = room
-		var colours: Array = Palette.for_room(overlay.resolve(catalogue, flank) if not flank.is_empty() else {})
-		var tint: Color = (colours[0] as Color).lerp(Color.WHITE, 0.35)
-		var walls := MeshInstance3D.new()
-		walls.name = "Walls"
-		var box := ShapeLibrary.make_box(Vector3(Grid.SIZE - 0.1, MapRoof.BASE, Grid.SIZE - 0.1))
-		walls.mesh = box
-		walls.position = Vector3(0.0, MapRoof.BASE * 0.5, 0.0)
-		walls.material_override = Palette.shade(null, tint * Color(0.82, 0.78, 0.72), 1.0, 0.0, Palette.DETAIL_ROCK)
-		mass.add_child(walls)
-		var eaves: Array = []
-		var own: Array[Vector3i] = [cell]
-		for side: int in range(4):
-			eaves.append(buildings.eave_reaches(cell + Grid.OFFSETS[side], own, space) if buildings != null else true)
-		var roof := MapRoof.new()
-		roof.map_catalogue = catalogue
-		roof.map_overlay = overlay
-		mass.add_child(roof)
-		roof.build({"rooms": [], "cells": [cell], "anchor": "hole:%d:%d:%d" % [cell.x, cell.y, cell.z], "ridge_x": true,
-			"place": MapRoof.flank_place(catalogue, overlay, flanking), "capped": [false], "eaves": [eaves]}, {"tint": colours[0], "saturation": float(colours[1]),
-			"roof": Color(0.63, 0.47, 0.33) * tint, "gable": Color(0.58, 0.53, 0.45) * tint})
+		var mass: Node3D = VacatedMass.build(self, catalogue, overlay, buildings, space, cell, RectIndex.units(cell),
+			"a room of %s stood in this cell and is drawn with a space nested in it" % space)
 		masses.append(mass)
 
 static func quiet_labels(view: MapRoomView, scale: float) -> void:

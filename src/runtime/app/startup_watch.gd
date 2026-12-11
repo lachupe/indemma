@@ -19,6 +19,7 @@ var mob_panel: MobPanel
 var room_menu: RoomMenu
 
 func _init(explorer_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = explorer_ports
 
 func release() -> void:
@@ -59,8 +60,8 @@ func begin_load(path: String, visual_path: String = "") -> void:
 			return false
 		SidePieces.of(ways, laid)
 		return true
-	opts.land_prep = func(on_surface: WorldSurfaceScript) -> Dictionary:
-		return WorldTerrainScript.land_pictures(on_surface)
+	opts.land_prep = func(on_surface: WorldSurfaceScript, inputs: LandInputsFile) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_surface, inputs)
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		Prof.begin("map_load")
 		var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(path, opts)

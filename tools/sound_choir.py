@@ -12,7 +12,7 @@ import wave
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 LIBRARY = 'audio-libraries'
 MADE = 'made/elbereth_cry.wav'

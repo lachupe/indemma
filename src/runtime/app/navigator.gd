@@ -164,10 +164,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 		view_room(id, relocate)
 	ports.body.actor.visible = true
 	show_observed()
-	# The heap lies at the room's stand point, inside its active area (RoomArea, FEAT.303).
 	var view: MapRoomView = ports.map.window().view_of(id)
-	ports.ui.objects_view.keep_in = (func(at: Vector3) -> Vector3: return RoomArea.hold_in(view, at)) if view != null else Callable()
-	# On the drawn ground by the crowd's own query (GroundField.stand_y(): fact lying_thing.height, FIX.829).
+	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return RoomArea.hold_in(ports.map.window().view_of(id), at)
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
@@ -313,28 +311,27 @@ func room_key(id: String) -> String:
 	var server: String = str(ports.map.catalogue().rooms[id]["server_id"])
 	return RoomKey.memory(server, id)
 
+func room_dressed(id: String) -> void:
+	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
+		return
+	if walker.floor_rect(id) != ports.session.occupants.room_rect:
+		place_people(id)
+
 ## Stands the room's crowd where the room's layout says: ahead of the player, facing them, or in
 ## the ring around the mobs' spot where a hand has placed that; anyone with a role on the role's
 ## spot where the room has one; the group on its own. Also tells the crowd where the room's ways
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
-	# A corpse is this room's: where one that died in the last room lay is forgotten (TODO FIX.138).
 	ports.session.occupants.forget_corpses(id)
 	ports.session.occupants.doors = walker.doors_of(id)
 	ports.session.occupants.ground_view = ports.map.window().view_of(id)
-	# Each by the water under its own feet (R.3 P1): on a river's painted bank they stand, in its channel they swim.
 	ports.session.occupants.water_at = func(at: Vector3) -> String: return walker.water_at(id, at)
-	# And on the drawn ground under their own feet, by the same surface query (R.3 P1).
+	ports.session.occupants.stand_player = func(at: Vector3) -> Vector3: return walker.on_drawn_ground(at, id)
 	ports.session.occupants.ground = walker.ground_field()
-	# In a play zone (FEAT.268) the crowd gathers round the zone's stand point, wherever the room's own spot is.
 	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs"))
 	ports.session.occupants.set_spots(ports.map.window().role_spots(id), ports.map.window().spot(id, "group"), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
 	ports.session.occupants.set_water(walker.room_water(id))
-	# Everyone in a small room -- a miniature's, or a play zone's (FEAT.268) -- stands at its scale, and so do their rings and rows.
 	ports.session.occupants.set_room_scale(PlayScale.figure(ports.map.window(), id))
-	# Spread over the floor the player sees, unless a hand has placed the room's crowd somewhere of its own:
-	# the room's own floor, its rectangle as drawn, clear of what stands on it (NotableMobs.taken_in()), as the
-	# view the player has sees it -- from the eyes, or from the map camera over the player.
 	var crowd: Dictionary = ports.map.window().places(id).get("spot:mobs", {})
 	var taken: Array[Vector3] = []
 	for feature: Node in ports.ui.features:
@@ -342,16 +339,12 @@ func place_people(id: String) -> void:
 			var taken_here: Array = feature.call("taken_in", id)
 			taken.assign(taken_here)
 			break
-	# The ground's heap and herb patch keep off where the player stands, as the camera looks, and the crowd off them
-	# (FIX.347: at the Crown of Arnor Inn the heap's pictures stood over the player's head, the scholar on the heap).
 	var player_at: Vector3 = walker.player_spot(id, ports.body.came_from())
 	ports.ui.objects_view.keep_off(player_at, walker.crowd_look())
 	taken.append_array(ports.ui.objects_view.taken())
 	ports.session.occupants.set_viewer(player_at, ports.body.facing(), not TypedRead.flag(crowd, "by_hand"),
 		walker.floor_rect(id), taken, walker.crowd_look(), ports.body.first_person() and not ports.body_view.peeking, RoomOccupants.floor_turn_of(ports.map.window().placement(id)))
 
-## The explorer's own step: the body goes there, drawn as a spirit while a session is attached unless MMapper
-## confirms it.
 func request_direction(direction: String) -> void:
 	var target: String = step_target(ports.body_view.current, direction)
 	if not target.is_empty() and not door_shut(direction):

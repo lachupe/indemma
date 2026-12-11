@@ -45,7 +45,7 @@ func run() -> void:
 	check(scripts.size() >= 18, "the windows are found by their ground: %d scripts" % scripts.size())
 	for path: String in scripts:
 		var script := load(path) as GDScript
-		var window := script.new() as Control if script != null and script.can_instantiate() else null
+		var window := bare_window(script)
 		var id: String = path.get_file().get_basename()
 		check(window != null, "%s can be made bare" % id)
 		if window == null:
@@ -79,8 +79,6 @@ func run() -> void:
 		print("PASS: every window has one head, one ×, no Close button, and its feet in order")
 	end_test(1 if failed else 0)
 
-## The window scripts, as tests/window_region_smoke.gd finds them: those that take HudStyle.window_ground(self), and
-## those that extend one.
 static func window_scripts() -> Array[String]:
 	var all: Array[String] = []
 	collect("res://src/runtime/hud", all)
@@ -101,7 +99,16 @@ static func window_scripts() -> Array[String]:
 					grown = true
 					break
 	marked.sort()
-	return marked
+	var windows: Array[String] = []
+	for path: String in marked:
+		if not (load(path) as Script).is_abstract():
+			windows.append(path)
+	return windows
+
+static func bare_window(script: GDScript) -> Control:
+	if script == null or script.is_abstract() or not script.can_instantiate():
+		return null
+	return script.new() as Control
 
 static func collect(folder: String, into: Array[String]) -> void:
 	for file: String in DirAccess.get_files_at(folder):

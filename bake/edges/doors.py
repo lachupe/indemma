@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-import functools
 import json
 import os
 
-from bake import exit_rule, vocab
-from bake.common import PROJECT
-from bake.room_facts import presentation as p
-from bake.room_facts import reads, words
-from bake.room_facts.catalogue import OPPOSITE, SIDES
-from bake.room_facts.world import kind_of, side_of
-from bake.sides import boundary, door_models as house_models
+from bake.shared import exit_rule, vocab
+from bake.shared.common import PROJECT
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts import reads, words
+from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
+from bake.room_rules.room_facts.world import kind_of, side_of
+from bake.room_rules.side_records import boundary, door_models as house_models
+from bake.shared import code_ran
 
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
@@ -351,7 +351,7 @@ def seen_gate(patch, side):
     return isinstance(entry, dict) and bool(entry.get("gate", False)) and bool(entry.get("seen", False))
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def door_models(project=PROJECT):
     with open(os.path.join(project, DOOR_MODELS), encoding="utf-8") as handle:
         return json.load(handle).get("doors", {})
@@ -362,7 +362,7 @@ def door_model(name):
     return str(entry.get("model", "")) if isinstance(entry, dict) else ""
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def door_reads(project=PROJECT):
     path = os.path.join(project, DOOR_READS)
     if not os.path.isfile(path):
@@ -502,7 +502,7 @@ class Doors:
 
     def look_facts(self, rid, direction):
         from bake.edges import door_look, kit_face
-        from bake.room_facts import look as look_rules
+        from bake.room_rules.room_facts import look as look_rules
         held = self.own_door(rid, direction)
         if not held or direction not in SIDES:
             return {}
@@ -587,7 +587,7 @@ class Doors:
         return arch
 
     def elven_open(self, edge):
-        from bake import wall_kits
+        from bake.room_rules import wall_kits
         from bake.edges import door_look, kit_face
         step = self.step
         c = step.catalogue

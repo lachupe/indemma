@@ -9,6 +9,9 @@ var overlay := MapOverlay.new()
 var landmarks: LandmarkRegistry = LandmarkRegistry.new()
 var place_labels := PlaceLabelView.new()
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func space_shown(id: StringName) -> bool:
 	return DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id)
 
@@ -214,11 +217,9 @@ func _ready() -> void:
 	body.ghost = ghost
 	body.rig = rig
 	body.look = camera_controller.look
-	body._room = func() -> String: return body_view.body_room
-	body._facing = func() -> Vector3: return body_facing
-	body._came_from = func() -> String: return body_came_from
+	body.bind_ports(func() -> String: return body_view.body_room, func() -> Vector3: return body_facing,
+		func() -> String: return body_came_from, walker.player_spot)
 	body.host_zoom_base = func() -> float: return zoom_base
-	body._player_spot = walker.player_spot
 	var ui: Contexts.UiContext = contexts.ui
 	ui.hud = hud
 	var paint_exit_lines := func() -> void: window.exit_lines.set_colour(UiTheme.live(ExitLinesScript.COLOUR_TOKEN))

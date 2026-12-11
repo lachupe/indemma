@@ -64,6 +64,8 @@ var cap_wide: int = 0
 var cap_deep: int = 0
 var cap_lift: float = 0.0
 var cap_box := Rect2()
+var has_kinds: bool = false
+var kind_rock := PackedByteArray()
 var seas := PackedByteArray()
 var has_sea: bool = false
 var sea_y: float = NAN
@@ -71,11 +73,8 @@ var s_sea: float = 0.0
 ## The floor the last sample stands on: the rooms' round it (base_at()).
 var s_base: float = 0.0
 var wets := PackedFloat32Array()
-## The holes nearest each tile, reached tile by tile from the tiles that hold one, and those of the
-## tile and the eight round it.
 var nearest: Dictionary[Vector2i, PackedInt32Array] = {}
-## The same for the sea's holes alone (FIX.223), so that every tile also knows the sea nearest it.
-var nearest_sea: Dictionary[Vector2i, PackedInt32Array] = {}
+var nearest_by_land: Dictionary[int, Dictionary] = {}
 var near: Dictionary[Vector2i, PackedInt32Array] = {}
 var wander_noise := FastNoiseLite.new()
 var rough_noise := FastNoiseLite.new()
@@ -176,18 +175,21 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	var land: Dictionary = look.get("land_cap", {})
 	if not land.is_empty():
 		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])))
-		var box: Rect2i = said.get("box", Rect2i())
-		if box.has_area():
+		if not said.is_empty():
 			var origin: Vector3i = land["origin"]
 			cap = said["cap"]
+			kind_rock = said["rock"]
 			cap_step = Grid.SIZE / float(said["per"])
 			cap_x = (float(said["west"]) - 0.5 - origin.x) * Grid.SIZE
 			cap_z = (-float(said["north"]) - 0.5 + origin.y) * Grid.SIZE
 			cap_wide = int(said["wide"])
 			cap_deep = int(said["deep"])
 			cap_lift = float(origin.z) * float(said["level_height"])
-			cap_box = Rect2(cap_x + box.position.x * cap_step, cap_z + box.position.y * cap_step, box.size.x * cap_step, box.size.y * cap_step)
-			has_cap = true
+			has_kinds = cap_wide > 0 and cap_deep > 0
+			var box: Rect2i = said.get("box", Rect2i())
+			if box.has_area():
+				cap_box = Rect2(cap_x + box.position.x * cap_step, cap_z + box.position.y * cap_step, box.size.x * cap_step, box.size.y * cap_step)
+				has_cap = true
 	var shell: Dictionary = look.get("shell_plane", {})
 	if not shell.is_empty():
 		var file: FrameLandFile = shell["file"]
@@ -239,23 +241,23 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	tone_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	tone_noise.seed = seed + 21
 	tone_noise.frequency = 1.0 / 23.0
-	# The holes by the tiles they overlap, then outward tile by tile: each tile keeps the holes of the
-	# first tile that reached it, which are the nearest or near it.
 	for index: int in range(holes.size()):
 		var grown: float = reaches[index] + InstanceSurround.FACE if reaches[index] > 0.0 else 0.0
 		bounds = bounds.merge(Rect2(x0[index] - grown, y0[index] - grown, x1[index] - x0[index] + grown * 2.0, y1[index] - y0[index] + grown * 2.0))
-	var low := Vector2i(floori(bounds.position.x / InstanceSurround.TILE) - 6, floori(bounds.position.y / InstanceSurround.TILE) - 6)
-	var high := Vector2i(floori(bounds.end.x / InstanceSurround.TILE) + 6, floori(bounds.end.y / InstanceSurround.TILE) + 6)
+	var reached: Rect2 = bounds.merge(cap_box) if has_cap else bounds
+	var low := Vector2i(floori(reached.position.x / InstanceSurround.TILE) - 6, floori(reached.position.y / InstanceSurround.TILE) - 6)
+	var high := Vector2i(floori(reached.end.x / InstanceSurround.TILE) + 6, floori(reached.end.y / InstanceSurround.TILE) + 6)
 	flood(nearest, range(holes.size()), low, high)
-	# And the sea's holes by themselves (FIX.223): a tile the dry rooms reached first kept none of the sea's, so past
-	# a shore between two waterfronts the ground ran on to the horizon in a strip whose sides stepped tile by tile
-	# (the Grey Havens north of Shipyard, 1667, between Fish Quay 1664 and Fishing Pier 1618).
-	if has_sea:
-		var wet: Array[int] = []
-		for index: int in range(holes.size()):
-			if seas[index] > 0:
-				wet.append(index)
-		flood(nearest_sea, wet, low, high)
+	var by_land: Dictionary[int, Array] = {}
+	for index: int in range(holes.size()):
+		var kind: int = land_of(index)
+		if not by_land.has(kind):
+			by_land[kind] = []
+		by_land[kind].append(index)
+	for kind: int in by_land:
+		var held: Dictionary[Vector2i, PackedInt32Array] = {}
+		flood(held, by_land[kind], low, high)
+		nearest_by_land[kind] = held
 
 ## Fills `into` with, for each tile within low..high, the holes of `indices` of the first tile that reached it from
 ## the tiles they overlap, outward tile by tile.
@@ -284,7 +286,6 @@ func flood(into: Dictionary[Vector2i, PackedInt32Array], indices: Array, low: Ve
 			into[next] = into[bucket]
 			front.append(next)
 
-## The holes to look at from a tile: its own nearest and its eight neighbours'.
 func candidates(bucket: Vector2i) -> PackedInt32Array:
 	var found: PackedInt32Array = near.get(bucket, PackedInt32Array())
 	if not found.is_empty() or near.has(bucket):
@@ -295,12 +296,11 @@ func candidates(bucket: Vector2i) -> PackedInt32Array:
 			for index: int in nearest.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
 				if not gathered.has(index):
 					gathered.append(index)
-			for index: int in nearest_sea.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
-				if not gathered.has(index):
-					gathered.append(index)
-	# Only those that can be the nearest of their kind somewhere in the tile: a hole whose nearest point
-	# to the tile is further than another of its kind's furthest is never the nearest there. A dense
-	# storey has a dozen or more round a tile, and every point of the tile looked at them all.
+			for land: int in nearest_by_land:
+				var held: Dictionary[Vector2i, PackedInt32Array] = nearest_by_land[land]
+				for index: int in held.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
+					if not gathered.has(index):
+						gathered.append(index)
 	var box := Rect2(Vector2(bucket) * InstanceSurround.TILE, Vector2(InstanceSurround.TILE, InstanceSurround.TILE))
 	var corners: Array[Vector2] = [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
 	var best: Dictionary[int, float] = {}
@@ -369,8 +369,9 @@ func envelope_reach(index: int, at: Vector2) -> float:
 		reach += PlaceEnvelope.recess_depth(pressed[k], pressed[k + 1], at)
 	return reach
 
-## The kind a hole is compared within (candidates()): its sky, whether it is cut, whether it is sea, and whether it
-## has a reach, whose distances are not a plain hole's.
+func land_of(index: int) -> int:
+	return 3 if seas[index] > 0 else skies[index]
+
 func kind_of(index: int) -> int:
 	return skies[index] * 2 + cuts[index] + mini(seas[index], 1) * 8 + (16 if reaches[index] > 0.0 else 0)
 
@@ -507,6 +508,18 @@ func rockness_at(lattice_point: Vector2i) -> float:
 ## most of the surround's, so it does only what the point needs: inside a room nothing but its depth, and
 ## the colours of rock or ground only where there is some.
 ## The baked land's ceiling at a window point (has_cap), INF where no room or water of the frame holds it.
+func rock_at(at: Vector2) -> float:
+	var u: float = (at.x - cap_x) / cap_step - 0.5
+	var v: float = (at.y - cap_z) / cap_step - 0.5
+	var i: int = floori(u)
+	var j: int = floori(v)
+	var fu: float = u - i
+	var fv: float = v - j
+	return lerpf(lerpf(kind_rock_of(i, j), kind_rock_of(i + 1, j), fu), lerpf(kind_rock_of(i, j + 1), kind_rock_of(i + 1, j + 1), fu), fv)
+
+func kind_rock_of(i: int, j: int) -> float:
+	return float(kind_rock[clampi(j, 0, cap_deep - 1) * cap_wide + clampi(i, 0, cap_wide - 1)])
+
 func cap_at(at: Vector2) -> float:
 	var i: int = floori((at.x - cap_x) / cap_step)
 	var j: int = floori((at.y - cap_z) / cap_step)
@@ -627,17 +640,14 @@ func sample(at: Vector2) -> void:
 				distance += maxf(distance - InstanceSurround.WAY_REACH, 0.0) * 3.0
 			near_ground = minf(near_ground, distance)
 	var rockness: float = 1.0
-	if not has_ground:
+	if has_kinds:
+		rockness = rock_at(at)
+	elif not has_ground:
 		rockness = 1.0
 	elif not has_rock:
 		rockness = 0.0
-	elif near_ground == INF:
-		rockness = 1.0
-	elif near_rock == INF:
-		rockness = 0.0
 	else:
 		rockness = smoothstep(-InstanceSurround.BLEND, InstanceSurround.BLEND, (near_ground + wander_noise.get_noise_2d(at.x, at.y) * InstanceSurround.WANDER) - near_rock)
-	# The instance sea (FIX.69): the sea's share, over the same kind of wandering line as rock and ground.
 	var sea_share: float = 0.0
 	if has_sea and near_sea < INF:
 		var dry: float = minf(minf(near_ground, near_rock), near_foot)

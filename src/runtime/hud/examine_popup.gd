@@ -5,15 +5,6 @@ extends Control
 # popup, which does not block hotkeys etc. Popup should show the condition and equipment, maybe also the short desc.
 # Only if I trigger it, not capture mode. Log may skip this."
 #
-# When the player examines a figure of the room himself -- Examine on its card or in the room menu
-# (ThingCard.take_figure()), or `exa`/`examine <word>` typed on the command line (SessionController.run_line()) --
-# and MUME's reply has come (ExamineCapture.replied, up to its prompt), a small card stands at the top right of the
-# world's part of the screen: the figure's name, its line in the room (Room.Chars' `desc`), the condition line of
-# the reply and what MMapper.Char.Equipment {owner} listed it as using (slot, art and name). Only the player's own
-# examine: the collector's looks, the quiet reads and every other command the client sends itself go out by
-# send_to_mume() without passing here, and are never shown. Capture mode (LiveCapture) only writes down and is not
-# asked.
-#
 # FEAT.58 step 1 (the user, 2026-10-17): it is now the details dialog. A right-click on a figure
 # (RoomMenu.show_room_context() -> ThingCard.examine_dialog()) sends the examine and opens it at once, at a fixed spot
 # beside the room info panel (Hud.dialog_region(), never over the panel), one dialog reused for the next figure. Left:
@@ -39,17 +30,13 @@ extends Control
 # keeper verbs (SubjectVerbs.mount(), through ThingCard.figure_verbs()).
 #
 # It takes no keys: nothing in it can hold the focus, so hotkeys and the command line work as before.
-#
-# Text: MUME's reply is parsed by MMapper; here only the condition is taken from the reply as the capture hands it
-# (the last line before "<Name> is using:", or the reply's last line). The items are MMapper's.
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 
 ## How long an examine waits for its reply before it is forgotten; the capture gives a look up after 6 s.
 const WAIT_MS: int = 8000
 const WIDTH: float = 460.0
-## The action column on the right.
-const ACTIONS_WIDTH: float = 124.0
+const INFO_WIDTH: float = 360.0
 const MARGIN: float = 12.0
 const ICON: float = 14.0
 const SLOT_WIDTH: float = 112.0
@@ -71,8 +58,6 @@ var gear := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 ## What the card shows: {name, short, condition, owner, items}; empty while it is down.
 var shown: Dictionary = {}
-## What the mob database knows of the figure (the hover card's lines without its name line), small, under its line;
-## nothing for a player, whom no store files, and nothing where nothing is known.
 func fill_stats() -> void:
 	for child: Node in stats_box.get_children():
 		stats_box.remove_child(child)
@@ -86,11 +71,59 @@ func fill_stats() -> void:
 	if entry.is_empty():
 		stats_box.visible = false
 		return
-	var lines: Array[Dictionary] = HoverCard.describe(mob, entry, {}, "", thing_card.written_shown())
-	for index: int in range(1, lines.size()):
-		var label := HudStyle.label(str(lines[index]["text"]), int(lines[index]["size"]), lines[index]["colour"])
+	var written: bool = thing_card.written_shown()
+	var sources: Dictionary = entry.get("sources", {}) if written and entry.get("sources") is Dictionary else {}
+	var tiles := HBoxContainer.new()
+	tiles.name = "Ratings"
+	tiles.add_theme_constant_override("separation", HudStyle.GAP)
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for field: String in ["ob", "db", "pb"]:
+		var given: PackedStringArray = HoverCard.values_of(sources, field)
+		if given.is_empty():
+			continue
+		var tile: Control = HudStyle.tile(field.to_upper(), str(HoverCard.RATINGS.get(given[0], given[0])))
+		tile.name = "Tile%s" % field.to_upper()
+		tile.custom_minimum_size.x = 76.0
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(tile.get_node(^"Figure") as Label).add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
+		tiles.add_child(tile)
+	if tiles.get_child_count() > 0:
+		stats_box.add_child(tiles)
+	var levels: PackedStringArray = []
+	for level: String in HoverCard.values_of(sources, "level"):
+		if level.length() <= HoverCard.LEVEL_LIMIT:
+			levels.append(level)
+	var doing: PackedStringArray = []
+	var position: String = str(mob.get("position", "")).strip_edges().to_lower()
+	if not position.is_empty() and position != "standing":
+		doing.append(position)
+	if not RoomChars.weapon(mob).is_empty():
+		doing.append("holds " + RoomChars.weapon(mob))
+	var rows: Array = []
+	for pair: Array in [["Level", " / ".join(levels)], ["Kind", ", ".join(HoverCard.values_of(sources, "kind"))],
+			["Alignment", " / ".join(HoverCard.values_of(sources, "alignment"))], ["Doing", ", ".join(doing)],
+			["Labels", ", ".join(HoverCard.merged(mob.get("labels"), entry.get("labels")))],
+			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), entry.get("flags")))],
+			["Known for", ", ".join(HoverCard.values_of(sources, "flags"))],
+			["Attacks", " / ".join(HoverCard.values_of(sources, "attacks"))],
+			["Defences", " / ".join(HoverCard.values_of(sources, "defenses"))]]:
+		if not str(pair[1]).is_empty():
+			rows.append([pair[0], HoverCard.first_up(str(pair[1]))])
+	if not rows.is_empty():
+		var grid: GridContainer = HudStyle.fact_rows(rows)
+		grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for cell: Node in grid.get_children():
+			var label := cell as Label
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			if cell.name == &"Value":
+				label.custom_minimum_size.x = INFO_WIDTH - 110.0
+		stats_box.add_child(grid)
+	for warning: String in HoverCard.values_of(sources, "warning"):
+		var label := HudStyle.text(HoverCard.clipped(warning), HudStyle.SMALL_SIZE, &"warning")
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size = Vector2(WIDTH - 20.0, 0.0)
+		label.custom_minimum_size = Vector2(INFO_WIDTH - 20.0, 0.0)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stats_box.add_child(label)
 	stats_box.visible = stats_box.get_child_count() > 0
@@ -132,11 +165,12 @@ func give() -> bool:
 	return bool(inventory.call("enter_give", figure))
 
 ## The figure's verbs on the right, one button each (ThingCard.figure_verbs() less Examine).
-var actions := VBoxContainer.new()
+var actions := HFlowContainer.new()
 ## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
 ## in a foot").
 var foot := HFlowContainer.new()
-## The card's two columns side by side; the action column goes under the left one where the region is narrow (stack()).
+var info := VBoxContainer.new()
+## The card's columns side by side; the info bar and the action column go under the left one where the region is narrow (stack()).
 var body := HBoxContainer.new()
 ## Whether the action column stands under the left one now.
 var stacked: bool = false
@@ -172,11 +206,9 @@ class TipRow extends HBoxContainer:
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		return tip.call() if tip.is_valid() else null
 
-## The player's examines waiting for MUME's reply, oldest first: {command, id, name, short, room, at}.
 var _mine: Array[Dictionary] = []
-## The command being sent by send_examine() this moment, for the capture's resolver.
 var _sending: String = ""
-## MMapper.Char.Equipment of others while an examine of the player's waits, by owner (lower case).
+var _quiet_examines: int = 0
 var _gear: Dictionary = {}
 var _room: String = ""
 var _capture: ExamineCapture = null
@@ -201,11 +233,17 @@ func _init() -> void:
 	body.add_theme_constant_override("separation", 10)
 	card.add_child(body)
 	body.add_child(column)
+	info.name = "Info"
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
+	info.add_theme_constant_override("separation", 6)
+	body.add_child(info)
 	actions.name = "Actions"
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
-	actions.add_theme_constant_override("separation", 3)
-	body.add_child(actions)
+	actions.add_theme_constant_override("h_separation", 4)
+	actions.add_theme_constant_override("v_separation", 3)
+	info.add_child(actions)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_size_override("font_size", HudStyle.TITLE_SIZE)
@@ -232,14 +270,12 @@ func _init() -> void:
 	stats_box.name = "Stats"
 	stats_box.add_theme_constant_override("separation", 0)
 	consider_line.name = "Consider"
-	# FEAT.437 (the dialogs review, page 7: "Examine: name, condition and facts, then prose and equipment"): the
-	# condition and its bar first, what is known of the creature, then its line in the room and its description.
 	for line: Control in [condition_line, health, consider_line, stats_box, short_line, description_line]:
 		if line is Label:
 			(line as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.custom_minimum_size = Vector2(WIDTH - 20.0, 0.0)
+			line.custom_minimum_size = Vector2(WIDTH - 20.0 if line == condition_line else INFO_WIDTH - 20.0, 0.0)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(line)
+		(column if line == condition_line or line == health else info).add_child(line)
 	short_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.tint(short_line, &"text_dim")
 	condition_line.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
@@ -316,20 +352,52 @@ func watch(capture: ExamineCapture) -> void:
 	capture.replied.connect(on_replied)
 	capture.given_up.connect(on_given_up)
 
-## Sends `command`, the player's own examine of the figure `id` of the room, by `send` (a send_to_mume() that says
-## whether it went); MUME's reply will bring the card up. Says whether it went.
-func send_examine(command: String, id: int, send: Callable) -> bool:
-	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
-	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
+func send_typed_examine(command: String, id: int, send: Callable) -> bool:
+	var asked: Dictionary = figure_request(id)
 	_sending = command.strip_edges()
 	var went: bool = bool(send.call(command))
 	_sending = ""
-	if not went or mob.is_empty():
-		return went
-	expire()
-	_mine.append({"command": command.strip_edges(), "id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(),
-		"room": ctx.body.room() if ctx != null else "", "at": Time.get_ticks_msec()})
+	if went and not asked.is_empty():
+		expire()
+		asked["command"] = command.strip_edges()
+		asked["at"] = Time.get_ticks_msec()
+		_mine.append(asked)
 	return went
+
+func figure_request(id: int) -> Dictionary:
+	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
+	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
+	if mob.is_empty():
+		return {}
+	return {"id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(), "room": ctx.body.room()}
+
+func request_examine(command: String, id: int) -> bool:
+	var asked: Dictionary = figure_request(id)
+	if asked.is_empty() or ctx.session.quiet == null:
+		return false
+	var mob_db: MobDatabase = ctx.session.mob_db
+	var target: Dictionary = mob_db.resolve_look(command) if mob_db != null else {}
+	_quiet_examines += 1
+	if ctx.session.quiet.ask(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
+		return true
+	_quiet_examines -= 1
+	return false
+
+func on_quiet_examine(reply: Dictionary, asked: Dictionary, target: Dictionary) -> void:
+	_quiet_examines -= 1
+	if str(reply.get("status", "")) != "done":
+		if waiting() == 0:
+			_gear = {}
+		return
+	var lines: Array = reply.get("lines", [])
+	var text: String = "\n".join(PackedStringArray(lines))
+	var gear_now: Dictionary = _gear
+	_gear = {}
+	if text.is_empty() or ctx == null or str(asked["room"]) != ctx.body.room():
+		return
+	if ctx.session.mob_db != null:
+		ctx.session.mob_db.on_replied(target, str(reply.get("text", "")), text)
+	show_reply(asked, text, gear_now)
 
 ## The figure of the room a typed line examines (`exa melrandir`, `examine 2.orc`), or -1: a look at an object, at
 ## the room or in a direction, and every other line, is not one.
@@ -343,7 +411,6 @@ func typed_figure(line: String) -> int:
 		return -1
 	return chars.nth_answering(str(target["word"]), int(target["index"]))
 
-## The capture's resolver: the command send_examine() is sending now, when no store took it (a player).
 func resolve_look(command: String) -> Dictionary:
 	if _sending.is_empty() or command.strip_edges() != _sending:
 		return {}
@@ -356,7 +423,7 @@ func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_INVENTORY and payload is Dictionary and bool((payload as Dictionary).get("peek", false)):
 		on_peek(AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges(), (payload as Dictionary).get("items", []))
 		return
-	if package != Protocol.MMAPPER_CHAR_EQUIPMENT or not payload is Dictionary or _mine.is_empty():
+	if package != Protocol.MMAPPER_CHAR_EQUIPMENT or not payload is Dictionary or waiting() == 0:
 		return
 	var owner: String = AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges()
 	if owner.is_empty() or GroupState.names_you(owner):
@@ -421,8 +488,10 @@ func on_replied(_target: Dictionary, command: String, text: String) -> void:
 	var asked: Dictionary = _mine[at]
 	_mine.remove_at(at)
 	var gear_now: Dictionary = _gear
-	if _mine.is_empty():
-		_gear = {}
+	_gear = {}
+	show_reply(asked, text, gear_now)
+
+func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 	if not ExamineCapture.reply_kind(text).is_empty():
 		return
 	if ctx != null and str(asked["room"]) != ctx.body.room():
@@ -458,7 +527,7 @@ func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
 	var at: int = mine_at(command)
 	if at >= 0:
 		_mine.remove_at(at)
-	if _mine.is_empty():
+	if waiting() == 0:
 		_gear = {}
 
 func mine_at(command: String) -> int:
@@ -467,27 +536,21 @@ func mine_at(command: String) -> int:
 			return index
 	return -1
 
-## Forgets the examines that waited past WAIT_MS.
 func expire() -> void:
 	var now: int = Time.get_ticks_msec()
 	while not _mine.is_empty() and now - int(_mine[0]["at"]) > WAIT_MS:
 		_mine.pop_front()
-	if _mine.is_empty():
+	if waiting() == 0:
 		_gear = {}
 
-## Whether the player's examines wait for a reply.
 func waiting() -> int:
-	return _mine.size()
+	return _mine.size() + _quiet_examines
 
-## The dialog up for the figure `id` at once, before MUME's reply (which fills in the condition, description and gear):
-## its name and line from Room.Chars. The examine itself is sent by the caller (ThingCard.examine_dialog()).
 func open_figure(id: int) -> void:
-	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
-	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
-	if mob.is_empty():
+	var asked: Dictionary = figure_request(id)
+	if asked.is_empty():
 		return
-	show_examined({"id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(), "condition": "",
-		"owner": "", "items": []})
+	show_examined(asked)
 
 ## The dialog up with `what`: {id, name, short, condition, description, owner, items (MMapper.Char.Equipment's)}.
 func show_examined(what: Dictionary) -> void:
@@ -634,20 +697,18 @@ func marks_started() -> bool:
 ## The action column beside the left one, or under it where the region is narrower than both (FEAT.437, "stack when
 ## narrow").
 func stack(narrow: bool) -> void:
-	if narrow == stacked and actions.get_parent() != null:
+	if narrow == stacked and info.get_parent() != null:
 		return
 	stacked = narrow
-	if actions.get_parent() != null:
-		actions.get_parent().remove_child(actions)
+	if info.get_parent() != null:
+		info.get_parent().remove_child(info)
 	if narrow:
-		# FIX.776 E1: stacked, the actions stand right under the condition lines (the condition, its bar and the
-		# Consider verdict), before the facts and the prose, not last.
-		column.add_child(actions)
-		column.move_child(actions, consider_line.get_index() + 1)
-		actions.custom_minimum_size = Vector2.ZERO
+		column.add_child(info)
+		column.move_child(info, health.get_index() + 1)
+		info.custom_minimum_size = Vector2.ZERO
 	else:
-		body.add_child(actions)
-		actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
+		body.add_child(info)
+		info.custom_minimum_size = Vector2(INFO_WIDTH, 0.0)
 
 ## A verb's button pressed: what the room menu's item did. The row of buttons is made again from the figure's state.
 func take(verb: Dictionary) -> void:
@@ -731,10 +792,10 @@ func place() -> void:
 	if board != null:
 		var region: Rect2 = board.full_dialog_region()
 		if not region.has_area():
-			region = board.dialog_region(Vector2(WIDTH + ACTIONS_WIDTH + 40.0, 0.0))
+			region = board.dialog_region(Vector2(WIDTH + INFO_WIDTH + 40.0, 0.0))
 		if region.has_area():
 			bounds = region
-	stack(bounds.size.x < WIDTH + ACTIONS_WIDTH + 30.0 + 2.0 * MARGIN)
+	stack(bounds.size.x < WIDTH + INFO_WIDTH + 30.0 + 2.0 * MARGIN)
 	scroll.custom_minimum_size = Vector2.ZERO
 	var on_doll: bool = doll != null and doll.visible
 	if on_doll:
@@ -742,7 +803,7 @@ func place() -> void:
 	# What the left column holds besides the list, and the card's own frame round the taller of its two columns: the
 	# action column beside the list does not take the list's room.
 	var column_rest: float = column.get_combined_minimum_size().y
-	var frame: float = card.get_combined_minimum_size().y - maxf(column_rest, actions.get_combined_minimum_size().y)
+	var frame: float = card.get_combined_minimum_size().y - maxf(column_rest, info.get_combined_minimum_size().y if not stacked else 0.0)
 	var room_left: float = maxf(80.0, bounds.size.y - 2.0 * MARGIN - frame - column_rest)
 	if on_doll:
 		# The doll as tall as its shape at the column's width, or what the region leaves after a few rows of what it

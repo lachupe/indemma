@@ -48,7 +48,7 @@ from unittest import mock
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 HOME_PATH = re.compile(r"^/home/|^/Users/|^~/|^[A-Za-z]:\\")
 PROSE = {"notes", "note", "evidence", "why", "what", "about", "_comment", "comment", "prompt", "prompt_source",

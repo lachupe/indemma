@@ -16,6 +16,8 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/elven_roof_smoke.gd
 
 var failed: bool = false
+var made_catalogue: MapCatalogue
+var made_overlay: MapOverlay
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -47,6 +49,12 @@ func lid_box(lid: MapRoof) -> AABB:
 			box = own if box.size == Vector3.ZERO else box.merge(own)
 	return box
 
+func baked(cluster: Dictionary) -> Dictionary:
+	var made: Dictionary = cluster.duplicate()
+	if not (cluster["rooms"] as Array).is_empty():
+		made["roof"] = MapBuildings.roof_facts(made_catalogue, BakedFixture.baking(made_overlay), cluster["rooms"], cluster["cells"], cluster["rooms"])
+	return made
+
 func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room(room("1", "Rivendell", [0, 0, 0]))
@@ -59,18 +67,18 @@ func run() -> void:
 	overlay.data["areas"]["Rivendell"] = {"region": "rivendell"}
 	overlay.data["areas"]["Bree"] = {"region": "eriador"}
 	overlay.data["areas"]["the Grey Havens"] = {"region": "grey_havens"}
-	# The elven lands are the regions that say so (a region's `culture`, data/overlays/regions.json), read through the people record.
 	overlay.data["regions"]["rivendell"] = {"culture": "elven"}
 	overlay.data["regions"]["grey_havens"] = {"culture": "elven"}
-	# Not "bree": Bree-land is a region of Men (regions.json `culture`) and wears the stone walls of Men; this is the plain town.
 	overlay.data["regions"]["eriador"] = {}
-	# Who built each room: the people step's record (bake/folk.py; made up here as its chain would read these regions: O1). The roofs read it
-	# (PlacePeople), not the regions.
-	var rooms: Dictionary = {}
+	var people: Dictionary = {}
+	var baked_rows: Dictionary = {}
 	for id: String in ["1", "2", "5", "6", "7", "8", "9"]:
-		rooms[id] = ["elven", "region"]
-	PlacePeople.use_record({"rooms": rooms})
-	# A parent that knows the map and the overlay, as the window does.
+		people[id] = ["elven", "region"]
+		baked_rows[id] = {"culture": "elven"}
+	PlacePeople.use_record({"rooms": people})
+	BakedFixture.room_rows(catalogue, baked_rows)
+	made_catalogue = catalogue
+	made_overlay = overlay
 	var holder_script := GDScript.new()
 	holder_script.source_code = "extends Node3D\nvar catalogue: MapCatalogue\nvar overlay: MapOverlay\n"
 	holder_script.reload()
@@ -89,8 +97,8 @@ func run() -> void:
 	elven.map_catalogue = holder.get("catalogue")
 	elven.map_overlay = holder.get("overlay")
 	holder.add_child(elven)
-	elven.build({"rooms": ["1", "2"], "cells": [Vector3i(0, 0, 0), Vector3i(1, 0, 0)], "anchor": "1", "ridge_x": true,
-		"capped": [false, false], "eaves": [all_free, all_free]}, look)
+	elven.build(baked({"rooms": ["1", "2"], "cells": [Vector3i(0, 0, 0), Vector3i(1, 0, 0)], "anchor": "1", "ridge_x": true,
+		"capped": [false, false], "eaves": [all_free, all_free]}), look)
 	check(elven.covering == "elven", "A house in Rivendell is roofed the elven way: %s" % elven.covering)
 	var steep: Vector2 = MapRoof.ELVEN["rise"]
 	check(elven.rise >= steep.x - 0.001 and elven.rise <= steep.y + 0.001, "at the elven pitch: %.2f" % elven.rise)
@@ -151,8 +159,8 @@ func run() -> void:
 	again.map_catalogue = holder.get("catalogue")
 	again.map_overlay = holder.get("overlay")
 	holder.add_child(again)
-	again.build({"rooms": ["1", "2"], "cells": [Vector3i(0, 0, 0), Vector3i(1, 0, 0)], "anchor": "1", "ridge_x": true,
-		"capped": [false, false], "eaves": [all_free, all_free]}, look)
+	again.build(baked({"rooms": ["1", "2"], "cells": [Vector3i(0, 0, 0), Vector3i(1, 0, 0)], "anchor": "1", "ridge_x": true,
+		"capped": [false, false], "eaves": [all_free, all_free]}), look)
 	check(again.covering == "elven" and is_equal_approx(again.rise, elven.rise) and again.pieces[0].material_override == slate,
 		"The same house gets the same roof every time, in a shared material")
 
@@ -162,8 +170,8 @@ func run() -> void:
 	havens.map_catalogue = holder.get("catalogue")
 	havens.map_overlay = holder.get("overlay")
 	holder.add_child(havens)
-	havens.build({"rooms": ["5", "6"], "cells": [Vector3i(20, 0, 0), Vector3i(20, 1, 0)], "anchor": "5", "ridge_x": true,
-		"capped": [false, false], "eaves": [all_free, all_free]}, look)
+	havens.build(baked({"rooms": ["5", "6"], "cells": [Vector3i(20, 0, 0), Vector3i(20, 1, 0)], "anchor": "5", "ridge_x": true,
+		"capped": [false, false], "eaves": [all_free, all_free]}), look)
 	check(havens.covering == "elven" and havens.finials.size() == 4, "Two ridges side by side: %d spires" % havens.finials.size())
 	var valley: AABB = havens.pieces[0].transform * havens.pieces[0].mesh.get_aabb()
 	check(absf(valley.position.y - havens.base) < 0.01, "meeting in a valley at the eave line: %.2f" % valley.position.y)
@@ -171,8 +179,8 @@ func run() -> void:
 	north.map_catalogue = holder.get("catalogue")
 	north.map_overlay = holder.get("overlay")
 	holder.add_child(north)
-	north.build({"rooms": ["5"], "cells": [Vector3i(20, 0, 0)], "anchor": "5", "ridge_x": false,
-		"capped": [false], "eaves": [all_free]}, look)
+	north.build(baked({"rooms": ["5"], "cells": [Vector3i(20, 0, 0)], "anchor": "5", "ridge_x": false,
+		"capped": [false], "eaves": [all_free]}), look)
 	var along_north: bool = north.finials.size() == 2
 	for peak: Vector3 in north.finials:
 		along_north = along_north and absf(peak.x) < 0.01 and absf(peak.z) > half
@@ -182,8 +190,8 @@ func run() -> void:
 	tight.map_catalogue = holder.get("catalogue")
 	tight.map_overlay = holder.get("overlay")
 	holder.add_child(tight)
-	tight.build({"rooms": ["5"], "cells": [Vector3i(20, 0, 0)], "anchor": "5", "ridge_x": true,
-		"capped": [false], "eaves": [[true, true, false, true]]}, look)
+	tight.build(baked({"rooms": ["5"], "cells": [Vector3i(20, 0, 0)], "anchor": "5", "ridge_x": true,
+		"capped": [false], "eaves": [[true, true, false, true]]}), look)
 	var east: float = -INF
 	for peak: Vector3 in tight.finials:
 		east = maxf(east, peak.x)
@@ -206,8 +214,8 @@ func run() -> void:
 	tiled.map_catalogue = holder.get("catalogue")
 	tiled.map_overlay = holder.get("overlay")
 	holder.add_child(tiled)
-	tiled.build({"rooms": ["7", "8"], "cells": [Vector3i(30, 0, 0), Vector3i(31, 0, 0)], "anchor": "7", "ridge_x": true,
-		"capped": [false, false], "eaves": [all_free, all_free]}, look)
+	tiled.build(baked({"rooms": ["7", "8"], "cells": [Vector3i(30, 0, 0), Vector3i(31, 0, 0)], "anchor": "7", "ridge_x": true,
+		"capped": [false, false], "eaves": [all_free, all_free]}), look)
 	var kit_here: bool = true
 	for look_name: String in ["white_tile", "dark_wood"]:
 		for slot: String in ["span", "end", "single"]:
@@ -250,8 +258,8 @@ func run() -> void:
 		long.map_catalogue = holder.get("catalogue")
 		long.map_overlay = holder.get("overlay")
 		holder.add_child(long)
-		long.build({"rooms": ["7", "8", "10"], "cells": [Vector3i(30, 0, 0), Vector3i(31, 0, 0), Vector3i(32, 0, 0)], "anchor": "7",
-			"ridge_x": true, "capped": [false, false, false], "eaves": [all_free, all_free, all_free]}, look)
+		long.build(baked({"rooms": ["7", "8", "10"], "cells": [Vector3i(30, 0, 0), Vector3i(31, 0, 0), Vector3i(32, 0, 0)], "anchor": "7",
+			"ridge_x": true, "capped": [false, false, false], "eaves": [all_free, all_free, all_free]}), look)
 		var long_textures: Array = kit_textures(long)
 		check(long_textures.size() == 2 and piece_texture("white_tile", "span") in long_textures and piece_texture("white_tile", "end") in long_textures,
 			"Three rooms in a row: the middle from the span, the ends from the gable ends")
@@ -259,7 +267,7 @@ func run() -> void:
 		lone.map_catalogue = holder.get("catalogue")
 		lone.map_overlay = holder.get("overlay")
 		holder.add_child(lone)
-		lone.build({"rooms": ["7"], "cells": [Vector3i(30, 0, 0)], "anchor": "7", "ridge_x": false, "capped": [false], "eaves": [all_free]}, look)
+		lone.build(baked({"rooms": ["7"], "cells": [Vector3i(30, 0, 0)], "anchor": "7", "ridge_x": false, "capped": [false], "eaves": [all_free]}), look)
 		check(kit_textures(lone) == [piece_texture("white_tile", "single")], "One room: the square roof")
 		var own := tiled.pieces[0].material_override as ShaderMaterial
 		check(own != null and int(own.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE
@@ -273,8 +281,8 @@ func run() -> void:
 	wooden.map_catalogue = holder.get("catalogue")
 	wooden.map_overlay = holder.get("overlay")
 	holder.add_child(wooden)
-	wooden.build({"rooms": ["9"], "cells": [Vector3i(40, 0, 0)], "anchor": "9", "ridge_x": true,
-		"capped": [false], "eaves": [all_free]}, look)
+	wooden.build(baked({"rooms": ["9"], "cells": [Vector3i(40, 0, 0)], "anchor": "9", "ridge_x": true,
+		"capped": [false], "eaves": [all_free]}), look)
 	check(wooden.elven_look == MapRoof.PAVILION_LOOK, "and a pavilion there is roofed in dark wood: %s" % wooden.elven_look)
 	if kit_here:
 		check(wooden.kit == "dark_wood" and kit_textures(wooden) == [piece_texture("dark_wood", "single")],
@@ -286,8 +294,8 @@ func run() -> void:
 		hall.map_catalogue = holder.get("catalogue")
 		hall.map_overlay = holder.get("overlay")
 		holder.add_child(hall)
-		hall.build({"rooms": ["9", "14"], "cells": [Vector3i(40, 0, 0), Vector3i(41, 0, 0)], "anchor": "9", "ridge_x": true,
-			"capped": [false, false], "eaves": [all_free, all_free]}, look)
+		hall.build(baked({"rooms": ["9", "14"], "cells": [Vector3i(40, 0, 0), Vector3i(41, 0, 0)], "anchor": "9", "ridge_x": true,
+			"capped": [false, false], "eaves": [all_free, all_free]}), look)
 		var hall_box: AABB = lid_box(hall)
 		check(hall.kit == "dark_wood" and kit_textures(hall) == [piece_texture("dark_wood", "span")]
 			and absf(hall_box.position.y - hall.base) < 0.01 and absf(hall_box.end.y - (hall.base + hall.rise)) < 0.2,
@@ -300,8 +308,8 @@ func run() -> void:
 	bree.map_catalogue = holder.get("catalogue")
 	bree.map_overlay = holder.get("overlay")
 	holder.add_child(bree)
-	bree.build({"rooms": ["3", "4"], "cells": [Vector3i(10, 0, 0), Vector3i(11, 0, 0)], "anchor": "3", "ridge_x": true,
-		"capped": [false, false], "eaves": [all_free, all_free]}, look)
+	bree.build(baked({"rooms": ["3", "4"], "cells": [Vector3i(10, 0, 0), Vector3i(11, 0, 0)], "anchor": "3", "ridge_x": true,
+		"capped": [false, false], "eaves": [all_free, all_free]}), look)
 	var bree_names: Array[String] = []
 	for piece: MeshInstance3D in bree.pieces:
 		bree_names.append(str(piece.name))
@@ -324,22 +332,22 @@ func run() -> void:
 		inner.map_catalogue = holder.get("catalogue")
 		inner.map_overlay = holder.get("overlay")
 		holder.add_child(inner)
-		inner.build({"rooms": [str(pair[0])], "cells": [Vector3i(60 + int(pair[0]), 0, 0)], "anchor": str(pair[0]), "ridge_x": true,
-			"capped": [false], "eaves": [all_free]}, look)
+		inner.build(baked({"rooms": [str(pair[0])], "cells": [Vector3i(60 + int(pair[0]), 0, 0)], "anchor": str(pair[0]), "ridge_x": true,
+			"capped": [false], "eaves": [all_free]}), look)
 		check((inner.covering == "elven") == bool(pair[2]) and (inner.elven_look == "white_tile") == bool(pair[2]),
 			"A house with no area beside room %s: elven in tile is %s: %s, %s" % [pair[1], pair[2], inner.covering, inner.elven_look])
-	# A mass in a hole (no room's cell, so no catalogue entry for its anchor) takes the place of the room flanking it
-	# (MapRoof.flank_place(), the cluster's `place`): elven, in the place's tile, where a flanking room is elven; any other where none is.
-	# A flank with no room of the catalogue (FIX.744: a hole in Fornost's local space) gives no place: the lid builds, not elven, no error.
 	check(MapRoof.place_of({"anchor": "hole:50:0:0", "place": ""}, catalogue) == "", "A hole's lid with no room beside it has no place")
-	for flank: Array in [["3", "7"], ["7"], ["3"], ["no-such-room"]]:
+	for given: Array in [["3", "7"], ["7"], ["3"], ["no-such-room"]]:
+		var flank: Array[String] = []
+		flank.assign(given)
 		var hole := MapRoof.new()
 		hole.map_catalogue = holder.get("catalogue")
 		hole.map_overlay = holder.get("overlay")
 		holder.add_child(hole)
-		var place: String = MapRoof.flank_place(catalogue, overlay, flank)
-		hole.build({"rooms": [], "cells": [Vector3i(50, 0, 0)], "anchor": "hole:50:0:0", "place": place, "ridge_x": true,
-			"capped": [false], "eaves": [all_free]}, look)
+		var cell := Vector3i(50, 0, 0)
+		var record: Dictionary = MapBuildings.hole_record(catalogue, BakedFixture.baking(overlay), cell, flank)
+		hole.build({"rooms": [], "cells": [cell], "anchor": SpaceRead.hole_key(cell), "place": MapRoof.flank_place(catalogue, overlay, record["flanking"]),
+			"roof": record["roof"], "ridge_x": true, "capped": [false], "eaves": [all_free]}, look)
 		var wanted: bool = flank.has("7")
 		check((hole.covering == "elven") == wanted and (hole.elven_look == "white_tile") == wanted,
 			"A mass in a hole flanked by %s is %s: %s, %s" % [flank, "elven in tile" if wanted else "not elven", hole.covering, hole.elven_look])

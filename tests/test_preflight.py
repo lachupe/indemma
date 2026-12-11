@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import preflight  # noqa: E402
-from bake import keys, map_seed, paths  # noqa: E402
+from bake.shared import keys, map_seed, paths  # noqa: E402
 
 MAP = paths.map_path()
 
@@ -39,8 +39,8 @@ def write_lineage_fixture(root, foreign=True):
 
 
 def copy_lineage_checker(root):
-    for name in ("bake/__init__.py", "bake/exit_rule.py", "bake/keys.py", "bake/map_seed.py",
-                 "bake/paths.py", "bake/vocab.py", "tools/preflight.py"):
+    for name in ("bake/__init__.py", "bake/shared/__init__.py", "bake/shared/code_ran.py", "bake/shared/exit_rule.py", "bake/shared/keys.py",
+                 "bake/shared/map_seed.py", "bake/shared/paths.py", "bake/shared/vocab.py", "tools/preflight.py"):
         dest = Path(root, name)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(Path(ROOT, name), dest)
@@ -69,7 +69,9 @@ class BakeLineage(unittest.TestCase):
         package_status = self.root / "tools" / "godot_slot.sh"
         package_status.write_text("echo 'stub package prevents bake'\n")
         package_status.chmod(0o755)
-        (self.root / "bake" / "far_levels.py").write_text("")
+        (self.root / "bake" / "far").mkdir()
+        (self.root / "bake" / "far" / "__init__.py").write_text("")
+        (self.root / "bake" / "far" / "far_levels.py").write_text("")
         env = {key: value for key, value in os.environ.items()
                if not key.startswith("PF_") and key != "LANDING_QUEUE_HELD"}
         command = ["bash", "bake/release.sh", "--run", f"--map={self.map}"]
@@ -122,7 +124,7 @@ class Tier(unittest.TestCase):
         self.assertEqual(preflight.classify("def test_sum(self): self.assertEqual(1 + 1, 2)", names), "no data")
 
     def test_the_baked_names_come_from_the_bake_manifest(self):
-        from bake import manifest
+        from bake.shared import manifest
         self.assertLessEqual(set(manifest.OUTPUTS), set(self.names))
         self.assertIn("readings_sides.json", self.names)
         self.assertNotIn("found.json", self.names, "the found layer is refreshed before the preflight: current, not baked")

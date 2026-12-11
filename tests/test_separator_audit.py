@@ -38,7 +38,7 @@ class Ratchet(unittest.TestCase):
         sides_path = os.path.join(ROOT, "data", "world", "sides.json")
         if not os.path.exists(sides_path):
             self.skipTest("no sides.json in data/world")
-        from bake import mapxml
+        from bake.shared import mapxml
         try:
             rooms = mapxml.read_map(mapxml.default_map())
         except (OSError, KeyError, ValueError) as error:

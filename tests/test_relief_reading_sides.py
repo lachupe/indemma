@@ -125,7 +125,7 @@ class Intake(unittest.TestCase):
         self.assertIn("misty-block", rr.world_refusal(world, ["misty-block", "eoghha-hills"]))
 
 
-import terrain_facts as tf  # noqa: E402
+from bake.facts import terrain_facts as tf  # noqa: E402
 
 GREY = ("Strange tracks on the ground lead to the north. You have descended a bit in\nelevation from when you were "
         "east of here, and you are now surrounded completely\nby mountains.")

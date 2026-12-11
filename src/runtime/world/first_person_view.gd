@@ -25,10 +25,6 @@ const EYE_SHARE: float = EYE / EntityView.HEIGHT
 ## Radians of turn per pixel of mouse movement.
 const SENSITIVITY: float = 0.0035
 const PITCH_LIMIT: float = 1.35
-## How quickly the eye follows the figure it rides in; past SNAP_DISTANCE it jumps, as after a
-## relocation.
-const FOLLOW: float = 18.0
-const SNAP_DISTANCE: float = 24.0
 const COMPASS: Array[String] = RelativeKeys.COMPASS
 ## How steeply the view must look up or down, in radians, for W to mean the way up or down and S
 ## the other one: about 55 degrees, well past where anyone looks to see a room, short of the limit.
@@ -37,8 +33,16 @@ const STEEP_PITCH: float = 55.0 * PI / 180.0
 const LOOK_REACH: float = 16.0
 
 var camera := Camera3D.new()
-## The figure whose eyes the camera looks out of.
-var target: Node3D
+var target: Node3D:
+	set(figure):
+		var was := target as EntityView
+		if was != null and is_instance_valid(was) and was.placed.is_connected(follow):
+			was.placed.disconnect(follow)
+		target = figure
+		var body := target as EntityView
+		if body != null and not body.placed.is_connected(follow):
+			body.placed.connect(follow)
+		follow()
 ## Which way the view faces: 0 is north, and turning right makes it smaller, as the orbit rig's does.
 var yaw: float = 0.0
 var pitch: float = -0.1
@@ -48,6 +52,7 @@ var enabled: bool = false
 var look: MouseLook = null
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "FirstPersonView"
 	camera.name = "FirstPersonCamera"
 	camera.fov = 72.0
@@ -66,8 +71,6 @@ func enable(figure: Node3D, facing: float) -> void:
 	target = figure
 	yaw = facing
 	pitch = -0.1
-	if target != null:
-		global_position = eye_of(target)
 	orient()
 	camera.current = true
 
@@ -101,14 +104,13 @@ func _process(delta: float) -> void:
 	process_frame_work(delta)
 	FrameBudget.end(&"world.first_person_view")
 
-func process_frame_work(delta: float) -> void:
-	if not enabled or not is_instance_valid(target):
+func process_frame_work(_delta: float) -> void:
+	follow()
+
+func follow() -> void:
+	if not enabled or not is_instance_valid(target) or not target.is_inside_tree() or not is_inside_tree():
 		return
-	var eye: Vector3 = eye_of(target)
-	if global_position.distance_to(eye) > SNAP_DISTANCE:
-		global_position = eye
-	else:
-		global_position = global_position.lerp(eye, 1.0 - exp(-FOLLOW * delta))
+	global_position = eye_of(target)
 
 static func eye_of(figure: Node3D) -> Vector3:
 	# At the figure's size: in a miniature walked in place the body, and its eyes, are drawn smaller.

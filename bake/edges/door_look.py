@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.edges import doors as door_rules
-from bake.room_facts import presentation as p
-from bake.room_facts import words
-from bake.sides import boundary
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts import words
+from bake.room_rules.side_records import boundary
 
 INLAID_LOOKS = ("inlay", "rockdoor")
 PICTURE_AREAS = ("moria",)
@@ -235,7 +235,7 @@ def leaf_of(facts, by):
     walled = kit_walled(facts)
     kind = str(facts.get("side_kind", ""))
     if facts.get("city_gate", False):
-        by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/building_fronts.py), no leaf of the side's"
+        by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
         return {"leaf": "none"}
     if facts.get("stated_open", False):
         by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"

@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # the project, for the package bake
 import special_places as sp  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 
 WATCH_POST = ("This tiny room has a very low ceiling, so low that you must crouch down in order to squeeze in here. "
               "There is a very small hole at waist-level in the south wall, and you can observe a section of Durin's "

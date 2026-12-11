@@ -15,8 +15,8 @@ import os
 import sys
 import zlib
 
-from bake import far_levels_file as flf
-from bake.store import Store, store_path
+from bake.far import far_levels_file as flf
+from bake.shared.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
 SKIP_SUFFIX = (".log", ".part", ".before", ".running")
@@ -75,7 +75,7 @@ def first_difference(name, a, b):
 
 
 def begin(map_path, work, out, readings=None):
-    from bake import ingest
+    from bake.inputs import ingest
     store = _store()
     try:
         with store.tx() as tx:
@@ -98,7 +98,7 @@ def end(work, label=None):
     try:
         rows = store.db.execute("SELECT kind, by, old_hash IS NULL, new_hash IS NULL, COUNT(*) FROM journal WHERE seq>=? "
                                 "GROUP BY kind, by, old_hash IS NULL, new_hash IS NULL", (seq,)).fetchall()
-        live = dict(store.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        live = store.reader().live_counts()
         late_ingest = store.db.execute("SELECT COUNT(*) FROM journal WHERE seq>? AND by='ingest'", (seq,)).fetchone()[0]
     finally:
         store.close()
@@ -123,11 +123,11 @@ HEIGHT_FIELDS = ("floor", "level")
 
 def heights_hold(rel, da, db):
     """(holds, line) of two heights.json: every field but the rooms' solved heights (HEIGHT_FIELDS) equal, and those holding by
-    bake/solver.py same_holding() (the user: "same holding given threshold and deviations margin": no room's height differs by more than
+    bake/shared/solver.py same_holding() (the user: "same holding given threshold and deviations margin": no room's height differs by more than
     DEVIATION_MARGIN, the same rooms). None for a file this rule does not judge."""
     if os.path.basename(rel) != "heights.json":
         return None
-    from bake import solver
+    from bake.shared import solver
     try:
         a, b = json.loads(da), json.loads(db)
     except ValueError:

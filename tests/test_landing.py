@@ -201,7 +201,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/paths.py")
+             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -219,11 +219,11 @@ class LandBase(unittest.TestCase):
             'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" '
             '--checks-failed=0 --named="${STUB_GATE_NAMED:-}" --phase="${GATE_PHASE:-}" > /dev/null || exit 1\n'
             'exit "$status"\n')
-        # The slots stub: runs the command; a package is live while the file STUB_PACKAGE names exists (--package-wait ends it).
         (seed / "tools/godot_slot.sh").write_text(
             '#!/usr/bin/env bash\ncase "$1" in\n'
             '  --package-status) [[ -n "${STUB_PACKAGE:-}" && -e "$STUB_PACKAGE" ]] || exit 1; echo "package stub runs (pid 1): packages first"; exit 0 ;;\n'
-            '  --package-wait=*) [[ -z "${STUB_PACKAGE:-}" ]] || rm -f "$STUB_PACKAGE"; exit 0 ;;\n'
+            '  --package-wait=*) [[ -n "${STUB_PACKAGE:-}" && -e "$STUB_PACKAGE" ]] || exit 0\n'
+            '    if (( $(wc -l < "$STUB_PACKAGE") > 1 )); then sed -i 1d "$STUB_PACKAGE"; else rm -f "$STUB_PACKAGE"; fi; exit 0 ;;\n'
             'esac\nshift\nexec "$@"\n')
         (seed / "run.sh").write_text("#!/usr/bin/env bash\n:\n")
         for name in ("tools/quick_gate.sh", "tools/godot_slot.sh", "run.sh", "tools/land.sh", "tools/sync_checkout.sh"):
@@ -468,7 +468,7 @@ class LandShTest(LandBase):
         land one after the other with no manual merge; both rows reach main and the page holds both."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
         page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
 
         def write(wt, rows):
@@ -505,7 +505,7 @@ class LandShTest(LandBase):
             (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
             (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
         base = self.worktree("fc-base")
-        write(base, "bake/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        write(base, "bake/shared/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
         self.assertEqual(self.land(base, "--gate").returncode, 0)
         a, b = self.worktree("fc1"), self.worktree("fc2")
         write(a, "bake/__init__.py"); git(a, "commit", "-qam", "one")
@@ -518,7 +518,7 @@ class LandShTest(LandBase):
         tools/facts.py check runs on the merge result, so the second landing stops and nothing of it is pushed."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
 
         def write(wt, rows):
             data = {"rows": rows, "mirror_phrases": {"pattern": "no file says this", "known": []}, "unchecked_ceiling": 2}
@@ -610,6 +610,28 @@ class BesideAPackage(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("waiting OUTSIDE the landing queue", done.stdout)
         self.assertIn("Later (T.23)", self.origin_changelog())
+
+    def test_after_package_keeps_waiting_when_the_next_package_starts_as_one_ends(self):
+        wt = self.worktree("p6")
+        self.commit(wt, "next\n\nChangelog: Next (T.25)", next_dot_txt="n")
+        mark = Path(self.tmp.name, "package-live")
+        mark.write_text("first\nsecond\n")
+        done = self.land(wt, "--gate", "--after-package=1", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("Next (T.25)", self.origin_changelog())
+
+    def test_after_package_leaves_the_queue_to_a_package_that_started_while_it_waited_there(self):
+        wt = self.worktree("p7")
+        self.commit(wt, "behind\n\nChangelog: Behind (T.26)", behind_dot_txt="b")
+        lock = self.main / ".git/landing-queue.lock"
+        mark = Path(self.tmp.name, "package-live")
+        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
+        self.addCleanup(holder.kill)
+        time.sleep(0.3)
+        done = self.land(wt, "--gate", "--after-package=1", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("waiting OUTSIDE the landing queue", done.stdout)
+        self.assertIn("Behind (T.26)", self.origin_changelog())
 
     def test_a_package_that_started_while_it_waited_in_the_queue_still_wins(self):
         wt = self.worktree("p5")

@@ -19,7 +19,7 @@ extends Node
 # <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
 # outbox only when that succeeds (or the Worker no longer has the request). Requests held for the program go without one.
 
-## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/manifest.py).
+## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/shared/manifest.py).
 const WORLD_MANIFEST: String = "res://data/world/manifest.json"
 const ROOT: String = "user://share"
 const BATCH: int = 25
@@ -91,16 +91,10 @@ var said: PackedStringArray = []
 var _told_reason: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	dialog.choose = set_joined
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
-
-## The request node and the dialog are made with this node but join a tree only in _ready(): free them if they never did.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		for made: Node in [_http, dialog, picture_dialog]:
-			if is_instance_valid(made) and made.get_parent() == null:
-				made.free()
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts

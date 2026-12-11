@@ -44,6 +44,7 @@ var results: Array[Array] = []
 var figure_ids: Array[int] = []
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "DemoPanel"
 	custom_minimum_size.x = WIDTH
 	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, true))

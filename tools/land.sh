@@ -133,24 +133,31 @@ fi
 
 [[ -z "$after_package_min" || "$after_package_min" =~ ^[0-9]+$ ]] || { echo "land.sh: --after-package=MIN takes whole minutes" >&2; exit 5; }
 
-# R2 (the header): a live package that is not this landing's own keeps every landing with tests or a bake out of the queue.
-# $1 `before` (not yet in the queue: --after-package waits here, outside it) or `held` (the queue was just taken: a package that
-# started meanwhile still wins). The one check of the rule; the package's own land.sh carries GODOT_SLOT_PACKAGE and passes.
+after_package_until=""
+[[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
+queue_take() {
+  flock -n 9 && return 0
+  echo "land.sh: waiting in the landing queue$1 behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
+  flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
+}
 keep_out_beside_a_package() {
   [[ "${LAND_QUEUE_HELD:-}" != 1 ]] || return 0
   (( notests && ! bake )) && return 0
   local busy
-  busy="$(tools/godot_slot.sh --package-status 2>/dev/null)" || return 0
-  if [[ "$1" == before && -n "$after_package_min" ]]; then
-    echo "land.sh: $busy; waiting OUTSIDE the landing queue for its end, $after_package_min min at most (--after-package)"
-    tools/godot_slot.sh "--package-wait=$(( after_package_min * 60 ))" > /dev/null 2>&1 \
+  while busy="$(tools/godot_slot.sh --package-status 2>/dev/null)"; do
+    if [[ -z "$after_package_until" ]]; then
+      echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the next" >&2
+      echo "land.sh: batch, or land after it (--after-package=MIN waits outside the landing queue; landing-tool and bake-pipeline" >&2
+      echo "land.sh: branches land alone between packages, R3). R2, docs/manual/landing.md" >&2
+      exit 2
+    fi
+    (( EPOCHSECONDS < after_package_until )) \
       || { echo "land.sh: the package still runs after $after_package_min min; nothing done (run again)" >&2; exit 2; }
-    busy="$(tools/godot_slot.sh --package-status 2>/dev/null)" || return 0
-  fi
-  echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the next" >&2
-  echo "land.sh: batch, or land after it (--after-package=MIN waits outside the landing queue; landing-tool and bake-pipeline" >&2
-  echo "land.sh: branches land alone between packages, R3). R2, docs/manual/landing.md" >&2
-  exit 2
+    echo "land.sh: $busy; waiting OUTSIDE the landing queue for its end, $(( (after_package_until - EPOCHSECONDS + 59) / 60 )) min at most (--after-package)"
+    [[ "$1" != held ]] || flock -u 9
+    tools/godot_slot.sh "--package-wait=$(( after_package_until - EPOCHSECONDS ))" > /dev/null 2>&1
+    [[ "$1" != held ]] || queue_take "$2"
+  done
 }
 keep_out_beside_a_package before
 
@@ -163,11 +170,8 @@ main_checkout="$(dirname "$common")"
 if [[ -n "$land_sha$land_name" ]]; then
   [[ -n "$land_sha" && "$land_name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "land.sh: --sha=SHA goes with --name=NAME (letters, digits, . _ -)" >&2; exit 5; }
   exec 9>>"$common/landing-queue.lock"
-  if ! flock -n 9; then
-    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
-    flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
-  fi
-  keep_out_beside_a_package held
+  queue_take " (no worktree made yet)"
+  keep_out_beside_a_package held " (no worktree made yet)"
   source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
   disk_floor_ok "$main_checkout" "the landing worktree for $land_name" || exit 6
   land_wt="$(dirname "$main_checkout")/$(basename "$main_checkout")-$land_name-landing"
@@ -395,12 +399,8 @@ trap 'cleanup_exit; exit 130' INT TERM
 # closed, so a stray test process can't keep it.
 if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
   exec 9>>"$common/landing-queue.lock"
-  if ! flock -n 9; then
-    # R7: tools/package_status.py reads this line (and "first in the landing queue") from a package's land.log: keep its form.
-    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
-    flock -w $(( queue_wait_min * 60 )) 9 || { note "the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
-  fi
-  keep_out_beside_a_package held
+  queue_take ""
+  keep_out_beside_a_package held ""
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
@@ -611,7 +611,7 @@ for round in 1 2 3; do
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from=""
       made_by="Release bake for the landing of $branch (world, store push)"
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }

@@ -146,12 +146,13 @@ once per connection and on a change, and MMapper cuts
 `MMapper.Terminal.Hidden` is read by nobody. The client keeps no cut of its own (ARCH.8: `TranscriptFilter.cut()` is gone);
 an MMapper without `hidden` is below the minimum (see "The minimum MMapper").
 
-**Quiet reads.** `QuietRead.ask()` is the one way the client sends a read-only command of its own: `KnownSkills`'s
-`prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
+**Quiet reads.** `QuietRead.ask()` sends the client's read-only requests, including the figure dialog's
+`examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
 text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
-([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)); else it is typed, not echoed. One out,
-four waiting, duplicates dropped, given up after 60 s; only while playing, driving and no trade runs. Readers take
-`MMapper.Char.Skills`/`.Level`, never the reply's lines. A refused, failed or cut-short read writes one warning line
+([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
+given up after 60 s while playing, driving and no trade runs. Skills and level use `MMapper.Char.Skills` and
+`MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
+prose, condition and gear. A refused, failed or cut-short read writes one warning line
 in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
 changes, never in a fight.
@@ -167,10 +168,10 @@ end, a room change and a delayed action or bash ending. A command the player typ
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
 command is dropped and asked again by its window's own schedule.
 
-**Automatic commands.** Each command the client sends itself writes one muted Log line through `AutoCommands.note()`
-("· examining the hardened ranger (auto: collector)"), repeats counted. Every look's reply, the collector's and the
-details dialog's included, is shown in the Log like a typed one's (FEAT.125, the user 2026-10-27: "No need to filter");
-the quiet reads alone are hidden, by MMapper. The Transcript keeps everything.
+**Automatic commands.** An automatic sender writes one muted Log line through `AutoCommands.note()`
+("· examining the hardened ranger (auto: collector)"), repeats counted. Collector and typed looks still use the
+public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
+the details dialog.
 
 ## Gags and Highlights
 

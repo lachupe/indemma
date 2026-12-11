@@ -23,8 +23,8 @@ import argparse
 import collections
 import os
 import sys
-from bake import paths as store_paths
-from bake.pandora_survey import DIRS, key, load_mmapper, load_pandora, pair  # noqa: F401
+from bake.shared import paths as store_paths
+from bake.inputs.pandora_survey import DIRS, key, load_mmapper, load_pandora, pair  # noqa: F401
 
 
 def main():

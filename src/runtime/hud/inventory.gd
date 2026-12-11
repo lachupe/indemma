@@ -90,6 +90,7 @@ var _recovery_command: String = ""
 var _recovery_retry_ms: int = 0
 var _recovery_result: String = ""
 var _automatic_refresh_failed: bool = false
+var _read_command: String = ""
 var _room_key: String = ""
 ## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
 ## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
@@ -125,6 +126,7 @@ var _equipment_dirty: bool = true
 var _selling: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "Inventory"
 	add_to_group(&"one_dialog")
 	window.controller = self
@@ -140,6 +142,15 @@ func _init() -> void:
 			_equipment_dirty = true
 		send(command, _operation_echo))
 	operations.completed.connect(func(status: String, message: String) -> void:
+		if _operation_mutates:
+			if status == "observed":
+				model.settle()
+			else:
+				model.revert()
+			refresh_if_open()
+		elif status != "observed" and not _queued_move.is_empty():
+			model.revert()
+			refresh_if_open()
 		gift_settled(status, message)
 		if status != "observed":
 			_queued_move.clear()
@@ -153,24 +164,19 @@ func _init() -> void:
 				if _recovery_commands.is_empty():
 					window.say("State refreshed. " + _recovery_result)
 			else:
-				# A failed observation is not a reason to spam equipment forever. Leave the
-				# last observations visible, stop this cycle, and let the user retry explicitly.
-				_recovery_commands.clear()
-				_automatic_refresh_failed = true
-				_refresh_due_ms = 0
-				window.say("Refresh stopped: " + message + " Select a container and Examine to retry.", HudStyle.ink(null, &"warning"))
+				read_again(_recovery_command, message)
 			_recovery_command = ""
-			_recovery_retry_ms = Time.get_ticks_msec() + (0 if status == "observed" else STALE_MS)
+			if status == "observed":
+				_recovery_retry_ms = Time.get_ticks_msec()
 		elif _delayed_action and status != "observed":
 			_automatic_refresh_failed = true
 			_refresh_due_ms = 0
 			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.ink(null, &"warning"))
 		elif _operation_mutates:
 			schedule_recovery(message, _ground_operation, status in ["observed", "refused"])
-		elif status != "observed" and not _inspect_action:
-			_automatic_refresh_failed = true
-			_refresh_due_ms = 0
-			window.say("Refresh stopped: " + message + " Reopen Inventory or Examine to retry.", HudStyle.ink(null, &"warning"))
+		elif status != "observed" and not _inspect_action and not _operation_echo and not _read_command.is_empty():
+			read_again(_read_command, message)
+		_read_command = ""
 		_inspect_action = false
 		_delayed_action = false
 		_operation_mutates = false
@@ -512,7 +518,7 @@ func gift_settled(status: String, message: String) -> void:
 	var copies: int = int(gift["copies"])
 	var given: int = mini(operations.steps_done, copies)
 	if status == "observed":
-		window.give_receipt.done("Gave %s%s to %s." % [gift["what"], (" ×%d" % copies) if copies > 1 else "", gift["to"]])
+		window.give_receipt.done(("Gave %s%s to %s. %s" % [gift["what"], (" ×%d" % copies) if copies > 1 else "", gift["to"], str(gift.get("back", ""))]).strip_edges())
 	elif given > 0:
 		window.give_receipt.partial("Gave %d of %d %s to %s — %s" % [given, copies, gift["what"], gift["to"], message])
 	else:
@@ -826,8 +832,9 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	if operations.active:
 		if source.is_empty() or target.is_empty() or commands.size() > 1:
 			return false
-		# Finish the in-flight read, then give this explicit move priority over background reads.
 		_queued_move = {"command": command, "source": source.duplicate(true), "target": target.duplicate(true)}
+		if confirmed_mode and model.predict(source, target, 1):
+			refresh_if_open()
 		window.say("Move queued until the current refresh finishes…")
 		return true
 	_recovery_commands.clear()
@@ -865,6 +872,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		dispatch_all(commands, reply_matches.bind(original) if not original.is_empty() else Callable())
 	else:
 		dispatch(command, true, true, reply_matches.bind(original) if not original.is_empty() and not command.begins_with("get all ") and not command.begins_with("get all.") else Callable())
+	if confirmed_mode and model.predict(source, target, commands.size()):
+		refresh_if_open()
 	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
 		_ground_dirty = true
 		_ground_move_ms = Time.get_ticks_msec()
@@ -980,6 +989,14 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, _set
 	_recovery_retry_ms = Time.get_ticks_msec() + (0 if ground_operation else REFRESH_DELAY_MS)
 	_refresh_due_ms = 0
 
+func read_again(command: String, why: String) -> void:
+	if not window.visible:
+		return
+	if _recovery_commands.is_empty() or _recovery_commands[0] != command:
+		_recovery_commands.push_front(command)
+	_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+	window.say("Refresh waits: %s It goes again at the next quiet moment." % why, HudStyle.ink(null, &"warning"))
+
 func request_recovery() -> bool:
 	if not window.visible or not _external_item_commands.is_empty() or _recovery_commands.is_empty() or operations.active or not may_speak() or choosing_items() or Time.get_ticks_msec() < _recovery_retry_ms:
 		return false
@@ -1023,6 +1040,7 @@ func dispatch(command: String, echo: bool, mutates: bool = false, verify: Callab
 		_asked_ground_ms = Time.get_ticks_msec()
 	_operation_echo = echo
 	_operation_mutates = mutates
+	_read_command = "" if mutates else command
 	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}], Time.get_ticks_msec())
 
 ## Several commands the player asked for at once (a stack's copies): echoed, each confirmed before the next goes where
@@ -1251,28 +1269,34 @@ func on_command_observed(event: Dictionary) -> void:
 		schedule_recovery("Ground operation finished.", true, event.get("status") in ["observed", "refused"])
 
 func on_item_event(event: Dictionary) -> void:
-	if confirmed_mode and event.get("action") == "receive":
-		_received_item_pending = true
+	var action: String = str(event.get("action", ""))
+	if action == "receive":
+		if not _giving.is_empty():
+			_giving["back"] = (str(_giving.get("back", "")) + " " + str(event.get("text", ""))).strip_edges()
+		elif window.give_mode() and window.give_receipt.state == ActionReceipt.DONE:
+			window.give_receipt.done(window.give_receipt.text + " " + str(event.get("text", "")))
+		window.say(str(event.get("text", "")))
+		if confirmed_mode:
+			_received_item_pending = true
+		model.confirm(event)
+		refresh_if_open()
 		return
-	# What lies here follows a get or a drop through RoomContents.apply_item_event() (FIX.845), which refills the list.
-	if str(event.get("action", "")) in ["get", "drop", "refused"]:
+	if action in ["get", "drop", "refused"]:
 		_ground_move_ms = -1
-	var ground_change: bool = event.get("action") == "drop" or (event.get("action") == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
+	var ground_change: bool = action == "drop" or (action == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
 	if confirmed_mode and ground_change and not operations.active:
 		_external_ground_pending = true
-	# Includes commands typed in the terminal. Refusals also warrant a fresh room view.
-	if str(event.get("action", "")) in ["get", "drop", "refused"]:
+	if action in ["get", "drop", "refused"]:
 		_ground_dirty = true
 		_refresh_due_ms = Time.get_ticks_msec() + REFRESH_DELAY_MS
-	if str(event.get("action", "")) == "refused":
+	if action == "refused":
 		window.say(str(event.get("text", "")), HudStyle.ink(null, &"warning"))
 		return
 	if confirmed_mode:
 		_last_command_ms = Time.get_ticks_msec()
 		_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
-		if event.get("action") in ["wear", "remove", "wield", "hold"]:
+		if action in ["wear", "remove", "wield", "hold", "light"]:
 			_equipment_dirty = true
-		# Moving a container can renumber same-named tabs: invalidate, but load on demand.
 		if classifier.classify(str(event.get("item", ""))).container:
 			model.contents.clear()
 		else:
@@ -1285,9 +1309,8 @@ func on_item_event(event: Dictionary) -> void:
 							_relook.append(tab.id)
 		if not operations.active:
 			schedule_recovery("Item state changed outside this inventory operation.")
-		refresh_if_open()
-	elif model.apply_event(event):
-		refresh_if_open()
+	model.confirm(event)
+	refresh_if_open()
 
 ## The window's one line about whether it can act.
 func refresh_status() -> void:
@@ -1313,15 +1336,12 @@ func process_frame_work(_delta: float) -> void:
 	if operations.active and not may_send():
 		operations.cancel("Session unavailable; remaining commands cancelled.")
 	elif operations.active and not _operation_mutates and ctx.session.gate.fight_in_room():
-		# The window's own read waits for the fight to end; a move the player asked for goes on.
 		operations.cancel("Fighting: the window's refresh waits.")
 	var link: MumeLink = ctx.session.link
 	var attached: bool = link != null and link.is_open() and ctx.session.mume_upstream() == "connected"
 	if not window.visible or not _external_item_commands.is_empty():
 		return
 	if _received_item_pending and not _automatic_refresh_failed and not operations.active and may_speak() and not choosing_items():
-		# A gift is unsolicited; coalesce notifications and wait for the in-flight prompt.
-		# Existing targeted recovery may already include the necessary carried listing.
 		if "inventory" not in _recovery_commands:
 			read("inventory")
 	if not operations.active and not _queued_move.is_empty():
@@ -1331,6 +1351,7 @@ func process_frame_work(_delta: float) -> void:
 		_recovery_command = ""
 		var source: Dictionary = queued.source
 		source["kind"] = "mume_item"
+		model.revert()
 		if window.can_transfer(source, queued.target):
 			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
 		else:
@@ -1348,13 +1369,11 @@ func process_frame_work(_delta: float) -> void:
 		window.look_button.disabled = busy
 		refresh_status()
 		if _refresh_due_ms == 0:
-			# Poll only the room and carried inventory. Equipment and containers stay cached.
 			if not request_ground():
 				request_inventory_poll()
 	if not operations.active and _refresh_due_ms > 0 and Time.get_ticks_msec() >= _refresh_due_ms:
 		var now: int = Time.get_ticks_msec()
 		request_fresh()
-		# Done once each listing is fresh, or has been asked for since the last command.
 		var waiting: bool = (stale(model.equipment_ms, now) and _asked_equipment_ms < _last_command_ms) \
 			or (stale(model.inventory_ms, now) and _asked_inventory_ms < _last_command_ms) or not _relook.is_empty()
 		if not waiting or now - _last_command_ms > GIVE_UP_MS:

@@ -6,8 +6,8 @@ stamped, so the tree top had no platform to lay its canopy at and its four sides
 """
 import unittest
 
-from bake import miniature_levels as ml
-from bake import spaces
+from bake.inputs import miniature_levels as ml
+from bake.inputs import spaces
 
 
 class OffStoreyRows(unittest.TestCase):

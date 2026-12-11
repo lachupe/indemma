@@ -1,4 +1,4 @@
-"""The cell facts (bake/land_cells.py, FEAT.586): a cell is sea when the mean blue of its classes texels reaches the sea's cut, land when
+"""The cell facts (bake/edge_land/land_cells.py, FEAT.586): a cell is sea when the mean blue of its classes texels reaches the sea's cut, land when
 the drawn land at its middle is over 0.5; a cell outside the box is neither. The edge step's bank, land and sea questions are answered
 from the stage's pieces (bake/edge_land/answers.py).
 
@@ -14,14 +14,16 @@ import numpy as np
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from bake.land_fixture import write_land  # noqa: E402
-from bake import land_codecs  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
-from bake import game_file, keys as keys_mod, land_cells, land_cells_step, room_reading, side_banks, tile_keep  # noqa: E402
-from bake.dirty import Dirty  # noqa: E402
-from bake.world_io import as_folder  # noqa: E402
+from bake.edge_land import land_cells, land_cells_step, side_banks
+from bake.inputs import room_reading
+from bake.shared import game_file, keys as keys_mod, tile_keep  # noqa: E402
+from bake.shared.dirty import Dirty  # noqa: E402
+from bake.shared.world_io import as_folder  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
-from bake.land_cells import LandCells, NoLand  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.edge_land.land_cells import LandCells, NoLand  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 BOX = (0, 4, -1, 1)
 

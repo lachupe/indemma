@@ -10,13 +10,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 import map_import  # noqa: E402
 
 PARSE = re.compile(r"\b(?:iterparse|ET\.parse|ElementTree\.parse|etree\.parse|fromstring)\(")
 PATTERN = re.compile(r"""\bre\.(?:finditer|search|findall|compile|match)\(\s*r?['"]\s*<room\b""")
 CEILING = 0
-READERS = ("bake/mapxml.py", "tools/map_import.py")
+READERS = ("bake/shared/mapxml.py", "tools/map_import.py")
 
 
 def python_files():
@@ -47,7 +47,7 @@ class MapReader(unittest.TestCase):
                 code = line.split("#")[0]
                 if PARSE.search(code) or PATTERN.search(line):
                     found.append("%s:%d" % (os.path.relpath(path, ROOT), number))
-        self.assertLessEqual(len(found), CEILING, "read the map with bake.mapxml (the seed): " + ", ".join(found))
+        self.assertLessEqual(len(found), CEILING, "read the map with bake.shared.mapxml (the seed): " + ", ".join(found))
 
     def test_rooms_are_read_once_and_exits_kept(self):
         xml = ('<map type="mmapper2xml" version="1.0.0"><room id="1" name="A" server_id="9"><terrain>CITY</terrain><coord x="1" y="2" z="3"/>'

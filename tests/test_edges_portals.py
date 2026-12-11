@@ -5,7 +5,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import model_pool  # noqa: E402
+from bake.room_rules import model_pool  # noqa: E402
 from bake.edges import portal_look, portals  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
 
@@ -291,6 +291,24 @@ class TheEntranceModel(unittest.TestCase):
 
 
 class TheFrontAndTheLeaf(unittest.TestCase):
+    def test_place_words_choose_a_front(self):
+        cases = (
+            ("at the base of a large tree . you see a hollow in the tree, dark and deep.", True, "hollow"),
+            ("under the oak . a small hole going down between the roots of the tree.", True, "hollow"),
+            ("fox hollow . a green valley with a stream.", True, ""),
+            ("a field . a gap in the hedge leads on.", True, "gap"),
+            ("a field . you can push through the bushes to the north.", True, "gap"),
+            ("the road . a path into the wood goes north, beside a small hut.", True, ""),
+            ("a track . a small hut stands here.", True, "hut"),
+            ("a track . a small hut stands here.", False, ""),
+            ("a track . an old stone tower rises.", True, "tower"),
+            ("a track . a quiet cottage by the road.", True, "house"),
+            ("a quiet place . the grass is long and green.", True, ""),
+        )
+        for told, open_inside, expected in cases:
+            with self.subTest(told=told, open_inside=open_inside):
+                self.assertEqual(portal_look.front_of(told, open_inside), expected)
+
     def test_a_hollow_tree_or_a_gap_in_a_hedge_is_the_front_whatever_stands_inside(self):
         self.assertEqual(portal_look.front_of("a hollow in the old tree", False), "hollow")
         self.assertEqual(portal_look.front_of("roots and a small hole", False), "hollow")

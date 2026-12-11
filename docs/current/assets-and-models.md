@@ -31,7 +31,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/meshy_kit/split.py`, `install.py`, `stamp_sources.py`, `drop_floaters.py`, `preview.sh` | A Meshy kit split, installed, its sources stamped, strays dropped, previewed |
 | `data/props/meshy_kits/*.json` | Kit catalogues: what each split item is and which prop kinds draw it |
 | `tools/tripo/tripo.py` | Tripo3D's API |
-| `tools/images/img.py`, `tools/images/bulk_images.py`, `data/images/library.json` | The picture library; pictures in bulk from the ChatGPT app; the committed index |
+| `tools/images/img.py`, `tools/images/bulk_images.py`, `data/images/library.json` | The picture library; pictures in bulk from Codex or the ChatGPT app; the committed index |
 | `tools/things.py`, `tools/thingsdb/core.py`, `data/things/<family>/*.json` | The things database |
 | `docs/model-requests.md` | The one request file for every wanted model (place, ticket and session, importance, status, prompt, triangle class) |
 | `tools/blender/*.py` | Headless Blender steps: `meshy_finish.py`, `fit_box.py`, `normalise_weapon.py`, rig and clip makers |
@@ -54,7 +54,7 @@ Project skills for working with them (`.claude/skills/`, linked for Codex in `.a
 | One thing's history: brief, prompt, pictures, Meshy jobs, installed model | `data/things/<family>/<slug>.json` (`tools/things.py`) | the model maker |
 | Installed pieces: piece key -> glb, size, kit | `data/props/imported_pieces.json`, `data/props/meshy_kits/<kit>.json` | `tools/meshy_kit/install.py` |
 | Which model stands in a room (hand) | `data/overlays/layout_hand.json` (`model`), `data/overlays/gems_hand.json` (special objects), `tools/place_by_hand/house_waves.json` (house pads) | hand, through specs |
-| Which model a rule picks | `data/props/rules.json`, `data/props/registry.json`; code tables (`bake/building_fronts.py` `HOUSE_PICKS`, `bake/mouth_choice.py`, `NatureKit.PIECES`) | hand |
+| Which model a rule picks | `data/props/rules.json`, `data/props/registry.json`; code tables (`bake/planes/building_fronts.py` `HOUSE_PICKS`, `bake/planes/mouth_choice.py`, `NatureKit.PIECES`) | hand |
 | Entrance and door models | `data/props/mouth_frames.json`, `free_mouths.json`, `hobbit_holes.json`, `data/door_models.json` | hand |
 | Model looks and families for prompts | `tools/meshy/family.json` | hand |
 | Pictures | `data/images/library.json` (`tools/images/img.py`) | the tool |
@@ -233,7 +233,7 @@ A kit is many props generated as one GLB (often a CC0 community download). The s
 4. `tools/meshy_kit/install.py CATALOGUE [--only 17,21] [--no-blender] [--no-import]`: first checks that every item
    names where it is used, else it stops and lists those that do not. `target` is a rules.json kind (`kind` or
    `kind:appearance`, or {"kind", "appearance", "culture": [...], "state": [...]} to tag the model's entry in the piece's
-   `any` list), `{"front": note}` (bake/building_fronts.py), `{"kit": note}` (bake/rooms/wall_kit_rule.gd), `{"hand":
+   `any` list), `{"front": note}` (bake/planes/building_fronts.py), `{"kit": note}` (bake/rooms/wall_kit_rule.gd), `{"hand":
    note, "rooms": [...]}` (data/overlays/layout_hand.json) or `{"none": reason}` (kept for a named later use); an item in
    `assign` is a kind target already. Front, kit and hand print a checklist for the integrating session; the tool edits none
    of those files. Then it splits again, finishes each item in Blender with its triangles kept (a model over 1.25 x the cap of
@@ -263,7 +263,7 @@ scripts; a biped with spec `mixamo` takes the library's clips (`RetargetedBody.M
 
 Every picture a model is made from is kept with how it was made (`tools/images/img.py`): `ID.png` beside `ID.json`
 in the images store, ID `culture/kind/name`. `list`, `show`, `path`, `move`, `styles` and `index` are free; `new`,
-`vary` and `edit` spend Meshy credits (3 to 12 by model); `import FILE ID --provider chatgpt` takes a picture made
+`vary` and `edit` spend Meshy credits (3 to 12 by model); `import FILE ID --provider codex` takes a picture made
 by hand (a `FILE.txt` beside it is its prompt). A record holds `provider`, `model`, `how`, `prompt`, `settings`,
 `style`, `from`, `task`, `credits`, `subject`, `verdict` and `used_by` (each 3D step made from it: `meshy.py` and
 `tripo.py` note it, and file a picture given by file under `unsorted/` first). `index` writes the store's
@@ -271,7 +271,7 @@ by hand (a `FILE.txt` beside it is its prompt). A record holds `provider`, `mode
 `--style` puts the house look of a `family.json` class (and culture) before the prompt.
 
 `tools/images/bulk_images.py export` writes a batch of numbered prompts (`bulk/NAME/prompts.md`) for briefed things
-without a picture; the user pastes it into the ChatGPT desktop app and saves the pictures in the batch's `inbox/`;
+without a picture; the local Codex CLI renders it into the batch's `inbox/` (skill indemma-picture-batches step 5; the ChatGPT app is the fallback);
 `import NAME` matches them by name or order, files them under `things/<family>/<slug>` and adds them to each thing's
 `pictures`. Saved files move to `done/`, never deleted.
 

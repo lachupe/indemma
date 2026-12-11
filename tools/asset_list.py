@@ -43,6 +43,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
@@ -75,9 +76,9 @@ def model_of(source):
 
 
 def side_records(path):
-    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import side_pieces_file  # noqa: PLC0415
+    from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     head, rec = side_pieces_file.read(path)
     return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist()))
 
@@ -283,7 +284,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     uses = Uses(pieces)
     key_to_id = {}
     if map_path and os.path.exists(map_path):
-        from bake import pandora_match as pm
+        from bake.inputs import pandora_match as pm
         mm = pm.load_mmapper(map_path)
         key_to_id = {key: str(i) for i, key in pm.overlay_keys(mm).items()}
     props_uses(uses, read(os.path.join(root, PROPS), {}), read(os.path.join(root, RULES), {}), key_to_id)
@@ -332,7 +333,7 @@ def summary(old, new, limit=12):
 # the command
 # ----------------------------------------------------------------------------------------------------------------------------------
 def out_dir():
-    from bake import paths
+    from bake.shared import paths
     return os.path.join(paths.storage(), "asset-list")
 
 
@@ -340,7 +341,7 @@ def save(data, folder):
     os.makedirs(folder, exist_ok=True)
     name = "asset-list-%s.json.gz" % (data.get("release") or data.get("made") or "now")
     path = os.path.join(folder, name)
-    with gzip.open(path, "wt", encoding="utf-8") as handle:
+    with gzip_writer(path, "wt") as handle:
         json.dump(data, handle, indent=0, sort_keys=True)
     shutil.copyfile(path, os.path.join(folder, "latest.json.gz"))
     return path
@@ -353,7 +354,7 @@ def cmd_build(a):
         return 2
     map_path = a.map
     if not map_path:
-        from bake import paths
+        from bake.shared import paths
         map_path = paths.map_path()
     folder = a.out or out_dir()
     old = read(os.path.join(folder, "latest.json.gz"))

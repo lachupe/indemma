@@ -1,4 +1,4 @@
-"""bake/mouth_frames.py (FEAT.224): the bake picks each laid cave mouth's frame model, the game draws it.
+"""bake/planes/mouth_frames.py (FEAT.224): the bake picks each laid cave mouth's frame model, the game draws it.
 
 Rules any table and any map satisfy: a picked frame's opening, as scaled, spans the pocket (never wider, never under SPAN_LEAST of it), stands
 within the opening's heights, and the model UNDER_LAND under the land laid round its pocket (OVER_FACE over a nominal face); a mouth's kind decides the pool (its reading's style:
@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import mouth_frames as mf  # noqa: E402
+from bake.planes import mouth_frames as mf  # noqa: E402
 
 
 def row(rid, kinds, span=2.0, high=3.0, width=4.0, tall=4.0, deep=1.0, sill=0.0):
@@ -121,7 +121,7 @@ class MouthFrames(unittest.TestCase):
 
     def test_a_frame_fills_its_pocket(self):
         # a shallow model is drawn out to the pocket's depth (no notch open to the sky behind it, MAPEDIT.892), within STRETCH
-        from bake import mouth_land as ml
+        from bake.planes import mouth_land as ml
         self.assertAlmostEqual(mf.FILL_DEPTH, ml.POCKET_DEPTH + 0.3)
         scale = mf.fit(row("thin", ["hump"], deep=1.0), 8.0)
         self.assertGreaterEqual(1.0 * scale[2], min(mf.FILL_DEPTH, scale[0] * mf.STRETCH) - 1e-3)
@@ -130,7 +130,7 @@ class MouthFrames(unittest.TestCase):
     def test_a_measured_fill_draws_a_frame_into_the_rock_behind_its_pocket(self):
         # the laid pocket's back row (fill_of()) wins over STRETCH: the frame's back reaches INTO_BACK past it at least (MAPEDIT.887)
         import numpy as np
-        from bake import mouth_land as ml
+        from bake.planes import mouth_land as ml
         jj, ii = np.mgrid[-4:5, -2:12]
         out, along = ii * 2.0, jj * 2.0
         for seat, back_row in ((3.0, 4.0), (3.5, 6.0), (4.0, 6.0)):       # the first row past POCKET_DEPTH (0.65) behind the seat

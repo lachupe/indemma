@@ -84,8 +84,7 @@ func equipment_payload() -> Dictionary:
 			"name": row[2], "selector": null, "slot": row[1], "text": said})
 	return {"owner": "Melrandir", "items": items, "snapshotId": "test", "text": "Melrandir is using:\n" + "\n".join(lines)}
 
-## MUME's reply to `exa melrandir` and MMapper's package, then the prompt.
-func melrandir_reply() -> void:
+func melrandir_reply(quiet: bool = false) -> void:
 	var lines: PackedStringArray = ["\u001b[1mMelrandir\u001b[0m is in an excellent condition.", "\u001b[1mMelrandir\u001b[0m is using:"]
 	for row: Array in WORN:
 		var said: String = ("<%s>" % row[0]).rpad(21) + str(row[2])
@@ -94,6 +93,10 @@ func melrandir_reply() -> void:
 		for flag: String in row[4]:
 			said += "; " + flag
 		lines.append(said)
+	if quiet:
+		link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, equipment_payload()]])
+		await quiet_reply(AnsiText.strip("\n".join(lines)))
+		return
 	mud("\r\n".join(lines) + "\r\n\r\n")
 	link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, equipment_payload()]])
 	mud(PROMPT, true)
@@ -101,17 +104,25 @@ func melrandir_reply() -> void:
 		"rule": null, "seq": 2827.0, "tags": ["text"], "text": "\u001b[1mMelrandir\u001b[0m is in an excellent condition.\r\n"}]])
 	await settle(3)
 
-## The orc's reply, a description, its condition, no gear.
-func orc_reply() -> void:
-	mud("A big, ugly orc with yellow teeth.\r\nThe big orc is in an excellent condition.\r\n\r\n")
+func orc_reply(quiet: bool = true) -> void:
+	var text: String = "A big, ugly orc with yellow teeth.\nThe big orc is in an excellent condition."
+	if quiet:
+		await quiet_reply(text)
+		return
+	mud(text.replace("\n", "\r\n") + "\r\n\r\n")
 	mud(PROMPT, true)
 	await settle(3)
 
-## The wolf's reply, a condition line.
-func wolf_reply() -> void:
-	mud("A black wolf with a grey muzzle.\r\nThe black wolf is in an excellent condition.\r\n\r\n")
-	mud(PROMPT, true)
+func quiet_reply(text: String) -> void:
+	var request: Dictionary = app.session_controller.quiet.out
+	check(str(request.get("text", "")).begins_with("examine "), "a figure's Examine sent a quiet request")
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": request.get("id", ""), "text": request.get("text", ""),
+		"status": "done", "reason": "", "lines": Array(text.split("\n")), "paged": false, "complete": true}]])
 	await settle(3)
+
+func quiet_command() -> String:
+	var request: Dictionary = app.session_controller.quiet.out
+	return str(request.get("text", ""))
 
 func controls_of(node: Node) -> Array[Control]:
 	var found: Array[Control] = []
@@ -184,6 +195,7 @@ func run() -> void:
 	app.overlay = MapOverlay.new()
 	app.window.configure(map, app.overlay, "1")
 	popup = app.examine_popup
+	app.session_controller.quiet.on_session_state({"role": "driving", "upstream": "connected", "game": "playing", "quiet": 1})
 	var hud: Hud = app.hud
 	check(popup != null and popup.get_parent() == hud.popup_layer and not popup.visible, "the examine card stands on the HUD's popup layer, down")
 	check(not app.collector.active(), "the collector is off in a test run, so nothing else looks")
@@ -201,16 +213,16 @@ func run() -> void:
 	link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, own]])
 	await settle(1)
 
-	# The player's own Examine, on the figure's card (the room menu takes the same verb, ThingCard.take_figure()).
 	var console: ConsolePanel = app.console
 	console.input.grab_focus()
 	await settle(1)
 	var examine: Dictionary = verb_of(app.thing_card.figure_verbs(MEL), &"examine")
 	check(examine.get("command", "") == "examine melrandir", "the card's Examine is `examine melrandir`: %s" % [examine])
 	link.sent.clear()
-	check(app.thing_card.take_figure(MEL, examine) and link.sent == ["examine melrandir"], "Examine sends `examine melrandir` once: %s" % [link.sent])
+	check(app.thing_card.take_figure(MEL, examine) and link.sent.is_empty() and quiet_command() == "examine melrandir",
+		"Examine sends a quiet `examine melrandir`")
 	check(not popup.up() and popup.waiting() == 1, "nothing shows before MUME answers; the examine waits")
-	await melrandir_reply()
+	await melrandir_reply(true)
 	check(popup.up() and popup.visible, "MUME's reply brings the card up")
 	check(popup.title.text == "Melrandir" and popup.short_line.text == "Melrandir the Hobbit is standing here."
 		and popup.condition_line.text == "Melrandir is in an excellent condition.",
@@ -344,8 +356,7 @@ func run() -> void:
 	var at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(ORC).global_position + Vector3(0.0, 1.0, 0.0))
 	app.room_context.clear()
 	app.room_menu.show_room_context(at)
-	check(link.sent == ["examine 2.orc"] or link.sent == ["examine orc"] or (link.sent.size() == 1 and link.sent[0].begins_with("examine")),
-		"a right-click on a figure sends one examine: %s" % [link.sent])
+	check(link.sent.is_empty() and quiet_command().begins_with("examine "), "right-click sends a quiet Examine")
 	check(popup.up() and popup.title.text == "A big orc" and not app.room_context.visible and app.room_context.item_count == 0,
 		"and opens the dialog at once, with no room menu: %s" % popup.title.text)
 	await orc_reply()
@@ -361,14 +372,17 @@ func run() -> void:
 	var friend: Button = popup.foot.get_node_or_null("mark_friend") as Button
 	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
 		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
-	check(popup.condition_line.get_index() < popup.stats_box.get_index() and popup.stats_box.get_index() < popup.short_line.get_index()
-		and popup.short_line.get_index() < popup.description_line.get_index(),
-		"name, condition and facts first, then the prose (FEAT.437)")
+	check(popup.condition_line.get_parent() == popup.column and popup.stats_box.get_parent() == popup.info
+		and popup.stats_box.get_index() < popup.short_line.get_index() and popup.short_line.get_index() < popup.description_line.get_index(),
+		"the condition on the left, the facts then the prose in the info bar")
 	popup.stack(true)
-	check(popup.stacked and popup.actions.get_parent() == popup.column and popup.actions.get_index() == popup.consider_line.get_index() + 1,
-		"narrow, the actions stand right under the condition lines (FIX.776 E1)")
+	check(popup.stacked and popup.info.get_parent() == popup.column and popup.actions.get_parent() == popup.info
+		and popup.info.get_index() == popup.health.get_index() + 1,
+		"narrow, the info bar with the actions stands right under the condition lines (FIX.776 E1)")
 	popup.stack(false)
-	check(not popup.stacked and popup.actions.get_parent() == popup.body, "and beside it again where there is room")
+	check(not popup.stacked and popup.actions.get_parent() == popup.info and popup.info.get_parent() == popup.body
+		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() > popup.column.get_index(),
+		"and beside it again where there is room, the info bar taking the width the card gains")
 	if friend != null:
 		friend.pressed.emit()
 		check(app.thing_card.friends.mark_of("a big orc") == FriendRules.FRIEND, "a mark button does what the menu item did")
@@ -422,12 +436,14 @@ func run() -> void:
 	var shipped_db: MobDatabase = app.occupants.database
 	app.occupants.database = mobs
 	app.thing_card.examine_dialog(WOLF)
-	await wolf_reply()
-	check(popup.up() and popup.title.text == "A black wolf" and popup.stats_box.visible, "a known creature shows its stats on the left")
+	await quiet_reply("A black wolf with a grey muzzle.\nThe black wolf is in an excellent condition.")
+	check(popup.up() and popup.title.text == "A black wolf" and popup.stats_box.visible, "a known creature shows its stats in the info bar")
 	var stat_words: PackedStringArray = []
-	for line: Node in popup.stats_box.get_children():
-		stat_words.append((line as Label).text)
-	check("Level 6 · animal" in stat_words and "Alignment: Neutral" in stat_words, "its level, kind and alignment from the database: %s" % [stat_words])
+	for label: Node in popup.stats_box.find_children("*", "Label", true, false):
+		stat_words.append((label as Label).text)
+	check("Level" in stat_words and "6" in stat_words and "Animal" in stat_words and "Neutral" in stat_words and "GO" not in stat_words
+		and "good" in stat_words and popup.stats_box.get_node_or_null("Ratings/TileOB") != null,
+		"its level, kind, alignment and OB from the database, as a table and tiles: %s" % [stat_words])
 	# FEAT.58 decision 9: a mount by the database has Lead and Ride after the keeper verbs; a creature that is none has not.
 	var wolf_buttons: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
@@ -438,9 +454,7 @@ func run() -> void:
 	check(mobs.is_mount("pony") and verb_of(app.thing_card.figure_verbs(PONY), &"lead").get("command", "") == "lead pony"
 		and verb_of(app.thing_card.figure_verbs(PONY), &"ride").get("command", "") == "ride pony", "a mount's verbs: lead pony, ride pony")
 	app.thing_card.examine_dialog(PONY)
-	mud("A domesticated pony.\r\nThe pony is in an excellent condition.\r\n\r\n")
-	mud(PROMPT, true)
-	await settle(3)
+	await quiet_reply("A domesticated pony.\nThe pony is in an excellent condition.")
 	var pony_buttons: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
 		pony_buttons.append(str(child.name))
@@ -459,7 +473,7 @@ func run() -> void:
 	link.feed([[Protocol.ROOM_CHARS_REMOVE, PONY]])
 	await settle(1)
 	app.thing_card.examine_dialog(MEL)
-	await melrandir_reply()
+	await melrandir_reply(true)
 	check(popup.up() and not popup.stats_box.visible, "a player has no stats block")
 	app.occupants.database = shipped_db
 	mobs.queue_free()
@@ -490,9 +504,9 @@ func run() -> void:
 	var orc_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(ORC).global_position + Vector3(0.0, 1.0, 0.0))
 	var mel_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(MEL).global_position + Vector3(0.0, 1.0, 0.0))
 	link.sent.clear()
-	check(app.commands.right_click(mel_at) and popup.up() and popup.title.text == "Melrandir" and link.sent == ["examine melrandir"],
-		"a right click on a player runs its binding: the dialog and one examine: %s" % [link.sent])
-	await melrandir_reply()
+	check(app.commands.right_click(mel_at) and popup.up() and popup.title.text == "Melrandir" and link.sent.is_empty()
+		and quiet_command() == "examine melrandir", "a right click on a player opens the dialog and sends a quiet Examine")
+	await melrandir_reply(true)
 	check(app.commands.right_click(orc_at) and popup.title.text == "A big orc", "and on a mob: reused for the next figure")
 	await orc_reply()
 	popup.close()
@@ -528,8 +542,8 @@ func run() -> void:
 	row_press.pressed = true
 	link.sent.clear()
 	hud.info.people_list.row_pressed.emit(InfoBar.PERSON, ORC, row_press)
-	check(popup.up() and popup.title.text == "A big orc" and link.sent.size() == 1 and link.sent[0].begins_with("examine "),
-		"a right click on the orc's row opens its details dialog, as in the world: %s" % [link.sent])
+	check(popup.up() and popup.title.text == "A big orc" and link.sent.is_empty() and quiet_command().begins_with("examine "),
+		"a right click on the orc's row opens its details dialog, as in the world")
 	await orc_reply()
 	popup.close()
 	var row_left := InputEventMouseButton.new()
@@ -582,8 +596,8 @@ func run() -> void:
 	await melrandir_reply()
 	check(not popup.up() and popup.waiting() == 0, "the collector's look (the capture of descriptions) brings up nothing")
 	app.session_controller.sink.send("examine 2.orc", false)
-	await orc_reply()
-	check(not popup.up(), "a quiet read brings up nothing")
+	await orc_reply(false)
+	check(not popup.up(), "an unprompted look brings up nothing")
 	# Nor a look that found nothing.
 	app.session_controller.run_line("exa gandalf")
 	check(popup.waiting() == 0, "a typed examine of no figure here is not the card's")
@@ -597,7 +611,7 @@ func run() -> void:
 	# Examine on it, then the reply's examine card; the first Escape takes the examine card only, the next the figure's.
 	check(app.thing_card.open(ThingCard.FIGURE, MEL), "the figure's card is up")
 	app.thing_card.press(app.thing_card.verbs.find(verb_of(app.thing_card.verbs, &"examine")))
-	await melrandir_reply()
+	await melrandir_reply(true)
 	check(popup.up() and app.thing_card.up() and DialogStack.top(app.get_tree()) == popup,
 		"two dialogs: the figure's card and, over it, the examine card: %s" % [DialogStack.top(app.get_tree())])
 	await press_escape()

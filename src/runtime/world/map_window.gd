@@ -181,6 +181,7 @@ func take_budget(handed: FrameBudget) -> void:
 func link_subsystems() -> void:
 	ladder.resting_pool = resting_pool
 	ladder.reach_preload = reach_preload
+	ladder.local_spaces = local_spaces
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -366,6 +367,9 @@ func refresh(id: String) -> void:
 	if pending.has(id):
 		pending.erase(id)
 		pending.push_front(id)
+	if not walking and overlay != null:
+		warmer.follow(catalogue, overlay)
+		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -513,7 +517,7 @@ func stream(delta: float) -> void:
 		follow_budget()
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
-	budget.begin_frame(frame_mode(stepped))
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
@@ -571,12 +575,6 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_lid_cost = cost_after(_lid_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(ROOFS, at, left)
-	if not stepped and not local_spaces.spaces_waiting.is_empty():
-		left = budget.take(SPACES, PRIORITY_FILL)
-		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true)
-		if pending.is_empty():
-			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
-		at = charge_split(SPACES, at, left)
 	if stand_in_renew.waiting() > 0:
 		at = lap()
 		left = budget.take(FILL, PRIORITY_FILL)
@@ -704,6 +702,7 @@ func distant_made() -> void:
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
 
 const WARM_SCAN_PENDING: int = 16
+const ARRIVAL_ROOMS: int = 9
 
 func warm_ahead(until: int) -> void:
 	warmer.follow(catalogue, overlay)
@@ -712,7 +711,7 @@ func warm_ahead(until: int) -> void:
 	var next: Array[String] = []
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
-	warmer.scan(next, until)
+	warmer.scan(local_spaces.spaces_waiting, next, until)
 
 var _stale: Dictionary[String, bool] = {}
 
@@ -769,7 +768,7 @@ func build_all_pending() -> void:
 	_filling = false
 	roofing.settle_stale_roofs()
 	follow_far()
-	local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
+	local_spaces.build_waiting_spaces()
 	roofing.build_waiting_ceilings(-1)
 	sync_boundaries()
 	roofing.sync_dirty_roofs(-1)
@@ -788,7 +787,7 @@ func settle_now() -> void:
 			update_boundaries_near(built)
 		follow_far()
 		roofing.sync_dirty_roofs(-1)
-		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
+		local_spaces.build_waiting_spaces()
 		free_retiring(-1)
 		cache.step(-1)
 		if catalogue != null and horizon.making_any():
@@ -810,6 +809,12 @@ func drawn_whole() -> bool:
 func settled() -> bool:
 	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
+
+func hooks_building() -> bool:
+	for hook: Node in get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
+	return false
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
@@ -1159,6 +1164,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 
 signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
+signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
@@ -1336,47 +1342,11 @@ func sync_masses(id: String) -> void:
 			masses[cell] = mass
 
 func build_mass(cell: Vector3i) -> Node3D:
-	var mass := Node3D.new()
-	mass.name = "VacatedMass_%d_%d_%d" % [cell.x, cell.y, cell.z]
-	mass.set_meta("vacated_cell", cell)
-	mass.set_meta("origin", "vacated")
-	mass.set_meta("evidence", "a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
-	add_child(mass)
 	var step: Vector3i = cell - origin
 	var land: float = catalogue.layout.ground.at_cell(cell) if active_frame == MapLayout.WORLD else 0.0
-	mass.position = Vector3(step.x * Grid.SIZE, step.z * Grid.LEVEL_HEIGHT + land, -step.y * Grid.SIZE)
-	var flank: String = ""
-	var flanking: Array = []
-	for side: int in range(4):
-		var beyond: Vector3i = cell + Grid.OFFSETS[side]
-		for room: String in catalogue.layout.taken_by(RectIndex.cell_rect(beyond), active_frame, beyond.z):
-			flanking.append(room)
-			if flank.is_empty():
-				flank = room
-	var colours: Array = Palette.for_room(overlay.resolve(catalogue, flank) if not flank.is_empty() else {})
-	var tint: Color = (colours[0] as Color).lerp(Color.WHITE, 0.35)
-	var walls := MeshInstance3D.new()
-	walls.name = "Walls"
-	var box := ShapeLibrary.make_box(Vector3(Grid.SIZE - 0.1, MapRoof.BASE, Grid.SIZE - 0.1))
-	walls.mesh = box
-	walls.position = Vector3(0.0, MapRoof.BASE * 0.5, 0.0)
-	walls.material_override = Palette.shade(null, tint * Color(0.82, 0.78, 0.72), 1.0, 0.0, Palette.DETAIL_ROCK)
-	walls.set_meta("opaque_material", walls.material_override)
-	mass.add_child(walls)
-	var eaves: Array = []
-	var own: Array[Vector3i] = [cell]
-	for side: int in range(4):
-		eaves.append(buildings.eave_reaches(cell + Grid.OFFSETS[side], own, active_frame))
-	var roof := MapRoof.new()
-	roof.map_catalogue = catalogue
-	roof.map_overlay = overlay
-	mass.set_meta("lid", roof)
-	mass.add_child(roof)
-	roof.build({"rooms": [], "cells": [cell], "anchor": "hole:%d:%d:%d" % [cell.x, cell.y, cell.z], "ridge_x": true,
-		"place": MapRoof.flank_place(catalogue, overlay, flanking), "capped": [false], "eaves": [eaves]}, {"tint": colours[0], "saturation": float(colours[1]),
-		"roof": Color(0.63, 0.47, 0.33) * tint, "gable": Color(0.58, 0.53, 0.45) * tint})
-	MaterialLibrary.keep_under(mass)
-	return mass
+	return VacatedMass.build(self, catalogue, overlay, buildings, active_frame, cell,
+		Vector3(step.x * Grid.SIZE, step.z * Grid.LEVEL_HEIGHT + land, -step.y * Grid.SIZE),
+		"a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
 
 func retire(view: MapRoomView) -> void:
 	view.rung = RoomRung.NONE
@@ -1406,6 +1376,7 @@ func create_room(id: String) -> void:
 	views[id] = view
 	wall_fade.look_again(id)
 	created_count += 1
+	room_dressed.emit(id)
 
 func make_view(id: String, frame: StringName) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
@@ -1486,6 +1457,8 @@ func props_piece(view: MapRoomView, piece: int) -> void:
 			timer.lap(RoomPhases.KEEP)
 			timer.note(id)
 			view.phases = null
+		if views.get(id) == view:
+			room_dressed.emit(id)
 	FrameBudget.end(&"room.props")
 
 func renew_stand_ins(node: Node) -> void:

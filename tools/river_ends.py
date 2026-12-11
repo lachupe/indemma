@@ -153,7 +153,7 @@ def route(line, occupied, start, side, length=10.0, shy=frozenset()):
 def frame(map_path, arda):
     """(recipe, rooms, warp grid, ME-GIS folder): the bake's own frame (the map's rooms placed as the bake places them, the Arda cache's warp)."""
     import world_bake as wb
-    from bake import arda_cache
+    from bake.land import arda_cache
     with open(os.path.join(ROOT, "data/world/bake.json")) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)
@@ -170,11 +170,11 @@ def frame(map_path, arda):
 def check_courses(map_path, arda, world):
     """The closing check: every river-end course (rivers_hand.json, author FEAT.197) has its far end (the end farther from the river's mapped rooms) within
     ON_LINE cells of the ME-GIS line of its river, in the bake's frame. Returns [(id, far end, cells off the line)] of the courses that fall short."""
-    from bake import warp
+    from bake.land import warp
     recipe, rooms, grid, gis = frame(map_path, arda)
     with open(os.path.join(world, "water.json")) as handle:
         doc = json.load(handle)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     courses = [c for c in hand_layers.read("rivers").get("courses", []) if "FEAT.197" in c.get("author", "") and "draws no line of its own" not in c.get("reason", "")]
     wet = [(rooms[r]["x"], rooms[r]["y"]) for r in doc["rooms"] if r in rooms]
     out = []
@@ -202,7 +202,7 @@ def check_courses(map_path, arda, world):
 def rise_of(course, land, box, level):
     """How far the land along `course` (cells) stands over the water level `level` at its highest, sampled every half cell (land: the bake's fine grid): a course through a ridge is
     a gorge, not low ground (a trench of 7 units broke R2 at the Brandywine's 3058)."""
-    from bake.grid import FINE
+    from bake.shared.grid import FINE
     best = 0.0
     for a, b in zip(course, course[1:]):
         n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5))
@@ -215,8 +215,8 @@ def rise_of(course, land, box, level):
 
 
 def listing(world, map_path, arda, only=None):
-    from bake import warp
-    from bake.world_io import WorldFolder
+    from bake.land import warp
+    from bake.shared.world_io import WorldFolder
     folder = WorldFolder(world)
     recipe, rooms, grid, gis = frame(map_path, arda)
     with open(os.path.join(world, "water.json")) as handle:

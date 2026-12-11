@@ -28,6 +28,7 @@ var store_dir: String = STORE_DIR
 var loaded_for: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "SkillsList"
 	window.closed.connect(close)
 
@@ -45,11 +46,6 @@ func _ready() -> void:
 	DialogStack.join(window, close)
 	if ctx.session.skills != null:
 		bind(ctx.session.skills)
-
-## A window no HUD took in (a test's explorer without one) is freed with this node.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(window) and not window.is_inside_tree():
-		window.free()
 
 func bind(source: KnownSkills) -> void:
 	skills = source

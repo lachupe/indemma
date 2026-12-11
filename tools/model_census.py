@@ -17,7 +17,7 @@ dropped or never used. tools/model_usage.gd counts what room building draws (Nat
 import argparse, collections, gzip, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 PIECES = "data/props/imported_pieces.json"
 

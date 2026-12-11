@@ -1,7 +1,7 @@
 """A vertical way (a way up or down) of a cave shell room, as the shell cuts and seats it (blocks B10b, B10c; FIX.795).
 
 Where each way stands is decided once, by the bake's rules (bake/steps/bake_ways.gd, WayRules), and read here from the way records
-(bake/way_records.py, through rooms.spot_ways()): the shell cuts the opening of each way its rock's rule placed (a way down's shaft through
+(bake/ways/way_records.py, through rooms.spot_ways()): the shell cuts the opening of each way its rock's rule placed (a way down's shaft through
 the ground and lid, a way up's through the ceiling, ADR 0185), lines it (FIX.779/780) and seats every way on its open floor (seat()); the
 seated spots go back into the records (seated()). Nothing here places a way.
 """
@@ -13,14 +13,14 @@ import numpy as np
 def piece_box(direction, anchor, room):
     """The plan rectangle (x0, y0, x1, y1) of a way's footprint in `room` (its record's `footprint_off` at its spot, the game's geometry),
     read in the room's frame (Room.way_frame, FIX.905)."""
-    from bake import way_records
+    from bake.ways import way_records
     return way_records.piece_box(direction, anchor, room.way_frame)
 
 
 def hole_box(anchor, room):
     """The plan rectangle (x0, y0, x1, y1) a way of `room` opens: its record's `opening_off` at its spot (a way down's hole, a way up's in
     the ceiling, WayShape.OPENING_MARGIN past the way: the game's shape and margin), read in the room's frame (Room.way_frame, FIX.905)."""
-    from bake import way_records
+    from bake.ways import way_records
     return way_records.hole_box(anchor, room.way_frame)
 
 
@@ -45,7 +45,7 @@ CEILING_PARTS = ("ceiling", "dark", "cap")
 
 def arrow_points(place, storey):
     """(N, 2) plan points (east, north) of the arrows of every way of `storey`'s rooms, as seated: what no wall leans over (mesh.lean_off_arrows())."""
-    from bake import way_records
+    from bake.ways import way_records
     points = [way_records.arrow_spot(a, place.rooms[k].way_frame) for (k, _d), a in place.way_spots.items()
               if k in place.rooms and place.rooms[k].storey == storey]
     return np.array(points, float).reshape(-1, 2)
@@ -122,7 +122,7 @@ def seat(fields, place):
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same in both
     rooms' frames: the down end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved
     for a way: one with no clear seat stays where it came closest."""
-    from bake import way_records
+    from bake.ways import way_records
     clear = mouth_clear()
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
@@ -189,7 +189,7 @@ def place_arrow(f, room, anchor, clear):
     up the shell does not seat; the spot never moves) set on the nearest point inside its own room (in_own()) `clear` deep in the field (nearest_clear()), as seat() asks of
     every way's mouth, its spot untouched (way_records.set_arrow()). The hollow opened round a kept way (field.kept_seats()) may run past
     the room's side: an arrow there is not on its room's floor."""
-    from bake import way_records
+    from bake.ways import way_records
     frame = room.way_frame
     mx, my = way_records.arrow_spot(anchor, frame)
 
@@ -210,7 +210,7 @@ LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 def in_room(anchor, frame):
     """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
     read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
-    from bake import grid
+    from bake.shared import grid
     size = anchor.get("size") or (0.0, 0.0)
     margin = frame.shape(min(float(size[0]), float(size[1])) / 2.0) if len(size) >= 2 else 0.0
     half = grid.CELL_UNITS / 2.0
@@ -224,7 +224,7 @@ def in_room(anchor, frame):
 def lean_back(depth, anchor, at, frame, inside=None):
     """`at` (a seated way up's spot in plan units, changed in place; `depth` read in plan) moved along its support's normal so that its back
     (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
-    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/way_records.py,
+    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/ways/way_records.py,
     FIX.905): the support's normal and the way's size read through it. A way with no support (or none with a normal) is left as it is."""
     support = anchor.get("support") or {}
     normal = support.get("normal") or ()
@@ -280,7 +280,7 @@ def opening_field(px, py, box):
     """Units from a way's opening at plan points, negative inside: a rounded box on `box` (x0, y0, x1, y1), its edge wandering by
     OPENING_WOBBLE."""
     from bake.cave_shell.field import rounded_rect
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     x0, y0, x1, y1 = box
     hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
     d = rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * OPENING_ROUND)
@@ -492,7 +492,7 @@ def lined(parts, whole, rects, direction):
 
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
-    from bake import way_records
+    from bake.ways import way_records
     return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "support": a.get("support"),
                        "stays": bool(a.get("stays")), "floor_rise": a.get("floor_rise", 0.0)},
                       **(way_records.arrow_of(a) if a.get("stays") else {}))

@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1181"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b9991b39027d3bdda504a9cbeaf2c45f"
 requested_at: "2026-11-25T22:30:09Z"
+landed: "40b442b0fe87 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1181 — the stone is too small to cover the whole hole leading down

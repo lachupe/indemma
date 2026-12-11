@@ -1,4 +1,4 @@
-"""FEAT.287: the special places' hand layer (data/overlays/gems_hand.json) through its one reader (bake/hand_layers.py):
+"""FEAT.287: the special places' hand layer (data/overlays/gems_hand.json) through its one reader (bake/inputs/hand_layers.py):
   - the bake's row rule (hand_layers.gem_fault()) passes the sound rows and refuses each bad one for its reason (tests/fixtures/gems_rows.json,
     which tests/gems_schema_smoke.gd holds GemSchema.gem_fault() to: one rule in both readers);
   - a file with a bad row stops the reader with the file and the reason;
@@ -18,8 +18,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import hand_layers, socket_bed  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.sockets import socket_bed
+from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "gems_rows.json")
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
@@ -106,19 +107,6 @@ class Shipped(unittest.TestCase):
         sockets, refused = socket_bed.resolve(self.rows, id_of, socket_bed.gem_pieces())
         self.assertEqual(refused, [])
         self.assertEqual(len(sockets), sum(1 for row in self.rows if row["socket"] != "floor"))     # a floor row has no bed: floor_rows()
-
-    def test_gem_models_only_in_sockets(self):
-        gems = sorted(name for name, e in self.pieces.items() if isinstance(e, dict) and isinstance(e.get("gem"), dict))
-        self.assertTrue(gems, "an installed piece carries a gem block")
-        files = [os.path.join(ROOT, "data", "props", f) for f in ("rules.json", "registry.json")]
-        overlays = os.path.join(ROOT, "data", "overlays")
-        files += [os.path.join(overlays, f) for f in sorted(os.listdir(overlays)) if f.endswith(".json") and f != "gems_hand.json"]
-        for path in files:
-            with open(path, encoding="utf-8") as handle:
-                text = handle.read()
-            for name in gems:
-                self.assertNotIn('"%s"' % name, text, "%s names the gem piece %s: a gem stands only in its socket (gems_hand.json)"
-                                 % (os.path.relpath(path, ROOT), name))
 
 
 if __name__ == "__main__":

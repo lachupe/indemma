@@ -106,7 +106,7 @@ CITE_EXEMPT = (
     ("tools/relief_read.py", "docs/relief-reading.md"),
     ("tools/relief_read.py", "docs/ledge-design.md"),                      # the `_comment` it writes
     ("tools/readings_climbs.py", "docs/ledge-design.md"),                  # the `_comment` it writes
-    ("bake/surface_outputs.py", "docs/world-surface.md"),            # surface.json `what` (from surface_bake.py, B5)
+    ("bake/surface/surface_outputs.py", "docs/world-surface.md"),            # surface.json `what` (from surface_bake.py, B5)
     ("tools/meshy_kit/install.py", "docs/meshy-kits.md"),
     # Report strings that reach storage reports or are printed.
     ("tools/proofreading_rules.py", "docs/room-reading.md"),

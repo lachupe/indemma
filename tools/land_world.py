@@ -12,7 +12,7 @@ The room's land shape and rock (FEAT.289) are read here and nowhere else in the 
                    (a room the land reading never read: its stated or implied rr-6 verdict through land_fields.EARLIER_FORM)
   rock(room)       the lc-3 rock family (land_fields.ROCK_FAMILY: granite, limestone, chalk ...), or None
   rock_row(room)   {"v", "tint", "conf", "src"}: src "lc-3", or "words" (a room never read: limestone/chalk or sandstone in its words)
-The compiled room_land row carries both (tools/land_sides.py room_rows()); the bake reads them there (bake/face_kinds.py).
+The compiled room_land row carries both (tools/land_sides.py room_rows()); the bake reads them there (bake/planes/face_kinds.py).
 """
 import glob
 import gzip
@@ -22,10 +22,10 @@ import sys
 from typing import NamedTuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
-from bake import words  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.shared import words  # noqa: E402
 import land_fields  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -50,9 +50,9 @@ class Room(NamedTuple):
     terrain: str | None = None     # the map's terrain word (FOREST, FIELD, ...)
     x: int | None = None           # MMapper grid cell (north is y + 1)
     y: int | None = None
-    desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/canyon_gorge.py)
+    desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/surface/canyon_gorge.py)
     land: dict | None = None       # the land reading's (lc-3) entry, None for a room it never read
-    sky: str = ''                  # the sky over the room (bake/sky.py: open, roofed, underground); '' for a room a test builds by hand
+    sky: str = ''                  # the sky over the room (bake/inputs/sky.py: open, roofed, underground); '' for a room a test builds by hand
 
 
 def verdict(room, field, default=None):
@@ -163,7 +163,7 @@ def load_land(path=LAND):
 
 def load(map_path=None, readings_dir=READINGS):
     """{id: Room} for the map with readings, sides, ceilings and the land reading joined; an absent file is an absent input."""
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     mm = room_sky.stamp(pm.load_mmapper(map_path or store_paths.map_path()))
     keys = pm.overlay_keys(mm)
     readings = _read_jsonl(os.path.join(readings_dir, '*.jsonl.gz'))
@@ -182,7 +182,7 @@ def load(map_path=None, readings_dir=READINGS):
     return rooms
 
 
-# --- The drawn layout (route A of the land faces, 2026-11-29; bake/drawn_sides.py) ----------------------------------------------
+# --- The drawn layout (route A of the land faces, 2026-11-29; bake/rooms/drawn_sides.py) ----------------------------------------------
 # Every reading of the land compiler that asks who stands beside a room, or where a room stands, asks the drawn layout: the rooms
 # where the client draws them (a hand's moves, a squeezed strip's rectangle), never MMapper's cells. A room the hand moved has its
 # faces read at its new place and toward its new neighbours; a room of a local space (drawn in its own frame) has no cell on the land.
@@ -190,7 +190,7 @@ def load(map_path=None, readings_dir=READINGS):
 def layout_of(rooms, rects=None):
     """A bake/drawn_sides.DrawnLayout of `rooms` ({id: Room}) as their cells stand (x, y, z), with `rects` {id: rect} where given:
     the layout of rooms already on their drawn cells (drawn()), or of rooms a test lays by hand."""
-    from bake.drawn_sides import DrawnLayout
+    from bake.rooms.drawn_sides import DrawnLayout
     return DrawnLayout({i: (r.x, r.y, r.z) for i, r in rooms.items() if r.x is not None and r.y is not None}, rects)
 
 
@@ -215,6 +215,6 @@ def on_layout(rooms, layout=None):
 def read_drawn(map_path=None, spaces=None, found=None, allow_stale=True):
     """The drawn layout of the map (found.json's `bake`, or `spaces`: a `found bake-input` file, as the bake reads them), ids as
     int: what the bake stamps (bake/drawn_sides.read_drawn())."""
-    from bake import drawn_sides
+    from bake.rooms import drawn_sides
     layout, _rooms = drawn_sides.read_drawn(map_path or store_paths.map_path(), found, spaces, allow_stale)
     return layout.with_ids(int)

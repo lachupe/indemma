@@ -1,4 +1,4 @@
-"""The faults of a house drawn on the land (bake/house_faults.py), on made-up rooms shaped like s1128g's 12 house pads (2026-11-28):
+"""The faults of a house drawn on the land (bake/planes/house_faults.py), on made-up rooms shaped like s1128g's 12 house pads (2026-11-28):
   - a front stood beyond its room's side line (580 S, 815 N, 1896 N, 14019 N) is no fault;
   - a front stood inside its room whose model box reaches its room's walkable core (heights.json `core`) is fault `core` (9944 W: back 2.0,
     5.25 deep into a room whose core starts 5 units in; 98914 S: back 0.25, 4 deep, the core 3 units in);
@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import house_faults as hf  # noqa: E402
+from bake.planes import house_faults as hf  # noqa: E402
 
 BOX = {"west": 0, "east": 40, "south": -20, "north": 20}
 PLATE = {"c": [10.0, 10.0], "f": 5.0, "part": [16.0, 16.0], "middle": [10.0, 10.0]}

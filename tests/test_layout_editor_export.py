@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from bake import map_seed
+from bake.shared import map_seed
 from tools.layout_editor.export import check_after, export_draft, export_layout
 
 SPACE = "space:fixture-gap"

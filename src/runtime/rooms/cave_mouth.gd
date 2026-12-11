@@ -2,8 +2,8 @@ class_name CaveMouth
 extends RefCounted
 # A cave's way in (FEAT.224; Fable E4, 2026-11-12: the opening is cut into the rock the bake raised, no rock model on top of it): the
 # bake decides what the mouth sits in (the edge's portal `mouth`) and raises that land, with a level terrace before it and the opening's
-# seat (bake/mouth_land.py, mouth_seats.json); the game only places. Which mouth a way gets is ONE word of the bake's (fact wayin.drawn,
-# bake/mouth_choice.py; look_of() reads it, MAPEDIT.1314), and none draws a leaf (the way's leaf and a secret's cover are WayObject's). The inset opening
+# seat (bake/planes/mouth_land.py, mouth_seats.json); the game only places. Which mouth a way gets is ONE word of the bake's (fact wayin.drawn,
+# bake/planes/mouth_choice.py; look_of() reads it, MAPEDIT.1314), and none draws a leaf (the way's leaf and a secret's cover are WayObject's). The inset opening
 # (PortalIcon.build_inset(): the dark recess and its lip), which ModelFooting.inset() sets at the seat at its way's floor (INTO_FACE), never on a plinth;
 # a rock value has the layered lintel, a knoll's (hump) the plain lip. A `bank` mouth is the same opening at the water's level, seated by the
 # bake at the shore. A mouth that is a `hole` (a true way down or a hand's pick) is the funnel, build_hole(). The game reads no land height
@@ -15,7 +15,7 @@ const DRESSED: Array[String] = ["dwarf_portal", "arch_natural"]
 ## The baked mouth values (the edge's portal `mouth`) the bake raised rock or a knoll for: the opening is set into what stands behind it.
 const RAISING: Array[String] = ["outcrop", "rock_face", "hump", "fissure"]
 ## The baked mouth values the land stage seats (mouth_seats.json): the raising ones and the bank (a terrace at the water's level).
-## The same list as the edge bake's (door_look.gd MOUTH_SEATED, bake/mouth_land.py SEATED): the game reads the record, decides nothing.
+## The same list as the edge bake's (door_look.gd MOUTH_SEATED, bake/planes/mouth_land.py SEATED): the game reads the record, decides nothing.
 const SEATED: Array[String] = ["outcrop", "rock_face", "hump", "fissure", "bank"]
 ## The meta of an icon whose mouth is drawn on the footprint's front: the funnel's (or the opening's) middle in the icon's frame, at the floor it is drawn from.
 const CENTRE: StringName = &"mouth_centre"
@@ -34,7 +34,7 @@ const SIDES: Array[String] = ["west", "north", "east", "south"]
 
 ## The baked `mouth` of the way into the cave `record` (the edge's portal, FEAT.224): "" where the bake set none or the edge is unbaked;
 ## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
-## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/mouth_land.py
+## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/planes/mouth_land.py
 ## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
 static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
@@ -49,7 +49,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	return laid_value(mouth, seats_of(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
-## (bake/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
+## (bake/planes/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
 ## earth with no rock lintel (build_inset()), never an outcrop's or a rock face's rock; else the edge's own.
 static func laid_value(mouth: String, seats: Variant, key: String) -> String:
 	if mouth in RAISING and seats is Dictionary and key in ((seats as Dictionary).get("hill", []) as Array):
@@ -84,7 +84,7 @@ const SEATS: String = BakeFolder.MOUTH_SEATS
 static func seats_of(catalogue: Object) -> Variant:
 	return WorldPack.cached(BakeFolder.in_map(catalogue, SEATS))
 
-## Why the bake's building front `front` (a SEATS `buildings` row) has no ground for its model, "" where it has (bake/building_fronts.py
+## Why the bake's building front `front` (a SEATS `buildings` row) has no ground for its model, "" where it has (bake/planes/building_fronts.py
 ## ground_of(), the row's `no_ground`: its box on water, or nothing levelled under it and it would hang in the air; FIX.659: Shelter 1152 off
 ## the lake at 1151 E): the one reader of that rule, for BuildingFront.stand_front(), RoomExits.inside_fronts() and rules_build_smoke alike.
 ## It lives here, with the owner of the SEATS file in the rooms layer, so the rooms layer reads it without naming the world layer.
@@ -106,7 +106,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	return Vector2(NAN, NAN)
 
 ## The looks of a cave way's mouth (look_of()), each drawn from one word of the bake (mouth_seats.json `drawn`, fact wayin.drawn,
-## bake/mouth_choice.py drawn_table()): the inset opening in the pocket the bake laid (`pocket`), the funnel (`pocket` where the bake's
+## bake/planes/mouth_choice.py drawn_table()): the inset opening in the pocket the bake laid (`pocket`), the funnel (`pocket` where the bake's
 ## mouth is a `hole`, build_hole()), the small rock with its hole on the land as it is (`knob`; `free_rock` the whole one, build_knob()), the
 ## same rock at the water (`water_rock`, BankMouth.build()), the dark opening cut into a bridge's abutment where the way's room of water lies
 ## under the deck (`abutment_opening`, build_abutment_opening(); the user, 2026-12-04, FIX.904), the dark opening behind the waterfall the way passes behind (`fall_opening`:
@@ -120,10 +120,10 @@ const FALLS: String = "falls"
 const ABUTMENT: String = "abutment"
 const NONE: String = "none"
 const LOOKS: Array[String] = [INSET, KNOB_LOOK, BANK, HOLE, FALLS, ABUTMENT, NONE]
-## The look of each word of the bake's (bake/mouth_choice.py MOUTHS, and `none`).
+## The look of each word of the bake's (bake/planes/mouth_choice.py MOUTHS, and `none`).
 const LOOK_OF_WORD := {"pocket": INSET, "knob": KNOB_LOOK, "free_rock": KNOB_LOOK, "water_rock": BANK, "abutment_opening": ABUTMENT,
 	"fall_opening": FALLS, "none": NONE}
-## The key of the words' table in SEATS (bake/mouth_choice.py DRAWN_KEY).
+## The key of the words' table in SEATS (bake/planes/mouth_choice.py DRAWN_KEY).
 const DRAWN: String = "drawn"
 ## The meta of a knob that stands in a room of water or at a bank (BANK): ModelFooting.knob_on_land() sets its sill at the water.
 const WATER: StringName = &"knob_water"
@@ -158,7 +158,7 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 		push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
 			% [SEATS, DRAWN, way.get("room"), way.get("dir")])
 	elif not LOOK_OF_WORD.has(word):
-		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/mouth_choice.py MOUTHS): drawn as the inset"
+		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/planes/mouth_choice.py MOUTHS): drawn as the inset"
 			% [way.get("room"), way.get("dir"), word])
 	if look == INSET and mouth_of(catalogue, record, way) == "hole":
 		look = HOLE
@@ -289,12 +289,12 @@ static func build_knob(icon: PortalIcon, look: Dictionary, free: bool = false) -
 	icon.set_meta(KNOB, true)
 	icon.refresh_extent()
 
-## A crawl opening's width and height (PortalIcon.build_inset(crawl)): a culvert's or a burrow's (the site's entrance kind; bake/mouth_land.py
+## A crawl opening's width and height (PortalIcon.build_inset(crawl)): a culvert's or a burrow's (the site's entrance kind; bake/planes/mouth_land.py
 ## CRAWL_KINDS, CRAWL_HEIGHT; the user, 2026-11-12: Under the Dike), its pocket's walls only this and rock over it high.
 const CRAWL_SIZE := Vector2(1.8, 1.8)
 
 ## Whether the baked mouth of the cave `record` is a crawl opening (the bake folder's SEATS `crawl`: a seated culvert or burrow,
-## bake/mouth_land.py CRAWL_KINDS): PortalIcon.build_inset() draws the low one.
+## bake/planes/mouth_land.py CRAWL_KINDS): PortalIcon.build_inset() draws the low one.
 static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> bool:
 	if catalogue == null:
 		return false
@@ -305,7 +305,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
 
 ## The frame model the bake picked for the mouth of the cave `record` at `way` (the SEATS file's `frames`, by the room outside and its
-## side; bake/mouth_land.py frames_of(), bake/mouth_frames.py): {"model": id, "scale": [x, y, z], "room", "family": the face family of the
+## side; bake/planes/mouth_land.py frames_of(), bake/planes/mouth_frames.py): {"model": id, "scale": [x, y, z], "room", "family": the face family of the
 ## room's side, heights.json}, {} where it gave none (no model fits:
 ## PortalIcon.build_inset() draws the plain frame). The bake decides the frame; the game draws what it was given.
 static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:

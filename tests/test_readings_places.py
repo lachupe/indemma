@@ -14,7 +14,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import readings_places as rp  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 READING = {"prompt": "pr-1", "rooms": [
     {"key": "k:hut", "name": "Hut", "setting": "indoors", "made": "built", "level": 0, "basis": "stated", "quote": "under the thatched roof"},

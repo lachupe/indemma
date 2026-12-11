@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from bake import vocab
+from bake.shared import vocab
 from bake.edges import kit_face
-from bake.room_facts import look, presentation as p, water, words
-from bake.room_facts.catalogue import SIDES
-from bake.sides import boundary, door_models, geometry
+from bake.room_rules.room_facts import look, presentation as p, water, words
+from bake.room_rules.room_facts.catalogue import SIDES
+from bake.room_rules.side_records import boundary, door_models, geometry
 
 COURSE = "-"
 KIT = "k"

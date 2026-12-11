@@ -1,5 +1,5 @@
 """Natural faces standing straight on a cell's line, in a baked world (the user's rule: nothing natural on a cell line; the land itself is
-the cliff; bake/face_line.py is the line the makers follow).
+the cliff; bake/land/face_line.py is the line the makers follow).
 
 A face on the fine grid is a crease: two neighbouring points differ by SHEER or more and that step stands KINK over the steps beside it
 across the neighbouring lines (the land is cut there, not a steep slope that is steep everywhere). A run is a stretch of such steps
@@ -13,7 +13,7 @@ tests.test_face_line). A face that follows the line instead runs the side's whol
 Each run is filed by what lies across it (`between`): "rooms" (two natural rooms of land: the planes stage's faces, bands, strips,
 steps and word cliffs, which stand on face_line), "open land" (a natural room and a cell no room holds: the surface's FACED edge of a
 room over or under the land beside it, FIX.121's item 3, which the surface lays on the room's rect) and "water" (a room of water on
-either side: a fall's lip on its reaches' line, a flume's sheet ending on the cell line, bake/pits.py's straight banks).
+either side: a fall's lip on its reaches' line, a flume's sheet ending on the cell line, bake/land/pits.py's straight banks).
 bake/tools/verify.py lists the runs of HALF (half a cell) or more and fails on a run between rooms of RUN_FAIL (a cell's whole side,
 16 units) or more; the other two classes are counted and listed, and the off-line runs (the same creases on the seven lines inside the
 cells) given for scale.
@@ -35,12 +35,10 @@ PROJECT = os.path.dirname(HERE)
 
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake.grid import FINE, STEP_MAX  # noqa: E402
-SHEER = STEP_MAX            # units between two points (2 units apart): a face's step at the least (planes_faces.FACE_DROP, grid.STEP_MAX)
-KINK = 1.5                  # units the step stands over the steps across the lines beside it (massifs.CUT_LEAST: a cut)
+from bake.planes.face_crease import KINK, RUN_FAIL, SHEER  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.water.cell_classes import cell_classes  # noqa: E402
 HALF = 4                    # points: a run of half a cell's side is listed
-RUN_FAIL = 8                # points: a run of a cell's whole side (16 units) on its line fails
-BUILT_KINDS = ("built", "floor", "bridge")
 
 
 def creases(fine):
@@ -65,22 +63,6 @@ def _runs(mask, least):
     st, en = st[np.lexsort((st[:, 0], st[:, 1]))], en[np.lexsort((en[:, 0], en[:, 1]))]
     keep = (en[:, 0] - st[:, 0]) >= least
     return [(int(c), int(a), int(b)) for (a, c), (b, _) in zip(st[keep], en[keep])]
-
-
-def cell_classes(box, plates):
-    """(built, water, room) bool arrays of the box's cells, rows north to south: a built room's, a room of water's, any room's."""
-    nx, ny = box["east"] - box["west"] + 1, box["north"] - box["south"] + 1
-    built, water, room = np.zeros((ny, nx), bool), np.zeros((ny, nx), bool), np.zeros((ny, nx), bool)
-    for p in plates.values():
-        cj, ci = box["north"] - int(round(p["c"][1])), int(round(p["c"][0])) - box["west"]
-        if not (0 <= cj < ny and 0 <= ci < nx):
-            continue
-        room[cj, ci] = True
-        if p.get("kind") in BUILT_KINDS or p.get("class") == "city":
-            built[cj, ci] = True
-        elif "water" in p or p.get("class") == "water":
-            water[cj, ci] = True
-    return built, water, room
 
 
 def faces(fine, box, plates, owned, least=HALF):
@@ -124,7 +106,7 @@ NUDGE_DOOR = 6.0            # ... nor this near a portal door's threshold (doors
 
 def kept_points(box, plates, doors=()):
     """{(row, column)} of the fine points wander_off() leaves alone: within NUDGE_KEEP of a plate's middle (its floor is exact there,
-    --verify) or of a portal door's threshold (bake/doors.py holds it after)."""
+    --verify) or of a portal door's threshold (bake/edges/door_sites.py holds it after)."""
     keep = set()
     centres = [(p["c"][0], p["c"][1], NUDGE_KEEP) for p in plates.values()]
     centres += [(d["x"], d["y"], NUDGE_DOOR) for d in doors if "x" in d and "y" in d]
@@ -178,7 +160,7 @@ def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None):
 
 def owned_mask(folder, world):
     m = world["surface"]["mask"]
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     raw = zlib.decompress(as_folder(folder).read_bytes(m["file"]))
     bits = np.unpackbits(np.frombuffer(raw, np.uint8), bitorder="little")[:m["width"] * m["height"]]
     return bits.reshape(m["height"], m["width"]).astype(bool)
@@ -186,10 +168,10 @@ def owned_mask(folder, world):
 
 def said(found, plates, facts=(), canyon=()):
     """FIX (the map of 2026-11-25, 2550 By a Small Stream): a run between rooms that is a canyon's held face where a room's words state it
-    passes, as bake/pits.py's "unless the words say so": one of the two cells is a canyon member's (`canyon`, room ids:
-    bake/landform_field.py canyon_rooms(), whose lip the join holds as laid) and a room of the two states a wall or a drop on its side
-    toward the other (`facts`: side_probes.json's, bake/pits.py words_of()). Such rows get "said" (the reason); `found` in place."""
-    from bake.pits import words_of
+    passes, as bake/land/pits.py's "unless the words say so": one of the two cells is a canyon member's (`canyon`, room ids:
+    bake/land/landform_field.py canyon_rooms(), whose lip the join holds as laid) and a room of the two states a wall or a drop on its side
+    toward the other (`facts`: side_probes.json's, bake/land/pits.py words_of()). Such rows get "said" (the reason); `found` in place."""
+    from bake.land.pits import words_of
     words = words_of(facts)
     canyon = {str(k) for k in canyon}
     at = {}
@@ -226,8 +208,8 @@ def summary(found):
 
 def load(folder):
     """(fine grid, box, plates, owned cells) of a baked world."""
-    from bake import held_over_drops as hod
-    fine, box, plates = hod.load(folder)
+    from bake.shared.world_io import fine_box_plates
+    fine, box, plates = fine_box_plates(folder)
     with open(os.path.join(folder, "world.json")) as handle:
         world = json.load(handle)
     return fine, box, plates, owned_mask(folder, world)

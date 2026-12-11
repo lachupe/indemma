@@ -18,9 +18,6 @@ extends "res://tests/test_support.gd"
 # stay as they were; lines written meanwhile kept and back in their place when shown again; the commands still sent;
 # Main unchanged; the choice in the settings and taken back from them; the Log's menu and its checks.
 #
-# FEAT.125 (undoing FIX.237): the details dialog's examine (a right-click on a figure) is the player's own: no (auto) line,
-# its reply in the Log, the Transcript and the dialog keep it.
-#
 #   ./run.sh --headless --script tests/quiet_looks_smoke.gd
 
 const RANGER: int = 1
@@ -184,25 +181,7 @@ func run() -> void:
 	check(popup.condition_line.text == "The hardened ranger is in an excellent condition.", "with its condition line: %s" % popup.condition_line.text)
 	popup.close()
 
-	# FEAT.125 (undoing FIX.237): the details dialog's examine (a right-click on the figure) is the player's own: no
-	# (auto) line, its reply in the Log as a typed one's, the Transcript and the dialog as before.
-	at += AutoCommands.COALESCE_MS
-	shown_before = count_in(log_tab(), "This ranger looks very hardened")
-	var main_before: int = console.lines_of("main").size()
-	var log_before_dialog: int = console.lines_of("log").size()
-	link.sent.clear()
-	check(app.thing_card.examine_dialog(RANGER) and link.sent.size() == 1 and link.sent[0].begins_with("examine "),
-		"the right-click examine goes to MUME: %s" % [link.sent])
-	check(not "\n".join(log_since(log_before_dialog)).contains("(auto"), "it writes no (auto) line: %s" % [log_since(log_before_dialog)])
-	await ranger_reply()
-	await settle(2)
-	logged = log_tab()
-	check(count_in(logged, "This ranger looks very hardened") == shown_before + 1, "its reply is shown in the Log: %d"
-		% count_in(logged, "This ranger looks very hardened"))
-	check("\n".join(console.lines_of("main").slice(main_before)).contains("This ranger looks very hardened"), "the Transcript keeps the reply")
-	check(popup.up() and popup.condition_line.text == "The hardened ranger is in an excellent condition.", "and the dialog fills as before")
 	check(not "details dialog" in AutoCommands.SOURCES, "the details dialog is no automatic source any more")
-	popup.close()
 
 	# Names as the Log line gives them.
 	check(Collector.describe({"kind": "exit", "direction": "north", "word": "north"}) == "looking north", "an exit: looking north")

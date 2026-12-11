@@ -4,13 +4,13 @@ import math
 
 import numpy as np
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 from bake.edges import doors, doorway_openings, houses
-from bake.room_facts import look, wear as room_wear
-from bake.room_facts import presentation as p
-from bake.room_facts.catalogue import SIDES
-from bake.room_facts.layout import WORLD
-from bake.sides import boundary, door_models
+from bake.room_rules.room_facts import look, wear as room_wear
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts.catalogue import SIDES
+from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.side_records import boundary, door_models
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
@@ -94,7 +94,7 @@ def open_place(step, rid):
     c = step.catalogue
     if rid not in c.rooms or c.field(rid, "terrain", "") != "CITY" or p.is_indoor(step, rid):
         return False
-    from bake.room_facts import words
+    from bake.room_rules.room_facts import words
     return words.names_word(c.name(rid).lower(), p.OPEN_PLACE_NAMES)
 
 
