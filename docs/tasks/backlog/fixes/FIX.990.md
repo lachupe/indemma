@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "fixing"
 branch: "fix/990-codex"
-stage_note: "Both gate regressions pass the targeted Python checks. The worktree index is read-only."
+stage_note: "pkg29: after pkg28 lands, kinds derived from pkg28 rows plus a declared-kinds test (Bake reshaping)"
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns
@@ -60,3 +60,12 @@ Its numbered ID was reserved through origin.
   stores. Release recipe checks used dry-run output. The full gate and the bake-dependent way-sides check remain pending.
 - Git could not create the worktree index lock on the read-only filesystem, so this follow-up is uncommitted.
   The last commit needs `Fixes: FIX.990` followed by `Co-Authored-By: Codex <noreply@openai.com>`.
+
+Slice 2026-12-11 (bug fixes session): merged with main and gated (d26015d439, PASSED), but held out of pkg28: it conflicts
+with perf/36-bake-step in bake/recipe.py, bake/shared/manifest.py, bake/shared/step_rows.py and the ADR index. It goes in
+pkg29, the warm-skip proof. Bake reshaping's two requirements, to meet after pkg28 lands and main is merged again:
+1. Derive the declared piece kinds from the rows pkg28 brings (folders.json rows, manifest.declared_files, the step records'
+   kinds), not from a second hand list.
+2. A test that every kind a recorded step read or wrote is declared; otherwise bake begin drops it and every later step
+   re-runs, which spoils the warm-skip proof.
+The manifest and step_rows merge is agreed with Bake reshaping at that point.
