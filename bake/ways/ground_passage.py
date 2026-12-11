@@ -52,12 +52,8 @@ def passage(ways, way, kind, text):
 
 
 def _cells(laid, rid, far):
-    storey, frame = laid.storey_of(rid), laid.frame_of(rid)
-    held = laid.__dict__.setdefault("_passage_rooms", {})
-    if (frame, storey) not in held:
-        held[(frame, storey)] = [key for key in laid.rooms if laid.storey_of(key) == storey and laid.frame_of(key) == frame]
     cells = []
-    for key in held[(frame, storey)]:
+    for key in laid.on_storey(laid.frame_of(rid), laid.storey_of(rid)):
         if key in (rid, far):
             continue
         box = ground_ends.rect(laid, key)

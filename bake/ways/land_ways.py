@@ -68,18 +68,6 @@ def ways_on(tx, world, land, front, stage=baked_layout.LAND):
     return placed_ways.Ways(world, asked, laid, shell_members.record_of(tx)["rooms"], ground_placed.Ground(), front)
 
 
-def ends_of(ways):
-    from bake.ways import placed_ways, way_heights
-    rooms = ways.w.catalogue.keys
-    ends = {}
-    for rid in placed_ways.ordered(list(rooms)):
-        own = ways.records(rid)
-        if own:
-            ends[rid] = own
-    way_heights.put(ends, way_heights.of_records(ways.laid, set(rooms), ways.far, ends))
-    return ends
-
-
 def sides_of(edges):
     rows = (paths.read_json(edges).get("sides") or {}).get("rows") or {}
     return {key: {k: v for k, v in row.items() if k not in PROSE} for key, row in rows.items()}
@@ -107,18 +95,27 @@ def decide(store, map_folder, land, edges, project=None, say=print):
         return decided(tx, ways_of(tx, map_folder, land, project), sides, project, say)
 
 
-def decided(tx, ways, sides, project=None, say=print):
-    ends = checked(ways, ends_of(ways), say, project)
-    courses = ledge_courses.courses(ways, ways.w.catalogue.keys)
-    before = dict(tx.puts)
-    after = way_pieces.put(tx, ends, sides, courses)
+def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
+    from bake.shared import code_ran, manifest
+    from bake.ways import way_trace
+    state = tx.step(way_pieces.BY)
+    with code_ran.step(way_pieces.BY) as run:
+        kept = code_ran.Kept(tx, way_pieces.BY, state["code"], manifest.static_code(way_pieces.BY))
+        made = way_trace.traced(tx, ways, stage, not kept.current)
+        ends = checked(ways, made.ends, say, project)
+        before = dict(tx.puts)
+        after = way_pieces.put(tx, ends, sides, made.courses)
+        way_pieces.put_reads(tx, made.held)
+    tx.set_step(way_pieces.BY, kept.settle(tx, run))
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
     by.update("side " + str(row.get("kind", "")) for row in sides.values())
-    say("ways on the land: %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, %d the same, %d removed" % (
-        len(ends), len(sides), ", ".join("%s %d" % kv for kv in sorted(by.items())), len(courses), sum(1 for c in courses.values() if c["whole"]),
-        moved["changed"], moved["same"], moved["removed"]))
-    return ends, sides
+    say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, "
+        "%d the same, %d removed" % (
+            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.current else "per edit", len(ends), len(sides),
+            ", ".join("%s %d" % kv for kv in sorted(by.items())), len(made.courses), sum(1 for c in made.courses.values() if c["whole"]),
+            moved["changed"], moved["same"], moved["removed"]))
+    return made
 
 
 def laid_out(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, step_tag=STEP, stage=baked_layout.LAND):

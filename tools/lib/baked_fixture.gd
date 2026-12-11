@@ -49,7 +49,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 		return "the made-up map's edge table cannot be read: " + folder
 	var rules: bool = WayRules.rules_on()
 	var ways_laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, true, layers, edge_table)
-	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, _ways_map(ways_laid.catalogue, ways_laid.overlay), folder)
+	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, _ways_map(ways_laid.catalogue, _edge_doc(ways_laid.catalogue, ways_laid.overlay)), folder)
 	WayRules.use_rules(rules)
 	WorldPack.forget()
 	return wrote_ways
@@ -299,8 +299,9 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if not refused.is_empty():
 		return refused
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
-	var ways_map: String = _ways_map(catalogue, bake_overlay)
-	var edge_folder: String = _edge_folder(_edge_map(catalogue, bake_overlay))
+	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
+	var edge_folder: String = _edge_folder(JSON.stringify(doc))
+	var ways_map: String = _ways_map(catalogue, doc)
 	var table: Variant = _json(edge_folder.path_join(BakedEdges.NAME))
 	var edge_file: WorldRows = WorldRows.open(WorldPack.twin_of(edge_folder.path_join(BakedEdges.NAME)))
 	if not table is Dictionary or edge_file == null:
@@ -350,8 +351,8 @@ static func _write_ways(catalogue: MapCatalogue, ways_map: String, folder: Strin
 	return ""
 
 
-static func _ways_map(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
-	var doc: Dictionary = _edge_doc(catalogue, overlay)
+static func _ways_map(catalogue: MapCatalogue, edges: Dictionary) -> String:
+	var doc: Dictionary = edges.duplicate()
 	var ground: GroundHeight = catalogue.layout.ground
 	if ground != null and ground.land.source == GroundHeight.Source.SAMPLER:
 		var box: Array[int] = land_box(catalogue.layout)

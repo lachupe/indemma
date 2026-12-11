@@ -19,21 +19,12 @@ def snapped(value):
     return math.floor(value / SNAP + 0.5) * SNAP
 
 
-def touching(laid):
-    index = {}
-    for record in (laid.fields.get("paths") or {}).values():
-        for rid in (record.get("from", ""), record.get("to", ""), record.get("pivot", "")):
-            if rid and not any(record is held for held in index.setdefault(rid, [])):
-                index[rid].append(record)
-    return index
-
-
-def climbs(laid, rid, index):
+def climbs(laid, rid):
     found = []
     if not laid.paths_drawn:
         return found
     sides = set()
-    for record in index.get(rid, []):
+    for record in laid.paths_touching(rid):
         climb = record.get("climb") or {}
         if not record.get("steep") or not climb or str(climb.get("room", "")) != rid:
             continue
@@ -61,31 +52,37 @@ def key_of(rooms, course):
     return "|".join(sorted(str(rid) for rid in rooms)) + "|%d" % len(course)
 
 
-def add(found, rooms, course, found_in):
+def part(rooms, course, found_in):
     if len(course) < LEAST:
-        return
-    key = key_of(rooms, course)
-    if key in found:
-        return
-    found[key] = {"rooms": [str(rid) for rid in rooms], "course": [[snapped(p[0]), snapped(p[1]), snapped(p[2])] for p in course],
-                  "whole": ledge_course.ledge_whole(course), "found_in": found_in}
+        return None
+    return key_of(rooms, course), {"rooms": [str(rid) for rid in rooms], "course": [[snapped(p[0]), snapped(p[1]), snapped(p[2])] for p in course],
+                                   "whole": ledge_course.ledge_whole(course), "found_in": found_in}
+
+
+def parts_of(ways, rid):
+    found = []
+    shown = ways.placed_ways(rid)
+    for slot, direction in enumerate(("up", "down")):
+        planned = (shown.get(direction) or {}).get("ground_way") or {}
+        if str(planned.get("piece", "")) == "ledge":
+            found.append(part([rid, ways.far(rid, direction)], planned.get("course") or [], [rid, slot]))
+    for k, (record, way) in enumerate(climbs(ways.laid, rid)):
+        if str(way.get("piece", "")) == "ledge":
+            found.append(part([record.get("from", ""), record.get("to", "")], way.get("course") or [], [rid, 2 + k]))
+    return [list(made) for made in found if made is not None]
+
+
+def joined(parts):
+    found = {}
+    for key, value in parts:
+        if key not in found:
+            found[key] = value
+    return found
 
 
 def courses(ways, ids):
     from bake.ways import placed_ways
-    laid = ways.laid
-    index = touching(laid)
-    found = {}
-    for rid in placed_ways.ordered(list(ids)):
-        shown = ways.placed_ways(rid)
-        for slot, direction in enumerate(("up", "down")):
-            planned = (shown.get(direction) or {}).get("ground_way") or {}
-            if str(planned.get("piece", "")) == "ledge":
-                add(found, [rid, ways.far(rid, direction)], planned.get("course") or [], [rid, slot])
-        for k, (record, way) in enumerate(climbs(laid, rid, index)):
-            if str(way.get("piece", "")) == "ledge":
-                add(found, [record.get("from", ""), record.get("to", "")], way.get("course") or [], [rid, 2 + k])
-    return found
+    return joined([made for rid in placed_ways.ordered(list(ids)) for made in parts_of(ways, rid)])
 
 
 def in_order(pieces):

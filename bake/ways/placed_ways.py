@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from bake.room_rules.room_facts import presentation
+from bake.room_rules.room_facts import presentation, reads
 from bake.shared import grid, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (ground_reach, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
@@ -19,6 +19,8 @@ OFFSETS = columns.OFFSETS
 CLIMBS = way_lean.CLIMBS
 ALOFT = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)"
 KEEP = grid.CELL_UNITS * 0.5 - stand.STAND_EDGE
+SHELL = "shell_room:"
+FRONT = "front_stair"
 
 
 def opposite(direction):
@@ -53,7 +55,8 @@ def run_toward(anchor, direction, laid, rid, far):
 
 class Ways:
     def __init__(self, w, land, laid, shell, ground, front=None):
-        self.w, self.land, self.laid, self.shell, self.ground = w, land, laid, set(shell), ground
+        self.w, self.land, self.laid, self.ground = w, land, laid, ground
+        self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
         self.front = front or {}
         self._own, self._pairs, self._depths = {}, {}, {}
 
@@ -76,9 +79,7 @@ class Ways:
         return stand.hand_stairwell(self.w, self.laid, rid, direction)
 
     def depths(self, rid):
-        if rid not in self._depths:
-            self._depths[rid] = wall_depths.wall_depths(self, rid)
-        return list(self._depths[rid])
+        return list(reads.memo(self._depths, rid, lambda: wall_depths.wall_depths(self, rid)))
 
     def plate_fitted(self, rid, placed):
         finish = room_finish.finish_of_room(self.w, rid) if rid in self.rooms() else ws.FINISHED
@@ -132,9 +133,11 @@ class Ways:
         directions = [d for d in ("down", "up") if presentation.visible_exit(exits.get(d, {})) or d in asked]
         if not directions:
             return result
-        key = (rid, tuple(directions))
-        if key in self._own:
-            return self._own[key]
+        return reads.memo(self._own, (rid, tuple(directions)), lambda: self._placed_own(rid, directions, exits))
+
+    def _placed_own(self, rid, directions, exits):
+        laid, w = self.laid, self.w
+        result = {}
         depths = self.depths(rid)
         doorways = [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
         hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
@@ -217,7 +220,6 @@ class Ways:
                 well_ways.arrange(result, depths_of, doorways, (KEEP, KEEP) if laid.land_holds(rid) else None)
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
-        self._own[key] = result
         return result
 
     def drawer_rank(self, rid, direction, anchor):
@@ -250,9 +252,9 @@ class Ways:
         own = self.placed_own(rid, asked)
         if not own:
             return own
-        key = (rid, tuple(own))
-        if key in self._pairs:
-            return self._pairs[key]
+        return reads.memo(self._pairs, (rid, tuple(own)), lambda: self._paired(rid, own))
+
+    def _paired(self, rid, own):
         result = dict(own)
         for direction in own:
             if self.one_drawer(rid, direction, own[direction]) == "arrow":
@@ -261,11 +263,11 @@ class Ways:
                 arrow["drawn_here"] = False
                 result[direction] = arrow
         spiral_ways.lay_ways(self.w, self.laid, rid, result)
-        self._pairs[key] = result
         return result
 
     def front_of(self, rid):
-        own = self.front.get(rid) or {}
+        reads.touch(reads.Checked.token(FRONT, rid))
+        own = reads.unread(lambda: self.front.get(rid)) or {}
         if not own or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
             return {}
         return own

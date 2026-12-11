@@ -23,7 +23,7 @@ def no_land(question):
 
 class Asked:
     def __init__(self, answers=None):
-        self.base = dict(answers or {})
+        self.base = answers.copy() if isinstance(answers, dict) else dict(answers or {})
         self.supposed = self.base
         self.stack = []
 

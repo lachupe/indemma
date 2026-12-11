@@ -694,7 +694,8 @@
     "bake.ways.ledge_course",
     "bake.ways.ledge_courses",
     "bake.ways.vec32",
-    "bake.ways.way_pieces"
+    "bake.ways.way_pieces",
+    "bake.ways.way_trace"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
@@ -720,7 +721,8 @@
       "bake.ways.way_refusals",
       "bake.ways.ledge_courses",
       "bake.ways.way_pieces",
-      "bake.ways.way_records"
+      "bake.ways.way_records",
+      "bake.ways.way_trace"
      ]
     },
     "way_seat": {

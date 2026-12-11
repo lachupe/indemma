@@ -39,16 +39,17 @@ def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=Fa
     result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide)
     if result["piece"] == "ledge":
         result["faces"] = [result["face"]]
-        if not laid.land.ledges_shipped:
+        if not laid.ledges_shipped():
             result["course"] = Packed(ledge_course.ledge_course(laid.at, result))
         else:
-            course = ledge_course.seated(laid.land.ledges.get(key, []), laid.at)
+            shipped = laid.ledge(key)
+            course = ledge_course.seated(shipped if shipped is not None else [], laid.at)
             if ledge_course.seated_whole(course):
                 result["course"] = Packed(course)
                 result["shipped"] = True
             else:
                 result["piece"] = "ladder"
-                result["chosen_by"] = "notch lost" if key in laid.land.ledges else "no shipped ledge"
+                result["chosen_by"] = "notch lost" if shipped is not None else "no shipped ledge"
     if result["piece"] == "ladder" and land:
         result["stages"] = land_stages(laid, result)
     return result

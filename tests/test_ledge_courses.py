@@ -12,6 +12,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.layout import land_layout  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import ground_between, ledge_courses, way_pieces  # noqa: E402
 
@@ -23,6 +24,9 @@ class Laid:
     def __init__(self, paths=None, drawn=True):
         self.fields = {"paths": paths or {}}
         self.paths_drawn = drawn
+
+    def paths_touching(self, rid):
+        return land_layout.LandLayout({}, {}, self.fields, None, {}).paths_touching(rid)
 
     def edge_point(self, rid, side, target=""):
         return (16.0, 2.0, -8.0)
@@ -114,7 +118,7 @@ class Climbs(unittest.TestCase):
         laid = Laid({"1|east": climb("1", 2, 3.0)})
         calls, patch = self.between()
         with patch:
-            found = ledge_courses.climbs(laid, "1", ledge_courses.touching(laid))
+            found = ledge_courses.climbs(laid, "1")
         self.assertEqual(len(found), 1)
         a, b, land, pair = calls[0]
         self.assertEqual(a, (16.0, 2.0, -8.0))
@@ -127,14 +131,14 @@ class Climbs(unittest.TestCase):
         with patch:
             for laid in (Laid({"1|east": climb("2", 2, 3.0)}), Laid({"1|east": climb("1", 2, 3.0, steep=False)}),
                          Laid({"1|east": climb("1", 2, 3.0)}, drawn=False)):
-                self.assertEqual(ledge_courses.climbs(laid, "1", ledge_courses.touching(laid)), [])
+                self.assertEqual(ledge_courses.climbs(laid, "1"), [])
         self.assertEqual(calls, [])
 
     def test_one_climb_a_side(self):
         laid = Laid({"1|east": climb("1", 2, 3.0), "1|up": climb("1", 2, 2.0, a="1", b="5"), "1|north": climb("1", 1, 2.0, a="1", b="6")})
         calls, patch = self.between()
         with patch:
-            found = ledge_courses.climbs(laid, "1", ledge_courses.touching(laid))
+            found = ledge_courses.climbs(laid, "1")
         self.assertEqual([record["climb"]["side"] for record, _way in found], [2, 1])
 
     def test_a_climb_drawn_as_a_ledge_is_a_course_of_its_paths_rooms(self):

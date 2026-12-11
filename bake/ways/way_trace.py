@@ -1,0 +1,180 @@
+"""Which rooms' ways a run of the ways step decides again (ADR 0328: "all steps support per-edit processing"): the store's one per-piece
+mechanism, as the rooms and edges steps run it (bake/rooms/transform_rooms.py, bake/edges/per_room.py). Each room's records, ledge course
+parts and heights are decided inside one reads unit (bake/room_rules/room_facts/reads.py); its `way_reads` piece keeps the tokens read and,
+for what no piece holds yet (stage 1's land files, slices of the layout's whole-map fields, the front stairs, the streets), the digest of
+each value read (reads.Checked). A run wakes a room when a piece it read changed since the step's cursor, a checked value it read moved,
+a room whose end it read was decided other than before, it has no reads kept, or the step's code moved; every other room keeps its pieces.
+
+    traced(tx, ways, stage, decide) -> Traced(ends, courses, woken)"""
+from __future__ import annotations
+
+import copy
+
+from bake.layout import baked_layout, land_layout
+from bake.room_rules import wall_kits
+from bake.room_rules.room_facts import reads
+from bake.ways import ledge_courses, placed_ways, way_heights, way_pieces
+
+END = "end:"
+ROOM = "room:"
+CELL = "cell:"
+SPACE = "space:"
+ANSWER = "land_answer:"
+STREET = "street"
+TABLE = "table"
+WHOLE = None
+META = "meta"
+
+
+class ReadsHole(ValueError):
+    pass
+
+
+class Traced:
+    def __init__(self, ends, courses, woken, held):
+        self.ends, self.courses, self.woken, self.held = ends, courses, woken, held
+
+
+def inputs(stage):
+    from bake.cave_shell import shell_members
+    return ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", baked_layout.kind_of(baked_layout.ROOM, stage),
+            baked_layout.kind_of(baked_layout.GROUND, stage), "land_answer", shell_members.ROOM)
+
+
+def piece_prefixes(stage):
+    return (CELL, SPACE, END, ROOM, ANSWER, placed_ways.SHELL, land_layout.token_prefix(baked_layout.ROOM, stage),
+            land_layout.token_prefix(baked_layout.GROUND, stage))
+
+
+def sources(ways):
+    held = ways.laid.sources()
+    held[STREET] = ways.w.catalogue.city_street
+    held[placed_ways.FRONT] = lambda rid: ways.front.get(rid)
+    held[TABLE] = wall_kits.read_back
+    return held
+
+
+def tokens_of(changed, catalogue, stage):
+    land = {baked_layout.kind_of(kind, stage) for kind in (baked_layout.ROOM, baked_layout.GROUND)}
+    found = set()
+    for kind, key in changed:
+        if kind in land or kind in ("land_answer", "shell_room"):
+            found.add("%s:%s" % (kind, key))
+        elif kind == "cell":
+            found.add(CELL + key)
+        elif kind == "layout_space":
+            found.add(SPACE + key)
+        elif kind == "entry":
+            parts = key.split("#", 2)
+            if len(parts) != 3 or parts[1] != "rooms":
+                return WHOLE
+            found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(parts[2]), parts[2])))
+        elif kind == "layout_room" and key == META:
+            return WHOLE
+        else:
+            found.update(room_tokens(catalogue, key.rsplit(":", 2)[0] if kind == "exit" else key))
+    return found
+
+
+def room_tokens(catalogue, key):
+    rid = catalogue.ids.get(key)
+    return {key} | ({ROOM + rid} if rid is not None else set())
+
+
+def kept_reads(catalogue, found, checked, prefixes):
+    held = set()
+    for token in found:
+        if checked.holds(token):
+            continue
+        if token in catalogue.keys:
+            held.add(catalogue.keys[token])
+        elif token.startswith(prefixes):
+            held.add(token)
+        elif ":" not in token:
+            held.add(ROOM + token)
+        else:
+            raise ReadsHole("ways: the read %s is of no piece the step's changes name and of no checked source" % token)
+    return {"read": sorted(held), "checked": checked.digests(found)}
+
+
+def woken(tx, catalogue, checked, kept, stage, state, whole):
+    if whole:
+        return set(catalogue.keys)
+    tokens = tokens_of(tx.changed(inputs(stage), state["seen"]), catalogue, stage)
+    if tokens is WHOLE:
+        return set(catalogue.keys)
+    found = set()
+    for rid in catalogue.keys:
+        held = kept.get(rid)
+        if held is None or not tokens.isdisjoint(held["read"]) or checked.moved(held["checked"]):
+            found.add(rid)
+    return found
+
+
+def unit(ways, rid):
+    reads.begin()
+    try:
+        records = ways.records(rid)
+        parts = ledge_courses.parts_of(ways, rid)
+    finally:
+        found = reads.end()
+    return records, parts, found
+
+
+def heights_of(ways, rid, ends):
+    def anchor(room, way):
+        reads.touch(END + room)
+        return way_heights.anchor_of(ends, room, way)
+    rooms = ways.w.catalogue.keys
+    reads.begin()
+    try:
+        rows = {}
+        for direction in ends.get(rid) or {}:
+            row = way_heights.row_of(ways.laid, rooms, ways.far, rid, direction, anchor)
+            if row:
+                rows[direction] = row
+    finally:
+        found = reads.end()
+    return rows, found
+
+
+def ended(records):
+    return {rid: copy.deepcopy(own) for rid, own in records.items() if own}
+
+
+def traced(tx, ways, stage, whole):
+    catalogue = ways.w.catalogue
+    checked = reads.Checked(sources(ways))
+    prefixes = piece_prefixes(stage)
+    state = tx.step(way_pieces.BY)
+    kept = {} if whole else tx.all(way_pieces.READS)
+    decide = woken(tx, catalogue, checked, kept, stage, state, whole or not kept)
+    records = {rid: held["records"] for rid, held in kept.items() if rid in catalogue.keys}
+    parts = {rid: held["courses"] for rid, held in kept.items() if rid in catalogue.keys}
+    found = {}
+    done = set()
+    while decide - done:
+        for rid in placed_ways.ordered(list(decide - done)):
+            before = records.get(rid)
+            records[rid], parts[rid], found[rid] = unit(ways, rid)
+            done.add(rid)
+            if before != records[rid]:
+                decide |= {other for other, held in kept.items() if END + rid in held["read"] and other in catalogue.keys}
+    raw = ended(records)
+    rows = {}
+    for rid in sorted(done):
+        rows[rid], heard = heights_of(ways, rid, raw)
+        found[rid] = found[rid] | heard
+    ends = {}
+    pieces = {rid: value for rid, value in tx.all(way_pieces.END).items() if rid in raw and rid not in done}
+    for rid, own in raw.items():
+        if rid in done:
+            ends[rid] = own
+            way_heights.put({rid: own}, {rid: rows[rid]} if rows[rid] else {})
+        else:
+            ends[rid] = pieces[rid]
+    held = dict((rid, value) for rid, value in kept.items() if rid in catalogue.keys and rid not in done)
+    for rid in done:
+        held[rid] = dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid])
+    courses = ledge_courses.joined([made for rid in placed_ways.ordered(list(catalogue.keys)) for made in parts.get(rid) or []])
+    return Traced(ends, courses, done, held)
