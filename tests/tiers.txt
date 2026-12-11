@@ -573,7 +573,7 @@ profiles_smoke map
 props_placed_smoke map
 props_seeding_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): its five made-up maps are never baked and it edits its overlay between checks; the game reads baked looks only (17 checks red on any bake); run by name once the fixtures are baked per step
-props_smoke parked
+props_smoke map
 rectangles_smoke map
 redhorn_pass_smoke map
 region_smoke map

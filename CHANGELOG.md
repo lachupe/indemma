@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — The prop rules are tested again on every map gate.
+
 ## 2026-12-11 — The lighting test runs again on every map gate.
 
 ## 2026-12-11 — Houses, towers, gates and cave entrances around you load and appear first when the map draws, in their real models instead of boxes
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The land bake stops on a slow GPU only after two slow passes in a row (or one past 1 s), and draws a tile's three passes in one frame where they fit 4 ms (FIX.996)
 
 ## 2026-12-08 — The land bake draws one pass a frame, starts with a small calibration tile, measures each pass's GPU time and turns itself off with a message past 250 ms (FIX.996, the Mac's GPU timeout)
-
-## 2026-12-08 — After a start that crashed, the game now comes up on safer graphics settings the next time, one step at a time, and says so.
