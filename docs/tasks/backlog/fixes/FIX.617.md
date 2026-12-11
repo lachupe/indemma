@@ -120,3 +120,9 @@ Pictures:
 - <storage>/ticket-shots/2026-11-26-0419/FIX.617/110692-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/sea-cliffs gone (2026-12-01); back to the open pool.
+
+Slice 2026-12-11 (fix/context-menu-destination): context_menu_smoke "Destination detail exists immediately" was red on
+8b33bca5bd (retest, one job). Not a fault: since PERF.95 (ADR 0317, 0325) a relocation builds the land first and the
+body's room as the first room of the ladder, never in the frame of the jump; a probe measured the view 3 frames after
+the Go. The check now states the rule: the destination is the first room the window builds and is drawn within 30
+frames. Passed alone (22 checks).

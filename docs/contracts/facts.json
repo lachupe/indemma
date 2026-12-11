@@ -6895,6 +6895,26 @@
    "state": "settled"
   },
   {
+   "id": "crowd.floor",
+   "sees": "the floor a room's people stand on: the room's drawn rectangle, narrowed to its deck where the room has a bridge or drawbridge deck (the deck's built width, an L's long arm), and laid again once the room's props are drawn after the crowd was put there (MapWindow.room_dressed)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walker.gd:floor_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd:place_people",
+    "src/runtime/app/navigator.gd:room_dressed",
+    "src/runtime/world/room_occupants.gd:set_viewer"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_deck_crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
+   "ticket": "FIX.600",
+   "state": "settled"
+  },
+  {
    "id": "sight.deck_over_body",
    "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
    "stage": "game runtime",
@@ -9306,6 +9326,46 @@
    "drawn_check": "tests/inventory_actions_smoke.gd check_sync (the doll's Hand cells and the carried list's cells after each wield, hold, remove, refusal and gift)",
    "ticket": "FIX.1076",
    "state": "settled"
+  },
+  {
+   "id": "figure.saddle_seat",
+   "sees": "a rider sitting its mount's saddle and going with it, step by step and turn by turn: one motion, the mount's, moves both",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_saddle.gd:follow_mount",
+   "record": "the rider's EntityView.position, set from BodySaddle.saddle_point() at each of the mount's steps (EntityView._carry()) and each frame",
+   "readers": [
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/world/room_occupants.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_eye_smoke.gd",
+    "tests/spammed_moves_gait_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_eye_smoke.gd (two riders walked and turned on horses: every frame each sits its saddle)",
+   "ticket": "FIX.1079",
+   "state": "settled"
+  },
+  {
+   "id": "view.first_person_eye",
+   "sees": "where the first-person camera looks out from: the eyes of the figure it rides in, set whenever that figure is placed (a rider by its mount's step) and each frame, never eased behind it",
+   "stage": "6 game",
+   "owner": "src/runtime/world/first_person_view.gd:follow",
+   "record": "FirstPersonView.global_position = FirstPersonView.eye_of(target), on EntityView.placed and in _process",
+   "readers": [
+    "src/runtime/app/camera_controller.gd",
+    "tools/lib/capture_console.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_eye_smoke.gd",
+    "tests/eye_height_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_eye_smoke.gd (the first-person camera's place every frame of a ride: at the rider's eyes, the horse's saddle never ahead of it)",
+   "ticket": "FIX.1079",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
@@ -9320,11 +9380,11 @@
    "bake/cave_shell/checks.py",
    "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
-   "bake/land/hand.py",
    "bake/held_over_drops.py",
+   "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/planes/mouth_setin.py",
    "bake/land/story.py",
+   "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",

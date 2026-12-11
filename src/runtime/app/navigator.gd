@@ -313,6 +313,12 @@ func room_key(id: String) -> String:
 	var server: String = str(ports.map.catalogue().rooms[id]["server_id"])
 	return RoomKey.memory(server, id)
 
+func room_dressed(id: String) -> void:
+	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
+		return
+	if walker.floor_rect(id) != ports.session.occupants.room_rect:
+		place_people(id)
+
 ## Stands the room's crowd where the room's layout says: ahead of the player, facing them, or in
 ## the ring around the mobs' spot where a hand has placed that; anyone with a role on the role's
 ## spot where the room has one; the group on its own. Also tells the crowd where the room's ways
