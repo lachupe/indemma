@@ -704,8 +704,6 @@ func set_canvas(shown: bool) -> void:
 
 var _layers: Array[CanvasLayer] = []
 
-## --pieces (runs headless too): every NatureKit piece, as its file has it and as NatureMeshes.mesh() hands it out:
-## triangles, surfaces carrying lighter levels, a shadow mesh, and whether the mesh was built again.
 func pieces() -> void:
 	var names: Array = NatureKit.PIECES.keys()
 	var imported: JSON = load(ImportedPieces.PATH) as JSON

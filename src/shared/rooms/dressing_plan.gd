@@ -8,7 +8,15 @@ var rows: Array[DressingRows] = []
 var settled: Dictionary[String, Array] = {}
 var models: Dictionary[int, int] = {}
 
-static func of(facts: RoomDressingFacts, groups: Dictionary[String, Array], colour_seed: String, feature: bool) -> DressingPlan:
+static func of_rows(stored: Array[DressingRows], counts: Dictionary[int, int]) -> DressingPlan:
+	var plan := DressingPlan.new()
+	plan.rows = stored
+	plan.models = counts
+	for out: DressingRows in stored:
+		plan.settled[out.kind] = out.poses(out.own)
+	return plan
+
+static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_seed: String, feature: bool) -> DressingPlan:
 	var plan := DressingPlan.new()
 	var dial: Dictionary = facts.dial
 	var dialled: bool = facts.on_dial and not feature
@@ -57,14 +65,15 @@ static func of(facts: RoomDressingFacts, groups: Dictionary[String, Array], colo
 		plan.rows.append(out)
 	return plan
 
-func lay_out(facts: RoomDressingFacts, feature: bool) -> void:
+func lay_out(dial: Dictionary, dialled: bool) -> void:
+	var tier: String = DistanceDial.tier_of(dial)
 	var shown: Dictionary[int, int] = {}
 	for kind_class: int in models:
-		shown[kind_class] = PiecePlacer.wanted(facts.dial, kind_class, models[kind_class], facts.tier)
+		shown[kind_class] = PiecePlacer.wanted(dial, kind_class, models[kind_class], tier)
 	for out: DressingRows in rows:
-		out.lay_out(facts.dial, shown, facts.on_dial and not feature)
+		out.lay_out(dial, shown, dialled)
 
-func place_extras(groups: Dictionary[String, Array], facts: RoomDressingFacts, ranked: Dictionary) -> Dictionary[String, Array]:
+func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked: Dictionary) -> Dictionary[String, Array]:
 	var dial: Dictionary = facts.dial
 	var placed: Dictionary[String, Array] = {}
 	var own_of: Dictionary[int, Array] = {}
@@ -104,7 +113,7 @@ func place_extras(groups: Dictionary[String, Array], facts: RoomDressingFacts, r
 		var take: Callable = func(d: Array, _start: float, foot: float) -> int:
 			var kind: String = d[0]
 			var point: Vector3 = d[1]
-			if RoomExits.in_wells(facts.wells, point, 0.3):
+			if facts.in_wells(point, 0.3):
 				return PiecePlacer.AGAIN
 			if not facts.side.keeps(kind, point):
 				return PiecePlacer.DROP
@@ -129,7 +138,7 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 	for pose: Transform3D in placements:
 		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
 		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
-		var foot: Array[Vector3] = RoomBorders.footprint(at, reach)
+		var foot: Array[Vector3] = footprint(at, reach)
 		per = foot.size() + 1
 		points.append(at)
 		points.append_array(PackedVector3Array(foot))
@@ -152,25 +161,30 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 	return out
 
 static func warm() -> float:
-	var facts := RoomDressingFacts.new()
-	facts.key = "warm:dressing"
-	facts.terrain = "FOREST"
-	facts.dial = DistanceDial.numbers()
-	facts.on_dial = DistanceDial.on(facts.dial)
-	facts.tier = DistanceDial.RICHEST
-	var doors: Array[Vector3] = []
-	facts.area = ActiveArea.outdoor(Vector3.ZERO, doors)
-	facts.side = SideDressing.Wood.new()
-	facts.keep_outs = DressingKeepOuts.new()
-	var hills := PackedFloat32Array()
-	hills.resize(ReliefMaths.LIFT_AT + 10)
-	hills.fill(0.2)
-	facts.relief = hills
+	var site: DressingSite = DressingSite.warm()
 	var groups: Dictionary[String, Array] = {"tree_oak": [Transform3D(Basis(), Vector3(6.0, 0.0, 6.0))],
 		"rock_small": [Transform3D(Basis(), Vector3(-6.0, 0.0, 5.0))], "fern": [Transform3D(Basis(), Vector3(5.0, 0.0, -6.0))]}
-	var plan: DressingPlan = of(facts, groups, ":warm", false)
-	plan.lay_out(facts, false)
+	var plan: DressingPlan = of(site, groups, ":warm", false)
+	plan.lay_out(site.dial, site.on_dial)
 	var sum: float = 0.0
 	for out: DressingRows in plan.rows:
 		sum += float(out.count)
 	return sum
+
+static func footprint(at: Vector3, reach: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for way: Vector3 in FOOT_WAYS:
+		for share: float in FOOT_SHARES:
+			out.append(at + way * reach * share)
+	return out
+
+const FOOT_SHARES: Array[float] = [0.5, 0.8, 1.0, 1.4142]
+const FOOT_WAYS: Array[Vector3] = [
+	Vector3(1.0, 0.0, 0.0),
+	Vector3(0.7071067811865476, 0.0, 0.7071067811865475),
+	Vector3(6.123233995736766e-17, 0.0, 1.0),
+	Vector3(-0.7071067811865475, 0.0, 0.7071067811865476),
+	Vector3(-1.0, 0.0, 1.2246467991473532e-16),
+	Vector3(-0.7071067811865477, 0.0, -0.7071067811865475),
+	Vector3(-1.8369701987210297e-16, 0.0, -1.0),
+	Vector3(0.7071067811865474, 0.0, -0.7071067811865477)]

@@ -47,7 +47,6 @@ static func parts(piece: String) -> Dictionary:
 			root.free()
 	return found
 
-## The shift NatureMeshes.centred() gives the model's body (its leaves left out), so a leaf stands where the body's hole is.
 static func centring(root: Node3D, meshes: Array[Node]) -> Vector3:
 	var body := AABB()
 	var started: bool = false

@@ -139,7 +139,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
-	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
+	variant = TerrainPlacing.variant_of(catalogue, id, terrain, patch)
 	_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, RoomFloor.COLOUR_NONE))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)

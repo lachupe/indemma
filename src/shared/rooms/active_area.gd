@@ -39,6 +39,77 @@ static func zoned(outline: PackedVector2Array, stand_point: Vector3, scale: floa
 	area.ways_to(doors)
 	return area
 
+const ROAD_STEP: float = 0.25
+const ON_ROAD: float = 0.2
+const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
+
+static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
+		interior: bool) -> ActiveArea:
+	var doors: Array[Vector3] = doors_of(sides_known)
+	if not play_zone.is_empty():
+		return zoned(PlayZone.outline_of(play_zone), PlayZone.stand_of(play_zone), PlayZone.scale_in(play_zone), doors)
+	if interior:
+		var half: float = Grid.SIZE * 0.5
+		return inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
+	return outdoor(stand_of(anchors, road_lines), doors)
+
+static func doors_of(sides_known: Array[Dictionary]) -> Array[Vector3]:
+	var doors: Array[Vector3] = []
+	var half: float = Grid.SIZE * 0.5
+	if sides_known.size() != 4:
+		return doors
+	for side: int in range(4):
+		var facts: Dictionary = sides_known[side]
+		if (facts.get("targets", []) as Array).is_empty():
+			continue
+		var toward: Vector3 = facts.get("toward", Vector3.ZERO)
+		doors.append(SIDE_NORMALS[side] * half + Vector3(toward.x, 0.0, toward.z))
+	return doors
+
+static func every_side() -> Array[Vector3]:
+	var doors: Array[Vector3] = []
+	for normal: Vector3 in SIDE_NORMALS:
+		doors.append(normal * Grid.SIZE * 0.5)
+	return doors
+
+static func stand_of(anchors: Dictionary, road_lines: Dictionary) -> Vector3:
+	var hand: Dictionary = anchors.get("spot:player", {})
+	if bool(hand.get("by_hand", false)):
+		var at: Vector3 = WayShape.point(hand)
+		return Vector3(at.x, 0.0, at.z)
+	var on_road: Vector3 = road_point(road_lines)
+	return on_road if on_road.is_finite() else Vector3.ZERO
+
+static func road_point(record: Dictionary) -> Vector3:
+	if record.is_empty():
+		return Vector3.INF
+	var scale: Vector2 = record["scale"]
+	var best := Vector3.INF
+	var steps: int = int(RADIUS / ROAD_STEP)
+	for ix: int in range(-steps, steps + 1):
+		for iz: int in range(-steps, steps + 1):
+			var point := Vector3(ix * ROAD_STEP, 0.0, iz * ROAD_STEP)
+			if point.length() > RADIUS or (best.is_finite() and point.length() >= best.length()):
+				continue
+			var at := Vector2(point.x * scale.x, point.z * scale.y)
+			for part: Dictionary in record["parts"]:
+				if RoadLines.road_distance(part, at, record["widths"], record["styles"], record["offsets"], record["reach"]) < ON_ROAD:
+					best = point
+					break
+	return best
+
+func laid() -> ActiveArea:
+	if zone.is_empty() or play_scale >= 1.0:
+		return self
+	var out := PackedVector2Array()
+	var middle := Vector2(stand.x, stand.z)
+	for point: Vector2 in zone:
+		out.append(middle + (point - middle) / play_scale)
+	var doors: Array[Vector3] = []
+	for way: PackedVector3Array in ways:
+		doors.append(stand + (way[1] - stand) / play_scale)
+	return zoned(out, stand, 1.0, doors)
+
 func zone_edge(point: Vector3) -> float:
 	var at := Vector2(point.x, point.z)
 	var least: float = INF

@@ -59,11 +59,10 @@ static func counted_at(room: Node3D, point: Vector3) -> bool:
 	return false
 
 static func floor_share(room: Node3D, kind: String, point: Vector3) -> float:
-	return TerrainDressing.TRUNK_SHARE if NatureKit.is_tree(kind) and counted_at(room, point) else 1.0
+	return TerrainPlacing.TRUNK_SHARE if NatureKit.is_tree(kind) and counted_at(room, point) else 1.0
 
 static func on_dial(room: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return DistanceDial.on(DistanceDial.numbers(catalogue)) and not room.miniature and catalogue.layout != null \
-		and catalogue.layout.frame_of(room.id) == MapLayout.WORLD and room.terrain != "INDOORS"
+	return DressingSite.dialled(catalogue, room.id, DistanceDial.numbers(catalogue), room.miniature, room.terrain)
 
 static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
 	batch.set_meta(CUSTOM, custom)

@@ -7,6 +7,7 @@ const MAGIC: String = "TIL1"
 const GEOMETRY: int = 71
 const INSTANCES: int = 73
 const PLACEMENTS: int = 80
+const EVERY_SECTION: Array[int] = [GEOMETRY, INSTANCES, PLACEMENTS]
 const SECTION_HEAD: int = 5
 const BATCH_HEAD: int = 26
 const RECORD_HEAD: int = 6
@@ -39,6 +40,7 @@ var doors: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
+var kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
 var _read_lock := Mutex.new()
@@ -78,6 +80,7 @@ static func read(named: String) -> TileStore:
 	store.tile = float((header as Dictionary).get("tile", 128.0))
 	store.materials = (header as Dictionary).get("materials", [])
 	store.formation_kinds = (header as Dictionary).get("formations", [])
+	store.kinds = (header as Dictionary).get("kinds", [])
 	store.layers = (header as Dictionary).get("layers", [""])
 	store.path = named
 	store.start = HEADER + length
@@ -151,16 +154,17 @@ func section(row: Array) -> PackedByteArray:
 		return PackedByteArray()
 	return raw
 
-func tile_at(row: Array) -> Dictionary:
-	return decode_tile(section(row), self)
+func tile_at(row: Array, tags: Array[int] = EVERY_SECTION) -> Dictionary:
+	return decode_tile(section(row), self, tags)
 
-func kept_tile(key: String, row: Array, most: int) -> Dictionary:
+func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECTION) -> Dictionary:
+	key += "#" + ",".join(tags)
 	_tiles_lock.lock()
 	var found: Dictionary = _tiles.get(key, {})
 	_tiles_lock.unlock()
 	if not found.is_empty():
 		return found
-	found = tile_at(row)
+	found = tile_at(row, tags)
 	_tiles_lock.lock()
 	if not _tiles.has(key):
 		_tile_order.append(key)
@@ -171,7 +175,7 @@ func kept_tile(key: String, row: Array, most: int) -> Dictionary:
 	_tiles_lock.unlock()
 	return found
 
-static func decode_tile(raw: PackedByteArray, store: TileStore = null) -> Dictionary:
+static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION) -> Dictionary:
 	var out: Dictionary = {}
 	var at: int = 0
 	while at < raw.size():
@@ -184,6 +188,9 @@ static func decode_tile(raw: PackedByteArray, store: TileStore = null) -> Dictio
 		if body + length > raw.size():
 			_fault(store, "a section runs past its tile's end")
 			break
+		if tag in EVERY_SECTION and not tag in tags:
+			at = body + length
+			continue
 		match tag:
 			GEOMETRY:
 				out[GEOMETRY] = geometry(raw, body, body + length, store)

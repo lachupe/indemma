@@ -1,19 +1,5 @@
 extends SceneTree
 
-# Stands every bush model side by side at eye level and photographs it: the Meshy rustic set and the Quaternius Stylized
-# Nature MegaKit's flowering bush (FEAT bushes record; the Kenney bushes and the other MegaKit plants it stood here once
-# were deleted by FEAT.399), each at a real height beside a 1.7 m figure, with its triangles (and its import LODs' where the renderer reports them) in the
-# caption. Drawn through the palette as rooms draw a kit piece (Palette.shade, ordinary country), under a sun and sky
-# light like the game's day.
-#
-#     xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
-#         --rendering-method mobile --script tools/bush_lineup.gd -- --out=DIR [--set=after|all] [--raw]
-#
-# --set=all (the default) every model; after, NatureKit's bush roles as
-# they are now (BUSH_ROLES). --raw draws each in its own imported materials instead of the palette. Writes
-# bush-lineup-<set>.png and prints one "LINEUP" line a model (name, triangles, LOD triangles, size). --lod instead stands
-# one "plant" 1.2 m high and prints the triangles drawn ("LOD <distance> <triangles>") as the camera backs away: where the
-# renderer changes to the reduced copy (NatureMeshes.with_lod(), BUSH_LOD_ERROR). A headless run draws nothing.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 ## [label, path, height drawn in metres].

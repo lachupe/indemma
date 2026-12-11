@@ -108,7 +108,7 @@ func visit(room: String) -> void:
 
 func judge_view(view: MapRoomView) -> void:
 	counts["views"] = int(counts["views"]) + 1
-	var open: Array = TerrainDressing.open_sides_of(app.catalogue, view.id)
+	var open: Array = TerrainPlacing.open_sides_of(app.catalogue, view.id, DiscoveryPolicy.of(app.catalogue))
 	var code: String = str(codes.get(view.id, "----"))
 	var pieces: Array[Array] = [[], [], [], []]
 	var names: Array[Array] = [[], [], [], []]

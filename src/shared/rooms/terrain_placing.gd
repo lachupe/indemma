@@ -3,6 +3,7 @@ extends RefCounted
 
 const VARIANTS: Dictionary = {
 	"FOREST": 4, "FIELD": 3, "ROAD": 3, "BRUSH": 3, "HILLS": 3, "MOUNTAINS": 3,
+}
 const MAX_FOOTPRINT: float = 2.6
 const GROUND_PIECES: Array[String] = ["mound", "slab"]
 const MAX_TREE_HEIGHT: float = 7.5

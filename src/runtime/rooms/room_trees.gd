@@ -207,7 +207,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	instances.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		instances.set_instance_transform(i, placements[i])
-		instances.set_instance_color(i, TerrainDressing.weathered(rng))
+		instances.set_instance_color(i, TerrainPlacing.weathered(rng))
 	var crown := MultiMeshInstance3D.new()
 	crown.name = "TreeCrown"
 	crown.multimesh = instances

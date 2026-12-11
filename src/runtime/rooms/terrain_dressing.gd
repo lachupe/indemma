@@ -3,8 +3,6 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-}
-
 static var shared_meshes: Dictionary[String, Mesh] = {}
 
 static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -62,7 +60,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 	var scatter: Array[Transform3D] = []
 	for i: int in range(3):
 		var point := Vector3(rng.randf_range(-6.0, 6.0), 0.03, rng.randf_range(-6.0, 6.0))
-		if not fits(RoomArea.dressing_of(room), point, 1.0):
+		if not TerrainPlacing.fits(RoomArea.dressing_of(room), point, 1.0):
 			continue
 		scatter.append(Transform3D(
 			Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(0.5, 1.0, 0.5)), point))
@@ -93,7 +91,7 @@ static func stalagmites(rng: RandomNumberGenerator, area: ActiveArea) -> Array[T
 	for i: int in range(20):
 		var point := Vector3(rng.randf_range(-7.0, 7.0), 0.0, rng.randf_range(-7.0, 7.0))
 		var size: float = rng.randf_range(0.45, 0.95)
-		if not fits(area, point, 1.3 * size):
+		if not TerrainPlacing.fits(area, point, 1.3 * size):
 			continue
 		placed.append(Transform3D(
 			Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, rng.randf_range(0.5, 1.0), size)),
@@ -134,108 +132,27 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 		FrameBudget.end(&"dress.lay")
 
 static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> DressingJob:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":terrain-v1").hash()
-	_dressing_room = room
-	room.remove_meta(DialRanks.COUNTED)
-	var groups: Dictionary[String, Array] = {}
-	var terrain: String = room.terrain
-	var border_open: Array = open_sides_of(catalogue, room.id) if terrain in BORDER_TERRAINS else []
-	room.set_meta(BORDER_OPEN, border_open); SideDressing.begin(catalogue, room.id, terrain in BORDER_TERRAINS)
-	var density: float = room.vegetation
-	var tree_scale: float = float(patch.get("tree_scale", 0.8))
-	var ground_tint := Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
-	accent_draws(patch, rng, dressing_area(), dressing_roads())
-	FrameBudget.begin(&"dress.plan")
-	var positions: Array[Vector3] = []
-	for i: int in range(64):
-		var point: Vector3 = lean_point(border_open, rng, 6.7)
-		if RoomExits.in_stairwell(room, point, 0.0): continue
-		positions.append(point)
-	var deep: bool = float(patch.get("canopy", 0.0)) > 0.0 and terrain in DEEP_TERRAINS and not room.has_meta("canopy")
-	var tier: StringName = Canopy.NONE if deep or room.has_meta("canopy") else BakedRooms.canopy(catalogue, room.id)
-	var wood: bool = deep or tier == Canopy.CLOSED or tier == Canopy.SHADED
-	if wood or terrain == "FOREST":
-		room.tree_mood = NatureKit.room_mood(catalogue, room.id)
-		room.tree_species = TreeSpecies.room_species(catalogue, room.id)
-	if deep or (terrain == "FOREST" and not wood): SideDressing.wood_sides(room, border_open)
-	if deep:
-		dress_deep_forest(groups, room, rng, patch, catalogue, overlay)
-	elif wood:
-		CanopyWood.dress(groups, room, rng, catalogue, tier)
-	match terrain if not wood else "":
-		"FOREST":
-			dress_forest(groups, room, rng, catalogue, density, tree_scale)
-		"FIELD", "ROAD":
-			dress_field(groups, room, rng, density, terrain == "ROAD")
-		"BRUSH":
-			dress_brush(groups, room, rng, density)
-		"HILLS", "MOUNTAINS":
-			var massif: bool = catalogue.layout != null and catalogue.layout.ground != null \
-				and not catalogue.layout.ground.massif_style(room.id).is_empty()
-			var slope_sides: Array[int] = []
-			for side: int in range(4):
-				if str(BakedEdges.side_style_of(BakedEdges.side_facts_on(catalogue, room.id, side, []), "rock").get("kind", "")) == "scree":
-					slope_sides.append(side)
-			dress_high_country(groups, room, rng, positions, density, massif, slope_sides)
-		"SHALLOW":
-			var marsh: float = catalogue.layout.ground.marshiness(room.id)
-			var reeds: int = int(round(lerpf(8.0, 22.0, marsh)))
-			var stones: int = int(round(lerpf(7.0, 1.0, marsh)))
-			var bed: Array[String] = pool_or(NatureKit.pick("water", rng, 3), ["rock_small"])
-			for i: int in range(mini(reeds + stones, positions.size())):
-				var size: float = rng.randf_range(0.7, 1.35)
-				if i < reeds: plant(groups, "reed", positions[i], 0.45 * size, rng.randf_range(0, TAU))
-				else: strew(groups, bed[i % bed.size()], positions[i] + Vector3.UP * 0.02, 0.5 * size, rng.randf_range(0, TAU))
-			if marsh > 0.5:
-				scatter(groups, room, rng, rng.randi_range(3, 6), NatureKit.UNDERGROWTH["tufts"], 0.3)
-				reed_beds(groups, room, rng, marsh)
-		"RAPIDS":
-			var big: Array[String] = pool_or(NatureKit.pick("water_big", rng, 2), ["rock"])
-			var small: Array[String] = pool_or(NatureKit.pick("water", rng, 2), ["rock_small"])
-			for i: int in range(mini(10, positions.size())):
-				strew(groups, big[i % big.size()] if i < 6 else small[i % small.size()], positions[i] + Vector3.UP * 0.05,
-					rng.randf_range(0.6, 1.2) if i < 6 else rng.randf_range(0.3, 0.55), rng.randf_range(0, TAU))
-		"UNDERWATER":
-			for i: int in range(mini(8, positions.size())):
-				plant(groups, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
-	if tier == Canopy.LONE: CanopyWood.dress(groups, room, rng, catalogue, tier)
-	FrameBudget.end(&"dress.plan")
-	FrameBudget.begin(&"dress.sides")
-	SideDressing.dress(groups, room, catalogue)
-	FrameBudget.end(&"dress.sides")
-	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
-	FrameBudget.begin(&"dress.features")
-	var features: Dictionary[String, Array] = {}
-	if overlay != null and FeatureDressing.wanted():
-		if FeatureDressing.dress(features, room, catalogue, overlay) <= 0 \
-				or words_rock_is_a_top(catalogue, room.id) and drop_rocks(features) <= 0:
-			features = {}
-	FrameBudget.end(&"dress.features")
+	FrameBudget.begin(&"dress.gather")
 	var job := DressingJob.new()
-	job.facts = RoomDressingFacts.of(room, catalogue, dressing_roads(), dressing_area(), DialRanks.on_dial(room, catalogue))
-	job.groups = groups
-	job.features = features
+	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, ModelSet.light())
+	RoomArea.keep(room, job.site.play_area)
 	job.catalogue = catalogue
 	job.patch = patch
-	job.rng = rng
-	job.tier = tier
-	job.deep = deep
-	job.wood = deep or tier != Canopy.NONE
-	job.ground_tint = ground_tint
-	_dressing_room = null; SideDressing.end()
-	room.remove_meta(BORDER_OPEN)
+	job.features_on = overlay != null and features_wanted()
+	job.ground_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(room.terrain, RoomFloor.COLOUR_NONE))))
+	room.tree_mood = job.site.mood
+	room.tree_species = job.site.species
+	FrameBudget.end(&"dress.gather")
 	return job
 
-const BORDER_OPEN: StringName = &"border_open"
-
-static var _dressing_room: MapRoomView = null
-
-static func dressing_roads() -> Dictionary: return _dressing_room.ground_facts.road_lines if _dressing_room != null else NO_ROADS
-static func dressing_area() -> ActiveArea: return RoomArea.dressing_of(_dressing_room) if _dressing_room != null else RoomArea.plain()
+static func features_wanted() -> bool:
+	var asked: String = OS.get_environment(FeatureDressing.ENV)
+	if asked == "1" or asked == "0":
+		return asked == "1"
+	return GraphicsSettings.live_land_features()
 
 static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if not str(catalogue.field(id, "terrain", "")) in DEEP_TERRAINS or catalogue.layout.frame_of(id) != MapLayout.WORLD:
+	if not str(catalogue.field(id, "terrain", "")) in TerrainPlacing.DEEP_TERRAINS or catalogue.layout.frame_of(id) != MapLayout.WORLD:
 		return false
 	if float(overlay.resolve(catalogue, id).get("canopy", 0.0)) <= 0.0 or BakedRooms.indoor(catalogue, id):
 		return false
@@ -344,7 +261,7 @@ static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dic
 		if first == second or gap < 1.4 or gap > 3.6:
 			continue
 		var middle: Vector3 = (a + b) * 0.5
-		if not fits(area, middle, 0.4, -1.0, roads):
+		if not TerrainPlacing.fits(area, middle, 0.4, -1.0, roads):
 			continue
 		var across: Vector3 = Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
 		var basis := Basis(across, Vector3.UP, across.cross(Vector3.UP)).scaled(Vector3.ONE * gap * 0.5)
@@ -453,7 +370,7 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 	var eyes: Array = []
 	eyes.resize(pairs * 2)
 	for pair: int in range(pairs):
-		var at: Vector3 = edge_point(rng, room).normalized() * rng.randf_range(6.6, 7.6)
+		var at: Vector3 = TerrainPlacing.edge_point(rng).normalized() * rng.randf_range(6.6, 7.6)
 		at.y = float(Placement.view_ground(room).call(at)) + rng.randf_range(0.3, 1.1)
 		var facing: Vector3 = -Vector3(at.x, 0.0, at.z).normalized()
 		var across := Vector3(-facing.z, 0.0, facing.x) * 0.075

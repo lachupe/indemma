@@ -484,18 +484,6 @@ static func _timed(kind: int, usec: int) -> void:
 	_tally[kind + 1] += usec
 	_lock.unlock()
 
-## A copy of `mesh` to give other materials (a MultiMesh has no per-surface override, so a toned or a see-through tree
-## is a mesh of its own: TerrainDressing.toned_mesh()/canopy_mesh(), NatureMeshes.as_rock(), MapFiller.mesh_for()): the one
-## way to copy a mesh in src/ (the architecture ratchet's gpu_readback kind forbids a mesh's .duplicate()). Mesh.duplicate()
-## of an ArrayMesh reads every surface back from the GPU (ArrayMesh._get_surfaces() -> RenderingServer.mesh_get_surface()
-## -> RenderingDevice.buffer_get_data(), which flushes and stalls for every frame in flight) to upload it again. On the
-## laptop's iGPU that was the GPU wait left in room.dressing with no read back counted (L5, 2026-10-29: 133-405 ms a
-## frame at bree/approach/117395). Here:
-## - a mesh made through add_surface() (every kit piece) is made again from the arrays and levels of detail it was made
-##   from (WHOLE): no GPU read, the same data uploaded, as the source was;
-## - any other ArrayMesh (an imported model's, a SurfaceTool's) is read back once (counted, copy_reads in count()), its
-##   surfaces kept on it (SURFACES), and every later copy of it is made from those.
-## Materials, metadata, the name and the custom bounds are the source's, as duplicate() gives them.
 const WHOLE: StringName = &"gpu_readback_whole"
 const SURFACES: StringName = &"gpu_readback_surfaces"
 static func copy(mesh: Mesh) -> Mesh:

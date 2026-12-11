@@ -1,12 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The barriers' meshes made ahead (FEAT.91 package 3, BarrierPreload), no map: run inline (the headless display), the preload
-# takes every barrier piece, crown, mass and generated stem into its cache, and each is the mesh the on-demand path makes (the
-# same functions, NatureMeshes.from_scene(), crown_of(), clump_of(), GrowthStems.make()): surfaces, vertices, bounds, material.
-# A mesh a room made first is kept (adopt() takes none twice). The worker itself runs only with a renderer (the probes).
-#
-#   ./run.sh --headless --script tests/barrier_preload_smoke.gd
 
 var failed: bool = false
 
@@ -17,7 +11,6 @@ func shape_of(mesh: Mesh) -> String:
 	var words: PackedStringArray = [str(mesh.get_surface_count()), str(mesh.get_aabb())]
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = mesh.surface_get_arrays(surface)
-		# A rock's materials are made anew at each making (NatureMeshes.as_rock()): compared by what they are.
 		var material := mesh.surface_get_material(surface) as BaseMaterial3D
 		var said: String = "%s %s %s %s" % [material.resource_name, material.albedo_color, material.albedo_texture, material.get_meta("detail", "")] \
 				if material != null else str(mesh.surface_get_material(surface))

@@ -2,6 +2,8 @@ class_name ForestStand
 extends RefCounted
 
 const DATA_PATH: String = "res://data/render/forest_density.json"
+const ASKED: StringName = &"forest_asked"
+const STOOD: StringName = &"forest_stood"
 
 static func numbers() -> Dictionary:
 	var parsed: Variant = JsonFile.fixed(DATA_PATH)

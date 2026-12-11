@@ -82,14 +82,10 @@ const SEAT_FRONT: float = -0.2
 const SEATS: String = BakeFolder.MOUTH_SEATS
 
 static func seats_of(catalogue: Object) -> Variant:
-	return WorldPack.cached(BakeFolder.in_map(catalogue, SEATS))
+	return KeptClear.mouth_seats(catalogue)
 
-## Why the bake's building front `front` (a SEATS `buildings` row) has no ground for its model, "" where it has (bake/planes/building_fronts.py
-## ground_of(), the row's `no_ground`: its box on water, or nothing levelled under it and it would hang in the air; FIX.659: Shelter 1152 off
-## the lake at 1151 E): the one reader of that rule, for BuildingFront.stand_front(), RoomExits.inside_fronts() and rules_build_smoke alike.
-## It lives here, with the owner of the SEATS file in the rooms layer, so the rooms layer reads it without naming the world layer.
 static func front_no_ground(front: Dictionary) -> String:
-	return str(front.get("no_ground", ""))
+	return KeptClear.front_no_ground(front)
 
 ## The baked seat of the mouth of the cave `record` (the bake folder's SEATS, by the room outside and its side): Vector2(out, along), units past
 ## the room's side and along it from its middle, where the opening's front stands, at the face's foot. NAN where the bake set none.

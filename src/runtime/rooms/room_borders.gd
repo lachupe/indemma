@@ -18,7 +18,7 @@ static func clean_tops_beside(view: MapRoomView) -> Array[Rect2]:
 	var centre: Vector2 = layout.centre_of(view.id)
 	for side: int in range(4):
 		for other: Variant in layout.beside(view.id, side):
-			if not TerrainDressing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+			if not TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
 				continue
 			var rect: Rect2 = layout.rect_of(str(other))
 			var middle: Vector2 = rect.get_center() - centre
@@ -26,13 +26,12 @@ static func clean_tops_beside(view: MapRoomView) -> Array[Rect2]:
 			rects.append(Rect2(Vector2(middle.x * Grid.SIZE, -middle.y * Grid.SIZE) - size * 0.5, size))
 	return rects
 
-## Whether the cell across room `view`'s `side` holds the top of a single boulder or rock (TerrainDressing.clean_top()).
 static func faces_clean_top(view: MapRoomView, side: int) -> bool:
 	if view.room_build == null:
 		return false
 	var catalogue: MapCatalogue = view.room_build.catalogue
 	for other: Variant in view.room_build.layout.beside(view.id, side):
-		if TerrainDressing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+		if TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
 			return true
 	return false
 
@@ -146,18 +145,6 @@ static func inline_run(view: MapRoomView, batch: BarrierBatch, side: int, plane:
 		RoomHedges.lay(batch, node, mesh, view.shaded_material(mesh, WHITE_SHADE), colour, accent)
 		dress_foot(view, batch, side, plane, offset, kind, rng, side_lift)
 
-## The accents of a room's borders (FEAT.67 point 5, the user 2026-10-18: "Only now props, chosen by kind, varied per edge, irregular
-## spacing"), on a side of a room the land holds; the land's own relief is the border first (tools/surface_bake.py border_relief(), a
-## ridge, a step, a bank, a gully or a stream bed), the growth leans toward it (TerrainDressing.closed_lean()), and these stand on it:
-##   mountains  boulders and outcrops, and a lip of crags along a drop's top;   hills  dry-stone walls and cairns;
-##   fields     hedgerows and fences;   forest and brush  a barrier of growth (growth_side(), _plan_growth());   swamp  clumps of reeds;
-##   water      rock masses on a side toward land (land_across()).
-## Where the room's words name a wall, a hedge or a fence on its sides (the readings' side kind, MapPresentation.side_style(), or the
-## description), that is what stands. A side a way leaves by keeps its middle open: a piece each side of the gap only (a pass between
-## rocks, a gap in a hedge, a gateway in a wall). Every piece through Placement: SLOPE for the natural ones, LEVEL for walls and fences
-## (a stretch too steep for one is left out, broken); none on the cell line (ACCENT_IN), the spacing irregular, seeded from the edge.
-## How far in from the side a piece's middle stands, least and most; nothing within ACCENT_GAP of an open side's middle; the run's
-## ends; how much lower the land across must lie for a drop's lip; the most a LEVEL piece may span between its lowest and highest ground.
 const ACCENT_IN := Vector2(1.3, 3.0)
 const ACCENT_GAP: float = 5.6
 const ACCENT_END: float = 7.0
@@ -219,7 +206,7 @@ static func build_land_border(view: MapRoomView, surface: Node3D, side: int, pla
 		return
 	# A way out by this side the side itself does not open (a way to a room not across it): its gap is kept all the same.
 	if not opening and view.room_build != null:
-		var ways: Array = TerrainDressing.open_sides_of(view.room_build.catalogue, view.id)
+		var ways: Array = TerrainPlacing.open_sides_of(view.room_build.catalogue, view.id, DiscoveryPolicy.of(view.room_build.catalogue))
 		opening = side < ways.size() and bool(ways[side])
 	# A closed side that is a cliff is bordered by its face: no rock row, wall, hedge or fence along it (cliff_side()); a soft face
 	# (clay, sandstone, a cut bank, chalk: the bake's faces) has its top and its foot dressed (FaceDressing, FEAT.91 package 8).
@@ -748,30 +735,10 @@ const ROCK_HANG: float = 0.15
 ## drop (HS.42), hung 0.93 (the trial of 2026-10-26), and 0.47 still with the circle short of its box's corners.
 static func over_an_edge(ground: Callable, at: Vector3, reach: float, most: float) -> bool:
 	var middle: float = float(ground.call(at))
-	for point: Vector3 in footprint(at, reach):
+	for point: Vector3 in DressingPlan.footprint(at, reach):
 		if middle - float(ground.call(point)) > most:
 			return true
 	return false
-
-## The points round a rock's footprint that over_an_edge() and against_a_face() read: 8 ways, at a half, four fifths and the whole of
-## `reach` out from `at`, and its box's corners (1.4142 of it, whatever its yaw).
-static func footprint(at: Vector3, reach: float) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for way: Vector3 in _FOOT_WAYS:
-		for share: float in _FOOT_SHARES:
-			out.append(at + way * reach * share)
-	return out
-
-const _FOOT_SHARES: Array[float] = [0.5, 0.8, 1.0, 1.4142]
-const _FOOT_WAYS: Array[Vector3] = [
-	Vector3(1.0, 0.0, 0.0),
-	Vector3(0.7071067811865476, 0.0, 0.7071067811865475),
-	Vector3(6.123233995736766e-17, 0.0, 1.0),
-	Vector3(-0.7071067811865475, 0.0, 0.7071067811865476),
-	Vector3(-1.0, 0.0, 1.2246467991473532e-16),
-	Vector3(-0.7071067811865477, 0.0, -0.7071067811865475),
-	Vector3(-1.8369701987210297e-16, 0.0, -1.0),
-	Vector3(0.7071067811865474, 0.0, -0.7071067811865477)]
 
 ## How much of a rock's height the ground under its footprint may rise over the ground at its middle, as steep as FACE_STEEP (rise over
 ## run), before a face runs through the rock (against_a_face()).
@@ -784,7 +751,7 @@ const FACE_STEEP: float = 1.2
 ## are floating stones"; on_a_face() reads the ground only 0.35 round the middle).
 static func against_a_face(ground: Callable, at: Vector3, reach: float, tall: float) -> bool:
 	var middle: float = float(ground.call(at))
-	for point: Vector3 in footprint(at, reach):
+	for point: Vector3 in DressingPlan.footprint(at, reach):
 		var rise: float = float(ground.call(point)) - middle
 		if rise > tall * FACE_SHARE and rise > Vector2(point.x - at.x, point.z - at.z).length() * FACE_STEEP:
 			return true

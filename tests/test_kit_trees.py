@@ -15,12 +15,13 @@ EXEMPT = {"src/shared/rooms/nature_kit.gd"}
 ALLOWED = {
     "src/runtime/rooms/band_growth.gd": 3,
     "src/runtime/rooms/face_dressing.gd": 1,
-    "src/runtime/rooms/feature_dressing.gd": 2,
     "src/runtime/rooms/portal_icon.gd": 6,
-    "src/runtime/rooms/terrain_dressing.gd": 5,
+    "src/runtime/rooms/terrain_dressing.gd": 1,
     "src/runtime/world/filler_pose.gd": 1,
     "src/runtime/world/side_draw.gd": 3,
     "src/runtime/world/forest_band.gd": 3,
+    "src/shared/rooms/feature_dressing.gd": 2,
+    "src/shared/rooms/terrain_placing.gd": 4,
 }
 
 

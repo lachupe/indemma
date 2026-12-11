@@ -56,7 +56,6 @@ class Spot:
 	extends RefCounted
 	## Where it stands, in its parent's frame (x, z); INF keeps the node's own.
 	var xz := Vector2.INF
-	## The ground: a point of the parent's frame -> the ground's height there, in the parent's frame (LandPoints.ground_through(), view_ground()).
 	var ground: Callable = Callable()
 	## The node's footprint in its own frame (LEVEL, INTO_FACE; SLOPE's reach). Empty: a point.
 	var box := AABB()

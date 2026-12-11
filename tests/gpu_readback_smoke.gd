@@ -216,7 +216,6 @@ func check_imported() -> void:
 	check(counted["meshes"] == before["meshes"] and counted["sources"] - before["sources"] == mesh.get_surface_count(),
 		"an imported mesh on a cold cache is read from its imported file, not the GPU: %s" % str(counted))
 	check(all_same, "the imported file's arrays are the renderer's")
-	# A copy of an imported mesh (WallPieces, CaveKit, NatureMeshes.as_rock()): its surfaces from the file too.
 	var other: Node = (ResourceLoader.load(IMPORTED_MODEL, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene).instantiate()
 	var fresh: ArrayMesh = (other.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	before = GpuReadback.count()

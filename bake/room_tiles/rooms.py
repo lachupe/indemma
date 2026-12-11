@@ -14,12 +14,13 @@ from bake.tiles import pack
 
 CELLS = 8
 PRODUCER = "src/shared/rooms/ground_producer.gd"
+DRESSING = "src/shared/rooms/dressing_site.gd"
 
 
 def code_stamp(root=manifest.PROJECT):
     """{file: sha256 of its bytes} of the producer's reach as the bake keys a Godot step (manifest.gd_files()): the game reads a stored
     room only while every one is unchanged."""
-    return {rel: manifest.file_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, root=root)}
+    return {rel: manifest.file_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, DRESSING, root=root)}
 
 
 def _floats(text, width):
@@ -44,26 +45,48 @@ def pack_rooms(dumps):
     materials, tiles = [], {}
     for dump in sorted(dumps, key=lambda d: str(d["id"])):
         tiles.setdefault(tile_of(dump), []).append(dump)
-    header = {"tile": pack.TILE, "materials": materials, "frames": {}, "rooms": {}, "code": code_stamp()}
+    kinds = []
+    header = {"tile": pack.TILE, "materials": materials, "kinds": kinds, "frames": {}, "rooms": {}, "code": code_stamp()}
     blob, at = [], 0
     for (frame, storey, cell), rooms in sorted(tiles.items()):
-        batches, records = [], {}
+        batches, records, groups = [], {}, []
         for index, dump in enumerate(rooms):
             if index >= pack.NO_ROOM:
                 raise ValueError("a tile with more rooms than 16 bits hold")
             drawn = [row for row in dump["batches"] if row.get("vertex") and row.get("index")]
             records[index] = {"id": dump["id"], "stamp": dump.get("stamp", ""), "batches": [{"part": b["part"], "record": b["record"]} for b in drawn]}
+            if dump.get("dress"):
+                records[index]["dress"] = {kit: {name: value for name, value in dressed.items() if name != "rows"} for kit, dressed in dump["dress"].items()}
+                groups += placement_groups(dump["dress"], index, kinds)
             for row in drawn:
                 if row["key"] not in materials:
                     materials.append(row["key"])
                 batches.append(batch_of(row, materials.index(row["key"]), index))
             header["rooms"][str(dump["id"])] = [frame, int(storey), cell, index]
-        raw = pack.pack_tile({pack.GEOMETRY: pack.pack_geometry(batches, records)})
+        sections = {pack.GEOMETRY: pack.pack_geometry(batches, records)}
+        if groups:
+            sections[pack.PLACEMENTS] = pack.pack_placements(groups)
+        raw = pack.pack_tile(sections)
         packed = pack.compress(raw)
         header["frames"].setdefault(frame, {"storeys": {}})["storeys"].setdefault(storey, {})[cell] = [at, len(packed), len(raw)]
         blob.append(packed)
         at += len(packed)
     return header, blob
+
+
+def placement_groups(dress, index, kinds):
+    """The P groups of one room's dressing (DressingStore.dump(): per kit, its rows by "kit|plan|kind"), kinds indexed in `kinds`."""
+    out = []
+    for kit in sorted(dress):
+        for row in dress[kit]["rows"]:
+            if not row["position"]:
+                continue
+            if row["kind"] not in kinds:
+                kinds.append(row["kind"])
+            if len(kinds) > 0xFFFF or row["own"] > 0xFFFF or row["extra"] > 0xFFFF:
+                raise ValueError("a dressing group past 16 bits")
+            out.append(dict(row, room=index, kind=kinds.index(row["kind"])))
+    return out
 
 
 def read_dumps(*paths):

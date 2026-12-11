@@ -28,15 +28,27 @@ func run() -> void:
 		return
 	var knowledge := WayKnowledge.new()
 	var count: int = 0
+	var dressed: int = 0
 	for k: int in range(int(shard[0]), ids.size(), int(shard[1])):
-		var ground: RoomFloor = RoomFloor.of(catalogue, world.overlay, str(ids[k]), knowledge)
-		if not ground.laid:
+		var id: String = str(ids[k])
+		var ground: RoomFloor = RoomFloor.of(catalogue, world.overlay, id, knowledge)
+		var dress: Dictionary = {}
+		if DressingStore.dressed(catalogue, id, ground.dressed):
+			for kit: String in DressingStore.TREE_KITS:
+				ProjectSettings.set_setting(ModelSet.KIT_SETTING, kit)
+				var site: DressingSite = DressingSite.of(catalogue, world.overlay, id, knowledge, ground.facts, ground.sides_known, kit == "light")
+				dress[kit] = DressingStore.dump(site, site.place())
+			dressed += 1
+		if not ground.laid and dress.is_empty():
 			continue
 		var sink: RoomSink = ground.produce()
 		sink.stamp = ground.stamp()
-		file.store_line(sink.dump_line())
+		var line: Dictionary = sink.to_dump()
+		if not dress.is_empty():
+			line["dress"] = dress
+		file.store_line(JSON.stringify(line, "", true, true))
 		count += 1
 	file.close()
-	print("room_tiles: %d rooms in %.1f s (the map read in %.1f s), shard %s" % [count,
+	print("room_tiles: %d rooms (%d dressed) in %.1f s (the map read in %.1f s), shard %s" % [count, dressed,
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(shard)])
 	done(0)

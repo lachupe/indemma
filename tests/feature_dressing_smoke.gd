@@ -84,7 +84,7 @@ func run() -> void:
 	check_that(feature_batches(off).is_empty(), "Off, 112045 draws no feature dressing")
 	off.free()
 	OS.unset_environment(FeatureDressing.ENV)
-	check_that(FeatureDressing.wanted(), "On as shipped: drawn where nothing was chosen")
+	check_that(TerrainDressing.features_wanted(), "On as shipped: drawn where nothing was chosen")
 	for line: String in notes:
 		print(line)
 	print("Feature dressing smoke: " + ("FAILED" if failed else "ok"))
@@ -199,7 +199,7 @@ func check_ways_and_people() -> void:
 			check_that(not RoomExits.in_stairwell(view, point, 0.0), "%s: a piece at %s stands on its way up or down" % [id, str(point)])
 		for spot: Vector3 in PropSlots.occupied(view):
 			check_that(Vector2(spot.x, spot.y).length() > spot.z, "%s: what props and mobs keep off covers the room's middle: %s" % [id, str(spot)])
-			check_that(spot.z <= TerrainDressing.MAX_FOOTPRINT * 2.0, "%s: an occupied circle of %.1f units" % [id, spot.z])
+			check_that(spot.z <= TerrainPlacing.MAX_FOOTPRINT * 2.0, "%s: an occupied circle of %.1f units" % [id, spot.z])
 		notes.append("%s (way %s): %d pieces clear of the way and the middle" % [id, "up" if exits.has("up") else "down", points.size()])
 		view.free()
 	check_that(checked > 0, "some room with dressing and a way up or down was checked")
