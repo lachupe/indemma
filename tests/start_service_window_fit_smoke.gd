@@ -48,7 +48,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func start_windows() -> void:
-	var profiles := ProfileStore.new("user://start-service-window-fit", false)
+	var profiles := ProfileStore.new(test_path("start-service-window-fit"), false)
 	var races := ProfileRaces.new()
 	var characters: Array[Dictionary] = []
 	for index: int in ROW_COUNT:
