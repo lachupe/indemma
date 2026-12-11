@@ -356,6 +356,23 @@ class Skips(Release):
                     ran.append(tag)
         return ran
 
+    def again_in(self, work):
+        ran, kept = [], []
+        for tag, command in self.commands(work).items():
+            marker = os.path.join(work, step_run.MARKER % tag)
+            if os.path.exists(marker):
+                os.remove(marker)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), command), 0, tag)
+            (kept if os.path.exists(marker) else ran).append(tag)
+        return ran, kept
+
+    def test_a_file_a_step_writes_is_its_output_not_a_file_it_was_handed(self):
+        work = self.release()[2]
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.again_in(work), (["a", "b"], ["c"]))
+        self.assertEqual(self.again_in(work), ([], ["a", "b", "c"]))
+
     def test_a_resume_runs_again_only_the_step_that_failed(self):
         work, commands = self.failed_at_c()
         self.assertEqual(self.resume(work, commands), ["c"])

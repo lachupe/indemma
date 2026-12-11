@@ -109,8 +109,10 @@ def current(row, now, code, work, reader):
         return False, "a knob changed: %s" % ", ".join(differs(old["knobs"], now["knobs"]))
     if old["static"] != now["static"]:
         return False, "its static code changed: %s" % ", ".join(differs(old["static"], now["static"])[:4])
-    if old["handed"] != now["handed"]:
-        return False, "a file it was handed changed: %s" % ", ".join(differs(old["handed"], now["handed"])[:4])
+    written = set(row.get("written", ()))
+    given = {name: sha for name, sha in now["handed"].items() if name not in written}
+    if old["handed"] != given:
+        return False, "a file it was handed changed: %s" % ", ".join(differs(old["handed"], given)[:4])
     return _recorded(row, code, work, reader)
 
 
@@ -249,8 +251,10 @@ def run(tag, work, log, command):
         with open(record_file) as handle:
             record = json.load(handle)
     changed, removed = step_keep.changes(before, step_keep.snapshot(work))
+    written = {normalize(os.path.join(work, rel), work) for rel in changed + removed}
+    now["handed"] = {name: sha for name, sha in now["handed"].items() if name not in written}
     key = code_ran.set_key({"now": now, "record": record})
-    row = {"key": key, "now": now, "record": record}
+    row = {"key": key, "now": now, "record": record, "written": sorted(written)}
     if again:
         refused = again
     elif code.entry and (record is None or not record["code"]):
