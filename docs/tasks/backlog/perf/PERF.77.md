@@ -34,6 +34,25 @@ Fact and owner: none new.
 
 The Python tests of the touched modules; one cold and one warm release bake compared with the bake before; timings warn, never fail.
 
+## The profile (2026-12-11)
+
+A replay of release stage 1's planes stage on scratch (the world of the pkg23 keep, base code ad7b574962, BAKE_JOBS=4, under cProfile;
+the profiler's seconds, about 1.5 to 2.5 times the real ones). The stage's own process spent 627 s in all:
+- waiting on the tiles: 155 s. That is the chain (PERF.76).
+- the tiles' commits (planes_faces.write_world): 110 s, serial. 95 s of it was core_claims.own_points(), which scanned every room of
+  the window for every room.
+- the join: 175 s at 1 core. Mouths 78 (the building fronts 35, the across lookup's memo misses 36, the laying 25), ways 23,
+  decks 20, banks 16, pits 9, wander_off 7, outlines 5.
+- code_ran memo misses (close()): 44 s.
+- the tiles' room records before the tiles: 40 s, serial.
+- room planes: 42 s. Of that, the global solve is 22 s on one core.
+- the 292 MB edge table: parsed five times, about 3 s each.
+- the sea mask, walked texel by texel in Python: three calls, 1.5 s each.
+- word cliffs 11, face kinds 12, contract 12, closed sides 9, side kinds 8, side facts 7, all at 1 core.
+The release's own clocks (pkg25, stage 1): 374 s at 1.3 cores. Of that, tiles 171 at 1.7, join 118 at 0.9, room planes 27,
+side kinds and side facts 12, word cliffs 11, face kinds 8, contract 7.
+Full write-up: storage/bake-model/switch/speed/PERF77.md.
+
 ## Decisions and evidence
 
 Evidence: the release bake of package huntbake, 2026-12-09 on the test machine (12 cores, 30 GB): step logs `<storage>/bake-logs/20261209-182545-world` (first run, 48 min) and `<storage>/bake-logs/20261209-192609-world` (the resume, inputs unchanged). Stage 1: "clock after the planes stage: planes_faces_stage 331.9s x1.5"; stage 2 clock lines list the serial parts at x1.0. The reading of which passes are serial comes from the clocks, not from a profile. Related: PERF.76.
@@ -46,3 +65,12 @@ Implemented: nothing
 Validation: none
 Next action: profile the stage
 Blockers / unverified: none
+
+Slice 1 (2026-12-11, branch perf/77-planes-passes, worker): piece_runner.in_order(), a pass's windowed objects on the pool in today's
+order. The word cliffs, the ways and the mouths run on it; with BAKE_PIECE_CHECK=1 a worker sees poison outside its boxes. Also: the edge
+table parsed once per stage; a tile's commit finds each room's mates by lookups (core_claims.Mates); the tiles' room records made on
+the pool; the sea mask built from runs of water; no memo on the across lookup. Merged: perf/code-ran-memo. Rule tests: each split
+pass equals the one-by-one pass on made-up land, also checked; the mouths and the ways read their unchanged pieces back. Gate: failed
+only on the base's known reds (elven_roof_smoke, test_way_sides_carried). Before: release stage 1, 374 s at 1.3 cores. After: still
+to measure. The replay (storage/tmp/perf77/replays.sh base-cold br-cold br-check base-warm br-warm) waits for a time with no package
+running; it gives the before/after and the byte check against the base.
