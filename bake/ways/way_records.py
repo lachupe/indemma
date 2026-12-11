@@ -9,6 +9,8 @@ nowhere else, and write it back (write()):
                  WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
                  FIX.795 step 5; nothing here recomputes it);
   front_stair_boxes()  the planes stage: what the front stairs (front_stairs.json) stand on, which their rooms' plates are made to hold;
+  shell_input()  the cave shell: the records as the stages before it leave them, made again from the way bake's file (taken()) and
+                 the side stage's kept answers (walls_in()), never read back from the folder's ways.json.gz the shell rewrites;
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
                  hollow (seat() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
@@ -42,6 +44,7 @@ from bake.side_pieces.yard_kinds import YARD_KINDS
 from bake.shared.common import PROJECT
 
 NAME = "ways.json.gz"
+WALLS_FILE = "way_walls.json"
 SCHEMA = 1
 
 
@@ -58,13 +61,19 @@ def read(path):
     return doc
 
 
-def write(path, doc):
-    """The records written back as the stages left them. The plan boxes older files carried (`footprint`, `opening`: the spot plus the
-    offsets with no stretch, FIX.905) are dropped: a reader lays the shape in plan through RoomFrame."""
+def plain(doc):
+    """`doc` without the plan boxes older files carried (`footprint`, `opening`: the spot plus the offsets with no stretch, FIX.905): a
+    reader lays the shape in plan through RoomFrame."""
     for room in doc["ends"].values():
         for end in room.values():
             end.pop("footprint", None)
             end.pop("opening", None)
+    return doc
+
+
+def write(path, doc):
+    """The records written back as the stages left them (plain())."""
+    plain(doc)
     tmp = path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
@@ -451,40 +460,87 @@ def set_walls(doc, answers):
     return changed
 
 
+def walled(doc, answers):
+    """set_walls() of the side stage's `answers` on `doc`, its rows marked as walled by the side stage. The number of rows changed."""
+    n = set_walls(doc, answers)
+    if isinstance(doc.get("sides"), dict):
+        doc["sides"]["walls_by"] = WALLS_BY
+    return n
+
+
+def walls_path(world_dir):
+    return os.path.join(world_dir, WALLS_FILE)
+
+
+def walls_in(world_dir):
+    """The side stage's answers kept in `world_dir` (stamp_walls()), None where it kept none."""
+    path = walls_path(world_dir)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def stamp_walls(world_dir, answers, say=print):
-    """set_walls() on `world_dir`'s ways.json.gz, written back (the side stage's call, after ring_gates() in take_in(): one order, a rerun
-    from the planes stage runs both). The number of rows changed; 0 where the folder has no records."""
+    """The side stage's call (after take_in(): one order, a rerun from the planes stage runs both): its `answers` kept in `world_dir`
+    (WALLS_FILE, what shell_input() reads) and walled() into the folder's ways.json.gz. The number of rows changed; 0 where the folder
+    has no records."""
+    with open(walls_path(world_dir) + ".tmp", "w", encoding="utf-8") as handle:
+        json.dump(answers, handle, separators=(",", ":"), sort_keys=True)
+    os.replace(walls_path(world_dir) + ".tmp", walls_path(world_dir))
     path = path_in(world_dir)
     if not os.path.exists(path):
         return 0
     doc = read(path)
-    n = set_walls(doc, answers)
-    if isinstance(doc.get("sides"), dict):
-        doc["sides"]["walls_by"] = WALLS_BY
+    n = walled(doc, answers)
     write(path, doc)
     say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
     return n
 
 
+def source(given=None):
+    """The way bake's records a world folder takes in: `given` (bake_ways.gd's file), else data/world's (a trial with no --ways); None
+    where there are neither."""
+    if given:
+        return given
+    last = path_in(os.path.join(PROJECT, "data", "world"))
+    return last if os.path.exists(last) else None
+
+
+def taken(given, world_dir):
+    """(the records `world_dir` takes in, the number of rows a gem's ring gate draws): source()'s file, plain(), with ring_gates() of the
+    folder's sockets; (None, 0) where there is none. The ONE reading of them: take_in() writes it into the folder, shell_input() reads it
+    again. Neither ever reads the folder's own ways.json.gz, which the stages after them rewrite."""
+    path = source(given)
+    if path is None:
+        return None, 0
+    doc = plain(read(path))
+    return doc, ring_gates(doc, sockets_in(world_dir))
+
+
+def shell_input(given, world_dir):
+    """The records as the stages before the cave shell leave them in `world_dir`: taken(), walled() with the side stage's kept answers
+    (walls_in()). What the shell cuts and seats, made again from those inputs at every run of it, never read back from the ways.json.gz it
+    writes; None where there are no records."""
+    doc, _gated = taken(given, world_dir)
+    answers = walls_in(world_dir)
+    if doc is not None and answers is not None:
+        walled(doc, answers)
+    return doc
+
+
 def take_in(world_dir, given=None, say=print):
     """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
     `world_dir` and written back, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
-    plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, the records the folder
-    holds, else data/world's (a trial with no --ways). The number of ends."""
-    path = path_in(world_dir)
-    last = path_in(os.path.join(PROJECT, "data", "world"))
-    if given:
-        doc = read(given)
-    elif os.path.exists(path):
-        doc = read(path)
-    elif os.path.exists(last):
-        doc = read(last)
-        say("way records: no --ways: the last world's records (data/world)")
-    else:
-        say("way records: none given and none in %s or data/world: the world has no way records" % world_dir)
+    plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, never the records the folder
+    holds: data/world's (a trial with no --ways, source()). The number of ends."""
+    doc, gated = taken(given, world_dir)
+    if doc is None:
+        say("way records: none given and none in data/world: the world has no way records")
         return 0
-    gated = ring_gates(doc, sockets_in(world_dir))
-    write(path, doc)
+    if not given:
+        say("way records: no --ways: the last world's records (data/world)")
+    write(path_in(world_dir), doc)
     if gated:
         say("way records: %d ways through a gem's ring gate drawn by the gem (socket_bed.gates_of())" % gated)
     fits = [e.get("plate_fit") for _k, _d, e in ends(doc) if e.get("fit_plate")]
