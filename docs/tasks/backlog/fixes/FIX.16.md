@@ -1,7 +1,7 @@
 ---
 id: "FIX.16"
 kind: "fix"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.16"
@@ -74,3 +74,7 @@ The following is dated source material; the triage above and current decisions/c
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: e8d657625 (2026-10-04) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Decision 2026-12-11: parked
+
+The user, 2026-12-11 (trackc-decide-1211): park it; "I need to playtest more, then the actual tickets will appear." The live checks (steps 2 and 3: glue, "Nobody was fighting you.", "You can't do that while fighting.", aim/nock/load lines) wait for real play; a wrong line seen then becomes its own ticket, and this record is the pointer to the catalogue (docs/combat-messages.md).
