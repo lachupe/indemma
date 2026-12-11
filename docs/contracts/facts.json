@@ -8069,7 +8069,7 @@
    "id": "roof.dome",
    "sees": "a dome on a building's one roof over each room its own words call domed (\"covered with a low ornamented dome\", \"the domed roof of the hall\", \"Domed Chamber\": data/vocab/room_words.json dome_rule.DOME_WORDS) or a hand's `dome` flag says (true or false, the hand wins): a drum from the eaves to past the ridge and a low cap over it, centred on the room inside its own footprint, on the roof that covers that room only (MAPEDIT.1427, the Domed Chamber 103161)",
    "stage": "bake (layout: the buildings' roof facts)",
-   "owner": "src/shared/map/dome_rule.gd:domed",
+   "owner": "bake/rooms/dome_rule.gd:domed",
    "record": "data/world/layout.var buildings.clusters[key].roof.domes (MapBuildings.roof_facts)",
    "readers": [
     "bake/rooms/map_buildings.gd:roof_facts",

@@ -966,7 +966,9 @@ static func add_dome(drum: SurfaceTool, cap: SurfaceTool, middle: Vector3, radiu
 			var p11: Vector3 = middle + out_b * radius * cos(t1) + Vector3.UP * (spring + height * sin(t1))
 			var p10: Vector3 = middle + out_a * radius * cos(t1) + Vector3.UP * (spring + height * sin(t1))
 			var centre: Vector3 = middle + Vector3.UP * spring
-			var corners: Array[Vector3] = [p00, p11, p01] if ring == DOME_RINGS - 1 else [p00, p11, p01, p00, p10, p11]
+			var corners: Array[Vector3] = [p00, p11, p01]
+			if ring < DOME_RINGS - 1:
+				corners.append_array([p00, p10, p11])
 			if (p11 - p00).cross(p01 - p00).dot(p00 - centre) < 0.0:
 				corners.reverse()
 			for corner: Vector3 in corners:
