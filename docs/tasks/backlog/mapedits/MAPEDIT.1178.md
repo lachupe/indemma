@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1178"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Root cause (2026-12-10)
+
+Covered by FIX.1062 (a reading's water and ground cover inside a room are never drawn). Close this map edit when that ticket's verification on this room passes.

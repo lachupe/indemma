@@ -206,7 +206,7 @@ def accepted(record: dict, since: int = 0, phase: str = "") -> tuple[bool, list[
         return False, ["the gate ran on a dirty tree"]
     reasons = unresolved_reds(record)
     if record.get("checks_failed"):
-        reasons.append("a gate check failed")
+        reasons.append("a gate check failed: " + (", ".join(record.get("bad_checks") or []) or "unnamed"))
     if record.get("status") != 0 or reasons:
         return False, reasons or [f"the gate failed (status {record.get('status')})"]
     main = str(record.get("main") or "")[:9]
@@ -218,7 +218,8 @@ def gate_summary(record: dict, wall: int) -> str:
     if status == 75:
         return f"NO SLOT in {wall} s (not a failure: no Godot slot came; run it again)"
     if status != 0:
-        return f"FAILED in {wall} s"
+        checks = record.get("bad_checks") or []
+        return f"FAILED in {wall} s" + (f" (failed checks: {', '.join(checks)})" if checks else "")
     waiting = record["bake_reds"]
     bake = f", {len(waiting)} waiting for the bake ({' '.join(waiting)})" if waiting else ""
     if waiting or record["needs_bake"]:
@@ -244,7 +245,7 @@ def record_gate(args: argparse.Namespace) -> Path:
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
-        "checks_failed": bool(args.checks_failed), "full_gate": not named and not args.phase,
+        "checks_failed": bool(args.checks_failed), "bad_checks": args.bad_checks.split(), "full_gate": not named and not args.phase,
         "named": named, "phase": args.phase,
     }
     faults = unresolved_reds(record)
@@ -337,6 +338,7 @@ def main() -> int:
     parser.add_argument("--needs-bake", default="")
     parser.add_argument("--bake-reds", default="")
     parser.add_argument("--checks-failed", type=int, default=1)
+    parser.add_argument("--bad-checks", default="")
     parser.add_argument("--since", type=int, default=0)
     parser.add_argument("--named", default="")
     parser.add_argument("--phase", choices=("", "before", "after"), default="")

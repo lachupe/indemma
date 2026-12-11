@@ -5,7 +5,7 @@ extends RefCounted
 static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: String, anchor: Dictionary) -> Vector3:
 	if anchor.has("ground_way"):
 		return build_ground(view, well, direction, anchor)
-	if anchor.has("way") and WayShape.arrow_only(anchor):
+	if not WayShape.drawn_room_end(anchor):
 		return WayShape.exit_pivot(direction) + Vector3.UP * 0.35
 	return build_room(view, stairs, direction, anchor)
 

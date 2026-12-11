@@ -874,3 +874,5 @@ start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
 dialog_transcript_smoke fast
 kit_warmer_smoke fast
+arrow_way_smoke fast
+held_floor_land_smoke fast

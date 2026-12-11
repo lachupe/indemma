@@ -805,7 +805,7 @@ static func valid_materials(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var lists: Dictionary = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES,
-		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": ["grand", "common", "ruby", "homes", "shrine", "market"]}
+		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
 	for part: Variant in value:
 		if lists.has(part):
 			if not value[part] in lists[part]:
