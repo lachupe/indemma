@@ -4,17 +4,19 @@
         ...
         code_ran.code()                     {file name: sum}: this process's files since the step began, its forked workers' too
 
-A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring
-PY_START and PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the
-step is handed; a memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an
-import or under the runner (bake/folders.json `runner`, runner_files()): neither counts. The values a counted function or a module body
-reads are the import rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did
-not run), closed in the process that ran the code. A forked worker inherits the monitoring and closes its own files (settle()): they reach
-every record running at the fork (the step's spool). Records nest: a file joins every record running, except that a step record is a
-boundary for the step records outside it (a step's set holds only the code that made its own pieces). native.library(name) hands its
-kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to the running record on a hit. A
-result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the record: a file edited
-while the record ran is held as CHANGED, which no later sum equals. A set never depends on what the process ran before."""
+A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring PY_START and
+PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the step is handed; a
+memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an import or under the runner
+(bake/folders.json `runner`, runner_files()): neither counts. Every function is switched off at its first start after a restart, counted or not, so a
+call costs O(1): one started under an import or the runner restarts the events when that frame ends (_defer()), and a generator a record began in
+restarts them when it resumes. The bake runs its code in one thread a process. The values a counted function or a module body reads are the import
+rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did not run), closed in the process
+that ran the code. A forked worker inherits the monitoring and closes its own files (settle()): they reach every record running at the fork (the
+step's spool). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set
+holds only the code that made its own pieces). native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the
+files its fill ran and hands them to the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the
+one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
+the process ran before."""
 from __future__ import annotations
 
 import ast
@@ -136,37 +138,72 @@ def _stack(frame):
     return out
 
 
-def _not_the_steps(run, frames):
-    """Whether the innermost of `frames` (the stack, outermost first) runs for an import or for the runner, begun after the record began: a
-    module's body (import time: its values are the import rule's job, close()), or a function of the runner (runner_files()) and what it calls
-    (the step's machinery). Neither is code the record's step ran."""
-    begun, runner = run.begun, runner_files()
-    for frame in reversed(frames[:-1]):
+def _boundary(run, frame):
+    """The frame whose call made `frame` (a function that starts) not the code of `run`'s step, None when it is: the outermost frame of an import
+    or of the runner (runner_files()) between `frame` and the stack `run` began on. A module's body (import time: its values are the import
+    rule's job, close()) and what a runner function calls (the step's machinery) are not code the record's step ran."""
+    begun, runner, found = run.begun, runner_files(), None
+    frame = frame.f_back
+    while frame is not None:
         if (id(frame), frame.f_code) in begun:
-            return False
+            return found
         path = frame.f_code.co_filename
         if path.startswith(IMPORTING) or _real(path) in runner:
-            return True
-    return False
+            found = frame
+        frame = frame.f_back
+    return found
+
+
+_PENDING = {}
+_WATCHED = set()
+_RESUMERS = collections.Counter()
+GENERATING = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
+
+
+def _defer(frame):
+    """A function that started under `frame` (_boundary()) is switched off like every other: while `frame` runs, each call of it in this thread is
+    under `frame` too. When `frame` returns, yields or unwinds, the events restart (_left()), so a later call from the step is seen."""
+    if id(frame) not in _PENDING:
+        _PENDING[id(frame)] = frame
+        code = frame.f_code
+        if code not in _WATCHED:
+            _WATCHED.add(code)
+            monitoring = sys.monitoring
+            monitoring.set_local_events(_TOOL[0], code, monitoring.events.PY_RETURN | monitoring.events.PY_YIELD)
+
+
+def _restart():
+    _PENDING.clear()
+    sys.monitoring.restart_events()
+
+
+def _left(code, offset, value):
+    if _PENDING:
+        frame = sys._getframe(1)
+        if _PENDING.get(id(frame)) is frame:
+            _restart()
 
 
 def _started(code, offset):
     monitoring = sys.monitoring
+    resumer = code in _RESUMERS
+    if resumer and _PENDING:
+        _restart()
     path = code.co_filename
     if not code.co_flags & OPTIMIZED or path.startswith("<"):
         return monitoring.DISABLE
-    pid = os.getpid()
-    frames, out = None, monitoring.DISABLE
+    pid, frame = os.getpid(), None
     for run in receivers():
         use = _under(run, path)
         if use is None:
             continue
-        frames = frames if frames is not None else _stack(sys._getframe(1))
-        if _not_the_steps(run, frames):
-            out = None
-            continue
-        _ran(run, use, code, pid)
-    return out
+        frame = frame if frame is not None else sys._getframe(1)
+        held = _boundary(run, frame)
+        if held is None:
+            _ran(run, use, code, pid)
+        else:
+            _defer(held)
+    return None if resumer else monitoring.DISABLE
 
 
 def _use_tool():
@@ -177,22 +214,25 @@ def _use_tool():
                 monitoring.use_tool_id(tool, "mume code ran")
                 monitoring.register_callback(tool, monitoring.events.PY_START, _started)
                 monitoring.register_callback(tool, monitoring.events.PY_RESUME, _started)
+                monitoring.register_callback(tool, monitoring.events.PY_RETURN, _left)
+                monitoring.register_callback(tool, monitoring.events.PY_YIELD, _left)
+                monitoring.register_callback(tool, monitoring.events.PY_UNWIND, _left)
                 _TOOL.append(tool)
                 break
         else:
             raise RuntimeError("code ran: no free sys.monitoring tool id")
-    monitoring.restart_events()
-    monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME)
+    _restart()
+    monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME | monitoring.events.PY_UNWIND)
 
 
 def _release_tool():
     if _TOOL:
         monitoring = sys.monitoring
-        monitoring.set_events(_TOOL[0], 0)
-        monitoring.register_callback(_TOOL[0], monitoring.events.PY_START, None)
-        monitoring.register_callback(_TOOL[0], monitoring.events.PY_RESUME, None)
+        monitoring.clear_tool_id(_TOOL[0])
         monitoring.free_tool_id(_TOOL[0])
         _TOOL.clear()
+        _PENDING.clear()
+        _WATCHED.clear()
 
 
 class Run:
@@ -218,6 +258,7 @@ class Run:
         self.closing = None
         self.summed = None
         self.begun = frozenset()
+        self.resumers = []
 
     def __enter__(self):
         if self.spooled:
@@ -227,6 +268,8 @@ class Run:
         runner_files()
         frames = _stack(sys._getframe(1))
         self.begun = frozenset((id(f), f.f_code) for f in frames)
+        self.resumers = [f.f_code for f in frames if f.f_code.co_flags & GENERATING]
+        _RESUMERS.update(self.resumers)
         _STACK.append(self)
         _use_tool()
         if self.callers:
@@ -246,8 +289,12 @@ class Run:
     def __exit__(self, *exc):
         if self in _STACK:
             _STACK.remove(self)
+            _RESUMERS.subtract(self.resumers)
+            for code in self.resumers:
+                if code in _RESUMERS and _RESUMERS[code] <= 0:
+                    del _RESUMERS[code]
             if _STACK:
-                sys.monitoring.restart_events()
+                _restart()
             else:
                 _release_tool()
         if self.spool is not None:

@@ -166,6 +166,68 @@ class Record(Fixture):
         self.assertEqual(served, {})
         self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/tables.py"])
 
+    def test_a_function_the_runner_calls_first_and_the_step_calls_later_still_counts(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef serve(x):\n    return outer.outer(x)\n\n\ndef both(x, it):\n    outer.outer(x)\n    return next(it)\n")
+        machine = __import__(self.pkg + ".machine", fromlist=["serve"])
+        outer = __import__(self.pkg + ".outer", fromlist=["outer"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            with self.step():
+                for _ in range(3):
+                    machine.serve(1)
+                served = code_ran.code()
+                outer.outer(1)
+                machine.serve(1)
+                ran = code_ran.code()
+        self.assertEqual(served, {})
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py", self.pkg + "/outer.py"])
+
+    def test_a_function_a_failing_runner_call_ran_first_and_the_step_calls_later_still_counts(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef fail(x):\n    outer.outer(x)\n    raise ValueError(x)\n")
+        machine = __import__(self.pkg + ".machine", fromlist=["fail"])
+        outer = __import__(self.pkg + ".outer", fromlist=["outer"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            with self.step():
+                with self.assertRaises(ValueError):
+                    machine.fail(1)
+                outer.outer(1)
+                ran = code_ran.code()
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py", self.pkg + "/outer.py"])
+
+    def test_a_function_an_import_runs_first_and_the_step_calls_later_still_counts(self):
+        deep = __import__(self.pkg + ".deep", fromlist=["deep"])
+        with self.step():
+            __import__(self.pkg + ".late", fromlist=["VALUE"])
+            imported = code_ran.code()
+            deep.deep(1)
+            ran = code_ran.code()
+        self.assertEqual(imported, {})
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py"])
+
+    def test_a_generator_holding_a_record_resumed_under_the_runner_counts_what_it_calls(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef both(x, it):\n    outer.outer(x)\n    return next(it)\n")
+        write(self.path("held"), """\
+            from bake.shared import code_ran
+            from . import outer
+
+
+            def held(root):
+                with code_ran.step("held", root) as run:
+                    yield run
+                    yield outer.outer(1)
+            """)
+        machine = __import__(self.pkg + ".machine", fromlist=["both"])
+        held = __import__(self.pkg + ".held", fromlist=["held"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            records = held.held(self.root)
+            record = next(records)
+            machine.both(1, records)
+            files = self.names(record)
+            records.close()
+        self.assertEqual(files, ["deep.py", "held.py", "outer.py"])
+
     def test_restart_events_lets_a_second_record_see_code_the_first_ran(self):
         with self.step() as first:
             self.story.run(1)
@@ -531,6 +593,6 @@ class Pools(unittest.TestCase):
                     for node in ast.walk(tree):
                         if isinstance(node, ast.Call):
                             called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                            if called in ("Pool", "ProcessPoolExecutor"):
+                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool"):
                                 found.append("%s:%d" % (rel, node.lineno))
         self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")
