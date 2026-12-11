@@ -3938,7 +3938,7 @@
   },
   {
    "id": "lying_thing.height",
-   "sees": "how high a thing lying on a room's floor stands (the heap and herb patch of what MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
+   "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/ground_field.gd:stand_y",
    "record": "",
@@ -3959,10 +3959,19 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.829 (the heap read ShapedRooms.surface_at(), shaped rooms only)"
+    },
+    {
+     "pattern": "DrawnGround\\.in_room\\(",
+     "paths": [
+      "src/runtime/features/container_view.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.829 (containers now use the same world-space field as figures)"
     }
    ],
    "guards": [],
-   "drawn_check": "tests/ground_items_ground_smoke.gd (the markers' base against the TerrainSurface triangles and the land under them)",
+   "drawn_check": "tests/lying_items_footing_smoke.gd (loot and container mesh bottoms against a drawn floor before and after a rebuild); tests/ground_items_ground_smoke.gd (marker bases against the map's ground)",
    "ticket": "FIX.829",
    "state": "settled"
   },

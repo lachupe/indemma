@@ -47,14 +47,20 @@ Not live-tested (no cave on the live walk). The fix landed in package n1203a: fi
 
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
-Commit: fix/loot-floating-829 @ 6e8d228d7 (landed in package n1203a)
-Implemented: GroundField.surface()/level_room() read GroundHeight.in_room() for a cave's room (the drawn shell); the heap
-  and herb patch re-settle when the ground rebuilds; navigator's shaped-only surface_at callable deleted; facts row
-  lying_thing.height
-Validation: ground_items_ground_smoke (18 rooms, 36 markers within 0.002 m), figures_ground_smoke, ground_field_smoke
-Next action: a picture of loot lying in Troll Lair #8513 (or #13038, #118630), close, play eye height
-Blockers / unverified: the user's own room is unknown (the log shows the Dwarven Halls being built, not the room)
+Updated 2026-12-11 on `fix/829-items-on-ground`.
+
+The earlier landing in package n1203a (`6e8d228d7`) covered the heap and herb patch. `ContainerView` still read the
+room's local height directly and placed the model by its origin once. Spawned containers and corpses, and matched
+container props moved into view, now seat their mesh bottoms using the figures' `GroundField.stand_y()`. A shaped-room
+version change re-seats the existing objects and moves their selection rings. The fact `lying_thing.height` guards
+against the old query returning.
+
+`lying_items_footing_smoke` checks the loose loot marker, a corpse, and a matched chest with an offset mesh on a
+made-up room's drawn floor before and after a rebuild. The fact-owner and tier Python tests, GDScript lint, and
+task-index check passed. The headless smoke and quick gate are pending with the coordinator. Follow those with an
+eye-level capture of the whole loot setup in #8513 and #118630.
+
+The worktree changes are uncommitted because Git could not lock its read-only index.
 
 ## Capture (2026-12-04, verify backlog)
 
