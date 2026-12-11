@@ -840,12 +840,20 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	material.shader = ART_SHADER
 	material.set_shader_parameter("art", load(picture))
 	material.set_shader_parameter("tile", Grid.SIZE)
+	material.set_shader_parameter("once", not repeats(catalogue, view.id))
 	return material
+
+static func ceiling_entry(catalogue: MapCatalogue, id: String) -> Variant:
+	return ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, id))
+
+static func repeats(catalogue: MapCatalogue, id: String) -> bool:
+	var entry: Variant = ceiling_entry(catalogue, id)
+	return entry is Dictionary and bool((entry as Dictionary).get("repeat", false))
 
 static func ceiling_picture(view: MapRoomView, catalogue: MapCatalogue, unseen: bool) -> String:
 	if catalogue == null or not catalogue.rooms.has(view.id) or unseen:
 		return ""
-	var entry: Variant = ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, view.id))
+	var entry: Variant = ceiling_entry(catalogue, view.id)
 	var picture: String = str((entry as Dictionary).get("picture", "")) if entry is Dictionary else str(view.get_meta("ceiling_mural", ""))
 	return picture if not picture.is_empty() and ResourceLoader.exists(picture) else ""
 

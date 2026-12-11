@@ -201,16 +201,15 @@ func key_of(id: String) -> String:
 	while not queue.is_empty():
 		var room: String = queue.pop_front()
 		found.append(room)
-		for direction: String in catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
-				if not catalogue.drawn(target):
-					continue
-				if seen.has(target):
-					continue
-				seen[target] = true
-				if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
-						and not RoomFacts.stands_aloft(catalogue, overlay, target):
-					queue.append(target)
+		for target: String in joined(room):
+			if not catalogue.drawn(target):
+				continue
+			if seen.has(target):
+				continue
+			seen[target] = true
+			if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
+					and not RoomFacts.stands_aloft(catalogue, overlay, target):
+				queue.append(target)
 	if streets(found) and not sunk(found) and not under_rock(found):
 		for room: String in found:
 			_keys[room] = ""
@@ -225,6 +224,20 @@ func key_of(id: String) -> String:
 		for room: String in found:
 			_keys[room] = ""
 	return _keys[id]
+
+func joined(room: String) -> Array[String]:
+	var found: Array[String] = []
+	for direction: String in catalogue.exits_of(room):
+		for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+			if not target in found:
+				found.append(target)
+	if not catalogue.layout.inside_instance(room):
+		return found
+	for side: int in range(4):
+		for other: Variant in catalogue.layout.beside(room, side):
+			if catalogue.rooms.has(str(other)) and not str(other) in found:
+				found.append(str(other))
+	return found
 
 func housed(id: String) -> bool:
 	if encloses(catalogue, overlay, id):
@@ -255,15 +268,14 @@ func by_height(group: Array[String]) -> Array[Array]:
 	var layout: MapLayout = catalogue.layout
 	var parts: Array[Array] = []
 	var placed: Dictionary[String, bool] = {}
-	var joined: Dictionary[String, Array] = {}
+	var neighbours: Dictionary[String, Array] = {}
 	for room: String in group:
-		joined[room] = []
+		neighbours[room] = []
 	for room: String in group:
-		for direction: String in catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
-				if joined.has(target):
-					joined[room].append(target)
-					joined[target].append(room)
+		for target: String in joined(room):
+			if neighbours.has(target):
+				neighbours[room].append(target)
+				neighbours[target].append(room)
 	for first: String in group:
 		if placed.has(first):
 			continue
@@ -273,7 +285,7 @@ func by_height(group: Array[String]) -> Array[Array]:
 		var queue: Array[String] = [first]
 		while not queue.is_empty():
 			var room: String = queue.pop_front()
-			for target: String in joined[room]:
+			for target: String in neighbours[room]:
 				if not placed.has(target) and absf(minf(layout.scale_of(target), 1.0) - height) <= HEIGHT_TOLERANCE:
 					placed[target] = true
 					part.append(target)

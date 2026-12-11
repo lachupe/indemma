@@ -135,6 +135,8 @@ func run() -> void:
 			SECOND_SEARCH[key], drawn.get(id, "no mural")])
 	for key: String in ceilings:
 		check(keys.has(key), "The painted ceiling's room %s is on the map" % key)
+		if keys.has(key):
+			laid_once(catalogue, overlay, keys[key], not bool((ceilings[key] as Dictionary).get("repeat", false)))
 	for key: String in BUILT:
 		if not keys.has(key):
 			skip("the map has no room %s" % key)
@@ -177,6 +179,22 @@ func run() -> void:
 			file.store_line("%s\t%s" % [look, " | ".join(rows)])
 		file.close()
 	end_test(1 if failed else 0)
+
+func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: bool) -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id)
+	var ceiling: MeshInstance3D = RoomCeiling.build(view, catalogue, overlay)
+	var art: ShaderMaterial = RoomCeiling.ceiling_art(view, catalogue, {}) as ShaderMaterial
+	check(art != null and bool(art.get_shader_parameter("once")) == once,
+		"%s (%s): a scene or dome is laid once over the room's ceiling, a pattern one picture a cell (once %s)" % [id, name_of(catalogue, id), once])
+	if once and ceiling.mesh != null:
+		var box: AABB = ceiling.mesh.get_aabb()
+		var middle: Vector3 = box.get_center()
+		check(absf(middle.x) < 0.5 and absf(middle.z) < 0.5,
+			"%s (%s): the picture laid once is centred on the room's ceiling (its mesh's middle %s in the room's own frame)" % [id, name_of(catalogue, id), middle])
+	ceiling.free()
+	view.free()
 
 func name_of(catalogue: MapCatalogue, id: String) -> String:
 	return str((catalogue.rooms[id] as Dictionary).get("name", ""))
