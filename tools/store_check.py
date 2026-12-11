@@ -767,7 +767,8 @@ def packs_record(root, repo, old):
 
 
 def pack_report(root, repo, record):
-    """(counts {pack: (named, missing, differing, extra)}, missing, differing, extra {pack: paths}, notes)."""
+    """(counts {pack: (named, missing, differing, extra)}, missing, differing, extra {pack: paths}, notes, dropped: the
+    files a pull placed that the current packs no longer name, which make the checkout stale until a pull keeps them away)."""
     packs, sums = record.get('packs', {}), Sums(root)
     counts, missing, differing, extra, notes = {}, [], [], {}, []
     before, dropped = load_placed(root), []
@@ -804,11 +805,8 @@ def pack_report(root, repo, record):
     for name in PACK_NAMES:
         if name not in packs and pack_files(root, name):
             extra[name] = sorted(pack_files(root, name).values()); counts[name] = (0, 0, 0, len(extra[name]))
-    if dropped:
-        notes.append(f'{len(dropped)} files the current packs dropped are still here, e.g. {dropped[0]} (tools/store.sh pull '
-                     f'takes them away into a kept set; FIX.769)')
     sums.save()
-    return counts, missing, differing, extra, notes
+    return counts, missing, differing, extra, notes, dropped
 
 
 def part_name(file):
@@ -1155,7 +1153,7 @@ def report(root=ROOT, where=None):
     where = where or {n: store_paths.store(n) for n in store_paths.STORES}
     repo, record = store_paths.store_repo(), load_record(root)
     have_repo = store_paths.has_store_repo()
-    counts, missing, differing, extra, notes = {}, [], [], {}, []
+    counts, missing, differing, extra, notes, dropped = {}, [], [], {}, [], []
     notes.append(f'a {release_set.mode(root)} checkout: its packs hold '
                  + ('every library file' if release_set.mode(root) == 'library' else 'the release set (data/release/)'))
     def count(name, named, m, d, x, folder):
@@ -1182,7 +1180,7 @@ def report(root=ROOT, where=None):
         m, d, _ = compare(pe, {})
         missing += m; differing += d
         count('placed', len(pe), len(m), len(d), 0, 'map, grid, Arda inputs')
-        pc, m, d, x, n = pack_report(root, repo if have_repo else None, record)
+        pc, m, d, x, n, dropped = pack_report(root, repo if have_repo else None, record)
         missing += m; differing += d; notes += n
         for name, (named, nm, nd, nx) in pc.items():
             count(f'pack {name}', named, nm, nd, nx, pack_spec(name)[1]); extra[f'pack {name}'] = x.get(name, [])
@@ -1211,7 +1209,8 @@ def report(root=ROOT, where=None):
                      f'(the keeper is storage/{KEPT_DIR} now; delete them when nothing needs them)')
     hard = [e for e in missing + differing if e.get('where') != 'old']
     return {'folders': {**where, 'repo': repo}, 'counts': counts, 'missing': missing, 'differing': differing,
-            'extra': extra, 'notes': notes, 'ok': not hard and have_repo and record is not None}
+            'extra': extra, 'dropped': dropped, 'notes': notes,
+            'ok': not hard and not dropped and have_repo and record is not None}
 
 
 def world_notes(root, repo, record):
@@ -1255,10 +1254,14 @@ def show(rep, full=False):
                     else s)
             lines += ['', f'{what}:'] + [f'  {p}' for p in (rows if full else rows[:20])]
             if not full and len(rows) > 20: lines.append(f'  ... {len(rows) - 20} more (--full, or --json)')
+    if rep['dropped']:
+        lines += ['', 'placed by a pull, no longer named by the current packs (tools/store.sh pull keeps them away in a kept set):']
+        lines += [f'  {p}' for p in (rep['dropped'] if full else rep['dropped'][:20])]
+        if not full and len(rep['dropped']) > 20: lines.append(f'  ... {len(rep["dropped"]) - 20} more (--full, or --json)')
     lines += [''] + [f'note: {n}' for n in rep['notes']]
     lines.append('OK: every file the records name is here' if rep['ok'] else
-                 'NOT OK: files are missing or differ. tools/store.sh pull fetches what the store has; what it lacks is '
-                 'on another machine, which runs tools/store.sh push')
+                 'NOT OK: files are missing, differ or were dropped by the current packs. tools/store.sh pull fetches what '
+                 'the store has and keeps dropped files away; what it lacks is on another machine, which runs tools/store.sh push')
     return '\n'.join(lines)
 
 
