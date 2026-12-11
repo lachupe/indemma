@@ -57,7 +57,7 @@ def child(run_dir, cells, out):
         shutil.copytree(os.path.join(folders["write"], "world"), world)
         before = digest_folder(world)
         planes_faces_stage.run(world, os.path.join(folders["fine_field"], "surface_inputs.pkl"), argv[argv.index("--map") + 1], cells,
-                               cells[1] - cells[0] + 1 if cells[1] - cells[0] < 35 else 35)
+                               cells[1] - cells[0] + 1 if cells[1] - cells[0] < planes_faces_stage.TILE_CELLS else planes_faces_stage.TILE_CELLS)
         after = digest_folder(world)
         with open(os.path.join(world, "planes_faces.json"), encoding="utf-8") as handle:
             report = json.load(handle)

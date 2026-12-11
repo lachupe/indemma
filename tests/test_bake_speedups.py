@@ -438,7 +438,7 @@ class PlanesTilesCoverTheBlock(unittest.TestCase):
         for block, size in (((0, 35, 0, 35), 35), ((400, 505, -180, -20), 35), ((0, 200, -120, 0), 35), ((3, 10, -7, 7), 7)):
             X0, X1, Y0, Y1 = block
             centres = [(x, y) for x in range(X0, X1 + 1) for y in range(Y0, Y1 + 1)]
-            tiles = pfs.tiles_of({"specs": [{"rect": [x - 0.5, y - 0.5, 1, 1]} for x, y in centres]}, block, size)
+            tiles = pfs.tiles_of({"specs": [{"rect": [x - 0.5, y - 0.5, 1, 1]} for x, y in centres]}, block, size, 10)
             self.assertEqual(sum(n for _cells, n in tiles), len(centres), "block %s: every room once" % (block,))
             for (x0, x1, y0, y1), _n in tiles:
                 self.assertTrue(X0 <= x0 <= x1 <= X1 and Y0 <= y0 <= y1 <= Y1, "block %s: a tile inside it" % (block,))
@@ -449,7 +449,7 @@ class TilesSideBySide(unittest.TestCase):
 
     def run_tiles(self, jobs):
         import planes_faces_stage as pfs
-        tiles = pfs.tiles_of({"specs": [{"rect": [x, y, 1, 1]} for x in range(0, 200, 7) for y in range(-120, 0, 9)]}, (0, 200, -120, 0), 35)
+        tiles = pfs.tiles_of({"specs": [{"rect": [x, y, 1, 1]} for x in range(0, 200, 7) for y in range(-120, 0, 9)]}, (0, 200, -120, 0), 35, 10)
         world = {}                                  # tile -> what its solve read and made
         order = []
 

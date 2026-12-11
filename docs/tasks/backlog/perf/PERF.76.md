@@ -54,6 +54,12 @@ moved ("land moved" in the step log). Stage 2: no tile is dirty by its records; 
 Tile size: 8-cell tiles are not held back by a feature but by the reach and the chain: a reach of 10 cells round an 8-cell tile is
 3.1x its own area in window (35-cell tiles 1.4x), ~4x the cold stage's window area; a ledge's reach would wake ~600 small tiles,
 the cold stage's whole area. Details and numbers: `<storage>/bake-model/switch/speed/PERF76.md`. The default size is the user's call.
+2026-12-11, the user via the coordinator: "What is chain and how do you think you can remove it? 16 probably is ok size"; "THis still
+may be a deijskstra style spreading algorithm, not just serial on by one"; "I didn't get why it has to be 9 colour order and not just one
+colour, but ok". ADR 0322: tiles of 16 cells, a chain in a fixed colour order (3 x 3 colours for READ_CELLS 10), the whole map's parts
+made once and inherited. Bound with 16-cell tiles: a one-room edit dirties the tiles within 10 cells of the room's core, at most 9 (4 for a
+room away from a tile's edge band); a re-solved tile moves only tiles of later colours near it: none from the last colour, at most 107
+from the first, against every later tile in reading order.
 
 Evidence: the release bake of package huntbake, 2026-12-09 on the test machine (12 cores, 30 GB): step logs `<storage>/bake-logs/20261209-182545-world` (first run, 48 min) and `<storage>/bake-logs/20261209-192609-world` (the resume, inputs unchanged). Stage 2: "59 of 62 tiles dirty (ledge 59), 3 replayed from planes.land"; "tiles 109.0s x2.7". Belongs to the bake reshaping (FEAT.517). Related: PERF.77, PERF.79.
 
@@ -70,3 +76,10 @@ Slice 1 (2026-12-11, branch perf/76-planes-pieces): one stated read reach (`plan
 the keep's records; MARGIN_CELLS and the ledge record deleted; the finish line counts "land moved". Rule tests:
 tests/test_planes_pieces.py (read back, one-room wake bound, pieced = whole after an edit, a too-small reach caught, the chain = the
 loop). Byte-identical by construction; the replay of release stage 1 then stage 2 waits for the machine (pkg26, pkg27).
+
+Slice 2 (2026-12-11, same branch, ADR 0322): TILE_CELLS 16; colours(), colour_of(), near() in tools/planes_faces_stage.py and tiles_of()
+in the colours' order; surface_bake WHOLE_MAP / whole_map_of() / window_state() / install_window(): a window takes the whole map's parts
+made once, the window pickle leaves them out; PieceKeep keys the filled land per tile (whole.land). Rule tests (tests/test_planes_pieces.py,
+each seen failing by a mutation): no two tiles of one colour near, and k the least; the order is the places' alone; pieced = cold after a
+one-room edit; the same land for jobs 1, 2, 4; a ripple stays within the later colours near it; a window holds the whole map's parts it
+was given and its pickle none. A visible change (the land between rooms): the proof is the coordinator's cold bake and the user's look.

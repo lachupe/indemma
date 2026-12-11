@@ -289,9 +289,46 @@ def lip_memo(pieces, reach):
     return memo
 
 
-def build_constraints(inputs, workers, say, caller=None, pieces=None):
+WHOLE_MAP = ("up_land", "up_water", "mountain")
+
+
+def covers_of(inputs, rooms, traps):
+    """The blocks the rooms' and deathtraps' cores cover (the holes fill_coarse() fills)."""
+    return [block_of(inputs["info"][i]) for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
+
+
+def whole_map(C, inputs, covers, pieces=None):
+    """The context's parts that cover the whole box whatever the rooms built (WHOLE_MAP): the coarse land with the covers' holes filled, the
+    coarse water and the mountains' field, each upsampled to the fine points. Returns ({name: part}, the texels filled)."""
+    from bake.mountain.field import MountainField
+    filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
+    return {"up_land": Upsampler(C.box, filled, C.texels), "up_water": Upsampler(C.box, inputs["water"].astype(np.float32), C.texels),
+            "mountain": MountainField.from_state(inputs.get("mountain"))}, n_unknown
+
+
+def whole_map_of(inputs, pieces=None):
+    """whole_map() of every room of `inputs`, in a context of its own: built once before a stage forks windows of the map (a window's
+    build_constraints(whole=) takes them, its children inherit them)."""
+    C = SurfaceContext()
+    setup_context(C, inputs)
+    rooms, traps, _bridges = make_rooms(inputs)
+    return whole_map(C, inputs, covers_of(inputs, rooms, traps), pieces)[0]
+
+
+def window_state(C):
+    """The context's state less its WHOLE_MAP parts (a window's, kept between processes that inherit those parts)."""
+    return {k: v for k, v in C.snapshot().items() if k not in WHOLE_MAP}
+
+
+def install_window(C, state, whole):
+    """window_state()'s `state` put back into C with the inherited parts `whole`."""
+    C.install(dict(state, **{k: whole[k] for k in WHOLE_MAP}))
+
+
+def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None):
     """Everything vector: plates, corridors, cuts, areas, summits, rivers; indexed by tile. Fills the context. `caller` (surface, land_features,
-    room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line."""
+    room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line.
+    `whole`: the WHOLE_MAP parts made of the whole map (whole_map_of()) for a window of it; None: made of `inputs`' own rooms."""
     timing = {}
     laps = CpuLaps()
     t = began = time.time()
@@ -306,15 +343,16 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
         C.portal_sides.pop(side, None)
     C.index = RectIndex(rooms)
     C.all_index = RectIndex({**rooms, **traps, **bridges})
-    covers = [block_of(inputs["info"][i]) for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
+    covers = covers_of(inputs, rooms, traps)
     C.covers = covers
     C.cover_floor = [float(inputs["info"][i]["floor"]) if i in rooms else -np.inf
                      for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
-    filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
-    C.up_land = Upsampler(C.box, filled, C.texels)
-    C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
-    from bake.mountain.field import MountainField
-    C.mountain = MountainField.from_state(inputs.get("mountain"))
+    if whole is None:
+        whole, n_unknown = whole_map(C, inputs, covers, pieces)
+    else:
+        n_unknown = 0
+    for name in WHOLE_MAP:
+        setattr(C, name, whole[name])
     C.bearings, C.open_side_letters, sides_of = open_sides_sets(C, rooms)
     C.open_water = C.bearings
     C.open_sides_of = sides_of

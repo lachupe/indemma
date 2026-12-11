@@ -132,6 +132,7 @@ TILE_READS = {
     "water.marsh_steps": WHOLE,
     "tiles": WHOLE,
     "box": WHOLE,
+    "whole.land": GRID,
 }
 
 
@@ -263,9 +264,10 @@ class PieceKeep:
     """The planes tiles against the store: the same face to planes_faces_stage.run_in() as NoKeep (keep, reuse, replay(), save()), and
     finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land",
     "planes.world"), `base` the step whose pieces stand for "last time" where this one has none (release stage 2: "planes.land").
-    `scratch` a folder the tiles' processes hand their outcomes back through."""
+    `scratch` a folder the tiles' processes hand their outcomes back through; `whole` the whole map's parts the windows take
+    (surface_bake.whole_map_of()), its filled land keyed as a grid."""
 
-    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, store=None):
+    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
         import time
         import numpy as np
         from bake.shared import tile_pieces, touched
@@ -298,6 +300,7 @@ class PieceKeep:
             got.add("water." + name, wdoc.get(name))
         got.add("tiles", self.cells)
         got.add("box", box)
+        got.add("whole.land", whole["up_land"].coarse)
         rooms = got.rooms()
         for room, rec in rooms.items():
             core = (hdoc.get("rooms", {}).get(room) or {}).get("core") or ((inputs.get("info") or {}).get(room) or {}).get("core")

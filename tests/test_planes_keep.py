@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -142,8 +143,9 @@ class Wakes(unittest.TestCase):
         self.n += 1
         pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
+        whole = {"up_land": types.SimpleNamespace(coarse=inputs["coarse"])}
         return planes_keep.PieceKeep("planes.land", None, os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
-                                     pc, inputs, {}, self.world, store=self.store)
+                                     pc, inputs, {}, self.world, whole, store=self.store)
 
     def solve_all(self, kept):
         for k in range(len(TILES)):
