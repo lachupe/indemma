@@ -47,9 +47,27 @@ Run props_smoke by name on the current bake (map tier); the quick gate of the fi
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated 2026-12-11. The changes are uncommitted on `fix/1029-codex`.
+
+`props_smoke` is back in the `map` tier. The made-up maps use the shared fixture bake. Each
+authored overlay variant is supplied before the bake, and the doorway assertion reads both faces
+of the same baked edge. Overlay export checks write to separate output snapshots. The placement
+fixture gives the four-way crossing and the kitchen separate room IDs and bakes the closed sides
+its placement checks require.
+
+The real-map pass opens the shipped rows through `open_baked_map()`. The word-rule cases exercise
+positive and negative inputs directly. Baked checks cover prop kinds, evidence, the word-derived
+prop cap, doorway sides, and span appearance and direction. The column and wall-set checks use
+authored arrangements with known inputs, including the shelves and benches cited in FIX.332.
+
+`tools/facts.py who` confirms `room.facts` belongs to `bake/room_rules/room_facts/facts.py:room_of`,
+`edge.kind` to `bake/edges/kinds.py:kind_from`, and `prop.room` to `tools/props_bake.py:drop_seen_beyond`.
+The runtime already gets room looks from `BakedRooms` through `MapOverlay.resolve()`. The failure
+was in how the test supplied those rows.
+
+291 Python tests passed with writable scratch. The Python fixture steps also preserved the prop
+variants and emitted the shared edge's archway. GDScript lint found no new findings, and the tier
+and task-index checks passed.
+
+Godot placement and the real-map pass still need confirmation. Run
+`tests/run_all.sh --no-cache --no-shared props_smoke` against the current bake.
