@@ -5,6 +5,7 @@ gate's kind of a path (BAKE.2). The code keys, knobs and outputs it is built on 
     python3 -m bake.bake_inputs stamp [--map M] [FILE...]   one key over every input and the code (height_quick_world.sh)
     python3 -m bake.bake_inputs files            the inputs, the code and the outputs, one a line
     python3 -m bake.bake_inputs commits          the files a release commits (bake/release.sh)
+    python3 -m bake.bake_inputs release DIR --out=OUT   release step 9: OUT/manifest.json and the game's files of the release in DIR
 
 INPUTS   the files of the checkout the bake reads (paths under the project, a trailing `/` a folder, a `*` a pattern), each with the
          stage that first opens it; the map, the Arda folder and the release's scratch files (settle, census, readings' facts, ledges)
@@ -113,7 +114,7 @@ NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).repla
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes", "shell_rooms": "planes",
-                   "front_stairs": "planes", "rooms": "planes",
+                   "front_stairs": "planes",
                    "people": "read",       # O1: the people step's record (bake/inputs/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
@@ -206,17 +207,38 @@ def write(out, arguments, say=None, project=PROJECT):
     """OUT/manifest.json: the inputs' sums, the code's keys, the knobs seen and every output's sha256 and bytes. Files in OUT that
     OUTPUTS does not name are listed under `undeclared` (and said), except in the project's data/world, which holds the hand's
     files, the readings and the play-written exits beside the bake's."""
+    return _write(out, input_sums(arguments, project), [out], say, project)
+
+
+@reads.for_caller
+def write_release(release, out, say=None, project=PROJECT):
+    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
+    among them) and OUT holds (the files the game reads for RELEASE's JSON files, written here first: game_rows.write_all()). Its inputs
+    are the world bake's manifest's, the bake that read them; the code, the knobs and every output's sum are this run's."""
+    from bake.shared import game_rows
+    written = game_rows.write_all(release, into=out)
+    if say:
+        say("  twins: %d files the game reads for the release's JSON files (bake/shared/game_rows.py)" % len(written))
+    path = os.path.join(release, "manifest.json")
+    if not os.path.isfile(path):
+        raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
+    with open(path) as handle:
+        inputs = json.load(handle)["inputs"]
+    return _write(out, inputs, [release, out], say, project)
+
+
+def _write(out, inputs, folders, say, project):
     outputs, undeclared = {}, []
     beside = os.path.realpath(out) == os.path.realpath(os.path.join(project, "data", "world"))
-    for name in sorted(os.listdir(out)):
-        path = os.path.join(out, name)
+    for name in sorted({name for folder in folders for name in os.listdir(folder)}):
+        path = [os.path.join(folder, name) for folder in folders if os.path.lexists(os.path.join(folder, name))][-1]
         if not os.path.isfile(path) or name == "manifest.json" or name.endswith((".part", ".tmp")):
             continue
         if name in OUTPUTS:
             outputs[name] = {"sha256": file_sha(path), "bytes": os.path.getsize(path)}
         elif not beside:
             undeclared.append(name)
-    record = {"schema": SCHEMA, "inputs": input_sums(arguments, project), "code": code_keys(), "code_files": code_file_sums(), "knobs": knobs(),
+    record = {"schema": SCHEMA, "inputs": inputs, "code": code_keys(), "code_files": code_file_sums(), "knobs": knobs(),
               "outputs": outputs, "missing": sorted(set(n for n, (k, _r) in OUTPUTS.items() if k == "world") - set(outputs)),
               "undeclared": undeclared}
     record["key"] = key({"inputs": record["inputs"], "code": record["code"]})
@@ -271,7 +293,14 @@ def main(argv=None):
     stamp.add_argument("files", nargs="*", help="more files the stamp holds (by their bytes)")
     sub.add_parser("files")
     sub.add_parser("commits", help="the files a release commits, one line (bake/release.sh)")
+    release = sub.add_parser("release", help="release step 9: OUT/manifest.json and the game's files of the release in RELEASE (write_release())")
+    release.add_argument("release")
+    release.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if args.command == "release":
+        record = write_release(args.release, args.out, say=print)
+        print("  manifest: %d outputs, key %s" % (len(record["outputs"]), record["key"][:12]))
+        return 0
     if args.command == "commits":
         print(" ".join(release_commits()))
         return 0

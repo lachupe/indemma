@@ -55,7 +55,8 @@ def child(run_dir, cells, out):
         shutil.copytree(os.path.join(folders["write"], "world"), world)
         before = digest_folder(world)
         planes_faces_stage.run(world, os.path.join(folders["fine_field"], "surface_inputs.pkl"), argv[argv.index("--map") + 1], cells,
-                               cells[1] - cells[0] + 1 if cells[1] - cells[0] < planes_faces_stage.TILE_CELLS else planes_faces_stage.TILE_CELLS)
+                               cells[1] - cells[0] + 1 if cells[1] - cells[0] < planes_faces_stage.TILE_CELLS else planes_faces_stage.TILE_CELLS,
+                               people=argv[argv.index("--people") + 1], front_stairs=argv[argv.index("--front-stairs") + 1])
         after = digest_folder(world)
         with open(out, "w", encoding="utf-8") as handle:
             json.dump({"changed": {k: v for k, v in after.items() if before.get(k) != v}}, handle)

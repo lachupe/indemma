@@ -166,7 +166,7 @@ bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
     "--census=$(in_of "$tag" census_storyoff.json)" "--edges=$(in_of "$tag" edges.json.gz)" "--people=$(in_of "$tag" people.json)" "--arda=$arda" \
-    "--front-stairs=$(in_of "$tag" front_stairs.json)" "--rooms=$(in_of "$tag" rooms.json.gz)" "--readings=$(in_of "$tag" reading_facts.json)" "$@")
+    "--front-stairs=$(in_of "$tag" front_stairs.json)" "--readings=$(in_of "$tag" reading_facts.json)" "$@")
 }
 
 if (( run )); then
@@ -191,7 +191,7 @@ mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$(i
 step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
 bake_command 7 release-world "--out=$(out_of 7)" "--ledges=$(in_of 7 ledges.json)" "--ways=$(in_of 7 ways.json.gz)" "--edge-land=$(in_of 7 edges_land.json.gz)" \
   "--shell-rooms=$(in_of 7 shell_rooms.json)" "--snapshot-run=$(land_run)"
-step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$(out_of 7 runs)" "${command[@]}"
+step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(in_of 8s)" "--out=$(out_of 8s ways_seated.json.gz)" \
   "--shell=$(in_of 8s shell_rooms.json)" "--edges=$(in_of 8s edges_land.json.gz)" "--people=$(in_of 8s people.json)")
 step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
@@ -202,11 +202,9 @@ step 8i "the land's inputs: country, regions' rock, owned cells, palette" python
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "--in=$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
 step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$(in_of 8t)" "--map=$map" "--out=$(out_of 8t)"
-bake_command 9 release-world "--out=$(out_of 9)" "--ledges=$(in_of 9 ledges.json)" "--snapshot-run=$(in_of 9)"
-step 9 "manifest again" "${command[@]}" --manifest-only "--world=$(in_of 9)"
+step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
-  step 10 "verify" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "$(in_of 10 ledges.json)" "--out=$(out_of 10)"
-  if (( run )); then python3 tools/store_check.py verified "$(out_of 10)" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
+  step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported "--out=$(out_of 10)"
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$(in_of 11)" "$target"
 if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$target" || echo "release: warning: the side probe's copy was not kept"; fi
