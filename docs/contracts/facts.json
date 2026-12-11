@@ -4793,6 +4793,38 @@
    "state": "settled"
   },
   {
+   "id": "console.dialog_reply",
+   "sees": "a figure's Examine from its menu or card is a window request. MMapper keeps the reply out of its Transcript and Log streams and returns it by request ID to the details dialog. Ordinary player input, including a typed Examine of the same figure, uses the public terminal stream",
+   "stage": "runtime view",
+   "owner": "src/runtime/session/quiet_read.gd:ask",
+   "record": "MMapper.Input.Quiet and MMapper.Input.Reply",
+   "readers": [
+    "src/runtime/hud/examine_popup.gd",
+    "src/runtime/hud/thing_card.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.send_(typed_)?examine\\(",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/session_controller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1064 reserves the ordinary Examine sender for typed input; the figure card and menu use QuietRead"
+    }
+   ],
+   "guards": [
+    "tests/dialog_transcript_smoke.gd",
+    "tests/examine_popup_smoke.gd"
+   ],
+   "drawn_check": "tests/dialog_transcript_smoke.gd (the figure's menu and card each send a quiet Examine; the reply fills the dialog, ambient output stays in the Transcript and Log, and a typed Examine stays public)",
+   "ticket": "FIX.1064",
+   "state": "settled"
+  },
+  {
    "id": "minimap.cell",
    "sees": "where a room stands on the minimap, which rooms share a cell, the exits and lines between rooms, the mapper's texts, lines and arrows, the names and group marks drawn there",
    "stage": "runtime view",
