@@ -1115,10 +1115,7 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 	var outline: Rect2 = opening_outline(placed, spot)
 	var how: String = "kept"
 	if not PlateRim.opening_on(plate, outline):
-		var reach: float = 0.0
-		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
-			reach = maxf(reach, corner.distance_to(spot))
-		var room: float = max_radius(plate) - reach - PlateRim.HOLE_MARGIN
+		var room: float = opening_search_radius(plate, outline, spot)
 		how = NOWHERE
 		if room >= 0.0:
 			var side: float = (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0
@@ -1136,11 +1133,14 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 	result["plate_fit"] = how
 	return result
 
-static func max_radius(plate: Dictionary) -> float:
+static func opening_search_radius(plate: Dictionary, outline: Rect2, spot: Vector2) -> float:
+	var reach: float = 0.0
+	for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
+		reach = maxf(reach, corner.distance_to(spot))
 	var most: float = 0.0
 	for r: float in (plate["r"] as PackedFloat32Array):
 		most = maxf(most, r)
-	return most
+	return most - reach - PlateRim.HOLE_MARGIN
 
 static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var moved: Dictionary = placed.duplicate()

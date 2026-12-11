@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const COLUMN_SLACK: float = 0.1
 
 var failed: bool = false
 
@@ -22,6 +22,7 @@ func run() -> void:
 	WayRules.use_rules(true)
 	synthetic_checks()
 	well_checks()
+	plate_checks()
 	WayRules.use_rules(false)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -35,9 +36,14 @@ func run() -> void:
 	print("PASS: ways up and down stand where their rules put them, one way for the two rooms it joins")
 	end_test(0)
 
-static func plan(anchor: Dictionary) -> Vector2:
-	var at: Vector3 = WayShape.point(anchor)
-	return Vector2(at.x, at.z)
+static func same_column(layout: MapLayout, id: String, anchor: Dictionary, far: String, partner: Dictionary) -> bool:
+	var frame: StringName = layout.frame_of(id)
+	if frame != layout.frame_of(far):
+		return false
+	var origin: Vector3i = layout.cell_of(id)
+	var here: Vector3 = RectIndex.room_transform(layout, id, frame, origin) * WayShape.point(anchor)
+	var there: Vector3 = RectIndex.room_transform(layout, far, frame, origin) * WayShape.point(partner)
+	return maxf(absf(here.x - there.x), absf(here.z - there.z)) <= COLUMN_SLACK
 
 static func same_turn(a: float, b: float) -> bool:
 	return is_zero_approx(wrapf(a - b, -PI, PI))
@@ -83,24 +89,25 @@ func synthetic_checks() -> void:
 	check(peaked.is_empty() or str(peaked.get("chosen_by", "")) != "side", "a way down with no side exit back keeps its own piece: %s" % [peaked.get("chosen_by", "none")])
 	var hall: Dictionary = RoomLayout.resolve(catalogue, overlay, "10", ["up"])["exit:up"]
 	var landing: Dictionary = RoomLayout.resolve(catalogue, overlay, "11", ["down"])["exit:down"]
-	check(landing["placed_by"] == "linked" and plan(hall).is_equal_approx(plan(landing)),
+	var layout: MapLayout = catalogue.layout
+	check(landing["placed_by"] == "linked" and same_column(layout, "10", hall, "11", landing),
 		"The landing's way down is the hall's flight up, at one point: %s %s and %s %s" % [hall["placed_by"], hall["at"], landing["placed_by"], landing["at"]])
 	check(same_turn(WayShape.exit_turn("up", hall) + PI, WayShape.exit_turn("down", landing)),
 		"and the flight is turned end for end, its top the landing's floor")
 	var cellar: Dictionary = RoomLayout.resolve(catalogue, overlay, "20", ["up"])["exit:up"]
 	var kitchen: Dictionary = RoomLayout.resolve(catalogue, overlay, "21", ["down"])["exit:down"]
-	check(plan(cellar).is_equal_approx(plan(kitchen)) and same_turn(WayShape.exit_turn("up", cellar), WayShape.exit_turn("down", kitchen)),
+	check(same_column(layout, "20", cellar, "21", kitchen) and same_turn(WayShape.exit_turn("up", cellar), WayShape.exit_turn("down", kitchen)),
 		"The kitchen's way down is the cellar's ladder, in the same frame: %s %s" % [cellar["at"], kitchen["at"]])
 	var foot: Dictionary = RoomLayout.resolve(catalogue, overlay, "30", ["up"])["exit:up"]
 	var middle: Dictionary = RoomLayout.resolve(catalogue, overlay, "31", ["up", "down"])
 	var top: Dictionary = RoomLayout.resolve(catalogue, overlay, "32", ["down"])["exit:down"]
-	check(middle["exit:up"]["placed_by"] == "well" and plan(middle["exit:up"]).is_equal_approx(plan(middle["exit:down"]))
-		and plan(foot).is_equal_approx(plan(middle["exit:down"])) and plan(top).is_equal_approx(plan(foot)),
+	check(middle["exit:up"]["placed_by"] == "well" and same_column(layout, "31", middle["exit:up"], "31", middle["exit:down"])
+		and same_column(layout, "30", foot, "31", middle["exit:down"]) and same_column(layout, "32", top, "30", foot),
 		"A winding stair through three storeys is one post: %s %s %s %s" % [foot["at"], middle["exit:down"]["at"], middle["exit:up"]["at"], top["at"]])
 	var ground: Dictionary = RoomLayout.resolve(catalogue, overlay, "40", ["up"])["exit:up"]
 	var first: Dictionary = RoomLayout.resolve(catalogue, overlay, "41", ["up", "down"])
 	var second: Dictionary = RoomLayout.resolve(catalogue, overlay, "42", ["down"])["exit:down"]
-	check(plan(ground).is_equal_approx(plan(first["exit:down"])) and plan(first["exit:up"]).is_equal_approx(plan(second)),
+	check(same_column(layout, "40", ground, "41", first["exit:down"]) and same_column(layout, "41", first["exit:up"], "42", second),
 		"Each storey's flight down is the flight up of the one under it")
 	check(not WayShape.stairwell_rect("up", first["exit:up"]).intersects(WayShape.stairwell_rect("down", first["exit:down"])),
 		"and the flight up of the middle storey stands clear of its flight down: %s %s" % [first["exit:up"]["at"], first["exit:down"]["at"]])
@@ -122,6 +129,11 @@ func synthetic_checks() -> void:
 		and bool(below["drawn_here"]) and not bool(peak["drawn_here"]) and WayShape.arrow_only(peak),
 		"A way down to the room east of this one is a way over the ground: this room's end on its east side, the other's on its west, drawn once, by the lower end, the upper end the arrow alone: %s / %s" % [
 			peak, below])
+	var plan_up: Dictionary = below.get("ground_way", {})
+	var plan_down: Dictionary = peak.get("ground_way", {})
+	check(not plan_up.is_empty() and plan_up == plan_down and str(plan_up.get("builder", "")) == "61"
+		and absf(float(plan_up.get("rise", 0.0))) > 0.0 and str(plan_up.get("piece", "")) != "arrow",
+		"The ground piece climbs the gap and both ends carry the same plan, owned by the lower room")
 	var alone: Dictionary = RoomLayout.resolve(catalogue, overlay, "10", ["up"])["exit:up"]
 	var alone_rect: Rect2 = WayShape.stairwell_rect("up", alone)
 	check(alone["placed_by"] == "default" and alone_rect.end.y < 0.0 and alone_rect.get_center().x > 0.0,
@@ -135,10 +147,20 @@ func synthetic_checks() -> void:
 		"A way up to a room beside and a way down to another are ways over the ground, no well, the one up drawn here, the one down the other room's: %s / %s" % [to_attic, to_store])
 	var study: Dictionary = RoomLayout.resolve(catalogue, overlay, "80", ["up"])["exit:up"]
 	var bedroom: Dictionary = RoomLayout.resolve(catalogue, overlay, "81", ["down"])["exit:down"]
-	check(study["placed_by"] == "hand" and OverlayIO.same(study["at"], [-3.0, -4.0]) and plan(bedroom).is_equal_approx(plan(study)),
+	check(study["placed_by"] == "hand" and OverlayIO.same(study["at"], [-3.0, -4.0]) and same_column(layout, "80", study, "81", bedroom),
 		"A way up placed by hand stays there, and the room above follows it: %s %s" % [study["at"], bedroom["at"]])
 	lean_checks(catalogue, overlay)
 	side_passage_checks()
+	layout.rects.centres["11"] = layout.centre_of("10") + Vector2(0.0, -0.25)
+	layout.rects.sizes["11"] = Vector2(1.0, 0.5)
+	var south_up: Dictionary = RoomLayout.resolve(catalogue, overlay, "10", ["up"])["exit:up"]
+	var south_down: Dictionary = RoomLayout.resolve(catalogue, overlay, "11", ["down"])["exit:down"]
+	var south_piece: Rect2 = WayRules.piece_rect(layout, "10", "up", south_up)
+	check(south_up["placed_by"] == "default" and WayShape.stairwell_rect("up", south_up).get_center().y > 0.0
+		and layout.rect_of("11").grow(WayRules.ENCLOSE_SLACK).encloses(south_piece),
+		"The default way up stands in the south half when its landing is there: %s in %s" % [south_piece, layout.rect_of("11")])
+	check(south_down["placed_by"] == "linked" and same_column(layout, "10", south_up, "11", south_down),
+		"The unequal rooms still share one column: %s / %s" % [south_up["at"], south_down["at"]])
 
 func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var cellar: Dictionary = RoomLayout.resolve(catalogue, overlay, "20", ["up"])["exit:up"]
@@ -287,7 +309,8 @@ func well_checks() -> void:
 	var hall: Dictionary = RoomLayout.resolve(catalogue, overlay, "101", ["up", "down"])
 	var gallery: Dictionary = RoomLayout.resolve(catalogue, overlay, "102", ["up", "down"])
 	var attic: Dictionary = RoomLayout.resolve(catalogue, overlay, "103", ["down"])["exit:down"]
-	check(plan(gallery["exit:down"]).is_equal_approx(plan(hall["exit:up"])) and plan(attic).is_equal_approx(plan(gallery["exit:up"])),
+	check(same_column(catalogue.layout, "101", hall["exit:up"], "102", gallery["exit:down"])
+		and same_column(catalogue.layout, "102", gallery["exit:up"], "103", attic),
 		"The storeys' stairs chain up one shaft: %s %s / %s %s" % [hall["exit:up"]["at"], gallery["exit:down"]["at"], gallery["exit:up"]["at"], attic["at"]])
 	print("Shaft: hall down %s up %s (%s); gallery down %s up %s (%s)" % [WayShape.stairwell_rect("down", hall["exit:down"]),
 		WayShape.stairwell_rect("up", hall["exit:up"]), hall["exit:up"].get("joined", ""), WayShape.stairwell_rect("down", gallery["exit:down"]),
@@ -311,37 +334,58 @@ static func rect_gap(a: Rect2, b: Rect2) -> float:
 	return Vector2(dx, dz).length()
 
 
-const HOLE_SAMPLE: float = 0.25
+func plate_checks() -> void:
+	var radii: Array = []
+	radii.resize(PlateRim.BEARINGS)
+	radii.fill(3.55)
+	var plate: Dictionary = PlateRim.plate_from({"rim": radii, "c": [0.0, -2.0 / Grid.SIZE]}, Vector2.ZERO)
+	var hole: Dictionary = {"at": [0.0, 3.0], "way": "hole", "size": [1.7, 1.55], "facing": 180.0}
+	var north := Vector2(0.0, 0.05)
+	check(PlateRim.opening_on(plate, WayRules.opening_outline(hole, north)) and not WayRules.clear_at(hole, north),
+		"The plate can hold a north opening that overlaps a standing spot")
+	var fitted: Dictionary = WayRules.fit_on(plate, hole)
+	var point: Vector3 = WayShape.point(fitted)
+	check(point.z > 0.0 and WayRules.clear_at(fitted, Vector2(point.x, -point.z)) and not plate_holds_north(plate, fitted),
+		"A clear opening in the south wins when the northern fits overlap standing spots")
+	radii.fill(6.0)
+	var wide: Dictionary = PlateRim.plate_from({"rim": radii, "c": [0.0, -2.0 / Grid.SIZE]}, Vector2.ZERO)
+	check(plate_holds_north(wide, fitted), "The north slot rule still catches a south opening when the plate can hold a clear north opening")
+
 func plate_holds_north(plate: Dictionary, anchor: Dictionary) -> bool:
 	if plate.is_empty():
 		return true
-	var half: float = Grid.SIZE * 0.5
-	var east: float = -half
-	while east <= half:
-		var north: float = 0.0
-		while north <= half:
-			if PlateRim.opening_on(plate, WayRules.opening_outline(anchor, Vector2(east, north))):
-				return true
-			north += HOLE_SAMPLE
-		east += HOLE_SAMPLE
-	return false
+	var point: Vector3 = WayShape.point(anchor)
+	var spot := Vector2(point.x, -point.z)
+	var outline: Rect2 = WayRules.opening_outline(anchor, spot)
+	var room: float = WayRules.opening_search_radius(plate, outline, spot)
+	var people: Dictionary = anchor if WayRules.clear_at(anchor, spot) else {}
+	return room >= 0.0 and WayRules.nearest_opening(plate, outline, spot, room, 1.0, people) != null
 
 func map_checks() -> void:
-	var app: Node = load("res://scenes/world.tscn").instantiate()
+	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
 	app.startup_watch.begin_load(MapSource.require(), "")
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+		app.queue_free()
 		return
 	var catalogue: MapCatalogue = app.catalogue
+	if catalogue == null:
+		check(false, "The map failed to load: %s" % app.contexts.ui.notice())
+		app.queue_free()
+		return
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
+	var records: WayRecords = WayRecords.of(catalogue)
 	var by_rule: Dictionary = {}
 	var stepped: int = 0
 	var south: Array[String] = []
+	var outside_above: Array[String] = []
 	var plate_south: Array[String] = []
+	var columns: int = 0
+	var columns_apart: Array[String] = []
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
 	for id: String in ids:
@@ -351,22 +395,43 @@ func map_checks() -> void:
 				ways.append(direction)
 		if ways.is_empty():
 			continue
-		var places: Dictionary = RoomLayout.resolve(catalogue, overlay, id, ways)
+		var places: Dictionary = RoomAnchors.placed_ways(catalogue, id, ways)
 		for direction: String in ways:
-			var anchor: Dictionary = places["exit:" + direction]
+			var anchor: Dictionary = places.get(direction, {})
+			if anchor.is_empty():
+				check(false, "%s:%s has a way anchor in the game" % [id, direction])
+				continue
 			var rule: String = str(anchor.get("placed_by", ""))
 			by_rule[rule] = int(by_rule.get(rule, 0)) + 1
 			if not str(anchor.get("stepped", "")).is_empty():
 				stepped += 1
+			if direction == "down":
+				var end: Dictionary = (records.rooms.get(id, {}) as Dictionary).get(direction, {})
+				var under: String = str(end.get("column", ""))
+				if not under.is_empty():
+					var lower_end: Dictionary = (records.rooms.get(under, {}) as Dictionary).get("up", {})
+					var partner: Dictionary = RoomAnchors.placed_ways(catalogue, under).get("up", {})
+					if partner.is_empty() or not layout.rooms.has(under):
+						columns_apart.append("%s down: missing way up in %s" % [id, under])
+					elif not shell_or_spiral(end) and not shell_or_spiral(lower_end):
+						columns += 1
+						if not same_column(layout, id, anchor, under, partner):
+							columns_apart.append("%s down %s / %s up %s" % [id, anchor["at"], under, partner["at"]])
 			if rule == "default" and WayShape.stairwell_rect(direction, anchor).get_center().y > 0.0:
-				if direction == "down" and not plate_holds_north(PlateRim.plate_of(layout, id), anchor):
+				var far: String = RoomWays.far_end(catalogue, id, direction)
+				if direction == "up" and WayRules.stacked(layout, id, far, direction):
+					var piece: Rect2 = WayRules.piece_rect(layout, id, direction, anchor)
+					if not layout.rect_of(far).grow(WayRules.ENCLOSE_SLACK).encloses(piece):
+						outside_above.append("%s up to %s: %s" % [id, far, anchor["at"]])
+				elif direction == "down" and bool(anchor.get("fit_plate", false)) and not plate_holds_north(PlateRim.plate_of(layout, id), anchor):
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
+	check(columns > 0 and columns_apart.is_empty(), "Linked ends share one point of the plan: %d checked, %d bad %s" % [
+		columns, columns_apart.size(), columns_apart.slice(0, 8)])
 	var seated: int = 0
 	var unseated: Array[String] = []
 	var supported: Array[String] = []
-	var records: WayRecords = WayRecords.of(catalogue)
 	for id: String in ids:
 		var end: Variant = (records.rooms.get(id, {}) as Dictionary).get("down")
 		if not end is Dictionary or not bool((end as Dictionary).get("fit_plate", false)):
@@ -384,14 +449,30 @@ func map_checks() -> void:
 	print("Way down openings the bake decided: %d on their plates, %d on plates that hold none (named by the bake)%s; %d at their support %s" % [
 		seated, unseated.size(), "" if unseated.is_empty() else ": %s" % [unseated.slice(0, 12)], supported.size(), supported.slice(0, 12)])
 	print("Ways placed on the map by rule: %s; %d stepped clear of the other way of their room" % [by_rule, stepped])
+	ground_pair_checks(catalogue, ids)
+	map_well_and_cache_checks(catalogue, overlay, ids)
+	check(outside_above.is_empty(), "A default way up in the south half stands under the room it leads to: %s" % [outside_above.slice(0, 8)])
+	check(south.is_empty(), "Default ways subject to the north slot rule stand in the north half: %s" % [south.slice(0, 8)])
+	if not plate_south.is_empty():
+		print("WARNING: %d way(s) down in the south half where the plate has no north opening with the same standing clearance: %s" % [
+			plate_south.size(), plate_south])
+	border_checks(catalogue, overlay)
+	app.queue_free()
+	await process_frame
+
+static func shell_or_spiral(end: Dictionary) -> bool:
+	return bool(end.get("spiral", false)) or str(end.get("seated_by", "")) == "shell"
+
+func ground_pair_checks(catalogue: MapCatalogue, ids: Array) -> void:
+	var layout: MapLayout = catalogue.layout
 	var ground_pairs: int = 0
 	var ground_bad: Array[String] = []
 	var seen: Dictionary = {}
 	for id: String in ids:
 		for direction: String in ["up", "down"]:
-			if not MapPresentation.visible_exit(catalogue.exits_of(id).get(direction, {})):
+			if not ExitRule.exit_of(catalogue.exits_of(id).get(direction, {})):
 				continue
-			var here: Dictionary = RoomLayout.resolve(catalogue, overlay, id, [direction])["exit:" + direction]
+			var here: Dictionary = RoomAnchors.placed_ways(catalogue, id).get(direction, {})
 			if str(here.get("placed_by", "")) != "ground":
 				continue
 			var far: String = str(here["to"])
@@ -399,24 +480,42 @@ func map_checks() -> void:
 			if seen.has(pair):
 				continue
 			seen[pair] = true
-			var back_direction: String = "down" if direction == "up" else "up"
-			var there: Dictionary = {}
-			if MapPresentation.visible_exit(catalogue.exits_of(far).get(back_direction, {})) and id in ExitRule.of_room(catalogue.rooms, far, back_direction):
-				there = RoomLayout.resolve(catalogue, overlay, far, [back_direction]).get("exit:" + back_direction, {})
 			ground_pairs += 1
 			var mine: Dictionary = here["ground_way"]
-			if str(mine["builder"]) != id and str(mine["builder"]) != far:
-				ground_bad.append("%s %s / %s: drawn by neither" % [id, direction, far])
-			elif not there.is_empty() and str(there.get("placed_by", "")) == "ground":
+			var a: Vector3 = mine["a"]
+			var b: Vector3 = mine["b"]
+			var lower: String = str(mine["lo"] if a.y <= b.y else mine["hi"])
+			var higher: String = far if lower == id else id
+			if lower not in [id, far] or not layout.rooms.has(lower) or not layout.rooms.has(higher):
+				ground_bad.append("%s %s / %s: plan names the wrong endpoints" % [id, direction, far])
+				continue
+			var builder: String = GroundWays.drawer(layout, lower, higher)
+			if str(mine["builder"]) != builder or not is_equal_approx(float(mine["rise"]), b.y - a.y):
+				ground_bad.append("%s %s / %s: wrong builder or rise" % [id, direction, far])
+				continue
+			if not ground_draws_as_planned(here, id, builder):
+				ground_bad.append("%s %s / %s: the end disagrees with its plan's drawer" % [id, direction, far])
+			var back_direction: String = MapPresentation.opposite(direction)
+			if id not in ExitRule.of_room(catalogue.rooms, far, back_direction):
+				continue
+			var there: Dictionary = RoomAnchors.placed_ways(catalogue, far).get(back_direction, {})
+			if str(there.get("placed_by", "")) == "ground":
 				var theirs: Dictionary = there["ground_way"]
-				var drawn: int = int(bool(here["drawn_here"])) + int(bool(there["drawn_here"]))
-				var drawers: int = 1 + int(bool(here.get("landing", false)) or bool(there.get("landing", false)))
-				if str(mine["piece"]) != str(theirs["piece"]) or str(mine["builder"]) != str(theirs["builder"]) \
-						or (drawn != drawers and str(mine["piece"]) != "arrow"):
-					ground_bad.append("%s %s / %s: %s/%s by %s/%s, drawn %d" % [id, direction, far, mine["piece"], theirs["piece"], mine["builder"], theirs["builder"], drawn])
-	print("Ways over the ground between rooms beside: %d pairs; planned alike from both ends and drawn by one: all but %d" % [ground_pairs, ground_bad.size()])
-	check(ground_pairs > 200 and ground_bad.is_empty(), "Every way to a room beside is one way for the pair, the same from either end, drawn by one: %d pairs, bad %s" % [ground_pairs, ground_bad.slice(0, 8)])
-	ground_facing_pairs(catalogue, overlay)
+				if str(there.get("to", "")) != id or str(mine["piece"]) != str(theirs["piece"]) or str(mine["builder"]) != str(theirs["builder"]) \
+						or a != theirs["a"] or b != theirs["b"] \
+						or not is_equal_approx(float(mine["rise"]), float(theirs["rise"])):
+					ground_bad.append("%s %s / %s: ends disagree on piece, rise, or builder" % [id, direction, far])
+				elif not ground_draws_as_planned(there, far, builder):
+					ground_bad.append("%s %s / %s: the return end disagrees with its plan's drawer" % [id, direction, far])
+	check(ground_pairs > 0 and ground_bad.is_empty(), "Ground ways agree on one plan and drawer, with a landing when needed: %d pairs, %d bad %s" % [
+		ground_pairs, ground_bad.size(), ground_bad.slice(0, 8)])
+
+static func ground_draws_as_planned(anchor: Dictionary, id: String, builder: String) -> bool:
+	var plan: Dictionary = anchor["ground_way"]
+	var draws: bool = str(plan["piece"]) != "arrow" and (id == builder or bool(anchor.get("landing", false)))
+	return bool(anchor["drawn_here"]) == draws and WayShape.arrow_only(anchor) != draws
+
+func map_well_and_cache_checks(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> void:
 	var both: int = 0
 	var shared: int = 0
 	var overlapping: Array[String] = []
@@ -463,10 +562,9 @@ func map_checks() -> void:
 	check(compared.size() >= both and compared.size() * 8 > placed_ids.size(),
 		"The rooms held against no cache are every room with both ways and a tenth of the rest: %d of %d" % [compared.size(), placed_ids.size()])
 	check(differ.is_empty(), "Over the map the per-pass cache gives the same places as no cache: %d differ, %s" % [differ.size(), differ.slice(0, 8)])
-	check(south.is_empty(), "No way placed by default stands in the south half: %s" % [south.slice(0, 8)])
-	if not plate_south.is_empty():
-		print("WARNING: %d way(s) down in the south half on a plate that holds the opening nowhere in its north half: %s" % [
-			plate_south.size(), plate_south])
+
+func border_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
 	if catalogue.rooms.has("8238") and catalogue.rooms.has("8258"):
 		var border: Dictionary = LandRead.border_way(layout, "8238", "down")
 		var bend: Dictionary = RoomLayout.resolve(catalogue, overlay, "8238", ["down"])["exit:down"]
@@ -490,26 +588,3 @@ func map_checks() -> void:
 		if (key.ends_with(":up") and rise < -ElevationRead.SAME) or (key.ends_with(":down") and rise > ElevationRead.SAME):
 			wrong.append("%s %.2f" % [key, rise])
 	check(wrong.is_empty(), "No way up on a side goes down, nor a way down up: %s" % [wrong.slice(0, 8)])
-	app.queue_free()
-	await process_frame
-
-func ground_facing_pairs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var layout: MapLayout = catalogue.layout
-	for row: Array in [["14975", "116235", 9.1], ["108025", "109181", 0.5]]:
-		var lower: String = row[0]
-		var upper: String = row[1]
-		if not catalogue.rooms.has(lower) or not catalogue.rooms.has(upper):
-			check(false, "%s and %s are on the map" % [lower, upper])
-			continue
-		var one: Dictionary = GroundWays.plan(layout, lower, upper)
-		var other: Dictionary = GroundWays.plan(layout, upper, lower)
-		var up: Dictionary = RoomLayout.resolve(catalogue, overlay, lower, ["up"]).get("exit:up", {})
-		var down: Dictionary = RoomLayout.resolve(catalogue, overlay, upper, ["down"]).get("exit:down", {})
-		check(not one.is_empty() and str(one["piece"]) == str(other.get("piece", "")) and str(one["builder"]) == lower,
-			"%s (%s) up to %s (%s) is one way over the ground, the same from either end, drawn by the lower: %s" % [
-				catalogue.field(lower, "name", ""), lower, catalogue.field(upper, "name", ""), upper, one.get("piece", "none")])
-		check(not one.is_empty() and absf(float(one["rise"])) >= float(row[2]) and str(one["piece"]) != "arrow",
-			"and it climbs the gap, %.2f at least: rise %.2f, a %s" % [float(row[2]), absf(float(one.get("rise", 0.0))), one.get("piece", "none")])
-		check(str(up.get("placed_by", "")) == "ground" and bool(up.get("drawn_here", false)) and str(down.get("placed_by", "")) == "ground"
-			and WayShape.arrow_only(down), "the lower end's way up is drawn there and the upper's way down is the arrow alone: %s / %s" % [
-				up.get("placed_by", ""), down.get("placed_by", "")])

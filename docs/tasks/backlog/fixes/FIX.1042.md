@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1042-codex"
 ---
 
 # FIX.1042 — way_placement_smoke red on main: a stale stacked-pair check and default ways in the south half
@@ -25,37 +27,62 @@ both worlds.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- The game reads both ends of a linked way at one point of the plan, including rooms with different rectangles.
+- A default way up can stand in the south half when its footprint is under the stacked room it leads to.
+  Bridge decks use their own rule. The existing north-slot and plate checks still apply to the other defaults.
+- Both ends of a ground way agree on its plan and drawer, and each end draws or shows an arrow as the plan requires.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+- `tests.test_way_columns` passed against the stored main world. A read of the same world's baked records
+  found no plan, rise, or drawer discrepancies across 739 ground pairs.
+- Run `way_placement_smoke` by name with the matching map seed and baked world, then run the gate. The user runs both.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
-
-## Decisions and evidence
-
-Stacked pairs: tests/test_way_columns.py already holds the rule on the baked ends in plan units (room rectangle and
-scale); the smoke's copy compared the two rooms' own spots (the rule before a379302a74). The copy is deleted, one
-check of one rule. South half (probe 2026-12-10 on main 690c73d5d4: 17502:up ladder at [6.05,-0.8] leaned on its north face; 95818:up hole
-at [2.06,-5.31]): WayRules places a default way in a north slot (place_in_slot "ne"/"nw"), then four movers may shift it
-on purpose: inside_stand/shorter_walk where the land holds the room, arrange(), clear_of_rooms() and lean(). The anchor
-keeps placed_by "default" after a mover, so the smoke's "a default way stands north" rule cannot tell them apart.
-Decision needed from the ways owner: the anchor names the rule that last moved it (e.g. `moved_by`), and the check
-reads that; not changed in this batch.
+- `WayRules.column_under()` owns the link and writes `column` (a379302a74, fact `way.vertical`). The old smoke compared
+  local coordinates and inferred links from the room graph. Its replacement reads the named link and checks the anchors
+  the game reads through `RectIndex.room_transform()` in a common frame. `test_way_columns.py` still checks the serialized
+  ends independently, including its spiral and shell-seated geometry exceptions.
+- `WayRules.stacked()` identifies the room above and `WayRules.under()` supplies its placement bounds (FIX.1032).
+  `placed_by=default` records the initial slot choice. That slot can be south after the upper room constrains it.
+  The smoke asks `stacked()` and tests the baked footprint against the upper rectangle with `WayRules.piece_rect()`.
+  The footprints for 17502 and 95818 fit under their upper rooms in the stored main world. 6600 down is a ground
+  ladder's arrow in that world. FIX.1072 (911b2e00e9, from `fix/bridge-way-reach`) already makes `stacked()` exclude
+  deck pairs on main. The smoke uses that owner without duplicating its deck logic.
+- The `default/default` (14975/116235) and `described/default` (108025/109181) errors came from the smoke's placement
+  probe. In the baked records the first pair shares a ladder of about 10.43 units of rise and the second shares steps of
+  2.50 units. The lower room draws in both pairs, and the upper room has the arrow alone. The smoke reads the game anchors
+  through `RoomAnchors.placed_ways()`. Its general check validates plan agreement, rise against the recorded endpoints,
+  and draw/arrow roles with `GroundWays.drawer()` and the landing flag. A made-up pair checks that a ground piece climbs
+  a gap. These invariants replace the fixed room IDs, their baked rise thresholds, and the old minimum of 200 ground pairs.
+  The smoke still requires ground pairs to be present so a missing input cannot pass silently.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: stale stacked-pair copy deleted (test_way_columns.py holds the rule)
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: ways owner: name the last mover on the anchor; then the south-half check reads it.
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-11. Round one is `e7a094d1b9`, tested after merge `0322a09ad0`. The gate passed and the named map smoke
+still reported the north-slot assertion for `111350:down` and `6056:down`. Round two is uncommitted on `fix/1042-codex`.
+
+The `way.vertical` owner is `bake/steps/bake_ways.gd`, which uses `WayRules` for placement. `RoomAnchors.placed_ways()`
+reads `WayRecords.ends()`, whose decoder takes `at` from the row and decodes `arrive_off` separately. The baked `at` is
+`[east, north]`, so `-1.70` and `-1.31` are already south. `WayShape.point()` negates north into Godot Z, which gives
+footprint centers at Z `+1.70` and `+1.31`. The smoke's hemisphere measurement agrees with the bake.
+
+Both ends have `plate_fit=moved`. Their plates can fit openings in the north half, but those spots overlap the room's
+standing spots. The recorded south openings fit their plates and leave the standing spots clear. When moving a way to fit
+its plate, `WayRules._fit_on()` searches both halves for a clear opening before allowing overlap (716a4bd0b3). The smoke's
+coarse grid scan only checked the plate rim and treated the occupied north positions as eligible.
+
+The smoke now calls the owner's opening search with the clearance of the recorded footprint. A plate-fitted south end
+still fails when a north opening can provide at least that much clearance. The plate-fit assertion still checks where
+the end actually stands. `WayRules.opening_search_radius()` exposes the radius calculation used by the bake. A synthetic
+plate exercises the preference for a clear south opening, and a wider plate proves that a clear north alternative is caught.
+
+The baked-data audit reproduced the original two failures and found no north candidate meeting the clearance requirement
+for any of the 29 default down ends in the south half. The Python way-record, column, support, cave-shell, census and
+ownership tests passed, as did GDScript lint against its baseline.
+
+Round two is committed (318e30c4a8) and merged with main. On the test machine the named smoke passed with the stored
+world: the north-slot assertion is empty, and 29 plate-fitted south downs (111350 and 6056 among them) print as the
+warning, each with no clear north opening on its plate. No bake: the change is the smoke's measure and an extracted
+`WayRules.opening_search_radius()` with the same arithmetic.
