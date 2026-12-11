@@ -347,7 +347,7 @@ static func ground_at(ctx: Dictionary, out: Vector2, near_y: float) -> float:
 	return land if is_nan(footprint) else minf(land, footprint)
 
 static func land_at(ctx: Dictionary, spot: Vector2) -> float:
-	return GroundHeight.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - ReliefMaths.LAND_UNDER
+	return GroundHeight.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - SurfaceRank.LAND_UNDER
 
 static func room_ground(ctx: Dictionary, other: String, spot: Vector3) -> float:
 	var known: Dictionary = ctx["near"]

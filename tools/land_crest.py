@@ -23,7 +23,7 @@ import math
 import land_hills
 import land_world
 from land_world import LETTER_OF, features, form, is_outdoor, verdict
-from bake import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
 
 CREST_LANDFORMS = ('ridge',)       # land_world.form() words
 HALF_PLAIN, HALF_BROAD = 4.0, 6.0        # units past the walk tube (R4: plain ridge 8 wide, broad 12)
@@ -31,7 +31,7 @@ SHEER, KNIFE, BROAD = 84.0, 74.0, 52.0   # face degrees (R4: sheer 84, narrow/kn
 STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}
 OPPOSITE = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 DIAGONAL = {'northeast': 'ne', 'northwest': 'nw', 'southeast': 'se', 'southwest': 'sw'}
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; metres (land_heights.STOREY_FALLBACK_M), for the vantage count)
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; metres (land_heights.STOREY_FALLBACK_M), for the vantage count)
 PASS_KINDS = ('mountain_pass',)
 GENTLE_KINDS = ('gentle_slope',)         # sd-2 side kinds that say the side slopes gently: a crest never stands a face there
 
@@ -152,7 +152,7 @@ def crests(rooms, hills, h_rel, not_crest=(), layout=None):
     """[{"body", "line", "axis", "rooms", "walked", "lone"}] for the hill bodies that say a crest (see the module text). `rooms` stand
     on their drawn cells and `layout` is the drawn layout (land_world.drawn(), read_drawn(); by default the rooms' own cells): a member's
     `at` and the rooms across its sides are where the client draws them, never MMapper's cells (route A, 2026-11-29). `not_crest`
-    (room ids, land_hand.json's `not_crest`, bake/hand.py read_land_extras(); MAPEDIT.1307): rooms the hand says are no crest room,
+    (room ids, land_hand.json's `not_crest`, bake/inputs/hand_readers.py read_land_extras(); MAPEDIT.1307): rooms the hand says are no crest room,
     whatever their words: no line room, no lone crest, so no knife faces."""
     never = {str(i) for i in not_crest or ()}
     out = []

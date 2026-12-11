@@ -123,8 +123,9 @@ def hand_names(root, pieces, nature):
     census = os.path.join(root, "data", "overlays", "house_census.json")      # FIX.797 H1: the models a rule chose, under the hand layer
     if os.path.exists(census):
         paths_of("house_census.json res:// paths", res_strings(load(census)))
-    from bake import hand_layers       # the one reader of the hand layers (BAKE.8)
-    gems = os.path.join(root, "data", "overlays", os.path.basename(hand_layers.path_of("gems")))
+    from bake.inputs import hand_layers       # the one reader of the hand layers (BAKE.8)
+    from bake.shared import hand_layer_files       # the one reader of the hand layers (BAKE.8)
+    gems = os.path.join(root, "data", "overlays", os.path.basename(hand_layer_files.path_of("gems")))
     if os.path.exists(gems):
         rows = hand_layers.gems(gems)
         keys = [g["piece"] for g in rows if g.get("piece")] + [p["piece"] for g in rows for p in g.get("parts") or () if p.get("piece")]

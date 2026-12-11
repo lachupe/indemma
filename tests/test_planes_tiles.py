@@ -1,4 +1,4 @@
-"""The planes-and-faces tiles' rules (bake/planes_faces.py, tools/planes_faces_stage.py), on made-up inputs (FIX.316):
+"""The planes-and-faces tiles' rules (bake/planes/planes_faces.py, tools/planes_faces_stage.py), on made-up inputs (FIX.316):
 
   - PS-4: a hand course's level in a tile is today's water along it, never the land (its carved bed) outside the tile's window, and
     nothing beyond the tile's reach changes it (the same bytes for any BAKE_JOBS);
@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 
 
 class CourseLevels(unittest.TestCase):

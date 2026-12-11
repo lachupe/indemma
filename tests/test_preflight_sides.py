@@ -57,7 +57,7 @@ class KeptWorld(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "out", "sides.json")))
 
     def test_a_verified_release_saves_its_bake_only_files_and_two_keys_stay(self):
-        from bake import manifest
+        from bake.shared import manifest
         self.assertEqual(manifest.OUTPUTS["sides.json"][0], "bake")
         self.put(self.world, "sides.json", self.plan)
         self.put(self.world, "rock.bin", self.check)
@@ -82,7 +82,7 @@ class KeptWorld(unittest.TestCase):
         self.assertIn("sides: NOT RUN", " ".join(str(c) for c in said.call_args_list))
 
     def test_a_rule_failure_or_a_crash_is_red(self):
-        from bake import edge_pieces
+        from bake.edges import edge_pieces
         with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print"), \
                 mock.patch.object(preflight, "edge_schema", return_value=edge_pieces.SCHEMA), \
                 mock.patch.object(preflight, "world_named", return_value="the release K1"):
@@ -95,7 +95,7 @@ class KeptWorld(unittest.TestCase):
 
     def test_an_edge_table_of_another_schema_is_not_run_and_the_side_stage_never_runs(self):
         import gzip
-        from bake import edge_pieces
+        from bake.edges import edge_pieces
         copy = os.path.join(self.tmp, "world")
         with gzip.open(os.path.join(copy, "edges.json.gz"), "wt", encoding="utf-8") as handle:
             json.dump({"schema": edge_pieces.SCHEMA - 1, "edges": []}, handle)

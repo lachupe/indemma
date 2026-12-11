@@ -24,8 +24,8 @@ static func open(folder: String) -> FarLevelsWindow:
 	elif whole_ring > RING:
 		why = "its coarsest level spans %s tiles, more than %d a side" % [whole.size, RING]
 	for shape: FarLevelsFile.Level in shapes:
-		if shape.side() != shapes[0].side() or shape.passes != shapes[0].passes:
-			why = "levels of differing sides or passes"
+		if shape.side() != shapes[0].side() or shape.passes != shapes[0].passes or shape.mips != shapes[0].mips:
+			why = "levels of differing sides, passes or mips"
 	if not why.is_empty():
 		push_error("FarLevelsWindow: %s holds no far levels to draw: %s (%s)" % [folder, why, FarLevelsFile.WRITER])
 		return null
@@ -33,7 +33,7 @@ static func open(folder: String) -> FarLevelsWindow:
 	var window := FarLevelsWindow.new()
 	window.file = read
 	read.decode = not RenderingServer.has_os_feature("s3tc")
-	var blank := Image.create_empty(shapes[0].side(), shapes[0].side(), false, Image.FORMAT_RGBA8 if read.decode else FarLevelsFile.PIXELS)
+	var blank := Image.create_empty(shapes[0].side(), shapes[0].side(), true, Image.FORMAT_RGBA8 if read.decode else FarLevelsFile.PIXELS)
 	var layers: int = 0
 	var sizes: Array[int] = []
 	for level: int in range(shapes.size()):
@@ -92,6 +92,7 @@ func bind(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("far_held", held)
 	material.set_shader_parameter("far_tiles", size)
 	material.set_shader_parameter("far_shape", shape)
+	material.set_shader_parameter("far_lod_last", float(shapes[0].mips - 1))
 
 func release() -> void:
 	for each: TileRing in rings:

@@ -106,7 +106,7 @@ class Form(unittest.TestCase):
     def test_a_cut_the_side_stage_makes_is_never_an_arch(self):
         """The edge step chose the leaf's form for a square cut before the cut was made (WayOpening.fitted_leaf()): set_walls() refuses an
         arched cut, which would hang a board in an arch."""
-        from bake import way_records
+        from bake.ways import way_records
         key = "1:east|2:west"
         row = {"key": key, "faces": {"a": {"room": "1"}}, "leaf": {"kind": "plank", "size": [1.2, 2.2]}, "drawer": "way_object"}
         with self.assertRaises(ValueError):
@@ -126,7 +126,7 @@ class ModelSeat(unittest.TestCase):
     """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
     leaf's drawer by itself: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf").
     FIX.934: the model draws the way's door only where its own leaf on the face the way meets is a measured fact (tools/model_doors.py,
-    data/model_doors.json; bake/model_doors.py answers per face); elsewhere WayObject keeps the leaf. A row the edge step gave a model (an
+    data/model_doors.json; bake/room_rules/model_doors.py answers per face); elsewhere WayObject keeps the leaf. A row the edge step gave a model (an
     entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
 
     def row(self):
@@ -135,7 +135,7 @@ class ModelSeat(unittest.TestCase):
                 "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
 
     def stamp(self, row, model):
-        from bake import way_records
+        from bake.ways import way_records
         face = {"wall": "model:space:hut", "depth": 0.6}
         if model is not None:
             face["model"] = model
@@ -150,7 +150,7 @@ class ModelSeat(unittest.TestCase):
             self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
 
     def test_the_models_own_leaf_on_the_face_draws_the_door(self):
-        from bake import way_records
+        from bake.ways import way_records
         row = self.stamp(self.row(), {"file": "res://assets/x/hut.glb", "face": "front", "leaf": True})
         self.assertEqual(row["drawer"], "model:space:hut")
         self.assertEqual(row["by"]["drawer"], way_records.MODEL_LEAF_BY)
@@ -158,7 +158,7 @@ class ModelSeat(unittest.TestCase):
         self.assertEqual(door_fit.report({row["key"]: row}, {}), {row["key"]: door_fit.MODEL_DRAWN})
 
     def test_a_model_on_a_face_that_is_not_a_model_wall_is_refused(self):
-        from bake import way_records
+        from bake.ways import way_records
         row = self.row()
         with self.assertRaises(ValueError):
             way_records.set_walls({"sides": {"rows": {row["key"]: row}}}, {row["key"]: {"faces": {"a": {
@@ -174,7 +174,7 @@ class ModelFaces(unittest.TestCase):
     CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 
     def test_the_way_the_house_record_fronts_meets_the_front(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("7", "west", "9", "east", True), ("7", "south", "5", "north", False))
         faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [
             {"rooms": ["7"], "model": self.CABIN, "front": {"room": "7", "dir": "west", "to": "9", "door": True}}]})
@@ -185,7 +185,7 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
 
     def test_a_house_of_two_rooms_has_one_front_the_records(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("8", "south", "5", "north", True), ("7", "east", "8", "west", False))
         faces = model_doors.Faces({"models": {"7": self.CABIN, "8": self.CABIN}, "edges": edges, "houses": [
             {"rooms": ["7", "8"], "model": self.CABIN, "front": {"room": "7", "dir": "north", "to": "6", "door": True}}]})
@@ -196,7 +196,7 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual(faces.of("7:east|8:west", {"room": "7", "dir": "east"})["face"], "inside")
 
     def test_a_house_with_no_way_out_on_a_side_gives_no_face(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True))
         faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [{"rooms": ["7"], "model": self.CABIN}]})
         got = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
@@ -207,7 +207,7 @@ class ModelFaces(unittest.TestCase):
         world = os.path.join(ROOT, "data", "world")
         if not os.path.exists(os.path.join(world, "edges.json.gz")):
             self.skipTest("no baked world")
-        from bake import model_doors
+        from bake.room_rules import model_doors
         missing = [m for m in measure.seat_models(world) if m not in model_doors.table()]
         self.assertEqual(missing, [], "tools/model_doors.py measures every model a seat can name")
 
@@ -215,7 +215,7 @@ class ModelFaces(unittest.TestCase):
         from tools import model_doors as measure
         if not os.path.exists(os.path.join(ROOT, "assets", "props", "meshy-houses", "Small_Cabin.glb")):
             self.skipTest("no assets/")
-        from bake import model_doors
+        from bake.room_rules import model_doors
         recorded = measure.record_faces()
         for name in ("props/meshy-houses/Small_Cabin", "props/meshy-houses/Village_Timber", "props/meshy-ks2/Tower_Small_Mannish"):
             self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb"), recorded.get(name, ())), name)
@@ -235,13 +235,13 @@ class NoLeafInNothing(unittest.TestCase):
             self.h = h
 
     def test_a_course_rings_gate_cuts_the_gap_as_tall_as_its_course(self):
-        from bake import city_ring
+        from bake.side_pieces import city_ring
         self.assertEqual(city_ring.course_cut([self.P(1.1), self.P(1.6)], 2.6), {"width": 2.6, "height": 1.6, "shape": "open"})
         self.assertIsNone(city_ring.course_cut([], 2.6), "nothing stood: no seat, no opening (the way stays unowned, never a leaf in nothing)")
 
     def test_a_doors_way_is_never_the_interfaces(self):
         from unittest import mock
-        from bake import side_city
+        from bake.side_pieces import side_city
         edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
         with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
                 mock.patch.object(side_city, "city_keys", return_value=set()):
@@ -261,25 +261,26 @@ class Cut(unittest.TestCase):
            "leaf": {"kind": "thicket", "size": [1.2, 2.2]}, "drawer": "way_object"}
 
     def test_a_frame_that_sets_a_height_is_the_cut(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ent = {self.ROW["key"]: [0.0, 1.2, "gate", "", {"frame": "posts_lintel", "opening": [1.2, 2.4]}]}
         self.assertEqual(sp.cut_of(self.ROW, ent, {}, 0.6), {"width": 1.2, "height": 2.4, "shape": "square", "depth": 0.6})
 
     def test_a_gap_with_no_top_is_as_tall_as_what_stands_beside_it(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ent = {self.ROW["key"]: [0.0, 4.0, "doorway", "", {"frame": "none"}]}
         pieces = {self.ROW["key"]: [self.P(4.15), self.P(3.9), self.P(9.0, role=sorted(sp.CLOSING_OFF)[0])]}
         self.assertEqual(sp.cut_of(self.ROW, ent, pieces, 0.6), {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6})
 
     def test_no_entrance_row_no_cut(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
     def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
         """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
         flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
-        from bake import city_ring, side_pieces as sp
+        from bake.side_pieces import city_ring
+        from bake.side_pieces import side_pieces as sp
         cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
         self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
         self.assertEqual(city_ring.gate_cut({"ruined": True}, city_ring.STONE, 3.4, 1.0)["height"], city_ring.MODULE["ruin"][2])
@@ -289,7 +290,7 @@ class Cut(unittest.TestCase):
 
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
-        from bake import way_records
+        from bake.ways import way_records
         doc = {"sides": {"rows": {self.ROW["key"]: copy.deepcopy(self.ROW)}}}
         cut = {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6}
         way_records.set_walls(doc, {self.ROW["key"]: {"faces": {"a": {"wall": "kit", "depth": 0.6}}, "hinge": "a", "opening": cut}})
@@ -322,7 +323,7 @@ class Ratchet(unittest.TestCase):
 class Opening(unittest.TestCase):
     def made(self, x, y, role=0x80 | 1, edge=0):
         import numpy as np
-        from bake import side_pieces_file
+        from bake.side_pieces import side_pieces_file
         rec = np.zeros(1, side_pieces_file.RECORD)
         rec["x"], rec["y"], rec["role"], rec["edge"] = int(x / 64.0 * 65535), int(y / 64.0 * 65535), role, edge
         head = {"tile": 64.0, "tiles": [[0, 0, 0, 1, 0, 0]], "edges": ["k", "other"]}
@@ -344,7 +345,7 @@ class Opening(unittest.TestCase):
         self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset({"other"}))]}, head, rec), {})
 
     def test_the_shipped_openings_stay_under_the_ceiling(self):
-        from bake import side_pieces_file
+        from bake.side_pieces import side_pieces_file
         from bake.tools import place_walls_census
         world = os.path.join(ROOT, "data", "world")
         paths = [os.path.join(world, n) for n in ("ways.json.gz", "side_pieces.bin", "side_ways.json.gz")]

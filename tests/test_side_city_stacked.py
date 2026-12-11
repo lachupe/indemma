@@ -1,7 +1,7 @@
 """A side is not a town's outer edge where town rooms stand across it at another storey, or over its own cell (a bridge over a street)."""
 import unittest
 
-from bake import side_city
+from bake.side_pieces import side_city
 
 
 def world(rooms, stands=None):

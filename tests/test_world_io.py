@@ -1,4 +1,4 @@
-"""BAKE.3 step 1: one reader of a baked world folder (bake/world_io.py). The runs' mask and labels are the loops every reader
+"""BAKE.3 step 1: one reader of a baked world folder (bake/shared/world_io.py). The runs' mask and labels are the loops every reader
 had; the folder's files are decoded as the bake wrote them; no tool keeps its own decoder of water.bin or height.bin."""
 import json
 import os
@@ -15,12 +15,12 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import world_io  # noqa: E402
-from bake.fineio import write_fine  # noqa: E402
+from bake.shared import world_io  # noqa: E402
+from bake.shared.fineio import write_fine  # noqa: E402
 
 
 def looped(runs, shape, code=None):
-    """The readers' old loop (bake/face_kinds.py load_water(), bake/tools/landmarks.py water_labels())."""
+    """The readers' old loop (bake/planes/face_kinds.py load_water(), bake/tools/landmarks.py water_labels())."""
     labels, wet = np.zeros(shape, np.int32), np.zeros(shape, bool)
     for row, first, length, reach in runs.tolist():
         if not 0 <= row < shape[0]:
@@ -134,7 +134,7 @@ class Held(unittest.TestCase):
         folder: no open(..., "w") of a world file and no hand zstd/zlib writer of the grid in them."""
         import ast
         for rel, names in (("tools/planes_faces_stage.py", ("join_tiles", "contract")), ("tools/massifs.py", ("apply",)),
-                           ("tools/word_cliffs.py", ("apply",)), ("bake/face_kinds.py", ("run",))):
+                           ("tools/word_cliffs.py", ("apply",)), ("bake/planes/face_kinds.py", ("run",))):
             with open(os.path.join(ROOT, rel)) as handle:
                 tree = ast.parse(handle.read())
             for node in ast.walk(tree):
@@ -153,7 +153,7 @@ class OneDecoder(unittest.TestCase):
         study = ("tools/block_texts_study.py", "tools/one_place/")
         bad = []
         for rel in files:
-            if rel in ("bake/world_io.py", "bake/fineio.py") or rel.startswith(study):
+            if rel in ("bake/shared/world_io.py", "bake/shared/fineio.py") or rel.startswith(study):
                 continue
             with open(os.path.join(ROOT, rel)) as handle:
                 for number, line in enumerate(handle, 1):

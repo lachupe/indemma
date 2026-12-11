@@ -64,7 +64,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 import release_set  # noqa: E402
 
 SCHEMA = 1
@@ -196,7 +196,7 @@ def read_text(full):
 
 
 def json_of(full, default=None):
-    """A JSON input: bake.paths.read_json() (strict, ARCH.21), a .gz one through gzip; `default` where it is missing."""
+    """A JSON input: bake.shared.paths.read_json() (strict, ARCH.21), a .gz one through gzip; `default` where it is missing."""
     if not full.endswith(".gz"):
         return paths.read_json(full, missing_ok=True, default=default)
     if not os.path.exists(full):

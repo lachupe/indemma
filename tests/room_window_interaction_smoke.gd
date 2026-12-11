@@ -45,14 +45,6 @@ func escape(echo: bool = false) -> void:
 	Input.parse_input_event(event)
 	await settle(2)
 
-func canvas_layer(item: Node) -> CanvasLayer:
-	var ancestor: Node = item.get_parent()
-	while ancestor != null:
-		if ancestor is CanvasLayer:
-			return ancestor as CanvasLayer
-		ancestor = ancestor.get_parent()
-	return null
-
 func probe(parent: Node, at: Vector2, counts: Array[int], index: int) -> Button:
 	var control := Button.new()
 	control.text = "Covered control" if index < 2 else "Outside control"
@@ -107,14 +99,14 @@ func run() -> void:
 	await pointer(corner.get_global_rect().get_center())
 	hud.info.hide()
 	await settle()
-	var hidden_cleanly: bool = not details.is_visible_in_tree() and not hud.info.details_layer.visible
+	var hidden_cleanly: bool = not details.is_visible_in_tree() and not hud.info.details_host.visible
 	for grip: DockGrip in details.grips:
 		hidden_cleanly = hidden_cleanly and not grip.is_visible_in_tree() and not grip.lit() and not grip.dragging
-	check(hidden_cleanly, "hiding the room card hides its foreground Details canvas and resets every Details grip")
+	check(hidden_cleanly, "hiding the room card hides its Details window and resets every Details grip")
 	await pointer(Vector2(1200, 700))
 	hud.info.show()
 	await settle()
-	check(details.is_visible_in_tree() and hud.info.details_layer.visible
+	check(details.is_visible_in_tree() and hud.info.details_host.visible
 		and details.chosen_size.is_equal_approx(remembered) and details.size.is_equal_approx(remembered),
 		"showing the room card restores its open Details window at the remembered resize")
 	# A hidden handle must forget the hover/drag state, rather than flashing on
@@ -135,8 +127,6 @@ func run() -> void:
 	check(not isolated.dragging and not isolated.hovered and not isolated.lit(), "hiding resets captured and hovered grip state")
 	await button(start, false)
 	isolated.queue_free()
-	# Position over the transcript and its top-level resize edge. add_overlay()
-	# runs after Details opens, proving later-added popup controls stay behind it.
 	details.global_position = Vector2(100, console.position.y - 70)
 	details.size = Vector2(600, 300)
 	details.place_grips()
@@ -146,12 +136,12 @@ func run() -> void:
 	var late := Control.new()
 	late.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_overlay(late)
+	DialogStack.front(details)
 	var late_button: Button = probe(late, details.global_position + Vector2(220, 95), counts, 1)
 	var outside: Button = probe(late, Vector2(1000, 600), counts, 2)
 	await settle()
-	var layer: CanvasLayer = canvas_layer(details)
-	check(layer != null and layer.layer == RoomDetailsWindow.FOREGROUND_LAYER and layer.layer > hud.popup_layer.layer,
-		"Details and its child grips draw above ordinary HUD and later-added popup layers")
+	check(hud.popup_layer.get_child(hud.popup_layer.get_child_count() - 1) == hud.info.details_host,
+		"Details, opened over a later-added overlay, is the last item on the popup layer")
 	var backdrop := details.get_theme_stylebox("panel") as StyleBoxFlat
 	# Every window stands on the window ground, `surface_window` (FEAT.232, docs/current/ui-style.md): near opaque, so
 	# that nothing it covers reads through it.

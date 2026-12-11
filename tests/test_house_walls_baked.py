@@ -34,7 +34,7 @@ class Baked(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("houses_census", os.path.join(ROOT, "docs", "tasks", "houses", "census.py"))
         census = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(census)
-        from bake import mapxml, paths
+        from bake.shared import mapxml, paths
         found = census.run(WORLD, mapxml.default_map(), os.path.join(paths.ROOT, "data", "overlays", "found.json"))
         allowed = dict(exceptions(), **{r["rooms"][0]: r["why"] for r in rows() if r["status"] == "as it is"})
         unbaked = set(placed) - set(models)     # answered after this world was baked: its next bake draws them (a building with no answer still fails)

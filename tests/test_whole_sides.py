@@ -1,4 +1,4 @@
-"""A sentence that gives a room's sides as one face is a face on each of its closed sides (FIX.568, bake/side_facts.py whole_sides()):
+"""A sentence that gives a room's sides as one face is a face on each of its closed sides (FIX.568, bake/side_plan/side_facts.py whole_sides()):
 22650 On Top of the Huge Rock, "The sides of the rock are sheer except the western edge where descent seems possible", stored by its
 reading as one rise on side `down`, had no side fact at all, and its one open side was laid as rock. Rules over sentences.
 
@@ -9,7 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import side_facts as sf  # noqa: E402
+from bake.side_plan import side_facts as sf  # noqa: E402
 
 
 class WholeSides(unittest.TestCase):

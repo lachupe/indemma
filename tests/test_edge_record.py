@@ -1,4 +1,4 @@
-"""The barrier record per edge (FEAT.91 package 11): bake/surface_borders.py edge_keys() names an edge as the client does
+"""The barrier record per edge (FEAT.91 package 11): bake/surface/surface_borders.py edge_keys() names an edge as the client does
 (MapRoomView.edge_key(): "v:x:y:z" the line west of cell x, "h:x:y:z" the line south of cell y; side 0 west, 1 north, 2 east, 3 south), so
 the client's edge layer finds surface.json `borders.edges` by the same key from either room; edge_records() gives each a list of
 EDGE_FIELDS on a made-up context.
@@ -11,7 +11,7 @@ import types
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import surface_borders as sb  # noqa: E402
+from bake.surface import surface_borders as sb  # noqa: E402
 
 
 class EdgeRecord(unittest.TestCase):

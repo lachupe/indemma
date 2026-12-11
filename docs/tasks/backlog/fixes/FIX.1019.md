@@ -1,11 +1,14 @@
 ---
 id: "FIX.1019"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "103cc03a870b 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1019 — Ceilings on the new bake: a read rise is not drawn under the room above's cap, and ceilings hang over openings onto nothing (34285, 37246)
@@ -53,11 +56,36 @@ Run ceilings_smoke by name on the current bake (map tier); the quick gate of the
 - Class C for the 14 "a ceiling rises as its lift says" lines: the test took the cap minus the LIFTED edge, counting the lift twice (tests/ceilings_smoke.gd, the limit line). Done: the limit is cap - (edge - lift). The test has not been run again after the change (parked tier).
 - Left, not looked at: the hanging and void lines of rooms 34285 (side 1 of 34314), 37246 (side 2 of 38941, side 1 of 37217; void 37349). 34285 is the room over 38943, whose way down stands outside its room on this bake (FIX.1032), which may be the same fault.
 
+## Fix (2026-12-11, fix/1019-ceilings; no bake input: src/runtime and tests only)
+
+Run solo on the current bake (main 9e61949508) before the fix: the 14 rise lines were already green (the after-bake test fix,
+cap - (edge - lift)); the hanging and void lines stood, and two more were red: "Round 37246 / 37815 every wall reaches its risen
+ceiling" (walls 0.00 under 8.33 and 6.63).
+
+- Hanging, 34314 and 37217 (Durin's Chimney): the room is a bridge, so its rock sides are open (`none`) and the ceiling has mouths
+  there; it is out of sight, and the flat dark (RoomCeiling.mesh_for()'s unseen branch) faced no mouth. It now faces every mouth as
+  the rock and the vault do (face_side(), up FACE_OVER under the cap).
+- Hanging, 38941 side 2 (The Endless Stair, a spiral, every side open): face_side() kept or dropped a whole course of the face by its
+  middle against the way's opening, so the part of a course beside the shaft stood unfaced. It now clips each piece of the face to
+  the side's spans outside the opening.
+- Void, 37349 (Dark Tunnel): the floor falls 9 m to the north side and the ceiling follows the floor lift, 3.7 m over it; the
+  test looked up from 1 m under the room's level, above the ceiling there. height_over() now looks up from the floor under the
+  point (DrawnGround.in_room()), and meets a triangle with its edges counted in (straight_over()): a vertical probe on the seam of
+  two triangles missed both (116484 at (0, 3.5) once the probe started elsewhere).
+- Risen walls, 37253 / 37245 / 37815 / 37818 (Moria): SidePieces.wall_top() (FIX.1054) compared a piece's base, stored over its
+  tile's storey level (bake/side_frames.py), with the room's floor in the frame: in a place's storeys off 0 every piece stood
+  "above" the floor and no wall was read (top 0), so the risen ceiling's skirt was not lowered to the wall. The piece's storey is
+  now kept from its tile row (kit_storeys) and its base read in the frame.
+- Facts: rows ceiling.room_form (owner RoomCeiling.plan_for) and side.wall_top (owner SidePieces.wall_top) added.
+- Side effect, not this ticket: town_sides_smoke's "Every town lid sits on its walls" was red on main with 4 squeezed houses
+  (3898, 3917, 11532, 113256: walls 2.93 at x0.71 under a lid at 6.66); 114395 (Rivendell, storey -2) read no wall before and now
+  reads its 2.93 and joins them: FIX.710's class (a squeezed house's lid keeps the row's eave height).
+
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one look at the named rooms, then fix the cause or the check
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-11 Europe/Riga
+Commit: fix/1019-ceilings (this branch)
+Implemented: mouth faces on the flat dark and clipped at a way's opening (room_ceiling.gd), wall_top in the piece's storey (side_pieces.gd), ceilings_smoke looks up from the floor, un-parked to `map own`
+Validation: ceilings_smoke solo on the current bake green (4427 checks); upper_storey_town_smoke and place_envelope_smoke green; town_sides_smoke red as on main plus 114395 (FIX.710's class, see Fix)
+Next action: the Coordinator's gate and landing; no bake needed
+Blockers / unverified: the capture rooms not looked at in the game

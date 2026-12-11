@@ -1,6 +1,6 @@
 class_name SideKitDraw
 extends RefCounted
-## SideDraw's kit branch (FEAT.67 P2.2 S3.3 B1, B2): the kit modules the bake laid on the world's land (bake/side_kits.py: a cave's rock walls, buildings' and dressed stone walls, corner posts), drawn
+## SideDraw's kit branch (FEAT.67 P2.2 S3.3 B1, B2): the kit modules the bake laid on the world's land (bake/side_pieces/side_kits.py: a cave's rock walls, buildings' and dressed stone walls, corner posts), drawn
 ## from the header's `kits` table (SidePieces.kit_meshes, kit_looks), never from a stand-in. The bake decided and placed every module; this only draws.
 ##
 ## - A module's mesh is the kit's own file, read once by the kits' reader (CaveKit.loaded(), KitLoad); its mirrored copy (":m") is a copy of the
@@ -47,7 +47,7 @@ func _make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
 ## A unit box, its foot at 0 and its middle over the origin, in the rock of kit file `file` (its ROCK_MATERIALS surface, as material_of() reads it):
-## a plain wall of the kit's stone, sized by the piece (the table's width and height 1, depth its own; bake/side_kits.py BOX). Null where the file
+## a plain wall of the kit's stone, sized by the piece (the table's width and height 1, depth its own; bake/side_pieces/side_kits.py BOX). Null where the file
 ## is not installed.
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:

@@ -30,8 +30,8 @@ func check_order(window: MapWindow) -> void:
 	check(not window.views.has(body) or window.ladder.rung_of(body) >= RoomRung.SHELL,
 		"the step frame builds no room whole: the body's room is drawn only once its shell is laid")
 	var first_shell: String = ""
-	var props_early: Array[String] = []
-	var at_props: Dictionary[String, bool] = {}
+	var out_of_order: Array[String] = []
+	var reached: Dictionary[String, int] = {}
 	var frames: int = 0
 	var limit: int = Time.get_ticks_msec() + 60000
 	while not window.settled() and Time.get_ticks_msec() < limit:
@@ -43,17 +43,29 @@ func check_order(window: MapWindow) -> void:
 			var rung: int = window.ladder.rung_of(id)
 			if first_shell.is_empty() and rung >= RoomRung.SHELL:
 				first_shell = id
-			if rung >= RoomRung.PROPS and not at_props.has(id):
-				at_props[id] = true
-				if not window.pending.is_empty():
-					props_early.append(id)
+			if rung >= RoomRung.SHELL and rung > reached.get(id, RoomRung.NONE):
+				reached[id] = rung
+				out_of_order.append_array(nearer_unfinished(window, before, id))
 		for id: String in either_or_none(window):
 			check(false, "frame %d: room %s is drawn by both or by neither" % [frames, id])
 	check(window.settled(), "the walk's window settles in frames (%d frames)" % frames)
 	check(first_shell == body, "the body's room reaches its shell first: %s" % first_shell)
-	check(props_early.is_empty(), "rung first: no room's props are laid while a room of the window waits for its shell: %s" % [props_early])
+	check(out_of_order.is_empty(), "nearest first (ADR 0317): no room moves up a rung while a nearer room of the window is unfinished: %s" % [out_of_order.slice(0, 6)])
 	check(frames > 1, "the rooms are built over several frames, not in one: %d" % frames)
 	check(window.ladder.pieces_run > window.desired.size(), "rooms are built in pieces: %d pieces for %d rooms" % [window.ladder.pieces_run, window.desired.size()])
+
+func nearer_unfinished(window: MapWindow, before: Dictionary[String, bool], id: String) -> Array[String]:
+	var ids: Array[String] = []
+	for other: String in window.views:
+		if not before.has(other) and other != id:
+			ids.append(other)
+	ids.append(id)
+	var rings: Dictionary[String, float] = window.rings_of(ids)
+	var found: Array[String] = []
+	for other: String in ids:
+		if other != id and rings[other] < rings[id] and window.ladder.rung_of(other) < RoomRung.PROPS:
+			found.append("%s before %s" % [id, other])
+	return found
 
 func check_cancel(window: MapWindow) -> void:
 	var before: int = window.ladder.cancelled

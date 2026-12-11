@@ -233,7 +233,7 @@
   "docs/decisions/current-project-decisions.md": 1
  },
  "citations": {
-  "bake/room_reading.py": 1,
+  "bake/inputs/room_reading.py": 1,
   "src/runtime/features/console_panel.gd": 2,
   "src/runtime/hud/action_buttons.gd": 1,
   "src/runtime/hud/character_effects.gd": 1,
@@ -269,7 +269,6 @@
   "tests/status_line_smoke.gd": 1,
   "tests/test_meshy_install.py": 1,
   "tools/arrow_census.py": 1,
-  "tools/gate_results.py": 1,
   "tools/handover_check.py": 1,
   "tools/meshy/family.json": 3,
   "tools/pandora_place.py": 1,

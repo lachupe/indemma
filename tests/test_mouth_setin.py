@@ -1,4 +1,4 @@
-"""bake/mouth_setin.py and bake/mouth_choice.py grade(): a cave mouth's frame model stands set into the land round its pocket (its back
+"""bake/planes/mouth_setin.py and bake/planes/mouth_choice.py grade(): a cave mouth's frame model stands set into the land round its pocket (its back
 and both sides in the land), and the graded seat choice prefers a seat where it does (2026-11-18: 12977 W, 98938 S, the frame's side
 over the room's water; 112998 S, its back over a dip), on made-up land.
 
@@ -12,11 +12,11 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import mouth_choice  # noqa: E402
-from bake import mouth_land as ml  # noqa: E402
-from bake import mouth_relief  # noqa: E402
-from bake import mouth_setin  # noqa: E402
-from bake.grid import east_cells, north_cells  # noqa: E402
+from bake.planes import mouth_choice  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from bake.planes import mouth_relief  # noqa: E402
+from bake.planes import mouth_setin  # noqa: E402
+from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}

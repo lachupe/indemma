@@ -1,4 +1,4 @@
-"""The face angle of an unwalked side (bake/side_angle.py) and the hill face's rule (bake/abrupt_face.py angle()) (FEAT.226, the user's rule 1, 2026-11-12):
+"""The face angle of an unwalked side (bake/planes/side_angle.py) and the hill face's rule (bake/planes/abrupt_face.py angle()) (FEAT.226, the user's rule 1, 2026-11-12):
 
   - a hill face (a closed side between a hill and different land) is at least the hill's earth cliff (letter C), whatever gentler angle
     a word, a side fact or soft land gives, and whichever room stands higher;
@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import planes_faces as pf  # noqa: E402
-from bake import side_angle  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import side_angle  # noqa: E402
 
 PLAIN = {"stony": False, "ledge": None, "path_up": False}
 

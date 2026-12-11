@@ -1,58 +1,8 @@
 #!/usr/bin/env bash
-# The quick gate (2026-10-07, the user: "what can we do to reduce this time to 30 seconds?"): ALL a session runs
-# before it hands a branch over. No fast tier, no map tests, no picks of its own: tools/verifier.sh runs those on
-# main, in the background, and names the landing that broke a test.
-#
-#   tools/quick_gate.sh [--base=REV] [--no-fetch] [--no-cache] [--map=/path/to/arda.xml] [name_smoke ...]
-#   tools/quick_gate.sh --auto [--dry-run] [...]     the tests chosen from the diff (tools/gate_auto.py), see AUTO below
-#   tools/quick_gate.sh --record-main                at a clean origin/main: run the map tier and keep its result (F)
-#
-# It refuses to run (before any test) on: an unknown test name (exit 5, "no test tests/NAME.gd", said first); an unmerged
-# index or a conflict marker in the changed files (exit 1: on 2026-10-22 a gate ran 160 tests on a conflicted merge and
-# printed a near-pass). No cap on how many files a branch changes (the user, 2026-11-30: "Remove the limit"; a package's
-# branches change hundreds); --max-files is accepted and ignored. The base is taken after `git fetch origin main` (--no-fetch: offline;
-# a fetch that fails warns and goes on with the ref as last fetched).
-#
-# AUTO (docs/tasks/agent-efficiency/PLAN.md, A): --auto adds the tests tools/gate_auto.py picks from the diff to those
-# named. A change to the bake (bake/, world_bake.py, data/world/, the Godot steps' scripts) needs a bake: the gate says so and the
-# package bakes; no trial bake (the user, 2026-12-06). Docs only: no test. --dry-run (it implies --auto) prints only what it
-# would run and why.
-# Every run leaves a record for HEAD (`<git common dir>/gate-results/<sha>.json`: tools/handover_check.sh reads it).
-#
-# It checks, for the files this branch changes against its merge base with origin/main (as last fetched; --base names
-# another), committed or not, untracked files included:
-#
-#   1. every changed *.json parses;
-#   2. every GDScript file of the project compiles: tests/scripts_compile_smoke.gd, one headless Godot that loads
-#      them all (only when a .gd file or project.godot changed, or it is named);
-#   3. the Python test modules the change needs (tools/pick_tests.py --python-modules: a changed test module, those
-#      whose imports reach a changed tool, those whose code names a changed file's path, those a `# guards:` glob
-#      gives it), beside the Godot, through tools/py_tests.sh (a process per module, PYTHON_JOBS at a time); the
-#      whole of python_unittests is the verifier's;
-#   4. the test files the branch changed or added (tests/*_smoke.gd), but those of the nightly, live and parked tiers (tests/tiers.txt:
-#      checks by the clock, long full runs, a running MMapper, parked by the user; FEAT.37), and the tests named on the command line;
-#   5. the picker's ALWAYS pair (tools/pick_tests.py --always: architecture_smoke, overlay_source_smoke; they check
-#      rules over the whole tree and the shipped layers' sources, a few seconds in one Godot) when a .gd file, a .json
-#      under data/ or tests/, or project.godot changed. On 2026-10-08 a landing passed this gate and left
-#      architecture_smoke red on main;
-#   6. no *.uid file is left untracked. Godot 4.4+ writes NAME.gd.uid beside every script and shader and the
-#      project commits them: a script landed without its .uid gets another id on each machine (204 stood untracked
-#      on 2026-10-08). The gate fails and names them: `git add` them with their scripts.
-#      It also requires, for every new or renamed .gd/.gdshader against the base (tools/uid_check.py), its .uid to be
-#      tracked, importing once to generate one that is absent on disk (2026-11-28: two packages failed on a .uid no import had made).
-#
-# 2, 4 and 5 are one tests/run_all.sh --jobs=N (N = GATE_JOBS (tools/machine.sh), else min(tools/godot_slot.sh --limit, 6)): run_all keeps
-# serial/idle/xvfb/own tests to their constraints whatever N, and they go through the machine's Godot slots
-# (tools/godot_slot.sh), which bound all sessions together, and the result cache (tools/test_cache.py): a test green on the same tree is CACHED, not run; --no-cache runs it.
-#
-# In a worktree it first runs tools/worktree_setup.sh --check and, when the import cache, a pack or a native library
-# is missing, the setup once; still not ready: exit 75 and one line (S1b).
-# Exit code 0 when all of it passed, 1 when something failed, 75 when the only trouble is that no Godot slot came
-# (NOSLOT: not a failure, run it again) or the worktree is not ready, 5 for a usage error. The logs are in the folder the last line names.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-source tools/machine.sh   # the machine's settings (NICE, SCRATCH (TMPDIR), GATE_JOBS) and the shared helpers (ready_or_stop): tools/lib/machine.sh
-base="" map="" nocache=() named=() fetch=1 auto=0 dry=0 record_main=0
+source tools/machine.sh
+base="" map="" nocache=() named=() extra=() fetch=1 auto=0 dry=0 record_main=0
 for argument in "$@"; do
   case "$argument" in
     --base=*) base="${argument#--base=}" ;;
@@ -60,16 +10,20 @@ for argument in "$@"; do
     --auto) auto=1 ;;
     --dry-run) auto=1 dry=1 ;;
     --record-main) record_main=1 ;;
-    --max-files=*) ;;   # the cap is gone (2026-11-30); accepted so older callers still run
+    --add-test=*) name="${argument#--add-test=}"; extra+=("$(basename "${name%.gd}")") ;;
+    --max-files=*) ;;
     --map=*) map="$argument" ;;
     --no-cache) nocache=(--no-cache) ;;
     -*) echo "quick_gate.sh: unknown argument $argument" >&2; exit 5 ;;
     *) named+=("$(basename "${argument%.gd}")") ;;
   esac
 done
-# An unknown test name stops the gate before anything runs (it used to fail the whole gate after the others had passed).
+if (( ${#named[@]} && (record_main || ${#extra[@]}) )); then
+  echo "quick_gate: named tests cannot be combined with --record-main or --add-test" >&2
+  exit 5
+fi
 unknown=0
-for name in "${named[@]}"; do
+for name in "${named[@]}" "${extra[@]}"; do
   [[ -f "tests/${name%%@*}.gd" ]] || { echo "quick_gate: no test tests/${name%%@*}.gd (nothing was run)" >&2; unknown=1; }
 done
 (( unknown == 0 )) || exit 5
@@ -81,7 +35,7 @@ if [[ -n "$unmerged" ]]; then
   exit 1
 fi
 began=$(date +%s)
-out="${GATE_OUT_DIR:-$TMPDIR/indemma-gate-$$}"   # GATE_OUT_DIR: a caller that reads gate.json (tools/remote_gate.sh) names the folder
+out="${GATE_OUT_DIR:-$TMPDIR/indemma-gate-$$}"
 mkdir -p "$out"
 # S1b: in a worktree, the import cache, the packs and the native libraries must be there; else set up once, or stop
 # (ready_or_stop, tools/lib/machine.sh).
@@ -92,6 +46,7 @@ if [[ -z "$base" ]]; then
   fi
   base="$(git merge-base origin/main HEAD 2>/dev/null)" || { echo "quick_gate.sh: no merge base with origin/main; give --base=REV" >&2; exit 5; }
 fi
+main_base="$(git merge-base "${GATE_MAIN_REF:-origin/main}" HEAD 2>/dev/null)"
 { git diff --name-only "$base" --; git ls-files --others --exclude-standard; } | sort -u > "$out/changed.txt"
 changed_count="$(grep -c . "$out/changed.txt")"
 # A conflict marker left in a changed file (a conflicted merge that was committed or staged).
@@ -101,11 +56,11 @@ if [[ -n "$markers" ]]; then
   printf '%s\n' "$markers" | sed 's/^/quick_gate:   /' >&2
   exit 1
 fi
-if (( auto )); then
+if (( auto && (${#named[@]} == 0 || dry) )); then
   python3 tools/gate_auto.py "--files-from=$out/changed.txt" "--write=$out/auto"; auto_code=$?
   (( auto_code == 0 )) || { echo "quick_gate: FAILED: tools/gate_auto.py (above)" >&2; exit 5; }
   if (( dry )); then echo "quick_gate: dry run: nothing was run"; exit 0; fi
-  mapfile -t named < <(printf '%s\n' "${named[@]}" "$(cat "$out/auto/tests.txt")" | awk 'NF && !seen[$0]++')
+  mapfile -t extra < <(printf '%s\n' "${extra[@]}" "$(cat "$out/auto/tests.txt")" | awk 'NF && !seen[$0]++')
 fi
 gate_jobs() {
   local jobs="$GATE_JOBS"   # machine.conf or the environment; empty: from the slot limit
@@ -273,7 +228,7 @@ fi
 # 3. The Python test modules, beside the Godot; a module whose header says `# runs: godot` starts a Godot of its own, so it runs
 #    after the Godot tests, when a slot is free (it waited for one behind them and ran out of its own time).
 python_pid="" modules=()
-if [[ -s "$out/changed.txt" ]]; then
+if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
   if python3 tools/pick_tests.py --python-modules "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
     mapfile -t modules < "$out/python-modules.txt"
     kept=(); for m in "${modules[@]}"; do in_phase "$m" && kept+=("$m"); done; modules=("${kept[@]}")
@@ -306,31 +261,30 @@ if (( ${#modules[@]} )); then
   python_pid=$!
 fi
 
-# 2 and 4. The scripts' compile check and the changed and named tests, in one run.
-tests=()
-if grep -q -E '(\.gd$|^project\.godot$)' "$out/changed.txt"; then tests+=(scripts_compile_smoke); fi
-# A changed test of the nightly tier (tests/tiers.txt: timing checks, long full runs), the live tier (it needs a running
-# MMapper and its own arguments, e.g. session_live_smoke) or the parked tier (by name only; the user 2026-11-17: the room
-# editor's parked tests no longer hold a landing) only when named (FEAT.37).
+tests=("${named[@]}")
 nightly_left=()
-while read -r path; do
-  [[ "$path" == tests/*_smoke.gd && -f "$path" ]] || continue
-  name="$(basename "$path" .gd)"
-  if awk -v n="$name" '$1 == n && ($2 == "nightly" || $2 == "live" || $2 == "parked") { found = 1 } END { exit !found }' tests/tiers.txt; then
-    nightly_left+=("$name")
-  else
-    tests+=("$name")
+if (( ${#named[@]} == 0 )); then
+  if grep -q -E '(\.gd$|^project\.godot$)' "$out/changed.txt"; then tests+=(scripts_compile_smoke); fi
+  while read -r path; do
+    [[ "$path" == tests/*_smoke.gd && -f "$path" ]] || continue
+    name="$(basename "$path" .gd)"
+    if awk -v n="$name" '$1 == n && ($2 == "nightly" || $2 == "live" || $2 == "parked") { found = 1 } END { exit !found }' tests/tiers.txt; then
+      nightly_left+=("$name")
+    else
+      tests+=("$name")
+    fi
+  done < "$out/changed.txt"
+  if grep -q -E '(\.gd$|^project\.godot$|^(data|tests)/.*\.json$)' "$out/changed.txt"; then
+    while read -r name; do
+      [[ -n "$name" && -f "tests/$name.gd" ]] && tests+=("$name")
+    done < <(python3 tools/pick_tests.py --always)
   fi
-done < "$out/changed.txt"
-# 5. The ALWAYS pair.
-if grep -q -E '(\.gd$|^project\.godot$|^(data|tests)/.*\.json$)' "$out/changed.txt"; then
-  while read -r name; do
-    [[ -n "$name" && -f "tests/$name.gd" ]] && tests+=("$name")
-  done < <(python3 tools/pick_tests.py --always)
+  tests+=("${extra[@]}")
 fi
-for name in "${named[@]}"; do tests+=("$name"); done
 mapfile -t tests < <(printf '%s\n' "${tests[@]}" | awk 'NF && !seen[$0]++')
-kept=(); for t in "${tests[@]}"; do [[ -n "$t" ]] && in_phase "$t" && kept+=("$t"); done; tests=("${kept[@]}")
+if (( ${#named[@]} == 0 )); then
+  kept=(); for t in "${tests[@]}"; do in_phase "$t" && kept+=("$t"); done; tests=("${kept[@]}")
+fi
 [[ -z "$phase" ]] || echo "quick_gate: phase $phase: ${#modules[@]} Python modules, ${#tests[@]} Godot tests"
 for name in "${nightly_left[@]}"; do
   printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name is in the nightly, live or parked tier: not run unless named"
@@ -357,20 +311,16 @@ if (( ${#tests[@]} )); then
   tests_line="$(python3 tools/gate_json.py get "$out/tests/summary.json" line 2>/dev/null)"
   [[ -z "$tests_line" ]] || echo "quick_gate: tests: $tests_line"
   if (( godot_code != 0 && godot_code != 75 )); then
-    godot_real=0 godot_bake=()
+    incomplete="$(python3 tools/gate_json.py get "$out/tests/summary.json" incomplete 2>/dev/null)"
+    if [[ "$incomplete" != False || "$godot_code" != 1 ]]; then checks_bad=1; fi
     while read -r name code rest; do
       [[ -n "$name" && "$code" =~ ^-?[0-9]+$ && "$code" != 0 && "$code" != 75 ]] || continue
-      if stopped_red "$name" "$code" "$rest"; then
-        godot_real=1
-      elif waits_for_bake "${name%%@*}"; then godot_bake+=("$name"); else godot_real=1; fi
+      if stopped_red "$name" "$code" "$rest" || [[ "$name" == scripts_compile_smoke ]]; then
+        checks_bad=1
+      elif waits_for_bake "${name%%@*}"; then
+        bake_reds+=("$name")
+      fi
     done < "$out/tests/results.txt"
-    # Only when every red is the bake's: a run that broke without naming a red test stays a failure.
-    if (( ! godot_real && ${#godot_bake[@]} )); then bake_reds+=("${godot_bake[@]}"); godot_code=0; fi
-  fi
-  if (( godot_code != 0 && godot_code != 75 )); then
-    echo "quick_gate: FAILED: tests (the logs are in $out/tests; $out/run_all.log)"
-    # A script that does not compile: the engine's own lines.
-    grep -h -A 1 -E 'SCRIPT ERROR|does not compile' "$out/tests/scripts_compile_smoke.log" 2>/dev/null | head -n 20 | sed 's/^/quick_gate:   /'
   fi
 else
   echo "quick_gate: tests: none changed, none named, no script or data changed"
@@ -404,27 +354,38 @@ if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
+plan_kind=manual
+if (( ${#named[@]} )); then
+  plan_kind=named
+elif (( auto )); then
+  plan_kind="$(python3 tools/gate_json.py get "$out/auto/plan.json" kind 2>/dev/null || echo manual)"
+fi
+dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--dirty)
+results=()
+if [[ -f "$out/tests/results.txt" ]] && (( ${#tests[@]} )); then results=(--results "$out/tests/results.txt"); fi
+record="$out/record.json"
+if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base" "--named=${named[*]}" "--phase=$phase" \
+  "--status=$status" "--wall=$wall" "--line=$tests_line" "${results[@]}" "${dirty[@]}" \
+  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]}" "--checks-failed=$checks_bad" "--output=$record" > /dev/null; then
+  echo "quick_gate: FAILED: could not write the gate record; logs in $out" >&2
+  exit 1
+fi
+mapfile -t verdict < <(python3 tools/gate_json.py get "$record" status summary shared_reds red_faults)
+status="${verdict[0]}"
 gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot
 gate_bake=""; [[ -n "$needs_bake" ]] || (( ${#bake_reds[@]} )) && gate_bake=yes
 python3 -B tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
-case "$status" in
-  0) if (( ${#bake_reds[@]} )); then
-       echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"
-       echo "quick_gate: PASSED in $wall s, ${#bake_reds[@]} waiting for the bake (${bake_reds[*]}); needs a bake (the package bakes); logs in $out"
-     elif [[ -n "$needs_bake" ]]; then echo "quick_gate: PASSED in $wall s; needs a bake (the package bakes); logs in $out"
-     else echo "quick_gate: PASSED in $wall s; logs in $out"; fi ;;
-  75) echo "quick_gate: NO SLOT in $wall s (not a failure: no Godot slot came; run it again); logs in $out" ;;
-  *) echo "quick_gate: FAILED in $wall s; logs in $out" ;;
-esac | tee "$out/gate.line"
-# gate.json beside gate.line: the same verdict as fields (tools/gate_json.py; tools/remote_gate.sh reads it).
-plan_kind=manual
-[[ -f "$out/auto/plan.json" ]] && plan_kind="$(python3 tools/gate_json.py get "$out/auto/plan.json" kind 2>/dev/null || echo manual)"
-dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--dirty)
+(( ${#named[@]} == 0 )) || echo "quick_gate: named tests only (partial gate): ${named[*]}"
+[[ -z "${verdict[2]}" ]] || echo "quick_gate: shared reds at main ${main_base:0:9}: ${verdict[2]}"
+[[ -z "${verdict[3]}" ]] || echo "quick_gate: ${verdict[3]}"
+if (( status == 1 && godot_code != 0 && godot_code != 75 )); then
+  echo "quick_gate: FAILED: tests (the logs are in $out/tests; $out/run_all.log)"
+  grep -h -A 1 -E 'SCRIPT ERROR|does not compile' "$out/tests/scripts_compile_smoke.log" 2>/dev/null | head -n 20 | sed 's/^/quick_gate:   /'
+fi
+if (( status == 0 && ${#bake_reds[@]} )); then
+  echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"
+fi
+echo "quick_gate: ${verdict[1]}; logs in $out" | tee "$out/gate.line"
 python3 tools/gate_json.py gate "$out" --status="$status" --wall="$wall" --kind="$plan_kind" --tests-line="$tests_line" \
-  --changed="$changed_count" ${dirty[@]+"${dirty[@]}"} 2> "$out/gate-json.err" || true
-# The record for this commit (B reads it): the verdict, the reds, which of them main has too.
-cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
-python3 tools/gate_results.py record "--kind=$plan_kind" \
-  "--status=$status" "--line=${tests_line:+$tests_line; }$(tail -n 1 "$out/gate.line" 2>/dev/null | sed 's/^quick_gate: //; s/; logs in .*//')" --results "$out/results-all.txt" ${dirty[@]+"${dirty[@]}"} \
-  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" "--checks-failed=$checks_bad" > /dev/null 2> "$out/record.err" || true
+  --changed="$changed_count" "${dirty[@]}" 2> "$out/gate-json.err" || true
 exit "$status"

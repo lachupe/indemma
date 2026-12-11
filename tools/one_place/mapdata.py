@@ -3,8 +3,8 @@
 # diff_summary.py [RUN_DIR]: the places a found run made, from .found/. Scratch goes to build/.
 import json, pickle, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-from bake import paths as store_paths
-from bake import mapxml
+from bake.shared import paths as store_paths
+from bake.shared import mapxml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 CACHE = os.path.join(ROOT, 'build', 'one_place_map.pkl')  # scratch, gitignored
@@ -26,8 +26,8 @@ def load():
              'exits': [{'dir': ex.dir, 'to': list(ex.to), 'flags': list(ex.flags), 'door': list(ex.doorflags)}
                        for ex in m.exits]}
         rooms[r['id']] = r
-    # The overlay's keys, by their one maker's mirror (bake/keys.py overlay_keys(), FIX.915).
-    from bake import keys as room_keys
+    # The overlay's keys, by their one maker's mirror (bake/shared/keys.py overlay_keys(), FIX.915).
+    from bake.shared import keys as room_keys
     key = room_keys.overlay_keys({i: {'server': r['sid']} for i, r in rooms.items()})
     tomap = {k: i for i, k in key.items() if k}
     data = {'rooms': rooms, 'key': key, 'tomap': tomap}

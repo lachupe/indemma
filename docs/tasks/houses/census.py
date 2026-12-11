@@ -45,7 +45,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import numpy as np  # noqa: E402
 
 from bake.tools import place_walls_census as walls  # noqa: E402
-from bake import mapxml, paths, shape_checks  # noqa: E402
+from bake.shared import land_samples, mapxml, paths  # noqa: E402
 
 SLOPE = 1.0
 FOOT = 1.0
@@ -145,10 +145,10 @@ class Land:
     def __init__(self, world):
         with open(os.path.join(world, "world.json"), encoding="utf-8") as handle:
             self.box = json.load(handle)["box"]
-        self.fine = shape_checks.load_fine(world)
+        self.fine = land_samples.load_fine(world)
 
     def at(self, east, north):
-        return shape_checks.sample(self.fine, self.box, east, north)
+        return land_samples.sample(self.fine, self.box, east, north)
 
     def span(self, points):
         v = [self.at(a, b) for a, b in points]

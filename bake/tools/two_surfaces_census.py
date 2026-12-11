@@ -12,8 +12,8 @@ NOT read, out of reach of the bake's files (the game draws them): props flush wi
 (drawn at runtime from words), the game's soil skirts, the frame land under the storey cut (the client cuts and sinks it), the cave shell
 (cave_shell.bin, an instance's own rock), side_pieces, a miniature's runtime plate, a prop's base.
 
-What the client separates by a constant is modelled, so it is not counted as a fight: the world land lies LAND_UNDER under every plate
-(TerrainFacts.LAND_UNDER), a frame's land lies UNDER_ROOM under every room's floor (FrameLand.UNDER_ROOM), a deck is DECK_THICKNESS thick.
+What the client separates by a rank is modelled, so it is not counted as a fight: the world land lies surface_rank.LAND_UNDER under every
+plate, a frame's land lies on its rank under every room's floor (bake/surface_rank.py, the game's SurfaceRank), a deck is DECK_THICKNESS thick.
 The raw ties those constants clear are counted apart (`cleared`).
 
     python3 -m bake.tools.two_surfaces_census [--world=DIR] [--map=FILE] [--room=ID ...] [--gap=0.032] [--json] [--tickets]
@@ -34,10 +34,12 @@ from collections import defaultdict
 
 import numpy as np
 
-from bake import frame_land as fl
-from bake.land_codecs import DECK_THICKNESS
-from bake.paths import ROOT
-from bake.world_io import WorldFolder, runs_labels
+from bake.side_pieces import frame_land as fl
+from bake.cave_shell import shell_rock
+from bake.shared.land_codecs import DECK_THICKNESS
+from bake.shared.surface_rank import LAND_UNDER
+from bake.shared.paths import ROOT
+from bake.shared.world_io import WorldFolder, runs_labels
 
 CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "plate_vs_plate", "plate_vs_land", "plate_vs_water",
            "pad_vs_plate", "water_vs_land", "frame_water_vs_land", "frame_room_vs_water", "frame_deck_vs_water", "frame_room_vs_room")
@@ -45,10 +47,8 @@ CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "pl
 GAP = 0.032                # two float16 steps of the land at 16-32 (0.0156 each) over 0.03, tools/deck_surfaces_probe.gd's two faces; flicker_census.gd's CLEAR is 0.02 (see --gap)
 MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sliver at a seam does not read as a flicker): fewer is no hit
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
-LAND_UNDER = 0.3           # TerrainFacts.LAND_UNDER: the world's land lies this far under every plate
-UNDER_ROOM = 0.03          # FrameLand.UNDER_ROOM: a frame's land lies this far under a room's floor
-from bake.grid import CELL_UNITS as GRID
-BRIDGE_HALF = 3.5          # bake/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
+from bake.shared.grid import CELL_UNITS as GRID
+BRIDGE_HALF = 3.5          # bake/shared/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")
 DECK_KINDS = ("deck", "bridge")
 BRIDGE_WORDS = re.compile(r"\bbridge\b", re.I)
@@ -195,7 +195,7 @@ def stands_of(heights):
 
 
 def terrace_of(surface):
-    """{room: terrace index} over surface.json `terraces`: the rooms of one terrace lie side by side on ONE plate at its `level` (bake/miniature_levels.py),
+    """{room: terrace index} over surface.json `terraces`: the rooms of one terrace lie side by side on ONE plate at its `level` (bake/inputs/miniature_levels.py),
     so their surface.json plates are one surface's inputs, never two surfaces."""
     return {str(rid): n for n, t in enumerate((surface.get("terraces") or {}).get("list", ())) for rid in t.get("rooms", ())}
 
@@ -321,7 +321,7 @@ def frame_pass(hits, fid, land, rows, names, gap, decks=frozenset()):
     for rid, row in rows.items():
         if rid in in_body:
             continue
-        r = fl.lattice_rect(row)
+        r = shell_rock.lattice_rect(row)
         items.append(Item(rid, "room", r, int(row[4]) * fl.LEVEL_HEIGHT + float(row[5])))
     for item in items:
         j0, j1, i0, i1 = lat.window(item.rect)
@@ -343,7 +343,7 @@ def room_cells(map_path):
     """({(x, y): room id} of the map's storey 0 rooms, {room id: name}); both empty without a map."""
     if not map_path or not os.path.exists(map_path):
         return {}, {}
-    from bake import mapxml
+    from bake.shared import mapxml
     cells, names = {}, {}
     for r in mapxml.rooms_of(map_path):
         names[r.id] = r.name
@@ -420,7 +420,7 @@ def d_other(d, room):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     say = "two surfaces %s: %d rooms"
     return [count_bands.check("two_surfaces_deck_vs_land", counts["deck_vs_land"], say % ("deck_vs_land", counts["deck_vs_land"]))[1],
             count_bands.check("two_surfaces_deck_vs_water", counts["deck_vs_water"], say % ("deck_vs_water", counts["deck_vs_water"]))[1],
@@ -449,7 +449,7 @@ def main(argv=None):
     map_path = args.map
     if map_path is None:
         try:
-            from bake import mapxml
+            from bake.shared import mapxml
             map_path = mapxml.default_map()
         except Exception:   # noqa: BLE001  (no store here: no names, no cells)
             map_path = None

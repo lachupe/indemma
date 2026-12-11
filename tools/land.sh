@@ -9,11 +9,6 @@
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
 #     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
 #
-# THE TWO MODES (AGT.2): `--gate` runs tools/quick_gate.sh on the merge result (seconds when the merge brought nothing
-# new: the result cache) and lands only when it passes; `--no-tests` lands what was gated before and READS THE GATE RECORD
-# for the branch tip (`<git common dir>/gate-results/<sha>.json`, which quick_gate.sh wrote): no record, a failed one
-# (status other than 0) or one made on a dirty tree refuses the landing (exit 5) and names what is wanted; a diff that is
-# only text (*.md, docs/, symlinks) needs none. Both modes wait in the landing queue and need a ready worktree.
 # THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
 # needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
 # before the bake's decision when stale (it is an input of the Godot steps). `--bake-resume=DIR` continues the failed release bake kept
@@ -520,16 +515,18 @@ pick() {
   [[ -z "$suggested" ]] || note "suggested, not run (map tier; name them with --tests= to run them): $suggested"
 }
 quick_gate() {
-  local since code said
+  local since code said name
+  local -a extra=() names=()
+  IFS=, read -ra names <<< "$tests"
+  for name in "${names[@]}"; do extra+=("--add-test=$name"); done
   since="$(date +%s)"
-  tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
-  code=$?
-  (( code == 1 )) || return "$code"
-  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since")"
+  GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${extra[@]}" 9>&- || return "$?"
+  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since" "--phase=${GATE_PHASE:-}")"
   code=$?
   while IFS= read -r line; do [[ -z "$line" ]] || note "$line"; done <<< "$said"
   return "$code"
 }
+
 run_tests() {
   if (( full )); then tests/run_all.sh --tier=all --no-cache 9>&-
   elif (( gate )); then quick_gate "$1"
@@ -562,6 +559,9 @@ for round in 1 2 3; do
     note "merge conflict with $remote/main; resolve it in $PWD and run land.sh again:" >&2
     git diff --name-only --diff-filter=U >&2
     exit 3
+  fi
+  if (( bake )); then
+    python3 tools/preflight.py map-lineage 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
   rebuild_todo || exit 1
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
@@ -611,7 +611,7 @@ for round in 1 2 3; do
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from=""
       made_by="Release bake for the landing of $branch (world, store push)"
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }

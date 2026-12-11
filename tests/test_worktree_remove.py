@@ -46,9 +46,9 @@ class WorktreeRemove(unittest.TestCase):
         tmp_path = Path(self.tmp.name)
         main = tmp_path / "main"
         main.mkdir()
-        files = [TOOL, Path("bake/paths.py"), Path("bake/__init__.py")]
+        files = [TOOL, Path("bake/shared/paths.py"), Path("bake/shared/__init__.py"), Path("bake/__init__.py")]
         for path in files:
-            (main / path).parent.mkdir(exist_ok=True)
+            (main / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, main / path)
         git(main, "init", "-q")
         git(main, "add", *files)

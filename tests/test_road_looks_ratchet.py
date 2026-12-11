@@ -17,7 +17,7 @@ ROWS = ("road borders with two pavings", "crossings where one road changes")
 
 
 def map_path():
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     try:
         path = store_paths.map_path()
     except Exception:  # noqa: BLE001 -- no store here

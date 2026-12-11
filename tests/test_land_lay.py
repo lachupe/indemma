@@ -1,4 +1,4 @@
-"""bake/land_lay.py: the rooms' heights laid on the land are a function of the record they are handed, and the record holds
+"""bake/land/land_lay.py: the rooms' heights laid on the land are a function of the record they are handed, and the record holds
 nothing they do not read."""
 import copy
 import dataclasses
@@ -6,8 +6,8 @@ import pickle
 import random
 import unittest
 
-from bake import land_lay
-from bake.warp import DEM_LEFT, DEM_TOP
+from bake.land import land_lay
+from bake.land.warp import DEM_LEFT, DEM_TOP
 
 TERRAINS = ("FIELD", "FIELD", "ROAD", "WATER", "CITY", "INDOORS", "MOUNTAINS")
 STEPS = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}

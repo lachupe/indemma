@@ -1,4 +1,4 @@
-"""bake/solve_regions.py: a window's key moves only with what its window reads; the merge takes each room from its own block's window;
+"""bake/land/solve_regions.py: a window's key moves only with what its window reads; the merge takes each room from its own block's window;
 each pass of a bake keeps its windows as its own pieces, read back by the same pass of the next bake."""
 import argparse
 import os
@@ -8,9 +8,11 @@ import types
 import unittest
 from unittest import mock
 
-from bake import land_pieces, reads, solve_regions as sr, story_cache
-from bake.store import Store
-from bake.landform_field import Land
+from bake.land import solve_regions as sr
+from bake.land import land_pieces
+from bake.shared import code_ran, reads
+from bake.shared.store import Store
+from bake.land.landform_field import Land
 
 
 def room(x, y, terrain="FIELD"):
@@ -130,7 +132,7 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
 
     def keys(self, name):
         args, shifts = PASSES[name]
-        shared = {"code": "c", "args": dict(sorted(vars(args).items()), story_shifts=None), "story_shifts": shifts}
+        shared = {"args": dict(sorted(vars(args).items()), story_shifts=None), "story_shifts": shifts}
         return sr.window_keys(self.blocks, self.rooms, self.body, Land([], {}), shared)
 
     def run_pass(self, name, keys=None):
@@ -182,13 +184,30 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
             self.assertEqual(sorted(regions.solving), holding, name)
             self.assertIn(("4", "MOUNTAINS"), results[sr.block_of(self.rooms["4"])][3], name)
 
-    def test_a_pass_that_reads_a_window_back_is_not_a_record_of_the_code_it_ran(self):
+    def test_a_pass_that_reads_a_window_back_holds_the_code_its_making_ran(self):
         self.bake()
         for name in PASSES:
-            with story_cache.Recorder(self.tmp.name) as record:
+            with code_ran.step("story") as record:
                 regions, _ = self.run_pass(name)
             self.assertEqual(regions.solving, [], name)
-            self.assertTrue(record.unseen, name)
+            self.assertTrue([f for f in record.files if f.endswith("test_solve_regions.py")], name)
+
+    def test_a_window_whose_code_set_changed_is_solved_again(self):
+        self.bake()
+        with mock.patch.object(code_ran, "unchanged", return_value=False):
+            regions, _ = self.run_pass("real")
+        self.assertEqual(sorted(regions.solving), self.blocks)
+
+    def test_a_window_without_a_code_set_is_solved_again(self):
+        self.bake()
+        step = sr.step_of(PASSES["real"][0])
+        with self.store.tx() as tx:
+            for block in self.blocks:
+                piece = pickle.loads(tx.get_bytes(sr.kind_of(step), sr._name(block)))
+                piece.pop("code_set")
+                tx.put_bytes(sr.kind_of(step), sr._name(block), pickle.dumps(piece, protocol=5), step)
+        regions, _ = self.run_pass("real")
+        self.assertEqual(sorted(regions.solving), self.blocks)
 
     def test_a_pass_without_a_step_keeps_nothing(self):
         ctx = types.SimpleNamespace(rooms=self.rooms, spaces={}, spaces_source={}, recipe={})

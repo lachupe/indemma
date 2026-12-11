@@ -91,7 +91,10 @@ from the shipped far levels alone.
   (`GroundFieldWindow`); a chunk waits for its tile.
 - Far levels: 2, 8 and 32 units a texel, three passes each, shipped as BC3 tiles in four parts (ADR 0312) and held in
   rings of tiles (`FarLevelsWindow`, one array, DXT5 or RGBA8 where the renderer has no S3TC). Marsh and mountain shares
-  are the alpha of passes 0 and 1.
+  are the alpha of passes 0 and 1. Each pass ships its mip chain to mip 2, the last its 4-texel apron holds (far file
+  version 3, ADR 0312 of 2026-12-10): about 211 MB in the parts instead of 160, the far array about 21 MB of video
+  memory instead of 16; the placer reads them with `textureLod`, the level from the pixel's size against the texel,
+  clamped to the file's last mip.
 - A ring reads three consecutive levels (`slots_for()`): near levels finest first, then far levels, the placer stopping
   where one covers the point and drawing sea where none does. Where two rings meet the outer reads the inner's
   coarsest level: no seam in look.

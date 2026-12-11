@@ -7,7 +7,7 @@ sys.path[:0] = [ROOT]
 import types  # noqa: E402
 
 from bake.edges import exits  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 
 
 def way(to, flags=("EXIT",), door_flags=(), name=""):

@@ -31,7 +31,7 @@ func run() -> void:
 	var census: Dictionary = Census.measure(self, loaded["catalogue"], loaded["overlay"])
 	var counts: Dictionary = census["counts"]
 	check(int(counts["ways"]) > 0, "the map has ways in to measure")
-	# fact wayin.drawn's drawn check: what draws nothing is exactly what the bake wrote `none` for (bake/mouth_choice.py drawn_table())
+	# fact wayin.drawn's drawn check: what draws nothing is exactly what the bake wrote `none` for (bake/planes/mouth_choice.py drawn_table())
 	check((counts["undrawn_not_none"] as Array).is_empty() and (counts["none_drawn"] as Array).is_empty(),
 		"the ways that draw nothing are the bake's none rows: undrawn but worded %s; none but drawn %s" % [
 			(counts["undrawn_not_none"] as Array).slice(0, 12), (counts["none_drawn"] as Array).slice(0, 12)])

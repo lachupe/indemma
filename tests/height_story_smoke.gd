@@ -82,7 +82,7 @@ func run() -> void:
 	check_side_tables()
 	end_test(1 if failed else 0)
 
-## HeightStory.side(): its tables are data/vocab/sides.json's (bake/side_record.py writes it), and a side's record is read
+## HeightStory.side(): its tables are data/vocab/sides.json's (bake/side_plan/side_record.py writes it), and a side's record is read
 ## from the bake's nesw `sides`, `faces` and `side_facts` for the view's wnes side index.
 func check_side_tables() -> void:
 	var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/vocab/sides.json"))

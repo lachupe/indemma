@@ -2,7 +2,7 @@
 import json
 import os
 
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 
 
 def write_gz(path, data):

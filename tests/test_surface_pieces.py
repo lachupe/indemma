@@ -1,4 +1,4 @@
-"""The release surface's parts as pieces of the store (FEAT.517 B1, bake/surface_pieces.py): the tiles, the borders' relief per room, the
+"""The release surface's parts as pieces of the store (FEAT.517 B1, bake/shared/surface_pieces.py): the tiles, the borders' relief per room, the
 crags' and the blades' row bands. A part is read back only where the hash of what it reads is its piece's, so a surface made on a primed
 store is the bytes of one made on an empty store, and an edit computes again only the parts whose inputs it moved.
 
@@ -13,9 +13,10 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import surface_bake as sb, surface_pieces  # noqa: E402
-from bake.store import Store  # noqa: E402
-from bake.surface_tile import decode_tile, encode_tile  # noqa: E402
+from bake.surface import surface_bake as sb
+from bake.shared import surface_pieces  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
+from bake.surface.surface_tile import decode_tile, encode_tile  # noqa: E402
 
 BOX = {"west": 0, "east": 95, "south": 0, "north": 11}
 
@@ -85,7 +86,7 @@ class SurfacePieces(unittest.TestCase):
     def test_the_pieces_leave_nothing_on_the_context(self):
         # the run's pieces (kept bytes, digests, held cores) stay off the fork context: its snapshot (the surface's resume, the constraints
         # cache) and the next build are the same with a store or without one
-        from bake import ctx
+        from bake.shared import ctx
         sb.before_notch(sb.synthetic(BOX, rooms(), land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, None)
         plain = set(vars(ctx.fork_context()))
         surface(self.store("names"), self.dir.name, rooms())

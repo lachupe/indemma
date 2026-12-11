@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_facts import layout  # noqa: E402
+from bake.room_rules.room_facts import layout  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, table, way, world  # noqa: E402
 
 KEY = "1:up|2:down"

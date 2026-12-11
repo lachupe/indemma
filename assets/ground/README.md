@@ -31,7 +31,7 @@ constants and its table: mean colour, hue kept, bump strength):
 
 Made by `pack_ground.py` (in git beside this README): `python3 -I assets/ground/pack_ground.py assets/ground
 ../assets/downloads/ambientcg-ground-2026-10-22 ../assets/downloads/ambientcg-ground2-2026-10-22` (channels resized
-with Lanczos and merged; no other change). It prints each layer's mean colour, which `bake/cover_codecs.py` `LAYER_MEAN` holds
+with Lanczos and merged; no other change). It prints each layer's mean colour, which `bake/shared/cover_codecs.py` `LAYER_MEAN` holds
 (generated into the shaders; tests/test_cover_look.py checks it against the installed pack): the land's own grass keeps the palette's
 colour, the cover's grounds their picture's muted mean; the pictures give grain, relief and a little hue.
 
@@ -51,7 +51,7 @@ the pack the land draws its old grass and wood and warns once.
 
 ## 28 layers (FEAT.288, land cover phase 2)
 
-The array grew to 28 layers for the land cover (bake/cover_codecs.py LAYERS names them; layers 0-11 keep their places). Both
+The array grew to 28 layers for the land cover (bake/shared/cover_codecs.py LAYERS names them; layers 0-11 keep their places). Both
 pictures are 2048 x 14336: the layers in two columns, row by row (a WebP is at most 16383 px a side); the `.import`
 files say `slices/horizontal=2`, `slices/vertical=14`. Sized for the ThinkPad: 1K layers as before, about 78 MB of VRAM for
 the two arrays (BPTC with mipmaps), no reduced Compatibility set. Layer 27 is the mountains' snow (Snow006: its Displacement in the albedo's alpha, its NormalGL in the normals; PERF.62).

@@ -1,4 +1,4 @@
-"""Block B9 (FIX.444): the floor a room's words state is decided once, by the bake (bake/room_floors.py), and the game lays what the record
+"""Block B9 (FIX.444): the floor a room's words state is decided once, by the bake (bake/rooms/room_floors.py), and the game lays what the record
 says. Rules on made-up rooms, and the old terrain-gated floor choice forbidden across src/ (ratchet 0).
 
     python3 -m unittest tests.test_room_floors
@@ -10,14 +10,14 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import room_floors as RF  # noqa: E402
+from bake.rooms import room_floors as RF  # noqa: E402
 
 TABLES = {"FLOOR_KINDS": {"planks": 1, "earth": 2, "rushes": 3, "cobbles": 4, "tiles": 5, "marble": 6, "rock": 7, "sand": 8, "broken": 9}}
 SHELL = ("natural", "rough", "finished")
 
 
 def laid(floor, terrain, owner="land", hand=False, tables=TABLES):
-    return RF.decide(RF.stated_floor({"floor": floor}, terrain, True), terrain, owner, tables, hand, SHELL)
+    return RF.decide(RF.stated_floor({"floor": floor}, terrain, True), terrain, owner in SHELL, tables, hand)
 
 
 class Decide(unittest.TestCase):
@@ -48,7 +48,7 @@ class Decide(unittest.TestCase):
         self.assertEqual(laid("flagstones", "FIELD", tables={"FLOOR_KINDS": {}}), ("flagstones", "floor"))   # the paving every plate has
 
     def test_no_words_no_record(self):
-        self.assertEqual(RF.decide(RF.stated_floor({}, "FIELD", True), "FIELD", "land", TABLES), ("", ""))
+        self.assertEqual(RF.decide(RF.stated_floor({}, "FIELD", True), "FIELD", False, TABLES), ("", ""))
 
     def test_the_game_table_is_read_from_its_file(self):
         kinds = RF.game_tables()["FLOOR_KINDS"]
@@ -79,7 +79,7 @@ class NoOldFloorChoice(unittest.TestCase):
                                 found.append("%s:%d %s" % (rel, number, why))
                         if 'set_shader_parameter("floor_kind"' in line and rel not in KIND_SETTERS:
                             found.append("%s:%d a floor kind set outside RoomMaterials (the bake's record is the one decider)" % (rel, number))
-        self.assertEqual(found, [], "room_floors.json (bake/room_floors.py) decides the floor a room's words state")
+        self.assertEqual(found, [], "room_floors.json (bake/rooms/room_floors.py) decides the floor a room's words state")
 
 
 if __name__ == "__main__":

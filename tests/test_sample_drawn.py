@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import shape_checks as sc  # noqa: E402
+from bake.shared import land_samples  # noqa: E402
 
 BOX = {"west": 0, "north": 0}
 
@@ -35,16 +35,16 @@ class SampleDrawn(unittest.TestCase):
 
     def test_points_and_planes(self):
         for i, j in ((0, 0), (3, 2), (6, 6)):
-            self.assertAlmostEqual(sc.sample_drawn(self.fine, None, BOX, *point(i, j)), float(self.fine[j, i]), places=5)
+            self.assertAlmostEqual(land_samples.sample_drawn(self.fine, None, BOX, *point(i, j)), float(self.fine[j, i]), places=5)
         # on a plane, the triangles are the bilinear patch
         e, n = inside(1, 1, 0.3, 0.6)
-        self.assertAlmostEqual(sc.sample_drawn(self.fine, None, BOX, e, n), sc.sample(self.fine, BOX, e, n), places=5)
+        self.assertAlmostEqual(land_samples.sample_drawn(self.fine, None, BOX, e, n), land_samples.sample(self.fine, BOX, e, n), places=5)
 
     def test_triangles_not_bilinear(self):
         # quad (4, 4) is even: cut north-west to south-east, so its middle is the mean of h00 and h11, not of all four
         e, n = inside(4, 4, 0.5, 0.5)
-        self.assertAlmostEqual(sc.sample_drawn(self.fine, None, BOX, e, n), (4.0 + 7.0) / 2.0, places=5)
-        self.assertAlmostEqual(sc.sample(self.fine, BOX, e, n), (4.0 + 5.0 + 4.0 + 7.0) / 4.0, places=5)
+        self.assertAlmostEqual(land_samples.sample_drawn(self.fine, None, BOX, e, n), (4.0 + 7.0) / 2.0, places=5)
+        self.assertAlmostEqual(land_samples.sample(self.fine, BOX, e, n), (4.0 + 5.0 + 4.0 + 7.0) / 4.0, places=5)
 
     def test_a_cut_across_the_quad_reads_its_side(self):
         cuts = np.zeros((8, 8), np.uint8)
@@ -52,12 +52,12 @@ class SampleDrawn(unittest.TestCase):
         # crossed at (3 + 0.5) / 8 of the way east
         cuts[3, 2] = 1 | (3 << 2)
         cuts[4, 2] = 1 | (3 << 2)
-        west = sc.sample_drawn(self.fine, cuts, BOX, *inside(2, 3, 0.2, 0.5))
-        east = sc.sample_drawn(self.fine, cuts, BOX, *inside(2, 3, 0.8, 0.5))
+        west = land_samples.sample_drawn(self.fine, cuts, BOX, *inside(2, 3, 0.2, 0.5))
+        east = land_samples.sample_drawn(self.fine, cuts, BOX, *inside(2, 3, 0.8, 0.5))
         self.assertAlmostEqual(west, 2.0, places=5)
         self.assertAlmostEqual(east, 3.0, places=5)
         # the bilinear patch reads across the cut
-        self.assertAlmostEqual(sc.sample(self.fine, BOX, *inside(2, 3, 0.2, 0.5)), 2.2, places=5)
+        self.assertAlmostEqual(land_samples.sample(self.fine, BOX, *inside(2, 3, 0.2, 0.5)), 2.2, places=5)
 
 
 if __name__ == "__main__":

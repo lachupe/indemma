@@ -5,7 +5,7 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of any room under a roof or rock (bake/sky.py; tools/props_bake.py).
+out of any room under a roof or rock (bake/inputs/sky.py; tools/props_bake.py).
 """
 # reads: world
 import gzip
@@ -19,9 +19,9 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_skies as rs  # noqa: E402
 import props_bake as rp  # noqa: E402
 sys.path.insert(0, ROOT)
-from bake import paths as store_paths  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_skies.json')
 
@@ -185,7 +185,7 @@ class SkyHeld(unittest.TestCase):
 
 class TreesUnderARoof(unittest.TestCase):
     def test_guard(self):
-        """No tree in the baked props of any room whose sky (bake/sky.py, the found layer's record of SkyRule) is a roof
+        """No tree in the baked props of any room whose sky (bake/inputs/sky.py, the found layer's record of SkyRule) is a roof
         or rock. A room the terrain alone would roof but the rule leaves open (an orchard MMapper types INDOORS) may grow one."""
         self.assertIn('tree', rp.UNDER_A_ROOF_NOT)
         try:
