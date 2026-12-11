@@ -872,3 +872,4 @@ window_front_smoke fast
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
+dialog_transcript_smoke fast
