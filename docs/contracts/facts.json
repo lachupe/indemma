@@ -5049,12 +5049,8 @@
     {
      "pattern": "^\\s*(const\\s+|static\\s+var\\s+|var\\s+)?(WALL_KIT|WALL_NATURAL|WALL_CANOPY|WALL_OPEN|SEAM_AT|SEAM_HALF|SEAM_DEPTH|EMERGE_CLIMB|EMERGE_WALK|LONGEST_STEP|TOP_GAP|OPENING_MARGIN|WAY_STEP|WAY_MOST|DECK_WIDTH|HOLE_RIM|WINDING_STEPS|LADDER_LEAN|MODEL_WIDEST|STAIR_MOST|PATH_GRADE|LEDGE_INTO|FLAT_CLIMB|WINDING_RADIUS|WALK_DOWN_START|DECK_HALF|BRIDGE_HALF|ABUT_HALF|ABUTMENT_HALF)\\s*(:\\s*\\w+\\s*)?:?=\\s*-?[\\d.]",
      "allow": [],
-     "known": [
-      "bake/planes/planes_faces.py",
-      "bake/shared/surface_recipe.py",
-      "bake/tools/two_surfaces_census.py"
-     ],
-     "removed_by": "FEAT.586 ways port (the land stages' half deck read from bake/shared/way_shape.py once the land port keys its stages on the table)"
+     "known": [],
+     "removed_by": "FEAT.586 ways port W2 (the land stages read the half deck from bake/shared/way_shape.py)"
     },
     {
      "pattern": "(?<![\\w.\\[-])(?!(?:0|1|2)(?:\\.0)?\\b|0\\.5\\b)\\d+(?:\\.\\d+)?\\b",

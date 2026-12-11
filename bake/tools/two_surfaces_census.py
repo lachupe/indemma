@@ -38,6 +38,7 @@ from bake.side_pieces import frame_land as fl
 from bake.cave_shell import shell_rock
 from bake.shared.land_codecs import DECK_THICKNESS
 from bake.shared.surface_rank import LAND_UNDER
+from bake.shared.surface_recipe import BRIDGE_HALF
 from bake.shared.paths import ROOT
 from bake.shared.world_io import WorldFolder, runs_labels
 
@@ -48,7 +49,6 @@ GAP = 0.032                # two float16 steps of the land at 16-32 (0.0156 each
 MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sliver at a seam does not read as a flicker): fewer is no hit
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
 from bake.shared.grid import CELL_UNITS as GRID
-BRIDGE_HALF = 3.5          # bake/shared/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")
 DECK_KINDS = ("deck", "bridge")
 BRIDGE_WORDS = re.compile(r"\bbridge\b", re.I)
