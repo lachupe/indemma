@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1340"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -120,3 +120,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: folded into MAPEDIT.1140 (one relayout ticket, FIX.791); the full-cell request for 112027 is carried there.
