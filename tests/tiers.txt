@@ -877,3 +877,7 @@ kit_warmer_smoke fast
 arrow_way_smoke fast
 held_floor_land_smoke fast
 riding_eye_smoke fast
+lost_ceiling_smoke fast
+one_building_map_smoke map
+one_building_smoke fast
+roof_dome_smoke fast
