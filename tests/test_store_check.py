@@ -764,11 +764,15 @@ class Packs(StoreRepo):
         with b.here():
             self.assertIn('props', store_check.load_placed(b.root), 'the first pull recorded what it placed')
             rep = store_check.report(b.root)
-        self.assertTrue(any('dropped are still here' in n for n in rep['notes']), rep['notes'])
+        self.assertTrue(any(self.PNG in d for d in rep['dropped']), rep['dropped'])
+        self.assertFalse(rep['ok'], 'a file the current packs dropped makes the checkout stale: sync_checkout pulls')
         self.assertNotIn(self.PNG, rep['extra'].get('pack props', []), 'not "new here": push would send it back')
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         self.assertIn('took away 1 files the packs\' new versions dropped', out)
+        with b.here():
+            after = store_check.report(b.root)
+        self.assertEqual((after['dropped'], after['ok']), ([], True), after['notes'])
         self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)))
         self.assertTrue(os.path.exists(os.path.join(b.root, 'assets/props/kit/rock.glb')))
         kept = self.kept(b)
