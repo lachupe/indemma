@@ -509,6 +509,14 @@ func matched_checks(room: String, evidence: String) -> void:
 	check(item_index(app.room_context, "Look in") < 0, "the explorer's menu shows none either")
 	app.room_context.hide()
 
+	var saved_facing: Vector3 = app.body_facing
+	var authored_spot: Vector3 = prop.global_position
+	var viewer: Vector3 = app.walker.player_spot(room, app.body_came_from)
+	var towards: Vector3 = authored_spot - viewer
+	towards.y = 0.0
+	check(towards.length() >= ContainerView.AT_FEET, "the player starts clear of the authored chest")
+	var facing_chest: Vector3 = towards.normalized()
+	app.body_facing = facing_chest
 	feed(room, [chest(0, TORCH_LINE, null, {}), chest(1, CHEST_LINE, "chest", {"open": true})])
 	await settle()
 	check(view.shown.size() == 1 and bool(view.shown[0]["matched"]) and view.shown[0]["node"] == prop,
@@ -517,28 +525,25 @@ func matched_checks(room: String, evidence: String) -> void:
 		"marked observed on its node, with its place in MUME's list")
 	check(view.get_node("Observed").get_child_count() == 1, "nothing is stood beside it but its ring")
 	check(prop.get_node_or_null("OpenChest") != null, "known open, it is shown open")
-	var sight: Array[Vector3] = view._viewpoint(built)
-	var moved: bool = not prop.transform.is_equal_approx(placed)
-	print("the words' chest was %s" % ("stood ahead of the player" if moved else "already in view"))
-	check(not ContainerView.behind(sight[0], sight[1], built.to_local(prop.global_position)),
+	check(prop.transform.is_equal_approx(placed), "facing the listed chest, it stays where the words put it")
+	viewer = app.walker.player_spot(room, app.body_came_from)
+	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position),
 		"it does not stand behind the player")
-	var saved_facing: Vector3 = app.body_facing
-	var towards: Vector3 = built.to_local(prop.global_position) - sight[0]
-	towards.y = 0.0
-	app.body_facing = built.global_basis * (-towards.normalized() if towards.length() > 0.01 else Vector3(0, 0, 1))
+	app.body_facing = -facing_chest
+	check(ContainerView.behind(viewer, app.body_facing, authored_spot), "after turning away, the authored spot is behind the player")
 	view.refresh()
-	sight = view._viewpoint(built)
+	viewer = app.walker.player_spot(room, app.body_came_from)
 	check(not prop.transform.is_equal_approx(placed), "turned away from the words' chest, the player finds it stood ahead")
-	check(not ContainerView.behind(sight[0], sight[1], built.to_local(prop.global_position)), "no longer behind them")
+	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position), "no longer behind them")
 	check(prop.get_node_or_null("OpenChest") != null and view.shown[0]["node"] == prop, "still the same chest, still open")
 	var authored := Node3D.new()
 	authored.transform = placed
 	check(OverlayEditor.placement_of(prop) == OverlayEditor.placement_of(authored),
 		"and the editor takes it for where it was authored")
 	authored.free()
-	app.body_facing = saved_facing
+	app.body_facing = facing_chest
 	view.refresh()
-	check(prop.transform.is_equal_approx(placed) or moved, "facing it again, it is back where the words put it")
+	check(prop.transform.is_equal_approx(placed), "facing it again, it is back where the words put it")
 	check(not view.context_items(aim(prop), room).is_empty(), "and it has the menu's items")
 	check(str(app.overlay.room_items(app.catalogue, room).filter(func(item: Dictionary) -> bool: return item.has("observed"))) == "[]",
 		"the overlay's items know nothing of it")
@@ -546,6 +551,7 @@ func matched_checks(room: String, evidence: String) -> void:
 	await settle()
 	check(not prop.has_meta("observed") and prop.get_node_or_null("OpenChest") == null and prop.get_child_count() == pieces
 		and prop.transform.is_equal_approx(placed), "once it is not listed the prop is as the words built it, where they put it")
+	app.body_facing = saved_facing
 
 func forget_checks() -> void:
 	feed(app.body_view.body_room, [chest(0, CHEST_LINE, "chest", {})])

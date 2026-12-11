@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/1021-codex"
+stage_note: "Round 2 is uncommitted. The current-bake containers smoke passed all 146 checks."
 ---
 
 # FIX.1021 — A hand prop written into the live overlay never reaches the drawn room once baked looks are held
@@ -51,7 +54,7 @@ Done: tests/containers_smoke.gd on fix/after-bake-faults. Left: un-park it in te
 
 ## Handoff / resume
 
-Updated 2026-12-11. Changes are uncommitted on `fix/1021-codex`.
+Updated 2026-12-11. Round 1 is in WIP commit `fa831930f0` on `fix/1021-codex`.
 
 This was a stale fixture. `overlay.merged` belongs to `bake/layout/overlay_merge.gd:merge_layer`.
 The matched case saves the hand prop in a fixture layer, bakes the two-room map through `BakedFixture`,
@@ -64,5 +67,13 @@ run. The smoke's header and `tests/tiers.txt` are back in the `map` tier.
 evidence and placement in the baked look, and left the hand prop out of the control variant.
 GDScript lint, the tier check, and `git diff --check` passed.
 
-Godot verification is pending. Run `tests/run_all.sh --no-cache --no-shared containers_smoke`
-against the current bake, then run `tools/quick_gate.sh`.
+Round 1 passed the matched-fixture check on the current bake. The sole failure among 143 checks
+was the turn. The test aimed away from the chest's temporary position after listing. `ContainerView.refresh()`
+restores the chest's authored transform in `clear_shown()` before testing whether it is behind the
+player. The test therefore turned away from a different position than the one the refresh tests.
+
+Round 2 sets the initial facing from the authored chest and checks that the player starts clear of
+it. The test turns away from that same spot, checks that the spot is behind the player, and verifies
+that refresh moves the same open chest ahead. Facing the chest again must restore the exact authored
+placement. `tests/run_all.sh --no-cache --no-shared containers_smoke` passed all 146 checks on the
+current bake.
