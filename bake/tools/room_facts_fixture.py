@@ -77,7 +77,7 @@ def write_edges(given, folder):
 
 
 def finish_ways(folder):
-    way_records.take_in(folder, say=lambda _m: None)
+    way_records.take_in(folder, way_records.path_in(folder), say=lambda _m: None)
     doc = way_records.read(way_records.path_in(folder))
     table = pw.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
     answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(doc), {e["key"]: e for e in table["edges"]})

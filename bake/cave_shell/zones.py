@@ -56,10 +56,10 @@ def largest_piece(cells):
     return best
 
 
-def rows_of(f):
-    """{room id: play_zones.cave_row()} for the storey's shell rooms."""
+def rows_of(f, members=None):
+    """{room id: play_zones.cave_row()} for the storey's shell rooms, or for `members` of them."""
     out = {}
-    for r in f.members:
+    for r in f.members if members is None else members:
         if r.wet:
             continue
         found = floor_mask(f, r)
