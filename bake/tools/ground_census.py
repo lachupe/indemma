@@ -314,12 +314,12 @@ def read_plates(folder):
 
 
 def read_wet(folder, fine):
-    """Bool of the fine grid: the points under the water's sheet (bake/shape_checks.py water_surface()), or None without water files."""
-    from bake import shape_checks as sc
+    """Bool of the fine grid: the points under the water's sheet (bake/planes/walked_surface.py water_surface()), or None without water files."""
+    from bake.planes.walked_surface import water_surface
     from bake.shared.world_io import as_folder
     try:
         f = fine.astype(np.float32)
-        return sc.water_surface(as_folder(folder), f) > f + 0.05
+        return water_surface(as_folder(folder), f) > f + 0.05
     except (FileNotFoundError, KeyError):
         return None
 
