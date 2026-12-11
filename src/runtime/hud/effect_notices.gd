@@ -38,6 +38,7 @@ signal alerted
 var affects: CharAffects
 var icons: HudIcons
 var needs: CharNeeds
+var moments: CharMoments
 ## For fight_in_room(); none (a test) is never in a fight.
 var gate: SessionGate
 ## Says an alert's words beside the player's frame (HighlightNotice); none: the alert is a critical line here.
@@ -119,23 +120,30 @@ func on_need(key: String, on: bool) -> void:
 			tell(name_of, MessagePlaces.GOT if on else MessagePlaces.LOST)
 			return
 
-## The moment `phase` of the effect `key`, said where the place table puts it.
-func tell(key: String, phase: String) -> void:
+func follow_moments(source: CharMoments) -> void:
+	if moments != null and moments.happened.is_connected(on_moment):
+		moments.happened.disconnect(on_moment)
+	moments = source
+	if moments != null:
+		moments.happened.connect(on_moment)
+
+func on_moment(key: String, phase: String, words: String, at: float) -> void:
+	tell(key, phase, words, at)
+
+func tell(key: String, phase: String, words: String = "", at: float = -1.0) -> void:
 	var places: MessagePlaces = affects.places if affects != null else null
 	if places == null:
 		return
 	var place: String = places.place_of(key, phase)
 	if place == MessagePlaces.ALERT and alert.is_valid():
-		alert.call(words_of({"name": key, "verb": VERBS.get(phase, phase), "count": 1}))
+		alert.call(words_of({"name": key, "verb": VERBS.get(phase, phase), "count": 1, "words": words}))
 	elif place == MessagePlaces.CHANGE or place == MessagePlaces.ALERT:
-		add(key, VERBS.get(phase, phase), places.critical(key, phase))
+		add(key, VERBS.get(phase, phase), places.critical(key, phase), words, at)
 
 func in_fight() -> bool:
 	return gate != null and gate.fight_in_room()
 
-## A notice line: `verb` "gained", "refreshed" or "lost" of the effect `key`. The same effect and verb join one line;
-## in a fight any line of the effect does, saying the newest verb.
-func add(key: String, verb: String, critical: bool = false) -> void:
+func add(key: String, verb: String, critical: bool = false, words: String = "", at: float = -1.0) -> void:
 	if critical:
 		alerted.emit()
 	var fighting: bool = in_fight()
@@ -145,18 +153,20 @@ func add(key: String, verb: String, critical: bool = false) -> void:
 			line["verb"] = verb
 			line["critical"] = bool(line["critical"]) or critical
 			line["born"] = _clock
+			line["words"] = words
+			line["at"] = at
 			queue_redraw()
 			set_process(true)
 			return
-	lines.append({"name": key, "verb": verb, "critical": critical, "born": _clock, "count": 1})
+	lines.append({"name": key, "verb": verb, "critical": critical, "born": _clock, "count": 1, "words": words, "at": at})
 	while lines.size() > MOST:
 		lines.pop_front()
 	queue_redraw()
 	set_process(true)
 
-## The words of a line: "Shield lost", "Strength refreshed ×2".
 static func words_of(line: Dictionary) -> String:
-	var text: String = "%s %s" % [str(line["name"]).capitalize(), line["verb"]]
+	var said: String = str(line.get("words", ""))
+	var text: String = said if not said.is_empty() else "%s %s" % [str(line["name"]).capitalize(), line["verb"]]
 	return text if int(line.get("count", 1)) <= 1 else "%s ×%d" % [text, int(line["count"])]
 
 func lifetime_of(line: Dictionary) -> float:
@@ -224,10 +234,13 @@ func line_at(point: Vector2) -> int:
 		y -= row
 	return -1
 
-## The effect's tooltip for the notice under the pointer (CharAffects.tooltip_of()); "" over nothing.
 func _get_tooltip(at_position: Vector2) -> String:
 	var index: int = line_at(at_position)
-	if index < 0 or affects == null:
+	if index < 0:
+		return ""
+	if float(lines[index].get("at", -1.0)) >= 0.0:
+		return "%s\n%s" % [words_of(lines[index]), ConsolePanel.clock_text(float(lines[index]["at"]))]
+	if affects == null:
 		return ""
 	var name_of: String = str(lines[index]["name"])
 	var entry: Dictionary = {}
