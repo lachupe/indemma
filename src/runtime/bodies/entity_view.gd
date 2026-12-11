@@ -732,6 +732,8 @@ func rebody(appearance: Dictionary, title: String) -> void:
 ## again, and it is put back in the saddle rather than left standing while its mount walks on).
 signal saddle_wanted
 
+signal placed
+
 ## Takes MUME's position word. Applied once the figure stops if it is walking, and through the
 ## transition between the two where the model has one: sitting down, standing up, getting off
 ## the floor.
@@ -971,9 +973,6 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 			motion.tween_method(_travel, previous, point, duration * segment_length / length)
 		previous = point
 
-## One step of a move (move_path()): the figure goes to `point` and its riders with it. Tweens are
-## stepped after every node's _process, so a rider left to follow in its own (follow_mount()) sat
-## where the mount stood a frame before: at a walk and 30 frames a second, 0.16 off the saddle.
 func _travel(point: Vector3) -> void:
 	if ground_under.is_valid():
 		point.y = TypedRead.num_of(ground_under.call(point))
@@ -1001,7 +1000,6 @@ func _turn(yaw: float) -> void:
 	rotation.y = yaw
 	_carry()
 
-## Sets whoever rides this figure on its saddle where it now is.
 func _carry() -> void:
 	for rider: Variant in saddle.riders:
 		if not is_instance_valid(rider):
@@ -1009,6 +1007,7 @@ func _carry() -> void:
 		var rider_view: EntityView = rider
 		if rider_view.saddle.mount == self:
 			rider_view.saddle.follow_mount()
+	placed.emit()
 
 ## The one end of a walk, however it ends: walked to its end (the tween's finished), cut by the next move, a snap, a
 ## zero-length move, a fall, the figure seated on a mount, taken away or dying on its way out. The tween goes and the

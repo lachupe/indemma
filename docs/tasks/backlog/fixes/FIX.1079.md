@@ -36,11 +36,22 @@ New smoke; quick_gate.
 
 Filed from the user's report above.
 
+Cause (2026-12-11): rider and mount were already one motion (a rider's moves go to its mount, whose steps seat the
+rider, EntityView._carry() -> BodySaddle.follow_mount()). The split was the first-person eye: FirstPersonView eased
+the camera towards the rider's eyes (FOLLOW = 18, an exponential follow) and read the rider in its own _process,
+before the SceneTree steps the move tweens. At a step's pace the eye trailed the rider by up to 2.86 units; the rider's
+body is hidden in first person and the horse is drawn, so the horse ran ahead. Notes: riding1079-notes.md among the storage scratch hunt notes.
+
+Fix: EntityView signals `placed` from _carry() and a rider from follow_mount(); FirstPersonView.follow() sets the
+eye at eye_of(target) on that signal and each frame. The eased follow (FOLLOW, SNAP_DISTANCE) is deleted. Facts rows
+figure.saddle_seat and view.first_person_eye.
+
 ## Handoff / resume
 
 Updated: 2026-12-11 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: find the cause
-Blockers / unverified: none
+Commit: this branch (fix/fps-riding)
+Implemented: eye set with the rider, no easing; facts rows; tests/riding_eye_smoke.gd (fast tier)
+Validation: riding_eye_smoke red on main (eye 2.861 off, saddle 2.861 ahead), green on the branch (eye 0.000,
+saddle 0.007, seat 0.011); eye_height, exit_lines, bed_stingers, spammed_moves_gait smokes green; quick_gate on the last commit
+Next action: land; look in first person while riding
+Blockers / unverified: not seen live; the eye now jumps with a snap across a door (it eased before)
