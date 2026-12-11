@@ -1,4 +1,4 @@
-# 0318 — Standing still the view fills faster, and the arrival's models are read first
+# 0325 — Standing still the view fills faster, and the arrival's models are read first
 Status: accepted
 Date: 2026-12-11   Decided by: the user
 Tags: perf, streaming, rooms   Tickets: PERF.95
