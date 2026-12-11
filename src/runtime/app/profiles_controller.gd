@@ -363,9 +363,9 @@ func record_observed(profile: Dictionary, facts: Dictionary) -> void:
 		var value: String = TypedRead.text(facts, field)
 		if not value.is_empty():
 			observed[field] = value
-	var level_seen: Variant = facts.get("level")
-	if (level_seen is int or level_seen is float) and int(level_seen) > 0:
-		observed["level"] = int(level_seen)
+	var level_seen: int = TypedRead.int_val(facts.get("level"))
+	if level_seen > 0:
+		observed["level"] = level_seen
 	if observed != previous:
 		ports.session.profiles().set_field_now(profile, "observed", observed)
 
