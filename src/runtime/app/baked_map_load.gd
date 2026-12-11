@@ -42,13 +42,13 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	var counter: Callable = Callable()
 	if progress != null:
 		counter = func(read: int) -> void: progress.count("map", read)
-	if not catalogue.load_map(map_path, counter, FanOut.may_fan_out()):
-		return _failed(loaded, progress, "map", catalogue.error)
-	WayRecords.mark_laid(catalogue)
+	var parsed: String = BakedWorld.parse(catalogue, map_path, counter)
+	if not parsed.is_empty():
+		return _failed(loaded, progress, "map", parsed)
 	loaded.layout = catalogue.layout
 	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	at = _begin(progress, "overlay")
-	var baked_overlay: String = OverlayCompiled.fill(loaded.overlay, catalogue, OverlayCompiled.read(catalogue.bake_folder))
+	var baked_overlay: String = BakedWorld.read_overlay(loaded.overlay, catalogue)
 	if not baked_overlay.is_empty():
 		return _failed(loaded, progress, "overlay", baked_overlay)
 	_end(loaded, progress, "overlay", "overlay_ms", at, {"done": loaded.overlay.sources.size(), "warnings": loaded.overlay.warnings.size()})
@@ -68,15 +68,13 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		if not refused.is_empty():
 			return _failed(loaded, progress, "land", refused)
 	at = _begin(progress, "layout")
+	var why: String = BakedWorld.lay(catalogue, loaded.overlay, surface)
+	if why.is_empty():
+		why = BakedEdges.of(catalogue).refused
+	if not why.is_empty():
+		return _failed(loaded, progress, "layout", why)
 	if surface.loaded and surface.fits(catalogue):
-		LandRead.take_land(loaded.layout, surface.height_at)
 		SettledLand.settle(loaded.layout, surface)
-	var why: String = BakedLayout.fill(catalogue, BakedLayout.open(catalogue.bake_folder))
-	var refusals: Array[String] = [why, BakedRooms.of(catalogue).refused, BakedEdges.of(catalogue).refused]
-	loaded.overlay.looks = BakedRooms.looks(catalogue)
-	for refusal: String in refusals:
-		if not refusal.is_empty():
-			return _failed(loaded, progress, "layout", refusal)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})
 	if opts.ground_prep.is_valid():
 		at = _begin(progress, "ground")

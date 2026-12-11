@@ -16,7 +16,7 @@ static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 	var boxes: Array[Rect2] = []
 	var route: PackedVector3Array = anchor.get("ground_route", PackedVector3Array())
 	var half: float = Grid.SIZE * 0.5 + 1.0
-	var wide: float = (WayShape.MODEL_WIDEST if (anchor.get("ground_way", {}) as Dictionary).has("model") else WayShape.WIDTH) * 0.5 + WAY_KEPT
+	var wide: float = (WayShape.model_widest() if (anchor.get("ground_way", {}) as Dictionary).has("model") else WayShape.width()) * 0.5 + WAY_KEPT
 	for i: int in range(route.size() - 1):
 		var a := Vector2(route[i].x, route[i].z)
 		var b := Vector2(route[i + 1].x, route[i + 1].z)
@@ -52,7 +52,7 @@ static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2])
 	return best if best_distance < INF or plate.is_empty() else clear_of_ways(stand, {}, kept)
 
 static func hole_rect(anchor: Dictionary) -> Rect2:
-	return WayShape.turned_rect(WayShape.hole(anchor) if anchor.has("way") else WayShape.HOLE, WayShape.point(anchor), WayShape.exit_turn("down", anchor))
+	return WayShape.turned_rect(WayShape.hole(anchor) if anchor.has("way") else WayShape.default_hole(), WayShape.point(anchor), WayShape.exit_turn("down", anchor))
 
 static func phrase_at(words: PackedStringArray, phrase: PackedStringArray) -> int:
 	if phrase.is_empty() or phrase.size() > words.size():
@@ -244,7 +244,7 @@ static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, v
 		layout: MapLayout, spiral: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
 	for direction: String in vertical_exits:
-		if not WayShape.EXITS.has(direction) or not ways.has(direction):
+		if WayShape.exit_place(direction).is_empty() or not ways.has(direction):
 			continue
 		result["exit:" + direction] = (ways[direction] as Dictionary).duplicate(true)
 	var plate: Dictionary = {}

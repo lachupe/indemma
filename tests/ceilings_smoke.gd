@@ -464,7 +464,7 @@ func run() -> void:
 				near.queue_free()
 				await process_frame
 				var shells: Variant = world.get_meta(&"cave_shells")
-				world.set_meta(&"cave_shells", CaveShellFile.new())
+				world.set_meta(&"cave_shells", TileStore.new())
 				near = MapWindow.new()
 				near.radius = 4
 				root.add_child(near)

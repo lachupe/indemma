@@ -672,7 +672,7 @@ static func bridge_rows(found: Dictionary, catalogue: MapCatalogue, view: MapRoo
 				var look: String = str(child.get_meta(ObjectBridges.LOOK_META))
 				add(found, "Bridge look", "%s%s, %.1f wide" % [look if not look.is_empty() else "planks",
 					" (stand-in, a model to make)" if look in ObjectBridges.PLACEHOLDERS else "",
-					float(child.get_meta(ObjectBridges.WIDTH_META, ObjectBridges.DECK_WIDTH))], "built view")
+					float(child.get_meta(ObjectBridges.WIDTH_META, WayShape.deck_width()))], "built view")
 
 static func ways(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Ways", true)
@@ -691,7 +691,7 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				add(found, "Arrow " + str(jump["direction"]), "to %s%s" % [str(jump["to"]), " (fall)" if bool(jump.get("fall", false)) else ""],
 					"ExitLines", "the rooms do not touch where the layout stands them, so the exit is drawn as an arrow")
 	if sources.overlay != null:
-		var roads: Dictionary = KnownExits.roads(catalogue, id)
+		var roads: Dictionary = KnownWays.roads(catalogue, id, DiscoveryPolicy.of(catalogue))
 		for direction: Variant in roads:
 			add(found, "Road " + str(direction), roads[direction], "MapPresentation.roads")
 		for side: int in range(4):

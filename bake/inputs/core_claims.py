@@ -24,23 +24,25 @@ them (2201 Below the Tree / 2202 At the Base of a Large Tree: 8 x 8 cores, one p
     same_land(i, rects)                          # the rooms on i's very rectangle (a building's storeys): one land, one plate box
 
 A room drawn inside another's rectangle takes every point of its stand from it (stand_areas_step's `give`); rooms on one rectangle
-stand on one land, so neither's plate is peeled by the other's points (planes_faces round 4b, own_points()). Cores that overlap
+stand on one land, so neither's plate is peeled by the other's points (planes_faces round 4b, Mates.own_points()). Cores that overlap
 otherwise keep the raster's partition.
 
 Rooms too small for two fine points (FIX.890, 2026-12-04): stand_block() widens a rectangle under MIN_SIDE points to MIN_SIDE round
 its centre, so neighbours a sixth of a cell wide (Hobbiton's holes, Combe) share a row or column of their 2 x 2 cores; six of them in
 a cell's 8 points cannot hold 2 each apart. The shared points are both rooms' stand: the raster gives the land to one, and neither's
-plate is peeled by the other's points (widened_mates(), own_points()).
+plate is peeled by the other's points (widened_mates(), Mates.own_points()).
 
     stand_block(points, rect, box, columns, rows)   # a room's block: its rectangle's points, widened to MIN_SIDE a side
     widened_mates(i, rects, boxes)               # the rooms whose core shares points with i's only through that widening
-    own_points(owner, i, k_of, rects, boxes)     # the points room i's plate may stand on (round 4b's peel)
+    Mates(k_of, rects, boxes).own_points(owner, i)   # the points room i's plate may stand on (round 4b's peel)
 
 B7 step 4 (the user, 2026-11-29, option b; ADR 0168): a crest's or a canyon's narrowing (bake/planes/canyon_planes.py _take()) gives a
 member's stand up outside its strip on its walled sides, cutting into its core box. The ridge keeps its shape; the core the room keeps
 (heights.json `core`, and its plate through bake/planes/planes_faces.py) shrinks to the points it still holds, never under MIN_SIDE a side.
 """
 from __future__ import annotations
+
+import math
 
 import numpy as np
 
@@ -106,7 +108,7 @@ def yields_to(i, rects):
 
 def same_land(i, rects):
     """The other rooms on room `i`'s very rectangle (a building's storeys realised on one plot): they stand on one land."""
-    return [o for o, r in rects.items() if o != i and same_rect(rects.get(i), r)]
+    return Mates({}, rects, {}).same_land(i)
 
 
 TOUCH = 1e-3            # cells: rectangles overlapping less than this only touch (the layout's float32 edges: 162.0 + 1/6 is 162.16666...7
@@ -134,14 +136,42 @@ def widened_mates(i, rects, boxes):
     return [o for o, b in boxes.items() if o != i and o in rects and boxes_overlap(mine, b) and not share_land(rects[i], rects[o])]
 
 
-def own_points(owner, i, k_of, rects, boxes):
-    """Bool of `owner` (plate indices): the points room `i`'s plate may stand on (planes_faces round 4b): its own, those of the
-    rooms on its very rectangle (same_land()) and those of the neighbours its widened core shares points with (widened_mates()).
-    `k_of` {room: plate index}, `rects` {room: rectangle}, `boxes` {room: core box}."""
-    present = set(np.unique(owner).tolist())
-    near = {o: b for o, b in boxes.items() if o == i or k_of.get(o) in present}       # (only the plates on these points can be mates)
-    mates = [i] + same_land(i, rects) + widened_mates(i, rects, near)
-    return np.isin(owner, [k_of[o] for o in mates if o in k_of])
+class Mates:
+    """own_points() over one write's rooms (a tile's commit asks it twice a room): `k_of` {room: plate index}, `rects` {room: rectangle},
+    `boxes` {room: core box}, the rooms on a rectangle found by its west edge (WEST_BUCKET cells, far wider than EPS) and the rooms of
+    a plate by its index, never by a scan of every room."""
+
+    WEST_BUCKET = 1e-3
+
+    def __init__(self, k_of, rects, boxes):
+        self.k_of, self.rects, self.boxes = k_of, rects, boxes
+        self.by_west, self.of_plate = {}, {}
+        self.order = {o: n for n, o in enumerate(rects)}
+        for o, r in rects.items():
+            a = _rect(r)
+            if a is not None:
+                self.by_west.setdefault(math.floor(a[0] / self.WEST_BUCKET), []).append(o)
+        for o in boxes:
+            if o in k_of:
+                self.of_plate.setdefault(k_of[o], []).append(o)
+
+    def same_land(self, i):
+        a = _rect(self.rects.get(i))
+        if a is None:
+            return []
+        b = math.floor(a[0] / self.WEST_BUCKET)
+        near = [o for key in (b - 1, b, b + 1) for o in self.by_west.get(key, ()) if o != i and same_rect(a, self.rects[o])]
+        return sorted(near, key=self.order.__getitem__)
+
+    def own_points(self, owner, i):
+        """Bool of `owner` (plate indices): the points room `i`'s plate may stand on (planes_faces round 4b): its own, those of the
+        rooms on its very rectangle (same_land()) and those of the neighbours its widened core shares points with (widened_mates())."""
+        near = {i: self.boxes[i]} if i in self.boxes else {}
+        for k in np.unique(owner).tolist():
+            for o in self.of_plate.get(k, ()):
+                near[o] = self.boxes[o]
+        mates = [i] + self.same_land(i) + widened_mates(i, self.rects, near)
+        return np.isin(owner, [self.k_of[o] for o in mates if o in self.k_of])
 
 
 MIN_SIDE = 2            # points: the least core a room keeps a side (the stand step's 2 x 2, planes_region.stand_areas_step())

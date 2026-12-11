@@ -1026,7 +1026,7 @@ static func mound_mesh(shape: Dictionary) -> ArrayMesh:
 	return GpuReadback.made(tool)
 
 func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
-	var found: Dictionary = {"tint": Color(str(MapRoomView.COLORS["FIELD"])), "type": 0, "land": true, "origin": Vector2.ZERO, "low": 0.0}
+	var found: Dictionary = {"tint": Color(str(RoomFloor.COLORS["FIELD"])), "type": 0, "land": true, "origin": Vector2.ZERO, "low": 0.0}
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
@@ -1035,8 +1035,8 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 		found["tint"] = (look.get("tint", Palette.COUNTRY) as Color) * Color(0.6, 0.66, 0.5)
 		return found
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	found["tint"] = Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
+	found["tint"] = Color(str(RoomFloor.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
+		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
 	found["type"] = int(GroundKinds.TYPES.get(terrain, 0))
 	found["land"] = int(found["type"]) in GroundKinds.LAND_TYPES and not BakedRooms.indoor(catalogue, outside)
 	var layout: MapLayout = catalogue.layout

@@ -31,36 +31,52 @@ class Patches:
         self.base = None if step is None or not base else "%s.%s" % (base, name)
         self.hits = self.misses = self.from_base = 0
         self.seen = set()
-        self.d = None
+        self.d = self.memory = None
         if step is None:
             return
         from bake.shared.dirty import Dirty
         self.d = Dirty(self.kind, [self.base] if self.base else [], store=store)
         self.base_ok = bool(self.base) and self.d.code_current(self.base)
 
-    def _stored(self, kind, key, dig):
-        data = self.d.get_bytes(kind, key)
-        if data is None or data[:DIGEST] != dig:
-            return None
-        return data
+    def preload(self):
+        """Every stored piece of this pass (its own and the base's) read now, so find() needs no store: in a worker of
+        piece_runner.in_order(), forked after this call."""
+        if self.d is not None:
+            self.memory = {self.kind: {} if self.d.all else self.d.all_bytes(self.kind),
+                           self.base: self.d.all_bytes(self.base) if self.base_ok else {}}
+        return self
 
-    def get(self, key, dig):
-        """The payload of `key` stored under the digest `dig`, or None (then compute and put())."""
+    def find(self, key, dig):
+        """(source, payload) of `key` under the digest `dig`, the source "own" or "base", or (None, None); nothing noted (took() notes it,
+        in the parent)."""
+        if self.d is None:
+            return None, None
+        for source, kind in (("own", None if self.d.all else self.kind), ("base", self.base if self.base_ok else None)):
+            if kind is None:
+                continue
+            data = self.memory[kind].get(key) if self.memory is not None else self.d.get_bytes(kind, key)
+            if data is not None and data[:DIGEST] == dig:
+                return source, data
+        return None, None
+
+    def took(self, key, source, data):
+        """find()'s answer for `key` noted: seen, a hit or a miss, a base piece copied into this step's. Returns the payload or None."""
         if self.d is None:
             self.misses += 1
             return None
         self.seen.add(key)
-        data = None if self.d.all else self._stored(self.kind, key, dig)
-        if data is None and self.base_ok:
-            data = self._stored(self.base, key, dig)
-            if data is not None:
-                self.d.put(self.kind, key, data)
-                self.from_base += 1
-        if data is None:
+        if source is None:
             self.misses += 1
             return None
+        if source == "base":
+            self.d.put(self.kind, key, data)
+            self.from_base += 1
         self.hits += 1
         return pickle.loads(zlib.decompress(data[DIGEST:]))
+
+    def get(self, key, dig):
+        """The payload of `key` stored under the digest `dig`, or None (then compute and put())."""
+        return self.took(key, *self.find(key, dig))
 
     def put(self, key, dig, payload):
         if self.d is None:

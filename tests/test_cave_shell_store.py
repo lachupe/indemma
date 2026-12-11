@@ -67,17 +67,22 @@ class Store(unittest.TestCase):
         probe = ("import builtins, os, sys\n"
                  "seen, opened = [], builtins.open\n"
                  "def watch(file, mode='r', *rest, **more):\n"
-                 "    if isinstance(file, (str, bytes, os.PathLike)): seen.append(os.path.abspath(os.fsdecode(file)))\n"
+                 "    if isinstance(file, (str, bytes, os.PathLike)):\n"
+                 "        seen.append((os.path.abspath(os.fsdecode(file)), os.path.realpath(sys._getframe(1).f_code.co_filename)))\n"
                  "    return opened(file, mode, *rest, **more)\n"
                  "builtins.open = watch\n"
                  "from bake.cave_shell import step\n"
+                 "from bake.shared import code_ran\n"
+                 "runner = code_ran.runner_files()\n"
                  "root = os.getcwd() + os.sep\n"
-                 "print('\\n'.join(sorted({p[len(root):] for p in seen if p.startswith(root) and not p.endswith(('.py', '.pyc', '.so'))})))\n"
+                 "print('\\n'.join(sorted({p[len(root):] for p, by in seen if p.startswith(root) and by not in runner\n"
+                 "                          and not p.endswith(('.py', '.pyc', '.so'))})))\n"
                  "print('KEY ' + ' '.join(step.IMPORT_READS))\n")
         done = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1"))
         lines = done.stdout.strip().splitlines()
         named = set(lines[-1].split()[1:])
-        self.assertEqual(set(lines[:-1]) - named, set(), "the cave shell's imports read data files its task store's key does not name (step.IMPORT_READS)")
+        self.assertEqual(set(lines[:-1]) - named, set(), "the cave shell's imports read data files its task store's key does not name (step.IMPORT_READS); the runner's own reads "
+                         "(bake/folders.json `runner`) decide no task's value")
 
 
 if __name__ == "__main__":

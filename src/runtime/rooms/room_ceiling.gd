@@ -726,7 +726,7 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 
 static func opening_for(stairs: Rect2) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
-	var grown: Rect2 = stairs.grow(WayShape.OPENING_MARGIN)
+	var grown: Rect2 = stairs.grow(WayShape.opening_margin())
 	var x0: float = clampf(grown.position.x, -half, half)
 	var z0: float = clampf(grown.position.y, -half, half)
 	var x1: float = clampf(grown.end.x, -half, half)

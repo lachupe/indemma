@@ -7,7 +7,7 @@
     RoomLayout.placed_ways();
   - a second reader of the records file (WayRecords and bake/ways/way_records.py are the two: one per language);
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
-  - the old records: the shell header's `ways`, the plates' `openings`, CaveShellFile.way_spot(), RoomGround.opening_spot().
+  - the old records: the shell header's `ways`, the plates' `openings`, TileStore.way_spot(), RoomGround.opening_spot().
 
 And the records rules (on made-up records): an end's footprint and a way down's opening follow its spot, laid in plan only through the
 room's frame (bake/ways/way_records.py RoomFrame, FIX.905).
@@ -80,12 +80,9 @@ class OnePlacer(unittest.TestCase):
         self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
 
     def test_one_margin_each_and_no_python_copy_of_the_opening(self):
-        """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (WayShape.OPENING_MARGIN) and its plate one keep-in
-        margin (PlateRim.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
-        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)]
-                         + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
-        self.assertEqual(len(hits("src", ".gd", cut)), 2)
+        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
+        self.assertEqual(len(hits("src", ".gd", cut)), 1)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
 
@@ -96,7 +93,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_old_records_are_gone(self):
         old = re.compile(r"RoomGround\.(opening_spot|opening_of)\(|\.way_hidden\(|\.way_spot\(id|func (opening_spot|way_hidden)\(|"
-                         r"CaveShellFile\.of\([^)]*\)\.way_spot\(")
+                         r"TileStore\.of\([^)]*\)\.way_spot\(")
         self.assertEqual(hits("src", ".gd", old), [])
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "vertical_ways.py")))
 

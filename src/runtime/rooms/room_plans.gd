@@ -4,7 +4,6 @@ extends RefCounted
 const OWNER: StringName = &"rooms"
 const FLOOR_INPUTS: StringName = RoomRelief.FLOOR_INPUTS
 
-var bake: RoomBake = RoomBake.from_command_line()
 
 var kit: Dictionary = {}
 var skirts_deferred: bool = OS.get_environment("INDEMMA_SKIRT_DEFER") != "0"
@@ -55,6 +54,10 @@ func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void
 func enter(view: MapRoomView) -> void:
 	deferring = true
 	_collecting = _open[view.get_instance_id()]
+
+func open_jobs(view: MapRoomView) -> Array[PlanJob]:
+	var none: Array[PlanJob] = []
+	return (_open.get(view.get_instance_id(), {}) as Dictionary).get("jobs", none)
 
 func leave() -> void:
 	deferring = false
@@ -128,17 +131,6 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 		job.prepare(frozen)
 	waiting[id] = entry
 	view.plan_pending = true
-	var baked: Dictionary = bake.plan_of(view.id) if bake != null and not bake.recording else {}
-	if not baked.is_empty() and (baked["outs"] as Array).size() == bands.size() \
-			and (baked["arrays"] as Array).is_empty() == (floor == null):
-		for index: int in range(bands.size()):
-			bands[index].ctx["out"] = baked["outs"][index]
-			bands[index].made = true
-		if floor != null:
-			floor.arrays = baked["arrays"]
-		entry["done"] = true
-		ready.append(id)
-		return true
 	started += 1
 	waiting_most = maxi(waiting_most, waiting.size())
 	if bool(entry["first"]):
@@ -254,8 +246,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	var by_order: Array = [[], [], [], []]
 	for job: PlanJob in entry["jobs"]:
 		(by_order[job.lay_order()] as Array).append(job)
-	var floor_arrays: Array = []
-	var laid_outs: Array = []
 	var shifted: Dictionary = {}
 	for order: int in range(by_order.size()):
 		for job: PlanJob in by_order[order]:
@@ -274,12 +264,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 			shifted[key] = int(shifted.get(key, 0)) + use.lay(view, int(shifted.get(key, 0)))
 			if not owner.is_empty():
 				FrameBudget.end(owner)
-			if use is BandSite:
-				laid_outs.append((use as BandSite).ctx["out"])
-			elif use is FloorJob:
-				floor_arrays = (use as FloorJob).arrays
-	if bake != null and (bake.recording or bake.checking):
-		bake.record(view.id, laid_outs, floor_arrays)
 	(entry["tail"] as Callable).call()
 	return true
 
@@ -383,4 +367,5 @@ static func warm() -> float:
 	sum += DrawnGround.room_deferred_at([hills, uncut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += DrawnGround.room_deferred_at([hills, cut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += RoomBorders.warm_sites()
+	sum += DressingPlan.warm()
 	return sum

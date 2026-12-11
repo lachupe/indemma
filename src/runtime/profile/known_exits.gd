@@ -44,32 +44,6 @@ static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> S
 static func road(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return {} if _unknown(catalogue, id, direction) else BakedRooms.exit_record(catalogue, id, direction, "road")
 
-static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var out: Dictionary = {}
-	var held: Dictionary = BakedRooms.record(catalogue, id, "roads")
-	for direction: Variant in held:
-		if not _unknown(catalogue, id, str(direction)):
-			out[direction] = TypedRead.dict_of(held[direction]).duplicate()
-	var armed: Dictionary = {}
-	for raw: Variant in BakedRooms.items(catalogue, id, "path_arms"):
-		var said: Dictionary = TypedRead.dict_of(raw)
-		var direction: String = str(said["dir"])
-		if armed.has(direction) or not _arm_shown(catalogue, TypedRead.dict(said, "course"), TypedRead.flag(said, "leaving")):
-			continue
-		armed[direction] = true
-		var arm: Dictionary = TypedRead.dict(said, "arm")
-		if not out.has(direction):
-			out[direction] = arm.duplicate()
-		elif TypedRead.flag(arm, "own"):
-			var road: Dictionary = TypedRead.dict(out, direction)
-			road["offset"] = arm["offset"]
-	return out
-
-static func _arm_shown(catalogue: MapCatalogue, course: Dictionary, leaving: bool) -> bool:
-	var from: String = str(course["from"])
-	var direction: String = str(course["dir"])
-	return (not _unknown(catalogue, from, direction)) if leaving else course_shown(catalogue, from, str(course["to"]), direction)
-
 static func named(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
 	var name: String = door_name(catalogue, id, direction)
 	if entry.is_empty() or not str(entry.get("door_name", "")).is_empty() or name.is_empty():
@@ -77,15 +51,6 @@ static func named(catalogue: MapCatalogue, id: String, direction: String, entry:
 	var copy: Dictionary = entry.duplicate()
 	copy["door_name"] = name
 	return copy
-
-static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var known: Array[bool] = []
-	for side: int in range(4):
-		known.append(BakedRooms.side_secrets(catalogue, id, side).all(func(pair: Variant) -> bool:
-			var said: Array = TypedRead.arr_of(pair)
-			return policy == null or not policy.way_unknown(catalogue, str(said[0]), str(said[1]))))
-	return BakedRooms.side_facts(catalogue, id, known)
 
 static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return DiscoveryPolicy.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)

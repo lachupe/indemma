@@ -233,10 +233,9 @@ def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     from bake.planes import entrance_fronts, mouth_land
     from bake.water import mouth_water
     from bake.shared.world_io import as_folder
-    import gzip
     import json
     world = as_folder(world)
-    table = json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))) if world.exists("edges.json.gz") else {}
+    table = world.parsed("edges.json.gz") if world.exists("edges.json.gz") else {}
     edges = mouth_land.edges_of(world) if edges is None else edges
     doc = world.load(mouth_land.SEATS)
     doc[DRAWN_KEY] = drawn_table(edges, doc, mouth_water.falls_sides() if falls is None else falls,

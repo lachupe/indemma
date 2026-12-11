@@ -648,6 +648,27 @@ func app_checks(map_path: String) -> void:
 	link.package_received.emit("Room.Info", {"id": 4489332, "name": "Halls of Awaiting"})
 	await settle(2)
 	check(app.knowledge.room("mume:4489332").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
+	var unmapped: int = 1
+	while app.catalogue.server_ids.has(str(unmapped)):
+		unmapped += 1
+	var said_before: int = app.console.all_lines().size()
+	link.package_received.emit("Room.Info", {"id": unmapped, "name": "Unmapped Hall", "desc": "Tapestries cover the cavern walls.",
+		"terrain": "city", "exits": {"n": {"id": 1}, "e": {"name": "gate", "flags": ["door", "closed"]}}})
+	link.package_received.emit("Room.Chars.Set", [{"id": 31, "name": "a grey spirit", "type": "npc"}])
+	link.package_received.emit("MMapper.Room.Contents", {"serverId": unmapped, "seen": true, "objects": [
+		{"index": 0, "line": "A bowl of pale dew stands here.", "name": null, "count": 1, "container": false, "keyword": null,
+			"target": null, "state": {}}]})
+	link.position_changed.emit({"serverId": unmapped, "name": "Unmapped Hall"})
+	await settle(2)
+	var said: String = "\n".join(app.console.all_lines().slice(said_before))
+	check(not app.body_view.body_confirmed and "Unmapped Hall" in said and "not in the loaded map" in said,
+		"a room the map lacks unplaces the body and says so: '%s'" % said)
+	var card: InfoBar = app.hud.info
+	check(card.title.text == "Unmapped Hall" and card.title.tooltip_text == "Tapestries cover the cavern walls.",
+		"the room card names the room MUME is in and gives its description: '%s' / '%s'" % [card.title.text, card.title.tooltip_text])
+	check("north" in card.exits_text() and "east" in card.exits_text(), "the room card lists MUME's exits: '%s'" % card.exits_text())
+	check("grey spirit" in card.present_text() and "pale dew" in card.present_text(),
+		"the room card lists MUME's people and things: '%s'" % card.present_text())
 	# Room.Info, then the position after it: a live arrival, counted once however often it is repeated.
 	var next_room: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:

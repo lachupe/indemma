@@ -1,14 +1,8 @@
 class_name CaveShellDraw
 extends Node3D
-## Draws the bake's cave shells (CaveShellFile) of the frame the window shows, one node a tile, loaded round the player on a worker. SideDraw owns it.
-## Walls and ceiling face into the cave, so from the map camera the near wall and the ceiling are not drawn; the rim and cap face up.
-## Which set is drawn is the window's ViewRegime (FIX.796): the map camera the "map" set; third person and the eyes the "inside" set
-## too, and third person cuts the walls and the ceiling between the eye and the figure as the map camera cuts the top (clear_to()).
 
-var file: CaveShellFile = null
-## Tiles built, by "frame|storey|tx,tz": a node holding a "map" mesh and an "inside" mesh.
+var file: TileStore = null
 var _built: Dictionary[String, Node3D] = {}
-## Tiles asked of a worker and not taken up yet.
 var _asked: Dictionary[String, bool] = {}
 var _jobs := JobQueue.new()
 var _shown: Array = []
@@ -23,31 +17,22 @@ var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 
 const TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
-## The batches of a tile (bake/cave_shell/packing.py). HIGH and DARK are seen only from inside (first person): the map view
-## keeps the low rock top, however high the cave.
 const FLOOR: int = 0
 const WALLS: int = 1
 const TOP: int = 2
 const HIGH: int = 3
 const DARK: int = 4
 const BED: int = 5
-## How much of its rock's colour the bed under the solid rock keeps: what shows where the top is cut away.
+const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
 const BED_SHARE: float = 0.6
-## How far round the player tiles are loaded, in units: past the far side of an enormous cavern's view.
 const LOAD_REACH: float = 208.0
-## Tiles on their way at once, and taken up a frame.
 const ASKED_MOST: int = 4
-## The floor holes one material holds (cave_shell_top.gdshader); a hole runs WayShape.OPENING_MARGIN past a way's footprint.
 const MOST_HOLES: int = 16
 const TAKEN_A_FRAME: int = 2
-## The ground is the rock worn to dust: paler than its walls, so the floor reads from the map camera.
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-## Units round the line from the camera to the figure where the rock's top is left out.
 const CUT_RADIUS: float = 4.0
-## In third person the walls and the ceiling are cut too, round the line from the eye to the figure: CUT_RADIUS at the least, a share
-## of the eye's distance from the figure further out, at most CUT_RADIUS_MOST (a wide cut from far off, a narrow one close in).
 const THIRD_CUT_SHARE: float = 0.2
 const CUT_RADIUS_MOST: float = 9.0
 
@@ -56,9 +41,7 @@ func _init() -> void:
 	add_child(_formations)
 	add_child(_secrets)
 
-## Shows the shell of `frame`'s `storeys`, placed for the window's `origin`, and has the tiles round `here` (window space) loaded; the
-## set drawn is the one for the window's camera (MapWindow.view_regime()).
-func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
+func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
 	_regime = window.view_regime() if window != null else ViewRegime.MAP
 	var inside: bool = _regime != ViewRegime.MAP
@@ -66,7 +49,7 @@ func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: V
 	var changed: bool = shells != file
 	if changed:
 		for key: String in _built.keys() + _asked.keys():
-			forget(key.get_slice("|", 0))   # the tiles of another file's shell (a map read again) go with it
+			forget(key.get_slice("|", 0))
 	file = shells
 	if inside != _inside:
 		_inside = inside
@@ -82,7 +65,6 @@ func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: V
 	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
 
-## Each built tile shown or hidden, and placed for the window.
 func place_all() -> void:
 	for key: String in _built:
 		place(key)
@@ -95,7 +77,6 @@ func place(key: String) -> void:
 	_built[key].visible = cut[0] == str(_shown[0]) and storey in storeys
 	_built[key].position = Vector3(-origin.x * Grid.SIZE, (storey - origin.z) * Grid.LEVEL_HEIGHT, origin.y * Grid.SIZE)
 
-## Asks a worker for the nearest tiles not loaded yet, on the storeys drawn.
 func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 	if _asked.size() >= ASKED_MOST:
 		return
@@ -116,24 +97,53 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
-		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), file.batches_of.bind(row[2]), take_up.bind(str(row[1])))
+		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellDraw.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
-## A tile's batches, on the main thread: one mesh of what the map camera sees, one of what only the inside sees.
+static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
+	var format: int = 0
+	if arrays[Mesh.ARRAY_CUSTOM0] != null:
+		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if arrays[Mesh.ARRAY_CUSTOM1] != null:
+		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+
+static func batches_of(store: TileStore, row: Array) -> Array:
+	var out: Array = []
+	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
+		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
+		if batch < 0:
+			store.fault("a batch of a material the cave shell does not draw")
+			continue
+		out.append([batch, one[2]])
+	return out
+
+static func meshes_of(batches: Array) -> Array:
+	var seen := ArrayMesh.new()
+	var within := ArrayMesh.new()
+	var seen_batches := PackedInt32Array()
+	var within_batches := PackedInt32Array()
+	for one: Array in batches:
+		var batch: int = one[0]
+		var inside: bool = batch == HIGH or batch == DARK
+		add_batch(within if inside else seen, one[1])
+		(within_batches if inside else seen_batches).append(batch)
+	return [[seen, seen_batches], [within, within_batches]]
+
+func dress(meshes: Array, colour: String) -> void:
+	for part: Array in meshes:
+		var batches: PackedInt32Array = part[1]
+		for surface: int in range(batches.size()):
+			(part[0] as ArrayMesh).surface_set_material(surface, material_for(batches[surface], colour))
+
 func take_up(batches: Variant, key: String) -> void:
 	if not _asked.erase(key) or not batches is Array:
 		return
 	var frame: String = key.get_slice("|", 0)
-	var colour: String = file.look_of(frame)
-	var seen := ArrayMesh.new()
-	var within := ArrayMesh.new()
-	for row: Array in (batches as Array):
-		var batch: int = row[0]
-		var mesh: ArrayMesh = within if batch == HIGH or batch == DARK else seen
-		CaveShellFile.add_batch(mesh, row[1])
-		mesh.surface_set_material(mesh.get_surface_count() - 1, material_for(batch, colour))
+	var meshes: Array = meshes_of(batches)
+	dress(meshes, file.look_of(frame))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
-	for layer: Array in [["map", seen], ["inside", within]]:
+	for layer: Array in [["map", meshes[0][0]], ["inside", meshes[1][0]]]:
 		if (layer[1] as ArrayMesh).get_surface_count() == 0:
 			continue
 		var part := MeshInstance3D.new()
@@ -149,7 +159,6 @@ func take_up(batches: Variant, key: String) -> void:
 	place(key)
 	_cells_for = -1
 
-## With Discovery mode on, the rock of the rooms the map would not build left out (CaveShellCells), under `catalogue`'s rule as it stands.
 func follow_cells(catalogue: MapCatalogue) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
 	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside) and materials.size() == _cells_for:
@@ -176,7 +185,6 @@ func material_for(batch: int, colour: String) -> Material:
 			return bed_of(colour)
 	return material_of(colour)
 
-## The frame cache let `frame` go: its tiles go with it, and what is on its way for it is dropped when it arrives.
 func forget(frame: String) -> void:
 	_formations.forget(frame)
 	_secrets.forget(frame)
@@ -196,8 +204,6 @@ func show_inside(node: Node3D) -> void:
 	if layer != null:
 		layer.visible = _inside
 
-## Cuts the shell's floor where the rooms drawn have a way down the bake did not cut (a hand's place, a way over the ground, a hidden way found):
-## the way's own footprint, nearest `here` first.
 func cut_holes(views: Dictionary, here: Vector3) -> void:
 	var seen: Array = [views.size(), _shown, _materials.size()]
 	if seen == _holes_for:
@@ -215,7 +221,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 			continue
 		if WayShape.shell_cut(anchor):
 			continue
-		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])
@@ -229,17 +235,14 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 			(_materials[name] as ShaderMaterial).set_shader_parameter("floor_holes", holes)
 			(_materials[name] as ShaderMaterial).set_shader_parameter("floor_hole_count", mini(found.size(), MOST_HOLES))
 
-## The ground: the place's rock, trodden.
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))   # with the holes ways down are cut in (cut_holes())
+		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-## The shell's rock tinted `base`: the rock's material (RockMass.rock_material()) on the shell's shader, so that a found secret can be cut
-## out of it, with every surface the file names in its texture arrays (stone_arrays(), FEAT.453): each point picks its own by its layer bytes.
 func shell_rock(base: Color) -> ShaderMaterial:
 	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
 	made.shader = TOP_SHADER
@@ -249,19 +252,12 @@ func shell_rock(base: Color) -> ShaderMaterial:
 		made.set_shader_parameter(parameter, arrays[parameter])
 	return made
 
-## The cave surfaces' texture arrays by shader parameter (tools/pack_cave_stone.py: a 1024 slice a surface, stacked, imported as
-## 2d_array_texture), their slices in CAVE_STONE_LAYERS' order: bake/cave_shell/tone.py LAYERS ("" the land's rock).
 const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web"]
 
-## The texture arrays (CAVE_STONES) for a file whose `layers` name the arrays' slices in their order (an older file names fewer:
-## CSH5's points are all the land's rock, slice 0); {} where the arrays are not installed or the file names surfaces they lack (the
-## shell is then the palette's flat colour, as before the mountain pack, and says so (_flat()): a checkout without the pictures pulled and
-## imported, or imported with fewer slices than the file names, drew every cave flat with no word, FIX.777). The loads are the engine's
-## resource cache's.
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():
 		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])
@@ -284,7 +280,6 @@ static func _flat(why: String) -> Dictionary:
 	push_warning("CaveShellDraw: the caves are drawn in flat colour: " + why)
 	return {}
 
-## Where found secrets stand in for the rock, in the world: (min x, min z, max x, max z) each.
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
 	var held := PackedVector4Array(cuts)
 	held.resize(CaveSecretDraw.MOST)
@@ -298,9 +293,6 @@ func dark_material() -> Material:
 		_materials["#dark"] = CaveLight.lost_ceiling()
 	return _materials["#dark"]
 
-## Keeps the figure in sight: the rock's top is left out between the camera and `focus` (global); in third person the walls and the
-## ceiling too, wider the further the eye (third_cut()). Through the eyes nothing is cut (the shader cuts nothing from a camera at the
-## figure, and the walls get no radius).
 func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
@@ -308,13 +300,12 @@ func clear_to(focus: Vector3) -> void:
 	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
 	for key: String in _materials:
 		if key.begins_with("#"):
-			continue   # the ground, the bed and the dark: under the figure or a sheet of no rock
+			continue
 		var wall := _materials[key] as ShaderMaterial
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", radius)
 
-## The cut round the line from a third-person eye `distance` units from the figure to it, through the walls and the ceiling.
 static func third_cut(distance: float) -> float:
 	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)
 
@@ -332,6 +323,5 @@ func material_of(colour: String) -> Material:
 		_materials[colour] = shell_rock(colour_of(colour))
 	return _materials[colour]
 
-## The colour of a look (CaveShellFile.look_of()).
 static func colour_of(look: String) -> Color:
 	return Color.html(look)

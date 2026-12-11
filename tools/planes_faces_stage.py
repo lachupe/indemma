@@ -4,10 +4,11 @@ solved again tile by tile with bake/planes/planes_faces.py -- the rooms' planes 
 the faces between them where the words or the land say so, one membrane solve per tile held at its edge by the land round it, the
 rivers carved and filled -- and the world's files are rewritten in place.
 
-    python3 tools/planes_faces_stage.py WORLD_DIR --inputs=SURFACE_DUMP.pkl --map=MAP.xml [--block=X0,X1,Y0,Y1] [--tile=35]
+    python3 tools/planes_faces_stage.py WORLD_DIR --inputs=SURFACE_DUMP.pkl --map=MAP.xml [--block=X0,X1,Y0,Y1] [--tile=16]
     (world_bake.py --planes-faces=block|all runs it at the end of a bake)
 
-Tiles of TILE x TILE cells, north to south and west to east, each solved on the land the earlier ones left, the rooms they solved held
+Tiles of TILE x TILE cells (TILE_CELLS), in the colours' order (tiles_of(): no two tiles of one colour near each other), each solved on
+the land the tiles of earlier colours near it left (ADR 0322), the rooms they solved held
 at the whole map's planes (tools/room_planes.py, planes_faces.GLOBAL_PLANES); a tile writes only its own cells (its land eased over BLEND points into what is round it,
 never under water that stays) and its water; then one pass joins the reaches of neighbouring tiles with steps and lets the bed down
 under the water's sheet (water_verdict.sheet_beds()). A tile that fails keeps the land it had and is named in the report.
@@ -52,24 +53,45 @@ MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19
 HAND_BOUNDS = ("hand_face_line", "hand_drop")
 
 
-def tiles_of(inputs, block, size):
+TILE_CELLS = 16
+
+
+def colours(size, reach):
+    """The colours a side of the tiles' grid takes (k): a tile's colour is (row mod k, column mod k), the least k for which two tiles of one
+    colour are never near() each other: k - 1 tiles of `size` between them are at least 2 x `reach` cells."""
+    return 1 + -(-2 * reach // size)
+
+
+def near(a, b, reach):
+    """Two tiles' cells (x0, x1, y0, y1) within 2 x `reach` cells of each other on both axes: the one's reads can meet the other's writes."""
+    gap_x = max(a[0] - b[1], b[0] - a[1]) - 1
+    gap_y = max(a[2] - b[3], b[2] - a[3]) - 1
+    return gap_x < 2 * reach and gap_y < 2 * reach
+
+
+def colour_of(cells, block, size, k):
+    """A tile's colour (0 .. k * k - 1) by its row and column on the block's grid of `size` cells, from the block's north-west corner."""
+    row, column = (block[3] - cells[3]) // size, (cells[0] - block[0]) // size
+    return (row % k) * k + column % k
+
+
+def tiles_of(inputs, block, size, reach):
     """The tiles of `size` cells over the block (X0, X1, Y0, Y1), its cells inclusive on every side, from the north-west: [((x0, x1, y0,
     y1) cells, inclusive; the rooms whose middle is in it)], the tiles with a room only. Every cell of the block is in one tile, its east
-    column X1 and south row Y0 too (FIX.316 PS-2)."""
+    column X1 and south row Y0 too (FIX.316 PS-2). Their order is the colours' (colours()): every tile of colour 0, then 1, ..., each colour
+    in reading order, so a tile is solved on the land of every earlier colour near it and of none of its own (PERF.76). The order is a
+    function of the tiles' places alone."""
     X0, X1, Y0, Y1 = block
+    k = colours(size, reach)
     centres = [(s["rect"][0] + s["rect"][2] / 2, s["rect"][1] + s["rect"][3] / 2) for s in inputs["specs"]]
     out = []
-    y = Y1
-    while y >= Y0:
-        x = X0
-        while x <= X1:
+    for row, y in enumerate(range(Y1, Y0 - 1, -size)):
+        for column, x in enumerate(range(X0, X1 + 1, size)):
             cells = (x, min(x + size - 1, X1), max(y - size + 1, Y0), y)
             n = sum(1 for cx, cy in centres if cells[0] - 0.5 <= cx < cells[1] + 0.5 and cells[2] - 0.5 <= cy < cells[3] + 0.5)
             if n:
-                out.append((cells, n))
-            x += size
-        y -= size
-    return out
+                out.append((colour_of(cells, block, size, k), row, column, cells, n))
+    return [(cells, n) for _colour, _row, _column, cells, n in sorted(out)]
 
 
 def whole_block(inputs):
@@ -87,7 +109,8 @@ def bake_jobs():
 def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     """The tiles as the loop one after another makes them, in up to `jobs` processes (FEAT.107). A tile reads and writes the world only
     within `reach` cells of its own (its window, MARGIN, and the constraints' SUB_EXTRA, with room to spare), so it depends only on
-    the tiles before it that come within 2 * reach of it: its neighbours. Tile k is solved in a process forked from this one (the
+    the tiles before it that come within 2 * reach of it: its neighbours (near()). In the colours' order (tiles_of()) those are of earlier
+    colours: the tiles of one colour run at once, and a tile starts as soon as its earlier neighbours are committed. Tile k is solved in a process forked from this one (the
     world and the module state as they stand, nothing pickled in) once those neighbours are committed; the results come back
     through a pipe and are committed here as they come (BAKE.10b), each on the world its neighbours before it left (commit()). Two
     tiles that are not neighbours may commit in either order; what that order moves (the reaches' ids, the order of lists and of
@@ -96,12 +119,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     committing and waiting seconds, the most processes at once."""
     import multiprocessing
     from multiprocessing.connection import wait
-
-    def near(a, b):
-        gap_x = max(a[0] - b[1], b[0] - a[1]) - 1
-        gap_y = max(a[2] - b[3], b[2] - a[3]) - 1
-        return gap_x < 2 * reach and gap_y < 2 * reach
-    before = [[j for j in range(k) if near(tiles[j][0], tiles[k][0])] for k in range(len(tiles))]
+    before = [[j for j in range(k) if near(tiles[j][0], tiles[k][0], reach)] for k in range(len(tiles))]
     fork = multiprocessing.get_context("fork")
 
     def child(k, conn):
@@ -162,9 +180,10 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     return clock
 
 
-def build_window(pf, inputs, cells):
-    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run()."""
-    return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None)
+def build_window(pf, inputs, cells, whole):
+    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run();
+    `whole` the whole map's parts (surface_bake.whole_map_of(), made once before the tiles fork)."""
+    return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
 
 
 class WindowsAhead:
@@ -172,15 +191,16 @@ class WindowsAhead:
     window) made ahead, side by side, while the tiles run (FEAT.107): they read only the bake's surface inputs and the tile's cells,
     never the land the tiles before wrote, yet each took about a second of the tiles' chain. A launcher forked here forks one process a
     tile, `jobs` at a time, each from the fork context (surface_bake.ctx.fork_context()) as it stands here (the tiles do not change it), which builds the
-    tile's window and keeps the context, whole, as a pickle in `folder`; take(k), in tile k's process, puts it back into that context
-    as build_window() would have left it, or returns False when it is not ready yet (the tile builds it itself)."""
+    tile's window and keeps the context less the whole map's parts (surface_bake.window_state(): every process holds `whole` by the fork)
+    as a pickle in `folder`; take(k), in tile k's process, puts it back into that context as build_window() would have left it, or
+    returns False when it is not ready yet (the tile builds it itself). `skip`: the tiles replayed, no window needed. The launcher is a
+    plain forked process, no pool, whose threads the tiles' own forks would copy mid-lock."""
 
-    def __init__(self, pf, inputs, tiles, jobs, folder, skip=()):
+    def __init__(self, pf, inputs, tiles, jobs, folder, whole, skip=()):
         import multiprocessing
         global _AHEAD
-        self.pf, self.inputs, self.tiles, self.folder = pf, inputs, tiles, folder
-        _AHEAD = (pf, inputs, tiles, folder, set(skip))      # skip: the tiles replayed (bake/planes/planes_keep.py), no window needed
-        # a plain forked launcher, no pool (whose threads the tiles' own forks would copy mid-lock)
+        self.pf, self.inputs, self.tiles, self.folder, self.whole = pf, inputs, tiles, folder, whole
+        _AHEAD = (pf, inputs, tiles, folder, whole, set(skip))
         sys.stdout.flush()
         sys.stderr.flush()
         self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=(jobs,), daemon=True)
@@ -193,7 +213,7 @@ class WindowsAhead:
         with open(path, "rb") as handle:
             kept = pickle.load(handle)
         C = sb.ctx.fork_context()
-        C.install(kept)
+        sb.install_window(C, kept, self.whole)
         return C
 
     def close(self, wait):
@@ -203,12 +223,12 @@ class WindowsAhead:
         self.launcher.join()
 
 
-_AHEAD = None                    # (planes_faces, inputs, tiles, folder) for WindowsAhead's launcher
+_AHEAD = None
 
 
 def _windows_ahead(jobs):
     """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order."""
-    pf, inputs, tiles, folder, skip = _AHEAD
+    pf, inputs, tiles, folder, whole, skip = _AHEAD
     alive = 0
     for k in range(len(tiles)):
         if k in skip:
@@ -219,10 +239,10 @@ def _windows_ahead(jobs):
         if os.fork() == 0:
             code = 1
             try:
-                C = build_window(pf, inputs, tiles[k][0])
+                C = build_window(pf, inputs, tiles[k][0], whole)
                 path = os.path.join(folder, "window-%03d.pkl" % k)
                 with open(path + ".part", "wb") as handle:
-                    pickle.dump(C.snapshot(), handle, protocol=pickle.HIGHEST_PROTOCOL)
+                    pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
                 os.replace(path + ".part", path)
                 code = 0
             finally:
@@ -288,7 +308,7 @@ def write_join_case(case, folder, args):
     return names + [JOIN_ARGS_FILE]
 
 
-def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=35, say=print, readings=None, statements=None, keep=None, footprints=None):
+def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
     store_paths.sweep_dead_scratch("planes_faces_", say=say); scratch = store_paths.scratch_dir("planes_faces_", owned=True)  # FIX.343
@@ -463,8 +483,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: word cliffs: %d strong sides" % len(cliff_sides))
     if block is None:
         block = whole_block(inputs)
-    tiles = tiles_of(inputs, block, size)
-    say("planes and faces: %d tiles of %d cells over x %d..%d, y %d..%d" % ((len(tiles), size) + tuple(block)))
+    tiles = tiles_of(inputs, block, size, pf.READ_CELLS)
+    say("planes and faces: %d tiles of %d cells over x %d..%d, y %d..%d, in %d colours" % ((len(tiles), size) + tuple(block)
+                                                                                          + (colours(size, pf.READ_CELLS) ** 2,)))
     lap("massifs, steps, word cliffs prepared")
     report = {"block": list(block), "tile": size, "tiles": [], "planes": planes_rep, "faced": faced(pc.side_facts)}
     rooms_seen = {}
@@ -474,17 +495,18 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.start_keep()
     for k, (cells, _n) in enumerate(tiles):
         pc.regions["T%03d" % k] = {"cells": cells}
+    from bake.planes.planes_keep import TileInputs, TileReadError
+    tile_inputs = TileInputs(inputs)
+    whole = sb.whole_map_of(tile_inputs)
     if (keep or {}).get("store"):
         from bake.planes.planes_keep import PieceKeep
         kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
-                         say, pc, inputs, descs, world)
+                         say, pc, inputs, descs, world, whole)
     else:
         from bake.planes.planes_keep import NoKeep
         kept = NoKeep()
-    from bake.planes.planes_keep import TileInputs, TileReadError
-    tile_inputs = TileInputs(inputs)
 
-    ahead = None                                    # WindowsAhead, when the tiles run side by side
+    ahead = None
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
     held_faces = []                                 # the tiles' held points (bake/planes/canyon_planes.py result()), for the join's abrupt_face.Guard
     rows = {}
@@ -493,20 +515,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     box = json.load(open(os.path.join(world, "world.json")))["box"]
 
     def land_key(k):
-        """The sha256 of today's fine land in tile k's reach (its cells, MARGIN, SUB_EXTRA and 4 more: what tiles_side_by_side() holds it
-        reads) as the world stands now: a kept outcome is replayed only on the land it was solved on (bake/planes/planes_keep.py replay())."""
+        """The sha256 of today's fine land and water levels in tile k's reach (its cells grown by planes_faces.READ_CELLS, what
+        tiles_side_by_side() holds it reads) as the world stands now: a kept outcome is replayed only on the land it was solved on
+        (bake/planes/planes_keep.py replay()). The water is hashed by level, never by the reaches' ids, which the commit order moves."""
         if not kept.keep:
             return None
         import numpy as np
         meta = pf._live_json(pc.keep, "world.json")["height_fine"]
         fine = pf._live_array(pc.keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))
-        x0, x1, y0, y1 = tiles[k][0]
-        r = pf.MARGIN + pf.SUB_EXTRA + 4
-        i0, i1 = max((x0 - r - box["west"]) * pf.FINE, 0), max((x1 + r - box["west"] + 1) * pf.FINE, 0)
-        j0, j1 = max((box["north"] - y1 - r) * pf.FINE, 0), max((box["north"] - y0 + r + 1) * pf.FINE, 0)
+        j0, j1, i0, i1 = (max(v, 0) for v in pf.window_points(tiles[k][0], box, pf.READ_CELLS))
         h = hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes())
         if getattr(kept, "rec", None) is not None:
-            # (the store's tiles: the water the tile reads too, by level, never by the reaches' ids, which the commit order moves)
             wdoc = pf._live_json(pc.keep, "water.json")
             levels = np.zeros(max([int(e["id"]) for e in wdoc["reaches"]] + [0]) + 1, np.float32)
             for e in wdoc["reaches"]:
@@ -531,7 +550,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             C = ahead.take(k) if ahead is not None else False
             built = not C
             if built:
-                C = build_window(pf, tile_inputs, tiles[k][0])
+                C = build_window(pf, tile_inputs, tiles[k][0], whole)
             windowed = time.time()
             rep, res, timing = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
@@ -601,7 +620,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         # walked the whole heap the bake built before the stage and copied every page they touched
         import gc
         gc.freeze()
-        ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
+        ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder
         keyed = {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"],
                  "heights fixed": lambda: pf._live_json(pc.keep, "heights.json").get("fixed"),
@@ -615,7 +634,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         order = CommitOrder(lambda: pf._live_json(pc.keep, "water.json"), keyed)
         ended = False
         try:
-            clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.MARGIN + pf.SUB_EXTRA + 4)
+            clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.READ_CELLS)
             ended = True
         finally:
             ahead.close(ended)
@@ -906,7 +925,7 @@ def main(argv):
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--map", required=True)
     ap.add_argument("--block", default="misty", help="x0,x1,y0,y1 in cells, 'misty' (the Misty block) or 'all'")
-    ap.add_argument("--tile", type=int, default=35)
+    ap.add_argument("--tile", type=int, default=TILE_CELLS)
     ap.add_argument("--readings", default=None, help="the reading facts whose orders the planes hold (the bake's --readings FILE)")
     ap.add_argument("--statements", default=None, help="the hand's height statements (the bake's --statements FILE; default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")

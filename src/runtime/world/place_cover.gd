@@ -58,7 +58,6 @@ const DETAIL: Dictionary = {
 }
 ## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
-## The water terrains (WayShape.WATER_TERRAINS): cover is not drawn on water.
 const NO_COVER_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 
 var shown: bool = true

@@ -828,7 +828,7 @@ static func add_path_arm(arms: Dictionary, layout: MapLayout, id: String, side: 
 		record: PathRecord, own: bool) -> void:
 	if side < 0 or arms.has(SIDES[side]):
 		return
-	var arm: Dictionary = WayShape.TRAIL.duplicate()
+	var arm: Dictionary = WayShape.trail()
 	arm["edge_width"] = arm["width"]
 	arm["partner_style"] = arm["style"]
 	arm["offset"] = PathRecord.offset_on(layout, id, side, crossing, float(arm["width"]))

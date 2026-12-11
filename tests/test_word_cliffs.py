@@ -7,9 +7,13 @@ massif sides.
 
     python3 -m unittest tests/test_word_cliffs.py
 """
+import json
 import os
 import sys
+import tempfile
 import unittest
+import zlib
+from unittest import mock
 
 import numpy as np
 
@@ -177,6 +181,68 @@ class CutRims(unittest.TestCase):
         self.assertFalse(wc.strong(dict(rim, height=4.0)))
         self.assertFalse(wc.strong(dict(rim, trust="candidate")))
         self.assertFalse(wc.strong(dict(rim, cut_rim=False)))
+
+
+def cliff_world(root, rooms=5, seed=7):
+    """A world folder of rooms*rooms rooms two cells apart on rough land, a strong cliff on the north or east side of each: the sides
+    word_cliffs.apply() lays, their windows meeting their neighbours'."""
+    from bake.shared.fineio import write_fine
+    side_ = rooms * 2 + 4
+    box = {"west": 0, "east": side_ - 1, "south": 0, "north": side_ - 1}
+    shape = (side_ * 8, side_ * 8)
+    rng = np.random.default_rng(seed)
+    fine = (15.0 + rng.random(shape) * 3.0).astype(np.float16)
+    codec, sha, size = write_fine(os.path.join(root, "height_fine.bin"), fine, 3)
+    meta = {"box": box, "height": {"file": "height.bin", "width": side_ * 4, "height": side_ * 4, "texels_per_room": 4, "min": 0, "max": 0},
+            "height_fine": {"file": "height_fine.bin", "width": shape[1], "height": shape[0], "codec": codec, "sha256": sha, "bytes": size,
+                            "min": 0, "max": 0},
+            "surface": {"cuts": {"file": "cuts.bin", "width": shape[1], "height": shape[0]},
+                        "rock": {"file": "rock.bin", "width": shape[1] // 4, "height": shape[0] // 4}}}
+    with open(os.path.join(root, "cuts.bin"), "wb") as handle:
+        handle.write(zlib.compress(np.zeros(shape, np.uint8).tobytes()))
+    with open(os.path.join(root, "rock.bin"), "wb") as handle:
+        handle.write(zlib.compress(np.zeros((shape[0] // 4, shape[1] // 4, 2), np.uint8).tobytes()))
+    specs, facts, info, heights = [], {}, {}, {}
+    for a in range(rooms):
+        for b in range(rooms):
+            rid = str(100 + a * rooms + b)
+            rect = (2.5 + 2 * a, 2.5 + 2 * b, 1.0, 1.0)
+            specs.append({"id": rid, "rect": rect})
+            facts[rid] = {"n" if (a + b) % 2 else "e": dict(CLIFF)}
+            info[rid] = {"rect": rect, "cx": rect[0] + 0.5, "cy": rect[1] + 0.5, "exits": []}
+            heights[rid] = {"floor": 15.0, "sides": "oooo"}
+    with open(os.path.join(root, "world.json"), "w") as handle:
+        json.dump(meta, handle)
+    with open(os.path.join(root, "heights.json"), "w") as handle:
+        json.dump({"rooms": heights}, handle)
+    sides = wc.candidates(facts, {"specs": specs}, box)
+    for st in sides:
+        st.seen[:] = True
+        st.planes.update({rid: (15.0, 0.0, 0.0) for rid in info})
+        st.info.update(info)
+    return sides
+
+
+class InOrderPass(unittest.TestCase):
+    """The sides laid on the pool (piece_runner.in_order()): the bytes of the one-by-one pass, and no side reads land past its window."""
+
+    def apply(self, workers, check="0"):
+        with tempfile.TemporaryDirectory() as root:
+            sides = cliff_world(root)
+            env = {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}
+            with mock.patch.dict(os.environ, env), mock.patch.object(wc, "report_path", lambda: os.path.join(root, "report.json")):
+                rep = wc.apply(sides, root, say=lambda m: None)
+            files = {}
+            for name in sorted(os.listdir(root)):
+                with open(os.path.join(root, name), "rb") as handle:
+                    files[name] = handle.read()
+            return rep["cut"], json.dumps(rep, sort_keys=True), files
+
+    def test_split_equals_whole(self):
+        whole = self.apply(1)
+        self.assertGreater(whole[0], 8)
+        self.assertEqual(self.apply(4), whole)
+        self.assertEqual(self.apply(4, check="1"), whole)
 
 
 if __name__ == "__main__":

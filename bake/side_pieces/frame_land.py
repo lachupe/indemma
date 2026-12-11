@@ -81,7 +81,7 @@ import numpy as np
 
 from bake.shared import common
 from bake.planes import face_kinds as fk
-from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
+from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
 from bake.shared import surface_rank
 from bake.side_pieces import frame_land_file

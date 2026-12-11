@@ -13,7 +13,8 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
-from bake.cave_shell import shell_rock, space, tone, ways
+from bake.cave_shell import space, tone, ways
+from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
