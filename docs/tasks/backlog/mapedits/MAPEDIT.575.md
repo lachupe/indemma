@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.575"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,9 @@ Room 17827, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.57
 Verdict: retake. Dark rock mound with a hollow, odd flat plane above it. Looks cave-like outside but interior not seen. Need an inside view.
 
 Missing view: Dark rock mound with a hollow, odd flat plane above it. Looks cave-like outside but interior not seen. Need an inside view.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Dark rock mound with a hollow, odd flat plane above it. Looks cave-like outside but interior not seen. Need an inside view.)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.980"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,9 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): block B3 (cave mouth
 Room 14934, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.980/14934-play-north.png (one orbit view, laptop).
 
 Verdict: fail. North opening in the rock is still a flat black square cut into the cliff; smaller now but still looks like a black hole.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: fail (North opening in the rock is still a flat black square cut into the cliff; smaller now but still looks like a black hole.)

@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.212"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.368"
+owner: "unassigned"
 request_id: "cc918a7a8acc44c7826d72b04e7d2e07"
 requested_at: "2026-10-31T13:05:25Z"
 ---
@@ -116,3 +116,7 @@ Item 2 (the grey-white trail) is FIX.368 (inland shore sand); item 4 (the water 
 running on past the rooms) is FEAT.197.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.368/FIX.369/FEAT.197; stays open until that fix lands.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.940"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -89,3 +89,9 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): this high orbit view looks down on the tunnel with the cave lid open and mostly black; cannot show what the player sees looking west at eye height
 Missing view: room 9229, eye height from inside looking west, down the tunnel
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (this high orbit view looks down on the tunnel with the cave lid open and mostly black; cannot show what the player sees looking west at eye height)
