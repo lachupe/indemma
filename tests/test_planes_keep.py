@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -82,6 +83,19 @@ class Table(unittest.TestCase):
         got = planes_keep.Inputs({"1"}, (4, 4))
         got.add("pc.crests", [{"line": ["77"], "rooms": {}}])
         self.assertIn("pc.crests", got.ctx)
+
+    def test_the_records_made_on_the_pool_equal_the_ones_made_in_turn(self):
+        rooms = {str(n) for n in range(60)}
+        got = planes_keep.Inputs(rooms, (4, 4))
+        got.add("pc.saddles", [{"top": str(n), "crossing": str((n * 7) % 60), "members": [str((n * 3) % 60)], "seat": n / 7.0}
+                               for n in range(60)])
+        got.add("in.sea_cliffs", [[str(n), "north"] for n in range(0, 60, 3)])
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "1"}):
+            one = got.rooms()
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "4"}):
+            many = got.rooms()
+        self.assertEqual(list(many.items()), list(one.items()))
+        self.assertEqual(len(one), 60)
 
     def test_a_side_list_names_its_room(self):
         got = planes_keep.Inputs({"1", "2"}, (4, 4))
