@@ -25,10 +25,15 @@ RUNS = ("runs/*/run.json", "runs/*/*-land/*")
 CHUNK = 400
 
 
+def notes(rel):
+    """Whether `rel` is one of the release's own notes in its work folder (SKIP): its step logs, its records, failed.json. No step's output."""
+    return any(fnmatch.fnmatch(rel, pattern) for pattern in SKIP)
+
+
 def wanted(rel):
     if rel.startswith("runs/"):
         return any(fnmatch.fnmatch(rel, pattern) for pattern in RUNS)
-    return not any(fnmatch.fnmatch(rel, pattern) for pattern in SKIP)
+    return not notes(rel)
 
 
 def snapshot(work):
@@ -133,6 +138,11 @@ def holds(step, key, work, project=None):
         if os.path.lexists(os.path.join(work, rel)):
             return "a file it removed is back in this folder: %s" % rel
     return ""
+
+
+def bring(step, names, work, project=None):
+    """Put the files `names` of the step's copy (held(): its sums checked) into `work`, as the step made them."""
+    _copy(sorted(names), os.path.join(folder(step, project), FILES), work)
 
 
 def restore(step, record, work, project=None):

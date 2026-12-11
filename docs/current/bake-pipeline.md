@@ -382,11 +382,16 @@ in run order, each tag with the code its command runs (Python entries, Godot scr
   Kept runs older than three days, and all but the newest three, go at the next `--run`.
 - **Resumed.** `bake/release.sh --run --resume=DIR [--from=TAG] [the same options]` continues in DIR on its kept inputs and world:
   the steps before the failed one (or before TAG, which must not be after it) are printed as kept and not run; the rest run, then the
-  verify, the place and the push as in any release. A resume that fails again updates `failed.json` in place. The ingest
+  verify, the place and the push as in any release. One path (2026-12-11): every step notes the folder as it finds it
+  (`.store/begun.json`, `step_run.begin()`), and the resume first makes the folder what it was at its first step's start
+  (`release_resume.rewind()`): the files and folders made since are removed, a file changed since comes back from the kept copy of the
+  step that made it. From there the steps run as in any run: one whose record still holds brings its kept copy back, any other runs.
+  No step is trusted or refused for the folder it runs in. A resume that fails again updates `failed.json` in place. The ingest
   (`bake_store_driver begin`) runs again, so the store's change log counts from the resume.
 - **Refused (exit 4).** A resume is refused, naming the step to start from, when an input changed (the first step: `start from 2: an
   input changed: data/...` in a `--no-found` release), when a code file of a step before its start changed (the earliest such step:
-  `start from 6e: bake/x.py changed`), or when the options leave out other steps than the failed run did. A file changed only in later
+  `start from 6e: bake/x.py changed`), when a later step changed a file in place and the step that made it kept no copy (`start from`
+  that maker), or when the options leave out other steps than the failed run did. A file changed only in later
   steps' code is fine. The check is per file: one shared file (an autoload in the Godot reach) refuses every step that reaches it;
   PERF.91 makes it per piece.
 

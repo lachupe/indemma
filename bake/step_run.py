@@ -8,7 +8,11 @@ Python entry (recipe Code.entry), launched through bake/shared/step_record.py (l
 (bake/shared/code_ran.py) and the piece kinds it read and wrote with their seqs (bake/shared/store.py), its Python children's included. When every
 part is as it was, the step runs nothing: the files its last run changed in the release's folder come back from bake/shared/step_keep.py (written
 to MARKER). Otherwise it runs as its own process and, if it ends well, its record and its changed files are kept. recipe.RELEASE_STEPS says which
-steps always run (Code.always, with the reason). Either way WHY holds the step's one line: "kept" or the reason it ran."""
+steps always run (Code.always, with the reason). Either way WHY holds the step's one line: "kept" or the reason it ran.
+
+Every step's start is noted in the work folder (BEGUN, begin()): the folder's files and folders as the step found them, and at its end the key of
+the copy it kept. A resume (bake/release_resume.py rewind()) makes the folder what it was at its first step's start from that note, so a step of a
+resume runs here as any step of any run: no step is trusted or refused for the folder it runs in."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +28,7 @@ from bake.shared import code_ran, manifest, paths, reads, step_keep, step_record
 
 KEY = "run"
 MARKER = ".store/kept-%s"
+BEGUN = ".store/begun.json"
 WHY = ".store/why-%s"
 LAUNCHER = ["-m", "bake.shared.step_record"]
 CODE_FILES = (".py", ".sh", ".gd")
@@ -150,33 +155,57 @@ def _recorded(row, code, work, reader):
     return True, ""
 
 
-def resumed(work, tag, key=None):
-    """Why step `tag` may be neither restored nor kept in `work`: a failed run's folder (a resume) where it is the step that failed, or a step
-    that finished there whose output in the folder is not the output it kept at its finish under `key` (step_keep.holds(): its leftovers
-    are not told from its output, "Steps start clean"); "" otherwise. A finished step whose kept output the folder still holds is done."""
-    path = os.path.join(work, release_resume.FAILED)
-    if not os.path.isfile(path):
-        return ""
-    with open(path) as handle:
-        failed = json.load(handle)
-    if tag == failed.get("tag"):
-        return "it failed in the run kept in this folder: its leftovers are not told from its output"
-    if tag in failed.get("done", []):
-        why = step_keep.holds(step_name(tag), key, work) if key else "it has no record of its finish"
-        if why:
-            return "it ran in the failed run kept in this folder and " + why
-    return ""
+def state(work):
+    """({file: [size, mtime_ns]}, [folder]) of the work folder, relative, but the release's own notes (step_keep.notes())."""
+    files, folders = {}, []
+    for base, dirs, names in os.walk(work):
+        dirs.sort()
+        inside = os.path.relpath(base, work).replace(os.sep, "/")
+        if inside != ".":
+            folders.append(inside)
+        for name in names:
+            rel = name if inside == "." else inside + "/" + name
+            if not step_keep.notes(rel):
+                found = os.lstat(os.path.join(base, name))
+                files[rel] = [found.st_size, found.st_mtime_ns]
+    return files, [rel for rel in folders if not step_keep.notes(rel + "/")]
 
 
-def finished(work, tag):
-    """Whether step `tag` finished in the failed run kept in `work` (a resume's folder): the failed run's `done` holds it. Such a step whose output
-    the folder still holds (resumed()) and whose record holds against what is now (current(), every file it was handed, the folder's included)
-    is done: it runs not again."""
-    path = os.path.join(work, release_resume.FAILED)
-    if not os.path.isfile(path):
-        return False
-    with open(path) as handle:
-        return tag in json.load(handle).get("done", [])
+def begun(work):
+    """The work folder's note of its steps' starts: {"order": [tag, in run order], "files": {tag: state()'s files at its start}, "folders": {tag:
+    its folders}, "kept": {tag: the key of the copy it kept at its end}}; empty for a folder with none."""
+    try:
+        with open(os.path.join(work, BEGUN)) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {"order": [], "files": {}, "folders": {}, "kept": {}}
+
+
+def _noted(work, note):
+    os.makedirs(os.path.join(work, os.path.dirname(BEGUN)), exist_ok=True)
+    paths.write_json(os.path.join(work, BEGUN), note, sort_keys=True)
+
+
+def begin(work, tag):
+    """Note step `tag`'s start in `work`: the folder as it finds it. A step begun again (a resume) takes its place in the order: the notes of it and
+    of the steps after it go."""
+    note = begun(work)
+    order = note["order"]
+    if tag in order:
+        for gone in order[order.index(tag):]:
+            for part in ("files", "folders", "kept"):
+                note[part].pop(gone, None)
+        del order[order.index(tag):]
+    order.append(tag)
+    note["files"][tag], note["folders"][tag] = state(work)
+    _noted(work, note)
+
+
+def ended(work, tag, key):
+    """Note that step `tag` ended in `work` with its copy kept under `key`: where a resume finds a file of its a later step changed."""
+    note = begun(work)
+    note["kept"][tag] = key
+    _noted(work, note)
 
 
 def _marked(work, tag):
@@ -200,6 +229,7 @@ def _log(path):
 def run(tag, work, log, command):
     code = recipe.RELEASE_STEPS[tag]
     work = os.path.realpath(work)
+    begin(work, tag)
     if code.always:
         _said(work, tag, "always: " + code.always)
         return subprocess.run(command).returncode
@@ -209,17 +239,8 @@ def run(tag, work, log, command):
     reader = held.reader() if held is not None else None
     row = reader.get(kind_of(tag), KEY) if reader is not None else None
     ok, why = current(row, now, code, work, reader)
-    again = resumed(work, tag, row["key"] if row else None)
-    done = not again and finished(work, tag) and ok
     if held is not None:
         held.close()
-    if again:
-        ok, why = False, again
-    elif done:
-        _marked(work, tag)
-        say("%s kept: it finished in the failed run kept in this folder and its output there is what it kept" % tag)
-        _said(work, tag, "kept")
-        return 0
     if ok:
         kept, why = step_keep.held(step_name(tag), row["key"])
         if kept is not None:
@@ -229,6 +250,7 @@ def run(tag, work, log, command):
             _marked(work, tag)
             say("%s kept: nothing it read or ran changed (%d files back in %.1f s)" % (tag, len(kept["files"]), time.time() - began))
             _said(work, tag, "kept")
+            ended(work, tag, row["key"])
             return 0
     say("%s runs: %s" % (tag, why))
     _said(work, tag, why)
@@ -256,9 +278,7 @@ def run(tag, work, log, command):
     now["handed"] = {name: sha for name, sha in now["handed"].items() if name not in written}
     key = code_ran.set_key({"now": now, "record": record})
     row = {"key": key, "now": now, "record": record, "written": sorted(written)}
-    if again:
-        refused = again
-    elif code.entry and (record is None or not record["code"]):
+    if code.entry and (record is None or not record["code"]):
         refused = "its run wrote no record"
     elif code.entry and record["rewritten"]:
         refused = "it reads what it rewrites: " + ", ".join(record["rewritten"][:3])
@@ -271,6 +291,7 @@ def run(tag, work, log, command):
             step_keep.drop(step_name(tag))
         else:
             say("%s kept: %d files, %.0f MB, copied in %.1f s" % (tag, kept["files"], kept["bytes"] / 2 ** 20, kept["seconds"]))
+            ended(work, tag, key)
     else:
         step_keep.drop(step_name(tag))
         say("%s cannot be kept: %s" % (tag, refused))

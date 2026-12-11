@@ -322,40 +322,6 @@ class Skips(Release):
         self.assertEqual(step_run.handed(["--snapshot-run=" + run], work), before)
         self.assertEqual(sorted(before), ["<work>/runs/<run>/a-land/h.bin", "<work>/runs/<run>/run.json"])
 
-    def test_a_step_run_again_in_a_failed_runs_folder_is_neither_restored_nor_kept(self):
-        self.release()
-        work = os.path.join(self.base, "resumed")
-        os.makedirs(os.path.join(work, "inputs"))
-        self.write(work, release_resume.FAILED, '{"tag": "b", "done": ["a"]}')
-        self.write(os.path.join(work, "inputs"), "a.txt", "ONE")
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(step_run.run("b", work, os.path.join(work, "stepb.log"), self.commands(work)["b"]), 0)
-        self.assertFalse(os.path.exists(os.path.join(work, step_run.MARKER % "b")))
-        self.assertEqual(self.why(work, "b"), step_run.resumed(work, "b"))
-        self.assertFalse(os.path.exists(os.path.join(paths.bake_steps(), "release_b")))
-
-    def failed_at_c(self):
-        work = os.path.join(self.base, "failed")
-        os.makedirs(os.path.join(work, "inputs"))
-        commands = self.commands(work)
-        with contextlib.redirect_stdout(io.StringIO()):
-            for tag in "ab":
-                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), commands[tag]), 0)
-        self.write(work, release_resume.FAILED, '{"tag": "c", "done": ["a", "b"]}')
-        return work, commands
-
-    def resume(self, work, commands):
-        ran = []
-        with contextlib.redirect_stdout(io.StringIO()):
-            for tag in "abc":
-                marker = os.path.join(work, step_run.MARKER % tag)
-                if os.path.exists(marker):
-                    os.remove(marker)
-                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), commands[tag]), 0)
-                if not os.path.exists(marker):
-                    ran.append(tag)
-        return ran
-
     def again_in(self, work):
         ran, kept = [], []
         for tag, command in self.commands(work).items():
@@ -373,46 +339,241 @@ class Skips(Release):
         self.assertEqual(self.again_in(work), (["a", "b"], ["c"]))
         self.assertEqual(self.again_in(work), ([], ["a", "b", "c"]))
 
-    def test_a_resume_runs_again_only_the_step_that_failed(self):
-        work, commands = self.failed_at_c()
-        self.assertEqual(self.resume(work, commands), ["c"])
-        self.assertEqual((self.text(work, "a.txt"), self.text(work, "b.txt"), self.text(work, "c.txt")), ("ONE", "ONE!", "twoone"))
-
-    def test_a_finished_step_whose_output_changed_in_the_failed_folder_runs_again(self):
-        work, commands = self.failed_at_c()
-        self.write(os.path.join(work, "inputs"), "b.txt", "left over")
-        self.assertEqual(self.resume(work, commands), ["b", "c"])
-
-    def test_a_finished_step_runs_again_when_a_step_before_it_changed_a_file_it_reads_in_the_folder(self):
-        recipe.RELEASE_STEPS["b"] = recipe.Code(python=(self.modules["b"],))
-        work, commands = self.failed_at_c()
-        self.edit("a", "text.upper()", "text.upper() + '?'")
-        self.assertEqual(self.resume(work, commands), ["a", "b", "c"])
-        self.assertEqual(self.text(work, "b.txt"), "ONE?!")
-
-    def test_a_finished_step_whose_input_changed_since_runs_again(self):
-        work, commands = self.failed_at_c()
-        self.write(self.data, "d.txt", "uno")
-        self.assertEqual(self.resume(work, commands), ["a", "b", "c"])
-
-    def test_a_resume_checks_the_steps_before_it_by_their_records(self):
-        _, _, work = self.release()
-        map_file = os.path.join(self.base, "map.xml")
-        self.write(self.base, "map.xml", "<map/>")
-        failed = {"tag": "c", "done": ["a", "b"], "left_out": [], "code": release_resume.code_sums(), "code_error": "",
-                  "inputs": release_resume.input_sums(map_file), "records": release_resume.step_records(["a", "b"])}
-        self.write(work, release_resume.FAILED, json.dumps(failed))
-        self.assertEqual(release_resume.check(work, "c", map_file, []), ("c", None))
-        self.write(self.data, "d.txt", "uno")
-        start, why = release_resume.check(work, "c", map_file, [])
-        self.assertEqual(start, "a", why)
-
     def test_a_kept_copy_replaces_the_step_s_last_one(self):
         self.release()
         self.write(self.data, "e.txt", "three")
         self.release()
         self.assertEqual(sorted(os.listdir(paths.bake_steps())), ["release_a", "release_b", "release_c"])
         self.assertFalse([name for name in os.listdir(os.path.join(paths.bake_steps())) if name.endswith(".new")])
+
+
+LOOKS = '''import os
+import sys
+
+
+def main():
+    source, out = sys.argv[1:3]
+    with open(source) as handle:
+        text = handle.read()
+    left = os.path.exists(out)
+    with open(out, "w") as handle:
+        handle.write(text.lower() + ("+left" if left else ""))
+
+
+main()
+'''
+SEATS = '''import sys
+
+
+def main():
+    path = sys.argv[1]
+    with open(path) as handle:
+        text = handle.read()
+    with open(path, "w") as handle:
+        handle.write(text + "~")
+
+
+main()
+'''
+SCRATCHES = '''import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from bake.shared import paths
+
+
+def main():
+    source, out = sys.argv[1:3]
+    folder = tempfile.mkdtemp(prefix="fixture-run-", dir=paths.scratch())
+    middle = os.path.join(folder, "drawn.bin")
+    subprocess.run([sys.executable, "-c", "import shutil, sys; shutil.copy(sys.argv[1], sys.argv[2])", source, middle], check=True)
+    with open(middle) as handle:
+        text = handle.read()
+    shutil.rmtree(folder)
+    with open(out, "w") as handle:
+        handle.write(text + "#")
+
+
+main()
+'''
+KEYS = '''import json
+import sys
+from bake.shared import manifest
+
+
+def main():
+    out = sys.argv[1].partition("=")[2]
+    with open(out, "w") as handle:
+        json.dump(manifest.godot_file_sums(("bake/step.gd",), project=%r), handle)
+
+
+main()
+'''
+
+
+class Resumes(Release):
+    """A failed run resumed as bake/release.sh does it: release_resume.check(), rewind(), then the steps from the start, each through step_run.
+    Steps: a, b, c of Release; l (looks whether its output is there before it writes it), m (changes a's a.txt in place, as step 8r does the
+    ways), t (works in a folder it makes in the scratch), g (works out a Godot step's code sums)."""
+
+    def setUp(self):
+        super().setUp()
+        self.project = os.path.join(self.base, "project")
+        for tag, text in (("l", LOOKS), ("m", SEATS), ("t", SCRATCHES), ("g", KEYS % self.project)):
+            self.write(self.folder, "step_%s.py" % tag, text)
+            self.modules[tag] = "%s.step_%s" % (self.name, tag)
+            recipe.RELEASE_STEPS[tag] = recipe.Code(python=(self.modules[tag],), entry=self.modules[tag])
+        for rel, text in (("project.godot", "[autoload]\\n"), ("bake/step.gd", "extends Node\\n"), ("tests/other_smoke.gd", "extends Node\\n")):
+            os.makedirs(os.path.dirname(os.path.join(self.project, rel)), exist_ok=True)
+            self.write(self.project, rel, text)
+        self.every = dict(recipe.RELEASE_STEPS)
+        self.ordered("a", "b", "c")
+        self.work = os.path.join(self.base, "failed")
+        os.makedirs(os.path.join(self.work, "inputs"))
+        self.map = os.path.join(self.base, "map.xml")
+        self.write(self.base, "map.xml", "<map/>")
+
+    def commands(self, work):
+        inputs = os.path.join(work, "inputs")
+        python = [sys.executable, "-m"]
+        out = dict(super().commands(work))
+        out.update({"l": python + [self.modules["l"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "l.txt")],
+                    "m": python + [self.modules["m"], os.path.join(inputs, "a.txt")],
+                    "t": python + [self.modules["t"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "t.txt")],
+                    "g": python + [self.modules["g"], "--out=" + os.path.join(inputs, "g.json")]})
+        return out
+
+    def ordered(self, *tags):
+        self.order = list(tags)
+        recipe.RELEASE_STEPS.clear()
+        recipe.RELEASE_STEPS.update({tag: self.every[tag] for tag in tags})
+
+    @contextlib.contextmanager
+    def quiet(self, failing):
+        """The failing step's traceback kept off the test's stderr."""
+        if not failing:
+            yield
+            return
+        held = os.dup(2)
+        with open(os.devnull, "w") as null:
+            os.dup2(null.fileno(), 2)
+            try:
+                yield
+            finally:
+                os.dup2(held, 2)
+                os.close(held)
+
+    def steps(self, start, fails=""):
+        """The steps of the order from `start`, each through step_run, up to the one that fails (`fails`: it is handed a file that is not there;
+        failed.json is written as bake/release.sh's finish does). Returns (the tags that ran, the tags kept)."""
+        commands = self.commands(self.work)
+        ran, kept, done = [], [], self.order[:self.order.index(start)]
+        for tag in self.order[self.order.index(start):]:
+            marker = os.path.join(self.work, step_run.MARKER % tag)
+            if os.path.exists(marker):
+                os.remove(marker)
+            command = commands[tag][:3] + [os.path.join(self.data, "none.txt")] + commands[tag][4:] if tag == fails else commands[tag]
+            with contextlib.redirect_stdout(io.StringIO()), self.quiet(tag == fails):
+                code = step_run.run(tag, self.work, os.path.join(self.work, "step%s.log" % tag), command)
+            if code != 0:
+                failed = {"tag": tag, "done": done, "left_out": [], "code": {}, "code_error": "", "inputs": {},
+                          "records": release_resume.step_records(done)}
+                self.write(self.work, release_resume.FAILED, json.dumps(failed))
+                return ran, kept
+            done.append(tag)
+            (kept if os.path.exists(marker) else ran).append(tag)
+        return ran, kept
+
+    def resume(self, start="", fails=""):
+        """(the tags that ran, the tags kept) of a resume from `start` (default: the failed step), or the refusal (the step to start from, why)."""
+        start, why = release_resume.check(self.work, start, self.map, [])
+        if why:
+            return start, why
+        release_resume.rewind(self.work, start)
+        return self.steps(start, fails)
+
+    def texts(self, *names):
+        return tuple(self.text(self.work, name) for name in names)
+
+    def test_a_resume_runs_again_only_the_step_that_failed_and_its_leftover_is_gone_before_it_runs(self):
+        self.assertEqual(self.steps("a", fails="c"), (["a", "b"], []))
+        self.write(os.path.join(self.work, "inputs"), "c.txt", "half")
+        os.makedirs(os.path.join(self.work, "inputs", "half"))
+        self.assertEqual(self.resume(), (["c"], []))
+        self.assertEqual(self.texts("a.txt", "b.txt", "c.txt"), ("ONE", "ONE!", "twoone"))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "inputs", "half")))
+
+    def test_an_untouched_finished_step_of_a_resume_from_an_earlier_step_is_kept(self):
+        self.steps("a", fails="c")
+        self.assertEqual(self.resume("a"), (["c"], ["a", "b"]))
+        self.assertEqual(self.texts("a.txt", "b.txt", "c.txt"), ("ONE", "ONE!", "twoone"))
+
+    def test_fail_resume_fail_and_resume_again(self):
+        self.ordered("l", "a", "b", "c")
+        self.steps("l", fails="b")
+        self.edit("l", "text.lower()", "text.lower() + '.'")
+        self.assertEqual(self.resume()[0], "l")
+        self.assertEqual(self.resume("l", fails="c"), (["l", "b"], ["a"]))
+        self.assertEqual(self.text(self.work, "l.txt"), "one.")
+        self.assertEqual(self.resume(), (["c"], []))
+        self.assertEqual(self.resume("l"), ([], ["l", "a", "b", "c"]))
+
+    def test_a_file_a_later_step_changed_in_place_is_back_as_its_maker_made_it(self):
+        self.ordered("a", "b", "m", "c")
+        self.steps("a", fails="c")
+        self.assertEqual(self.text(self.work, "a.txt"), "ONE~")
+        self.edit("b", 'text + "!"', 'text + "!!"')
+        self.assertEqual(self.resume("b"), (["b", "m", "c"], []))
+        self.assertEqual(self.texts("a.txt", "b.txt"), ("ONE~", "ONE!!"))
+
+    def test_a_file_changed_in_place_with_no_kept_copy_of_its_maker_starts_at_the_maker(self):
+        self.ordered("a", "b", "m", "c")
+        self.steps("a", fails="c")
+        shutil.rmtree(os.path.join(paths.bake_steps(), "release_a"))
+        start, why = self.resume("b")
+        self.assertEqual(start, "a", why)
+        self.assertIn("inputs/a.txt", why)
+        self.assertEqual(self.resume("a"), (["a", "m", "c"], ["b"]))
+        self.assertEqual(self.texts("a.txt", "b.txt"), ("ONE~", "ONE!"))
+
+    def test_a_kept_folder_with_no_note_of_its_steps_starts_is_not_resumed(self):
+        self.steps("a", fails="c")
+        os.remove(os.path.join(self.work, step_run.BEGUN))
+        start, why = self.resume()
+        self.assertIn(step_run.BEGUN, why)
+
+    def test_a_finished_step_with_no_record_of_its_own_runs_again_when_a_step_before_it_changed_what_it_reads(self):
+        recipe.RELEASE_STEPS["b"] = recipe.Code(python=(self.modules["b"],))
+        self.steps("a", fails="c")
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.resume()[0], "a")
+        self.assertEqual(self.resume("a"), (["a", "b", "c"], []))
+        self.assertEqual(self.text(self.work, "b.txt"), "ONE?!")
+
+    def test_a_finished_step_whose_input_changed_since_is_where_the_resume_starts(self):
+        self.steps("a", fails="c")
+        self.write(self.data, "d.txt", "uno")
+        self.assertEqual(self.resume()[0], "a")
+        self.assertEqual(self.resume("a"), (["a", "b", "c"], []))
+
+    def test_a_step_s_own_output_named_by_an_option_is_no_file_it_was_handed(self):
+        self.ordered("g", "a", "b", "c")
+        self.steps("g", fails="c")
+        self.assertEqual(self.resume("g"), (["c"], ["g", "a", "b"]))
+
+    def test_an_edit_of_a_script_outside_a_step_s_godot_reach_leaves_the_resume_where_it_failed(self):
+        self.ordered("g", "a", "b", "c")
+        self.steps("g", fails="c")
+        self.write(os.path.join(self.project, "tests"), "other_smoke.gd", "extends Node\\nvar merged = 1\\n")
+        self.assertEqual(self.resume(), (["c"], []))
+
+    def test_a_step_that_works_in_a_folder_it_makes_in_the_scratch_is_kept_and_resumed_past(self):
+        self.ordered("t", "a", "b", "c")
+        self.assertEqual(self.steps("t", fails="c"), (["t", "a", "b"], []))
+        self.assertTrue(os.path.isdir(os.path.join(paths.bake_steps(), "release_t")))
+        self.assertEqual(self.resume(), (["c"], []))
+        self.assertEqual(self.text(self.work, "t.txt"), "one#")
 
 
 if __name__ == "__main__":

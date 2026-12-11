@@ -20,7 +20,8 @@
 # census, the ledges, the ways) and world/, the release folder the world bake fills. Nothing is written under data/world until the
 # release is verified; then bake/place.py copies its outputs into DIR (data/world), manifest.json and verified.json last. A run that
 # ends well removes its folder. A failed one is kept with failed.json under <scratch>/bake-failed/ (bake/release_resume.py) and never
-# places or pushes; --resume refuses when the code or the inputs of a step before its start changed, naming the step to start from.
+# places or pushes; --resume refuses when the code or the inputs of a step before its start changed, naming the step to start from;
+# else it makes the folder what it was at that step's start (bake/release_resume.py rewind) and runs the steps from there as any run.
 # Whether a release is needed is bake/needs.py's one answer.
 #
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 4 a resume refused, 5 usage, 75 refused beside a landing package.
@@ -115,6 +116,7 @@ if (( run )); then
     resumed="$(python3 -m bake.release_resume check "--work=$work" "--from=$from" "--map=$map" "--left-out=$left_out")" || exit 4
     { read -r from; read -r began_in; } <<< "$resumed"
     echo "release bake: resuming the failed run in $work from step $from"
+    python3 -m bake.release_resume rewind "--work=$work" "--from=$from" || exit 4
   else
     work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
   fi
