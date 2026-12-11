@@ -28,6 +28,7 @@ var char_modes: CharModes = null
 var skills: KnownSkills = null
 var group: GroupState = null
 var avatar_state: AvatarState = null
+var char_moments: CharMoments = null
 var world_clock: WorldClock = null
 var weather: WeatherState = null
 ## The client's own reads and the Log, and what the character can do now: their timing is the registry's too.
@@ -90,6 +91,8 @@ static func build() -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.char_moments = CharMoments.new()
+	readers.char_moments.watch(vitals, readers.combat_feed)
 	readers.room_event_feed = RoomEventFeed.new()
 	readers.trade = TradeState.new()
 	readers.room_contents.classifier = readers.classifier()
@@ -170,6 +173,8 @@ func use_clock(shared: SessionClock = null) -> void:
 		group.following.clock = clock.seconds
 	if avatar_state != null:
 		avatar_state.clock = clock
+	if char_moments != null:
+		char_moments.clock = clock.wall
 	if char_sheet != null:
 		char_sheet.clock = clock.seconds
 		char_sheet.affects.clock = clock.wall
