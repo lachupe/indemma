@@ -61,8 +61,8 @@ func run() -> void:
 	screen.show_creation()
 	await process_frame
 	var section: DiscoverySection = screen.discovery
-	check(screen.start_choice() == Store.START_DEFAULTS and Screen.START_NAMES == PackedStringArray(["Defaults", "My profile", "Another profile"]),
-		"a new profile starts from Defaults, of Defaults, My profile and Another profile")
+	check(screen.start_choice() == Store.START_DEFAULTS and Screen.START_NAMES == PackedStringArray(["Defaults", "My profile", "Another profile", "Templates"]),
+		"a new profile starts from Defaults, of Defaults, My profile, Another profile and Templates")
 	check(not section.enabled() and section.deathtraps.disabled and section.minimap.disabled and section.deathtraps.button_pressed
 		and section.minimap.get_item_text(section.minimap.selected) == "Discovered rooms",
 		"the Discovery section shows the defaults, greyed under Discovery mode off")
