@@ -303,9 +303,10 @@ that holds a folder it must never hold (a cave-shell file in land, water, planes
 **Way records as pieces** (the ways port, 2026-12-11; the user: "The pythin scripts must be writing directly into store"): no Python step
 rewrites ways.json.gz. The way bake's file (step 6w/6m) is the base; each later writer puts its own kind, keyed by room or side row,
 read-on-write: the ring gates `way_gate` (planes stage), the face walls `way_wall` (side stage), the cave shell's `way_shell_seat`,
-`way_shell_window` and `way_shell_crossing`, the seat on the final land `way_ground_seat` and `way_height` (step 8r).
+`way_shell_window` and `way_shell_crossing`, the seat on the final land `way_ground_seat` and `way_height` (step 8s).
 `bake/ways/way_records.py` `taken()` lays them over the base in that order; `bake/ways/way_export.py` writes the game's file and its twin
-(step 8w; step 8h hands the records through the shell to the seat's Godot run). A non-release world bake keeps its pieces in a scratch store
+(step 8w). Step 8s hands the records through the shell to the seat's Godot run in its hand-over home (`bake/shared/paths.py`
+`handover()`, ADR 0328: made at the step's start, removed at its end, no read and no rewrite of the run). A non-release world bake keeps its pieces in a scratch store
 and exports at its end. Rule tests: `tests/test_way_pieces.py`.
 
 ## Recipes
@@ -379,7 +380,7 @@ folder, which the next release removes under the bake lock before it starts.
 ### Resume of a failed bake
 
 The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE". Each step has a tag, `[TAG]` in the dry run and `stepTAG.log`
-(1, 1s, 2, 2p, 3l, 3, 3r, 4, 5, 6e, 6c, 6w, 6m, 7, 8h, 8s, 8r, 8w, 8, 8o, 8i, 8x, 8f, 8t, 9, 10, 11, 12): `bake/recipe.py` `RELEASE_STEPS`, the one table,
+(1, 1s, 2, 2p, 3l, 3, 3r, 4, 5, 6e, 6c, 6w, 6m, 7, 8s, 8w, 8, 8o, 8i, 8x, 8f, 8t, 9, 10, 11, 12): `bake/recipe.py` `RELEASE_STEPS`, the one table,
 in run order, each tag with the code its command runs (Python entries, Godot scripts, other files, and `manifest.STEP_CODE` rows: 8i `land_inputs`, 8f `far_levels` and `far_packed` with the far harness and its shaders).
 
 - **Kept.** A failed `release.sh --run` moves its work folder (`inputs/`, `land/`, `runs/`, `world/`, the step logs) out of the scratch

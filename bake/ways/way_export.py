@@ -33,25 +33,17 @@ def export(store, given, out, through=None, say=print):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.way_export",
-                                     description="The game's ways.json.gz and its twin: the way bake's records with the pieces laid over them "
-                                     "(bake/ways/way_records.py taken()).")
-    sub = parser.add_subparsers(dest="what", required=True)
-    world = sub.add_parser("export", help="the world folder's ways.json.gz, every layer")
-    world.add_argument("--world", required=True)
-    hand = sub.add_parser("hand", help="the records through one layer, for a Godot step that reads them (release step 8h, the seat)")
-    hand.add_argument("--out", required=True)
-    hand.add_argument("--through", required=True, choices=[name for name, _module in way_records.layers()])
-    for one in (world, hand):
-        one.add_argument("--ways", default=None, help="the way bake's records (release step 6m)")
-        one.add_argument("--store", default=None)
+                                     description="The game's ways.json.gz and its twin in the world folder: the way bake's records with every "
+                                     "layer of pieces laid over them (bake/ways/way_records.py taken()).")
+    parser.add_argument("what", choices=["export"])
+    parser.add_argument("--world", required=True)
+    parser.add_argument("--ways", default=None, help="the way bake's records (release step 6m)")
+    parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        if a.what == "export":
-            done = export(store, a.ways, way_records.path_in(a.world))
-        else:
-            done = export(store, a.ways, a.out, a.through)
+        done = export(store, a.ways, way_records.path_in(a.world))
     finally:
         store.close()
     return 0 if done else 1

@@ -193,12 +193,12 @@ def _stamp(path):
 
 def machinery():
     """The paths whose files are no input of what reads them: the keyed caches (bake/shared/paths.py cache()), the piece store (bake_store(),
-    with its journal files), the states kept beside it (bake_keep()) and the runs' snapshots (bake_runs()). Each holds results keyed by
+    with its journal files), the states kept beside it (bake_keep()), the runs' snapshots (bake_runs()) and the steps' Godot hand-over homes (handover_root()). Each holds results keyed by
     their own inputs or a run's own record; a lookup's listing or a read of an entry is the machinery, and a folder a run makes for
     itself would else move every result whose run looked."""
     store = os.path.abspath(paths.bake_store())
     return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep(),
-            os.path.abspath(paths.bake_runs()))
+            os.path.abspath(paths.bake_runs()), os.path.abspath(paths.handover_root()))
 
 
 def _imports_from(path):

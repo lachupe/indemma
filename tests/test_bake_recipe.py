@@ -142,8 +142,8 @@ class ReleaseDryRun(unittest.TestCase):
                 self.assertIn(row, manifest.STEP_CODE, (tag, row))
 
 
-STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8h", "8s", "8r", "8w", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
-STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6c": "bake.cave_shell.shell_members", "8h": "bake.ways.way_export", "8r": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
+STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8w", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
+STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6c": "bake.cave_shell.shell_members", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
@@ -234,7 +234,7 @@ class StubRelease(unittest.TestCase):
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
             if tag not in ("9", "12", "6m", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
-        files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8h' if sys.argv[1] == 'hand' else '8w')\n"
+        files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8w')\n"
         for name, text in files.items():
             path = os.path.join(self.project, name)
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -336,7 +336,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.scratch_left(), [])
         failed = self.failed(folder)
         self.assertEqual(failed["tag"], "8o")
-        self.assertEqual(failed["done"], ["2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8h", "8s", "8r", "8w", "8"])
+        self.assertEqual(failed["done"], ["2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8w", "8"])
         self.assertEqual(failed["argv"], ["--run", "--no-found", "--kept-record=" + os.path.join(self.tmp, "bake-kept")])
         self.assertEqual(set(failed["code"]), set(STUB_TAGS))
         self.assertIn("bake/ground_owners/ground_owners.py", failed["code"]["8o"])

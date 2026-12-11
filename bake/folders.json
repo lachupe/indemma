@@ -675,7 +675,8 @@
     },
     "way_seat": {
      "python": [
-      "bake.ways.seat_pieces"
+      "bake.ways.seat_pieces",
+      "bake.ways.way_export"
      ]
     }
    },

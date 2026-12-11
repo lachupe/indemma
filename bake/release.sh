@@ -204,11 +204,8 @@ if (( run )); then
 fi
 bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
-step 8h "the way records through the cave shell, handed to the seat" python3 -m bake.ways.way_export hand "--ways=$ways" --through=shell "--out=$inputs/.ways_shell.json.gz"
-mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
-  "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people" "--records=$(realpath -m "$inputs/.ways_shell.json.gz")")
-step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
-step 8r "the seated ground ways and every way's heights as pieces" python3 -m bake.ways.seat_pieces "--ways=$ways" "--seated=$inputs/.ways_seated.json.gz"
+step 8s "the ground ways seated on the final land (one Godot run on a hand-over home) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
+  "--ways=$ways" "--map=$map" "--world=$(realpath -m "$release")" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
 step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--ways=$ways" "--world=$release"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$release"

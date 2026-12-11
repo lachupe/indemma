@@ -7,7 +7,7 @@ own per-room pieces into the piece store (bake/shared/store.py), one kind one wr
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
   walls   bake/ways/wall_pieces.py   the side stage: each row's face walls, depths and seat (set_walls());
   shell   bake/ways/shell_pieces.py  the cave shell: its seated spots, plain windows and crossings (set_shell() and the two after it);
-  seat    bake/ways/seat_pieces.py   release step 8r: the ground ends seated on the final land and every end's heights (put_heights()).
+  seat    bake/ways/seat_pieces.py   release step 8s: the ground ends seated on the final land and every end's heights (put_heights()).
 
 bake/ways/way_export.py writes the game's ways.json.gz (and its twin) from taken(), once, at the end; nothing else writes it.
 

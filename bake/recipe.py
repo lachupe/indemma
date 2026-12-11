@@ -63,9 +63,7 @@ RELEASE_STEPS = {
     "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
     "6m": Code(always="a move of one file: nothing to keep"),
     "7": Code(python=("world_bake",), entry="world_bake"),
-    "8h": Code(rows=("way_export",), entry="bake.ways.way_export"),
-    "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(rows=("way_seat",), entry="bake.ways.seat_pieces"),
+    "8s": Code(rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), entry="bake.ways.seat_pieces"),
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export"),
     "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout"),
     "8o": Code(python=("bake.ground_owners.ground_owners",), entry="bake.ground_owners.ground_owners"),
@@ -167,11 +165,6 @@ def ways(map, land, out, shell, edges, people=None, ledges=None):
             "--shell-rooms=%s" % shell, "--edges=%s" % edges] + (["--people=%s" % people] if people else []) + (["--ledges=%s" % ledges] if ledges else [])
 
 
-def seat(map, world, out, shell, edges, people=None, records=None):
-    return ["env", "MUME_WORLD_FINE=%s" % world, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground", "--records=%s" % records] + (["--people=%s" % people] if people else [])
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="what", required=True)
@@ -189,9 +182,6 @@ def main(argv=None):
     four = sub.add_parser("ways")
     for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
         four.add_argument("--" + name)
-    five = sub.add_parser("seat")
-    for name in ("map", "world", "out", "shell", "edges", "people", "records"):
-        five.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
@@ -204,8 +194,6 @@ def main(argv=None):
             print("%s\t%s\t%s" % (tag, name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
-    elif a.what == "seat":
-        print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people, a.records)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out, a.edges)))
     return 0
