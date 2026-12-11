@@ -213,7 +213,9 @@ step 8o "who draws the ground at every point" python3 -m bake.ground_owners.grou
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "$release" "--map=$map"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--world=$release"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "$release" "--map=$map"
-step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$release" "--map=$map"
+step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$release" "--map=$map"
+step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
+step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$release"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
   step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"

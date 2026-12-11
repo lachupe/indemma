@@ -3,6 +3,7 @@ extends PlanJob
 
 var site: DressingSite = null
 var catalogue: MapCatalogue = null
+var overlay: MapOverlay = null
 var patch: Dictionary = {}
 var features_on: bool = false
 var ground_tint := Color.WHITE
@@ -15,7 +16,7 @@ func deferrable(_plans: RoomPlans) -> bool:
 	return true
 
 func compute(_frozen: bool) -> void:
-	var made: Dictionary = RoomTiles.dressing_of(catalogue, site.id, site.kit_word(), site.stamp())
+	var made: Dictionary = RoomTiles.dressing_of(catalogue, site.id, site.kit_word(), overlay, DiscoveryPolicy.of(catalogue))
 	stored = not made.is_empty()
 	if not stored:
 		made = site.place()
@@ -78,6 +79,7 @@ func reset(_kit: Dictionary) -> PlanJob:
 	var again := DressingJob.new()
 	again.site = site
 	again.catalogue = catalogue
+	again.overlay = overlay
 	again.patch = patch
 	again.features_on = features_on
 	again.ground_tint = ground_tint

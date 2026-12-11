@@ -7,6 +7,15 @@ const MAGIC: String = "TIL1"
 const GEOMETRY: int = 71
 const INSTANCES: int = 73
 const PLACEMENTS: int = 80
+const KEYS: int = 75
+const ROOMS_MAGIC: String = "RTL1"
+const ROOMS_VERSION: int = 1
+const ROOMS_HEAD: int = 32
+const STAMP_ROW: int = 36
+const TILE_ROW: int = 28
+const ROOM_ROW: int = 28
+const ASK_ROW: int = 12
+const OVERLAY_BYTES: int = 8
 const EVERY_SECTION: Array[int] = [GEOMETRY, INSTANCES, PLACEMENTS]
 const SECTION_HEAD: int = 5
 const BATCH_HEAD: int = 26
@@ -14,6 +23,7 @@ const RECORD_HEAD: int = 6
 const ROWS_HEAD: int = 16
 const GROUP_HEAD: int = 8
 const NO_ROOM: int = 0xFFFF
+const NO_ROOM_ID: int = 0xFFFFFFFF
 const MOST_LAYERS: int = 8
 const HAS_UV: int = 1
 const HAS_UV2: int = 2
@@ -40,9 +50,13 @@ var doors: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
-var kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
+var variant: bool = false
+var strings: PackedStringArray = []
+var tile_rows := PackedByteArray()
+var room_rows := PackedByteArray()
+var ask_rows := PackedByteArray()
 var _read_lock := Mutex.new()
 var _warned: Dictionary[String, bool] = {}
 var _fields_lock := Mutex.new()
@@ -67,6 +81,8 @@ static func read(named: String) -> TileStore:
 		return store
 	var handle: FileAccess = FileAccess.open(named, FileAccess.READ)
 	var magic: String = handle.get_buffer(4).get_string_from_ascii() if handle != null and handle.get_length() >= HEADER else ""
+	if magic == ROOMS_MAGIC:
+		return store if store.read_rooms(handle, named) else TileStore.new()
 	if magic != MAGIC:
 		push_warning("TileStore: %s is not a tile store" % named)
 		return store
@@ -80,7 +96,6 @@ static func read(named: String) -> TileStore:
 	store.tile = float((header as Dictionary).get("tile", 128.0))
 	store.materials = (header as Dictionary).get("materials", [])
 	store.formation_kinds = (header as Dictionary).get("formations", [])
-	store.kinds = (header as Dictionary).get("kinds", [])
 	store.layers = (header as Dictionary).get("layers", [""])
 	store.path = named
 	store.start = HEADER + length
@@ -92,6 +107,86 @@ static func read(named: String) -> TileStore:
 			store.frame_of[str(room)] = frame
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
 	return store
+
+func read_rooms(handle: FileAccess, named: String) -> bool:
+	handle.seek(0)
+	var head: PackedByteArray = handle.get_buffer(ROOMS_HEAD)
+	if head.size() != ROOMS_HEAD or head.decode_u32(4) != ROOMS_VERSION:
+		push_warning("TileStore: %s is a room tiles file of another version" % named)
+		return false
+	var counts: Array[int] = []
+	for k: int in range(6):
+		counts.append(head.decode_u32(8 + 4 * k))
+	var offsets: PackedByteArray = handle.get_buffer(4 * (counts[0] + 1))
+	var text: PackedByteArray = handle.get_buffer(counts[5])
+	for k: int in range(counts[0]):
+		strings.append(text.slice(offsets.decode_u32(4 * k), offsets.decode_u32(4 * k + 4)).get_string_from_utf8())
+	var stamp_rows: PackedByteArray = handle.get_buffer(STAMP_ROW * counts[1])
+	for k: int in range(counts[1]):
+		code[strings[stamp_rows.decode_u32(STAMP_ROW * k)]] = stamp_rows.slice(STAMP_ROW * k + 4, STAMP_ROW * (k + 1)).hex_encode()
+	tile_rows = handle.get_buffer(TILE_ROW * counts[2])
+	room_rows = handle.get_buffer(ROOM_ROW * counts[3])
+	ask_rows = handle.get_buffer(ASK_ROW * counts[4])
+	if tile_rows.size() != TILE_ROW * counts[2] or room_rows.size() != ROOM_ROW * counts[3] or ask_rows.size() != ASK_ROW * counts[4]:
+		push_warning("TileStore: %s ends inside its tables" % named)
+		return false
+	variant = true
+	path = named
+	start = handle.get_position()
+	opened = handle
+	return true
+
+func room_count() -> int:
+	return room_rows.size() / ROOM_ROW
+
+func room_row(id: String) -> int:
+	if not id.is_valid_int():
+		return -1
+	var want: int = id.to_int()
+	var low: int = 0
+	var high: int = room_count() - 1
+	while low <= high:
+		var middle: int = (low + high) >> 1
+		var held: int = room_rows.decode_u32(ROOM_ROW * middle)
+		if held == want:
+			return middle
+		if held < want:
+			low = middle + 1
+		else:
+			high = middle - 1
+	return -1
+
+func room_index(row: int) -> int:
+	return room_rows.decode_u16(ROOM_ROW * row + 8)
+
+func room_families(row: int) -> int:
+	return room_rows.decode_u16(ROOM_ROW * row + 10)
+
+func room_overlay(row: int) -> PackedByteArray:
+	return room_rows.slice(ROOM_ROW * row + 20, ROOM_ROW * row + 20 + OVERLAY_BYTES)
+
+func room_asks(row: int) -> Array:
+	var out: Array = []
+	var first: int = room_rows.decode_u32(ROOM_ROW * row + 12)
+	for k: int in range(first, first + room_rows.decode_u16(ROOM_ROW * row + 16)):
+		var at: int = ASK_ROW * k
+		var to: int = ask_rows.decode_u32(at + 8)
+		out.append([ask_rows[at], ask_rows[at + 1] != 0, strings[ask_rows.decode_u16(at + 2)], str(ask_rows.decode_u32(at + 4)),
+			"" if to == NO_ROOM_ID else str(to)])
+	return out
+
+func room_tile(row: int) -> Array:
+	var tile_at_row: int = room_rows.decode_u32(ROOM_ROW * row + 4)
+	var at: int = TILE_ROW * tile_at_row
+	return ["%d" % tile_at_row, [tile_rows.decode_u64(at + 12), tile_rows.decode_u32(at + 20), tile_rows.decode_u32(at + 24)]]
+
+static func room_record(geometry: Dictionary, index: int, slot: int) -> Dictionary:
+	var parts: Variant = (geometry.get("records", {}) as Dictionary).get(index, [])
+	if not parts is Array or slot >= (parts as Array).size() or not (parts as Array)[slot] is PackedByteArray:
+		return {}
+	var bytes: PackedByteArray = (parts as Array)[slot]
+	var held: Variant = bytes_to_var(bytes) if not bytes.is_empty() else null
+	return held if held is Dictionary else {}
 
 static func parsed(text: PackedByteArray) -> Variant:
 	return JSON.parse_string(text.get_string_from_utf8())
@@ -188,6 +283,10 @@ static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Arr
 		if body + length > raw.size():
 			_fault(store, "a section runs past its tile's end")
 			break
+		if tag == KEYS:
+			out[KEYS] = keys_of(raw, body, body + length, store)
+			at = body + length
+			continue
 		if tag in EVERY_SECTION and not tag in tags:
 			at = body + length
 			continue
@@ -202,6 +301,25 @@ static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Arr
 				_fault(store, "a section of an unknown tag")
 				break
 		at = body + length
+	return out
+
+static func keys_of(raw: PackedByteArray, at: int, end: int, store: TileStore) -> Array:
+	var out: Array = []
+	for list: int in range(2):
+		var names: PackedStringArray = []
+		if at + 2 > end:
+			_fault(store, "a keys section runs past its end")
+			return [[], []]
+		var count: int = raw.decode_u16(at)
+		at += 2
+		for k: int in range(count):
+			var length: int = raw.decode_u16(at) if at + 2 <= end else end
+			if at + 2 + length > end:
+				_fault(store, "a keys section runs past its end")
+				return [[], []]
+			names.append(raw.slice(at + 2, at + 2 + length).get_string_from_utf8())
+			at += 2 + length
+		out.append(names)
 	return out
 
 static func _fault(store: TileStore, why: String) -> void:
@@ -234,7 +352,8 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 			_fault(store, "a room's record runs past its section's end")
 			return {"records": records, "batches": batches}
 		var length: int = raw.decode_u32(at + 2)
-		records[raw.decode_u16(at)] = parsed(raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length))
+		var text: PackedByteArray = raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length)
+		records[raw.decode_u16(at)] = bytes_to_var(text) if store != null and store.variant else parsed(text)
 		at += RECORD_HEAD + length
 	while at < end:
 		if at + BATCH_HEAD > end:

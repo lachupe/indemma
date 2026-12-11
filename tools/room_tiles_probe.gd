@@ -14,11 +14,12 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.window.overlay
 	var store: TileStore = RoomTiles.of(catalogue)
-	print("room_tiles_probe: store %s, %d rooms, fresh %s" % [store.path, store.rooms.size(), RoomTiles.fresh(catalogue)])
+	print("room_tiles_probe: store %s, %d rooms, fresh %s" % [store.path, store.room_count(), RoomTiles.fresh(catalogue)])
 	var every: int = maxi(1, int(HeadlessWorld.argument("every", "1")))
 	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var ids: Array = store.rooms.keys()
-	ids.sort()
+	var ids: Array = []
+	for row: int in range(store.room_count()):
+		ids.append(str(store.room_rows.decode_u32(row * TileStore.ROOM_ROW)))
 	var matched: int = 0
 	var differ: Array[String] = []
 	var gather_us: int = 0
@@ -30,9 +31,8 @@ func run() -> void:
 		asked += 1
 		var began: int = Time.get_ticks_usec()
 		var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
-		var stamp: String = ground.stamp()
 		var gathered: int = Time.get_ticks_usec()
-		var sink: RoomSink = RoomTiles.sink_of(catalogue, id, stamp)
+		var sink: RoomSink = RoomTiles.sink_of(catalogue, id, overlay, knowledge)
 		var read: int = Time.get_ticks_usec()
 		var made: RoomSink = ground.produce()
 		for batch: Dictionary in made.batches:
@@ -71,9 +71,8 @@ func dressing(catalogue: MapCatalogue, overlay: MapOverlay, knowledge: Discovery
 		asked += 1
 		var began: int = Time.get_ticks_usec()
 		var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, GraphicsWords.light())
-		var stamp: String = site.stamp()
 		var gathered: int = Time.get_ticks_usec()
-		var stored: Dictionary = RoomTiles.dressing_of(catalogue, id, site.kit_word(), stamp)
+		var stored: Dictionary = RoomTiles.dressing_of(catalogue, id, site.kit_word(), overlay, knowledge)
 		var read: int = Time.get_ticks_usec()
 		gather_us += gathered - began
 		read_us += read - gathered

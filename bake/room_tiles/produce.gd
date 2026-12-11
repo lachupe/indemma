@@ -1,16 +1,31 @@
 extends "res://bake/steps/bake_step.gd"
 
+const CHUNK: int = 256
+
+var out: String = ""
+var shard: String = ""
+var chunk: Array = []
+var chunks: int = 0
+
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
-	var out: String = BakeLoad.argument("out")
-	var shard: PackedStringArray = BakeLoad.argument("shard").split("/")
-	if map_path.is_empty() or out.is_empty() or shard.size() != 2 or int(shard[1]) < 1:
-		push_error("room_tiles: --map, --out and --shard=K/N are required")
+	out = BakeLoad.argument("out")
+	var stamps_path: String = BakeLoad.argument("stamps")
+	var parts: PackedStringArray = BakeLoad.argument("shard").split("/")
+	if map_path.is_empty() or out.is_empty() or stamps_path.is_empty() or parts.size() != 2 or int(parts[1]) < 1:
+		push_error("room_tiles: --map, --out, --stamps and --shard=K/N are required")
 		done(2)
 		return
+	shard = parts[0]
+	var held: Variant = bytes_to_var(FileAccess.get_file_as_bytes(stamps_path))
+	if not held is Dictionary:
+		push_error("room_tiles: %s holds no stamps" % stamps_path)
+		done(2)
+		return
+	var stored: Dictionary = held
 	var began: int = Time.get_ticks_msec()
 	var world: BakedWorld = BakedWorld.open(map_path)
 	if not world.error.is_empty():
@@ -21,34 +36,33 @@ func run() -> void:
 	var catalogue: MapCatalogue = world.catalogue
 	var ids: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return catalogue.drawn(str(id)))
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
-	var file := FileAccess.open(out, FileAccess.WRITE)
-	if file == null:
-		push_error("room_tiles: cannot write %s" % out)
-		done(1)
-		return
-	var knowledge := WayKnowledge.new()
-	var count: int = 0
-	var dressed: int = 0
-	for k: int in range(int(shard[0]), ids.size(), int(shard[1])):
-		var id: String = str(ids[k])
-		var ground: RoomFloor = RoomFloor.of(catalogue, world.overlay, id, knowledge)
-		var dress: Dictionary = {}
-		if DressingStore.dressed(catalogue, id, ground.dressed):
-			for kit: String in DressingStore.TREE_KITS:
-				ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
-				var site: DressingSite = DressingSite.of(catalogue, world.overlay, id, knowledge, ground.facts, ground.sides_known, kit == "light")
-				dress[kit] = DressingStore.dump(site, site.place())
-			dressed += 1
-		if not ground.laid and dress.is_empty():
+	var knowledge := RecordingKnowledge.new()
+	var seen: int = 0
+	var made: int = 0
+	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
+		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored)
+		if room.is_empty():
 			continue
-		var sink: RoomSink = ground.produce()
-		sink.stamp = ground.stamp()
-		var line: Dictionary = sink.to_dump()
-		if not dress.is_empty():
-			line["dress"] = dress
-		file.store_line(JSON.stringify(line, "", true, true))
-		count += 1
-	file.close()
-	print("room_tiles: %d rooms (%d dressed) in %.1f s (the map read in %.1f s), shard %s" % [count, dressed,
-		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(shard)])
+		made += RoomEmit.produced(room)
+		chunk.append(room)
+		seen += 1
+		if chunk.size() >= CHUNK:
+			flush()
+	flush()
+	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)
+	dial.store_string(RoomTileKeys.dial_digest(catalogue))
+	dial.close()
+	print("room_tiles: %d rooms seen, %d families produced in %.1f s (the map read in %.1f s), shard %s" % [seen, made,
+		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
+
+func flush() -> void:
+	if chunk.is_empty():
+		return
+	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, chunks])
+	var file := FileAccess.open(named + ".part", FileAccess.WRITE)
+	file.store_buffer(var_to_bytes(chunk))
+	file.close()
+	DirAccess.rename_absolute(named + ".part", named)
+	chunks += 1
+	chunk = []

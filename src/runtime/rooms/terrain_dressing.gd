@@ -137,6 +137,7 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, GraphicsWords.light())
 	RoomArea.keep(room, job.site.play_area)
 	job.catalogue = catalogue
+	job.overlay = overlay
 	job.patch = patch
 	job.features_on = overlay != null and features_wanted()
 	job.ground_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(room.terrain, RoomFloor.COLOUR_NONE))))

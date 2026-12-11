@@ -23,7 +23,20 @@ MOST_LAYERS = 8
 GEOMETRY = ord("G")
 INSTANCES = ord("I")
 PLACEMENTS = ord("P")
-TAGS = (GEOMETRY, INSTANCES, PLACEMENTS)
+KEYS = ord("K")
+TAGS = (KEYS, GEOMETRY, INSTANCES, PLACEMENTS)
+
+ROOMS_MAGIC = b"RTL1"
+ROOMS_VERSION = 1
+ROOMS_HEAD = struct.Struct("<4sIIIIIII")
+STAMP_ROW = struct.Struct("<I32s")
+TILE_ROW = struct.Struct("<HhiiQII")
+ROOM_ROW = struct.Struct("<IIHHIHH8s")
+ASK_ROW = struct.Struct("<BBHII")
+NO_ROOM_ID = 0xFFFFFFFF
+ASK_UNKNOWN = 1
+ASK_SHOWN = 2
+ASK_SEES = 3
 
 SECTION_HEAD = struct.Struct("<BI")
 BATCH_HEAD = struct.Struct("<HHBBIIiii")
@@ -95,7 +108,7 @@ def _byte(values, steps):
 def pack_geometry(batches, records=None):
     out = bytearray(struct.pack("<I", len(records or {})))
     for room, record in sorted((records or {}).items()):
-        text = json.dumps(record, separators=(",", ":"), sort_keys=True).encode()
+        text = bytes(record) if isinstance(record, (bytes, bytearray)) else json.dumps(record, separators=(",", ":"), sort_keys=True).encode()
         out += RECORD_HEAD.pack(room, len(text)) + text
     for batch in batches:
         v = np.asarray(batch["points"], float)
@@ -143,12 +156,13 @@ def _uv_steps(uvs, steps, out):
     return u
 
 
-def unpack_geometry(body):
+def unpack_geometry(body, variant=False):
     read = _Reader(body)
     records = {}
     for _ in range(read.head(struct.Struct("<I"))[0]):
         room, length = read.head(RECORD_HEAD)
-        records[room] = json.loads(read.take(length))
+        text = read.take(length)
+        records[room] = bytes(text) if variant else json.loads(text)
     batches = []
     while read.at < len(body):
         room, material, layer_count, flags, points, count, bx, by, bz = read.head(BATCH_HEAD)
@@ -275,6 +289,28 @@ def unpack_placements(body):
     return groups
 
 
+def pack_keys(materials, kinds):
+    out = bytearray()
+    for names in (materials, kinds):
+        if len(names) > 0xFFFF:
+            raise ValueError("a tile with more than 16 bits of keys")
+        out += struct.pack("<H", len(names))
+        for name in names:
+            text = name.encode("utf-8")
+            out += struct.pack("<H", len(text)) + text
+    return bytes(out)
+
+
+def unpack_keys(body):
+    read, out = _Reader(body), []
+    for _ in range(2):
+        names = []
+        for _ in range(read.head(struct.Struct("<H"))[0]):
+            names.append(read.take(read.head(struct.Struct("<H"))[0]).decode("utf-8"))
+        out.append(names)
+    return out
+
+
 def pack_tile(sections):
     out = bytearray()
     for tag in TAGS:
@@ -299,11 +335,13 @@ def sections_of(raw):
     return out
 
 
-def read_tile(raw):
+def read_tile(raw, variant=False):
     sections = sections_of(raw)
     out = {}
+    if KEYS in sections:
+        out[KEYS] = unpack_keys(sections[KEYS])
     if GEOMETRY in sections:
-        out[GEOMETRY] = unpack_geometry(sections[GEOMETRY])
+        out[GEOMETRY] = unpack_geometry(sections[GEOMETRY], variant)
     if INSTANCES in sections:
         out[INSTANCES] = unpack_instances(sections[INSTANCES])
     if PLACEMENTS in sections:
@@ -350,3 +388,91 @@ def section(data, start, row):
     if len(raw) != size:
         raise ValueError("a section that unpacks to %d bytes, its header says %d" % (len(raw), size))
     return raw
+
+
+class RoomsFile:
+    def __init__(self, stamps, tiles, rooms, asks, strings, body):
+        self.stamps, self.tiles, self.rooms, self.asks, self.strings, self.body = stamps, tiles, rooms, asks, strings, body
+
+    def tile(self, row):
+        _, _, _, _, offset, packed, size = self.tiles[row]
+        raw = zstd.decompress(self.body[offset:offset + packed])
+        if len(raw) != size:
+            raise ValueError("a tile that unpacks to %d bytes, its row says %d" % (len(raw), size))
+        return raw
+
+    def room(self, room_id):
+        for row in self.rooms:
+            if row[0] == room_id:
+                return row
+        return None
+
+
+def write_rooms_file(path, stamps, tiles, rooms):
+    """room_tiles.bin (RTL1): binary sorted tables, then the tiles' zstd blocks. `stamps` {name: hex sha256}; `tiles`
+    [(frame, storey, tx, ty, packed bytes, raw size)]; `rooms` [(room id int, tile row, index in tile, families mask, overlay 8 bytes,
+    [(ask kind, answer, direction, room id, to id)])]."""
+    strings = sorted({name for name in stamps} | {t[0] for t in tiles} | {a[2] for r in rooms for a in r[5]})
+    at = {name: k for k, name in enumerate(strings)}
+    if len(strings) > 0xFFFF:
+        raise ValueError("room tiles: more than 16 bits of names")
+    text, offsets = bytearray(), []
+    for name in strings:
+        offsets.append(len(text))
+        text += name.encode("utf-8")
+    offsets.append(len(text))
+    order = sorted(range(len(tiles)), key=lambda k: (at[tiles[k][0]], tiles[k][1], tiles[k][2], tiles[k][3]))
+    row_of = {k: n for n, k in enumerate(order)}
+    tile_rows, body, place = bytearray(), bytearray(), 0
+    for k in order:
+        frame, storey, tx, ty, packed, size = tiles[k]
+        tile_rows += TILE_ROW.pack(at[frame], storey, tx, ty, place, len(packed), size)
+        body += packed
+        place += len(packed)
+    room_rows, ask_rows, asked = bytearray(), bytearray(), 0
+    last = -1
+    for room_id, tile, index, families, overlay, asks in sorted(rooms, key=lambda r: r[0]):
+        if room_id <= last:
+            raise ValueError("room tiles: room %d twice" % room_id)
+        last = room_id
+        room_rows += ROOM_ROW.pack(room_id, row_of[tile], index, families, asked, len(asks), 0, overlay)
+        for kind, answer, direction, room, to in asks:
+            ask_rows += ASK_ROW.pack(kind, int(bool(answer)), at[direction], room, to)
+        asked += len(asks)
+    stamp_rows = b"".join(STAMP_ROW.pack(at[name], bytes.fromhex(stamps[name])) for name in sorted(stamps))
+    head = ROOMS_HEAD.pack(ROOMS_MAGIC, ROOMS_VERSION, len(strings), len(stamps), len(tiles), len(rooms), asked, len(text))
+    with open(path + ".tmp", "wb") as handle:
+        handle.write(head + struct.pack("<%dI" % len(offsets), *offsets) + bytes(text) + stamp_rows + bytes(tile_rows) + bytes(room_rows)
+                     + bytes(ask_rows) + bytes(body))
+    os.replace(path + ".tmp", path)
+
+
+def read_rooms_file(path):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    magic, version, n_strings, n_stamps, n_tiles, n_rooms, n_asks, text_bytes = ROOMS_HEAD.unpack_from(data, 0)
+    if magic != ROOMS_MAGIC or version != ROOMS_VERSION:
+        raise ValueError("%s is not a room tiles file" % path)
+    at = ROOMS_HEAD.size
+    offsets = struct.unpack_from("<%dI" % (n_strings + 1), data, at)
+    at += 4 * (n_strings + 1)
+    strings = [data[at + offsets[k]:at + offsets[k + 1]].decode("utf-8") for k in range(n_strings)]
+    at += text_bytes
+    stamps = {}
+    for _ in range(n_stamps):
+        name, sha = STAMP_ROW.unpack_from(data, at)
+        stamps[strings[name]] = sha.hex()
+        at += STAMP_ROW.size
+    tiles = []
+    for _ in range(n_tiles):
+        frame, storey, tx, ty, offset, packed, size = TILE_ROW.unpack_from(data, at)
+        tiles.append((strings[frame], storey, tx, ty, offset, packed, size))
+        at += TILE_ROW.size
+    rooms = [ROOM_ROW.unpack_from(data, at + k * ROOM_ROW.size) for k in range(n_rooms)]
+    at += n_rooms * ROOM_ROW.size
+    asks = []
+    for _ in range(n_asks):
+        kind, answer, direction, room, to = ASK_ROW.unpack_from(data, at)
+        asks.append((kind, bool(answer), strings[direction], room, to))
+        at += ASK_ROW.size
+    return RoomsFile(stamps, tiles, rooms, asks, strings, data[at:])

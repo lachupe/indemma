@@ -3362,10 +3362,11 @@
     "src/shared/rooms/dressing_store.gd",
     "src/runtime/rooms/room_tiles.gd:dressing_of",
     "bake/room_tiles/produce.gd",
-    "bake/room_tiles/rooms.py",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/dial_follow.gd",
-    "bake/tiles/pack.py"
+    "bake/tiles/pack.py",
+    "bake/room_tiles/room_emit.gd",
+    "bake/room_tiles/packed.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -9332,10 +9333,9 @@
    "sees": "how every baked tile is stored and read (the cave shell now; the rooms' static geometry, instances and placements as PERF.36 moves them): one file format (magic TIL1, a JSON header, tiles of 128 units packed alone with zstd 19, each a run of sections G geometry, I instance rows, P placement rows, byte planes delta-coded, positions in 1/64 unit so seams share points) and one reader that seeks and unpacks a tile on any thread",
    "stage": "shared map",
    "owner": "src/shared/map/tile_store.gd:decode_tile",
-   "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
+   "record": "cave_shell.bin (bake/tiles/pack.py write_store(), a TIL1 JSON header until PERF.97); room_tiles.bin (bake/tiles/pack.py write_rooms_file(): RTL1 binary sorted tables, read by TileStore.read_rooms())",
    "readers": [
     "bake/cave_shell/checks.py",
-    "bake/room_tiles/rooms.py",
     "bake/tools/cave_shell_census.py",
     "src/runtime/ground/cave_room_field.gd",
     "src/runtime/world/cave_formation_draw.gd",
@@ -9343,7 +9343,9 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/rooms/room_tiles.gd",
     "tools/cave_shell_identity.py",
-    "tools/side_closers_census.py"
+    "tools/side_closers_census.py",
+    "bake/room_tiles/export.py",
+    "tests/test_room_tiles.py"
    ],
    "mirrors": [
     {
@@ -9406,14 +9408,18 @@
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",
    "owner": "src/shared/rooms/room_sink.gd:add",
-   "record": "room_tiles.bin, written by the room tiles step (bake/room_tiles/step.py, release step 8t: headless shards run the game's own RoomFloor and GroundProducer over the release's baked world read by BakedWorld, packed by rooms.py pack_rooms()): G batches per room with each room's input stamp, material keys and the producer's code stamp in the header; the game reads a room only while both stamps match (RoomTiles.sink_of)",
+   "record": "room_tiles.bin from the piece store (PERF.36 session 7): step 8t (bake/room_tiles/produce.py + produce.gd/RoomEmit: headless shards run RoomFloor/GroundProducer and DressingSite over the release's baked world, produce only rooms whose stamp differs from room_tiles.in, hand over Variant bytes through paths.handover) puts room_tiles.in/.ground/.trees; 8tp (packed.py) packs only changed tiles into room_tiles.tile; 8te (export.py) writes RTL1: binary tables of tiles, rooms (overlay digest, families), the rooms' knowledge questions and the code and dial stamps. The game reads a room when the code stamp holds, its overlay digest is equal and the player's knowledge answers its questions alike (RoomTiles.usable_row)",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
-    "src/runtime/rooms/room_tiles.gd:sink_of",
     "src/shared/rooms/room_floor.gd:stamp",
     "bake/room_tiles/produce.gd",
     "src/runtime/render/material_library.gd:of_shader",
-    "bake/room_tiles/rooms.py"
+    "src/runtime/rooms/room_tiles.gd:usable_row",
+    "bake/room_tiles/room_emit.gd",
+    "bake/room_tiles/packed.py",
+    "bake/room_tiles/export.py",
+    "src/shared/map/recording_knowledge.gd",
+    "src/shared/rooms/room_tile_keys.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9469,6 +9475,37 @@
       "src/runtime/world/ground_cover.gd"
      ],
      "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
+    },
+    {
+     "pattern": "\\b(to_dump|dump_line|read_dumps|pack_rooms)\\(|rooms_[^ ]*\\.jsonl|bake\\.room_tiles\\.(step|rooms)\\b",
+     "paths": [
+      "bake/*",
+      "src/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (room tiles on the piece store: Variant hand-over, no JSON lines, no whole-map path)"
+    },
+    {
+     "pattern": "\\bwrite_store\\(",
+     "paths": [
+      "bake/room_tiles/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (room_tiles.bin is RTL1, written by pack.write_rooms_file)"
+    },
+    {
+     "pattern": "Marshalls\\.raw_to_base64",
+     "paths": [
+      "src/shared/rooms/*",
+      "bake/room_tiles/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (the producer hands Variant bytes over, never base64)"
     }
    ],
    "guards": [
@@ -9476,7 +9513,7 @@
     "tests/room_tiles_smoke.gd",
     "tests/room_tiles_map_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/room_tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
   },
