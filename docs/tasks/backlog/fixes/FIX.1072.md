@@ -1,11 +1,14 @@
 ---
 id: "FIX.1072"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a216bab89837 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1072 — under_bridge_smoke red on main since pkg25: bridge 5012's linked way end has no reach and no beside_deck

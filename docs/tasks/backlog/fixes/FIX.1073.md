@@ -1,14 +1,15 @@
 ---
 id: "FIX.1073"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "019b4bb1f88d 2026-12-11"
+stage: "shots"
 branch: "fix/1073-codex"
-stage_note: "Headless gate with the user"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1073 — Arrow ways up have no reach, but the ceiling and the hatch read it for every way up

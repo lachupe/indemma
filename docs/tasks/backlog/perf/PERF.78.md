@@ -1,11 +1,14 @@
 ---
 id: "PERF.78"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "e794013a0ab9 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.78 — Cave shell: tasks read back from the piece store, and the largest tasks split

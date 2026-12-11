@@ -1,11 +1,14 @@
 ---
 id: "FIX.1066"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a68996f6e0ce 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1066 — Treading water, the default body's head dips under the water's clearance; the water smoke measured swimmers against the bed

@@ -1,14 +1,15 @@
 ---
 id: "FIX.989"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "bd8da46e4bbc 2026-12-11"
+stage: "shots"
 branch: "fix/989-no-time-in-planes"
-stage_note: "Focused Python tests passed. Worktree index is read-only."
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.989 — planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)

@@ -1,11 +1,14 @@
 ---
 id: "FIX.1061"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/edges"
 renamed_from: []
 owner: "unassigned"
+landed: "40b442b0fe87 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1061 — A hand-placed cave mouth's door leaf and cover stand at the side's middle, not in the mouth (5706 west mossydoor flying)

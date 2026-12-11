@@ -1,11 +1,14 @@
 ---
 id: "FIX.1068"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "e794013a0ab9 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1068 — The cave shell reads the way records it rewrote: a rerun of the step alone drifts

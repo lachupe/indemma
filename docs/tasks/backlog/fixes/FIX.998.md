@@ -1,11 +1,14 @@
 ---
 id: "FIX.998"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "e06167362203 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.998 — 113197 (a camp of tents and a ruined shed): the room group is drawn as flat olive rectangles cut sharply from the land, with dark blue squares under the tents and the shed (floors missing or in a water or void colour)
