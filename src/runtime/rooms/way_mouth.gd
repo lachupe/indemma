@@ -50,9 +50,10 @@ const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
 const LIP_DEPTH: float = 0.4
-## How far past the record's opening (the cut and WayShape.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
-## stones on it (tests/stairs_smoke.gd holds the drawn way to it).
-const REACH: float = CLEAR + BAND - WayShape.OPENING_MARGIN + 0.35
+
+static func reach() -> float:
+	return CLEAR + BAND - WayShape.opening_margin() + 0.35
+
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
@@ -80,6 +81,26 @@ static func lays_piece(kind: String, anchor: Dictionary, hewn: bool) -> bool:
 
 static func stand_in_lid(anchor: Dictionary) -> bool:
 	return not WayShape.shell_cut(anchor)
+
+static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
+	var out: Dictionary = anchor.duplicate()
+	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
+	out[SEED] = seed_of(view.id, direction)
+	return out
+
+static func cover(anchor: Dictionary, direction: String) -> Dictionary:
+	var place: Dictionary = WayShape.hatch(anchor, direction)
+	if place.is_empty() or direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
+		return place
+	var size: Vector2 = place["size"]
+	var centre: Vector3 = place["center"]
+	var box := Rect2(Vector2(centre.x, centre.z) - size / 2.0, size)
+	for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
+		box = box.expand(p)
+	var covered: Dictionary = place.duplicate()
+	covered["center"] = Vector3(box.get_center().x, centre.y, box.get_center().y)
+	covered["size"] = box.size
+	return covered
 
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:

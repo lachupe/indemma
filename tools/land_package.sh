@@ -4,11 +4,13 @@
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
 #   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
-#                         its bake stay; the listed branches' new commits (the fixes) are merged on top, land.sh merges main if it
-#                         moved, bake/needs.py decides whether that needs a bake (none for a test or docs fix), the gate runs
-#                         again, then it lands. A bake that failed is kept (<storage>/packages/NAME/bake-kept names it) and the
-#                         resume's bake continues it from its failed step (bake/release.sh --resume; --bake-from=TAG an earlier
-#                         step); a plain start never resumes one. No land/NAME: exit 5. --dry-run prints the steps and changes nothing.
+#                         its bake stay; the listed branches' new commits (the fixes) are merged on top and the run starts at the
+#                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
+#                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
+#                         a bake (none for a test or docs fix), the gate runs again, then it lands. A bake that failed is kept
+#                         (<storage>/packages/NAME/bake-kept names it) and the resume's bake continues it from its failed step
+#                         (bake/release.sh --resume; --bake-from=TAG an earlier step); a plain start never resumes one. No land/NAME:
+#                         exit 5. --dry-run prints the steps and changes nothing.
 #
 # In order, all of it under `tools/godot_slot.sh --package=NAME` (packages first: other sessions' jobs wait, trials are refused):
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
@@ -50,9 +52,12 @@
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 orig=("$@")
-resume=0 dry=0
-[[ "${1:-}" != --resume ]] || { resume=1; shift; }
-[[ $# -ge $(( resume ? 1 : 2 )) ]] || { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
+resume=0 dry=0 continuing=0
+case "${1:-}" in
+  --resume) resume=1; shift ;;
+  --continue) continuing=1; shift ;;
+esac
+[[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
 changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from=""
 branches=()
@@ -64,26 +69,28 @@ for argument in "$@"; do
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
-    # the coordinator's recorded override of the preflight's side probe (ADR 0241): its red becomes a WARN with this reason in steps.log;
-    # for a red the kept world gives and the bake will not (a new plan or edge format, new rooms, a frame whose land the package brings)
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
     *) branches+=("$argument") ;;
   esac
 done
-(( ${#branches[@]} || resume )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
+(( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
+(( ${#branches[@]} || resume || continuing )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
-[[ -z "$bake_from" ]] || (( resume )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
-(( ! resume )) || alone=1
-# --resume: the failed package's branch must be there; its worktree is the one that has it checked out, else the landing worktree.
+[[ -z "$bake_from" ]] || (( resume || continuing )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
+(( ! resume && ! continuing )) || alone=1
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
-if (( resume )); then
+if (( resume || continuing )); then
   git -C "$here" rev-parse --verify -q "refs/heads/land/$name" > /dev/null \
     || { echo "land_package.sh: --resume $name: no branch land/$name (a package that failed before its landing worktree had it, or never ran); start it plain: land_package.sh $name BRANCH..." >&2; exit 5; }
   held="$(git -C "$here" worktree list --porcelain | awk -v b="branch refs/heads/land/$name" '/^worktree /{w=substr($0,10)} $0==b{print w}')"
   [[ -z "$held" ]] || wt="$held"
 fi
+storage="$(cd "$here" && python3 tools/store_paths.py storage)"
+log_dir="$storage/packages/$name"
+phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
+phase_done() { grep -qx "$1" "$phases_file" 2>/dev/null; }
 if (( dry )); then
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
   tip="$(git -C "$here" rev-parse --short "land/$name")"
@@ -95,31 +102,25 @@ if (( dry )); then
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
-  echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
-  echo "      release verify did not pass is baked and verified again by land.sh --bake, which replays what did not move)"
-  [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
-  echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
+  echo "  3. then land/$name's own tools/land_package.sh goes on, at the first phase not done:"
+  echo "     done: $(paste -sd' ' "$phases_file" 2>/dev/null || echo none)"
+  echo "     (a merge that brings new commits runs every phase after it again)"
+  echo "  4. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then
-    echo "  4. bake/needs.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 -m bake.needs 2>&1 | head -n 1)"
+    echo "  5. bake/needs.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 -m bake.needs 2>&1 | head -n 1)"
+    echo "     data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   fi
-  echo "  5. specs, found and props steps as in a plain run, over what the new commits changed (the whole package when the failed run stopped before its landing step)"
-  echo "  5a. preflight after the found step (tools/preflight.sh --dry-run, the specs step 5 applies added):"
-  (cd "$here" && tools/preflight.sh --dry-run) | sed -n '2,$p' | sed 's/^preflight: */        /'
-  kept_bake="$(cat "$(python3 "$here/tools/store_paths.py" storage)/packages/$name/bake-kept" 2>/dev/null)"
-  echo "  6. tools/land.sh --gate --bake: bakes only when bake/needs.py says so, then the gate, then lands"
+  kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
   if [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
-    echo "      the bake continues the kept failed run $kept_bake from step ${bake_from:-$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"] or "1")' "$kept_bake/failed.json")}"
+    echo "  6. the bake continues the kept failed run $kept_bake from step ${bake_from:-$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"] or "1")' "$kept_bake/failed.json")}"
   else
-    echo "      no kept bake: a bake starts fresh"
+    echo "  6. no kept bake: a bake starts fresh"
   fi
   exit 0
 fi
-# Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any merge, lock or bake.
 source "$here/tools/lib/machine.sh"
 require_integrator land_package.sh
-# Stale landing tools (FIX.705): checked ONCE, here, before any merge, lock or bake (the re-run under the locks below has
-# GODOT_SLOT_PACKAGE set and skips it; a --resume skips it, its worktree is the package's own). Only tools/ and bake/ count.
-if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume )); then
+if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   source "$here/tools/lib/stale_tools.sh"
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
   mapfile -t stale_files < <(stale_tools "$here" origin/main tools/ bake/)
@@ -130,9 +131,7 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume )); then
       refusal="$(echo "land_package.sh: $name not started."; stale_tools_refusal "$here" origin/main "${#stale_files[@]}"
         printf '  e.g. %s\n' "${stale_files[@]:0:5}")"
       echo "$refusal" >&2
-      # A queued package starts detached (next_package): its refusal goes where the coordinator reads, not only to stderr.
-      storage="$(cd "$here" && python3 tools/store_paths.py storage)"
-      mkdir -p "$storage/packages/$name" && printf '== %s NOT STARTED (stale landing tools)\n%s\n' "$(date +%H:%M)" "$refusal" >> "$storage/packages/$name/steps.log"
+      mkdir -p "$log_dir" && printf '== %s NOT STARTED (stale landing tools)\n%s\n' "$(date +%H:%M)" "$refusal" >> "$log_dir/steps.log"
       [[ -f "$storage/laptop-channel/FROM-LAPTOP.md" ]] && printf '\ncoordinator: package %s NOT STARTED: %s tool file(s) behind origin/main in %s (steps.log).\n' \
         "$name" "${#stale_files[@]}" "$here" >> "$storage/laptop-channel/FROM-LAPTOP.md"
       exit 5
@@ -140,56 +139,38 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume )); then
   fi
 fi
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
-  # The locks first, then the mark (tools/package_locks.sh: one lock order, so that a package and a bake never wait for each other).
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
 
-storage="$(cd "$here" && python3 tools/store_paths.py storage)"
-log_dir="$storage/packages/$name"; mkdir -p "$log_dir"
+mkdir -p "$log_dir"
 channel="$storage/laptop-channel/FROM-LAPTOP.md"
 step() {
   echo "== $(date +%H:%M) $*" | tee -a "$log_dir/steps.log"
   python3 -B "$here/tools/status.py" event package "package=$name" "step=$*" "branches=$(IFS=,; echo "${branches[*]}")" > /dev/null || true
 }
-# A retry would replace land.log, preflight.log and publish.log: the earlier attempt's stays as NAME.attempt-N.log, and each run of them
-# writes a step first (`land.sh --gate`, `preflight: tools/preflight.sh`, `publish: tools/publish_pending.sh`): tools/package_status.py
-# pairs the kept logs with the attempts that wrote them.
 keep_log() { [[ -s "$1" ]] || return 0; local n=1; while [[ -e "${1%.log}.attempt-$n.log" ]]; do n=$((n+1)); done; mv "$1" "${1%.log}.attempt-$n.log"; }
 source "$here/tools/lib/job.sh"
 job_record "package-$name" "$log_dir/steps.log" "land_package $name ${branches[*]}"
-[[ -z "${LAND_PACKAGE_STALE_TOOLS:-}" ]] || step "--allow-stale-tools: ran with stale landing tools ($LAND_PACKAGE_STALE_TOOLS)"
-# Everything that waits in the queue comes along: one package, one bake.
-if (( ! alone )); then
-  have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
-  while read -r kind value; do
-    case "$kind" in
-      from) step "batched: the queue's waiting package $value joins this one" ;;
-      branch) branches+=("$value") ;;
-      changelog) changelogs+=("$value") ;;
-      order) orders+=("$value") ;;
-    esac
-  done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
-fi
 say() { [[ -f "$channel" ]] && printf '\n%s\n' "$*" >> "$channel"; return 0; }
+attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
+home="$here"
+(( ! continuing )) || home="$(attempt home)"
 next_package() {
   local queue="$storage/landing-queue.txt" line
   [[ -s "$queue" ]] || return 0
   line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
   step "next package: $line"
-  # Started apart: its own --package waits until this one's mark is gone, a moment after this exits.
   # shellcheck disable=SC2086
-  (cd "$here" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
 }
-# FIX.791 step 5: the rooms of the tickets the branches' `Fixes:` trailers name, and (the tied feed, the review of 2026-12-03
-# 3.A) of every active ticket tied to a root the branches name ("Covered by ROOT"; the root: a `Root:` trailer, else the
-# record whose `branch:` names the branch, and the Fixes: tickets; tools/land_stages.py roots()), are printed
-# (tools/room_prints.sh) on main's world before the merges and on the landed world after; tools/room_changes.py judge writes
-# per ticket whether they changed (<storage>/room-changes/ID.json), which verify_tickets.py capture shows and apply holds a
-# pass to, and the package's feed file (feed.json). Then feed_tied: tools/land_stages.py feed stages the tied tickets whose
-# print changed (landed:, shots; the tool, not a person's trailer), lists the unchanged, lets standing trial verdicts stand,
-# and the records go to main as one text-only landing (land.sh --no-tests); the per-root report (3.G) goes into steps.log
-# and feed-report.txt. Never stops a package: a step that fails is noted and the tickets get no word. --resume keeps the
-# first run's before-prints (the package's log folder).
+phase=start
+fail() {
+  echo "$phase" > "$log_dir/failed-phase"
+  if [[ "$(git -C "${wt:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null)" == "land/$name" && -n "$(git -C "$wt" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+    git -C "$wt" merge --abort 2>/dev/null
+    git -C "$wt" -c user.email=lachupe@gmail.com commit -qam "WIP: package $name failed at $phase; kept for --resume" > /dev/null 2>&1
+  fi
+  step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
 room_print() { tools/room_prints.sh "$1" "$2" >> "$log_dir/room-prints.log" 2>&1; }
 room_prints_before() {
   [[ -f tools/room_changes.py ]] || return 0
@@ -197,11 +178,219 @@ room_prints_before() {
   rooms="$(python3 tools/room_changes.py plan --base=HEAD --out="$log_dir/room-plan.json" "${branches[@]}" 2>> "$log_dir/room-prints.log")" \
     || { step "room prints: no plan (room-prints.log)"; return 0; }
   [[ -n "$rooms" ]] || { step "room prints: no Fixes: or tied ticket with a room"; return 0; }
-  # main's own world under the prints: the worktree may hold a failed package's bake
   if ! tools/sync_checkout.sh "--from=$1" >> "$log_dir/room-prints.log" 2>&1 || ! room_print "$rooms" "$log_dir/rooms-before.json"; then
     rm -f "$log_dir/rooms-before.json"; step "room prints before: failed (room-prints.log); the tickets get no word"; return 0
   fi
   step "room prints before: $(tr ',' '\n' <<< "$rooms" | wc -l) rooms of the package's Fixes: and tied tickets ($(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1])).get("tied", {})))' "$log_dir/room-plan.json") tied)"
+}
+
+if (( ! continuing )); then
+  if (( ! alone )); then
+    have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
+    while read -r kind value; do
+      case "$kind" in
+        from) step "batched: the queue's waiting package $value joins this one" ;;
+        branch) branches+=("$value") ;;
+        changelog) changelogs+=("$value") ;;
+        order) orders+=("$value") ;;
+      esac
+    done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
+  fi
+  [[ -z "${LAND_PACKAGE_STALE_TOOLS:-}" ]] || step "--allow-stale-tools: ran with stale landing tools ($LAND_PACKAGE_STALE_TOOLS)"
+  say "## Heavy job (coordinator, $(date +%H:%M)): package $name (${#branches[@]} branches). Packages first: other jobs wait, trial bakes are refused until it ends."
+  phase=fetch
+  cd "$here" && git fetch -q origin || fail "fetch"
+  if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
+  if [[ ! -d "$wt" ]]; then
+    source "$here/tools/lib/disk_floor.sh"
+    disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
+    git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
+  fi
+  cd "$wt" || fail "landing worktree"
+  git merge --abort 2>/dev/null
+  git config rerere.enabled true; git config rerere.autoupdate true
+  if (( resume )); then
+    git status --porcelain --untracked-files=no | grep -q . && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
+    git clean -fdq -e data/world/
+    git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
+    last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
+    step "RESUME at land/$name $(git rev-parse --short HEAD); the failed run stopped in: $last"
+    rm -f "$log_dir/failed-phase"
+    base="$(git merge-base HEAD origin/main)"
+  else
+    rm -f "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied"
+    last=""
+    was="$(git rev-parse HEAD)"
+    git reset -q --hard
+    git clean -fdq -e data/world/
+    git checkout -q -B "land/$name" origin/main || fail "branch land/$name (uncommitted changes in $wt?)"
+    base="$(git rev-parse HEAD)"
+    room_prints_before "$was"
+  fi
+  premerge="$(git rev-parse HEAD)"
+  phase=merge
+  for b in "${branches[@]}"; do
+    if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
+    mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
+    resolved=1 views=0 facts=0
+    for f in "${conflicted[@]}"; do
+      case "$f" in
+        docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
+        data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
+        docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
+        data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
+        *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
+           elif python3 tools/merge_task_views.py record "$f" >> "$log_dir/merge.log" 2>&1; then git add "$f" && views=1
+           elif [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
+           else resolved=0; fi ;;
+      esac
+    done
+    if (( resolved && facts )); then
+      python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
+        && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
+    fi
+    if (( resolved && views )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
+      python3 tools/task_index.py rebuild >> "$log_dir/merge.log" 2>&1 && git add TODO.md docs/tasks/pipeline.md || resolved=0
+    fi
+    if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
+      echo "$b" >> "$log_dir/merged"; step "merged $b (resolved by script: ${conflicted[*]})"; continue
+    fi
+    step "DROPPED $b: conflicts in $(git diff --name-only --diff-filter=U | paste -sd' ')"
+    git merge --abort; echo "$b" >> "$log_dir/dropped"
+  done
+  [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
+  [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
+  if [[ "$(git rev-parse HEAD)" != "$premerge" ]]; then
+    changed=1
+  else
+    changed=0
+  fi
+  printf 'kind %s\nhome %s\npremerge %s\nbase %s\nlast %s\nchanged %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$base" "${last:--}" "$changed" > "$attempt_file"
+  carry=()
+  for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
+  for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
+  [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
+  step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
+  exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
+  fail "exec of land/$name's own tools/land_package.sh"
+fi
+
+[[ -s "$attempt_file" ]] || { echo "land_package.sh: --continue $name: no attempt record $attempt_file (start it plain or --resume it)" >&2; exit 5; }
+cd "$wt" || fail "landing worktree"
+kind="$(attempt kind)" premerge="$(attempt premerge)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)"
+[[ "$last" != - ]] || last=""
+resume=0; [[ "$kind" != resume ]] || resume=1
+mapfile -t merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
+mapfile -t dropped < <(awk '!seen[$0]++' "$log_dir/dropped" 2>/dev/null)
+branches=("${merged[@]+"${merged[@]}"}")
+phase_base() { if phase_done "$1"; then echo "$premerge"; else echo "$base"; fi; }
+specs_base="$(phase_base specs)" found_base="$(phase_base found)" sync_base="$(phase_base sync)"
+if (( changed )); then
+  [[ ! -s "$phases_file" ]] || step "the merge brought new commits: every phase after it runs again (done before: $(paste -sd' ' "$phases_file"))"
+  rm -f "$phases_file"
+elif [[ -s "$phases_file" ]]; then
+  step "the merge brought nothing new: phases done in an earlier attempt stay done ($(paste -sd' ' "$phases_file"))"
+fi
+run_phase() {
+  phase="$1"
+  if phase_done "$1"; then step "$1: done in an earlier attempt"; return 0; fi
+  "phase_$1"
+  echo "$1" >> "$phases_file"
+}
+
+phase_facts() {
+  [[ -f docs/contracts/facts.json && -f tools/facts.py ]] || return 0
+  python3 tools/facts.py check > "$log_dir/facts-check.log" 2>&1 || fail "tools/facts.py check on the merged branches (facts-check.log)"
+}
+phase_publish() {
+  [[ "$last" == land || "$last" == bake || "$last" == publish ]] || return 0
+  keep_log "$log_dir/publish.log"
+  step "publish: tools/publish_pending.sh $name"
+  tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1
+  case "$?" in
+    0) ;;
+    3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
+    *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
+  esac
+  while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
+}
+phase_sync() {
+  tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || fail "sync_checkout (sync.log)"
+  [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || fail "an id twice (hand_ids.log)"
+}
+phase_specs() {
+  local specs=()
+  python3 tools/place_by_hand.py changed "$specs_base" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
+    || fail "which specs changed (place_by_hand.py changed, apply.log)"
+  local really order s kept apply_from
+  mapfile -t really < "$log_dir/specs-changed.txt"
+  step "specs changed in content: ${#really[@]}"
+  for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
+    [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done
+  for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
+  printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep . > "$log_dir/specs-applied"
+  (( ${#specs[@]} )) || return 0
+  step "apply ${#specs[@]} specs --force"
+  apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
+  for s in "${specs[@]}"; do python3 tools/place_by_hand.py apply --force "$s" >> "$log_dir/apply.log" 2>&1 || fail "apply $s (apply.log)"; done
+  kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
+  (( kept == 0 )) || step "kept $kept newer hand lines an older spec would have taken (apply.log, '(newer: ')"
+  git add data/overlays/layout_hand.json tools/place_by_hand/applied && git -c user.email=lachupe@gmail.com commit -q -m "Apply the package's map edits to the hand layer ($name)" || step "hand layer unchanged"
+}
+map="$(python3 tools/store_paths.py map)"
+found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
+phase_found() {
+  if ! git diff --name-only "$found_base"...HEAD -- data/overlays tools/place_by_hand bake/steps/bake_answer.gd bake/steps/found_tool.gd tools/found.gd data/schemas/bake_answer.json src/shared/map | grep -q .; then
+    step "found left alone: no map edits and no change to its exports or its rules in the package"
+    return 0
+  fi
+  step "found"
+  found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail "found run (found-run.log)"
+  local flagged band code
+  flagged="$(grep -oE "[0-9]+ flagged" "$log_dir/found-run.log" | head -n 1 | grep -oE "^[0-9]+")"
+  band="$(python3 -m bake.tools.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
+  code=$?
+  step "$band"
+  (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
+  found review > /dev/null 2>&1; found accept --all > /dev/null 2>&1
+  found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
+  found "--map=$map" status > "$log_dir/found-status.log" 2>&1 || fail "found status"
+  git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
+}
+phase_preflight() {
+  local specs=() sides_flag=() code
+  mapfile -t specs < <(cat "$log_dir/specs-applied" 2>/dev/null)
+  step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
+  keep_log "$log_dir/preflight.log"
+  if [[ -n "$sides_warn" ]]; then
+    sides_flag=(--sides-probe=warn)
+    step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
+  fi
+  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+  code=$?
+  grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
+  if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
+    say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
+  fi
+  (( code == 0 )) || fail "preflight (preflight.log)"
+}
+phase_props() {
+  if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
+     && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
+    step "props layer stale and no world bake to renew it: tools/props_bake.sh"
+    tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
+    git add data/overlays/props.json.gz && git -c user.email=lachupe@gmail.com commit -q -m "Props layer baked for package $name" || step "props layer unchanged"
+  fi
+}
+phase_bands() {
+  (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$base" HEAD -- data/count_bands.json || return 0
+  step "band dry run: the changed verify limits against today's world (bands-dry-run.log)"
+  python3 -m bake.tools.band_dry_run --old="$base" > "$log_dir/bands-dry-run.log" 2>&1
+  while IFS= read -r line; do
+    step "$line"
+    say "coordinator: package $name: $line"
+  done < <(grep -E '^warn: ' "$log_dir/bands-dry-run.log")
 }
 room_prints_after() {
   [[ -f "$log_dir/room-plan.json" && -f "$log_dir/rooms-before.json" ]] || return 0
@@ -213,7 +402,7 @@ room_prints_after() {
     || { step "room changes: judge failed (room-changes.log)"; return 0; }
   step "room changes: $(grep -c ': changed' "$log_dir/room-changes.log") changed, $(grep -c ': UNCHANGED' "$log_dir/room-changes.log") UNCHANGED (room-changes.log)"
 }
-feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots by the tool, in one text-only landing
+feed_tied() {
   [[ -f "$log_dir/feed.json" ]] || return 0
   python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; git checkout -q -- docs/tasks 2>/dev/null; return 0; }
   while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|trial)' "$log_dir/feed.log")
@@ -225,33 +414,25 @@ feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots
     || { step "feed: the records commit could not be made (feed.log)"; return 0; }
   tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
   local code=$?
-  if (( code == 0 || code == 7 )); then   # 7: landed, the shared checkout behind (feed-land.log says why; FIX.740)
+  if (( code == 0 || code == 7 )); then
     step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
     (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
   else
     step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
   fi
 }
-# 9c (FIX.791): a fix that passed its own gate lands. When the package's quick gate is red (land.sh exit 1) and every red not
-# shared with main (the gate record's new_reds) belongs to some merged branches (tools/package_culprit.py: a branch that edits
-# the red test, else those whose own change picks it), THE SAME PACKAGE goes on without them (skill indemma-run-batch step 6:
-# resumed, never a new one): land/NAME is merged again from the main it started on with the rest, the failed phase is set to
-# `merge` and `--resume NAME` goes first in the landing queue, so specs, found, props and the preflight are checked again and
-# the release replays what did not move (data/world stays). The dropped branches go back to their sessions (the channel line).
-# On 2026-12-02 one room of one branch stopped six packages in a row. A red no merged branch reaches, one every branch
-# reaches, or a merge of the rest that does not go cleanly fails the package as before, land/NAME as it was.
 drop_red_branches() {
   local record reds rest=() drop=() b orig
   record="$(git rev-parse --git-common-dir)/gate-results/$(git rev-parse HEAD).json"
   [[ -f "$record" && -f tools/package_culprit.py ]] || return 0
   reds="$(python3 -c 'import json, sys; print(",".join(json.load(open(sys.argv[1])).get("new_reds") or []))' "$record" 2>/dev/null)"
   [[ -n "$reds" ]] || return 0
-  mapfile -t drop < <(python3 tools/package_culprit.py "--base=$before" "--reds=$reds" "${merged[@]}" 2>> "$log_dir/culprit.log") \
+  mapfile -t drop < <(python3 tools/package_culprit.py "--base=$base" "--reds=$reds" "${merged[@]}" 2>> "$log_dir/culprit.log") \
     || { step "gate red ($reds): no single cause among the merged branches (culprit.log)"; return 0; }
   (( ${#drop[@]} )) || return 0
   for b in "${merged[@]}"; do [[ " ${drop[*]} " == *" $b "* ]] || rest+=("$b"); done
   orig="$(git rev-parse HEAD)"
-  git reset -q --hard "$before"
+  git reset -q --hard "$base"
   for b in "${rest[@]}"; do
     if ! git merge -q --no-edit "origin/$b" >> "$log_dir/merge.log" 2>&1; then
       git merge --abort 2>/dev/null; git reset -q --hard "$orig"
@@ -260,245 +441,41 @@ drop_red_branches() {
     fi
   done
   merged=("${rest[@]}") dropped+=("${drop[@]}") phase=merge
+  printf '%s\n' "${merged[@]}" > "$log_dir/merged"
+  printf '%s\n' "${dropped[@]}" > "$log_dir/dropped"
+  rm -f "$phases_file"
   python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" resume "$name" --no-start >> "$log_dir/culprit.log" 2>&1
   step "DROPPED for the gate red ($reds): ${drop[*]} (culprit.log); land/$name merged again with the rest, --resume $name next: ${rest[*]}"
   say "coordinator: package $name: gate red $reds belongs to ${drop[*]}: DROPPED, back to its session; the other ${#rest[@]} branch(es) go on (--resume $name, first in the queue)."
 }
-phase=start
-# A failed package keeps land/$name for --resume (FEAT.326): its tracked leftovers (partial bake outputs) are committed as WIP so the
-# next package in this worktree cannot reset them, and the phase is noted so a resume knows what to redo.
-fail() {
-  echo "$phase" > "$log_dir/failed-phase"
-  if [[ "$(git -C "${wt:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null)" == "land/$name" && -n "$(git -C "$wt" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
-    git -C "$wt" merge --abort 2>/dev/null
-    git -C "$wt" -c user.email=lachupe@gmail.com commit -qam "WIP: package $name failed at $phase; kept for --resume" > /dev/null 2>&1
+phase_land() {
+  step "land.sh --gate --bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped[*]}})"
+  local changelog="" bake kept_bake code
+  if (( ${#changelogs[@]} == 1 && ${#dropped[@]} == 0 )); then changelog="${changelogs[0]}"
+  elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
+  bake=(--bake "--bake-record=$log_dir/bake-kept")
+  kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
+  if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
+    bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"})
+    step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
+  elif [[ -n "$bake_from" ]]; then
+    fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
   fi
-  step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
-say "## Heavy job (coordinator, $(date +%H:%M)): package $name (${#branches[@]} branches). Packages first: other jobs wait, trial bakes are refused until it ends."
-
-# 1. The landing worktree, reused.
-phase=fetch
-cd "$here" && git fetch -q origin || fail "fetch"
-if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
-if [[ ! -d "$wt" ]]; then
-  # FIX.789: no new landing worktree (4-7 GB) and so no bake under the disk floor (DISK_FLOOR_GB, machine.conf).
-  source "$here/tools/lib/disk_floor.sh"
-  disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
-  git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
-fi
-cd "$wt" || fail "landing worktree"
-git merge --abort 2>/dev/null
-git config rerere.enabled true; git config rerere.autoupdate true
-# The landing worktree is the coordinator's own: what a failed package left in its tracked files goes; untracked bake
-# outputs stay (they are what lets the next bake start where it can).
-if (( resume )); then
-  # --resume (FEAT.326): nothing is thrown away. Tracked leftovers (a bake's partial outputs) are kept as a WIP commit; only
-  # untracked junk goes (not data/world/); the branch stays where the failed run left it.
-  git status --porcelain --untracked-files=no | grep -q . && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
-  git clean -fdq -e data/world/
-  git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
-  last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
-  step "RESUME at land/$name $(git rev-parse --short HEAD); the failed run stopped in: $last"
-  case "$last" in
-    land|bake|start|publish) before="$(git rev-parse HEAD)" ;;   # merges, specs, found and props were done: only the new commits count
-    *) before="$(git merge-base HEAD origin/main)"; step "the failed run stopped before its landing step: specs, found and props are checked again over the whole package" ;;
-  esac
-  rm -f "$log_dir/failed-phase"
-else
-rm -f "$log_dir/bake-kept"
-was="$(git rev-parse HEAD)"
-git reset -q --hard
-git clean -fdq -e data/world/   # a failed package's untracked leftovers (a .uid stopped the next gate, 2026-11-08)
-git checkout -q -B "land/$name" origin/main || fail "branch land/$name (uncommitted changes in $wt?)"
-before="$(git rev-parse HEAD)"
-room_prints_before "$was"
-fi
-phase=merge
-
-# 2. The branches; a conflicting one is dropped.
-merged=() dropped=()
-for b in "${branches[@]}"; do
-  if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then merged+=("$b"); step "merged $b"; continue; fi
-  # Conflicts a script resolves: props.json.gz (main's kept, the bake makes it again) and the hand layers (tools/hand_merge.py:
-  # both sides' entries, refused when one entry changed differently); git rerere replays a resolution made once by hand.
-  mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
-  resolved=1 views=0 facts=0
-  for f in "${conflicted[@]}"; do
-    case "$f" in
-      # The registry merges by row and the architecture page is regenerated from it, once, after this loop (tools/facts.py
-      # merge; FIX.800: w1202 dropped two branches that each added a row).
-      docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-      data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
-      docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
-      data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
-      # Generated task views: either side, rebuilt below. A ticket record keeps both sides (tools/merge_task_views.py record:
-      # frontmatter keys of both, status/stage from the further status, main's evidence; body both, main's first; FIX.791).
-      *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
-         elif python3 tools/merge_task_views.py record "$f" >> "$log_dir/merge.log" 2>&1; then git add "$f" && views=1
-         elif [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
-         else resolved=0; fi ;;
-    esac
-  done
-  if (( resolved && facts )); then
-    python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
-      && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
+  keep_log "$log_dir/land.log"
+  tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
+  code=$?
+  tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
+  (( code == 1 && ! resume )) && drop_red_branches
+  if (( code == 7 )); then
+    while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
+    code=0
   fi
-  if (( resolved && views )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
-    python3 tools/task_index.py rebuild >> "$log_dir/merge.log" 2>&1 && git add TODO.md docs/tasks/pipeline.md || resolved=0
-  fi
-  if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
-    merged+=("$b"); step "merged $b (resolved by script: ${conflicted[*]})"; continue
-  fi
-  step "DROPPED $b: conflicts in $(git diff --name-only --diff-filter=U | paste -sd' ')"
-  git merge --abort; dropped+=("$b")
-done
-(( ${#merged[@]} || resume )) || fail "no branch merged"
-[[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
-# The fact registry on the merged package (FIX.900): branches that each pass the unchecked-row ceiling can fail it together.
-# Checked here, before found, the preflight and a bake; land.sh checks again after its merge of main.
-if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
-  python3 tools/facts.py check > "$log_dir/facts-check.log" 2>&1 || fail "tools/facts.py check on the merged branches (facts-check.log)"
-fi
+  (( code == 0 )) || fail "land.sh exit $code (land.log)"
+}
 
-if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]]; then
-  phase=publish
-  keep_log "$log_dir/publish.log"
-  step "publish: tools/publish_pending.sh $name"
-  tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1; published=$?
-  case "$published" in
-    0) ;;
-    3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
-    *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
-  esac
-  while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
-fi
-
-# 3. The store, the import, the hand ids.
-phase=sync
-tools/sync_checkout.sh "--from=$before" > "$log_dir/sync.log" 2>&1 || fail "sync_checkout (sync.log)"
-[[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || fail "an id twice (hand_ids.log)"
-
-phase=specs
-# 4. The package's hand specs, the owners' order first: only those whose content changed (a spec a merge re-touched,
-# reformatted, 89 -> 89.0, or renamed, is not applied again), each with --force, which takes only older work (FIX.560: an older spec
-# re-applied gave the castle keep's line back to 11-07); the lines it keeps are named in the step.
-# The one decider of which specs changed: tools/place_by_hand.py changed (a data file beside the specs is none; a spec
-# reformatted, or renamed with only the renamed specs' names different, is unchanged: rs791 re-applied 127 renamed specs).
-python3 tools/place_by_hand.py changed "$before" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
-  || fail "which specs changed (place_by_hand.py changed, apply.log)"
-mapfile -t really < "$log_dir/specs-changed.txt"
-step "specs changed in content: ${#really[@]}"
-specs=()
-for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
-  [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done
-for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
-if (( ${#specs[@]} )); then
-  step "apply ${#specs[@]} specs --force"
-  # apply.log is kept across a package's resumes: count only the lines this attempt writes (each resume counted them all again: 1, 2, 3, 4)
-  apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
-  for s in "${specs[@]}"; do python3 tools/place_by_hand.py apply --force "$s" >> "$log_dir/apply.log" 2>&1 || fail "apply $s (apply.log)"; done
-  kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
-  (( kept == 0 )) || step "kept $kept newer hand lines an older spec would have taken (apply.log, '(newer: ')"
-  git add data/overlays/layout_hand.json tools/place_by_hand/applied && git -c user.email=lachupe@gmail.com commit -q -m "Apply the package's map edits to the hand layer ($name)" || step "hand layer unchanged"
-fi
-
-# 5. The found layer (the coordinator is its one writer), only for a package that carries map edits, changes the rules that
-# find it (src/shared/map: SpaceRules, LayoutPipeline; FIX.636 changed a rule and the refresh was skipped) or changes what the found
-# layer exports (bake-input: bake/steps/bake_answer.gd, tools/found.gd, its schema): a refresh rewrites found.json, a bake input,
-# so a package of scripts or docs would otherwise bake for nothing (scripts-1107, 2026-11-07); one that adds an export without it
-# bakes without the export (S3.1's bake.aloft, 2026-11-08: the rooms up a tree lost their leaves).
-phase=found
-map="$(python3 tools/store_paths.py map)"
-found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
-if ! git diff --name-only "$before"...HEAD -- data/overlays tools/place_by_hand bake/steps/bake_answer.gd bake/steps/found_tool.gd tools/found.gd data/schemas/bake_answer.json src/shared/map | grep -q .; then
-  step "found left alone: no map edits and no change to its exports or its rules in the package"
-else
-step "found"
-found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail "found run (found-run.log)"
-# flagged entries are a counting check (FEAT.358, data/count_bands.json found_flags): a few warn and are accepted for review after the
-# landing, past the fail band the package stops
-flagged="$(grep -oE "[0-9]+ flagged" "$log_dir/found-run.log" | head -n 1 | grep -oE "^[0-9]+")"
-band="$(python3 -m bake.tools.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
-code=$?
-step "$band"
-(( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
-found review > /dev/null 2>&1; found accept --all > /dev/null 2>&1
-found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
-found "--map=$map" status > "$log_dir/found-status.log" 2>&1 || fail "found status"
-git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
-fi
-
-# 5a. The preflight (FEAT.357; the user, 2026-11-25): what can fail without a bake fails here, before land.sh bakes. A failed preflight
-# resumes as a failed spec or found step does: --resume checks specs, found, props and the preflight again over the whole package.
-phase=preflight
-step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
-keep_log "$log_dir/preflight.log"
-sides_flag=()
-if [[ -n "$sides_warn" ]]; then
-  sides_flag=(--sides-probe=warn)
-  step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
-fi
-tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
-code=$?
-grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
-# the bake goes unprobed: said where the coordinator reads (steps.log above carries the last line; the channel too)
-if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
-  say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
-fi
-(( code == 0 )) || fail "preflight (preflight.log)"
-
-# 5b. The props layer, when no world bake will renew it: a package whose world is fresh but whose props inputs changed (or whose
-# props.json.gz conflict kept main's, above) would land a stale layer and fail its gate on tests.test_props_layer_fresh. So
-# branches need not carry props.json.gz at all: the package bakes it.
-phase=props
-if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
-   && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
-  step "props layer stale and no world bake to renew it: tools/props_bake.sh"
-  tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
-  git add data/overlays/props.json.gz && git -c user.email=lachupe@gmail.com commit -q -m "Props layer baked for package $name" || step "props layer unchanged"
-fi
-
-# 5c. The band dry run (2026-11-29: s1129e and s1129i failed their release verify only because a branch set a count_bands base from
-# an older world): the verify limits the package changed, judged on the shipped world still in data/world, before the bake
-# (bake/tools/band_dry_run.py, about two minutes, only when data/count_bands.json changed). A warning, never a stop: the package's code may
-# lower the count. Not on --resume (its data/world may already be the package's bake).
-phase=bands
-if (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$before" HEAD -- data/count_bands.json; then
-  step "band dry run: the changed verify limits against today's world (bands-dry-run.log)"
-  python3 -m bake.tools.band_dry_run --old="$before" > "$log_dir/bands-dry-run.log" 2>&1
-  while IFS= read -r line; do
-    step "$line"
-    say "coordinator: package $name: $line"
-  done < <(grep -E '^warn: ' "$log_dir/bands-dry-run.log")
-fi
-
-# 6. land.sh: the bake when needed, the quick gate, the landing. (--resume: land.sh merges a moved main itself, asks bake/needs.py on
-# the result and bakes when it says so; none for a test or docs fix.)
-phase=land
-step "land.sh --gate --bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped[*]}})"
-# The CHANGELOG: the one file when nothing was dropped, else the merged branches' own trailers (land.sh's default).
-changelog=""
-if (( ${#changelogs[@]} == 1 && ${#dropped[@]} == 0 )); then changelog="${changelogs[0]}"
-elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
-bake=(--bake "--bake-record=$log_dir/bake-kept")
-kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
-if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
-  bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"})
-  step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
-elif [[ -n "$bake_from" ]]; then
-  fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
-fi
-keep_log "$log_dir/land.log"
-tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
-code=$?
-tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
-(( code == 1 && ! resume )) && drop_red_branches
-# 7: landed and pushed, but the shared checkout stayed behind (FIX.740): the package ended; say it, never resume it.
-if (( code == 7 )); then
-  while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
-  code=0
-fi
-(( code == 0 )) || fail "land.sh exit $code (land.log)"
+phase=facts; phase_facts
+phase=publish; phase_publish
+for p in sync specs found preflight props bands land; do run_phase "$p"; done
 rm -f "$log_dir/failed-phase"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"

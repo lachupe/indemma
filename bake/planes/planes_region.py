@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 
-from bake.shared import exit_rule
+from bake.shared import exit_rule, way_shape
 from bake.planes import planes_faces as pf
 from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, side_angle
 from bake.land import face_line
@@ -37,7 +37,6 @@ class RegionContext:
     inputs: object
     descs: dict
     today: tuple
-    t_start: float
     timing: dict
     cells: tuple
     fine_today: np.ndarray
@@ -145,13 +144,11 @@ class RegionContext:
     water_info: dict
     game_water: dict
     h_nostyle: np.ndarray
-    t_core: float
     room_cells: np.ndarray
     near_cells: np.ndarray
     keep_new: np.ndarray
     knives: int
     h_style: np.ndarray
-    t_total: float
     report: dict
     result: dict
 
@@ -176,7 +173,6 @@ def window_step(ctx):
     cells = spec["cells"]
     x0c, x1c, y0c, y1c = cells
     fine_today, wdoc, levels_today, runs_today = today
-    t_start, timing = time.time(), {}
     C = ctx.C
     box = C.box
     j0, j1, i0, i1 = pf.window_points(cells, box, pf.MARGIN)
@@ -205,7 +201,8 @@ def window_step(ctx):
     ctx.C, ctx.H, ctx.II, ctx.JJ, ctx.W, ctx.box, ctx.cells = C, H, II, JJ, W, box, cells
     ctx.cellx, ctx.celly, ctx.fine_today, ctx.i0, ctx.i1, ctx.j0, ctx.j1 = cellx, celly, fine_today, i0, i1, j0, j1
     ctx.levels_today, ctx.plates, ctx.reg_ids, ctx.reg_set, ctx.region, ctx.rooms, ctx.runs_today = levels_today, plates, reg_ids, reg_set, region, rooms, runs_today
-    ctx.t_start, ctx.timing, ctx.win, ctx.win_ids, ctx.win_set, ctx.wl_today = t_start, timing, win, win_ids, win_set, wl_today
+    ctx.timing = {}
+    ctx.win, ctx.win_ids, ctx.win_set, ctx.wl_today = win, win_ids, win_set, wl_today
 
 
 def classes_and_words_step(ctx):
@@ -1218,7 +1215,7 @@ def held_points_step(ctx):
         under_deck = (exb >= bw_) & (exb <= bw_ + bww_) & (nyb >= bs_) & (nyb <= bs_ + bhh_)
         qw, qs, qww, qhh = rooms[b]["rect"]
         to_bank = np.maximum(np.maximum(qw - exb, exb - (qw + qww)), np.maximum(qs - nyb, nyb - (qs + qhh))) * 16.0
-        sel = (dm <= pf.ABUT_HALF) & (owner[ya:yb, xa:xb] < 0) & (~under_deck | (to_bank <= pf.ABUT_UNDER))
+        sel = (dm <= way_shape.deck_half()) & (owner[ya:yb, xa:xb] < 0) & (~under_deck | (to_bank <= pf.ABUT_UNDER))
         abut[ya:yb, xa:xb] |= sel
         abut_v[ya:yb, xa:xb] = np.where(sel, prof[kk], abut_v[ya:yb, xa:xb])
     hard = hard | abut
@@ -1303,7 +1300,7 @@ def water_step(ctx):
     """5. The water carved and filled."""
     C, H, W, abut, box, core_room, descs = ctx.C, ctx.H, ctx.W, ctx.abut, ctx.box, ctx.core_room, ctx.descs
     fine_today, h, is_bridge, klass, levels_today, owner, planes = ctx.fine_today, ctx.h, ctx.is_bridge, ctx.klass, ctx.levels_today, ctx.owner, ctx.planes
-    plates, rooms, runs_today, t_start, timing, today_land, win = ctx.plates, ctx.rooms, ctx.runs_today, ctx.t_start, ctx.timing, ctx.today_land, ctx.win
+    plates, rooms, runs_today, timing, today_land, win = ctx.plates, ctx.rooms, ctx.runs_today, ctx.timing, ctx.today_land, ctx.win
     win_ids = ctx.win_ids
     t = time.time()
     dry_cores = np.zeros((H, W), bool)
@@ -1320,8 +1317,7 @@ def water_step(ctx):
     timing["water"] = round(time.time() - t, 2)
     game_water = {k: water_info.pop(k) for k in ("_reaches", "_steps", "_label", "_reach_level", "_bars", "_cut_banks")}
     h_nostyle = h.copy()
-    t_core = time.time() - t_start
-    ctx.game_water, ctx.h, ctx.h_nostyle, ctx.lev_new, ctx.t_core, ctx.water_info, ctx.wet_new = game_water, h, h_nostyle, lev_new, t_core, water_info, wet_new
+    ctx.game_water, ctx.h, ctx.h_nostyle, ctx.lev_new, ctx.water_info, ctx.wet_new = game_water, h, h_nostyle, lev_new, water_info, wet_new
 
 
 ROCK_FLANK = 6
@@ -1331,7 +1327,7 @@ def style_step(ctx):
     """6. The bake's land away from what the rooms need, its edges laid back round them."""
     C, band_w, cellx, celly, cor, core_all, fixed = ctx.C, ctx.band_w, ctx.cellx, ctx.celly, ctx.cor, ctx.core_all, ctx.fixed
     h, i0, i1, inputs, j0, j1, ledge_w = ctx.h, ctx.i0, ctx.i1, ctx.inputs, ctx.j0, ctx.j1, ctx.ledge_w
-    levels_today, owner, runs_today, side_w, t_start, timing, today_land = ctx.levels_today, ctx.owner, ctx.runs_today, ctx.side_w, ctx.t_start, ctx.timing, ctx.today_land
+    levels_today, owner, runs_today, side_w, timing, today_land = ctx.levels_today, ctx.owner, ctx.runs_today, ctx.side_w, ctx.timing, ctx.today_land
     top_w, wet_new = ctx.top_w, ctx.wet_new
     t = time.time()
     room_cells = pf.room_cell_mask(C, cellx, celly, inputs)
@@ -1358,8 +1354,7 @@ def style_step(ctx):
         h_style = h_style + rock_share * surface_math.box_blur(cr_, 1)
     h_style = np.where(fixed, h, h_style)
     timing["style"] = round(time.time() - t, 2)
-    t_total = time.time() - t_start
-    ctx.h_style, ctx.keep_new, ctx.knives, ctx.near_cells, ctx.room_cells, ctx.t_total = h_style, keep_new, knives, near_cells, room_cells, t_total
+    ctx.h_style, ctx.keep_new, ctx.knives, ctx.near_cells, ctx.room_cells = h_style, keep_new, knives, near_cells, room_cells
 
 
 def report_step(ctx):
@@ -1395,7 +1390,7 @@ def report_step(ctx):
     sf_rep["catalogue_walls"] = dict(collections.Counter(("met" if r_ not in sf_rep["unmet"] else "unmet") if "skipped" not in r_ else "skipped"
                                                          for r_ in side_recs if str(r_.get("source", "")).startswith("catalogue")))
     ctx.report = {"side_facts": sf_rep, "door_openings": sum(1 for d_ in door_recs if d_["in_region"]), "region": ctx.key, "cells": ctx.cells,
-                  "solve": ctx.solve_info, "timing": ctx.timing}
+                  "solve": ctx.solve_info}
 
 
 def outputs_step(ctx):
@@ -1428,8 +1423,8 @@ STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stan
 def run(pc, C, key, inputs, descs, today):
     """One region (a tile of the stage): the rooms' planes, the faces, one membrane solve, the water and the style, as the steps over a
     new RegionContext. Returns (the report: side facts, door openings, solve; the result: the window, its core, the new land with and
-    without style, the game's records and the debug fields)."""
+    without style, the game's records and the debug fields; the step timings for the bake log)."""
     ctx = RegionContext(pc, C, key, inputs, descs, today)
     for step in STEPS:
         step(ctx)
-    return ctx.report, ctx.result
+    return ctx.report, ctx.result, ctx.timing

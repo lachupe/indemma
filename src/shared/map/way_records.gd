@@ -180,7 +180,7 @@ static func kept_of(ends: Dictionary) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	for direction: String in ends:
 		var place: Dictionary = ends[direction]
-		if not place.has("way") or place.has("ground_way") or WayShape.arrow_only(place):
+		if not WayShape.drawn_room_end(place):
 			continue
 		kept.append(WayShape.stairwell_rect(direction, place).grow(ARRIVE_CLEAR))
 		if direction == "down":
@@ -217,7 +217,7 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 	if at.size() > 2:
 		plain_at.append(snappedf(float(at[2]), 0.01))
 	row["at"] = plain_at
-	row["facing"] = snappedf(fposmod(float(place.get("facing", WayShape.EXITS[direction]["facing"])), 360.0), 0.01)
+	row["facing"] = snappedf(fposmod(float(place.get("facing", WayShape.exit_place(direction)["facing"])), 360.0), 0.01)
 	var size: Vector2 = WayShape.size_of(place)
 	row["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
 	row["way"] = str(place.get("way", ""))
@@ -243,11 +243,11 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = WayShape.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
-	if place.has("way") and not row["ground"] and not row["arrow"]:
+	if WayShape.drawn_room_end(place):
 		var here := Vector2(float(at[0]), float(at[1]))
 		var footprint: Rect2 = WayShape.stairwell_rect(direction, place)
 		row["footprint_off"] = offsets(footprint, here)
-		row["opening_off"] = offsets((RoomSpots.hole_rect(place) if direction == "down" else footprint).grow(WayShape.OPENING_MARGIN), here)
+		row["opening_off"] = offsets((RoomSpots.hole_rect(place) if direction == "down" else footprint).grow(WayShape.opening_margin()), here)
 		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 		var arrive: Vector2 = arrive_spot(direction, place, kept if not kept.is_empty() else kept_of({direction: place}))

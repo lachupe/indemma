@@ -46,7 +46,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/shared/snapshots.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys): stage 2 of a release starts from stage 1's (below, "Stage snapshots") |
 | `bake/release.sh`, `bake/place.py` | The release bake's recipe as one script: a dry run of the commands, `--run` runs them with each step's wall time into one scratch folder; the verified release folder is then placed into `data/world` (or `--out=DIR`) by `bake/place.py`, `manifest.json` and `verified.json` last (below, "The release folder") |
 | `bake/needs.py` | NEEDS BAKE, the one answer: a bake folder's `manifest.json` against the tree (`python3 -m bake.needs [DIR]`), as the steps and why (code, inputs, knobs). `land.sh`, `land_package.sh`, `quick_gate.sh`, `publish_pending.sh`, `preview_bake.sh` and `compare.py` ask it |
-| `bake/shared/touched.py`, `bake/planes/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
+| `bake/shared/touched.py`, `bake/planes/planes_keep.py` | The planes tiles' outcomes as pieces, replayed where nothing a tile reads changed: a changed room record wakes the tiles within the tiles' read reach (`planes_faces.READ_CELLS`, 10 cells) of its core; a clean tile whose land moved (a notch, a neighbour solved again) is solved where it runs (PERF.76) |
 | `bake/tools/influence.py` | `python3 -m bake.tools.influence A B --room=ID`: how far an edit reaches between two bakes (FEAT.163 step 3): per raster and per room floor the largest difference by distance in rings, the reach at 1 cm / 1 mm, the farthest changed points; `tests/test_bake_influence.py` |
 | `bake/shared/surface_resume.py` | the fine grid's stamping, the surface up to the ledges' notch and the constraints kept by their inputs' hash in `paths.bake_keep()` beside the checkout's piece store, read back by a release's stage 2 and by every later bake of the same inputs (FEAT.107, PERF.79; about 1.45 GB a release-baking checkout, under `<storage>/bake-store/<checkout>/keep/`, swept of a killed bake's half-written files at the next save); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
 | `bake/shared/call_cache.py` | Results kept by what they read (`MUME_BAKE_CALL_CACHE=off`: none; under the cache folder, `MUME_CACHE`). `kept()`: one bake call (the coarse bodies, the side plan), by its code, arguments and every file it opened. `TaskStore` (2026-12-03): a step's pure tasks, by the step's code, the files its modules read when imported, and each task's arguments as bytes, plus the files the task opened; the cave shell (`bake/cave_shell/step.py`) keeps each storey's plan, tiles, rooms and hidden-way tasks so, and a release that changes no cave bakes none again (about 1,700 task seconds before; `cave_shell.bin` the same bytes, `tests/test_cave_shell_store.py`). |
@@ -153,6 +153,11 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    `TileInputs`, which raises on a `not_read` name or a name the table lacks;
 6. joins neighbouring tiles' reaches (`planes_join.join_tiles`), lays steps, massifs and word cliffs, rewrites `sea_mask.bin`.
    Before step 1's side facts the stage makes the sea mask of this bake's classes and the side-kinds table on this bake's land (`side_kinds.stage()`), written to the folder as `side_kinds.json`: nothing a bake wrote earlier is read.
+   The passes whose objects change the land one after another (the word cliffs, the ways' grading, the cave mouths) run on the pool
+   through `piece_runner.in_order()` (PERF.77). Each object names the boxes it reads and writes. An object starts once every earlier
+   object whose box meets its own is committed, and commits go in today's order in the stage's process, so the bytes are the serial
+   pass's. With `BAKE_PIECE_CHECK=1` a worker sees poison outside its boxes, so a read past a box shows in a test. The edge table is
+   parsed once per stage (`WorldFolder.parsed()`).
 Every natural face the stage makes stands on one wandering line, `bake/land/face_line.py` (the user: nothing natural on a cell line):
 a face band's top off the bisector of the two stand areas (within the gap the band leaves, `bounded()`), a side strip's, a word
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
@@ -286,6 +291,14 @@ exactly one folder. An import across folders needs an entry with its reason in `
 shrinks: an entry that no longer crosses fails the test until it is removed. Dynamic imports count as crossings, and star imports
 fail. PERF.91 moves the modules into their folders slice by slice; until a slice runs, a folder is the module list in the
 declaration.
+
+**Code sets** (ADR 0324): a step's kept code set (bake/shared/code_ran.py, `<step>.code` in the store) holds the code that decides the step's
+output and nothing else. That is the functions that ran for it, and its callers on the stack when its record began. It also holds the
+modules whose values those functions read (the import rule). Code run under an import or under the **runner** does not count.
+`runner` in bake/folders.json lists the code that runs, records or stores a step (the store, the record, the declaration, input lists, paths).
+A set does not depend on what the process ran before. `python3 -m bake.tools.code_sets --check` holds each set within its row's declared code
+(`manifest.declared_files()`: the row's entries, its `callers`, the entry of a step it hands on to, the kernels). The check also fails a set
+that holds a folder it must never hold (a cave-shell file in land, water, planes, paint, surface or the windows).
 
 ## Recipes
 

@@ -23,7 +23,7 @@ extends WindowHook
 const KIND_OF: Dictionary[String, String] = {
 	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",   # "mound" is listed for tests/side_draw_smoke.gd; it is drawn by BankMesh, never as a stand-in (mesh_of())
 	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
-	"recess": "", "mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
+	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
 ## The file's mesh names drawn with a model of their own, by the kit pieces (NatureKit.has()) that draw them; a name whose pieces are not
@@ -75,8 +75,8 @@ const LINEAR: PackedStringArray = ["wall", "fence", "log", "limb", "wall_broken"
 ## diameter, its height and, by THIN, its depth the bark's thickness) stand lifted at the platform; their z is their middle, as the mesh is centred.
 ## The limb's colour is the bake's piece colour.
 ## A doorway's frame parts drawn as a thin box (FEAT.67 P2.2 S2): their footprint diameter is their length along the yaw (the side's
-## line), this their depth across it in units: a lintel is a beam over the gap, a mouth's recess a dark sheet behind it, not a block.
-const THIN: Dictionary[String, float] = {"lintel": 0.35, "recess": 0.08, "limb": 0.38}
+## line), this their depth across it in units: a lintel is a beam over the gap, not a block.
+const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 ## The pieces of a tree room's canopy (bake/side_pieces/side_canopy.py): its leaf clumps and the limb along each side. Drawn as one, through the leaves'
 ## material (canopy_material()): left out together where they stand between the camera and the figure's room. A limb drawn in the plain
 ## material stayed where its crowns were left out, and floated across the room as a bare brown bar (MAPEDIT.881: 2734 and 2735, stacked up

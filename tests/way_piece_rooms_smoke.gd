@@ -59,6 +59,7 @@ func run() -> void:
 	check(not (hand["up"] as Dictionary).has("stepped") and not (hand["up"] as Dictionary).has("into_rooms"), "a hand's place never moves")
 	stacked_rooms()
 	raised_floor()
+	deck_over_river()
 	print("Way piece rooms smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -140,8 +141,27 @@ func raised_floor() -> void:
 	var head: Vector3 = RectIndex.room_transform(layout, "21", frame, origin) * WayShape.point(down)
 	check(Vector2(foot.x - head.x, foot.z - head.z).length() < 0.05, "and both ends stand at one point of the plan (%s, %s)" % [foot, head])
 
+const DECKED: Dictionary = {
+	"30": {"cell": Vector3i(30, 20, 0), "terrain": "WATER", "exits": {"up": "31"}},
+	"31": {"cell": Vector3i(30, 20, 0), "terrain": "ROAD", "exits": {"down": "30"}},
+}
+
+func deck_over_river() -> void:
+	var map: MapCatalogue = made_up_catalogue(DECKED)
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+	var layout: MapLayout = map.layout
+	layout.take_grounds({"30": {"f": 0.0}, "31": {"f": Grid.LEVEL_HEIGHT}})
+	layout.land.under["30"] = ["31", "", ""]
+	check(not WayRules.stacked(layout, "31", "30", "down") and not WayRules.stacked(layout, "30", "31", "up"),
+		"a bridge's deck and the river under it, a level apart on one storey, are a deck pair, never the room above")
+	var cache: Dictionary = {}
+	var down: Dictionary = WayRules.placed_own(map, overlay, "31", [], cache, layout).get("down", {})
+	var up: Dictionary = WayRules.placed_own(map, overlay, "30", [], cache, layout).get("up", {})
+	check(not down.has("column") and str(down.get("placed_by", "")) != "linked" and str(up.get("placed_by", "")) != "linked",
+		"so the deck's way down links to no column under it (%s, %s)" % [down, up])
+
 static func way(direction: String, kind: String) -> Dictionary:
-	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+	var anchor: Dictionary = WayShape.exit_place(direction)
 	anchor["way"] = kind
 	anchor["size"] = [WayShape.size_of({"way": kind}).x, WayShape.size_of({"way": kind}).y]
 	anchor["placed_by"] = "default"

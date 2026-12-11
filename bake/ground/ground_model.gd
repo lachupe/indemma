@@ -204,7 +204,7 @@ static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dic
 static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var seen: Dictionary[PathRecord, bool] = {}
-	var width: float = float(WayShape.TRAIL["width"])
+	var width: float = float(WayShape.trail()["width"])
 	for key: String in layout.paths:
 		var record: PathRecord = layout.paths[key]
 		if seen.has(record):

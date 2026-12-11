@@ -47,7 +47,7 @@ static func at_stairwell(layout: MapLayout, map: MapCatalogue, id: StringName, r
 	var way: String = SpaceSchema.front_stair(record)
 	if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
 		return true
-	var spot: Array = WayShape.EXITS[way]["at"]
+	var spot: Array = WayShape.exit_place(way)["at"]
 	var seated: bool = bool(record.get("seated", false))
 	var by_hand: bool = record["footprint_by"] == "hand"
 	var standing: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \

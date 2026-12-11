@@ -4,13 +4,19 @@ Workers inherit the step's state by the fork (nothing pickled in); only fn's val
 a pure function of its key and the state at the fork. A worker that dies (killed for memory) fails the run with BrokenProcessPool.
 N: BAKE_PIECE_WORKERS, else machine.conf's BAKE_JOBS, capped by memory (STEP_MB a worker) and the keys; one worker, fewer than MIN_KEYS
 keys or a call inside a worker run in this process.
+
+in_order() is the same pool for a pass whose objects change a shared grid one after another (the planes join's mouths, ways, decks): each
+object names the box of every grid it reads and writes, and starts once each earlier object whose box meets its own is committed.
 """
 from __future__ import annotations
 
+import heapq
 import multiprocessing as mp
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import os
 import time
+
+import numpy as np
 
 from bake.shared import code_ran
 
@@ -202,6 +208,126 @@ def compute(step, keys, fn, workers=None, isolate=False):
     """{key: fn(key)} for every key of `keys` (in their order), fn run in workers_for(step) forked workers. The caller (the parent) puts the
     values in the store in key order."""
     return start(step, keys, fn, workers, isolate).take()
+
+
+def clipped(boxes, grids):
+    """{grid: (j0, j1, i0, i1)} with each box inside its grid, the empty ones left out."""
+    out = {}
+    for name, (j0, j1, i0, i1) in boxes.items():
+        rows, columns = grids[name].shape[:2]
+        j0, j1, i0, i1 = max(int(j0), 0), min(int(j1), rows), max(int(i0), 0), min(int(i1), columns)
+        if j1 > j0 and i1 > i0:
+            out[name] = (j0, j1, i0, i1)
+    return out
+
+
+BUCKET = 64
+
+
+def waits_for(boxes):
+    """For each object's boxes ({grid: (j0, j1, i0, i1)}), the latest earlier object whose box on some grid meets its own (-1: none): the
+    one it waits for, all those before it being committed first. Boxes are found through buckets of BUCKET points a side."""
+    buckets = {}
+    out = []
+    for k, own in enumerate(boxes):
+        last = -1
+        for name, (j0, j1, i0, i1) in own.items():
+            for bj in range(j0 // BUCKET, (j1 - 1) // BUCKET + 1):
+                for bi in range(i0 // BUCKET, (i1 - 1) // BUCKET + 1):
+                    held = buckets.setdefault((name, bj, bi), [])
+                    for j in reversed(held):
+                        if j <= last:
+                            break
+                        b0, b1, c0, c1 = boxes[j][name]
+                        if b0 < j1 and b1 > j0 and c0 < i1 and c1 > i0:
+                            last = j
+                            break
+                    held.append(k)
+        out.append(last)
+    return out
+
+
+def _poison(grid):
+    if grid.dtype == bool:
+        return True
+    if np.issubdtype(grid.dtype, np.floating):
+        return np.nan
+    return np.iinfo(grid.dtype).max
+
+
+def _enter_in_order(job):
+    global _JOB, _IN_WORKER
+    _JOB, _IN_WORKER = job, True
+    items, compute, grids, check = job
+    if check:
+        for grid in grids.values():
+            grid[...] = _poison(grid)
+
+
+def _in_order_task(batch):
+    items, compute, grids, check = _JOB
+    values = []
+    for k, patch in batch:
+        for name, ((j0, j1, i0, i1), data) in patch.items():
+            grids[name][j0:j1, i0:i1] = data
+        try:
+            values.append(compute(items[k]))
+        finally:
+            if check:
+                for name, ((j0, j1, i0, i1), _data) in patch.items():
+                    grids[name][j0:j1, i0:i1] = _poison(grids[name])
+    code_ran.settle()
+    return values
+
+
+CHECK_ENV = "BAKE_PIECE_CHECK"
+BATCH = 64
+
+
+def in_order(step, items, region, compute, commit, grids, workers=None, check=None):
+    """commit(item, compute(item)) for every item in order, the computes on `workers` forked workers: the serial pass's bytes. `grids`
+    {name: array}: what the pass changes (commit() alone writes them, in the parent); region(item) {name: (j0, j1, i0, i1)}: the box of each
+    grid that compute(item) reads (and commit(item) writes). Everything else compute reads must stay as it was at the call. An item is sent
+    with its boxes as they stand once every earlier item whose box meets one of its own is committed, so it sees what the serial pass
+    shows it. Items ready at once meet no box of each other's, so they go to a worker in batches. `check`: each worker's grids hold a poison (NaN, True, the int's top) wherever the item it runs was not sent, so a read
+    past a box shows in the result (tests/test_piece_runner.py InOrder); None: BAKE_PIECE_CHECK=1."""
+    items = list(items)
+    check = os.environ.get(CHECK_ENV) == "1" if check is None else check
+    t0 = time.time()
+    n = workers if workers is not None else workers_for(step, len(items))
+    if in_worker() or n <= 1 or len(items) < MIN_KEYS:
+        for item in items:
+            commit(item, compute(item))
+        RUNS.append((step, len(items), 1, time.time() - t0, 0))
+        return
+    boxes = [clipped(region(item), grids) for item in items]
+    ready = {}
+    for k, j in enumerate(waits_for(boxes)):
+        ready.setdefault(j + 1, []).append(k)
+    queue = list(ready.get(0, ()))
+    heapq.heapify(queue)
+    running, done, committed = {}, {}, 0
+    pool = ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("fork"), initializer=_enter_in_order,
+                               initargs=((items, compute, grids, check),))
+    try:
+        while committed < len(items):
+            while queue and len(running) < 2 * n:
+                size = max(1, min(BATCH, len(queue) // (2 * n)))
+                batch = [heapq.heappop(queue) for _ in range(min(size, len(queue)))]
+                sent = [(k, {name: (b, grids[name][b[0]:b[1], b[2]:b[3]].copy()) for name, b in boxes[k].items()}) for k in batch]
+                running[pool.submit(_in_order_task, sent)] = batch
+            if committed in done:
+                commit(items[committed], done.pop(committed))
+                committed += 1
+                for k in ready.get(committed, ()):
+                    heapq.heappush(queue, k)
+                continue
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                done.update(zip(running.pop(future), future.result()))
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    RUNS.append((step, len(items), n, time.time() - t0, 0))
 
 
 def report(step=None):

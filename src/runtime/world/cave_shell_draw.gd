@@ -221,7 +221,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 			continue
 		if WayShape.shell_cut(anchor):
 			continue
-		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

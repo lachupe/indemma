@@ -211,14 +211,14 @@ class Step(unittest.TestCase):
         again = self.run_step(given({FACE: True}, asked))
         self.assertEqual((len(asked), again["read_back"]), (2, False))
 
-    def test_the_runs_records_in_the_land_move_no_key(self):
+    def test_the_run_manifest_moves_no_key_but_the_planes_report_does(self):
         other = os.path.join(self.tmp.name, "other_land")
         write_land(other, BOX, heights={(4, 0): 1.0}, water={(3, 0): 255})
         for folder, seconds in ((self.land, 1.5), (other, 9.25)):
             with open(os.path.join(folder, "manifest.json"), "w") as handle:
                 json.dump({"made": seconds, "work": folder}, handle)
             with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
-                json.dump({"timing": {"solve_seconds": seconds}, "tiles": [{"key": "0,0", "wait_seconds": seconds}]}, handle)
+                json.dump({"tiles": [{"key": "0,0"}]}, handle)
         key = tel.faces_key("code", self.inputs[0], self.land, [FACE])
         self.assertEqual(tel.faces_key("code", self.inputs[0], other, [FACE]), key)
         for name, data in (("heights.json", '{"rooms": {}}'), ("planes_faces.json", '{"tiles": [{"key": "0,1"}]}'),

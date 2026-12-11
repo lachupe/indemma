@@ -622,8 +622,12 @@ const AUDIT_HEAD: float = 0.3
 const AUDIT_HEAD_ALONG: float = 0.05
 const AUDIT_SHOULDERS: float = 0.2
 
-## f: the rows tools/water_depth_probe.gd's survey() measured (the player's figure put in each room, standing or wading,
-## then swimming along where it swims), into the audit's tallies (terrain_faults_probe.gd's Audit) by the rooms' kinds.
+static func survey_surface(row: Dictionary) -> float:
+	return float(row["water"]) if bool(row["swims"]) else float(row["drawn"])
+
+static func over_surface(row: Dictionary, bone: String, surface: float) -> float:
+	return (float(row[bone]) - surface) / float(row["scale"])
+
 static func audit_figure_rows(audit: Variant, rows: Array[Dictionary], kinds: Dictionary) -> void:
 	var kind_of: Dictionary = {}
 	for kind: String in kinds:
@@ -633,18 +637,16 @@ static func audit_figure_rows(audit: Variant, rows: Array[Dictionary], kinds: Di
 		var id: String = row["room"]
 		var kind: String = kind_of.get(id, "other")
 		var along: bool = str(row["name"]).ends_with("[swimming along]")
-		var surface: float = float(row["drawn"])
-		# On a deck the figure walks on the bridge's floor (MapTerrain.register_deck()), which is no TerrainSurface: the
-		# survey's drawn ground there is the river's under it.
+		var surface: float = survey_surface(row)
 		if kind == "bridge deck" or kind == "waterfront deck":
 			surface = float(row["floor"])
 		var text: String = "%s %s" % [id, str(row["name"]).trim_suffix(" [swimming along]").left(26)]
 		if is_nan(surface):
-			audit.seen("f", "%s: no drawn ground under the figure" % kind)
-			audit.fault("f", "%s: no drawn ground under the figure" % kind, 1.0, text)
+			audit.seen("f", "%s: no drawn ground or water under the figure" % kind)
+			audit.fault("f", "%s: no drawn ground or water under the figure" % kind, 1.0, text)
 			continue
-		var head: float = float(row["head"]) - surface
-		var shoulders: float = float(row["shoulders"]) - surface
+		var head: float = over_surface(row, "head", surface)
+		var shoulders: float = over_surface(row, "shoulders", surface)
 		var feet: float = float(row["feet"]) - surface
 		if str(row["figure_water"]).is_empty():
 			var cls: String = "%s: standing, feet off the drawn ground" % kind

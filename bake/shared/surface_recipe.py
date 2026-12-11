@@ -25,7 +25,6 @@ STAIR_RECT = {"up": (5.6 - 1.9, 4.5 - 2.5, 5.6 + 2.4, 4.5 + 3.5), "down": (-5.6 
 TILT_MAX = 0.06                 # design 0.15: a plate stays within 0.5 of its floor at its rim (no tilt fin on a corridor's end)
 EPS = 2e-3                      # weight pulling the residual to 0 (design 1e-4; the prototype's 2e-3: influence ~17 points)
 PLATE_CLEAR = 1.0
-BRIDGE_HALF = 3.5               # a bridge's plate is a strip as wide as its deck along it (WayShape.DECK_WIDTH 7; 6.4 until FEAT.124, review 21)
 BRIDGE_REACH = 7.5
 G_CLIMB = 2.5
 G_STAIR = 1.0                   # a stair laid on a walked way too steep for its walk (FEAT.287, a socket's way in: bake/sockets/socket_fit.py stairs()), 45 degrees

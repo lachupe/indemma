@@ -90,12 +90,143 @@ class Record(Fixture):
         self.assertEqual(self.names(record), ["steps.py", "story.py"])
         self.assertNotIn("surface.py", self.names(record))
 
-    def test_module_bodies_and_class_bodies_are_skipped(self):
+    def test_an_import_inside_a_record_is_import_time_and_counts_nothing_by_itself(self):
         with self.step() as record:
             late = __import__(self.pkg + ".late", fromlist=["VALUE"])
-        self.assertEqual(self.names(record), ["deep.py"])
+        self.assertEqual(self.names(record), [])
         self.assertEqual(late.VALUE, 3)
-        self.assertNotIn("late.py", self.names(record))
+
+    def test_a_set_is_the_same_whichever_record_imported_a_module_first(self):
+        write(self.path("uses_late"), "from . import late\n\n\ndef value():\n    return late.Late.attr\n")
+        with self.step():
+            uses = __import__(self.pkg + ".uses_late", fromlist=["value"])
+            self.assertEqual(uses.value(), 3)
+            first = code_ran.code()
+        with self.step():
+            uses.value()
+            again = code_ran.code()
+        self.assertEqual(first, again)
+        self.assertEqual(sorted(first), [self.pkg + "/deep.py", self.pkg + "/late.py", self.pkg + "/uses_late.py"])
+
+    def built(self, holder):
+        write(self.path("part"), "def part():\n    return 1\n")
+        write(self.path("build"), "from .part import part\n\n\ndef build_table():\n    return {'a': part() + 1}\n")
+        write(self.path("holder"), holder)
+        write(self.path("reader"), "from . import holder\n\n\ndef read():\n    return %s\n" % (
+            "holder.Holder.TABLE['a']" if "class" in holder else "holder.TABLE['a']"))
+
+    def check_built(self, holder):
+        self.built(holder)
+        with self.step():
+            reader = __import__(self.pkg + ".reader", fromlist=["read"])
+            self.assertEqual(reader.read(), 2)
+            first = code_ran.code()
+        with self.step():
+            reader.read()
+            again = code_ran.code()
+        self.assertEqual(first, again)
+        for name in ("build", "part", "holder", "reader"):
+            self.assertIn(self.pkg + "/%s.py" % name, first, name)
+        self.rewrite("part", "return 1", "return 5")
+        self.assertFalse(code_ran.unchanged(again, self.root))
+
+    def test_a_value_a_module_body_builds_counts_the_code_that_built_it_in_every_record(self):
+        self.check_built("from .build import build_table\n\nTABLE = build_table()\n")
+
+    def test_a_value_a_class_body_builds_counts_the_code_that_built_it_in_every_record(self):
+        self.check_built("from .build import build_table\n\n\nclass Holder:\n    TABLE = build_table()\n")
+
+    def test_a_name_read_by_a_function_that_did_not_run_counts_nothing(self):
+        write(self.path("two"), "from .tables import TABLE\n\n\ndef used():\n    return 1\n\n\ndef unused():\n    return TABLE['up']\n")
+        two = __import__(self.pkg + ".two", fromlist=["used"])
+        with self.step():
+            two.used()
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/two.py"])
+
+    def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
+        write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
+        lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
+        with self.step():
+            lazy.run(False)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/lazy_pkg.py"])
+
+    def test_the_runner_and_the_code_it_calls_count_in_no_set(self):
+        write(self.path("machine"), "from . import steps\n\n\ndef serve(x):\n    return steps.step(x)\n")
+        machine = __import__(self.pkg + ".machine", fromlist=["serve"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            with self.step():
+                machine.serve(1)
+                served = code_ran.code()
+            with self.step():
+                machine.serve(1)
+                self.story.run(1)
+                ran = code_ran.code()
+        self.assertEqual(served, {})
+        self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/tables.py"])
+
+    def test_a_function_the_runner_calls_first_and_the_step_calls_later_still_counts(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef serve(x):\n    return outer.outer(x)\n\n\ndef both(x, it):\n    outer.outer(x)\n    return next(it)\n")
+        machine = __import__(self.pkg + ".machine", fromlist=["serve"])
+        outer = __import__(self.pkg + ".outer", fromlist=["outer"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            with self.step():
+                for _ in range(3):
+                    machine.serve(1)
+                served = code_ran.code()
+                outer.outer(1)
+                machine.serve(1)
+                ran = code_ran.code()
+        self.assertEqual(served, {})
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py", self.pkg + "/outer.py"])
+
+    def test_a_function_a_failing_runner_call_ran_first_and_the_step_calls_later_still_counts(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef fail(x):\n    outer.outer(x)\n    raise ValueError(x)\n")
+        machine = __import__(self.pkg + ".machine", fromlist=["fail"])
+        outer = __import__(self.pkg + ".outer", fromlist=["outer"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            with self.step():
+                with self.assertRaises(ValueError):
+                    machine.fail(1)
+                outer.outer(1)
+                ran = code_ran.code()
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py", self.pkg + "/outer.py"])
+
+    def test_a_function_an_import_runs_first_and_the_step_calls_later_still_counts(self):
+        deep = __import__(self.pkg + ".deep", fromlist=["deep"])
+        with self.step():
+            __import__(self.pkg + ".late", fromlist=["VALUE"])
+            imported = code_ran.code()
+            deep.deep(1)
+            ran = code_ran.code()
+        self.assertEqual(imported, {})
+        self.assertEqual(sorted(ran), [self.pkg + "/deep.py"])
+
+    def test_a_generator_holding_a_record_resumed_under_the_runner_counts_what_it_calls(self):
+        write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
+        write(self.path("machine"), "from . import outer\n\n\ndef both(x, it):\n    outer.outer(x)\n    return next(it)\n")
+        write(self.path("held"), """\
+            from bake.shared import code_ran
+            from . import outer
+
+
+            def held(root):
+                with code_ran.step("held", root) as run:
+                    yield run
+                    yield outer.outer(1)
+            """)
+        machine = __import__(self.pkg + ".machine", fromlist=["both"])
+        held = __import__(self.pkg + ".held", fromlist=["held"])
+        with unittest.mock.patch.object(code_ran, "_RUNNER", [frozenset({self.path("machine")})]):
+            records = held.held(self.root)
+            record = next(records)
+            machine.both(1, records)
+            files = self.names(record)
+            records.close()
+        self.assertEqual(files, ["deep.py", "held.py", "outer.py"])
 
     def test_restart_events_lets_a_second_record_see_code_the_first_ran(self):
         with self.step() as first:
@@ -173,15 +304,14 @@ class Record(Fixture):
             child = os.fork()
             if child == 0:
                 try:
-                    late = __import__(self.pkg + ".late", fromlist=["VALUE"])
-                    late.VALUE
                     self.story.run(1)
+                    code_ran.settle()
                 finally:
                     os._exit(0)
             os.waitpid(child, 0)
-            code_ran.code()
+            held = code_ran.code()
         self.assertIn(self.path("steps"), record.files)
-        self.assertIn(self.path("deep"), record.files)
+        self.assertIn(self.pkg + "/tables.py", held)
 
     def test_a_memo_hit_hands_over_its_fills_code(self):
         memo = __import__(self.pkg + ".memo", fromlist=["filled"])
@@ -191,6 +321,17 @@ class Record(Fixture):
         with self.step() as second:
             self.assertEqual(memo.filled(1), 2)
         self.assertEqual(self.names(second), self.names(first))
+
+    def test_a_memo_hit_hands_over_its_fill_not_the_callers_of_its_first_fill(self):
+        memo = __import__(self.pkg + ".memo", fromlist=["filled"])
+        write(self.path("first_caller"), "def call(memo):\n    return memo.filled(1)\n")
+        first_caller = __import__(self.pkg + ".first_caller", fromlist=["call"])
+        with self.step():
+            first_caller.call(memo)
+        with self.step():
+            memo.filled(1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/memo.py", self.pkg + "/steps.py"])
 
     def test_a_memo_hit_in_a_forked_worker_reaches_the_parent(self):
         memo = __import__(self.pkg + ".memo", fromlist=["filled"])
@@ -215,6 +356,20 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(self.names(record), ["uses.py"])
         self.assertIn(self.pkg + "/tables.py", held)
+
+    def test_a_close_kept_from_before_an_import_sees_the_new_module(self):
+        write(self.path("lazy"), "def rate():\n    from . import later\n    return later.TABLE['up']\n")
+        write(self.path("later"), "TABLE = {'up': 1.0}\n")
+        lazy = __import__(self.pkg + ".lazy", fromlist=["rate"])
+        ran = [lazy.rate.__code__]
+        first = code_ran.close([self.path("lazy")], self.root, ran)
+        self.assertEqual(first, set(code_ran._close([self.path("lazy")], self.root, ran)))
+        self.assertNotIn(self.path("later"), first)
+        del sys.modules[self.pkg + ".surface"]
+        __import__(self.pkg + ".later")
+        again = code_ran.close([self.path("lazy")], self.root, ran)
+        self.assertEqual(again, set(code_ran._close([self.path("lazy")], self.root, ran)))
+        self.assertIn(self.path("later"), again)
 
     def test_a_kernel_is_code_by_its_source(self):
         source = os.path.join(self.root, "kernel.c")
@@ -438,6 +593,6 @@ class Pools(unittest.TestCase):
                     for node in ast.walk(tree):
                         if isinstance(node, ast.Call):
                             called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                            if called in ("Pool", "ProcessPoolExecutor"):
+                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool"):
                                 found.append("%s:%d" % (rel, node.lineno))
         self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")
