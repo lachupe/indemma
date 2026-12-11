@@ -116,7 +116,7 @@ class Pieces(unittest.TestCase):
                     text = handle.read()
                 for kind in kinds:
                     owner = next(m for m, owned in WRITERS.items() if kind in owned)
-                    if rel != owner.__file__[len(ROOT) + 1:]:
+                    if rel != os.path.relpath(os.path.realpath(owner.__file__), ROOT):
                         self.assertFalse('"%s"' % kind in text, "%s names %s, the kind of %s" % (rel, kind, owner.__name__))
         bys = [m.BY for m in WRITERS]
         self.assertEqual(len(bys), len(set(bys)), "two writers under one name")

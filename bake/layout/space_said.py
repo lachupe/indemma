@@ -1,6 +1,8 @@
-"""What a space's entry says of its front portal (SpaceSchema: front_said, said_display, says_display, said_fit)."""
+"""What a space's entry says of its front portal and its other ways (SpaceSchema: front_said, said_display, says_display, said_fit,
+said_nothing_outside, said_stands, said_ways, door_only, legend_house)."""
 from __future__ import annotations
 
+from bake.layout.space_ways import way_of
 from bake.shared.grid import CELL_UNITS
 
 MAIN_WAY = "front"
@@ -62,3 +64,50 @@ def said_fit(entry):
 def footprint_stated(entry):
     said = said_fit(entry)
     return "cell_at" in said or "size" in said or bool(said.get("own", False))
+
+
+LOOK_NONE = "none"
+LOOK_MODEL = "model"
+WAY_FIELDS = (("icon", "icon"), ("model", "model"), ("evidence", "evidence"), ("sized", "size"), ("sized_front", "front"), ("sink", "sink"),
+              ("at", "at"), ("facing", "facing"), ("stands", "stands"))
+
+
+def said_nothing_outside(entry):
+    return str(front_said(entry).get("look", "")) == LOOK_NONE
+
+
+def said_stands(entry):
+    return str(front_said(entry).get("stands", "")) == "room"
+
+
+def said_ways(entry):
+    portals = entry.get("portals")
+    if not isinstance(portals, dict):
+        return []
+    front = str(entry["front"]) if isinstance(entry.get("front"), str) else ""
+    ways = []
+    for key in sorted(portals):
+        portal = portals[key]
+        if key in (front, MAIN_WAY) or not isinstance(portal, dict):
+            continue
+        way = way_of(key)
+        said = {"room": way[0], "side": way[1]}
+        drawn = "icon" in portal or "model" in portal
+        look = str(portal.get("look", LOOK_MODEL if drawn else LOOK_NONE))
+        if look == LOOK_MODEL and not drawn:
+            said["display"] = "portal"
+        elif look == LOOK_NONE and (drawn or (("at" in portal or "facing" in portal) and "look" in portal)):
+            said["display"] = "plain"
+        for given, kept in WAY_FIELDS:
+            if given in portal:
+                said[kept] = portal[given]
+        ways.append(said)
+    return ways
+
+
+def door_only(record):
+    return str(record.get("display", "")) == LEGEND_HOME or said_display(record.get("entry", {})) == LEGEND_HOME
+
+
+def legend_house(record):
+    return door_only(record) and bool(record.get("legend_house", False))
