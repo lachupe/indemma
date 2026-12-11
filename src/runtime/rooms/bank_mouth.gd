@@ -48,7 +48,7 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 ## (refused with one error, nothing drawn in its place).
 static func bank_of(map: MapCatalogue, entry: Dictionary) -> Dictionary:
 	var room: String = str(entry.get("room", ""))
-	var seats: Variant = CaveMouth.seats_of(map)
+	var seats: Variant = KeptClear.mouth_seats(map)
 	if not (seats is Dictionary and (seats as Dictionary).get(BANKS) is Dictionary):
 		_refuse_old_world()
 		return {}

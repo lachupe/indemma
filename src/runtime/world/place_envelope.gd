@@ -410,7 +410,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 			# The ways out by a side (to any room), for the trodden track.
 			var ways := PackedInt32Array()
 			for side: int in range(4):
-				if KnownExits.shown(catalogue, id, Grid.SIDES[side]):
+				if KnownWays.shown(catalogue, id, Grid.SIDES[side], DiscoveryPolicy.of(catalogue)):
 					ways.append(side)
 			# The sides the room keeps its wall on (kept_side()), for the rock over them.
 			var kept := PackedInt32Array()

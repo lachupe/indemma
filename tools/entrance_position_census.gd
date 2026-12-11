@@ -148,7 +148,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 static func drawn_elsewhere(catalogue: MapCatalogue, word: String, key: String) -> bool:
 	if word == "fall_opening":
 		return true
-	var seats: Variant = CaveMouth.seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get(key) if seats is Dictionary else null
 	return word == "front" and row is Dictionary and (row as Dictionary).has("with")
 

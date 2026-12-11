@@ -113,7 +113,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 		var take: Callable = func(d: Array, _start: float, foot: float) -> int:
 			var kind: String = d[0]
 			var point: Vector3 = d[1]
-			if facts.in_wells(point, 0.3):
+			if KeptClear.in_wells(facts.wells, point, 0.3):
 				return PiecePlacer.AGAIN
 			if not facts.side.keeps(kind, point):
 				return PiecePlacer.DROP

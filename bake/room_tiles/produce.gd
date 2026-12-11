@@ -35,7 +35,7 @@ func run() -> void:
 		var dress: Dictionary = {}
 		if DressingStore.dressed(catalogue, id, ground.dressed):
 			for kit: String in DressingStore.TREE_KITS:
-				ProjectSettings.set_setting(ModelSet.KIT_SETTING, kit)
+				ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
 				var site: DressingSite = DressingSite.of(catalogue, world.overlay, id, knowledge, ground.facts, ground.sides_known, kit == "light")
 				dress[kit] = DressingStore.dump(site, site.place())
 			dressed += 1

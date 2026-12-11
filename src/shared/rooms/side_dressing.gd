@@ -94,7 +94,7 @@ static func band(groups: Dictionary[String, Array], site: DressingSite, rng: Ran
 		for i: int in range(count):
 			var t: float = lerpf(-4.6, 4.6, (float(i) + rng.randf_range(0.2, 0.8)) / float(count))
 			var point: Vector3 = normal * (Grid.SIZE * 0.5 - rng.randf_range(0.9, BAND - 0.6)) + along * t
-			if not site.in_wells(point, 0.6):
+			if not KeptClear.in_wells(site.wells, point, 0.6):
 				stand.call(point)
 		var centre: Vector3 = normal * (Grid.SIZE * 0.5 - rng.randf_range(1.6, BAND)) + along * rng.randf_range(-3.5, 3.5)
 		TerrainPlacing.thicket(groups, site, rng, centre, 2.6, rng.randi_range(4, 6), under, 0.75)
@@ -113,7 +113,7 @@ static func lining(groups: Dictionary[String, Array], site: DressingSite, rng: R
 		for i: int in range(rng.randi_range(LINING.x, LINING.y)):
 			var at: Vector2 = gap[0] + line * rng.randf_range(0.25, 0.95) + across * rng.randf_range(LINING_OFF.x, LINING_OFF.y) * (1.0 if rng.randf() < 0.5 else -1.0)
 			var point := Vector3(at.x, 0.0, at.y)
-			if absf(point.x) > 7.6 or absf(point.z) > 7.6 or site.in_wells(point, 0.3):
+			if absf(point.x) > 7.6 or absf(point.z) > 7.6 or KeptClear.in_wells(site.wells, point, 0.3):
 				continue
 			TerrainPlacing.plant(groups, site, str(under[rng.randi() % under.size()]), point, rng.randf_range(0.5, 0.8), rng.randf_range(0.0, TAU))
 
@@ -136,7 +136,7 @@ static func edge_band(groups: Dictionary[String, Array], site: DressingSite, rng
 		var point := Vector3(rng.randf_range(-7.6, 7.6), 0.0, rng.randf_range(-7.6, 7.6))
 		var edge: Array = site.side.edge.edge_at(point)
 		var piece: Array = BAND_PIECES[clampi(int(edge[1]), 0, BAND_PIECES.size() - 1)]
-		if rng.randf() >= float(edge[0]) * float(piece[2]) or site.in_wells(point, 0.3):
+		if rng.randf() >= float(edge[0]) * float(piece[2]) or KeptClear.in_wells(site.wells, point, 0.3):
 			continue
 		var pool: Array = NatureKit.UNDERGROWTH.get(str(piece[0]), [piece[0]])
 		TerrainPlacing.plant(groups, site, str(pool[rng.randi() % pool.size()]), point, float(piece[1]) * rng.randf_range(0.7, 1.3), rng.randf_range(0.0, TAU))
@@ -156,7 +156,7 @@ static func spill(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 			var along: float = rng.randf_range(-6.5, 6.5)
 			var point: Vector3 = [Vector3(-8.0 + depth, 0.0, along), Vector3(along, 0.0, -8.0 + depth), Vector3(8.0 - depth, 0.0, along),
 				Vector3(along, 0.0, 8.0 - depth)][side]
-			if site.in_wells(point, 0.6):
+			if KeptClear.in_wells(site.wells, point, 0.6):
 				continue
 			if tree:
 				var kind: String = str(trees[rng.randi() % trees.size()])

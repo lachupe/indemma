@@ -26,21 +26,9 @@ const LIGHT_OF: Dictionary = {
 	"m1121_gate_field": "m1121l_gate_field", "m1121_gate_palisade": "m1121l_gate_palisade",
 }
 
-const KIT_KEY: String = "tree_kit"
-const KIT_SETTING: String = "indemma/" + KIT_KEY
-const KIT_CHOICES: Array[String] = ["light", "full"]
-const KIT_WORDS_BEFORE: Dictionary[String, String] = {"classic": "light", "2k": "full", "high": "full"}
-
-static func kit_word(value: Variant) -> String:
-	var word: String = str(KIT_WORDS_BEFORE.get(str(value), value))
-	return word if word in KIT_CHOICES else ""
-
-static func light() -> bool:
-	return kit_word(ProjectSettings.get_setting(KIT_SETTING, "")) == "light"
-
 static func entry(piece: String) -> Dictionary:
 	var name: String = REPLACED.get(piece, piece)
-	if light() and LIGHT_OF.has(name) and NatureKit.imported_pieces().has(LIGHT_OF[name]):
+	if GraphicsWords.light() and LIGHT_OF.has(name) and NatureKit.imported_pieces().has(LIGHT_OF[name]):
 		name = LIGHT_OF[name]
 	return {} if name == piece else NatureKit.imported_pieces().get(name, {})
 

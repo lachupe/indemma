@@ -53,7 +53,7 @@ func run() -> void:
 	quit(0)
 
 func dressing(catalogue: MapCatalogue, overlay: MapOverlay, knowledge: DiscoveryPolicy, ids: Array, every: int, kit: String) -> void:
-	ProjectSettings.set_setting(ModelSet.KIT_SETTING, kit)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
 	var asked: int = 0
 	var matched: int = 0
 	var same: int = 0
@@ -70,7 +70,7 @@ func dressing(catalogue: MapCatalogue, overlay: MapOverlay, knowledge: Discovery
 			continue
 		asked += 1
 		var began: int = Time.get_ticks_usec()
-		var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, ModelSet.light())
+		var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, GraphicsWords.light())
 		var stamp: String = site.stamp()
 		var gathered: int = Time.get_ticks_usec()
 		var stored: Dictionary = RoomTiles.dressing_of(catalogue, id, site.kit_word(), stamp)

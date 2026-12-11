@@ -4,17 +4,6 @@ extends RefCounted
 const FILE: String = "res://data/render/distance_dial.json"
 const TABLE: StringName = &"distance_dial"
 const RICHEST: String = "far"
-const DETAIL_KEY: String = "prop_detail"
-const DETAILS: Array[String] = ["near", "normal", "far"]
-const DETAIL_DEFAULT: String = "normal"
-
-static func detail_word(value: Variant) -> String:
-	var word: String = str(value)
-	return word if word in DETAILS else DETAIL_DEFAULT
-
-static func live_detail() -> String:
-	return detail_word(ProjectSettings.get_setting("indemma/" + DETAIL_KEY, DETAIL_DEFAULT))
-
 const OFF: int = 0
 const TREE: int = 1
 const UNDERGROWTH: int = 2
@@ -73,7 +62,7 @@ static func size_far(dial: Dictionary, kind: int) -> float:
 	return float(numbers.get("size_far", 1.0))
 
 static func tier_of(dial: Dictionary) -> String:
-	return str(dial.get("tier", live_detail()))
+	return str(dial.get("tier", GraphicsWords.live_detail()))
 
 static func budget(dial: Dictionary, tier: String = "") -> Dictionary:
 	return (dial.get("budget", {}) as Dictionary).get(tier_of(dial) if tier.is_empty() else tier, {})

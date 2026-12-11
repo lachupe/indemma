@@ -175,7 +175,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				counts["course"] += 1
 				made.queue_free()
 				continue
-			if made.icon == null and bool(way["front"]) and not CaveMouth.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
+			if made.icon == null and bool(way["front"]) and not KeptClear.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
 				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
 				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
@@ -186,7 +186,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				# A door of one house (ADR 0163, bake/planes/building_fronts.py house_of()): the house's one model stands at the front its row names
 				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
 				var house: Dictionary = BuildingFront.of(catalogue, {"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
-				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
+				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and KeptClear.front_no_ground(house).is_empty():
 					counts["one_house"] += 1
 				else:
 					bare.append("%s, a door of the house at %s" % [label, house_door])

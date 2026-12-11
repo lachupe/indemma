@@ -157,7 +157,7 @@ static func keep_clear(groups: Dictionary[String, Array], site: DressingSite, be
 			var reach: float = minf(reach_of * pose.basis.get_scale().x, TerrainPlacing.MAX_FOOTPRINT)
 			if group.begins_with("tree"):
 				reach *= TerrainPlacing.TRUNK_SHARE
-			if site.in_wells(pose.origin, reach) or absf(pose.origin.x) > 7.8 or absf(pose.origin.z) > 7.8:
+			if KeptClear.in_wells(site.wells, pose.origin, reach) or absf(pose.origin.x) > 7.8 or absf(pose.origin.z) > 7.8:
 				continue
 			kept.append(pose)
 		groups[group] = kept
@@ -191,7 +191,7 @@ static func point_for(site: DressingSite, rng: RandomNumberGenerator, side: Stri
 static func free_point(site: DressingSite, rng: RandomNumberGenerator, side: String, radius: float) -> Vector3:
 	for draw: int in range(TRIES):
 		var point: Vector3 = point_for(site, rng, side)
-		if TerrainPlacing.fits(site.area, point, radius) and not site.in_wells(point, radius):
+		if TerrainPlacing.fits(site.area, point, radius) and not KeptClear.in_wells(site.wells, point, radius):
 			return point
 	return Vector3.INF
 
@@ -204,7 +204,7 @@ static func cluster(groups: Dictionary[String, Array], site: DressingSite, rng: 
 			var point: Vector3 = centre + Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
 			var width: float = 2.0 * height * rng.randf_range(0.7, 1.3) * (1.0 - 0.4 * reach / maxf(spread, 0.01))
 			if absf(point.x) > 7.6 or absf(point.z) > 7.6 or not TerrainPlacing.fits(site.area, point, width * 0.5) \
-					or site.in_wells(point, width * 0.5):
+					or KeptClear.in_wells(site.wells, point, width * 0.5):
 				continue
 			TerrainPlacing.strew(groups, site, pool[rng.randi() % pool.size()], point, width, rng.randf_range(0.0, TAU))
 			break

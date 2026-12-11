@@ -34,7 +34,7 @@ static func dress(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 		if stood >= wanted:
 			break
 		var point: Vector3 = edges[i] if i < edges.size() else spots[i - edges.size()]
-		if site.in_wells(point, 0.6):
+		if KeptClear.in_wells(site.wells, point, 0.6):
 			continue
 		var height: float = rng.randf_range(tall.x, tall.y)
 		var stands: bool = false
@@ -73,7 +73,7 @@ static func dress_lone(groups: Dictionary[String, Array], site: DressingSite, rn
 	for place: Vector3 in places:
 		if stood >= trees:
 			break
-		if site.in_wells(place, 0.6):
+		if KeptClear.in_wells(site.wells, place, 0.6):
 			continue
 		var kind: String = str(species[rng.randi() % species.size()])
 		if TerrainPlacing.stand_tall(groups, site, kind, place, rng.randf_range(LONE_TALL.x, LONE_TALL.y), rng.randf_range(0.0, TAU)):
@@ -91,7 +91,7 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 	var best: Vector3 = Vector3.INF
 	var best_drop: float = INF
 	for place: Vector3 in tries:
-		if site.in_wells(place, 0.6):
+		if KeptClear.in_wells(site.wells, place, 0.6):
 			continue
 		var trial: Dictionary[String, Array] = {}
 		TerrainPlacing.stand_tall(trial, site, kind, place, LONE_TALL.y, yaw)

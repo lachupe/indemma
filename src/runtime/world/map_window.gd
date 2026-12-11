@@ -223,7 +223,7 @@ func places(id: String) -> Dictionary:
 		return view.anchors
 	var ways: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if catalogue.rooms.has(id) and KnownExits.shown(catalogue, id, direction):
+		if catalogue.rooms.has(id) and KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			ways.append(direction)
 	return RoomAnchors.resolve(catalogue, overlay, id, ways)
 

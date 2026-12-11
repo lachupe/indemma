@@ -165,7 +165,7 @@ static func dress_deep_forest(groups: Dictionary[String, Array], site: DressingS
 					spots.append(Vector3(sx * (gx + rng.randf_range(-0.45, 0.45)), 0.0, sz * (gz + rng.randf_range(-0.45, 0.45))))
 	spots.append_array(SideDressing.closed_spots(site, rng))
 	for point: Vector3 in spots:
-		if site.in_wells(point, 0.6) or site.side.in_gap("tree", point):
+		if KeptClear.in_wells(site.wells, point, 0.6) or site.side.in_gap("tree", point):
 			continue
 		var height: float = rng.randf_range(float(tall[0]), float(tall[1]))
 		if not kit.is_empty():
@@ -348,7 +348,7 @@ static func thicket(groups: Dictionary[String, Array], site: DressingSite, rng: 
 		var angle: float = rng.randf_range(0.0, TAU)
 		var reach: float = spread * sqrt(rng.randf())
 		var point := centre + Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
-		if absf(point.x) > 7.6 or absf(point.z) > 7.6 or site.in_wells(point, 0.3):
+		if absf(point.x) > 7.6 or absf(point.z) > 7.6 or KeptClear.in_wells(site.wells, point, 0.3):
 			continue
 		var kind: String = str(kinds[mini(int(pow(rng.randf(), 1.7) * kinds.size()), kinds.size() - 1)])
 		var size: float = height * rng.randf_range(0.7, 1.3) * (1.0 - 0.4 * reach / maxf(spread, 0.01))
@@ -361,7 +361,7 @@ static func scatter(groups: Dictionary[String, Array], site: DressingSite, rng: 
 		count: int, kinds: Array, height: float, lying: bool = false) -> void:
 	for i: int in range(count):
 		var point: Vector3 = lean_point(site.border_open, rng, 7.2)
-		if site.in_wells(point, 0.3):
+		if KeptClear.in_wells(site.wells, point, 0.3):
 			continue
 		var kind: String = str(kinds[rng.randi() % kinds.size()])
 		var size: float = height * rng.randf_range(0.7, 1.3)
@@ -405,7 +405,7 @@ static func reed_beds(groups: Dictionary[String, Array], site: DressingSite, rng
 			var angle: float = rng.randf_range(0.0, TAU)
 			var reach: float = REED_BED_RADIUS * sqrt(rng.randf()) * rng.randf_range(0.6, 1.0)
 			var point: Vector3 = middle + Vector3(cos(angle), 0.0, sin(angle)) * reach
-			if absf(point.x) > Grid.SIZE * 0.47 or absf(point.z) > Grid.SIZE * 0.47 or site.in_wells(point, 0.2):
+			if absf(point.x) > Grid.SIZE * 0.47 or absf(point.z) > Grid.SIZE * 0.47 or KeptClear.in_wells(site.wells, point, 0.2):
 				continue
 			var before: int = (groups.get("reed", []) as Array).size()
 			add(groups, site, "reed", point, Vector3.ONE * NatureKit.scale_for("reed", REED_BED_TALL * rng.randf_range(0.7, 1.3)),
@@ -430,10 +430,3 @@ static func strew(groups: Dictionary[String, Array], site: DressingSite, piece: 
 	var radius: float = NatureKit.radius_of(piece)
 	var scale: float = (width * 0.5) / radius if radius > 0.0 else 1.0
 	add(groups, site, piece, point, Vector3.ONE * scale, yaw, width * 0.5)
-
-static func raise_ground(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
-		span: float, rise: float, yaw: float) -> void:
-	if not groups.has(piece): groups[piece] = []
-	var width: float = span / maxf(NatureKit.radius_of(piece) * 2.0, 0.001)
-	groups[piece].append(Transform3D(
-		Basis(Vector3.UP, yaw).scaled(Vector3(width, rise / NatureKit.height_of(piece), width)), point))

@@ -50,7 +50,7 @@ static func plant(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 		var scale: float = made[0]
 		var foot: float = made[1]
 		var yaw: float = rng.randf_range(0.0, TAU)
-		if site.in_wells(point, 0.6) or crowd.crowded(point, foot, gap) or site.side.in_gap(kind, point):
+		if KeptClear.in_wells(site.wells, point, 0.6) or crowd.crowded(point, foot, gap) or site.side.in_gap(kind, point):
 			continue
 		if not site.side.keeps(kind, point):
 			thinned += 1

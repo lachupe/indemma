@@ -46,7 +46,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if not catalogue.rooms.has(outside):
 		return ""
 	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
-	return laid_value(mouth, seats_of(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
+	return laid_value(mouth, KeptClear.mouth_seats(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
 ## (bake/planes/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
@@ -81,19 +81,13 @@ const SEAT_FRONT: float = -0.2
 
 const SEATS: String = BakeFolder.MOUTH_SEATS
 
-static func seats_of(catalogue: Object) -> Variant:
-	return KeptClear.mouth_seats(catalogue)
-
-static func front_no_ground(front: Dictionary) -> String:
-	return KeptClear.front_no_ground(front)
-
 ## The baked seat of the mouth of the cave `record` (the bake folder's SEATS, by the room outside and its side): Vector2(out, along), units past
 ## the room's side and along it from its middle, where the opening's front stands, at the face's foot. NAN where the bake set none.
 static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, _overlay: MapOverlay = null) -> Vector2:
 	if catalogue == null:
 		return Vector2(NAN, NAN)
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return Vector2(NAN, NAN)
 	var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], [])
@@ -133,7 +127,7 @@ const SETTLEMENTS: Array[String] = ["town", "village"]
 ## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
 static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
@@ -295,7 +289,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return false
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return false
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
@@ -308,7 +302,7 @@ static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return {}
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var room: String = str(way.get("room", ""))

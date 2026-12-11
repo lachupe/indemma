@@ -181,9 +181,6 @@ func stamp() -> String:
 func kit_word() -> String:
 	return "light" if light else "full"
 
-func in_wells(point: Vector3, radius: float) -> bool:
-	return KeptClear.in_wells(wells, point, radius)
-
 func place() -> Dictionary:
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
@@ -199,7 +196,7 @@ func place() -> Dictionary:
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = TerrainPlacing.lean_point(border_open, rng, 6.7)
-		if in_wells(point, 0.0):
+		if KeptClear.in_wells(wells, point, 0.0):
 			continue
 		positions.append(point)
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))

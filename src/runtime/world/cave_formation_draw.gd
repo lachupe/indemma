@@ -91,7 +91,7 @@ static func ways_of(id: String, window: MapWindow) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var vertical: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if KnownExits.shown(window.catalogue, id, direction):
+		if KnownWays.shown(window.catalogue, id, direction, DiscoveryPolicy.of(window.catalogue)):
 			vertical.append(direction)
 	if vertical.is_empty():
 		return out

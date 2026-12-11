@@ -72,7 +72,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
 	var ways: int = 0
 	for direction: String in Grid.SIDES:
-		if KnownExits.shown(catalogue, room.id, direction):
+		if KnownWays.shown(catalogue, room.id, direction, DiscoveryPolicy.of(catalogue)):
 			ways += 1
 	var placed: Array[Transform3D] = []
 	if ways < 3:
@@ -134,7 +134,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> DressingJob:
 	FrameBudget.begin(&"dress.gather")
 	var job := DressingJob.new()
-	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, ModelSet.light())
+	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, GraphicsWords.light())
 	RoomArea.keep(room, job.site.play_area)
 	job.catalogue = catalogue
 	job.patch = patch

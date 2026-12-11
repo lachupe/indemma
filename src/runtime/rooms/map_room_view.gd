@@ -302,7 +302,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var arrow: Label3D = way_arrow(direction)
 			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
-		if KnownExits.shown(catalogue, id, direction):
+		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
 	PathClimbs.build(self, catalogue)
