@@ -1,7 +1,7 @@
 ---
 id: "FIX.628"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 Landed e2bd3dae9 (2026-11-25), nothing reopened it; a picture of the model choice per place is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: ticket note: landed e2bd3dae9 (2026-11-25), nothing reopened it (ticket cleanup 2026-12-01).

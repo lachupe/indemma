@@ -1,7 +1,7 @@
 ---
 id: "FIX.307"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake/warp"
 legacy_id: "FIX.307"
@@ -163,3 +163,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 Release bake 2026-10-29a (main 41983879d) drew the warp at the icon; unstaged by the FIX.791 sweep only. A picture of the warp room is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: Release bake 2026-10-29a main 41983879d: FIX.307 warp at the icon; unstaged by sweep only.

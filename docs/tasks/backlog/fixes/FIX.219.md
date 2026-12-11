@@ -1,7 +1,7 @@
 ---
 id: "FIX.219"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "MMapper"
 legacy_id: "FIX.219"
@@ -67,3 +67,7 @@ Next action: integrator lands db/info-sheet; the user checks `info` live (long w
 Blockers / unverified: live; a sheet line wrapped over three lines is joined too but was never seen
 Proposed TODO / changelog text: FIX.219 the Info sheet now reads sentences MUME wraps over two lines (welcome list,
 experience and travel points); MMapper db/info-sheet. Unverified live.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: stage user verified by shots 2026-11-22: MMapper e5c546f6, TestCharLines infoWrappedTest.

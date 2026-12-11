@@ -1,7 +1,7 @@
 ---
 id: "FIX.656"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -38,3 +38,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 Landed 6a6026ea9 (2026-11-26) names it; nothing reopened it; a picture of the cave shell is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: ticket note: landed 6a6026ea9 (2026-11-26) names it; nothing reopened it.

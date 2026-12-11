@@ -1,7 +1,7 @@
 ---
 id: "FIX.580"
 kind: "fix"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -55,3 +55,7 @@ Blockers / unverified: the two other captures of the stretch (2530, Bree 3404) h
 ## Track C triage 2026-12-11
 
 54c1ad001d places the land from levels alone, the full land shader is gone; LandBake passes 0e2824328b; a picture of the land is left.
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: 54c1ad001d land placed from levels alone, full land shader gone; LandBake passes 0e2824328b.

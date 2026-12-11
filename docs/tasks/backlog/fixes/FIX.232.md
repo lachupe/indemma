@@ -1,7 +1,7 @@
 ---
 id: "FIX.232"
 kind: "fix"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "FIX.232"
@@ -54,3 +54,7 @@ Stale 2026-11-29: its census (FIX.231) predates the ground rewrite, so the proud
 ## Track C triage 2026-12-11
 
 Record stale 2026-11-29: the census predates the ground rewrite; 9f418fe199 made way feet read the drawn ground; a picture of ways proud or sunk is left.
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: record: stale 11-29, census predates ground rewrite; 9f418fe199 way feet read the drawn ground.

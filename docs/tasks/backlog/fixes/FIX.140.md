@@ -1,7 +1,7 @@
 ---
 id: "FIX.140"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.140"
@@ -46,3 +46,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 Landed 0d0aaf1d6 (2026-10-12) with keeper_card_smoke; only a live check of keeper figures and clicks is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 0d0aaf1d6 (2026-10-12) keeper_card_smoke; Inn flag counts as seen; only live check left.

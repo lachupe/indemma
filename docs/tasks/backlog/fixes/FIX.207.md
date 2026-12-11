@@ -1,7 +1,7 @@
 ---
 id: "FIX.207"
 kind: "fix"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.207"
@@ -48,3 +48,7 @@ Proposed TODO / changelog text: none yet
 ## Track C triage 2026-12-11
 
 The record says it may no longer reproduce; town roofs were reapplied (FIX.50, FIX.57). A picture of the town roofs and lids is left.
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: Record: "May no longer reproduce"; town roofs reapplied (FIX.50, FIX.57); one capture 2026-10-07.

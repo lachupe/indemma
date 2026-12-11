@@ -1,10 +1,11 @@
 ---
 id: "FIX.779"
 kind: "fix"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
+superseded_by: "FIX.796"
 owner: "unassigned"
 covered_by: "FIX.796"
 ---
@@ -62,3 +63,7 @@ acceptance on its rooms and close or reopen it with that evidence. (Fable's plan
 ## Track C triage 2026-12-11
 
 0b8d92ff8a lined the opening with rock (no void), 7d56c9f707 to shots; also covered by FIX.796; a picture of the cave mouth is left.
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: 0b8d92ff8a opening lined with rock, no void; 7d56c9f707 to shots; covered by FIX.796.

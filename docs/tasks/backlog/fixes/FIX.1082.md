@@ -1,7 +1,7 @@
 ---
 id: "FIX.1082"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -48,3 +48,7 @@ Blockers / unverified: none
 ## Track C triage 2026-12-11
 
 Landed 390f8410c5 (Collector.mob_look_due, src collector.gd); only the picture check of repeated auto-examine is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 390f8410c5; Collector.mob_look_due at collector.gd:512; only picture check left.

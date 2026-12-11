@@ -1,7 +1,7 @@
 ---
 id: "FIX.782"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -61,3 +61,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Launcher: with the game running, Update and Go back say "close the game to install the update" and wait.
 - Launcher: a start when nothing changed writes nothing (starts at once).
 - Launcher: two launchers opened at once do not lock each other out.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 0e49b99108 and 6e83d66f07; status needs-verification.

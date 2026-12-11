@@ -1,7 +1,7 @@
 ---
 id: "FIX.634"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,7 @@ Blockers / unverified: <explicit, or none>
 ## Track C triage 2026-12-11
 
 data/props/rules.json bones heap now dungeon_skeleton_heap; the capture is owed.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: data/props/rules.json:3043 bones heap now dungeon_skeleton_heap (FIX.634 comment); capture owed.

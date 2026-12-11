@@ -1,7 +1,7 @@
 ---
 id: "FIX.145"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.145"
@@ -66,3 +66,7 @@ MUME's account menu after the rent line.
 Blockers / unverified: the live rent above. Also unseen: whether MUME prints anything that MMapper reads as a
 `menu` word in between (a "rented" that later becomes "menu"), which the widened condition shows either way.
 Proposed TODO / changelog text: The character select opens after a rent or quit, not only at "menu".
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: AccountScreen.MENU_WORDS (main_menu.gd/account_screen) pins rented and quit; shots verified 2026-11-22.

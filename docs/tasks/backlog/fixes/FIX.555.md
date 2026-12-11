@@ -1,7 +1,7 @@
 ---
 id: "FIX.555"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake/mouths"
 renamed_from: []
@@ -85,3 +85,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 1e8cfe0553 hand_front: bake and game seat the cave mouth there; 8c6c2bab55 landed to shots; a picture is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: 1e8cfe0553 FIX.555 hand_front: bake and game seat there; 8c6c2bab55 landed to shots.
