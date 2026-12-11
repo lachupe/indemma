@@ -122,12 +122,12 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 		var ledge: bool = bool(border.get("ledge", false))
 		var kind: String = str(border.get("kind", "path")) if ledge \
 			else BakedRooms.exit_word(catalogue, str(candidate[0]), str(candidate[1]), "derived_kind")
-		var width: float = (WayShape.SIZES.get(kind, WayShape.SIZES["stairs"]) as Vector2).x
+		var width: float = WayShape.size(kind).x
 		if kind == "stairs":
 			# A flight's steps are that much narrower than its floor (RoomWaysBuilder.way_model(), Mesher.flight()).
 			width -= 0.2
 		if ledge:
-			width = WayShape.WIDTH
+			width = WayShape.width()
 		# A door on the way's own exit (the rocks over the Collapsed Mineshaft, a trapdoor): the doorway takes the door
 		# where the character knows the exit (a secret not found is left out by exits_of(), and way_between() above has
 		# already answered {"hidden": true} for it).

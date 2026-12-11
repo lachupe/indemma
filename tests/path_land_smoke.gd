@@ -141,7 +141,7 @@ func run() -> void:
 	check(cells == expected, "With the flag on the free cells of the X, the W, the secret door's W and the steep one are marked: %s" % [cells])
 	check(not cells.has(Vector2i(101, 0)), "not the river's channel")
 	check(on.mask == off.mask, "The mask is untouched: the land runs on under a path")
-	var width: float = float(WayShape.TRAIL["width"])
+	var width: float = float(WayShape.trail()["width"])
 	var trail: int = roundi(width * GroundRaster.ROAD_STEP)
 	for cell: Vector2i in cells:
 		var index: int = at(on, cell)

@@ -744,7 +744,7 @@ func check_downloads_1011() -> void:
 	var rope: Node3D = MapProps.place(group, spec, "rope", {"position": Vector3.ZERO, "yaw": 0.0}, null)
 	var span: AABB = model_box(rope, "single_rope_bridge_long")
 	check(pieces_of(rope, ["single_rope_bridge_long"]).size() == 1 and rope.find_children("*", "RoomObjectView", true, false).is_empty()
-		and absf(span.size.x - ObjectBridges.DECK_LENGTH) < 0.05 and absf(span.size.z - ObjectBridges.DECK_WIDTH) < 0.05
+		and absf(span.size.x - ObjectBridges.DECK_LENGTH) < 0.05 and absf(span.size.z - WayShape.deck_width()) < 0.05
 		and absf(span.size.y - RopeBridgeModel.HEIGHT) < 0.05 and absf(span.position.y + RopeBridgeModel.SINK) < 0.02,
 		"a rope bridge is the rope bridge model across the deck: %s" % str(span))
 	var open: Node3D = MapProps.place(group, spec, "rope", {"position": Vector3(40, 0, 0), "yaw": 0.0, "openings": [Vector3(-2.0, 2.0, 1.0)]}, null)

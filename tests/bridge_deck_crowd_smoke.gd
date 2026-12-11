@@ -68,7 +68,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		end_test(1)
 		return
-	check(WayShape.DECK_WIDTH < 12.0, "The deck is narrower than the 12 it was: %.1f" % WayShape.DECK_WIDTH)
+	check(WayShape.deck_width() < 12.0, "The deck is narrower than the 12 it was: %.1f" % WayShape.deck_width())
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
 	for id: String in ROOMS:

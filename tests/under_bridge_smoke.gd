@@ -62,7 +62,7 @@ func ways_checks() -> void:
 		and int(down.get("border", -1)) == 2 and bool(up.get("beside_deck", false)),
 		"Its stairs stand beside the deck, both ends: %s" % [down])
 	var rect: Rect2 = WayShape.stairwell_rect("down", down)
-	var half: float = ObjectBridges.DECK_WIDTH / 2.0
+	var half: float = WayShape.deck_width() / 2.0
 	check(rect.position.x >= 0.0 and rect.end.x <= 8.01 and (rect.position.y >= half - 0.01 or rect.end.y <= -half + 0.01)
 		and absf(rect.position.y) <= 8.01 and absf(rect.end.y) <= 8.01,
 		"between the deck's edge and the side of the cell, in the east half: %s" % rect)

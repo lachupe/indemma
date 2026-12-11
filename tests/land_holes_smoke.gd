@@ -1,18 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A way down in a room whose ground the land draws is seen through a hole the land cuts at its opening (ADR 0247, FIX.879; fact
-# way.land_hole): the way's opening marked on its view (LandHoles.mark(), by WayBuilder.build_room()) is gathered from the window's
-# rooms (LandHoles.of_views()) and handed to the land as one of its cuts (WorldTerrain.set_cuts(), the one owner), whose shader
-# discards inside it. Made-up rooms, no map:
-#   - the marked opening is the way's hole cut WayShape.OPENING_MARGIN past, carried by the way's frame into the room's;
-#   - gathered, it stands at its place in the world; in plan units and back it is the same rectangle;
-#   - handed to the land, the land's materials hold it, rounded; a plate's cut (any rectangle, another key) sharp, beside it;
-#   - a hidden way down not found (its well hidden) keeps its land whole; a way no longer covered drops its mark;
-#   - a marked room swapped out of the window for an unmarked one (same count) has the land gather again, its hole gone.
-# The real map's room (12926's stairs, its well, no painting on the land): door_ways_down_smoke.
-#
-#   ./run.sh --headless --script tests/land_holes_smoke.gd
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
@@ -29,7 +17,7 @@ func run() -> void:
 	var anchor: Dictionary = {"way": "stairs"}
 	var frame := Transform3D(Basis.IDENTITY, Vector3(1.0, 0.0, 2.0))
 	LandHoles.mark(view, frame, anchor)
-	var hole: Rect2 = WayShape.hole(anchor).grow(WayShape.OPENING_MARGIN)
+	var hole: Rect2 = WayShape.hole(anchor).grow(WayShape.opening_margin())
 	var marked: Rect2 = LandHoles.opening_of(view)
 	check(marked.has_area() and near(marked, Rect2(hole.position + Vector2(1.0, 2.0), hole.size)),
 		"the opening marked is the way's hole cut the margin past, in the room's frame (%s, hole %s)" % [marked, hole])

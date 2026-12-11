@@ -51,7 +51,7 @@ static func drawn_look(piece: String, look: String, natural: bool, by: String = 
 static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 	if BakedRooms.word(catalogue, id, "floor_terrain") in ["CITY", "INDOORS"]:
 		return false
-	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.built_spaces()
 
 ## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
 ## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",
@@ -87,7 +87,7 @@ static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 ## `tint`: the region's wash of the room that draws it (MapRoomView.kit_tint), on its timber as on a room's way (WayBuilder.timber()).
 ## Its timber -- a ladder, a rope ladder, a rope -- is the rooms' own (RoomWaysBuilder.Mesher, WayPalette): one look of each
 ## whichever planner made the way (ARCH.15).
-static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.WIDTH,
+static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.width(),
 		course: PackedVector3Array = PackedVector3Array(), rock: Material = null, stages: Array = [], look: String = "",
 		look_by: String = "", tint: Color = Color.WHITE) -> Node3D:
 	var node := Node3D.new()
@@ -320,7 +320,7 @@ static func ledge_sections(course: PackedVector3Array) -> Array:
 		var p: Vector3 = course[i]
 		if i > 1:
 			along += Vector2(p.x - course[i - 1].x, p.z - course[i - 1].z).length()
-		sections.append([p - out * WayShape.LEDGE_INTO, p, along, out])
+		sections.append([p - out * WayShape.ledge_into(), p, along, out])
 	return sections
 
 ## The eleven points of a ledge's section at course point `p` (ledge()), outer foot first.
@@ -330,8 +330,8 @@ static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
 	var notch: float = lerpf(LEDGE_NOTCH.x, LEDGE_NOTCH.y, smooth(along, 3.0))
 	var shape: Array = [
 		[LEDGE_HALF + 0.35, -1.4], [LEDGE_HALF * 0.85, cheek * 0.5 - 0.5], [tread + 0.35, cheek], [tread, 0.0], [tread * 0.5, -0.03],
-		[0.0, -0.05], [-tread * 0.5, -0.03], [-tread, 0.0], [-(tread + 0.3), notch], [-WayShape.LEDGE_INTO, notch * 0.85],
-		[-(WayShape.LEDGE_INTO + 0.7), -0.9]]
+		[0.0, -0.05], [-tread * 0.5, -0.03], [-tread, 0.0], [-(tread + 0.3), notch], [-WayShape.ledge_into(), notch * 0.85],
+		[-(WayShape.ledge_into() + 0.7), -0.9]]
 	var points: Array[Vector3] = []
 	for k: int in range(shape.size()):
 		# Broken off its place: more on the rock's sides than on the tread, most on the outer face under the lip.
@@ -459,7 +459,7 @@ static func scree(st: SurfaceTool, points: PackedVector3Array, first: int, last:
 		var across: Vector3 = along.normalized().cross(Vector3.UP) if along.length() > 0.01 else Vector3.RIGHT
 		for k: int in range(2):
 			var t: float = (k + noise(a, 10.0 + k)) * 0.5
-			var at: Vector3 = a.lerp(b, t) + across * (noise(a, 12.0 + k) - 0.5) * WayShape.WIDTH
+			var at: Vector3 = a.lerp(b, t) + across * (noise(a, 12.0 + k) - 0.5) * WayShape.width()
 			var size := Vector3(lerpf(0.3, 0.8, noise(at, 14.0)), lerpf(0.15, 0.4, noise(at, 15.0)), lerpf(0.3, 0.75, noise(at, 16.0)))
 			lump(st, at + Vector3.DOWN * size.y * 0.2, size, noise(at, 17.0) * TAU, Color.WHITE * lerpf(0.8, 0.95, noise(at, 18.0)))
 
@@ -488,10 +488,6 @@ static func lump(st: SurfaceTool, centre: Vector3, size: Vector3, yaw: float, co
 		facet(st, p0, p1, p2, away, shade)
 		facet(st, p0, p2, p3, away, shade)
 
-## How a ladder way's profile is drawn, foot to top in profile order (review 2026-10-18 E13, 7854 Misty Mountains: "a slab ledge, a
-## short ladder piece, another slab, with bare face between"): each face of `faces` climbed ("climb"), and every stretch between
-## walked, as treads where any of it is steeper than WayShape.PATH_GRADE ("steps"), as stones otherwise ("stones"). Each part
-## [kind, first, last] (profile indices); the parts meet end to end and cover the whole profile, so no face is left bare.
 static func parts(points: PackedVector3Array, faces: Array) -> Array:
 	var result: Array = []
 	var at: int = 0
@@ -510,11 +506,10 @@ static func parts(points: PackedVector3Array, faces: Array) -> Array:
 		result.append([walk_kind(points, at, points.size() - 1), at, points.size() - 1])
 	return result
 
-## "steps" where a stretch of the profile from `first` to `last` is steeper anywhere than WayShape.PATH_GRADE, else "stones".
 static func walk_kind(points: PackedVector3Array, first: int, last: int) -> String:
 	for i: int in range(first, last):
 		var run: float = Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z).length()
-		if absf(points[i + 1].y - points[i].y) > WayShape.PATH_GRADE * maxf(run, 0.05):
+		if absf(points[i + 1].y - points[i].y) > WayShape.path_grade() * maxf(run, 0.05):
 			return "steps"
 	return "stones"
 
@@ -812,7 +807,6 @@ static func quads(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector
 ## How far a laid stair model's foot is sunk into the ground under it, and how wide a hand's model is laid at most (under the
 ## room's 16, with ground either side: the marble stair's 9 before part E, RoomWaysBuilder.ledge_stair() then).
 const MODEL_BED: float = 0.25
-const MODEL_WIDEST: float = WayShape.MODEL_WIDEST
 
 ## The stair model that draws the way over the ground of `anchor` (the room's way `direction`, GroundWays.anchor_for()), "" for the
 ## plain pieces: a hand's model (GroundWays' "model" piece, the marble stair of Moria's east gate), else for steps whose way the
@@ -834,14 +828,9 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 	if pieces.is_empty():
 		return ""
 	var words: String = RoomWords.joined(view._catalogue, view.id)
-	return RoomWaysBuilder.pick_model(pieces, "stairs", absf(float(way["rise"])), Vector2(WayShape.WIDTH, float(way["run"])), words,
+	return RoomWaysBuilder.pick_model(pieces, "stairs", absf(float(way["rise"])), Vector2(WayShape.width(), float(way["run"])), words,
 		"%s|%s" % [view.id, direction])
 
-## The stair model `piece` laid on the way's profile `points` (the drawing room's Ground frame, WayShape.local_profile()) as
-## children of `parent`: from the lower end, standing on the ground there (Placement, SLOPE, sunk MODEL_BED), up to the upper
-## end's floor; as long as the way, as wide as WayShape.WIDTH, or for a hand's model (`hand`) as wide as its own
-## proportions make it up to MODEL_WIDEST. The node "GroundWay" (meta "piece" "model", "model" the piece) holds
-## "GroundStair" (the foot) and its "StairModel"; null where the piece has no mesh or the way no length.
 static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3Array, piece: String, hand: bool) -> Node3D:
 	var mesh: Mesh = NatureKit.mesh(piece)
 	if mesh == null or points.size() < 2:
@@ -872,7 +861,7 @@ static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3A
 	var rise: float = head.y - holder.position.y
 	var across: float = float(way.get("across", NatureKit.width_of(piece)))
 	var model_run: float = float(way.get("run", 1.0))
-	var width: float = minf(run * across / model_run, MODEL_WIDEST) if hand else WayShape.WIDTH
+	var width: float = minf(run * across / model_run, WayShape.model_widest()) if hand else WayShape.width()
 	var along_x: bool = str(way.get("run_axis", "z")) == "x"
 	var toward: float = float(way.get("rise_toward", 1.0))
 	# Basis(UP, φ) takes +X to (cos φ, 0, -sin φ): -90° brings +X to +Z, 90° brings -X there, 180° turns -Z to +Z: the model rising

@@ -236,7 +236,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 						var at: Vector3 = placed * Vector3(x, 0.0, behind)
 						faced = minf(faced, layout.ground.at(at.x, at.z) - base)
 					var open: float = layout.ground.at(door.x, door.z) - base
-					if catalogue.field(room, "terrain", "FIELD") in WayShape.WATER_TERRAINS:
+					if catalogue.field(room, "terrain", "FIELD") in Vocab.terrain("water_and_under"):
 						open = maxf(open, 0.0)       # a room of water's threshold is its water (bake/planes/mouth_land.py pocket_fault(water), E20)
 					var tall: float = CaveMouth.CRAWL_SIZE.y if CaveMouth.crawl_of(catalogue, made.record, way) else PortalIcon.INSET_HEIGHT
 					if made.icon.has_meta(MouthFrame.BARE_HIGH):

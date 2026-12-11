@@ -1,14 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.795 step 5: a way down's opening, the rules every map satisfies (no map numbers).
-#   - a way down whose plate cannot hold its own opening takes the small kind (1.1 x 0.95: a natural room's hole, a rough or built room's
-#     trapdoor, WayRules.small_kind()), recorded
-#     as `small_kind`, and its opening then fits the plate; a plate too small even for that keeps the way's own spot (never the plate's
-#     middle) and says WayRules.NOWHERE, which bake_ways.gd names as a bake error;
-#   - a way down's lid (WayShape.hatch(), the one owner, facts.json way.lid) lies over exactly the opening the throat is built on
-#     (WayShape.hole()), for every kind, and the record's `opening` is that outline and WayShape.OPENING_MARGIN round it.
-# Drawn on the map (the cover of a hidden way down until found, the leaf over the outline, the throat when opened): door_ways_down_smoke.
 
 var failed: bool = false
 
@@ -56,7 +48,7 @@ func run() -> void:
 	var records := {"7": {"down": WayRecords.encode("down", none)}}
 	check(load("res://bake/steps/bake_ways.gd").unfitted(records).size() == 1, "The bake names it")
 
-	for kind: String in WayShape.KINDS:
+	for kind: String in WayShape.kinds():
 		if kind in ["water", "ledge"]:
 			continue
 		for facing: float in [0.0, 90.0, 180.0]:
@@ -67,7 +59,7 @@ func run() -> void:
 			check(Vector2(centre.x, centre.z).is_equal_approx(hole.get_center()) and (lid["size"] as Vector2).is_equal_approx(hole.size),
 				"A %s's lid lies over exactly its opening: lid %s %s, opening %s" % [kind, centre, lid["size"], hole])
 			var row: Dictionary = WayRecords.encode("down", anchor)
-			var cut: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+			var cut: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
 			var off: Array = row["opening_off"]
 			var here := Vector2(1.0, -2.0)
 			check(absf(float(off[0]) + here.x - cut.position.x) < 0.02 and absf(float(off[2]) + here.x - cut.end.x) < 0.02

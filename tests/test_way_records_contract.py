@@ -80,12 +80,9 @@ class OnePlacer(unittest.TestCase):
         self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
 
     def test_one_margin_each_and_no_python_copy_of_the_opening(self):
-        """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (WayShape.OPENING_MARGIN) and its plate one keep-in
-        margin (PlateRim.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
-        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)]
-                         + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
-        self.assertEqual(len(hits("src", ".gd", cut)), 2)
+        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
+        self.assertEqual(len(hits("src", ".gd", cut)), 1)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
 

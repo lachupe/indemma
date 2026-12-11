@@ -141,7 +141,7 @@ func raised_floor() -> void:
 	check(Vector2(foot.x - head.x, foot.z - head.z).length() < 0.05, "and both ends stand at one point of the plan (%s, %s)" % [foot, head])
 
 static func way(direction: String, kind: String) -> Dictionary:
-	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+	var anchor: Dictionary = WayShape.exit_place(direction)
 	anchor["way"] = kind
 	anchor["size"] = [WayShape.size_of({"way": kind}).x, WayShape.size_of({"way": kind}).y]
 	anchor["placed_by"] = "default"

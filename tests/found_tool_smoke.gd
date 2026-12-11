@@ -107,7 +107,7 @@ func run() -> void:
 			"%s is one line of the file" % id)
 		check(space.get("origin") == "rule" and str(space.get("rule_id", "")).begins_with("S-") and (space.get("rooms", []) as Array).all(
 			func(key: Variant) -> bool: return OverlaySchema.valid_room_key(key)), "%s keeps its rule, its rule id and its rooms by key: %s" % [id, space])
-	check(not (next.get("facts", {}) as Dictionary).is_empty() and (next["facts"] as Dictionary).has("ways"), "the facts are in the next file")
+	check(not (next.get("facts", {}) as Dictionary).is_empty() and (next["facts"] as Dictionary).has("masonry"), "the facts are in the next file")
 	var reviewed: Array = tool_run(["review", "--json"])
 	var listed: Variant = JSON.parse_string(str(reviewed[0]["out"]))
 	check(reviewed[0]["code"] == FoundTool.DONE and listed is Array and (listed as Array).size() == entries.size(), "review lists every entry")
@@ -120,7 +120,7 @@ func run() -> void:
 	check(errors.is_empty() and FoundLayer.validate(found).is_empty(), "found.json reads and checks")
 	check((found.get("spaces", {}) as Dictionary).size() == added.size() and ((found.get("facts", {}) as Dictionary).get("sky", {}) as Dictionary).size() == skies.size(),
 		"found.json holds every space and sky accepted")
-	check(not (found.get("facts", {}) as Dictionary).has("ways"), "and no fact the review cannot accept")
+	check(not (found.get("facts", {}) as Dictionary).has("masonry"), "and no fact the review cannot accept")
 	answer = tool_run(["run"])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(work + "/found.diff.json") == "[]\n",
 		"a second run over what was accepted proposes nothing: %s" % FileAccess.get_file_as_string(work + "/found.diff.json"))
@@ -318,7 +318,7 @@ func refresh_leg(map_path: String) -> void:
 	# accept, check above); then nothing changed: nothing proposed, the file byte for byte as it was (FIX.932).
 	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
 	var read_errors: Array[String] = []
-	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("ways"), "and it brought the run's facts in")
+	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("masonry"), "and it brought the run's facts in")
 	var bytes: String = FileAccess.get_file_as_string(found_path)
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes and str(answer["out"]).contains("byte for byte as it was"),

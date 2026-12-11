@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Where the body stands on arriving in a room (Walker.spot_in_room(), the user's MAPEDIT.738 "lands almost in the air, at the very
-# edge", 881 "mgoto drops you almost off the east cliff", 934 "when coming down from above, the char lands exactly IN the tree"), on
-# made-up plates and ways:
-#   - a plate's centre is measured from the room's middle, the centre of its rectangle (the bake's `middle`), never from the integer
-#     cell: a room put between cells reads its plate where the bake laid it (PlateRim.plate_from());
-#   - a stand spot keeps off the floor a way takes even where its plate is too small to hold it clear: then off the plate
-#     (RoomSpots.clear_of_ways());
-#   - a hand's stair model, laid up to WayShape.MODEL_WIDEST wide, keeps that much floor clear, not a plain piece's width
-#     (RoomSpots.route_kept());
-#   - a body walking in stands on the plate and off the ways' floor where the land it walked to drops off the floor (RoomArea.walked_in()).
 
 var failed: bool = false
 
@@ -39,8 +29,8 @@ func run() -> void:
 	var route := PackedVector3Array([Vector3(-6.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0)])
 	var narrow: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {}})
 	var wide: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {"model": "stair_marble"}})
-	check(narrow.size() == 1 and narrow[0].size.y < WayShape.MODEL_WIDEST, "A plain piece keeps its own width clear: %s" % [narrow])
-	check(wide.size() == 1 and wide[0].size.y >= WayShape.MODEL_WIDEST, "A hand's stair model keeps its widest clear: %s" % [wide])
+	check(narrow.size() == 1 and narrow[0].size.y < WayShape.model_widest(), "A plain piece keeps its own width clear: %s" % [narrow])
+	check(wide.size() == 1 and wide[0].size.y >= WayShape.model_widest(), "A hand's stair model keeps its widest clear: %s" % [wide])
 
 	# With no land holding the room (no layout here) and no way, a body walking in stands where it walked (a road's walk-in keeps its
 	# line: roads_smoke); a way's floor it walked onto it always leaves (RoomArea.walked_in(); the plate only where the land drops).

@@ -81,7 +81,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		fars[direction] = far
 		way = aloft_climb(catalogue, overlay, layout, id, direction, far, way)
 		var kind: String = str(way["kind"])
-		var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+		var anchor: Dictionary = WayShape.exit_place(direction)
 		var over: bool = stacked(layout, id, far, direction)
 		var modelled: bool = overlay != null and catalogue.rooms.has(id) \
 			and not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
@@ -201,7 +201,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if by != "shell" and not over and not modelled and GroundWays.applies(layout, id, far) and not hand.has("exit:" + direction):
 			anchor["way"] = kind
 			if run_toward(anchor, direction, layout, id, far) < 0.0:
-				anchor["facing"] = fposmod(float(anchor.get("facing", WayShape.EXITS[direction]["facing"])) + 180.0, 360.0)
+				anchor["facing"] = fposmod(float(anchor.get("facing", WayShape.exit_place(direction)["facing"])) + 180.0, 360.0)
 		if fit_pending:
 			anchor["way"] = kind
 			anchor["way_door"] = way["door"]
@@ -279,7 +279,7 @@ static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 	var placed: Dictionary = RoomWays.place_against(kind, direction, side, RoomWays.corner_of(direction, side), doorways[side], depths) \
 		if side >= 0 else RoomWays.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", depths, doorways)
 	if beside and toward != Vector2i.ZERO and maxi(absi(toward.x), absi(toward.y)) <= SHELL_REACH:
-		var turn: float = deg_to_rad(float(WayShape.EXITS[direction]["facing"]) - float(placed["facing"]))
+		var turn: float = deg_to_rad(float(WayShape.exit_place(direction)["facing"]) - float(placed["facing"]))
 		if sin(turn) * toward.x - cos(turn) * toward.y < 0.0:
 			placed["facing"] = fposmod(float(placed["facing"]) + 180.0, 360.0)
 	placed["shell_rule"] = true
@@ -342,7 +342,7 @@ static func centred(rect: Rect2) -> bool:
 static func shell_depths(doorways: Array[bool]) -> Array[float]:
 	var depths: Array[float] = []
 	for side: int in range(4):
-		depths.append(WayShape.WALL_OPEN if side < doorways.size() and doorways[side] else WayShape.WALL_NATURAL)
+		depths.append(WayShape.wall_open() if side < doorways.size() and doorways[side] else WayShape.wall_natural())
 	return depths
 
 static func shell_doorways(catalogue: MapCatalogue, id: String) -> Array[bool]:
@@ -559,7 +559,7 @@ static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
 	if placed.is_empty():
 		return {}
-	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+	var anchor: Dictionary = WayShape.exit_place(direction)
 	anchor.merge(placed, true)
 	anchor["way"] = kind
 	anchor["way_origin"] = way["origin"]
@@ -765,7 +765,7 @@ static func stand_free(catalogue: MapCatalogue, id: String, direction: String, a
 	free["climbed"] = str(anchor["way"])
 	free["way"] = kind
 	free["way_material"] = RoomWays.material_for(kind, "", RoomWays.terrains_of(catalogue, id, direction))
-	free["size"] = [(WayShape.SIZES[kind] as Vector2).x, (WayShape.SIZES[kind] as Vector2).y]
+	free["size"] = [WayShape.size(kind).x, WayShape.size(kind).y]
 	var clear := func(placed: Dictionary) -> bool:
 		var rect: Rect2 = WayShape.stairwell_rect(direction, placed)
 		return RoomWays.fits(rect, depths) and (other.is_empty() or WayShape.arrow_only(other) or other.has("ground_way")
@@ -1070,12 +1070,15 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 
 const SMALL_KIND: String = "trapdoor"
 const SMALL_NATURAL: String = "hole"
-const SMALL_HOLE: Vector2 = Vector2(1.1 + WayShape.HOLE_RIM, 0.95 + WayShape.HOLE_RIM)
+
+static func small_hole() -> Vector2:
+	var cut: Dictionary = WayShape.hole_row(SMALL_KIND)
+	return Vector2(float(cut["width"]) + WayShape.hole_rim(), float(cut["depth"]) + WayShape.hole_rim())
 
 static func small_kind(finish: String, door: bool = false) -> Dictionary:
 	if finish == WayShape.FINISH_NATURAL and not door:
-		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
-	return {"way": SMALL_KIND, "size": WayShape.SIZES[SMALL_KIND]}
+		return {"way": SMALL_NATURAL, "size": small_hole()}
+	return {"way": SMALL_KIND, "size": WayShape.size(SMALL_KIND)}
 
 static func small_plate_reach() -> float:
 	var most: float = 0.0
@@ -1142,7 +1145,7 @@ static func max_radius(plate: Dictionary) -> float:
 static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var moved: Dictionary = placed.duplicate()
 	moved["at"] = [spot.x, spot.y]
-	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
+	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.opening_margin())
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
 static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float, people: Dictionary) -> Variant:

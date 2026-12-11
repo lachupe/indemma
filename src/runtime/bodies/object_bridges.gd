@@ -5,18 +5,7 @@ extends RefCounted
 ## hull and the elven jetty. Moved out of RoomObjectView (R5 of docs/tasks/optimize/PLAN.md); each builder takes the
 ## view it builds in as `view`, which keeps the state; callers call it here (no forwarders).
 
-## The deck of a bridge, running through the room it is in: sixteen units along the prop's X, from one way in to the one
-## opposite, and DECK_WIDTH across, a strip down the middle of the room's 16 that whoever stands in the room stands on
-## (Walker.floor_rect()); 7 since 2026-10-27 ("I'd make it 7"), the width the bake holds the banks at under a deck's end
-## (bake/shared/surface_recipe.py BRIDGE_HALF). Its top is the floor's own level, at zero, and what it crosses lies below. It is the
-## one walking surface (FIX.525, 1196 "flickering ALL THE TIME": two faces at one height fight): no other face of it, nor the
-## land (bake/water/water_verdict.py), within WALK_CLEAR under it; its other pieces' tops UNDER_WALK under it (deck_one_walk_smoke).
-## The words pick the build: planks, stone or marble slabs with a parapet, planks slung between ropes, or felled
-## logs lashed side by side. The rail is left open where a way down beside the deck is reached from it (`openings`).
-## build_bridge() leaves the width it built on the view (WIDTH_META).
 const DECK_LENGTH: float = 16.0
-## The rule's deck width (WayShape.DECK_WIDTH), which places the ways beside the deck.
-const DECK_WIDTH: float = WayShape.DECK_WIDTH
 ## A waterfront's deck, a pier, a dock, a landing or a jetty into the water (FIX.73): as wide as a bridge's was until
 ## FEAT.124, 12 of the room's 16, since its people stand on it as on a quay and nothing asked it narrower.
 const WATERFRONT_WIDTH: float = 12.0
@@ -47,7 +36,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 	if variant.ends_with(NARROW):
 		variant = variant.trim_suffix(NARROW)
 		wide = NARROW_WATERFRONT
-	view.set_meta(WIDTH_META, wide if variant in WATERFRONT_DECKS else DECK_WIDTH)
+	view.set_meta(WIDTH_META, wide if variant in WATERFRONT_DECKS else WayShape.deck_width())
 	view.set_meta(LOOK_META, variant)
 	if view.turn != 0 and variant not in ["ship_deck", "ferry_hull"]:   # (a whole cell's deck never turns: its arms would overlap)
 		build_turn(view, variant)
@@ -68,8 +57,8 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 			# Dark iron with a grain and plates, as the stone bridge's stone is (deck_iron(), FIX.271: Iron Bridge 238, "Bridge is just
 			# gray": a flat colour in full sun read as an untextured slab)
 			var metal: Material = deck_iron()
-			view.box(Vector3(0, -0.15, 0), Vector3(DECK_LENGTH, 0.3, DECK_WIDTH), deck_iron(true))
-			for z: float in [-DECK_WIDTH / 2 + 0.1, DECK_WIDTH / 2 - 0.1]:
+			view.box(Vector3(0, -0.15, 0), Vector3(DECK_LENGTH, 0.3, WayShape.deck_width()), deck_iron(true))
+			for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
 				for x: float in edge_posts(view, z, [-7.75, -5.0, -2.5, 0.0, 2.5, 5.0, 7.75]):
 					view.box(Vector3(x, 0.55, z), Vector3(0.12, 1.1, 0.12), metal)
 				for run: Vector2 in rail_runs(view, z):
@@ -80,14 +69,14 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		"natural_turf":
 			build_bridge_natural(view, true)
 		"stone", "marble":
-			build_stone_deck(view, variant == "marble", DECK_LENGTH, DECK_WIDTH)
-			for z: float in [-DECK_WIDTH / 2 + 0.25, DECK_WIDTH / 2 - 0.25]:
+			build_stone_deck(view, variant == "marble", DECK_LENGTH, WayShape.deck_width())
+			for z: float in [-WayShape.deck_width() / 2 + 0.25, WayShape.deck_width() / 2 - 0.25]:
 				for x: float in edge_posts(view, z, [-7.75, -4.0, 0.0, 4.0, 7.75]):
 					view.box(Vector3(x, 0.45, z), Vector3(0.5, 0.9, 0.5), deck_stone(variant == "marble"))
 		"rope":
-			build_plank_deck(view, DECK_LENGTH, DECK_WIDTH, 0.1)
+			build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), 0.1)
 			var hemp: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36))
-			for z: float in [-DECK_WIDTH / 2 + 0.15, DECK_WIDTH / 2 - 0.15]:
+			for z: float in [-WayShape.deck_width() / 2 + 0.15, WayShape.deck_width() / 2 - 0.15]:
 				for run: Vector2 in rail_runs(view, z):
 					var rope: MeshInstance3D = view.cylinder(Vector3((run.x + run.y) / 2, 1.0, z), 0.04, run.y - run.x, hemp)
 					rope.rotation.z = PI / 2
@@ -98,13 +87,13 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 		"log", "fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
 			# Logs side by side, touching, as many as the deck's width holds (sixteen over the 12 it was).
-			var logs: int = maxi(2, int(round(DECK_WIDTH / 0.8)))
-			var pitch: float = DECK_WIDTH / logs
+			var logs: int = maxi(2, int(round(WayShape.deck_width() / 0.8)))
+			var pitch: float = WayShape.deck_width() / logs
 			for i: int in range(logs):
-				var log: MeshInstance3D = view.cylinder(Vector3(0, -0.45, -DECK_WIDTH / 2 + pitch * (i + 0.5)), 0.45, DECK_LENGTH, shades[i % 2])
+				var log: MeshInstance3D = view.cylinder(Vector3(0, -0.45, -WayShape.deck_width() / 2 + pitch * (i + 0.5)), 0.45, DECK_LENGTH, shades[i % 2])
 				log.rotation.z = PI / 2
 			for x: float in [-5.0, 5.0]:
-				view.box(Vector3(x, 0.05, 0), Vector3(0.25, 0.1, DECK_WIDTH), view.material(Color(0.6, 0.52, 0.36)))
+				view.box(Vector3(x, 0.05, 0), Vector3(0.25, 0.1, WayShape.deck_width()), view.material(Color(0.6, 0.52, 0.36)))
 		# A waterfront's deck (TODO FIX.73, MapProps.waterfront_item()): a pier, a dock or a landing of planks on pilings
 		# standing in the water, with no rail; a jetty of stone, a mole of dressed stone into the water.
 		"pier":
@@ -145,15 +134,15 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 			view.box(Vector3(0, -0.2, 0), Vector3(DECK_LENGTH, 0.4, WATERFRONT_WIDTH), deck_stone(false, true))
 			view.box(Vector3(0, -0.4 - MOLE_DEPTH / 2, 0), Vector3(DECK_LENGTH, MOLE_DEPTH, WATERFRONT_WIDTH - 0.3), deck_stone(false))
 		_:
-			build_plank_deck(view, DECK_LENGTH, DECK_WIDTH, LandCodecs.DECK_THICKNESS)
-			build_rail(view, DECK_LENGTH, DECK_WIDTH)
+			build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
+			build_rail(view, DECK_LENGTH, WayShape.deck_width())
 
 ## The rectangle of the prop's (x, z) a deck's people stand on (Walker.floor_rect()): the whole straight deck, its length by
 ## the width it was built (WIDTH_META), or what the deck left on its view (RECT_META: an L's long arm).
 static func deck_rect(view: Node3D) -> Rect2:
 	if view.has_meta(RECT_META):
 		return view.get_meta(RECT_META)
-	var width: float = TypedRead.num_of(view.get_meta(WIDTH_META, DECK_WIDTH))
+	var width: float = TypedRead.num_of(view.get_meta(WIDTH_META, WayShape.deck_width()))
 	return Rect2(-DECK_LENGTH / 2.0, -width / 2.0, DECK_LENGTH, width)
 
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
@@ -169,7 +158,7 @@ const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "
 ## outside of the corner. Its people stand on the long arm (RECT_META).
 static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var look: String = str(TURN_LOOKS.get(variant, variant))
-	var width: float = NARROW_WIDTH if look == "web" else NARROW_WATERFRONT if look.ends_with(NARROW) else WATERFRONT_WIDTH if look in WATERFRONT_DECKS else DECK_WIDTH
+	var width: float = NARROW_WIDTH if look == "web" else NARROW_WATERFRONT if look.ends_with(NARROW) else WATERFRONT_WIDTH if look in WATERFRONT_DECKS else WayShape.deck_width()
 	var half: float = width / 2.0
 	var long: float = DECK_LENGTH / 2.0 + half
 	var short: float = DECK_LENGTH / 2.0 - half
@@ -231,12 +220,12 @@ static func build_placeholder(view: RoomObjectView, variant: String) -> void:
 		"web":
 			build_web(view)
 		"stone_bare":
-			build_stone_deck(view, false, DECK_LENGTH, DECK_WIDTH, false)
+			build_stone_deck(view, false, DECK_LENGTH, WayShape.deck_width(), false)
 		"stone_arch":
-			build_stone_deck(view, false, DECK_LENGTH, DECK_WIDTH)
+			build_stone_deck(view, false, DECK_LENGTH, WayShape.deck_width())
 			build_arch_under(view, deck_stone(false), 3.2)
 		"stone_piers":
-			build_stone_deck(view, false, DECK_LENGTH, DECK_WIDTH)
+			build_stone_deck(view, false, DECK_LENGTH, WayShape.deck_width())
 			build_arch_under(view, deck_stone(false), 3.6)
 			build_end_piers(view, deck_stone(false), true)
 		"viaduct", "viaduct_ruined":
@@ -244,8 +233,8 @@ static func build_placeholder(view: RoomObjectView, variant: String) -> void:
 		"stone_ruined":
 			build_stone_ruined(view)
 		"plank_ruined":
-			build_ruined_planks(view, DECK_LENGTH, DECK_WIDTH, LandCodecs.DECK_THICKNESS)
-			for z: float in [-DECK_WIDTH / 2 + 0.1, DECK_WIDTH / 2 - 0.1]:
+			build_ruined_planks(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
+			for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
 				# What is left of a rail: a post here and there, leaning, no rail along them.
 				for x: float in edge_posts(view, z, [-7.7, -3.1, 2.3, 6.9]):
 					var post: MeshInstance3D = view.box(Vector3(x, 0.45, z), Vector3(0.16, 0.9, 0.16), view.material(Color(0.3, 0.26, 0.21)))
@@ -329,10 +318,10 @@ static func build_arch_under(view: RoomObjectView, surface: Material, spring: fl
 		if absf(x) < MIDDLE_HALF:
 			soffit = minf(soffit, MIDDLE_DEPTH)
 		var top: float = 0.4
-		view.box(Vector3(x, -(top + soffit) / 2, 0), Vector3(DECK_LENGTH / slices + 0.02, soffit - top, DECK_WIDTH - 0.1), surface)
+		view.box(Vector3(x, -(top + soffit) / 2, 0), Vector3(DECK_LENGTH / slices + 0.02, soffit - top, WayShape.deck_width() - 0.1), surface)
 	# The ring of voussoirs on either face, a shade darker, just proud of it.
 	var ring: Material = Palette.shade(null, Color(0.36, 0.36, 0.34), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
-	for z: float in [-DECK_WIDTH / 2 + 0.02, DECK_WIDTH / 2 - 0.02]:
+	for z: float in [-WayShape.deck_width() / 2 + 0.02, WayShape.deck_width() / 2 - 0.02]:
 		for i: int in range(slices):
 			var x: float = -DECK_LENGTH / 2 + DECK_LENGTH * (i + 0.5) / slices
 			var t: float = absf(x) / (DECK_LENGTH / 2)
@@ -346,10 +335,10 @@ static func build_arch_under(view: RoomObjectView, surface: Material, spring: fl
 ## neighbour's cell.
 static func build_end_piers(view: RoomObjectView, surface: Material, cutwaters: bool) -> void:
 	for x: float in [-DECK_LENGTH / 2 + 0.9, DECK_LENGTH / 2 - 0.9]:
-		view.box(Vector3(x, -UNDER_WALK - SUPPORT_DEPTH / 2, 0), Vector3(1.8, SUPPORT_DEPTH, DECK_WIDTH + 0.4), surface)
+		view.box(Vector3(x, -UNDER_WALK - SUPPORT_DEPTH / 2, 0), Vector3(1.8, SUPPORT_DEPTH, WayShape.deck_width() + 0.4), surface)
 		if cutwaters:
 			for side: float in [-1.0, 1.0]:
-				var nose: MeshInstance3D = view.box(Vector3(x, -SUPPORT_DEPTH / 2 - 0.5, side * (DECK_WIDTH / 2 + 0.55)),
+				var nose: MeshInstance3D = view.box(Vector3(x, -SUPPORT_DEPTH / 2 - 0.5, side * (WayShape.deck_width() / 2 + 0.55)),
 					Vector3(1.3, SUPPORT_DEPTH - 1.0, 1.3), surface)
 				nose.rotation.y = PI / 4
 
@@ -357,20 +346,20 @@ static func build_end_piers(view: RoomObjectView, surface: Material, cutwaters: 
 ## walked, the parapet gapped and broken down, blocks fallen on the deck by its edges, and under it the arch's legs at the
 ## ends only, the middle of the arch gone.
 static func build_stone_ruined(view: RoomObjectView) -> void:
-	view.box(Vector3(0, -0.2, 0), Vector3(DECK_LENGTH, 0.4, DECK_WIDTH), deck_stone(false, true))
+	view.box(Vector3(0, -0.2, 0), Vector3(DECK_LENGTH, 0.4, WayShape.deck_width()), deck_stone(false, true))
 	var stone: Material = deck_stone(false)
-	for z: float in [-DECK_WIDTH / 2 + 0.15, DECK_WIDTH / 2 - 0.15]:
+	for z: float in [-WayShape.deck_width() / 2 + 0.15, WayShape.deck_width() / 2 - 0.15]:
 		for k: int in range(8):
 			var pick: int = ruin_pick(k + (0 if z < 0.0 else 30), 3)
 			if pick == 0:
 				continue
 			view.box(Vector3(-7.0 + 2.0 * k, 0.12 * pick, z), Vector3(1.8, 0.24 * pick, 0.3), stone)
 	for k: int in range(5):
-		var block: MeshInstance3D = view.box(Vector3(-6.0 + 3.0 * k, 0.15, (DECK_WIDTH / 2 - 0.6) * (1.0 if k % 2 == 0 else -1.0)),
+		var block: MeshInstance3D = view.box(Vector3(-6.0 + 3.0 * k, 0.15, (WayShape.deck_width() / 2 - 0.6) * (1.0 if k % 2 == 0 else -1.0)),
 			Vector3(0.5, 0.3, 0.4), stone)
 		block.rotation.y = 0.5 * k
 	for x: float in [-DECK_LENGTH / 2 + 1.0, DECK_LENGTH / 2 - 1.0]:
-		var leg: MeshInstance3D = view.box(Vector3(x, -2.0, 0), Vector3(2.0, 3.2, DECK_WIDTH - 0.2), stone)
+		var leg: MeshInstance3D = view.box(Vector3(x, -2.0, 0), Vector3(2.0, 3.2, WayShape.deck_width() - 0.2), stone)
 		leg.rotation.z = 0.1 * signf(x)
 
 ## An Elven bridge of white stone (A Graceful Bridge 21966, the Arched Bridge at Caras Galadhon 21954, the High, White
@@ -378,9 +367,9 @@ static func build_stone_ruined(view: RoomObjectView) -> void:
 ## arch under it.
 static func build_elven(view: RoomObjectView) -> void:
 	var white: Material = deck_stone(true)
-	view.box(Vector3(0, -0.2, 0), Vector3(DECK_LENGTH, 0.4, DECK_WIDTH), deck_stone(true, true))
+	view.box(Vector3(0, -0.2, 0), Vector3(DECK_LENGTH, 0.4, WayShape.deck_width()), deck_stone(true, true))
 	var silver: StandardMaterial3D = view.material(Color(0.78, 0.8, 0.83), 0.4, 0, 0.35)
-	for z: float in [-DECK_WIDTH / 2 + 0.12, DECK_WIDTH / 2 - 0.12]:
+	for z: float in [-WayShape.deck_width() / 2 + 0.12, WayShape.deck_width() / 2 - 0.12]:
 		for run: Vector2 in rail_runs(view, z):
 			view.box(Vector3((run.x + run.y) / 2, 0.35, z), Vector3(run.y - run.x, 0.7, 0.18), white)
 			view.box(Vector3((run.x + run.y) / 2, 0.72, z), Vector3(run.y - run.x, 0.04, 0.22), silver)
@@ -395,10 +384,10 @@ static func build_bridge_silver(view: RoomObjectView) -> void:
 	var shades: Array[StandardMaterial3D] = [view.material(Color(0.74, 0.76, 0.79), 0.4, 0, 0.35), view.material(Color(0.66, 0.68, 0.72), 0.4, 0, 0.35)]
 	var count: int = int(DECK_LENGTH / 0.5)
 	for i: int in range(count):
-		view.box(Vector3(-DECK_LENGTH / 2 + 0.25 + i * 0.5, -0.06, 0), Vector3(0.44, 0.12, DECK_WIDTH), shades[i % 2])
-	for z: float in [-DECK_WIDTH / 2 + 0.3, DECK_WIDTH / 2 - 0.3]:
+		view.box(Vector3(-DECK_LENGTH / 2 + 0.25 + i * 0.5, -0.06, 0), Vector3(0.44, 0.12, WayShape.deck_width()), shades[i % 2])
+	for z: float in [-WayShape.deck_width() / 2 + 0.3, WayShape.deck_width() / 2 - 0.3]:
 		view.box(Vector3(0, -0.24, z), Vector3(DECK_LENGTH, 0.24, 0.3), shades[1])
-	for z: float in [-DECK_WIDTH / 2 + 0.1, DECK_WIDTH / 2 - 0.1]:
+	for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
 		for x: float in edge_posts(view, z, [-7.75, -5.0, -2.5, 0.0, 2.5, 5.0, 7.75]):
 			view.box(Vector3(x, 0.55, z), Vector3(0.08, 1.1, 0.08), shades[0])
 		for run: Vector2 in rail_runs(view, z):
@@ -433,7 +422,7 @@ static func build_bridge_natural(view: RoomObjectView, turfed: bool = false) -> 
 	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed \
 		else Palette.shade(null, Color(0.50, 0.48, 0.44), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	var rock: Material = Palette.shade(null, Color(0.42, 0.40, 0.36), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
-	var half_deck: float = DECK_WIDTH / 2.0
+	var half_deck: float = WayShape.deck_width() / 2.0
 	var reach: float = DECK_LENGTH / 2.0 + NATURAL_REACH
 	# Each cross-section is one closed ring in the prop's (z, y): its top from the near edge to the far one (NATURAL_ACROSS + 1
 	# points), then down the far side, back along the underside and up the near side. Neighbouring rings are joined all round
@@ -581,7 +570,7 @@ static func build_bridge_cover(view: RoomObjectView, deck: String) -> void:
 	var roof := Node3D.new()
 	roof.name = COVER_NODE
 	view.add_child(roof)
-	var edge: float = DECK_WIDTH / 2 - 0.25
+	var edge: float = WayShape.deck_width() / 2 - 0.25
 	match deck:
 		"marble":
 			var column: Material = deck_stone(true)
@@ -591,7 +580,7 @@ static func build_bridge_cover(view: RoomObjectView, deck: String) -> void:
 					view.box(Vector3(x, COVER_EAVE - 0.12, z), Vector3(0.62, 0.24, 0.62), column)
 			# A shallow vault across the deck, in strips along it: a circle's arc from eave to eave, 1.3 high.
 			var tile: Material = Palette.shade(null, Color(0.86, 0.85, 0.82), Palette.SATURATION, 0.0, Palette.DETAIL_SLATE)
-			var half: float = DECK_WIDTH / 2 - COVER_INSET - 0.1
+			var half: float = WayShape.deck_width() / 2 - COVER_INSET - 0.1
 			var rise: float = 1.3
 			var radius: float = (half * half + rise * rise) / (2.0 * rise)
 			var reach: float = asin(half / radius)
@@ -610,18 +599,18 @@ static func build_bridge_cover(view: RoomObjectView, deck: String) -> void:
 				for x: float in edge_posts(view, z, COVER_POSTS):
 					view.cylinder(Vector3(x, (COVER_EAVE - 0.2) / 2, z), 0.07, COVER_EAVE - 0.2, view.wood)
 			var canopy := MeshInstance3D.new()
-			canopy.mesh = hide_canopy(DECK_WIDTH / 2 - COVER_INSET, COVER_EAVE - 0.3, COVER_EAVE + 0.5)
+			canopy.mesh = hide_canopy(WayShape.deck_width() / 2 - COVER_INSET, COVER_EAVE - 0.3, COVER_EAVE + 0.5)
 			canopy.material_override = hide
 			roof.add_child(canopy)
 		_:
 			var shingles: Material = Palette.shade(null, Color(0.45, 0.36, 0.27), Palette.SATURATION, 0.0, Palette.DETAIL_SHINGLES)
-			for z: float in [-DECK_WIDTH / 2 + 0.1, DECK_WIDTH / 2 - 0.1]:
+			for z: float in [-WayShape.deck_width() / 2 + 0.1, WayShape.deck_width() / 2 - 0.1]:
 				for x: float in edge_posts(view, z, COVER_POSTS):
 					view.box(Vector3(x, COVER_EAVE / 2, z), Vector3(0.2, COVER_EAVE, 0.2), view.wood)
 			for x: float in COVER_POSTS:
-				cover_piece(view, roof, view.box(Vector3(x, COVER_EAVE + 0.09, 0), Vector3(0.18, 0.18, DECK_WIDTH), view.wood))
+				cover_piece(view, roof, view.box(Vector3(x, COVER_EAVE + 0.09, 0), Vector3(0.18, 0.18, WayShape.deck_width()), view.wood))
 			cover_piece(view, roof, view.box(Vector3(0, COVER_RIDGE, 0), Vector3(DECK_LENGTH - 2.0 * COVER_INSET, 0.2, 0.2), view.wood))
-			var run: float = DECK_WIDTH / 2 - COVER_INSET
+			var run: float = WayShape.deck_width() / 2 - COVER_INSET
 			var rise: float = COVER_RIDGE - COVER_EAVE
 			var slope: float = atan2(rise, run)
 			for side: float in [-1.0, 1.0]:
@@ -714,17 +703,17 @@ static func edge_posts(view: RoomObjectView, z: float, xs: Array) -> Array[float
 ## Where bridges meet: a deck reaching all four ways out, with only the corners open to the
 ## air, marked by a post and a stub of rail each.
 static func build_bridge_cross(view: RoomObjectView, variant: String) -> void:
-	var half: float = DECK_WIDTH / 2
+	var half: float = WayShape.deck_width() / 2
 	var reach: float = DECK_LENGTH / 2
 	var stonework: bool = variant in ["stone", "marble"]
 	if stonework:
-		build_stone_deck(view, variant == "marble", DECK_LENGTH, DECK_WIDTH)
+		build_stone_deck(view, variant == "marble", DECK_LENGTH, WayShape.deck_width())
 		for z: float in [-1.0, 1.0]:
-			view.box(Vector3(0, -0.2, z * (half + (reach - half) / 2)), Vector3(DECK_WIDTH, 0.4, reach - half), deck_stone(variant == "marble", true))
+			view.box(Vector3(0, -0.2, z * (half + (reach - half) / 2)), Vector3(WayShape.deck_width(), 0.4, reach - half), deck_stone(variant == "marble", true))
 	else:
-		build_plank_deck(view, DECK_LENGTH, DECK_WIDTH, LandCodecs.DECK_THICKNESS)
+		build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), LandCodecs.DECK_THICKNESS)
 		for z: float in [-1.0, 1.0]:
-			view.box(Vector3(0, -LandCodecs.DECK_THICKNESS / 2, z * (half + (reach - half) / 2)), Vector3(DECK_WIDTH, LandCodecs.DECK_THICKNESS, reach - half), view.material(Color(0.42, 0.31, 0.19)))
+			view.box(Vector3(0, -LandCodecs.DECK_THICKNESS / 2, z * (half + (reach - half) / 2)), Vector3(WayShape.deck_width(), LandCodecs.DECK_THICKNESS, reach - half), view.material(Color(0.42, 0.31, 0.19)))
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
 			var corner := Vector3(x * half, 0, z * half)

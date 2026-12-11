@@ -1,62 +1,135 @@
 class_name WayShape
 extends RefCounted
 
-const KINDS: Array[String] = ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb",
-	"tree", "hole", "water", "ledge"]
+const TABLE: String = "res://data/props/way_shapes.json"
 
-const CLIMBED: Array[String] = ["ladder", "rope", "rope_ladder", "trapdoor", "climb", "tree", "hole"]
+const FLOOR_RISE: String = "floor_rise"
+const REACH: String = "reach"
+const FOOT_BY: String = "foot_by"
+const FOOT_LAND: String = "land"
+const MOUTH_AT: String = "mouth_at"
+const ARRIVE_AT: String = "arrive_at"
 
-const TITLES: Dictionary = {"stairs": "stairs", "winding": "winding stair", "ladder": "ladder", "rope": "rope",
-	"rope_ladder": "rope ladder", "trapdoor": "trapdoor and ladder", "slope": "slope", "climb": "climb over rock",
-	"tree": "tree", "hole": "hole", "water": "open water", "ledge": "zigzag ledge"}
+const FINISH_NATURAL: String = "natural"
 
-const SIZES: Dictionary = {
-	"ladder": Vector2(1.4, 1.3), "rope": Vector2(1.2, 1.4), "rope_ladder": Vector2(1.4, 1.2),
-	"trapdoor": Vector2(1.6, 1.4), "climb": Vector2(2.2, 1.3), "hole": Vector2(2.0, 2.0),
-	"tree": Vector2(2.2, 2.2), "winding": Vector2(3.2, 3.2), "stairs": Vector2(1.8, 5.0), "slope": Vector2(2.4, 5.0),
-	"water": Vector2(2.2, 2.2),
-}
+const FINISH_ROUGH: String = "rough"
 
-const WATER_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
+const FINISHED: String = "finished"
 
-const WALL_KIT: float = 1.25
+static func _table() -> Dictionary:
+	var parsed: Variant = JsonFile.fixed(TABLE)
+	if not parsed is Dictionary:
+		push_error("WayShape: %s is missing or not an object" % TABLE)
+		return {}
+	return parsed
 
-const WALL_NATURAL: float = 2.9
+static func _rows(name: String) -> Dictionary:
+	return _table()[name]
 
-const WALL_CANOPY: float = 2.9
+static func _names(row: String) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(_table()[row])
+	return out
 
-const WALL_OPEN: float = 0.3
+static func _number(name: String) -> float:
+	return float(_rows("numbers")[name])
 
-const SEAM_AT: float = 4.0
+static func kinds() -> Array[String]:
+	return _names("kinds")
 
-const SEAM_HALF: float = 0.85
+static func climbed() -> Array[String]:
+	return _names("climbed")
 
-const SEAM_DEPTH: float = 1.95
+static func built_spaces() -> Array[String]:
+	return _names("built_spaces")
 
-const MOUTH: float = 0.25
+static func title(kind: String) -> String:
+	return str(_rows("titles").get(kind, kind))
 
-const EMERGE_CLIMB: float = 1.9
+static func size(kind: String) -> Vector2:
+	var sizes: Dictionary = _rows("sizes")
+	return pair(sizes.get(kind, sizes["stairs"]))
 
-const EMERGE_WALK: float = 2.3
+static func trail() -> Dictionary:
+	return _rows("trail").duplicate(true)
 
-const LONGEST_STEP: float = 1.2
+static func exit_place(direction: String) -> Dictionary:
+	var place: Dictionary = _rows("exits").get(direction, {})
+	return place.duplicate(true)
 
-const TOP_GAP: float = 0.1
+static func hole_row(kind: String) -> Dictionary:
+	var row: Dictionary = _rows("holes").get(kind, {})
+	return row.duplicate(true)
 
-const BUILT_SPACES: Array[String] = ["house", "compact", "keep", "village", "quarter", "stack", "tower"]
+static func default_hole() -> Rect2:
+	return rect(_table()["hole"])
 
-const OPENING_MARGIN: float = 0.3
+static func upright_facing() -> Vector3:
+	var facing: Array = _table()["climb_facing"]
+	return Vector3(float(facing[0]), float(facing[1]), float(facing[2]))
 
-const TRAIL: Dictionary = {"classification": "trail", "style": "trail", "width": 1.6}
+static func winding_steps() -> int:
+	return int(_number("winding_steps"))
 
-const WAY_STEP: float = 10.0
+static func stair_most() -> float:
+	return Grid.LEVEL_HEIGHT * _number("stair_most_storeys")
 
-const WAY_MOST: float = 1.0
+static func wall_kit() -> float:
+	return _number("wall_kit")
+
+static func wall_natural() -> float:
+	return _number("wall_natural")
+
+static func wall_canopy() -> float:
+	return _number("wall_canopy")
+
+static func wall_open() -> float:
+	return _number("wall_open")
+
+static func seam_at() -> float:
+	return _number("seam_at")
+
+static func seam_half() -> float:
+	return _number("seam_half")
+
+static func seam_depth() -> float:
+	return _number("seam_depth")
+
+static func longest_step() -> float:
+	return _number("longest_step")
+
+static func opening_margin() -> float:
+	return _number("opening_margin")
+
+static func deck_width() -> float:
+	return _number("deck_width")
+
+static func hole_rim() -> float:
+	return _number("hole_rim")
+
+static func ladder_lean() -> float:
+	return _number("ladder_lean")
+
+static func width() -> float:
+	return _number("width")
+
+static func model_widest() -> float:
+	return _number("model_widest")
+
+static func path_grade() -> float:
+	return _number("path_grade")
+
+static func ledge_into() -> float:
+	return _number("ledge_into")
+
+static func pair(values: Array) -> Vector2:
+	return Vector2(float(values[0]), float(values[1]))
+
+static func rect(values: Array) -> Rect2:
+	return Rect2(float(values[0]), float(values[1]), float(values[2]), float(values[3]))
 
 static func way_seconds(on_way: float, duration: float) -> float:
-	return clampf(duration * (1.0 + maxf(on_way, 0.0) / WAY_STEP), duration, maxf(duration, WAY_MOST))
-
-const DECK_WIDTH: float = 7.0
+	return clampf(duration * (1.0 + maxf(on_way, 0.0) / _number("way_step")), duration, maxf(duration, _number("way_most")))
 
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
@@ -70,17 +143,12 @@ static func foot_of(anchor: Dictionary) -> float:
 static func top_of(anchor: Dictionary, direction: String) -> float:
 	return foot_of(anchor) + (reach_of(anchor, direction) if direction == "up" else -reach_of(anchor, direction))
 
-const FLOOR_RISE: String = "floor_rise"
-const REACH: String = "reach"
-const FOOT_BY: String = "foot_by"
-const FOOT_LAND: String = "land"
-
 static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 	if not anchor.has("ground_route"):
-		return CLIMB_FACING
+		return upright_facing()
 	var route_points: PackedVector3Array = anchor["ground_route"]
 	if route_points.size() < 2:
-		return CLIMB_FACING
+		return upright_facing()
 	var low: Vector3 = route_points[0]
 	var high: Vector3 = route_points[0]
 	for p: Vector3 in route_points:
@@ -89,62 +157,51 @@ static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 		if p.y > high.y:
 			high = p
 	var uphill := Vector3(high.x - low.x, 0.0, high.z - low.z)
-	if uphill.length() < 0.01:
-		return CLIMB_FACING
+	if uphill.length() < _number("flat_climb"):
+		return upright_facing()
 	return (Basis(Vector3.UP, exit_turn(direction, anchor)).inverse() * uphill).normalized()
 
 static func size_of(anchor: Dictionary) -> Vector2:
-	var size: Array = anchor.get("size", [])
-	if size.size() == 2:
-		return Vector2(float(size[0]), float(size[1]))
-	return SIZES.get(str(anchor.get("way", "stairs")), SIZES["stairs"])
+	var stated: Array = anchor.get("size", [])
+	if stated.size() == 2:
+		return Vector2(float(stated[0]), float(stated[1]))
+	return size(str(anchor.get("way", "stairs")))
 
 static func footprint(anchor: Dictionary) -> Rect2:
-	var size: Vector2 = size_of(anchor)
-	return Rect2(-size / 2.0, size)
+	var whole: Vector2 = size_of(anchor)
+	return Rect2(-whole / 2.0, whole)
 
 static func hole(anchor: Dictionary) -> Rect2:
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	match str(anchor.get("way", "")):
-		"ladder":
-			return Rect2(-0.6, back - 1.0, 1.2, 1.0)
-		"rope":
-			return Rect2(-0.5, back - 1.1, 1.0, 1.0)
-		"rope_ladder":
-			return Rect2(-0.6, back - 0.9, 1.2, 0.9)
-		"trapdoor":
-			return Rect2(-0.55, back - 1.05, 1.1, 0.95)
-		"climb":
-			return Rect2(-size.x / 2.0 + 0.2, back - 1.05, size.x - 0.4, 1.0)
-		"hole":
-			var cut := Vector2(minf(size.x - HOLE_RIM, 1.4), minf(size.y - HOLE_RIM, 1.4))
+	var whole: Vector2 = size_of(anchor)
+	var back: float = whole.y / 2.0
+	var row: Dictionary = _rows("holes").get(str(anchor.get("way", "")), {})
+	match str(row.get("cut", "whole")):
+		"back":
+			return Rect2(float(row["x"]), back - float(row["from_back"]), float(row["width"]), float(row["depth"]))
+		"sides":
+			return Rect2(-whole.x / 2.0 + float(row["side"]), back - float(row["from_back"]), whole.x - float(row["side"]) * 2.0,
+				float(row["depth"]))
+		"middle":
+			var rim: float = hole_rim()
+			var cut := Vector2(minf(whole.x - rim, float(row["most"])), minf(whole.y - rim, float(row["most"])))
 			return Rect2(-cut / 2.0, cut)
-		"tree":
-			return Rect2(-0.8, -0.8, 1.6, 1.6)
-		"winding":
-			return Rect2(-size / 2.0, size)
-		"stairs", "slope":
-			return Rect2(-size.x / 2.0, -back + 0.3, size.x, size.y - 0.3)
-		"water":
+		"rect":
+			return rect(row["rect"])
+		"front":
+			return Rect2(-whole.x / 2.0, -back + float(row["front"]), whole.x, whole.y - float(row["front"]))
+		"none":
 			return Rect2()
-	return Rect2(-size / 2.0, size)
-
-const HOLE_RIM: float = 0.6
+	return Rect2(-whole / 2.0, whole)
 
 static func opening(anchor: Dictionary) -> Vector3:
 	var middle: Vector3 = hatch(anchor, "down")["center"]
 	return Vector3(middle.x, 0.0, middle.z)
 
-const MOUTH_AT: String = "mouth_at"
-
 static func mouth(anchor: Dictionary) -> Vector3:
 	var at: Variant = anchor.get(MOUTH_AT)
 	if at is Array and (at as Array).size() == 2:
 		return Vector3(float(at[0]), 0.0, float(at[1]))
-	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
-
-const ARRIVE_AT: String = "arrive_at"
+	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - _number("mouth"))
 
 static func arrive(anchor: Dictionary) -> Vector3:
 	var at: Variant = anchor.get(ARRIVE_AT)
@@ -156,31 +213,18 @@ static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Ve
 	return point(anchor) + Basis(Vector3.UP, exit_turn(direction, anchor)) * local
 
 static func stand(anchor: Dictionary, direction: String) -> Vector2:
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	var sx: float = 1.0 if direction == "up" else -1.0
-	var up: bool = direction == "up"
-	match str(anchor.get("way", "")):
-		"ladder":
-			return Vector2(0.0, (back - 0.08 - LADDER_LEAN * 0.5 if up else back - 0.1) - 0.3)
-		"rope":
-			return Vector2(0.15 * sx if up else 0.0, (back - 0.35 if up else back - 0.6) - 0.25)
-		"rope_ladder", "trapdoor":
-			return Vector2(0.0, back - 0.12 - 0.3)
-		"climb":
-			return Vector2(0.0, back - 0.85 - 0.3 if up else back - 0.4)
-		"hole":
-			return Vector2(0.0, back - 0.85 - 0.3 if up else 0.1)
-		"tree":
-			return Vector2(0.3 * sx, 0.3 - 0.62) if up else Vector2(0.0, 0.1 - 0.55)
-	return Vector2.ZERO
-
-const CLIMB_FACING := Vector3(0.0, 0.0, 1.0)
+	var rows: Dictionary = _rows("stands").get(str(anchor.get("way", "")), {})
+	if rows.is_empty():
+		return Vector2.ZERO
+	var row: Dictionary = rows["up" if direction == "up" else "down"]
+	var along: float = size_of(anchor).y / 2.0 if row["from"] is String else float(row["from"])
+	for less: Variant in row["less"]:
+		along -= float(less["ladder_lean"]) * ladder_lean() if less is Dictionary else float(less)
+	return Vector2(float(row["x"]), along)
 
 static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 	var kind: String = str(anchor.get("way", "stairs"))
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
+	var back: float = size_of(anchor).y / 2.0
 	var up: bool = direction == "up"
 	var sign_y: float = 1.0 if up else -1.0
 	var points := PackedVector3Array()
@@ -193,58 +237,48 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 		points.append(Vector3(0.0, 0.0, 0.0))
 		points.append(mouth(anchor))
 		return points
-	if kind in CLIMBED or kind == "water":
+	if kind in climbed() or kind == "water":
 		var at: Vector2 = stand(anchor, direction)
-		points.append(Vector3(at.x, sign_y * EMERGE_CLIMB, at.y))
+		points.append(Vector3(at.x, sign_y * _number("emerge_climb"), at.y))
 		points.append(Vector3(at.x, 0.0, at.y))
 	elif kind == "winding":
-		var rise: float = reach(direction) / WINDING_STEPS
+		var steps: int = winding_steps()
+		var radius: float = float(_rows("routes")["winding_radius"])
+		var rise: float = reach(direction) / steps
 		var sx: float = 1.0 if up else -1.0
-		for i: int in range(WINDING_STEPS >> 1, -1, -1):
-			var angle: float = (i + 0.5) * TAU / WINDING_STEPS
-			points.append(Vector3(sx * sin(angle) * 0.9, sign_y * (i + 1) * rise, -cos(angle) * 0.9))
+		for i: int in range(steps >> 1, -1, -1):
+			var angle: float = (i + 0.5) * TAU / steps
+			points.append(Vector3(sx * sin(angle) * radius, sign_y * (i + 1) * rise, -cos(angle) * radius))
 	else:
-		var start: float = -back if up else -back + 0.3
-		var fraction: float = EMERGE_WALK / reach(direction)
-		points.append(Vector3(0.0, sign_y * EMERGE_WALK, lerpf(start, back, fraction)))
+		var start: float = -back if up else -back + float(_rows("routes")["walk_down_start"])
+		var emerge: float = _number("emerge_walk")
+		points.append(Vector3(0.0, sign_y * emerge, lerpf(start, back, emerge / reach(direction))))
 		points.append(Vector3(0.0, 0.0, start))
 	points.append(mouth(anchor))
 	return points
 
-const WINDING_STEPS: int = 18
-
-const LADDER_LEAN: float = 0.35
-
 static func reach(direction: String) -> float:
-	return Grid.LEVEL_HEIGHT - TOP_GAP if direction == "up" else Grid.LEVEL_HEIGHT
+	return Grid.LEVEL_HEIGHT - _number("top_gap") if direction == "up" else Grid.LEVEL_HEIGHT
 
 static func shell_cut(anchor: Dictionary) -> bool:
 	return bool(anchor.get("shell_cut", false))
 
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
+	var lids: Dictionary = _rows("hatches")
 	if anchor.has("ground_way"):
-		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	var kind: String = str(anchor.get("way", ""))
+		var lid: Dictionary = lids["ground"]
+		return {"center": Vector3(float(lid["center"][0]), float(lid["center"][1]), float(lid["center"][2])), "size": pair(lid["size"])}
+	var whole: Vector2 = size_of(anchor)
+	var back: float = whole.y / 2.0
 	if direction == "up":
-		var top: float = reach_of(anchor, direction) - 0.25
-		match kind:
-			"winding":
-				return {"center": Vector3(0.0, top, -0.9), "size": Vector2(1.2, 1.0)}
-			"stairs", "slope":
-				return {"center": Vector3(0.0, top, back - 0.65), "size": Vector2(minf(size.x - 0.2, 1.6), 1.2)}
-			"tree":
-				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
-		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
-	var cut: Rect2 = hole(anchor).grow(OPENING_MARGIN) if shell_cut(anchor) else hole(anchor)
-	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
-
-const FINISH_NATURAL: String = "natural"
-
-const FINISH_ROUGH: String = "rough"
-
-const FINISHED: String = "finished"
+		var top: float = reach_of(anchor, direction) - float(lids["below_top"])
+		var row: Dictionary = lids["up"].get(str(anchor.get("way", "")), lids["other"])
+		var along: float = float(row["z"]) if row.has("z") else back - float(row["from_back"])
+		var wide: Vector2 = pair(row["size"]) if row.has("size") \
+			else Vector2(minf(whole.x - float(row["narrower"]), float(row["widest"])), float(row["depth"]))
+		return {"center": Vector3(0.0, top, along), "size": wide}
+	var cut: Rect2 = hole(anchor).grow(opening_margin()) if shell_cut(anchor) else hole(anchor)
+	return {"center": Vector3(cut.get_center().x, float(lids["down_y"]), cut.get_center().y), "size": cut.size}
 
 static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
 	if hewn:
@@ -255,28 +289,16 @@ static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: b
 		return FINISHED
 	return FINISH_NATURAL if natural_ground else FINISHED
 
-const EXITS: Dictionary = {
-	"up": {"at": [5.6, 4.5], "facing": 0.0},
-	"down": {"at": [-5.6, 4.5], "facing": 180.0},
-}
-
-const STAIRWELL: Dictionary = {
-	"up": Rect2(-1.9, -2.5, 4.3, 6.0),
-	"down": Rect2(-2.4, -2.5, 4.3, 6.0),
-}
-
-const HOLE := Rect2(-1.3, -1.7, 2.6, 3.4)
-
 static func point(anchor: Dictionary) -> Vector3:
 	var at: Array = anchor.get("at", [0.0, 0.0])
 	return Vector3(float(at[0]), float(at[2]) if at.size() > 2 else 0.0, -float(at[1]))
 
 static func exit_turn(direction: String, anchor: Dictionary) -> float:
-	var default_facing: float = float(EXITS[direction]["facing"])
+	var default_facing: float = float(_rows("exits")[direction]["facing"])
 	return deg_to_rad(default_facing - float(anchor.get("facing", default_facing)))
 
 static func exit_pivot(direction: String) -> Vector3:
-	return point(EXITS[direction])
+	return point(_rows("exits")[direction])
 
 static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
 	var basis := Basis(Vector3.UP, turn)
@@ -290,20 +312,17 @@ static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
 	return result
 
 static func stairwell_rect(direction: String, anchor: Dictionary) -> Rect2:
-	var reach: Rect2 = WayShape.footprint(anchor) if anchor.has("way") else STAIRWELL[direction]
-	return turned_rect(reach, point(anchor), exit_turn(direction, anchor))
+	var reach_rect: Rect2 = footprint(anchor) if anchor.has("way") else rect(_rows("stairwell")[direction])
+	return turned_rect(reach_rect, point(anchor), exit_turn(direction, anchor))
 
 static func valid_ways(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
+	var known: Array[String] = kinds()
 	for key: Variant in value:
-		if not key in ["up", "down"] or not value[key] in WayShape.KINDS:
+		if not key in ["up", "down"] or not value[key] in known:
 			return false
 	return true
-
-const WIDTH: float = 1.6
-
-const MODEL_WIDEST: float = 9.0
 
 static func local_faces(id: String, way: Dictionary) -> Array:
 	var faces: Array = way.get("faces", [])
@@ -350,8 +369,3 @@ static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> Pack
 		points.reverse()
 	return points
 
-const STAIR_MOST: float = Grid.LEVEL_HEIGHT * 1.5
-
-const PATH_GRADE: float = 0.45
-
-const LEDGE_INTO: float = 1.2

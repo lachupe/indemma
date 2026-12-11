@@ -82,7 +82,7 @@ func check_textured(course: PackedVector3Array) -> void:
 	for piece: String in pieces:
 		for look: String in pieces[piece]:
 			for rock: Variant in [null, face_rock]:
-				var node: Node3D = GroundWayBuilder.build(holder, points, piece, faces, WayShape.WIDTH, course if piece == "ledge" else PackedVector3Array(),
+				var node: Node3D = GroundWayBuilder.build(holder, points, piece, faces, WayShape.width(), course if piece == "ledge" else PackedVector3Array(),
 					rock as Material, [], look)
 				var said: String = "%s/%s in %s" % [piece, look if not look.is_empty() else "-", "natural rock" if rock != null else "a built place"]
 				var meshes: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)

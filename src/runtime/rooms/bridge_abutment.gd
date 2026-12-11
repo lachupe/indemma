@@ -4,7 +4,6 @@ extends RefCounted
 
 
 const DEPTH: float = 1.4
-const REACH: float = ObjectBridges.DECK_WIDTH / 2.0 - 0.3
 const UNDER_DECK: float = LandCodecs.DECK_THICKNESS + 0.05
 const FOOT: float = 0.6
 const LEAST_DROP: float = 1.0
@@ -79,9 +78,9 @@ static func bank_edge(catalogue: MapCatalogue, id: String, side: int, bank: Stri
 	var tangent := Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
 	var lift: float = layout.ground.room_floor(bank) - layout.ground.room_floor(id)
 	var tops := PackedFloat32Array()
-	var count: int = int(round(2.0 * REACH / STEP))
+	var count: int = int(round(2.0 * reach() / STEP))
 	for k: int in range(count + 1):
-		var along: float = -REACH + 2.0 * REACH * k / count
+		var along: float = -reach() + 2.0 * reach() * k / count
 		var local: Vector2 = -normal * Grid.SIZE * 0.5 + tangent * along
 		tops.append(minf(lift + GroundHeight.room_drawn_at(relief, edge, local), -UNDER_DECK))
 	return tops
@@ -99,8 +98,8 @@ static func add_wall(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bot
 	var inward := Vector3(-normal.x, 0.0, -normal.y)
 	var count: int = tops.size() - 1
 	for k: int in range(count):
-		var a: float = -REACH + 2.0 * REACH * k / count
-		var b: float = -REACH + 2.0 * REACH * (k + 1) / count
+		var a: float = -reach() + 2.0 * reach() * k / count
+		var b: float = -reach() + 2.0 * reach() * (k + 1) / count
 		var top_a: float = maxf(tops[k], bottom)
 		var top_b: float = maxf(tops[k + 1], bottom)
 		quad(tool, at.call(edge - DEPTH, a, bottom), at.call(edge - DEPTH, b, bottom), at.call(edge - DEPTH, b, top_b),
@@ -110,7 +109,7 @@ static func add_wall(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bot
 		quad(tool, at.call(edge - DEPTH, a, top_a), at.call(edge - DEPTH, b, top_b), at.call(edge, b, top_b), at.call(edge, a, top_a),
 			Vector3.UP)
 	for end: int in [0, count]:
-		var along: float = -REACH + 2.0 * REACH * end / count
+		var along: float = -reach() + 2.0 * reach() * end / count
 		var top: float = maxf(tops[end], bottom)
 		var facing: Vector2 = tangent * (-1.0 if end == 0 else 1.0)
 		quad(tool, at.call(edge - DEPTH, along, bottom), at.call(edge, along, bottom), at.call(edge, along, top),
@@ -128,8 +127,8 @@ static func add_leg(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bott
 	var count: int = tops.size() - 1
 	var grid: Array[PackedVector3Array] = []
 	for k: int in range(count + 1):
-		var along: float = -REACH + 2.0 * REACH * k / count
-		var ends: float = smoothstep(REACH, REACH - 2.2, absf(along))
+		var along: float = -reach() + 2.0 * reach() * k / count
+		var ends: float = smoothstep(reach(), reach() - 2.2, absf(along))
 		var top: float = maxf(tops[k] + 0.9 * (ObjectBridges.rock_noise(along * 0.6 + side * 19.0, 3.3) - 0.6), bottom + 0.5)
 		var column := PackedVector3Array()
 		for r: int in range(LEG_ROWS + 1):
@@ -148,10 +147,10 @@ static func add_leg(tool: SurfaceTool, side: int, tops: PackedFloat32Array, bott
 		for r: int in range(LEG_ROWS):
 			rough_triangle(tool, grid[k][r], grid[k + 1][r], grid[k + 1][r + 1], into)
 			rough_triangle(tool, grid[k][r], grid[k + 1][r + 1], grid[k][r + 1], into)
-		var back_a := Vector3(normal.x * edge + tangent.x * (-REACH + 2.0 * REACH * k / count), grid[k][LEG_ROWS].y,
-			normal.y * edge + tangent.y * (-REACH + 2.0 * REACH * k / count))
-		var back_b := Vector3(normal.x * edge + tangent.x * (-REACH + 2.0 * REACH * (k + 1) / count), grid[k + 1][LEG_ROWS].y,
-			normal.y * edge + tangent.y * (-REACH + 2.0 * REACH * (k + 1) / count))
+		var back_a := Vector3(normal.x * edge + tangent.x * (-reach() + 2.0 * reach() * k / count), grid[k][LEG_ROWS].y,
+			normal.y * edge + tangent.y * (-reach() + 2.0 * reach() * k / count))
+		var back_b := Vector3(normal.x * edge + tangent.x * (-reach() + 2.0 * reach() * (k + 1) / count), grid[k + 1][LEG_ROWS].y,
+			normal.y * edge + tangent.y * (-reach() + 2.0 * reach() * (k + 1) / count))
 		rough_triangle(tool, grid[k][LEG_ROWS], grid[k + 1][LEG_ROWS], back_b, Vector3.UP)
 		rough_triangle(tool, grid[k][LEG_ROWS], back_b, back_a, Vector3.UP)
 
@@ -176,3 +175,6 @@ static func quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vecto
 	for index: int in [0, 1, 2, 0, 2, 3]:
 		tool.set_normal(facing)
 		tool.add_vertex(corners[index])
+
+static func reach() -> float:
+	return WayShape.deck_width() / 2.0 - 0.3

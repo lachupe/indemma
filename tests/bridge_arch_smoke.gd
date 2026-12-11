@@ -76,7 +76,7 @@ func natural_checks() -> void:
 		widest = maxf(widest, width)
 	# The user at A Sloping Bridge (8088): "The bridge is not 'full'. You can see through". It was narrower than the deck at its
 	# waist; it is as wide as the deck at least, its sides wandering outside the deck's edge.
-	check(narrowest >= ObjectBridges.DECK_WIDTH / 2.0 and widest - narrowest > 0.3,
+	check(narrowest >= WayShape.deck_width() / 2.0 and widest - narrowest > 0.3,
 		"Its top is as wide as the deck at least, and its sides wander: %s" % widths)
 	# A closed solid: every edge of its triangles, turf and rock together, is the edge of exactly two of them.
 	var edges: Dictionary = {}
@@ -120,7 +120,7 @@ func natural_checks() -> void:
 	for point: Vector3 in legs:
 		var inward: float = point.z - edge
 		# The middle 60 per cent of the leg's reach (3.5 of 5.7 at the old deck's 12; FEAT.124 narrowed it).
-		if absf(point.x) < BridgeAbutment.REACH * 0.6:
+		if absf(point.x) < BridgeAbutment.reach() * 0.6:
 			middle += 1
 			if inward < 0.3:
 				on_line += 1
@@ -177,7 +177,7 @@ func arch_checks() -> void:
 			var roofed: bool = now.get_parent().name == ObjectBridges.COVER_NODE
 			# What is walked on reaches across the deck: a plank, a slab. Not a rail, a post or a beam along it.
 			var reach: AABB = BridgeArch.within(was, level) * was.mesh.get_aabb()
-			var floor_piece: bool = not roofed and reach.size.z >= ObjectBridges.DECK_WIDTH * 0.8 and reach.end.y <= 0.01
+			var floor_piece: bool = not roofed and reach.size.z >= WayShape.deck_width() * 0.8 and reach.end.y <= 0.01
 			for surface: int in range(now.mesh.get_surface_count()):
 				var vertices: PackedVector3Array = now.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 				var low_x: float = INF
