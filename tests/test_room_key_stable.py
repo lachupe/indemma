@@ -154,7 +154,10 @@ class NoHashKeys(unittest.TestCase):
 # when FIX.915's key slice landed, by sha256 or sha1 (found.json, the readings layers, terrain_facts, relief, the readings' index,
 # world.json, ...): they only shrink (the per-entry stamps are the next slice, with Bake reshaping's stored answers). A new file
 # that names the map's hash fails here. data/store.json is the store's catalogue of its files, not a stamp: not scanned.
-MAP_HASH_IN_CODE = re.compile(r"source_hash|(file_hash|sha256_of|sha1_of|get_sha256)\([^)]*map")
+MAP_HASH_IN_CODE = re.compile(
+    r"""source_hash|(?:file_hash|sha256_of|sha1_of|get_sha256)\s*\([^)]*map"""
+    r"""|file_hash\s*\([^,()]+,\s*['"]sha(?:1|256)['"]"""
+)
 KNOWN_MAP_HASH_CODE = {
     "bake/knowledge.py",
     "bake/masonry.py",
@@ -192,8 +195,12 @@ NOT_A_STAMP = ("data/store.json",)
 
 
 class NoMapHash(unittest.TestCase):
+    def test_hashing_an_export_is_forbidden_even_without_map_in_the_argument(self):
+        for arg in ("args.old", "args.new"):
+            self.assertRegex(f'keys.file_hash({arg}, "sha256")', MAP_HASH_IN_CODE)
+
     def test_no_new_code_hashes_the_map(self):
-        found = {n for n in tracked(("src/", "bake/", "tools/")) if n.endswith((".py", ".gd", ".sh")) and n not in ALLOW
+        found = {n for n in tracked(MAKERS) if n.endswith((".py", ".gd", ".sh"))
                  and MAP_HASH_IN_CODE.search(read(n))}
         self.assertEqual(sorted(found - KNOWN_MAP_HASH_CODE), [], "code that names the map file's hash (FIX.915: never; stamp per entry)")
         gone = sorted(KNOWN_MAP_HASH_CODE - found)

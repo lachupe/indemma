@@ -269,6 +269,12 @@ class Rows(unittest.TestCase):
         with self.assertRaises(layout_rows.NotNative):
             layout_rows.document(made)
 
+    def test_a_layout_holding_the_story_stops_the_export(self):
+        made = self.laid()
+        made["layout"]["story"] = {"#": "o", "c": "HeightStory", "id": 9, "v": {"data": {"rooms": {}}}}
+        with self.assertRaises(layout_rows.NotNative):
+            layout_rows.document(made)
+
 
 def naming(root=ROOT):
     found = []

@@ -60,6 +60,9 @@ left_out=""
 (( found )) || left_out+="1 1s "
 (( verify )) || left_out+="10 "
 (( push )) || left_out+="12 "
+if (( run )); then
+  python3 tools/preflight.py map-lineage "--map=$map" || exit 1
+fi
 target="${out:-data/world}"
 if (( run )) && ! refusal="$(python3 -m bake.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then

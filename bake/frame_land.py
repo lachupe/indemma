@@ -82,6 +82,7 @@ import numpy as np
 from bake import common
 from bake import face_kinds as fk
 from bake import grid
+from bake import surface_rank
 from bake.water_verdict import is_deck_room
 from bake.water_bake import SHAPE_OVER
 
@@ -92,7 +93,6 @@ PER = grid.FINE              # points a cell, as side_frames.flat_ground() and h
 SPREAD = 2 * PER             # points a room's floor reaches past its rectangle (side_frames.SPREAD)
 TERRACE = PER // 2           # points of land a storey's drop takes past the spread
 FACE_DROP = grid.STEP_MAX    # a drop between neighbouring points this high or higher has a face (a step no one climbs)
-UNDER_ROOM = 0.03            # src/runtime/world/frame_land.gd: the client draws a room's own points this far under its floor; the open spread past a room sinks the same
 BED = 1.5                    # the bed under a body's level (SeaLevel.SEA_FLOOR)
 SEA_DROP = 1.2               # the sea under its fronts' floor (SeaLevel.SEA_DROP)
 SEA_LOOK = 3                 # cells past a sea front the world's sea mask is looked at (the front's own cell first)
@@ -479,7 +479,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         under_sky = (source >= 0) & sky_open[np.clip(source, 0, None)] & (ring <= reach)
         kind[~held & (kind == OPEN) & ~under_sky & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
-    height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)   # open land sinks as a room's own points do: coplanar with no floor
+    height = np.where(open_, np.where(ring <= reach, seed, past) + surface_rank.offset("frame_land"), height)
     for body in described:                            # R4: every river and lake has its bank (the sea's: lay_sea())
         if body["kind"] != "sea":
             laid = (water == body["id"]) & (kind == WATER) & (owner < 0)
@@ -870,7 +870,7 @@ def lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, 
     done = []
     for rid, below in decks_over_dikes(footing, body_of, rects, facts, tops).items():
         here = (owner == order.index(rid)) & (water == 0)
-        height[here] = min(tops[u] for u in below) - UNDER_ROOM
+        height[here] = min(tops[u] for u in below) + surface_rank.offset("frame_land")
         done.append(rid)
     return done
 

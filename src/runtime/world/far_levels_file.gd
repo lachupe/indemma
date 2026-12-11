@@ -2,11 +2,11 @@ class_name FarLevelsFile
 extends RefCounted
 
 const MAGIC: String = "FARL"
-const VERSION: int = 2
+const VERSION: int = 3
 const PART_NAME: String = "far_levels.%d.bin"
 const WRITER: String = "python3 -m bake.far_levels RELEASE, on a machine with FAR_TILES=on"
 const HEAD: int = 24
-const LEVEL: int = 16
+const LEVEL: int = 20
 const ENTRY: int = 24
 const BLOCK: int = 4
 const BLOCK_BYTES: int = 16
@@ -17,6 +17,7 @@ class Level:
 	var tile: int
 	var passes: int
 	var apron: int
+	var mips: int
 
 	func span() -> float:
 		return texel * float(tile)
@@ -25,7 +26,22 @@ class Level:
 		return tile + 2 * apron
 
 	func pass_bytes() -> int:
-		return side() * side() * BLOCK_BYTES / (BLOCK * BLOCK)
+		var total: int = 0
+		for k: int in range(mips):
+			total += FarLevelsFile.mip_bytes(side() >> k)
+		return total
+
+	func image_bytes() -> int:
+		var at: int = side()
+		var total: int = FarLevelsFile.mip_bytes(at)
+		while at > 1:
+			at >>= 1
+			total += FarLevelsFile.mip_bytes(at)
+		return total
+
+static func mip_bytes(side: int) -> int:
+	var blocks: int = (side + BLOCK - 1) / BLOCK
+	return blocks * blocks * BLOCK_BYTES
 
 var _levels: Array[Level] = []
 var _parts: Array[FileAccess] = []
@@ -79,8 +95,9 @@ func _read_part(path: String, index: int) -> Array:
 		shape.tile = table.decode_u32(n * LEVEL + 4)
 		shape.passes = table.decode_u32(n * LEVEL + 8)
 		shape.apron = table.decode_u32(n * LEVEL + 12)
-		if shape.texel <= 0.0 or shape.tile <= 0 or shape.side() % BLOCK != 0 or shape.passes <= 0:
-			return [0, "%s level %d is %s %d %d %d" % [path.get_file(), n, shape.texel, shape.tile, shape.passes, shape.apron]]
+		shape.mips = table.decode_u32(n * LEVEL + 16)
+		if shape.texel <= 0.0 or shape.tile <= 0 or shape.side() % BLOCK != 0 or shape.passes <= 0 or shape.mips <= 0 or (shape.side() >> (shape.mips - 1)) <= 0:
+			return [0, "%s level %d is %s %d %d %d %d" % [path.get_file(), n, shape.texel, shape.tile, shape.passes, shape.apron, shape.mips]]
 		_levels.append(shape)
 	var directory: PackedByteArray = handle.get_buffer(count * ENTRY)
 	for n: int in range(count):
@@ -139,5 +156,7 @@ func tile(level: int, at: Vector2i) -> Array[Image]:
 		push_warning("FarLevelsFile: tile %s of level %d does not inflate to %d bytes" % [at, level, size * shape.passes])
 		return images
 	for index: int in range(shape.passes):
-		images.append(Image.create_from_data(shape.side(), shape.side(), false, PIXELS, raw.slice(index * size, (index + 1) * size)))
+		var chain: PackedByteArray = raw.slice(index * size, (index + 1) * size)
+		chain.resize(shape.image_bytes())
+		images.append(Image.create_from_data(shape.side(), shape.side(), true, PIXELS, chain))
 	return images
