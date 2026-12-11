@@ -8878,6 +8878,45 @@
    "state": "open"
   },
   {
+   "id": "ceiling.room_form",
+   "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it, its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
+   "stage": "game: room build",
+   "owner": "src/runtime/rooms/room_ceiling.gd:plan_for",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ceilings_smoke.gd"
+   ],
+   "drawn_check": "tests/ceilings_smoke.gd (rounds on the real map as the game opens it: no ceiling hangs over a mouth, looking up from the floor always shows a ceiling, a read rise drawn under its cap)",
+   "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
+   "id": "side.wall_top",
+   "sees": "how high the bake's wall on a room's side stands over the room's floor: the top of the side's kit pieces whose base stands at or below that floor, each piece's base taken in its frame from its tile's storey (a storey's tile holds its pieces over that storey's level, bake/side_frames.py), the floor the room's own in its frame (FIX.1019: Moria's and Rivendell's storeys read no wall, so a risen ceiling stood over a slot)",
+   "stage": "game: side pieces read",
+   "owner": "src/runtime/rooms/side_pieces.gd:wall_top",
+   "record": "data/world/side_pieces.bin (records sorted by frame, storey and tile; the tile rows' storey)",
+   "readers": [
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/room_ceiling.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ceilings_smoke.gd"
+   ],
+   "drawn_check": "tests/ceilings_smoke.gd (every wall reaches its risen ceiling round Moria's rounds, on the real map); tests/town_sides_smoke.gd (a town lid sits on its walls)",
+   "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
    "id": "window.front",
    "sees": "which window is drawn over which: the newest one opened or shown again (a window the player opens, a prompt that asks, the room details window, the sheet) is the last item on the HUD's popup layer and the top-most dialog Escape closes; nothing else orders windows, no move_to_front and no layer of its own (FIX.920, the user 2026-12-03: \"bug report is hidden behind other dialogs, same will happen with tell and others\")",
    "stage": "6 game",

@@ -522,8 +522,7 @@ building_fronts_smoke map
 body_scale_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): lid_fit_checks lays the map out with the bake's LayoutPipeline and draws it with the game's readers: door 18534's leaf reaches into its building's lid; its made-up checks are green; run by name when lids or door leaves change
 buildings_smoke parked
-# parked 2026-12-09 (the user: "Disable, land", huntbake): 17 real-map checks red on the huntbake bake (ceiling rises under their caps, ceilings over openings onto nothing round 34285 and 37246); its made-up maps are baked and green; run by name when ceilings or cave heights change
-ceilings_smoke parked
+ceilings_smoke map own
 character_sheet_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): its matched check plants a hand prop in the live overlay's data; the game resolves baked looks only, so the prop is never built; run by name once a run-time edit reaches the drawn room
 containers_smoke parked
@@ -877,3 +876,4 @@ window_front_smoke fast
 dressing_rows_smoke fast
 room_tiles_smoke fast
 room_tiles_map_smoke map timeout=900
+transcript_mode_smoke fast
