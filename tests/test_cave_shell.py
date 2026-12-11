@@ -654,7 +654,7 @@ class Rules(unittest.TestCase):
                                 self.assertFalse(hit.any(), "%s: the %s closes the mouth at %.1f up" % (what, name, eye))
 
     def test_a_way_into_another_frames_room_opens_onto_its_outside_cell(self):
-        from bake.cave_shell import shell_rock
+        from bake.side_pieces import shell_rock
         from bake.cave_shell import field as fields
         for owner in ("natural", "rough", "finished"):
             for side in ("east", "north", "west", "south"):
@@ -683,7 +683,7 @@ class Rules(unittest.TestCase):
                     self.assertFalse(over.any(), "%s: the shell's %s stands over the outside cell" % (what, name))
 
     def test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown(self):
-        from bake.cave_shell import shell_rock
+        from bake.side_pieces import shell_rock
         from bake.cave_shell.field import MOUTH_REACH
         from bake.tools import cave_shell_census as C
 
@@ -741,7 +741,7 @@ class Rules(unittest.TestCase):
         self.assertGreater(float(f(np.array([cx - hx - STUB_PAST - 1.0]), np.array([cy]))[0]), 0.0, "the blind way west ends in rock")
 
     def test_an_outside_cell_never_overlaps_a_frame_room(self):
-        from bake.cave_shell import shell_rock
+        from bake.side_pieces import shell_rock
         rng = np.random.default_rng(7)
         for _ in range(40):
             cells = {(int(x), int(y), int(z)) for x, y, z in rng.integers(0, 4, size=(9, 3))}

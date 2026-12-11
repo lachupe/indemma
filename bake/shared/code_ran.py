@@ -4,14 +4,17 @@
         ...
         code_ran.code()                     {file name: sum}: this process's files since the step began, its forked workers' too
 
-A record is the files whose function started or resumed while it ran (sys.monitoring PY_START and PY_RESUME, each code location once per
-restart), and the files of the functions on the stack when it began. A module's or a
-class's body is import time, not running, and is skipped: the values it made are the import rule's job (close(): a module whose value
-a recorded file reads counts too, closed in the process that ran the code). A forked worker inherits the monitoring: the files it
-starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set holds only the code that made its own pieces).
-native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
-the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the
-record: a file edited while the record ran is held as CHANGED, which no later sum equals."""
+A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring
+PY_START and PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the
+step is handed; a memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an
+import or under the runner (bake/folders.json `runner`, runner_files()): neither counts. The values a counted function or a module body
+reads are the import rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did
+not run), closed in the process that ran the code. A forked worker inherits the monitoring and closes its own files (settle()): they reach
+every record running at the fork (the step's spool). Records nest: a file joins every record running, except that a step record is a
+boundary for the step records outside it (a step's set holds only the code that made its own pieces). native.library(name) hands its
+kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to the running record on a hit. A
+result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the record: a file edited
+while the record ran is held as CHANGED, which no later sum equals. A set never depends on what the process ran before."""
 from __future__ import annotations
 
 import ast
@@ -50,6 +53,23 @@ def path_of(name, root=ROOTS):
 
 _STACK = []
 _TOOL = []
+_RUNNER = []
+IMPORTING = "<frozen importlib._bootstrap"
+
+
+def runner_files():
+    """The files of the runner (bake/folders.json `runner`): the code that runs, records or stores a step and decides none of its output. No record
+    holds them."""
+    if not _RUNNER:
+        from bake.shared import step_rows
+        found = set()
+        for name in step_rows.runner(step_rows.read(PROJECT)):
+            base = os.path.join(PROJECT, *name.split("."))
+            for path in (base + ".py", os.path.join(base, "__init__.py")):
+                if os.path.isfile(path):
+                    found.add(_real(path))
+        _RUNNER.append(frozenset(found))
+    return _RUNNER[0]
 
 
 def _spool(path, line):
@@ -83,11 +103,14 @@ def _stamp(path):
 
 def _under(run, path):
     if path.startswith(run.under):
-        return path
-    if os.path.isabs(path):
+        held = path
+    elif os.path.isabs(path):
         return None
-    resolved = os.path.realpath(path)
-    return resolved if resolved.startswith(run.under) else None
+    else:
+        held = _real(path)
+        if not held.startswith(run.under):
+            return None
+    return None if held in runner_files() else held
 
 
 def _held(run, use, pid):
@@ -98,17 +121,52 @@ def _held(run, use, pid):
             _spool(run.spool, use)
 
 
+def _ran(run, use, code, pid):
+    run.ran.add(use)
+    run.codes.add(code)
+    _held(run, use, pid)
+
+
+def _stack(frame):
+    out = []
+    while frame is not None:
+        out.append(frame)
+        frame = frame.f_back
+    out.reverse()
+    return out
+
+
+def _not_the_steps(run, frames):
+    """Whether the innermost of `frames` (the stack, outermost first) runs for an import or for the runner, begun after the record began: a
+    module's body (import time: its values are the import rule's job, close()), or a function of the runner (runner_files()) and what it calls
+    (the step's machinery). Neither is code the record's step ran."""
+    begun, runner = run.begun, runner_files()
+    for frame in reversed(frames[:-1]):
+        if (id(frame), frame.f_code) in begun:
+            return False
+        path = frame.f_code.co_filename
+        if path.startswith(IMPORTING) or _real(path) in runner:
+            return True
+    return False
+
+
 def _started(code, offset):
     monitoring = sys.monitoring
     path = code.co_filename
     if not code.co_flags & OPTIMIZED or path.startswith("<"):
         return monitoring.DISABLE
     pid = os.getpid()
+    frames, out = None, monitoring.DISABLE
     for run in receivers():
         use = _under(run, path)
-        if use is not None:
-            _held(run, use, pid)
-    return monitoring.DISABLE
+        if use is None:
+            continue
+        frames = frames if frames is not None else _stack(sys._getframe(1))
+        if _not_the_steps(run, frames):
+            out = None
+            continue
+        _ran(run, use, code, pid)
+    return out
 
 
 def _use_tool():
@@ -138,15 +196,20 @@ def _release_tool():
 
 
 class Run:
-    """One record: `files` (absolute paths) the code of this process ran since it began (in a forked worker: its parent's at the fork too),
-    `stamps` each file's (mtime, size) when it joined."""
+    """One record. `files`: every file it holds (absolute paths); `ran`: those whose code ran in this process while it was open, or that were
+    calling when it began, `codes` those functions' code objects (the import rule closes them by these, close()); the rest were handed over
+    already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack when it began, each
+    frame by (id, code): a function started under it while an import runs is import time."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True):
         self.name = name
         self.boundary = boundary
+        self.callers = callers
         self.root = tuple(_real(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
+        self.ran = set()
+        self.codes = set()
         self.handed = set()
         self.stamps = {}
         self.spooled = spooled
@@ -154,34 +217,39 @@ class Run:
         self.owner = os.getpid()
         self.closing = None
         self.summed = None
+        self.begun = frozenset()
 
     def __enter__(self):
         if self.spooled:
             from bake.shared import paths, reads
             handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
+        runner_files()
+        frames = _stack(sys._getframe(1))
+        self.begun = frozenset((id(f), f.f_code) for f in frames)
         _STACK.append(self)
         _use_tool()
-        self._take_stack(sys._getframe(1))
+        if self.callers:
+            self._take_stack(frames)
         return self
 
-    def _take_stack(self, frame):
+    def _take_stack(self, frames):
+        """The callers: the functions on the stack when the record begins decide what the record's code is handed."""
         pid = os.getpid()
-        while frame is not None:
+        for frame in frames:
             code = frame.f_code
             if code.co_flags & OPTIMIZED and not code.co_filename.startswith("<"):
                 use = _under(self, code.co_filename)
                 if use is not None:
-                    _held(self, use, pid)
-            frame = frame.f_back
+                    _ran(self, use, code, pid)
 
     def __exit__(self, *exc):
         if self in _STACK:
             _STACK.remove(self)
-        if _STACK:
-            sys.monitoring.restart_events()
-        else:
-            _release_tool()
+            if _STACK:
+                sys.monitoring.restart_events()
+            else:
+                _release_tool()
         if self.spool is not None:
             self._join_spool()
             os.remove(self.spool)
@@ -209,11 +277,14 @@ class Run:
                 _held(self, path, pid)
 
     def hand_up(self):
+        """Every file of the record closed by the import rule (close()), in a forked worker handed to the records of the parent that run."""
         if os.getpid() == self.owner:
             self._join_spool()
-        if self.closing is not None and self.closing[0] == len(self.files):
+        state = (len(self.files), len(self.ran), len(self.codes))
+        if self.closing is not None and self.closing[0] == state:
             return self.closing[1]
-        closed = close(self.files, self.root)
+        closed = close(self.ran, self.root, self.codes) | (self.files - self.ran)
+        closed = {path for path in closed if path not in runner_files()}
         for path in closed:
             self.stamps.setdefault(path, _stamp(path))
         if os.getpid() != self.owner:
@@ -222,7 +293,7 @@ class Run:
                     for path in closed - run.files:
                         _spool(run.spool, path)
                     run.files.update(closed)
-        self.closing = (len(self.files), closed)
+        self.closing = (state, closed)
         return closed
 
     def code(self):
@@ -460,6 +531,9 @@ def _bindings(tree, package):
 
 
 def _references(tree):
+    """(name, attributes, scope, called) of every name `tree` reads: scope None where the module's or a class's body reads it (import time), else
+    the (first line, name) of the innermost function or lambda that reads it, as its code object has them (co_firstlineno, co_name); called
+    when the name is called there (a call's function, a decorator)."""
     out = []
 
     def chain(node):
@@ -469,29 +543,42 @@ def _references(tree):
             node = node.value
         return (node.id, list(reversed(attrs))) if isinstance(node, ast.Name) else (None, None)
 
-    def visit(node, at_import):
+    def visit(node, scope, called=False):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-            for d in getattr(node, "decorator_list", []):
-                visit(d, at_import)
-            visit(node.args, at_import)
+            decorators = getattr(node, "decorator_list", [])
+            for d in decorators:
+                visit(d, scope, True)
+            visit(node.args, scope)
             if getattr(node, "returns", None) is not None:
-                visit(node.returns, at_import)
+                visit(node.returns, scope)
+            inner = (min([node.lineno] + [d.lineno for d in decorators]), getattr(node, "name", "<lambda>"))
             body = node.body if isinstance(node.body, list) else [node.body]
             for child in body:
-                visit(child, False)
+                visit(child, inner)
+            return
+        if isinstance(node, ast.ClassDef):
+            for d in node.decorator_list:
+                visit(d, scope, True)
+            for child in node.bases + node.keywords + node.body:
+                visit(child, scope)
+            return
+        if isinstance(node, ast.Call):
+            visit(node.func, scope, True)
+            for child in node.args + node.keywords:
+                visit(child, scope)
             return
         if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
             name, attrs = chain(node)
             if name is not None:
-                out.append((name, attrs, at_import))
+                out.append((name, attrs, scope, called))
                 return
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-            out.append((node.id, [], at_import))
+            out.append((node.id, [], scope, called))
             return
         for child in ast.iter_child_nodes(node):
-            visit(child, at_import)
+            visit(child, scope)
 
-    visit(tree, True)
+    visit(tree, None)
     return out
 
 
@@ -500,6 +587,7 @@ def _is_code(value):
 
 
 _PARSED = {}
+_MISSING = object()
 
 
 def _parsed(path, module):
@@ -515,68 +603,120 @@ def _parsed(path, module):
     return bindings, references
 
 
-def imported_owners(path, module, modules=None):
-    """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule. A
-    name `path` imports from module X, or an attribute of an imported module X, counts X when it is a value (a constant, a table, an
-    object; not a function, a class or a module) wherever `path` reads it, and when it is a function or a class read at import time
-    (it ran before the record started: its module, by its __module__). The rest is code, recorded when it runs."""
+def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset()):
+    """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule, as
+    (owners, booted). `ran`: the (first line, name) of the functions of `path` that ran in the record; `boot`: those that ran at import (a
+    module's or a class's body called them, booted() below). A name `path` imports from module X, or an attribute of an imported module X (or
+    of a class), counts X when it is a value (a constant, a table, an object; not a function, a class or a module) that a function of `ran`
+    or of `boot` reads or that the module's body reads. A function or a class the module's body or a `boot` function reads was made before
+    the record: its module counts; one they call ran at import, and it is `booted` (_codes_of()), so the closure follows its body as import
+    time too. A name read by a function that did not run, or bound by an import that did not run here, counts nothing. The rest is
+    code, recorded when it runs."""
     modules = _modules_by_file() if modules is None else modules
     bindings, references = _parsed(path, module)
-    owners = set()
-    for name, attrs, at_import in references:
+    owners, booted = set(), set()
+    for name, attrs, scope, called in references:
+        at_import = scope is None or scope in boot
+        if not at_import and scope not in ran:
+            continue
         bound = bindings.get(name)
         if bound is None:
             continue
         if bound[0] == "module":
-            owner, value = sys.modules.get(bound[1]), sys.modules.get(bound[1])
+            owner = value = sys.modules.get(bound[1])
+            if owner is None:
+                continue
         else:
             owner = sys.modules.get(bound[1])
-            value = sys.modules.get(bound[1] + "." + bound[2]) or getattr(owner, bound[2], None)
+            value = sys.modules.get(bound[1] + "." + bound[2])
+            if value is None:
+                value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
+            if value is _MISSING:
+                continue
         for attr in attrs:
-            if not isinstance(value, types.ModuleType):
+            if isinstance(value, types.ModuleType):
+                owner = value
+            elif isinstance(value, type):
+                owner = sys.modules.get(value.__module__, owner)
+            else:
                 break
-            owner, value = value, getattr(value, attr, None)
-        if isinstance(value, types.ModuleType) or value is None and owner is None:
+            value = getattr(value, attr, _MISSING)
+        if value is _MISSING or isinstance(value, types.ModuleType):
             continue
         if _is_code(value):
             if not at_import:
                 continue
             owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
+            if called:
+                booted.update(_codes_of(value))
         target = getattr(owner, "__file__", None)
         if target:
             owners.add(_real(target))
-    return owners
+    return owners, booted
+
+
+def _codes_of(value):
+    """The code objects a call at import runs first: a function's own; a class's __new__, __init__ and __post_init__."""
+    if inspect.isclass(value):
+        return [code for name in ("__new__", "__init__", "__post_init__") for code in _codes_of_function(getattr(value, name, None))]
+    return _codes_of_function(value)
+
+
+def _codes_of_function(value):
+    code = getattr(inspect.unwrap(value), "__code__", None) if callable(value) else None
+    return [code] if isinstance(code, types.CodeType) else []
 
 
 _CLOSED = {}
 
 
-def close(files, root=ROOTS):
-    """`files` closed by the import rule in this process (the process that ran the code): the files under `root` as a set. Kept by the
-    files, the root and the modules loaded, each name with its module object (a memo's fills close the same few files thousands of
-    times a step; a module imported, removed or put back since makes another key)."""
-    key = (frozenset(files), roots(root), frozenset(sys.modules.items()))
+def _scopes(codes):
+    out = collections.defaultdict(set)
+    for code in codes:
+        out[_real(code.co_filename)].add((code.co_firstlineno, code.co_name))
+    return out
+
+
+def close(files, root=ROOTS, codes=()):
+    """`files` closed by the import rule in this process (the process that ran the code), `codes` the code objects that ran there: the files under
+    `root` as a set. Kept by the files, the codes, the root and the modules loaded, each name with its module object (a memo's fills close the
+    same few files thousands of times a step; a module imported, removed or put back since makes another key)."""
+    codes = frozenset(codes)
+    key = (frozenset(files), codes, roots(root), frozenset(sys.modules.items()))
     held = _CLOSED.get(key)
     if held is None:
-        held = _CLOSED[key] = frozenset(_close(files, root))
+        held = _CLOSED[key] = frozenset(_close(files, root, codes))
     return set(held)
 
 
-def _close(files, root):
+def _close(files, root, codes=()):
     root = tuple(_real(base) for base in roots(root))
     under = tuple(base + os.sep for base in root)
     modules = _modules_by_file()
+    scopes = _scopes(codes)
+    boot = collections.defaultdict(set)
+    runner = runner_files()
     out = {_real(p) for p in files}
     queue = sorted(out)
     while queue:
         path = queue.pop()
         module = modules.get(path)
-        if module is None or not path.endswith(".py") or not os.path.isfile(path):
+        if module is None or path in runner or not path.endswith(".py") or not os.path.isfile(path):
             continue
-        for owner in imported_owners(path, module, modules):
+        owners, booted = imported_owners(path, module, modules, scopes.get(path, frozenset()), frozenset(boot[path]))
+        for owner in owners:
             if owner.startswith(under) and owner not in out:
                 out.add(owner)
                 queue.append(owner)
+        for code in booted:
+            if code.co_filename.startswith("<"):
+                continue
+            held = _real(code.co_filename)
+            scope = (code.co_firstlineno, code.co_name)
+            if held.startswith(under) and scope not in boot[held]:
+                boot[held].add(scope)
+                out.add(held)
+                queue.append(held)
     return out
 
 
@@ -601,9 +741,9 @@ class _Memo:
             saw(entry[2], once=True)
             return entry[1]
         self.misses += 1
-        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False) as fill:
+        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False) as fill:
             value = self.fn(*args, **kwargs)
-        files = frozenset(close(fill.files))
+        files = frozenset(fill.hand_up())
         self.entries[key] = ((args, kwargs), value, files)
         saw(files, once=True)
         if self.maxsize is not None:
