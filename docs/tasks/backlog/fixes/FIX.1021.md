@@ -51,9 +51,18 @@ Done: tests/containers_smoke.gd on fix/after-bake-faults. Left: un-park it in te
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated 2026-12-11. Changes are uncommitted on `fix/1021-codex`.
+
+This was a stale fixture. `overlay.merged` belongs to `bake/layout/overlay_merge.gd:merge_layer`.
+The matched case saves the hand prop in a fixture layer, bakes the two-room map through `BakedFixture`,
+and loads the result through the explorer. `MapOverlay.resolve()` reads the baked look supplied by
+`BakedRooms`. The smoke checks that the room whose contents name the chest builds the authored node
+and reuses it when MUME lists the chest. The menu, open model, placement, and disconnect checks still
+run. The smoke's header and `tests/tiers.txt` are back in the `map` tier.
+
+217 Python tests passed with writable scratch. The Python rooms fixture step preserved the chest's
+evidence and placement in the baked look, and left the hand prop out of the control variant.
+GDScript lint, the tier check, and `git diff --check` passed.
+
+Godot verification is pending. Run `tests/run_all.sh --no-cache --no-shared containers_smoke`
+against the current bake, then run `tools/quick_gate.sh`.
