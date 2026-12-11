@@ -3970,6 +3970,22 @@
    "state": "settled"
   },
   {
+   "id": "collector.mob_look_due",
+   "sees": "whether the collector may examine a mob on its own: only when its database key holds no description and was not looked at, by the collector or the player (a timeout counts), in the last 7 days",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:mob_look_due",
+   "record": "mobs.json own entry sources.examined.looked_at (unix seconds), kept by MobDatabase.note_looked",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mob_look_week_smoke.gd"
+   ],
+   "drawn_check": "tests/mob_look_week_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
+   "ticket": "FIX.1082",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
