@@ -1,13 +1,15 @@
 ---
 id: "PERF.98"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Perf session"
-stage: "gate"
+owner: "unassigned"
+landed: "81799b769d8e 2026-12-11"
+stage: "shots"
 branch: "perf/house-models-first"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar
