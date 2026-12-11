@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — The variation test checks the map as the game draws it.
+
 ## 2026-12-11 — Fields, forests, hills, marshes, shores and towns have their own occasional sounds: birds, sheep, a crow, gulls, a far dog, crickets at night.
 
 ## 2026-12-11 — The containers test runs again on every map gate.
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The land bake reads its GPU times once every drawn frame, so none is lost or given to the wrong pass (FIX.996)
 
 ## 2026-12-08 — The land bake keeps baking at its smallest tile where the driver gives no GPU time, instead of turning itself off (FIX.996)
-
-## 2026-12-08 — FIX.996's hand-off records the land bake's measured GPU time a pass and fill time on the test laptop

@@ -1,33 +1,18 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Variance in what repeats: the stones of a bank, a hedgerow, the road, the roofs.
-#
-#   ./run.sh --headless --script tests/variance_smoke.gd -- --map=/path/to/arda.xml
-#
-# Everything that varies is seeded from the place, so the same room must build identically twice;
-# the two rooms sharing a boundary must build the same band across it; a bank draws on several rocks;
-# a thicket must wander off the straight edge, rise and fall,
-# run into both rooms, leave no gap and reach no further than a way up or down stands clear of it,
-# both rooms building it at the same places; the road must be drawn by the full-resolution track rather than one coarse octave of
-# noise; and roofs must differ from one building to the next while staying clear of the walls
-# under them. Headless: nothing is drawn.
 
-const MapSource = preload("res://tests/map_source.gd")
+const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
-## Hollin Road, with a rocky bank along its south side, as in the user's screenshot; a tunnel in
-## Goblin-town; Bree; the Hedge-trail east of Bree, closed by a hedge on its north side, on level ground.
 const BANK_ROOM: String = "12641"
 const CAVE_ROOM: String = "9215"
 const TOWN_AREA: String = "Bree"
 const HEDGE_ROOM: String = "5055"
+const WEST: int = 0
 const HEDGE_SIDE: int = 1
-## Rooms whose every closed hedge side must be one hedgerow without a gap: the Hedge-trail's, a field of Hobbiton's,
-## the scrub of 118801, a wood's (105945), a marsh's, where the hedge stands on the land (11088), and foothills (104653),
-## none of them on a slope FIX.20 leaves bare.
-## How much a level thicket's outline from above must wander (outline_wander()): its reach from the edge into either
-## room, along the edge, by more than OUTLINE_SPREAD (standard deviation) and over a range of more than OUTLINE_RANGE.
-## Before 2026-09-30's second pass the Hedge-trail's measured 0.27 and 0.34 into its rooms, ranges 1.0 and 1.2.
+const EAST: int = 2
+const SOUTH: int = 3
 const OUTLINE_SPREAD: float = 0.4
 const OUTLINE_RANGE: float = 1.6
 const HEDGE_ROOMS: Array[String] = ["5055", "5056", "5071", "2422", "118801", "105945", "11088", "104653"]
@@ -35,25 +20,49 @@ const HEDGE_ROOMS: Array[String] = ["5055", "5056", "5071", "2422", "118801", "1
 var failed: bool = false
 var catalogue: MapCatalogue
 var overlay: MapOverlay
+var buildings := BuildingIndex.new()
+var ways: BakedEdges
+var sides: SidePieces
+var tiles_by_edge: Dictionary[String, Array] = {}
 var notes: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
+class CourseDraw extends SideDraw:
+	var edge: int = -1
+
+	func shows(candidate: int) -> bool:
+		return edge == candidate and super.shows(candidate)
+
 func run() -> void:
-	var path: String = MapSource.require()
+	var path: String = real_map_path()
 	if path.is_empty():
+		return
+	var loaded: BakedMapLoad.Loaded = open_baked_map(path)
+	if not loaded.error.is_empty():
 		end_test(1)
 		return
-	catalogue = MapCatalogue.new()
-	check(catalogue.load_map(path), "The map loads")
-	overlay = MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
+	catalogue = loaded.catalogue
+	overlay = loaded.overlay
+	var has_draw_inputs: bool = loaded.layout.has_ground_records() and overlay.looks.is_valid()
+	check(has_draw_inputs, "The opened map holds baked ground and room looks")
+	if not has_draw_inputs:
+		end_test(1)
+		return
+	buildings.configure(catalogue)
+	ways = BakedEdges.of(catalogue)
+	sides = SidePieces.of(ways)
+	check(sides != null and sides.loaded, "The side drawer has the baked pieces")
+	if sides == null or not sides.loaded:
+		end_test(1)
+		return
+	index_courses()
 	check_same_twice()
 	check_bank()
 	check_hedge()
-	check_road()
+	check_road(loaded)
 	check_rocks()
-	await check_roofs()
+	check_roofs()
 	for line: String in notes:
 		print(line)
 	print("Variance smoke: " + ("FAILED" if failed else "ok"))
@@ -61,26 +70,24 @@ func run() -> void:
 		print("PASS: stable variance, varied banks, hedgerows, full-resolution roads, varied roofs clear of the walls")
 	end_test(1 if failed else 0)
 
-func build(id: String, at: Vector3 = Vector3.ZERO) -> MapRoomView:
+func build(id: String) -> MapRoomView:
 	var view := MapRoomView.new()
 	root.add_child(view)
-	view.position = at
-	view.build_map_room(catalogue, overlay, id)
+	view.transform = RectIndex.room_transform(catalogue.layout, id)
+	view.build_map_room(catalogue, overlay, id, buildings)
 	return view
 
-## Every mesh in a room, with its transform and material, in the order the room holds them. A
-## mesh or material made for the room alone, such as its floor, is described by what it is
-## rather than by which instance it is.
 func signature(view: MapRoomView) -> Array[String]:
 	var lines: Array[String] = []
 	for child: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var mesh_view := child as MeshInstance3D
-		lines.append("%s|%s|%s" % [describe_mesh(mesh_view.mesh), mesh_view.transform, describe_material(mesh_view.material_override)])
-	# A side's band is drawn in batches (MapRoomView.build_band()), whose placements they keep.
+		lines.append("%s|%s|%s" % [describe_mesh(mesh_view.mesh), mesh_view.global_transform,
+			describe_material(mesh_view.material_override)])
 	for child: Node in view.find_children("*", "MultiMeshInstance3D", true, false):
 		var batch := child as MultiMeshInstance3D
-		if batch.has_meta("band"):
-			lines.append("%s|%s|%s" % [describe_mesh(batch.multimesh.mesh), str(BatchPoses.of(batch)), describe_material(batch.material_override)])
+		if BatchPoses.has(batch):
+			lines.append("%s|%s|%s|%s" % [describe_mesh(batch.multimesh.mesh), batch.global_transform,
+				BatchPoses.of(batch), describe_material(batch.material_override)])
 	return lines
 
 func describe_mesh(mesh: Mesh) -> String:
@@ -98,236 +105,248 @@ func describe_material(material: Material) -> String:
 	var plain := material as StandardMaterial3D
 	return str(plain.albedo_color) if plain != null else "-"
 
+func index_courses() -> void:
+	var wanted: Dictionary[int, String] = {}
+	for id: String in HEDGE_ROOMS + [BANK_ROOM]:
+		for side: int in range(Grid.SIDES.size()):
+			var key: String = sides.key_of(ways, id, side)
+			if sides.draws(key):
+				wanted[sides.edge_index[key]] = key
+	for tile: Vector2i in sides.tiles:
+		index_tile(SideDraw.key_of(tile), sides.tiles[tile], wanted)
+	for tile: Vector4i in sides.frame_tiles:
+		index_tile(tile, sides.frame_tiles[tile], wanted)
+
+func index_tile(tile: Vector4i, span: Vector2i, wanted: Dictionary[int, String]) -> void:
+	for at: int in range(span.x, span.x + span.y):
+		var edge: int = sides.data.decode_u32(at * SidePieces.RECORD + 17)
+		if wanted.has(edge):
+			var tiles: Array = tiles_by_edge.get_or_add(wanted[edge], [])
+			if not tiles.has(tile):
+				tiles.append(tile)
+
+func pose_course(draw: CourseDraw, key: String, from: String) -> Dictionary:
+	draw.edge = sides.edge_index.get(key, -1)
+	draw.follow_body(from)
+	var poses: Dictionary = {}
+	for tile: Vector4i in tiles_by_edge.get(key, []):
+		var posed: Dictionary = draw.posed_here(tile)
+		check((posed["missing"] as PackedStringArray).is_empty(), "Course %s resolves every draw input" % key)
+		if not (posed["layers"] as Dictionary).is_empty():
+			poses[tile] = posed["layers"]
+	return poses
+
+func course_draw() -> CourseDraw:
+	var draw := CourseDraw.new()
+	draw.catalogue = catalogue
+	draw.pieces = sides
+	draw.follow_origin(Vector3i.ZERO)
+	return draw
+
+func course_pieces(draw: CourseDraw, posed: Dictionary) -> Array[Dictionary]:
+	var pieces: Array[Dictionary] = []
+	for tile: Vector4i in posed:
+		var layers: Dictionary = posed[tile]
+		var place: Vector3 = draw.tile_position(tile)
+		for name: String in layers:
+			var layer: Dictionary = layers[name]
+			var mesh: Mesh = draw.mesh_of(SideDraw.shape_of(name))
+			check(mesh != null, "The drawn layer %s has a mesh" % name)
+			if mesh == null:
+				continue
+			var stride: int = 12 + (0 if layer["own"] else 4) + (4 if layer["dialled"] else 0)
+			for part: Array in (layer["parts"] as Dictionary).values():
+				var rows: PackedFloat32Array = part[0]
+				for i: int in range(int(part[1])):
+					var at: Transform3D = BatchPoses.from_rows(rows, i * stride)
+					at.origin += place
+					pieces.append({"mesh": mesh, "at": at, "kind": SideDraw.base_of(name)})
+	return pieces
+
 func check_same_twice() -> void:
-	for id: String in [BANK_ROOM, CAVE_ROOM, HEDGE_ROOM]:
-		var first: MapRoomView = build(id)
-		var second: MapRoomView = build(id)
-		var a: Array[String] = signature(first)
-		var b: Array[String] = signature(second)
-		check(a.size() > 0 and a == b, "Room %s builds identically twice (%d and %d meshes)" % [id, a.size(), b.size()])
-		first.free()
-		second.free()
-	notes.append("same twice: rooms %s, %s and %s build the same meshes, transforms and materials" % [BANK_ROOM, CAVE_ROOM,
-		HEDGE_ROOM])
+	var first: MapRoomView = build(CAVE_ROOM)
+	var second: MapRoomView = build(CAVE_ROOM)
+	var a: Array[String] = signature(first)
+	var b: Array[String] = signature(second)
+	check(not a.is_empty() and a == b, "Room %s builds identically twice (%d and %d meshes)" % [CAVE_ROOM, a.size(), b.size()])
+	first.free()
+	second.free()
 
-## The pieces of one side's band (MapRoomView.build_band()), in the room's frame, ordered along the edge: {"mesh", "at",
-## "role", "piece", "material"}.
-func band(view: MapRoomView, side: int) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	for child: Node in view.wall_groups[side].get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch == null or not batch.has_meta("band"):
-			continue
-		var into: Transform3D = view.global_transform.affine_inverse() * batch.global_transform
-		for placement: Transform3D in BatchPoses.of(batch):
-			found.append({"mesh": batch.multimesh.mesh, "at": into * placement, "role": str(batch.get_meta("role")),
-				"piece": str(batch.get_meta("kit_piece")), "material": batch.material_override})
-	var along: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return (a["at"] as Transform3D).origin.dot(along) < (b["at"] as Transform3D).origin.dot(along))
-	return found
-
-## Where a band's pieces stand on the map, as words to compare: the piece and where it stands, from `view` placed where
-## it is.
-func band_places(view: MapRoomView, side: int) -> Array[String]:
-	var found: Array[String] = []
-	for piece: Dictionary in band(view, side):
-		var at: Vector3 = view.global_transform * (piece["at"] as Transform3D).origin
-		found.append("%s %.2f %.2f" % [piece["piece"], snappedf(at.x, 0.01), snappedf(at.z, 0.01)])
-	found.sort()
-	return found
-
-## A rocky bank on the river (MapRoomView.band_rocks()): a band of many pieces of several rocks in more than one shade,
-## its top broken, broken stones about it, reaching no further than BAND_LINE_MOST from the edge (Y.2b); the room across (the river)
-## builds the same band on the land.
-func check_bank() -> void:
-	var here: MapRoomView = build(BANK_ROOM)
-	var side: int = 3
-	check(here.boundary_styles[side] == "rock", "Room %s has a rocky bank on its south side" % BANK_ROOM)
-	# Where the bake draws the side (SideDraw: its course of rocks, FEAT.67 P2.2; since S2 also a side carrying a gate's join, as this
-	# one), the room builds no band there: the variety of the bake's course is the bake's (tests/test_side_pieces.py).
-	if SidePieces.drawn_in(catalogue, BANK_ROOM, side):
-		check(band(here, side).is_empty(), "Room %s builds no band where the bake draws its bank" % BANK_ROOM)
-		notes.append("bank: %s south is drawn by the bake; the room's band variety is not asked there" % BANK_ROOM)
+func check_course_rebuild(id: String, side: int, draw: CourseDraw, pieces: Dictionary) -> void:
+	var key: String = sides.key_of(ways, id, side)
+	var second: CourseDraw = course_draw()
+	var rebuilt: Dictionary = pose_course(second, key, id)
+	var first_view: MapRoomView = build(id)
+	var second_view: MapRoomView = build(id)
+	check(not pieces.is_empty() and pieces == rebuilt and signature(first_view) == signature(second_view),
+		"Room %s's meshes, side geometry and material inputs rebuild identically" % id)
+	first_view.free()
+	second_view.free()
+	second.free()
+	var edge: int = sides.edge_index.get(key, -1)
+	if edge < 0:
 		return
-	var pieces: Array[Dictionary] = band(here, side)
-	check(pieces.size() >= 10, "The bank is a band of rocks: %d pieces" % pieces.size())
+	var other: String = sides.room_b[edge] if sides.room_a[edge] == id else sides.room_a[edge]
+	check(not other.is_empty(), "Side %s has another face" % key)
+	if not other.is_empty():
+		var other_key: String = sides.key_of(ways, other, (side + 2) % 4)
+		check(other_key == key and pieces == pose_course(draw, other_key, other),
+			"Both faces of %s see the same course once, in the same places" % key)
+
+func check_room_stands_down(id: String, side: int, style: String) -> void:
+	var view: MapRoomView = build(id)
+	check(view.boundary_styles[side] == style and not view.open_sides[side],
+		"Room %s has a closed %s on its %s side" % [id, style, Grid.SIDES[side]])
+	check(SidePieces.drawn_in(catalogue, id, side), "The bake draws %s's %s" % [id, style])
+	var duplicates: Array[Node] = view.find_children("*", "MultiMeshInstance3D", true, false).filter(
+		func(node: Node) -> bool: return node.has_meta("band") and int(node.get_meta("band_side", -1)) == side)
+	check(duplicates.is_empty(), "Room %s leaves its %s to the side drawer" % [id, style])
+	view.free()
+
+func check_bank() -> void:
+	check_room_stands_down(BANK_ROOM, SOUTH, "rock")
+	var draw: CourseDraw = course_draw()
+	var key: String = sides.key_of(ways, BANK_ROOM, SOUTH)
+	var posed: Dictionary = pose_course(draw, key, BANK_ROOM)
+	check_course_rebuild(BANK_ROOM, SOUTH, draw, posed)
+	var pieces: Array[Dictionary] = course_pieces(draw, posed)
+	check(pieces.size() >= 10, "The bank is a band of rocks (%d pieces)" % pieces.size())
 	var kinds: Dictionary[Mesh, bool] = {}
-	var shades: Dictionary[Material, bool] = {}
 	var tops: Array[float] = []
+	var tones: Dictionary[int, bool] = {}
 	var rubble: int = 0
 	var reach: float = 0.0
-	var across_axis: Vector3 = Vector3.BACK if side % 2 == 1 else Vector3.RIGHT
-	var edge: float = (here.normals[side] * Grid.SIZE * 0.5).dot(across_axis)
+	var stone: Mesh
+	var edge: float = -catalogue.layout.rect_of(BANK_ROOM).position.y * Grid.SIZE
 	for piece: Dictionary in pieces:
-		var box: AABB = (piece["at"] as Transform3D) * (piece["mesh"] as Mesh).get_aabb()
-		if piece["role"] in ["boulder", "big", "rubble"]:
-			kinds[piece["mesh"]] = true
-			shades[piece["material"]] = true
+		var mesh: Mesh = piece["mesh"]
+		var box: AABB = (piece["at"] as Transform3D) * mesh.get_aabb()
+		var kind: String = piece["kind"]
+		if kind in ["rock", "stone", "rubble"]:
+			if not kinds.has(mesh):
+				keep_tone(tones, mesh)
+			kinds[mesh] = true
 			tops.append(box.end.y)
-		rubble += 1 if piece["role"] == "rubble" else 0
-		reach = maxf(reach, maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis)))
-	tops.sort()
-	check(kinds.size() >= 3, "The bank draws on several rocks: %d" % kinds.size())
-	check(shades.size() >= 2, "in more than one shade: %d" % shades.size())
-	check(not tops.is_empty() and tops.back() - tops.front() > 0.6, "and its top line is broken: %s" % str(tops))
-	check(rubble > 0, "Broken stones lie about it: %d" % rubble)
-	check(reach <= maxf(BandGrowth.STEEP_REACH, RoomBands.BAND_LINE_MOST) + 0.05, "reaching no further than the band's reach: %.2f" % reach)
-	var beyond: String = ""
-	for other: String in catalogue.cells.get(catalogue.coordinate(BANK_ROOM) + Grid.OFFSETS[side], []):
-		beyond = other
-	check(not beyond.is_empty(), "Room %s has a neighbour to the south" % BANK_ROOM)
-	if not beyond.is_empty():
-		var there: MapRoomView = build(beyond, Vector3(0.0, 0.0, Grid.SIZE))
-		var mine: Array[String] = band_places(here, side)
-		var theirs: Array[String] = band_places(there, (side + 2) % 4)
-		check(mine == theirs, "Room %s builds the same bank along the shared edge (%d and %d pieces)" % [beyond, mine.size(), theirs.size()])
-		there.free()
-	notes.append("bank: %d pieces of %d rocks in %d shades, tops %.2f to %.2f, %d broken stones, reach %.2f" % [
-		pieces.size(), kinds.size(), shades.size(), tops.front() if not tops.is_empty() else 0.0,
-		tops.back() if not tops.is_empty() else 0.0, rubble, reach])
-	here.free()
+		if kind in ["stone", "rubble"]:
+			rubble += 1
+			stone = mesh
+		reach = maxf(reach, maxf(box.end.z - edge, edge - box.position.z))
+	check(kinds.size() >= 3, "The bank draws several rocks (%d kinds)" % kinds.size())
+	check(tones.size() >= 2, "The bank's rocks are drawn in several tones")
+	check(tops.size() > 1 and tops.max() - tops.min() > 0.6, "The bank has a broken top line")
+	check(rubble > 0, "Broken stone lies around the bank")
+	check(reach <= maxf(BandGrowth.STEEP_REACH, RoomBands.BAND_LINE_MOST) + 0.05, "The bank stays near its edge (%.2f)" % reach)
+	check_rock_grain(stone)
+	draw.free()
 
-## A thicket (MapRoomView.band_thicket()): its body wanders off the straight edge, rises and falls, of several kinds and
-## shades, runs into both rooms and no further than BAND_LINE_MOST either way (BAND_REACH from its wandering line), leaves no gap along the edge, and the room
-## across builds the same pieces at the same places, so the window may show either copy. Then every closed hedge side
-## of HEDGE_ROOMS on level ground: masses only (NatureKit.HEDGE_MASSES) but for its trees and tufts, and what they cover
-## as drawn leaves no line of bare ground through them from above nor an open foot at eye level.
+func keep_tone(found: Dictionary[int, bool], mesh: Mesh) -> void:
+	for surface: int in range(mesh.get_surface_count()):
+		var material: Material = mesh.surface_get_material(surface)
+		if material is StandardMaterial3D:
+			var colour: Color = Palette.mean_colour(mesh, surface)
+			found[roundi(luminance(colour) * 100.0)] = true
+		elif material is ShaderMaterial:
+			var tone: float = shaded_albedo(mesh, surface, material as ShaderMaterial)
+			found[roundi(tone * 100.0)] = true
+
+func check_rock_grain(stone: Mesh) -> void:
+	var rock: ShaderMaterial
+	if stone != null:
+		for surface: int in range(stone.get_surface_count()):
+			var material := stone.surface_get_material(surface) as ShaderMaterial
+			if material != null and material.get_shader_parameter("source_texture") is Texture2D:
+				rock = material
+				break
+	check(rock != null, "The bank's drawn fieldstones carry their rock texture")
+	if rock != null:
+		check(Palette.faded(rock).get_shader_parameter("source_texture") == rock.get_shader_parameter("source_texture"),
+			"The fieldstones keep their texture when faded")
+
 func check_hedge() -> void:
-	var here: MapRoomView = build(HEDGE_ROOM)
-	var side: int = HEDGE_SIDE
-	check(here.boundary_styles[side] == "hedge" and not here.open_sides[side], "Room %s has a closed hedge on its north side" % HEDGE_ROOM)
-	# Where the bake draws the side (SideDraw, FEAT.67 P2.2, as check_bank()), the room builds no band there: the thicket's
-	# variety is the bake's (tests/test_side_pieces.py).
-	if SidePieces.drawn_in(catalogue, HEDGE_ROOM, side):
-		check(band(here, side).is_empty(), "Room %s builds no band where the bake draws its hedge" % HEDGE_ROOM)
-		notes.append("thicket: %s north is drawn by the bake; the room's band variety is not asked there" % HEDGE_ROOM)
-		here.free()
-		return
-	var pieces: Array[Dictionary] = band(here, side)
-	check(pieces.size() >= 12, "The thicket is a band of masses: %d" % pieces.size())
-	var axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-	var across_axis: Vector3 = Vector3.BACK if side % 2 == 1 else Vector3.RIGHT
-	var edge: float = (here.normals[side] * Grid.SIZE * 0.5).dot(across_axis)
-	var inward: float = -here.normals[side].dot(across_axis)
+	check_room_stands_down(HEDGE_ROOM, HEDGE_SIDE, "hedge")
+	var draw: CourseDraw = course_draw()
+	var key: String = sides.key_of(ways, HEDGE_ROOM, HEDGE_SIDE)
+	var posed: Dictionary = pose_course(draw, key, HEDGE_ROOM)
+	check_course_rebuild(HEDGE_ROOM, HEDGE_SIDE, draw, posed)
+	var pieces: Array[Dictionary] = course_pieces(draw, posed)
+	check(pieces.size() >= 12, "The hedge is a band of masses (%d pieces)" % pieces.size())
+	check_hedge_shape(pieces)
+	var checked: Dictionary[String, bool] = {}
+	for id: String in HEDGE_ROOMS:
+		for side: int in range(Grid.SIDES.size()):
+			var hedge: String = sides.key_of(ways, id, side)
+			var way: EdgeWay = ways.record(id, Grid.SIDES[side])
+			if checked.has(hedge) or way == null or way.kind != EdgeWay.CLOSED or not sides.draws(hedge):
+				continue
+			checked[hedge] = true
+			var layers: Dictionary = posed if hedge == key else pose_course(draw, hedge, id)
+			check_dense_hedges(layers, hedge)
+	draw.free()
+
+func check_dense_hedges(tiles: Dictionary, key: String) -> void:
+	var dense: String = "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]) + SideDraw.CLOSING
+	for tile: Vector4i in tiles:
+		for layer: String in tiles[tile]:
+			if SideDraw.base_of(layer) == "thicket":
+				check(layer == dense, "The closed hedge %s is drawn with dense masses" % key)
+
+func check_hedge_shape(pieces: Array[Dictionary]) -> void:
+	var rect: Rect2 = catalogue.layout.rect_of(HEDGE_ROOM)
+	var edge: float = -rect.end.y * Grid.SIZE
+	var middle: float = rect.get_center().x * Grid.SIZE
 	var offsets: Array[float] = []
 	var tops: Array[float] = []
+	var sizes: Dictionary[Vector3, bool] = {}
+	var meshes: Dictionary[Mesh, bool] = {}
+	var tones: Dictionary[int, bool] = {}
 	var spans: Array[Vector2] = []
-	var reach: float = 0.0
-	var depths := Vector2.ZERO
-	var kinds: Dictionary[Mesh, bool] = {}
-	var shades: Dictionary[Material, bool] = {}
+	var inward: float = 0.0
+	var outward: float = 0.0
+	var tallest: float = 0.0
 	for piece: Dictionary in pieces:
-		var box: AABB = (piece["at"] as Transform3D) * (piece["mesh"] as Mesh).get_aabb()
-		if piece["role"] == "body":
-			offsets.append((piece["at"] as Transform3D).origin.dot(across_axis) - edge)
+		var at: Transform3D = piece["at"]
+		var mesh: Mesh = piece["mesh"]
+		var box: AABB = at * mesh.get_aabb()
+		if not meshes.has(mesh):
+			keep_tone(tones, mesh)
+			meshes[mesh] = true
+		inward = maxf(inward, box.end.z - edge)
+		outward = maxf(outward, edge - box.position.z)
+		if piece["kind"] == "thicket":
+			offsets.append(at.origin.z - edge)
 			tops.append(box.end.y)
-		if piece["role"] in ["body", "fringe"]:
-			spans.append(Vector2(box.position.dot(axis), box.end.dot(axis)))
-			kinds[piece["mesh"]] = true
-			shades[piece["material"]] = true
-		reach = maxf(reach, maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis)))
-		var ends: Array[float] = [(box.position.dot(across_axis) - edge) * inward, (box.end.dot(across_axis) - edge) * inward]
-		depths = Vector2(maxf(depths.x, ends.max()), maxf(depths.y, -ends.min()))
-	offsets.sort()
-	tops.sort()
+			tallest = maxf(tallest, box.size.y)
+			sizes[at.basis.get_scale()] = true
+			spans.append(Vector2(box.position.x, box.end.x))
+	check(not offsets.is_empty(), "The hedge has a body")
 	if offsets.is_empty():
-		here.free()
-		check(false, "The thicket has a body")
 		return
-	check(offsets.back() - offsets.front() > 1.0, "It wanders off the straight edge: %.2f to %.2f across it" % [offsets.front(), offsets.back()])
-	check(tops.back() - tops.front() > 0.6, "and rises and falls: tops %.2f to %.2f" % [tops.front(), tops.back()])
-	check(tops.back() > 2.6, "and stands tall in places: %.2f" % tops.back())
-	check(kinds.size() >= 3 and shades.size() >= 2, "of several kinds (%d) in several shades (%d)" % [kinds.size(), shades.size()])
-	# Its line wanders off the edge (RoomBands.band_line(), TODO Y.2b), BAND_REACH either way of it, within BAND_LINE_MOST.
-	check(reach <= RoomBands.BAND_LINE_MOST + 0.05, "reaching no further than %.1f from the edge either way: %.2f" % [RoomBands.BAND_LINE_MOST, reach])
-	check(depths.x > 1.5 and depths.y > 1.5, "into both rooms: %.2f into this one, %.2f into the one across" % [depths.x, depths.y])
+	check(offsets.max() - offsets.min() > 1.0, "The hedge's body wanders across the edge")
+	check(tops.max() - tops.min() > 0.6, "The hedge rises and falls")
+	check(tallest > 2.6, "The hedge has tall masses (%.2f)" % tallest)
+	check(sizes.size() >= 3 and tones.size() >= 2, "The hedge varies in shape and tone")
+	check(maxf(inward, outward) <= RoomBands.BAND_LINE_MOST + 0.05, "The hedge stays near its edge")
+	check(inward > 1.5 and outward > 1.5, "The hedge extends into both rooms")
 	spans.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-	var covered: float = -Grid.SIZE * 0.5 + 0.5
+	var covered: float = rect.position.x * Grid.SIZE + 0.5
 	var hole: float = 0.0
 	for span: Vector2 in spans:
 		hole = maxf(hole, span.x - covered)
 		covered = maxf(covered, span.y)
-	hole = maxf(hole, Grid.SIZE * 0.5 - 0.5 - covered)
-	check(hole <= 0.0, "with no gap along the edge: the widest %.2f" % hole)
-	var beyond: String = ""
-	for other: String in catalogue.cells.get(catalogue.coordinate(HEDGE_ROOM) + Grid.OFFSETS[side], []):
-		beyond = other
-	check(not beyond.is_empty(), "Room %s has a neighbour to the north" % HEDGE_ROOM)
-	if not beyond.is_empty():
-		var there: MapRoomView = build(beyond, here.normals[side] * Grid.SIZE)
-		var mine: Array[String] = band_places(here, side)
-		var theirs: Array[String] = band_places(there, (side + 2) % 4)
-		check(mine == theirs, "Room %s builds the same thicket at the same places (%d and %d pieces)" % [beyond, mine.size(), theirs.size()])
-		there.free()
-	notes.append("hedge: %d pieces of %d kinds in %d shades, its body %.2f to %.2f across the edge, tops %.2f to %.2f, %.2f into this room and %.2f across, reach %.2f" % [
-		pieces.size(), kinds.size(), shades.size(), offsets.front(), offsets.back(), tops.front(), tops.back(), depths.x, depths.y, reach])
-	# Its outline from above wanders (the user: "less straight line and more natural"): how far the growth reaches from the
-	# edge either way, a column 0.1 along it at a time, varies along the edge.
-	var plan_here: PackedByteArray = hedge_cover(here, side, pieces)["plan"]
-	var wander: Vector4 = outline_wander(plan_here)
-	check(wander.x > OUTLINE_SPREAD and wander.y > OUTLINE_SPREAD,
-		"Its outline from above wanders: the reach into either room varies by %.2f and %.2f (standard deviation), over %.2f" % [
-		wander.x, wander.y, OUTLINE_SPREAD])
-	check(wander.z > OUTLINE_RANGE and wander.w > OUTLINE_RANGE,
-		"and runs from near the edge to well beyond it: ranges %.2f and %.2f, over %.2f" % [wander.z, wander.w, OUTLINE_RANGE])
-	notes.append("hedge outline: reach from the edge varies by %.2f and %.2f (standard deviation), ranges %.2f and %.2f" % [
-		wander.x, wander.y, wander.z, wander.w])
-	here.free()
-	var masses: Dictionary[Mesh, bool] = {}
-	for piece: String in NatureKit.HEDGE_MASSES:
-		masses[NatureMeshes.hedge_mesh(piece)] = true
-	var sides: int = 0
-	var open: float = 0.0
-	for id: String in HEDGE_ROOMS:
-		var view: MapRoomView = build(id)
-		for s: int in range(view.boundary_styles.size()):
-			if view.boundary_styles[s] != "hedge" or view.open_sides[s]:
-				continue
-			var growth: Array[Dictionary] = band(view, s)
-			if growth.is_empty():
-				continue
-			var alone: int = 0
-			var hillside: bool = false
-			for piece: Dictionary in growth:
-				hillside = hillside or piece["role"] in ["tree", "boulder", "undergrowth"]
-				if not piece["role"] in ["hedge_tree", "tree", "tuft", "undergrowth", "boulder", "outlier_tree"]:
-					alone += 0 if masses.has(piece["mesh"]) else 1
-			check(alone == 0, "Room %s's hedge side %d is all masses, no leafy bush standing alone: %d alone" % [id, s, alone])
-			if hillside:
-				continue
-			sides += 1
-			# What the pieces cover, as drawn: from above no path of bare ground 0.3 wide crosses the band; at eye level it is
-			# closed from the ground to 0.35 all along.
-			var cover: Dictionary = hedge_cover(view, s, growth)
-			# Where the band turns a corner into the next side it runs only to the middle of its curve (band_ends): the next
-			# side's band goes on from there.
-			var ends: Vector2 = view.band_ends[s]
-			var columns := Vector2i(maxi(9, floori((ends.x + 8.5) / 0.1) + 15) if ends.x > -INF else 9,
-				mini(161, floori((ends.y + 8.5) / 0.1) - 15) if ends.y < INF else 161)
-			var through: bool = crossed(cover["plan"], columns)
-			check(not through, "Room %s's hedge side %d has no line of bare ground through it from above" % [id, s])
-			var foot: float = open_foot(cover["rise"], columns)
-			check(foot < 0.1, "Room %s's hedge side %d has none at its foot at eye level: open for %.2f" % [id, s, foot])
-			open = maxf(open, foot)
-		view.free()
-	# A side the bake placed pieces on is drawn by SideDraw and has no old hedge band (FEAT.67 P1.6): it is not judged here, so the
-	# sample shrinks as the bake takes sides over; it must only not be empty.
-	check(sides >= 1, "The sampled rooms have closed hedge sides on level ground to check: %d" % sides)
-	notes.append("thickets: %d closed hedge sides on level ground in %d rooms, open at the foot %.2f" % [sides, HEDGE_ROOMS.size(), open])
+	hole = maxf(hole, rect.end.x * Grid.SIZE - 0.5 - covered)
+	check(hole <= 0.0, "The hedge's masses span the closed side (widest gap %.2f)" % hole)
+	var cover: Dictionary = hedge_cover(middle, edge, pieces)
+	var wander: Vector4 = outline_wander(cover["plan"])
+	check(wander.x > OUTLINE_SPREAD and wander.y > OUTLINE_SPREAD, "The hedge's outline wanders on both sides: %s" % wander)
+	check(wander.z > OUTLINE_RANGE and wander.w > OUTLINE_RANGE, "The outline reaches both near and far from the edge: %s" % wander)
+	check(not crossed(cover["plan"]), "No strip of bare ground 0.3 wide crosses the hedge")
+	check(open_foot(cover["rise"]) < 0.1, "The hedge closes down to the ground")
 
-## What one side's pieces (band()) cover as drawn, their triangles rasterized in cells 0.1 long along the edge, from 8.5
-## before its middle to 8.5 after: in plan 0.1 across it, PLAN_HALF either way of the edge ("plan"); in elevation 0.05 high, from
-## the ground under each point to 0.35 over it ("rise").
-## How far either way of the edge hedge_cover()'s plan reaches, and its rows of 0.1: 5, since a band's line wanders off
-## the edge (RoomBands.band_line(), TODO Y.2b) and its growth reaches up to BAND_LINE_MOST from it; it was 3.
 const PLAN_HALF: float = 5.0
 const PLAN_ROWS: int = 100
 
-func hedge_cover(view: MapRoomView, side: int, pieces: Array[Dictionary]) -> Dictionary:
-	var axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
-	var across_axis: Vector3 = Vector3.BACK if side % 2 == 1 else Vector3.RIGHT
-	var edge: float = (view.normals[side] * Grid.SIZE * 0.5).dot(across_axis)
+func hedge_cover(middle: float, edge: float, pieces: Array[Dictionary]) -> Dictionary:
+	var ground: GroundHeight = catalogue.layout.ground
 	var plan := PackedByteArray()
 	plan.resize(170 * PLAN_ROWS)
 	var rise := PackedByteArray()
@@ -336,7 +355,7 @@ func hedge_cover(view: MapRoomView, side: int, pieces: Array[Dictionary]) -> Dic
 		var mesh: Mesh = piece["mesh"]
 		var local: Transform3D = piece["at"]
 		for surface: int in range(mesh.get_surface_count()):
-			var arrays: Array = mesh.surface_get_arrays(surface)
+			var arrays: Array = GpuReadback.arrays(mesh, surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 			if order.is_empty():
@@ -346,7 +365,7 @@ func hedge_cover(view: MapRoomView, side: int, pieces: Array[Dictionary]) -> Dic
 			placed.resize(vertices.size())
 			for i: int in range(vertices.size()):
 				var p: Vector3 = local * vertices[i]
-				placed[i] = Vector3(p.dot(axis) + 8.5, p.dot(across_axis) - edge + PLAN_HALF, p.y - RoomGroundFrame.ground_here(view, p))
+				placed[i] = Vector3(p.x - middle + 8.5, p.z - edge + PLAN_HALF, p.y - ground.at(p.x, p.z))
 			for t: int in range(0, order.size() - 2, 3):
 				var a: Vector3 = placed[order[t]]
 				var b: Vector3 = placed[order[t + 1]]
@@ -356,7 +375,6 @@ func hedge_cover(view: MapRoomView, side: int, pieces: Array[Dictionary]) -> Dic
 					fill_cells(rise, 170, 7, Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z), Vector2(0.1, 0.05))
 	return {"plan": plan, "rise": rise}
 
-## Marks the cells of `grid` (`columns` by `rows`, each `cell` large) whose middles lie in the triangle a b c.
 func fill_cells(grid: PackedByteArray, columns: int, rows: int, a: Vector2, b: Vector2, c: Vector2, cell: Vector2) -> void:
 	var area: float = (b - a).cross(c - a)
 	if absf(area) < 1e-9:
@@ -371,8 +389,6 @@ func fill_cells(grid: PackedByteArray, columns: int, rows: int, a: Vector2, b: V
 			if u >= -0.02 and v >= -0.02 and 1.0 - u - v >= -0.02:
 				grid[y * columns + x] = 1
 
-## Whether a path of bare ground at least 0.3 wide crosses a hedgerow's plan cover (hedge_cover()) from one side of it to
-## the other, anywhere along the side short of 0.4 from its ends, where the sides meeting at a corner take over.
 func crossed(plan: PackedByteArray, columns := Vector2i(9, 161)) -> bool:
 	var free := PackedByteArray()
 	free.resize(170 * PLAN_ROWS)
@@ -405,11 +421,6 @@ func crossed(plan: PackedByteArray, columns := Vector2i(9, 161)) -> bool:
 				queue.append(next)
 	return false
 
-## How long the widest stretch is, short of 0.4 from the side's ends, where a hedgerow's elevation cover (hedge_cover())
-## leaves the ground open to 0.35 over it: seen through at eye level.
-## How much a thicket's outline from above wanders (hedge_cover()'s "plan"): along the edge, 0.1 at a time over its
-## middle 15, the farthest growth from the edge into each room; (standard deviation into this room, into the room across,
-## range into this room, range across).
 func outline_wander(plan: PackedByteArray) -> Vector4:
 	var reach: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
 	for x: int in range(10, 160):
@@ -436,7 +447,6 @@ func outline_wander(plan: PackedByteArray) -> Vector4:
 			high = maxf(high, v)
 		result.append(sqrt(spread / values.size()))
 		ranges.append(high - low)
-	# Into this room first: the plan runs across_axis-ward, which is into this room on a north side (HEDGE_SIDE).
 	return Vector4(result[0], result[1], ranges[0], ranges[1])
 
 func open_foot(rise: PackedByteArray, columns := Vector2i(9, 161)) -> float:
@@ -450,43 +460,61 @@ func open_foot(rise: PackedByteArray, columns := Vector2i(9, 161)) -> float:
 		widest = maxi(widest, run)
 	return widest * 0.1
 
-func check_road() -> void:
-	var code: String = with_includes(MapTerrain.GROUND_SHADER.code)
-	check(not code.contains("noise(p * 11.0)") and not code.contains("surface *= 1.0 - rut * 0.20"),
-		"not by the single coarse octave it used to be")
-	var view: MapRoomView = build(BANK_ROOM)
-	var floor_view := view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-	check(floor_view != null, "The road room has a floor")
-	if floor_view != null:
-		var material := floor_view.material_override as ShaderMaterial
-		check(material != null and material.shader in [RoomAttach.KEYED_SHADERS[GroundProducer.WATER], RoomAttach.KEYED_SHADERS[GroundProducer.LAND]],
-			"drawn with the terrain shader")
-		var widths: Vector4 = material.get_shader_parameter("road_widths")
-		check(widths.x > 0.0 and widths.z > 0.0, "with the road running west and east: %s" % widths)
-		check(view.ground_facts.cell(Vector3i.MAX) == catalogue.coordinate(BANK_ROOM), "and the room knows its cell")
-	# The detail term reaches rock and stone, and nothing else.
-	var stones: Array[Dictionary] = band(view, 3).filter(func(piece: Dictionary) -> bool: return piece["role"] == "rubble")
-	if not stones.is_empty():
-		var rock := stones[0]["material"] as ShaderMaterial
-		check(int(rock.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "A bank's stone takes the rock grain")
-		check(int(Palette.faded(rock).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "and keeps it when it fades")
+func check_road(loaded: BakedMapLoad.Loaded) -> void:
+	var layout: MapLayout = catalogue.layout
+	var cell: Vector3i = layout.cell_of(BANK_ROOM)
+	var table: GroundTable = GroundTable.of(catalogue, layout)
+	var row: int = table.rows.get(BANK_ROOM, -1)
+	check(row >= 0 and layout.ground.land_draws(BANK_ROOM) and is_finite(layout.ground.at_cell(cell)),
+		"The terrain draws the road room's ground at its baked cell")
+	if row >= 0:
+		var widths: Color = table.roads[row]
+		check(widths[WEST] > 0.0 and widths[EAST] > 0.0, "The terrain's road continues west and east")
+	check(cell == catalogue.coordinate(BANK_ROOM), "The road stays in its map cell")
+	var land := WorldTerrain.new()
+	land.build_rings()
+	check(not land.materials.is_empty() and land.materials[0].shader == WorldTerrain.SHADER,
+		"The terrain's near mesh uses the land shader")
+	land.free()
+	check_road_paint(loaded.surface, cell)
 	var leaf: Mesh = NatureMeshes.mesh("tree_broadleaf")
+	check(leaf != null, "The broadleaf tree has a material to shade")
 	if leaf != null:
 		var tree: ShaderMaterial = Palette.shade(leaf.surface_get_material(0) as StandardMaterial3D, Color.WHITE)
-		check(int(tree.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE, "A tree takes none")
-	notes.append("road: the track, the cobbles and the integer hash are in the terrain shader; the road room's floor runs west to east")
-	view.free()
+		check(int(tree.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE, "A tree takes no rock grain")
 
-## TODO 4.3: every rock the packs have, where it fits, none of it near white, and no stretch of country one colour of
-## stone. "use everything available, esp. where it fits. I think I didn't like full all-white rocks everywhere."
+func check_road_paint(surface: WorldSurfaceScript, cell: Vector3i) -> void:
+	var paint: LandPaint = LandPaint.read(surface)
+	check(paint.paint != null and paint.ways != null, "The land draws roads from fine paint and route fields")
+	if paint.paint == null or paint.ways == null:
+		return
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	var at := Vector2i(cell.x - surface.west, surface.north - cell.y) * per - paint.paint_origin
+	var points := Rect2i(at, Vector2i(per, per))
+	var image := Rect2i(Vector2i.ZERO, paint.paint.get_size())
+	check(image.encloses(points), "The fine road fields cover the road room")
+	if not image.encloses(points):
+		return
+	var columns: int = 0
+	var distances: Dictionary[int, bool] = {}
+	for x: int in range(per):
+		var core: bool = false
+		var verge: bool = false
+		for y: int in range(per):
+			var point: Vector2i = at + Vector2i(x, y)
+			var ink: Color = paint.paint.get_pixelv(point)
+			var route: Color = paint.ways.get_pixelv(point)
+			core = core or (ink.g < 0.25 and route.a > 0.5 and route.b > 0.0)
+			verge = verge or ink.g > 0.25
+			distances[ink.g8] = true
+		columns += int(core and verge)
+	check(columns == per and distances.size() > per, "The fine field resolves the road and verge across the cell")
+
 const ROCK_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS", "RAPIDS", "SHALLOW", "FOREST", "BRUSH", "FIELD"]
 const ROCK_SAMPLE: int = 10
-## The most a rock's albedo may be, as the palette draws it in ordinary country before the room's tone: the rock's own
-## dirt is 0.40. The kit's grey stone_ rocks, which came out nearly white, were the kit's pale blue muted, about 0.63.
 const ROCK_ALBEDO_MAX: float = 0.5
 
 func check_rocks() -> void:
-	# Every committed rock piece loads, and each pool has pieces from more than one pack.
 	var pieces: Dictionary[String, bool] = {}
 	for pool: String in NatureKit.ROCK_POOLS:
 		var present: Array[String] = NatureKit.pool(pool)
@@ -521,7 +549,6 @@ func check_rocks() -> void:
 	check(loaded >= 45, "Every rock of the packs is used: %d" % loaded)
 	check(packs.size() >= 5, "from every pack: %s" % [packs.keys()])
 	check(stone_albedo > 0.0 and stone_albedo < 0.47, "The kit's grey stone_ rock is grey: albedo %.2f" % stone_albedo)
-	# Rooms of each kind of country draw several kinds of rock between them, and each its own two tones.
 	var kinds: Dictionary[String, bool] = {}
 	var tone_pairs: Dictionary[String, bool] = {}
 	var by_terrain: Dictionary[String, Dictionary] = {}
@@ -561,19 +588,9 @@ func check_rocks() -> void:
 	check(toned_rooms >= 20 and tone_pairs.size() >= 5, "Rock is drawn in several tones from room to room: %d pairs in %d rooms" % [
 		tone_pairs.size(), toned_rooms])
 	check(uniform * 5 <= toned_rooms, "and most rooms mix two of them: %d of %d in one" % [uniform, toned_rooms])
-	# A bank takes a tone of its edge, and not the same one along every edge.
-	var bank_tones: Dictionary[String, bool] = {}
-	var here: MapRoomView = build(BANK_ROOM)
-	for side: int in range(4):
-		for step: int in range(9):
-			bank_tones[str(RoomBorders.bank_tone(here, side, here.edge_key(side) + ":rock", step))] = true
-	here.free()
-	check(bank_tones.size() >= 2, "A room's banks are drawn in more than one tone: %d" % bank_tones.size())
 	notes.append("rocks: %d pieces from %d packs, the palest %s at albedo %.2f, the grey stone_ at %.2f; %d kinds in %d rooms, %d tone pairs" % [
 		loaded, packs.size(), brightest, brightest_albedo, stone_albedo, kinds.size(), rooms.size(), tone_pairs.size()])
 
-## What colour a rock is drawn, as luminance, in ordinary country: its rock material through the palette (the tint,
-## which carries a flat material's tone), times the mean of its colour map under its own UVs for a textured one.
 func rock_albedo(mesh: Mesh) -> float:
 	var surface: int = 0
 	for s: int in range(mesh.get_surface_count()):
@@ -583,12 +600,25 @@ func rock_albedo(mesh: Mesh) -> float:
 			break
 	var material: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Palette.COUNTRY,
 		Palette.SATURATION)
+	if mesh == NatureMeshes.mesh("grey_boulder"):
+		check(int(material.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
+		check(int(Palette.faded(material).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+			"The palette keeps the kit stone's grain when faded")
+	return shaded_albedo(mesh, surface, material)
+
+func luminance(colour: Color) -> float:
+	return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722
+
+func shaded_albedo(mesh: Mesh, surface: int, material: ShaderMaterial) -> float:
 	var tint: Color = material.get_shader_parameter("tint")
-	var light: float = tint.r * 0.2126 + tint.g * 0.7152 + tint.b * 0.0722
+	var light: float = luminance(tint)
 	if not bool(material.get_shader_parameter("use_texture")):
 		return light
 	var texture: Texture2D = material.get_shader_parameter("source_texture")
-	var image: Image = texture.get_image()
+	var image: Image = GpuReadback.image(texture) if texture != null else null
+	if image == null or image.is_empty():
+		check(false, "The drawn material's texture can be read")
+		return 0.0
 	if image.is_compressed():
 		image.decompress()
 	var uvs: PackedVector2Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_TEX_UV]
@@ -596,92 +626,138 @@ func rock_albedo(mesh: Mesh) -> float:
 	for uv: Vector2 in uvs:
 		var texel: Color = image.get_pixel(clampi(int(fposmod(uv.x, 1.0) * image.get_width()), 0, image.get_width() - 1),
 			clampi(int(fposmod(uv.y, 1.0) * image.get_height()), 0, image.get_height() - 1))
-		total += texel.r * 0.2126 + texel.g * 0.7152 + texel.b * 0.0722
+		total += luminance(texel)
 	return light * total / maxf(float(uvs.size()), 1.0)
 
 func check_roofs() -> void:
-	var index := MapBuildings.new()
-	index.configure(catalogue, overlay)
-	var keys: Array[String] = []
-	var seen: Dictionary[String, bool] = {}
-	for id: String in catalogue.rooms:
-		if catalogue.field(id, "area", "") != TOWN_AREA:
-			continue
-		var key: String = index.key_of(id)
-		if key.is_empty() or seen.has(key):
-			continue
-		seen[key] = true
-		keys.append(key)
-	keys.sort()
-	check(keys.size() >= 10, "Bree has buildings: %d" % keys.size())
-	# A parent that knows the map, as the window does, so the lids can read the area.
-	var holder_script := GDScript.new()
-	holder_script.source_code = "extends Node3D\nvar catalogue: MapCatalogue\n"
-	holder_script.reload()
-	var holder: Node3D = holder_script.new()
-	holder.set("catalogue", catalogue)
-	root.add_child(holder)
-	var look: Dictionary = {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY}
+	var layout: MapLayout = catalogue.layout
+	var town: Array = catalogue.rooms.keys().filter(func(id: String) -> bool: return catalogue.field(id, "area", "") == TOWN_AREA)
+	var keys: Dictionary[String, bool] = buildings.keys_among(town)
+	var window := MapWindow.new()
+	window.catalogue = catalogue
+	window.overlay = overlay
+	window.buildings = buildings
+	root.add_child(window)
 	var coverings: Dictionary[String, int] = {}
 	var rises: Dictionary[float, bool] = {}
 	var chimneys: int = 0
 	var lids: int = 0
 	for key: String in keys:
-		var roof := MapRoof.new()
-		roof.map_catalogue = holder.get("catalogue")
-		roof.map_overlay = holder.get("overlay")
-		holder.add_child(roof)
-		roof.build(index.building(key), look)
-		if roof.pieces.is_empty():
-			roof.free()
-			continue
-		lids += 1
-		coverings[roof.covering] = int(coverings.get(roof.covering, 0)) + 1
-		rises[roof.rise] = true
-		var lid: MeshInstance3D = roof.pieces[0]
-		var box: AABB = lid.transform * lid.mesh.get_aabb()
-		check(roof.base >= MapRoof.eave_height() - 0.001 and absf(box.position.y - roof.base) < 0.01,
-			"The lid of %s starts clear of the walls: %.2f" % [key, box.position.y])
-		check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "and rises to its own ridge: %.2f" % box.end.y)
-		if NatureMeshes.mesh("roof_gable") != null:
-			var material := lid.material_override as ShaderMaterial
-			check(int(material.get_shader_parameter("detail_kind")) == int(MapRoof.COVERINGS[roof.covering]["detail"]),
-				"and is drawn with its covering's grain (%s)" % roof.covering)
-			# Every lid is the kit's (TODO 4.4: "Why not use the town kit? Use it."): its roof pieces, not the plain slopes.
-			var parts: Array[String] = []
-			for piece: MeshInstance3D in roof.pieces:
-				parts.append(str(piece.name))
-			check(parts.has("Roof") and not parts.has("Slopes") and not parts.has("Gables"),
-				"The lid of %s is built from the town kit's pieces: %s" % [key, parts])
-		var chimney := lid.get_node_or_null("Chimney") as MeshInstance3D
-		if chimney != null:
-			chimneys += 1
-			var stack: AABB = lid.transform * (chimney.transform * chimney.mesh.get_aabb())
-			check(stack.position.y >= roof.base + 0.25, "A chimney on %s stands on the roof, clear of the walls: %.2f" % [key, stack.position.y])
-			check(stack.end.y > roof.base + 0.5 and stack.end.y < roof.base + roof.rise + 1.6, "and rises through it: %.2f" % stack.end.y)
-			check(roof.covering != "slate", "only on a thatched or shingled house")
-		# The same building gets the same roof again.
-		var again := MapRoof.new()
-		again.map_catalogue = holder.get("catalogue")
-		again.map_overlay = holder.get("overlay")
-		holder.add_child(again)
-		again.build(index.building(key), look)
+		var whole: Dictionary = buildings.building(key)
+		var storeys: Dictionary[int, String] = {}
+		for id: String in whole["rooms"]:
+			storeys[layout.storey_of(id)] = id
+		for level: int in storeys:
+			var from: String = storeys[level]
+			window.active_frame = layout.frame_of(from)
+			window.origin = layout.cell_of(from)
+			window.current = from
+			window.horizon.level = level
+			window.lowest_storey = level
+			var miniature: LocalSpaceRoot
+			if layout.realised(from):
+				miniature = LocalSpaceRoot.new()
+				miniature.space = window.active_frame
+				miniature.window = window
+				miniature.catalogue = catalogue
+				miniature.overlay = overlay
+				miniature.buildings = buildings
+				miniature.levels = Vector2i(level, level)
+				window.add_child(miniature)
+			var roof: MapRoof = build_lid(window, miniature, key)
+			check(roof != null and not roof.pieces.is_empty(), "Building %s draws a roof at storey %d" % [key, level])
+			if roof != null and not roof.pieces.is_empty():
+				for id: String in roof.rooms:
+					if window.views.has(id):
+						continue
+					var view: MapRoomView = window.make_view(id, window.active_frame)
+					view.build_map_room(catalogue, overlay, id, buildings)
+					window.views[id] = view
+				check(roof.base >= MapRoof.eave_height() - 0.001, "A new lid clears the standard wall height before fitting")
+				roof.fit(window.views, catalogue)
+				lids += 1
+				coverings[roof.covering] = int(coverings.get(roof.covering, 0)) + 1
+				rises[roof.rise] = true
+				chimneys += int(check_lid(key, roof))
+				check_lid_rebuild(key, roof, window, miniature)
+			for view: MapRoomView in window.views.values():
+				view.free()
+			window.views.clear()
+			if miniature != null:
+				miniature.free()
+			elif roof != null:
+				window.roofing.roofs.erase(key)
+				roof.free()
+	window.free()
+	check(coverings.size() >= 2, "The town's roofs vary in covering: %s" % coverings)
+	check(rises.size() >= 3, "The town's roofs vary in pitch (%d pitches)" % rises.size())
+	check(chimneys >= 1, "Some houses have chimneys")
+	notes.append("roofs: %d lids, %s coverings, %d ridge heights, %d chimneys" % [lids, coverings, rises.size(), chimneys])
+	check_plain_roofs()
+
+func build_lid(window: MapWindow, miniature: LocalSpaceRoot, key: String) -> MapRoof:
+	if miniature != null:
+		miniature.roofs.erase(key)
+		miniature.add_lid_for(window.current)
+		return miniature.roofs.get(key)
+	window.roofing.roofs.erase(key)
+	window.roofing.add_roof(key)
+	return window.roofing.roofs.get(key)
+
+func check_lid(key: String, roof: MapRoof) -> bool:
+	var lid: MeshInstance3D = roof.pieces[0]
+	var box: AABB = lid.transform * lid.mesh.get_aabb()
+	var wall_top: float = MapRoof.BASE - MapRoof.CLEARANCE
+	for top: float in roof.tops.values():
+		wall_top = maxf(wall_top, top)
+	check(roof.rooms.all(func(id: String) -> bool: return roof.tops.has(id)), "The lid of %s is fitted against all of its rooms" % key)
+	check(box.position.y >= wall_top + MapRoof.CLEARANCE - 0.01 and absf(box.position.y - roof.base) < 0.01,
+		"The lid of %s starts clear of the walls (eave %.2f, wall %.2f)" % [key, box.position.y, wall_top])
+	check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "The lid of %s reaches its own ridge (%.2f)" % [key, box.end.y])
+	if NatureMeshes.mesh("roof_gable") != null:
+		var material := lid.material_override as ShaderMaterial
+		check(material != null and int(material.get_shader_parameter("detail_kind")) == int(MapRoof.COVERINGS[roof.covering]["detail"]),
+			"The lid is drawn with its covering's grain (%s)" % roof.covering)
+		var parts: Array[String] = []
+		for piece: MeshInstance3D in roof.pieces:
+			parts.append(str(piece.name))
+		check(parts.has("Roof") and not parts.has("Slopes") and not parts.has("Gables"),
+			"The lid of %s is built from the town kit's pieces: %s" % [key, parts])
+	var chimney := lid.get_node_or_null("Chimney") as MeshInstance3D
+	if chimney != null:
+		var stack: AABB = (lid.transform * chimney.transform) * chimney.mesh.get_aabb()
+		check(stack.position.y >= roof.base + 0.25, "A chimney on %s stands on the roof, clear of the walls (%.2f)" % [key, stack.position.y])
+		check(stack.end.y > roof.base + 0.5 and stack.end.y < roof.base + roof.rise + 1.6,
+			"A chimney on %s rises through its roof (%.2f)" % [key, stack.end.y])
+		check(roof.covering != "slate", "Chimneys stand only on a thatched or shingled house")
+	return chimney != null
+
+func check_lid_rebuild(key: String, roof: MapRoof, window: MapWindow, miniature: LocalSpaceRoot) -> void:
+	var lid: MeshInstance3D = roof.pieces[0]
+	var again: MapRoof = build_lid(window, miniature, key)
+	check(again != null and not again.pieces.is_empty(), "The roof of %s can be built again" % key)
+	if again == null:
+		return
+	if not again.pieces.is_empty():
+		again.fit(window.views, catalogue)
+		var other: MeshInstance3D = again.pieces[0]
 		check(again.covering == roof.covering and is_equal_approx(again.rise, roof.rise)
-			and again.pieces[0].material_override == lid.material_override
-			and (again.pieces[0].get_node_or_null("Chimney") != null) == (chimney != null),
-			"Building %s gets the same roof every time" % key)
-		again.free()
-		roof.free()
-	check(coverings.size() >= 2, "Bree's roofs are not all one covering: %s" % coverings)
-	check(rises.size() >= 3, "nor one pitch: %d ridge heights" % rises.size())
-	check(chimneys >= 1, "and some houses have a chimney")
-	notes.append("roofs: %d lids in Bree, coverings %s, %d ridge heights, %d chimneys" % [lids, coverings, rises.size(), chimneys])
-	# The plain lid, for a checkout without the kit's roof pieces, varies by its covering as the kit's does, with its
-	# grain, through the palette shader that lays snow on it, drawn from both faces.
+			and again.transform == roof.transform and other.material_override == lid.material_override
+			and other.transform == lid.transform and other.mesh.get_aabb() == lid.mesh.get_aabb()
+			and other.has_node("Chimney") == lid.has_node("Chimney"),
+			"Building %s gets the same roof on the same storey every time" % key)
+	again.free()
+	if miniature == null:
+		window.roofing.roofs.erase(key)
+	else:
+		miniature.roofs.erase(key)
+
+func check_plain_roofs() -> void:
+	var look: Dictionary = {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY}
 	var plain_tints: Dictionary[String, bool] = {}
 	for covering: String in MapRoof.COVERINGS:
 		var plain := MapRoof.new()
-		holder.add_child(plain)
+		root.add_child(plain)
 		plain.anchor_id = "plain"
 		plain.covering = covering
 		var present: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true}
@@ -697,15 +773,3 @@ func check_roofs() -> void:
 			plain_tints[str(shaded.get_shader_parameter("tint"))] = true
 		plain.free()
 	check(plain_tints.size() == MapRoof.COVERINGS.size(), "and in each covering's colour: %d" % plain_tints.size())
-	holder.queue_free()
-	await process_frame
-
-## A shader's code with the files it includes put in after it, one level deep: the ground shader's body lives in
-## terrain_body.gdshaderinc since the cliff look became its own variant (c9064e29), and Shader.code keeps only the
-## `#include` line.
-static func with_includes(code: String) -> String:
-	var whole: String = code
-	var include := RegEx.create_from_string("#include\\s+\"([^\"]+)\"")
-	for found: RegExMatch in include.search_all(code):
-		whole += "\n" + FileAccess.get_file_as_string(found.get_string(1))
-	return whole
