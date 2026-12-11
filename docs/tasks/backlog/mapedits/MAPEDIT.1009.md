@@ -1,15 +1,14 @@
 ---
 id: "MAPEDIT.1009"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "0d7592367bff2ed363e54a4d7f4aa856"
 requested_at: "2026-11-18T23:24:53Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+superseded_by: "MAPEDIT.1422"
 ---
 
 # MAPEDIT.1009 — one mnore time - why are there white boulders to the south? The cave entrance is totally covered by 
@@ -94,3 +93,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.791, FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-10 by MAPEDIT.1422
+
+A fresh request on the same room (MAPEDIT.1422, 2026-12-10) carries its ask; the page shows the new one only (FIX.791 step 6).

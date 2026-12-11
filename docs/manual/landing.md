@@ -51,7 +51,9 @@ coordinator stops using "picked tests" (last used 2026-10-25): no mode (the test
 `--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
 tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
-once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead. Client and other tool branches
+once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead, for MIN minutes from its start: a
+package that starts as another ends, or while it waits in the queue, keeps it waiting (it leaves the queue to that package and takes
+its place again), and only the end of its own wait time stops it (exit 2; FIX.1074). Client and other tool branches
 ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 
@@ -67,7 +69,13 @@ they are the verifier's, run when the user asks.
 **Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
-refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
+refreshed, the preflight, then `land.sh --gate --bake`. **One code runs it** (ADR 0323): the copy started fetches and merges; from
+the moment the merge exists, the landing worktree's own `tools/land_package.sh` goes on (`--continue`, the same process and locks), so
+every step and every module it names is the merged tree's (pkg26, 2026-12-11: main's copy named a module PERF.91 had moved).
+**What a package is**: the lock on `godot-slots/package.live`, held by `godot_slot.sh --package` for the whole run; `godot-slots/package`
+beside it only names it. Every check (`--package-status`, `--package-wait`, the slot rules, job.sh's queue, `tools/package_status.py`)
+reads that lock, never a pid, and no reader removes it (a session in its own pid namespace once deleted a live package's record).
+A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
 READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
 (`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
 main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
@@ -92,9 +100,11 @@ exits that do not meet are counted), and two pre-bake probes (Fable's exits3 rev
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
 bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release). The probe runs only when `bake/needs.py` says data/world is not the bake of this tree (a bake
 follows); a package that needs no bake gets the line `sides: no bake needed` instead (2026-12-06: the probe was 2-3 of the 8-10
-minutes of every no-bake package). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
-false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
-`land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
+minutes of every no-bake package). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. When the kept world
+predates this code's layout (an output this code's bake writes that the kept world's record lacks, or another edge-table schema), the
+probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
+other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
+coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`). The land gate does not run these modules again:
@@ -102,13 +112,15 @@ cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked
 preflight tier that passed on the same tree (its line says how many); a module outside the tier, or any change to the tree, runs again.
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
-from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/needs.py`
+from main: the listed branches' new commits (the fixes) are merged on top and the run starts at the first phase not done
+(`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
+the inputs: every phase after it runs again, a phase done before over the new commits only. `land.sh` merges `origin/main` if it moved, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it at its failed step (`land.sh --bake-resume`), not from the top; `--resume NAME --bake-from=TAG` starts it at an earlier step. When
 the fix changed the code of a step before the failed one, or an input, the bake refuses and names the step to start from (land.log):
-resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
-specs, found and props are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
+resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
+that never finished (`<storage>/packages/NAME/failed-phase` names where it stopped) checks the whole package. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
 `tools/publish_pending.sh` pushes the world pack again, or only records it where GitHub took the earlier push, and commits

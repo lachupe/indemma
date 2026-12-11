@@ -117,7 +117,7 @@ static func said_ways(entry: Dictionary) -> Array:
 		elif look == LOOK_NONE and (drawn or (placed and portal.has("look"))):
 			said["display"] = "plain"
 		for pair: Array in [["icon", "icon"], ["model", "model"], ["evidence", "evidence"], ["sized", "size"], ["sized_front", "front"],
-				["sink", "sink"], ["at", "at"], ["facing", "facing"]]:
+				["sink", "sink"], ["at", "at"], ["facing", "facing"], ["stands", "stands"]]:
 			if portal.has(pair[0]):
 				said[pair[1]] = portal[pair[0]]
 		ways.append(said)

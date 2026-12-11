@@ -62,16 +62,13 @@ import zlib
 
 import numpy as np
 
-from bake.shared.common import PROJECT
-
 from bake.planes import abrupt_face
 from bake.land import face_line
-from bake.shared import land_codecs, words  # noqa: E402
-from bake.shared.grid import FINE  # noqa: E402
-from bake.shared import vocab  # noqa: E402
-from bake.side_plan.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
+from bake.shared import land_codecs, paths as store_paths, words
+from bake.shared.grid import FINE
+from bake.shared import vocab
+from bake.side_plan.side_record import FAMILY_LETTER, SIDE_ORDER
 
-ROOT = PROJECT
 SIDE_TABLE_NAME = "side_kinds.json"
 PER = FINE
 STEEP_STEP = 1.6
@@ -138,7 +135,7 @@ def summit_cells(summits, box):
 
 def read_ranges():
     """The named ranges of rock_hand.json (`ranges`, RegionRock's), [] where it has none."""
-    path = os.path.join(PROJECT, "data", "overlays", "rock_hand.json")
+    path = os.path.join(store_paths.ROOT, "data", "overlays", "rock_hand.json")
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as handle:
@@ -470,10 +467,9 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         "abrupt_edges": dict(sorted(abrupt_by.items())),
         "abrupt_points": int(point_abrupt.sum()),
         "rim_points": rim_n,
-        "seconds": round(time.time() - t, 1),
     }
-    say("face kinds: %d points tagged (%d on a cut), %d edges; cut edges %s; steep points %s" % (
-        len(j), int(on_cut.sum()), len(uniq), json.dumps(census["cut_edges"]), json.dumps(census["steep_points"])))
+    say("face kinds: %d points tagged (%d on a cut), %d edges in %.1fs; cut edges %s; steep points %s" % (
+        len(j), int(on_cut.sum()), len(uniq), time.time() - t, json.dumps(census["cut_edges"]), json.dumps(census["steep_points"])))
     return faces, dict(room_faces), census
 
 
@@ -610,9 +606,8 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
 
 
 def main(argv=None):
-    from bake.shared import paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("world", nargs="?", default=os.path.join(ROOT, "data", "world"))
+    ap.add_argument("world", nargs="?", default=os.path.join(store_paths.ROOT, "data", "world"))
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--rooms", default="", help="room ids (comma separated) whose face sides to print with their reasons")

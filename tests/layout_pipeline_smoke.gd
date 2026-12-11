@@ -1,13 +1,8 @@
-# tier: parked
+# tier: map own
 extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
-
-
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SAMPLE: int = 50
-const SEED: int = 1404
 
 var failed: bool = false
 
@@ -22,9 +17,10 @@ func run() -> void:
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
 	if map_path.is_empty():
-		print("  no --map: the parity with the loader is not checked")
+		print("  layout and baked deck checks need --map")
 	else:
-		check_parity(map_path)
+		check_pipeline(map_path)
+		check_baked_decks(map_path)
 	print("Layout pipeline smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -74,37 +70,6 @@ static func synthetic_markers() -> String:
 				floori(n / 50.0) * 100, (n % 50) * 100 + 250, floori(n / 50.0) * 100 + 50])
 	return "\n".join(marks)
 
-static func reference(path: String, visual_path: String, known_surface: WorldSurfaceScript) -> Dictionary:
-	var map_data := MapCatalogue.new()
-	var visuals := MapOverlay.new()
-	visuals.seeding = RoomSeeding.seeded_items
-	if not map_data.load_map(path):
-		return {"error": map_data.error}
-	WayRecords.mark_laid(map_data)
-	if not OverlayMerge.load_files(visuals, OverlayMerge.stack(visual_path), map_data, not visual_path.is_empty()):
-		return {"error": visuals.error}
-	map_data.open_skies = RoomLook.open_skies(visuals)
-	var surface: WorldSurfaceScript = known_surface
-	if surface == null:
-		surface = WorldSurfaceScript.new()
-		if not surface.load_file(): push_warning(surface.error)
-	map_data.layout.set_bridges(LayoutLand.bridges_among(map_data, visuals))
-	map_data.layout.set_decks(LayoutLand.find_decks(map_data.layout, map_data, visuals))
-	var on_land: bool = surface.loaded and surface.fits(map_data)
-	if on_land:
-		LayoutLand.set_land(map_data.layout, surface.height_at)
-	var rules: SpaceRules = SpaceRulesLoad.for_load(map_data, visuals)
-	map_data.layout.story = HeightStory.read()
-	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
-	ReliefScale.apply(map_data.layout, visuals)
-	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
-	WaterFlow.field(map_data)
-	var stale: Dictionary = visuals.check_edits(map_data)
-	var dead: Array[Dictionary] = OverlayPositions.dead_positions(visuals, map_data.layout)
-	LayoutSeat.seat_vertical(map_data.layout, map_data, visuals)
-	return {"catalogue": map_data, "overlay": visuals, "stale": stale, "dead_positions": dead, "surface": surface,
-		"on_land": on_land}
-
 func differing(a: LayoutPipeline.LayoutResult, b: LayoutPipeline.LayoutResult) -> String:
 	var found: PackedStringArray = []
 	for id: StringName in SpaceRead.space_ids(a.layout):
@@ -135,69 +100,42 @@ func pipeline_load(map_path: String, surface: WorldSurfaceScript, parallel: bool
 	LayoutPipeline.commit(result)
 	return result
 
-func check_parity(map_path: String) -> void:
+func check_pipeline(map_path: String) -> void:
 	var first: LayoutPipeline.LayoutResult = pipeline_load(map_path, null)
 	check(first.error.is_empty(), "LayoutPipeline.load() reads %s %s" % [map_path, first.error])
 	if not first.error.is_empty():
 		return
 	print("  pipeline timings (land read): %s" % first.timings)
 	var print_first: String = LayoutPipeline.fingerprint(first)
-	if not check_reference(map_path, first, print_first):
-		return
+	check(first.catalogue.layout == first.layout, "commit() leaves the layout the catalogue's")
+	check(first.catalogue.has_meta(WayRecords.LAID_MAP), "load() marks the catalogue for baked way records")
+	check(first.layout.has_land() == first.surface.fits(first.catalogue), "the layout uses the land when it fits the map")
+	check_fingerprint(first, print_first)
 	check_second(map_path, first, print_first)
 	check_serial(map_path, first)
 	check_relayout(first, print_first)
 
-func check_reference(map_path: String, first: LayoutPipeline.LayoutResult, print_first: String) -> bool:
-	var started: int = Time.get_ticks_msec()
-	var ref: Dictionary = reference(map_path, "", first.surface)
-	print("  reference laid out in %d ms" % (Time.get_ticks_msec() - started))
-	check(not ref.has("error"), "the reference reads the map %s" % ref.get("error", ""))
-	if ref.has("error"):
-		return false
-	var expected: MapCatalogue = ref["catalogue"]
-	var got: MapCatalogue = first.catalogue
-	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
-	var got_metas: Array = got.get_meta_list()
-	var expected_metas: Array = expected.get_meta_list()
-	got_metas.sort()
-	expected_metas.sort()
-	check(got_metas == expected_metas, "the loader and the reference copy set the same catalogue metas: %s vs %s" % [got_metas, expected_metas])
-	check(got.rooms.size() == expected.rooms.size(), "the same rooms (%d)" % got.rooms.size())
-	check(got.layout.version == expected.layout.version,
-		"the same layout version (%d, %d)" % [got.layout.version, expected.layout.version])
-	check(got.layout.elevation_version == expected.layout.elevation_version and
-		got.layout.surface_version == expected.layout.surface_version,
-		"the same elevation and surface versions")
-	check(got.layout.has_land() == bool(ref["on_land"]), "on the land as the reference is: %s" % ref["on_land"])
-	check(first.stale == ref["stale"], "the same stale edits (%s)" % str(first.stale.get("checked", 0)))
-	check(first.dead.size() == (ref["dead_positions"] as Array).size(), "the same dead positions (%d)" % first.dead.size())
-	check_spaces(expected.layout, got.layout)
-	check_rooms(expected, got)
-	var reference_result := LayoutPipeline.LayoutResult.new()
-	reference_result.catalogue = expected
-	reference_result.overlay = ref["overlay"]
-	reference_result.layout = expected.layout
-	check(print_first == LayoutPipeline.fingerprint(reference_result), "the fingerprints of the two are equal: %s" % print_first.left(16))
+func check_fingerprint(first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var held_lines: PackedStringArray = LayoutPipeline.fingerprint_lines(first)
 	check(not held_lines.is_empty() and ("\n".join(held_lines) + "\n").sha256_text() == print_first,
 		"the fingerprint is the SHA-256 of fingerprint_lines(), one newline after each line")
 	check(LayoutPipeline.fingerprint_lines(first, func(id: String) -> String: return id) == held_lines,
 		"fingerprint_lines() through an identity `rename` is the lines of none")
-	return true
 
 func check_second(map_path: String, first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, true, true)
-	check(second.error.is_empty(), "the second load reads the map")
+	check(second.error.is_empty(), "the second load reads the map %s" % second.error)
+	if not second.error.is_empty():
+		return
 	print("  pipeline timings (land kept, the ways worked out): %s" % second.timings)
 	check(is_same(second.surface, first.surface), "the result carries the kept land on")
-	check(LayoutPipeline.fingerprint(second) == print_first, "the fingerprint is stable across two loads%s" % differing(first, second))
-	var ahead: LayoutPipeline.LayoutResult = second
-	check(ahead.error.is_empty() and not ahead.vertical.is_empty(), "load() works the ways out when asked")
-	check(bool(ahead.vertical.get("used", false)), "commit() takes the ways load() worked out")
-	check(LayoutPipeline.fingerprint(ahead) == print_first, "the ways worked out ahead give the same fingerprint")
-	print("  ways worked out on the loader's thread in %d ms, seated in %.1f ms" % [int(ahead.timings.get("seat_ms", -1)),
-		ahead.layout.seat_ms])
+	check(not (second.vertical.get("seating", []) as Array).is_empty(), "load() prepares seating for spaces entered up or down")
+	check(bool(second.vertical.get("used", false)), "commit() takes the ways load() worked out")
+	var stable: bool = LayoutPipeline.fingerprint(second) == print_first
+	check(stable, "the fingerprint is stable across two loads with the vertical ways prepared on the second%s"
+		% ("" if stable else differing(first, second)))
+	print("  ways worked out on the loader's thread in %d ms, seated in %.1f ms" % [int(second.timings.get("seat_ms", -1)),
+		second.layout.seat_ms])
 
 func check_relayout(first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var opts := LayoutPipeline.Options.new()
@@ -213,7 +151,7 @@ func check_relayout(first: LayoutPipeline.LayoutResult, print_first: String) -> 
 	check(relaid.layout.has_land() == first.layout.has_land(), "relayout() stands the rooms on the land the loaded layout had")
 	check(relaid.layout.version >= first.layout.version, "relayout() carries the layout's version on (%d, %d)" %
 		[relaid.layout.version, first.layout.version])
-	check(LayoutPipeline.fingerprint(relaid) == print_first, "relayout() has the load's fingerprint: the bridges stand as after a load")
+	check(LayoutPipeline.fingerprint(relaid) == print_first, "relayout() has the load's fingerprint")
 	var ahead_opts := LayoutPipeline.Options.new()
 	ahead_opts.share_from = first.catalogue.layout
 	ahead_opts.check_edits = false
@@ -282,13 +220,18 @@ func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 	var layout: MapLayout = result.layout
 	var ground: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
 	var water: Dictionary = layout.get_meta("water_flow", {}) if layout.has_meta("water_flow") else {}
+	var ground_under: PackedFloat64Array = []
+	for id: String in map.rooms:
+		ground_under.append(layout.ground.ground_under(id))
 	return {
 		"rooms": var_to_bytes(map.rooms), "cells": var_to_bytes(map.cells), "server_ids": var_to_bytes(map.server_ids),
 		"markers": var_to_bytes(map.markers), "mob_marks": var_to_bytes(map.mob_marks), "warnings": var_to_bytes(map.warnings),
 		"xml_version": var_to_bytes(map.xml_version), "source_hash": var_to_bytes(map.source_hash),
 		"fingerprints_carried": var_to_bytes(map.fingerprints_carried), "census": var_to_bytes(map.fingerprint_census),
 		"keys": var_to_bytes(keys_of(map)),
+		"layout_versions": var_to_bytes([layout.version, layout.elevation_version, layout.surface_version]),
 		"elevation_groups": var_to_bytes(layout.elevation_groups), "water": var_to_bytes(water.get("flows", {})),
+		"ground_under": var_to_bytes(ground_under),
 		"ground_offsets": var_to_bytes(ground.offsets if ground != null else {}),
 		"ground_cells": var_to_bytes(ground.cells if ground != null else {}),
 		"ground_sensitive": var_to_bytes(ground.sensitive if ground != null else {}),
@@ -321,80 +264,30 @@ func stage_ratios(parallel: Dictionary, serial: Dictionary) -> String:
 		parts.append("%s %d/%d" % [key, int(parallel.get(key, 0)), int(serial[key])])
 	return ", ".join(parts)
 
-func check_spaces(expected: MapLayout, got: MapLayout) -> void:
-	var ids: Array[StringName] = SpaceRead.space_ids(got)
-	check(ids == SpaceRead.space_ids(expected), "the same %d spaces" % ids.size())
-	var differ: PackedStringArray = []
-	for id: StringName in ids:
-		var a: Dictionary = expected.space(id)
-		var b: Dictionary = got.space(id)
-		if str(a.get("parent", "")) != str(b.get("parent", "")) or str(a.get("display", "")) != str(b.get("display", "")) \
-				or not same_transform(expected.frame_transform(id), got.frame_transform(id)):
-			differ.append(str(id))
-	check(differ.is_empty(), "every space has the same parent, display and transform%s" %
-		("" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 10))))
-
-func check_rooms(expected: MapCatalogue, got: MapCatalogue) -> void:
-	var layout: MapLayout = expected.layout
-	var ids: Array = expected.rooms.keys()
-	ids.sort()
-	var decks: Array[String] = []
-	var raised: Array[String] = []
-	var vertical: Array[String] = []
-	var by_level: Dictionary[int, Array] = {}
-	for room: Variant in ids:
-		var id: String = str(room)
-		if layout.is_deck(id):
-			decks.append(id)
-		if absf(layout.ground.raise_of(id)) > 0.01:
-			raised.append(id)
-		var space: StringName = layout.space_of(id)
-		if space != MapLayout.WORLD and SpaceSchema.front_stair(layout.space(space)) in MapLayout.VERTICAL:
-			vertical.append(id)
-		var level: int = layout.cell_of(id).z
-		if not by_level.has(level):
-			by_level[level] = []
-		by_level[level].append(id)
-	print("  the map has %d decks, %d raised rooms, %d rooms in vertical spaces, %d levels" % [decks.size(), raised.size(),
-		vertical.size(), by_level.size()])
-	check(not decks.is_empty(), "the map has bridges set at their banks")
-	check(not vertical.is_empty(), "the map has a space entered up or down")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED
-	var picked: Array[String] = []
-	for pool: Array[String] in [decks, raised, vertical]:
-		for n: int in mini(4, pool.size()):
-			var id: String = pool[rng.randi_range(0, pool.size() - 1)]
-			if not id in picked:
-				picked.append(id)
-	var levels: Array[int] = []
-	levels.assign(by_level.keys())
-	levels.sort()
-	while picked.size() < SAMPLE:
-		for level: int in levels:
-			if picked.size() >= SAMPLE:
-				break
-			var pool: Array = by_level[level]
-			var id: String = str(pool[rng.randi_range(0, pool.size() - 1)])
-			if not id in picked:
-				picked.append(id)
-	var differ: PackedStringArray = []
-	for id: String in picked:
-		var a: MapLayout = expected.layout
-		var b: MapLayout = got.layout
-		var same: bool = a.frame_of(id) == b.frame_of(id) and a.cell_of(id) == b.cell_of(id) \
-			and same_transform(RectIndex.room_transform(a, id), RectIndex.room_transform(b, id)) \
-			and is_equal_approx(a.ground.room_floor(id), b.ground.room_floor(id)) and is_equal_approx(a.ground.raise_of(id), b.ground.raise_of(id)) \
-			and is_equal_approx(a.ground.ground_under(id), b.ground.ground_under(id)) \
-			and a.is_deck(id) == b.is_deck(id) and LandRead.deck_banks(a, id) == LandRead.deck_banks(b, id) \
-			and (not a.is_deck(id) or is_equal_approx(a.deck_water(id), b.deck_water(id)))
-		if not same:
-			differ.append("%s (%s %s floor %.2f / %s %s floor %.2f)" % [id, a.frame_of(id), a.cell_of(id), a.ground.room_floor(id),
-				b.frame_of(id), b.cell_of(id), b.ground.room_floor(id)])
-	print("  %d rooms picked over %d levels" % [picked.size(), levels.size()])
-	check(differ.is_empty(), "the %d rooms stand, rise and deck the same%s" % [picked.size(),
-		"" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 10))])
-
-static func same_transform(a: Transform3D, b: Transform3D, tolerance: float = 0.001) -> bool:
-	return a.origin.distance_to(b.origin) <= tolerance and a.basis.x.distance_to(b.basis.x) <= tolerance \
-		and a.basis.y.distance_to(b.basis.y) <= tolerance and a.basis.z.distance_to(b.basis.z) <= tolerance
+func check_baked_decks(map_path: String) -> void:
+	var baked: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not baked.error.is_empty():
+		return
+	var layout: MapLayout = baked.layout
+	var decks: Dictionary[String, bool] = {}
+	for id: String in baked.catalogue.rooms:
+		var deck: String = layout.ground.deck_over(id)
+		if deck.is_empty():
+			continue
+		var valid: bool = deck != id and layout.rooms.has(deck) and layout.has_ground_record(deck)
+		check(valid, "room %s names a distinct baked deck room (%s)" % [id, deck])
+		if valid:
+			decks[deck] = true
+	check(not decks.is_empty(), "the baked map exercises deck rows")
+	var banks: int = 0
+	for deck: String in decks:
+		for side: int in Grid.SIDES.size():
+			var abutting: Array = layout.ground.abutting(deck, side)
+			if abutting.is_empty():
+				continue
+			var neighbours: Array = layout.beside(deck, side)
+			for bank: String in abutting:
+				check(bank in neighbours and layout.has_ground_record(bank),
+					"deck %s has its baked bank %s across its %s side" % [deck, bank, Grid.SIDES[side]])
+				banks += 1
+	check(banks > 0, "the baked decks exercise bank rows")

@@ -843,10 +843,6 @@
 			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
-		"mume:9229105": {
-			"house_model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dark_Chapel here"
-		},
 		"mume:9249556": {
 			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"

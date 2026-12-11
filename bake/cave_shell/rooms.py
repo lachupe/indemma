@@ -102,28 +102,38 @@ def wall_art(path="data/props/murals.json"):
 
 
 @code_ran.memo()
-def _records_at(path):
+def _records_at(source):
     from bake.ways import way_records as records
-    return records.read(path) if os.path.exists(path) else None
+    if isinstance(source, tuple):
+        return records.shell_input(*source)
+    return records.read(source) if os.path.exists(source) else None
 
 
 @code_ran.memo()
-def _rows_at(path):
+def _rows_at(source):
     from bake.ways import way_records as records
-    doc = way_records(path)
+    doc = _records_at(source)
     return records.room_rows(doc) if doc is not None else None
 
 
-def way_records(edges_path):
-    """The way records (bake/ways/way_records.py) beside the edge table `edges_path` (the bake's folder), read once a run; None where there are none."""
+def records_source(edges_path, ways=None):
+    """Where a frame's way records come from: `ways` (given, world dir), the records the stages before the shell leave in the world dir
+    (bake/ways/way_records.py shell_input(), the shell's step); else the file beside the edge table `edges_path` (a finished folder's, for
+    the tools that read one)."""
+    if ways is not None:
+        return (ways[0] or None, os.path.abspath(ways[1]))
     from bake.ways import way_records as records
-    path = os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
-    return _records_at(path)
+    return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 
 
-def side_index(edges_path):
-    """The side rows of way_records(edges_path) by room (bake/ways/way_records.py room_rows()), made once a run; None where there are no records."""
-    return _rows_at(os.path.abspath(edges_path))
+def way_records(edges_path, ways=None):
+    """The way records of records_source(), read once a run; None where there are none."""
+    return _records_at(records_source(edges_path, ways))
+
+
+def side_index(edges_path, ways=None):
+    """The side rows of way_records() by room (bake/ways/way_records.py room_rows()), made once a run; None where there are no records."""
+    return _rows_at(records_source(edges_path, ways))
 
 
 def spot_ways(place, doc, hidden, index=None):
@@ -702,7 +712,7 @@ def place_voids(frame, rooms, names):
     return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
 
 
-def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json") -> Place:
+def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
     with open(pilot_path) as handle:
@@ -726,8 +736,8 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     place.voids = place_voids(frame, rooms, names)
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
     space.fill(place, names, pilot)
-    records = way_records(edges_path)
-    index = side_index(edges_path)
+    records = way_records(edges_path, ways)
+    index = side_index(edges_path, ways)
     if records is not None:
         set_crossings(rooms, records, index)
     joined = set()

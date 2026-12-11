@@ -328,6 +328,7 @@ OUTPUTS = {
     "side_land.json": ("bake", False),
     "cave_shell.bin": ("world", True),
     "play_zones_cave.json": ("bake", False),
+    "way_walls.json": ("bake", False),
     "side_pieces.bin": ("world", True),
     "side_ways.json.gz": ("world", False),
     "ground_owners.json.gz": ("world", False),

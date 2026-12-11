@@ -8,9 +8,9 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "52ac18f91b9d8950bfaaf72e71de433cd4689dcd4ce85068bb56369791cd058e",
+  "digest": "605f3f103ec399fe6e2f72dc56a036b423d76f096d76fabcd379e35f09c51625",
   "files": {
-   "bake/inputs/room_reading.py": "d1a38efb0936e34f1da91449ff32f9ab85256c97620167765faced57c528becd",
+   "bake/inputs/room_reading.py": "cab4eb583c98fa1ff9e2dd91000c767d4e16ffe87258c0c083a6edaf7df99015",
    "bake/inputs/sky.py": "18359e0dc1dbb55a1b79668f8777b2e28c5b0e5b2471b4ae7de7153db28c2503",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/world/readings/ancient-broken-road.jsonl.gz": "0c4cce5811542921a118ca35d8f59df64f7c49a070cae1506f49affe22f146b2",
