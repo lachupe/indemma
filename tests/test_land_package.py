@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -6,6 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
 REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh")
 STORE_PATHS = """import os, sys
 print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get(sys.argv[1], ""))
@@ -21,9 +23,9 @@ STUBS = {
     "tools/land.sh": STEP.format(name="land", body='[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
-    "bake/__init__.py": "",
-    "bake/count_bands.py": 'import sys\nprint("ok:   " + sys.argv[-1].split("=", 1)[1])\n',
 }
+BANDS = 'import sys\nprint("ok:   " + sys.argv[-1].split("=", 1)[1])\n'
+
 
 
 def git(cwd, *args):
@@ -44,6 +46,10 @@ class LandPackage(unittest.TestCase):
         self.put(self.home, "tools/store_paths.py", STORE_PATHS)
         for name, text in STUBS.items():
             self.put(self.home, name, text)
+        parts = NAMED.split(".")
+        for depth in range(1, len(parts)):
+            self.put(self.home, "/".join(parts[:depth]) + "/__init__.py", "")
+        self.put(self.home, "/".join(parts) + ".py", BANDS)
         self.put(self.home, ".gitignore", "__pycache__/\n")
         self.commit(self.home, "landing tools")
         git(self.home, "push", "-q", "origin", "main")
@@ -82,11 +88,11 @@ class LandPackage(unittest.TestCase):
     def moving_branch(self):
         work = self.tmp / "branch-move"
         git(self.home, "worktree", "add", "-q", "-b", "feat/move", str(work), "origin/main")
-        (work / "bake/tools").mkdir()
-        git(work, "mv", "bake/count_bands.py", "bake/tools/count_bands.py")
-        self.put(work, "bake/tools/__init__.py", "")
+        (work / "bake/moved").mkdir()
+        git(work, "mv", "/".join(NAMED.split(".")) + ".py", "bake/moved/count_bands.py")
+        self.put(work, "bake/moved/__init__.py", "")
         tool = work / "tools/land_package.sh"
-        tool.write_text(tool.read_text().replace("python3 -m bake.count_bands ", "python3 -m bake.tools.count_bands "))
+        tool.write_text(tool.read_text().replace(f"python3 -m {NAMED} ", "python3 -m bake.moved.count_bands "))
         self.put(work, "data/overlays/edit.json", "{}\n")
         self.commit(work, "move count_bands")
         git(work, "push", "-q", "origin", "feat/move")
