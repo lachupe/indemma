@@ -107,9 +107,9 @@ def machine(key, default=None):
 
 
 def scratch(create=True):
-    """Where temporary files go (SCRATCH; never /tmp, a RAM tmpfs here), the same as tools/machine.sh: its default is
-    there, not repeated here."""
-    where = machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
+    """Where temporary files go: BAKE_STEP_SCRATCH (a bake step's own tmp/, set by bake/step_folders.py), else SCRATCH
+    (never /tmp, a RAM tmpfs here), the same as tools/machine.sh: its default is there, not repeated here."""
+    where = os.environ.get('BAKE_STEP_SCRATCH') or machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
     if create: os.makedirs(where, exist_ok=True)
     return where
 

@@ -42,6 +42,8 @@ class Code(NamedTuple):
     rows: tuple = ()
     entry: str = ""
     always: str = ""
+    reads: tuple = ()
+    writes: tuple = ()
 
 
 GODOT_RUN = "run.sh"
