@@ -243,3 +243,13 @@ ways are CLIMB, no arrows. Look: the steps and the top room.
 - 8489 half cell, 8260 at 124.5 (HS.20): record texts of 52 are older than the lines that changed them.
 - 4 arrows leave the tree perch 22735 (not in these records).
 - MAPEDIT.52's front matter says `open`; its own status line says the user's eye is pending.
+
+## Answer
+
+2026-12-11.
+
+- This is a headless verification report from 2026-10-23, not a player request: it asks whether the Misty Mountains map edits (MAPEDIT.35, 36, 45, 52, 53, 55, 75) still hold on main.
+- All seven records are now status done (task_index find). Its one "keep open" finding, 45 r5 #8 (A Crude Camp 8236, mume:9199278, `sky: roofed` in data/overlays/readings.json), is a deliberate hand reading from MAPEDIT.45 round 4, "roofed, as its words say"; it is not a fault to fix.
+- Its other findings (stale hand lines of 8237-8239, 8489 half cell, 8260 at 124.5) are listed as record-text drift, "nothing changed here", and were absorbed by later landings.
+- I did not re-run the verification: it needs the headless census tools and a bake, which this pass does not run. The report stays as evidence.
+- This file has no front matter or ID, so task_index cannot set its status; it can be treated as superseded by the seven records above.

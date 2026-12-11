@@ -86,3 +86,14 @@ Model request: `building:silvan-talan-flet` (requested, P2; FEAT.170) in docs/mo
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. Waits on model: building:silvan-talan-flet (docs/model-requests.md).
+
+## Model plan (2026-12-11)
+
+- Thing: `building:silvan-talan-flet`
+- Classification: ALREADY-WANTED
+- Place: map room 1119 Up in a Tree (the Lhun Valley)
+- Culture: woodland (Silvan / Grey Elves of the Lhun valley; a natural tree you climb into)
+- Tone: quiet, high, leafy, safe
+- Existing models checked: request list row building:silvan-talan-flet (requested P2, MAPEDIT.195 and 211 named in it); installed building:mallorn-talan (a 6.5 m Mallorn deck) and houses_treehouse exist; not checked in keep/
+- Verdict: Row exists. Note: this room is a natural climbable tree, not a Lorien flet; check whether the installed mallorn talan or the treehouse fits before ordering.
+- Importance: P2

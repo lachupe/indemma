@@ -112,3 +112,11 @@ The user's words:
 > right now (before your changes) the temple is sitting in a valley and the hills around are at least too high. I think they are actuall the hills the temple stands on
 
 So: the hills round the temple's cell (325,-74) to its north (Withered Forest 5703, whose south side the bake raises 10 as "an almost vertical side of a hill rises before you"), north-east (Edge of the Forest 5719) and east (On the Ridge of Hills 5718) are the temple's own hill, not a ridge over it. The temple now stands on the hill of Among the Ruins 5705 at 8.4 (branch mapedit/east-temple-1210, a hand's ground room); the land round it must come down to that hill, never rise over the temple. Next: after that branch's bake, look from 5703 and 5718 and cap what still stands over the temple's level (the 5703 south face's rise of 10, LH.67).
+
+### Answer addendum 2026-12-11
+
+- An Answer dated 2026-12-11 above gives the user's reply: the hills north, north-east and east of the temple are the hills it stands on, not a ridge over it. This note adds only the next step.
+
+### Remaining task
+
+After the mapedit/east-temple-1210 bake, look from Withered Forest 5703 and On the Ridge of Hills 5718 and cap what still stands over the temple level (the 5703 south face's rise of 10, LH.67); confirm by picture.

@@ -82,3 +82,14 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Model plan (2026-12-11)
+
+- Thing: `none (a floor kind)`
+- Classification: NOT-A-MODEL
+- Place: map room 11582 Atop the Roof (Tharbad rooftops 11579-11584)
+- Culture: Dunedain / Tharbad (city of Men)
+- Tone: weathered, old, slate and shingle
+- Existing models checked: tools/readings_materials.py FLOORS has no roof surface kind; assets.py find roof; the pavement drawn now is cobble
+- Verdict: NOT-A-MODEL: a floor kind with a shingle or slate roof look is a texture and rule job (FEAT.174 floor textures), no 3D piece. For the coordinator: stays open as a floor-kind ticket.
+- Not a model request: no row; the ticket stays as it is.

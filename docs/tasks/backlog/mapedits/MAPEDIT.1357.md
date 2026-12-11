@@ -96,3 +96,16 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 102616 "Dining Hall of the Crown" (Fornost) is only where the request was made; the request is about the room-info "drawn details".
+- Today: the room card's Drawn/Missing/Read-not-drawn lines show only with the Developer menu on or in free travel (src/runtime/hud/room_notes_lines.gd). The Details window's "Drawn here" section is "Not a developer section" (RoomNotesLines.section, folded by default; docs/current/hud-and-input.md, Room details).
+- The prop tooltip dropped its provenance on 2026-12-03 and kept it for the room details (src/runtime/rooms/prop_tooltip.gd header), so the details are where the player met it.
+- Reply: the card lines are gated; the details section is not yet.
+
+### Remaining task
+
+Put RoomNotesLines.section() ("Drawn here") behind the developer switch in the room details window (src/runtime/hud/room_details_window.gd FOLDED_SECTIONS / room_notes_lines.gd), update docs/current/hud-and-input.md; keep Copy as JSON developer-only as now.

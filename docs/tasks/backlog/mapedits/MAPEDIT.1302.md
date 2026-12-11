@@ -136,3 +136,16 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1302.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:fireplace-ruined-broken`
+- Classification: NEW
+- Place: map room 9188 Ruined Cottage (the Northern Anduin Vale), north wall
+- Culture: Men of the North (Northmen of the Anduin vale, rural stone)
+- Tone: ruined, cold, abandoned, muted
+- Existing models checked: assets.py find fireplace, hearth: single_hearth_stone (whole), bmh_dwarven_fireplace (grand, dwarven, no fire), next_hut_hearth_fire_pit; none is broken; the user says twice it still has fire (acceptance 2026-12-01)
+- Verdict: No broken hearth model. New row written. The no-fire part is a rule (FIX.797 step 6: state broken draws no fire or glow), separate from the model.
+- Importance: P2
+
+Waits on model: prop:fireplace-ruined-broken

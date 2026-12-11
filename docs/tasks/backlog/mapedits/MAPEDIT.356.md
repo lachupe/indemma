@@ -100,3 +100,14 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/me1115b@79d20237a
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:hornet-nest-massive (installed, pack meshy-mapedits, looked at in stills: good)`
+- Classification: READY
+- Place: map room 121787 Within a Massive Hornet Nest (the Road to Tharbad), outside the instance
+- Culture: neutral (a giant natural nest)
+- Tone: grim, papery, buzzing, menacing
+- Existing models checked: request list row prop:hornet-nest-massive (installed, waiting for the coordinator to place it)
+- Verdict: READY: replace the hut icon by the nest model at the hand site; no new model.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

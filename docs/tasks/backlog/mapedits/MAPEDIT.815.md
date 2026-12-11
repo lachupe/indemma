@@ -130,3 +130,16 @@ the outside icon and we need sort of 'inside the trunk' outfit for the inside ro
 (docs/model-requests.md, no prompt yet; stand-in Tree_Trunk_Giant_Chamber between 12075 and 12076); the inside, bark walls round 109563 and
 109565 (no bark wall kit exists; Forest_Floor_Tile_Roots is the one fitting piece). The earth floor of 109563 (room_materials.gd) is landed.
 
+
+## Model plan (2026-12-11)
+
+- Thing: `building:tree-trunk-hull-through (stand-in: installed building:tree-trunk-giant-chamber, one opening)`
+- Classification: ALREADY-WANTED
+- Place: map room 109563 Inside the Tree Trunk (the Road to Tharbad), between At a Huge Tree 12075 and At the Edge of a Clearing 12076
+- Culture: woodland (an ancient living tree; neutral Eriador, Bree-land)
+- Tone: living, mossy, wholesome, quiet
+- Existing models checked: request list row building:tree-trunk-hull-through (requested, MAPEDIT.815 named in it); the giant chamber is installed, one opening; the verifier of 2026-11-16 saw no trunk and a paved floor
+- Verdict: Row exists. The bark wall kit inside is the chamber's own interior (living heartwood dome); no second row until the hull is placed.
+- Importance: P2
+
+Waits on model: building:tree-trunk-hull-through
