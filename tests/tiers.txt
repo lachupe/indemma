@@ -874,3 +874,4 @@ room_ladder_smoke map
 window_front_smoke fast
 transcript_mode_smoke fast
 arrow_way_smoke fast
+held_floor_land_smoke fast
