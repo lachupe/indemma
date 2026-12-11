@@ -134,7 +134,7 @@
 #list mood=wimpy, normal, aggressive, berserk
 #list cast=quick, fast, normal, careful, thorough
 #list alert=normal, paranoid
-#bind Ctrl+T=#cycle view
+#bind global:Ctrl+T=#cycle view
 #bind I=#window inventory
 #bind Shift+I=#window inventory
 #bind P=#window sheet
