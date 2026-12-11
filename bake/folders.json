@@ -1060,6 +1060,7 @@
   "layout": {
    "modules": [
     "bake.layout.baked_layout",
+    "bake.layout.decks",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
     "bake.layout.transform_layout"
