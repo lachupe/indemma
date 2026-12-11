@@ -1,11 +1,13 @@
 ---
 id: "FIX.1060"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "58d7667f66b3 2026-12-10"
+proven: "58d7667f66b3 2026-12-10 land_bake_alpha_smoke"
 ---
 
 # FIX.1060 — Mobile: the land's near bake passes land up to 4 off a byte and alpha 2-bit (A2B10G10R10 3D buffer)
@@ -44,11 +46,19 @@ Forward+ only).
 - Measured on the test machine 2026-12-10, feat/land-far-game @ 54c1ad001d (land_bake_alpha_smoke@mobile, tests
   folder indemma-tests-3331246 in storage): worst byte off (4, 4, 4, 47) in (r, g, b, a); Forward+ exact.
 
+- 2026-12-10, measured on the test machine (fix/1060-mobile-near-bytes, land_bake_alpha_smoke@mobile): every byte the near
+  codec writes (128 to 255 in r, g and b, alpha 1) lands exact on Mobile, worst off (0, 0, 0, 0); the (4, 4, 4, 47) is
+  the dark bytes below 128 and alpha, which the near passes never write (LAND_NEAR_FLOOR keeps every byte at 128 or
+  above; sRGB steps of the 10-bit linear buffer are coarse only near black). Mobile's near detail reads the right layer
+  ids; nothing changes in the game. The smoke now checks the near codec's range exact on every renderer, so a codec
+  change that writes below the floor turns it red.
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: on feat/land-far-game (PERF.62 piece A)
-Implemented: nothing yet (measured only).
-Validation: the measurement above.
-Next action: decide whether Mobile's near detail should stop reading the packed bytes, by a picture of near detail on Mobile.
+Commit: fix/1060-mobile-near-bytes
+Implemented: the guard (tests/land_bake_alpha_smoke.gd: the near codec's bytes exact on Forward+ and Mobile); no game change.
+Validation: tests/run_all.sh land_bake_alpha_smoke@mobile land_bake_alpha_smoke@forward_plus: 2 of 2 passed, near bytes
+worst off (0, 0, 0, 0) on both.
+Next action: none
 Blockers / unverified: none

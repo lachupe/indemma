@@ -1,11 +1,11 @@
 ---
 id: "PERF.15"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.343"]
-owner: "Bake reshaping"
+owner: "unassigned"
 stage: "gate"
 branch: "perf/15-land-placer"
 ---

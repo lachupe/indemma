@@ -167,6 +167,12 @@ class WhereTheWindowStands(MadeUpSides):
         self.piece("1")["edge_rooms"][2] = [["9"], ["8"]]
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, -4.0])
 
+    def test_a_portals_hand_front_stands_the_window_of_its_face_where_the_hand_put_the_mouth(self):
+        made = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})
+        self.assertEqual(made["faces"]["b"]["window"]["at"], [-8.0, 5.25])
+        self.assertEqual(made["faces"]["a"]["window"]["at"], [8.0, 5.333])
+        self.assertEqual(self.row(portal={"face": "b", "hand_front": {"along": -7.5}})["faces"]["b"]["window"]["at"], [-8.0, -5.25])
+
     def test_a_stretch_only_the_room_itself_stands_on_is_free(self):
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.piece("1")["edge_rooms"][2] = [["9"], ["1"]]
