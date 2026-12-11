@@ -34,6 +34,13 @@ quick_gate; the related smoke.
 - 2026-12-11, Bug Fixes session: filed from the user's request (intake).
 - 2026-12-11, worker read: the light does follow in every case. One owner, MapLighting.carry(), called every frame from map_explorer.gd with the figure's position; the Lantern omni is world-space, never re-parented, nothing else writes it. What differs at night is its strength: MapLighting.lantern_need() takes MUME's prompt light symbol alone (FIX.844 slice 2, the user's word 2026-12-03): `o` 0, `)` 0.25, `!` 1.0. A character with no light in a dark room (`o`) gets no pool by that rule; the moon gives a faint one (visible in the picture). "lib" may also mean the position tracking in the dark (FEAT.414). No code changed; the user's word is needed on which one.
 
+- 2026-12-11, the user's answer (asked what "lib" meant): "laptop fixed this, ask coordinator or the laptop directly." The laptop
+  channel holds it: the character stays behind as a "ghost" in partly lit rooms (MUME sends name and exits but no id or description,
+  canSee true), because indemma-libs mumesync Sync.cpp:116 rejected the right room (report <storage>/tmp/ghost-study/REPORT.md).
+  The picture's translucent blue figure is that ghost; the light was a misreading. Fixed by the laptop's two branches,
+  indemma-libs fix/dim-room-sync @ 13a5524 and mume3d fix/dim-room-sync-client @ f45c5a5b5b (facts row body.sync_room). This ticket
+  closes when they land.
+
 ## Handoff / resume
 
 Updated: 2026-12-11
