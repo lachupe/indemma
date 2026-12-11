@@ -10,7 +10,7 @@
 # The land step is bake/release.sh --out (a trial: every step replays from the piece store what did not move). It runs the found
 # refresh only when the branch changed a hand layer (below), never the store push, a census or a suite; the full checks stay with the landing package (or --verify, below).
 #
-#   --steps=LIST  what to bake: edges (the people and rooms layout steps, then the edge step, in the order bake/recipe.py inputs gives), sides (the python side
+#   --steps=LIST  what to bake: edges (the people and rooms layout steps, then the edge step, each in its step folder under OUT/steps by bake.step_folders try), sides (the python side
 #                 pass on it: sides.json and side_pieces.bin, about a minute), land (the whole trial bake, bake/release.sh --out
 #                 --no-verify, which includes edges and sides), play (the play zones alone, bake/play_zones.py: play_zones.json from
 #                 the hand's rows and the cave hook, a second; FEAT.268; land includes it). props is not previewable (it writes data/overlays): refused.
@@ -161,15 +161,10 @@ esac
 # --- the commands ----------------------------------------------------------------------------------------------------------
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
-cmd_people=() cmd_layout=() cmd_edges=()
-while IFS=$'\t' read -r tag title line; do
-  eval "words=($line)"
-  case "$tag" in
-    2p) cmd_people=("${words[@]}") ;;
-    3l) cmd_layout=("${words[@]}") ;;
-    3) cmd_edges=("${words[@]}") ;;
-  esac
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$out/inputs")
+step_folder() { printf '%s\n' python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
+mapfile -t cmd_people < <(step_folder 2p)
+mapfile -t cmd_layout < <(step_folder 3l)
+mapfile -t cmd_edges < <(step_folder 3)
 cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world)
 cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$root/data/world" --stage=world "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
@@ -307,7 +302,6 @@ if (( land || edges || sides || play )); then
   else
     link_world
     if (( edges )); then
-      mkdir -p "$out/inputs/no_land"
       run_step people "${cmd_people[@]}"; run_step layout "${cmd_layout[@]}"
       unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step side_bank "${cmd_side_bank[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then

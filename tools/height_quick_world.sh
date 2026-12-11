@@ -52,18 +52,14 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
 # stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
-logs=(reading_facts people bake_facts edges)
-number=0
-while IFS=$'\t' read -r _tag title line; do
-  eval "words=($line)"
-  "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
-    || { echo "height_quick_world: FAILED: $title ($work/${logs[$number]}.log)" >&2; exit 1; }
-  number=$(( number + 1 ))
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work" "--facts-out=$work/reading_facts.json")
+for tag in 2 2p 3l 3 4; do
+  python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work/step$tag.try.log" 2>&1 \
+    || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; exit 1; }
+done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
-mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/settle_input.json" \
-  "--census=$work/census_storyoff.json" "--readings=$work/reading_facts.json" "--people=$work/people.json" "--out=$work/world")
+mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/4/out/settle_input.json" \
+  "--census=$work/4/out/census_storyoff.json" "--readings=$work/2/out/reading_facts.json" "--people=$work/2p/out/people.json" "--out=$work/world")
 "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve
@@ -77,8 +73,10 @@ differ = [(round(d, 3), key) for d, key in differ if d > 0.001]
 print("height_quick_world: %d rooms, %d floors differ from the release's: %s" % (len(release), len(differ), differ[:10]))
 sys.exit(1 if len(differ) > 50 or (differ and differ[0][0] > 0.5) or len(quick) != len(release) else 0)
 EOF
-rm -f "$work/reading_facts.json" "$work/people.json"
-mv "$work/settle_input.json" "$work/census_storyoff.json" "$work"/*.log "$work/world/"
+cp "$work/4/out/settle_input.json" "$work/4/out/census_storyoff.json" "$work/world/"
+mv "$work"/*.log "$work/world/"
+chmod -R u+w "$work"
+find "$work" -mindepth 1 -maxdepth 1 ! -name world -exec rm -rf {} +
 rm -rf "$dir"
 mv "$work/world" "$dir"
 rmdir "$work" 2>/dev/null

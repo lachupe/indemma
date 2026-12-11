@@ -59,21 +59,17 @@ freeze() {
   arda="$(python3 tools/store_paths.py arda)"
   [[ -d "$arda/arda-dem" && -d "$arda/me-gis" ]] || { say "no Arda inputs at $arda" >&2; return 1; }
   work="$dir.work"
-  rm -rf "$work"; mkdir -p "$work"
+  chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"; mkdir -p "$work"
   began=$(date +%s)
   say "freezing the bake's inputs at $sha8 into $dir"
   cp -r "$map" "$work/$(basename "$map")"
-  # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
-  local -a logs=(reading_facts bake_facts edges) words
-  local number=0 _tag title line
-  while IFS=$'\t' read -r _tag title line; do
-    eval "words=($line)"
-    nice -n "$NICE" "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
-      || { say "FAILED: $title ($work/${logs[$number]}.log)" >&2; return 1; }
-    number=$(( number + 1 ))
-  done < <(python3 bake/recipe.py inputs "--map=$work/$(basename "$map")" "--work=$work" "--facts-out=$work/reading_facts.json")
+  local tag
+  for tag in 2 2p 3l 3 3r 4; do
+    nice -n "$NICE" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work/step$tag.try.log" 2>&1 \
+      || { say "FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; return 1; }
+  done
   echo "$arda" > "$work/arda.path"
-  ( cd "$work" && sha256sum "$(basename "$map")" reading_facts.json settle_input.json census_storyoff.json > SHA256SUMS )
+  ( cd "$work" && sha256sum "$(basename "$map")" 2/out/reading_facts.json 4/out/settle_input.json 4/out/census_storyoff.json > SHA256SUMS )
   cat > "$work/README.md" <<EOF
 # Frozen bake inputs $sha8
 
@@ -81,14 +77,13 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 ($(git log -1 --format=%s HEAD)). Used by \`bake/baseline.sh run|ref|check\` (docs/tasks/optimize/B0.md).
 
 - $(basename "$map"): a copy of $map (map.conf's map).
-- reading_facts.json: \`python3 -m bake.facts.transform_facts --map=<the map> --out=reading_facts.json\` (the piece store, ADR 0256).
-- settle_input.json and census_storyoff.json: \`INDEMMA_HEIGHTS=off ./run.sh --headless --no-header --script tools/found.gd -- --map=<the map> bake-input --out=bake_input.json --facts=settle_input.json --census=census_storyoff.json\` (the story off; one Godot start, BakeFacts).
+- 2/out/reading_facts.json, 4/out/settle_input.json and 4/out/census_storyoff.json: the step folders of bake.step_folders try 2, 2p, 3l, 3, 3r, 4 (each step's in/, out/, step.log; the story off for 4, one Godot start, BakeFacts).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
-- SHA256SUMS: the files above. Logs: *.log.
+- SHA256SUMS: the files above. Logs: step*.try.log and the step.log in each step folder.
 EOF
-  rm -rf "$dir"; mv "$work" "$dir"
+  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"
   echo "$sha8" > "$base/CURRENT"
   say "frozen in $(( $(date +%s) - began )) s: $dir"
 }
@@ -106,8 +101,8 @@ bake() {  # bake TIER OUT
   say "$tier bake of inputs-$id into $out/world (workers $workers, log $out/bake.log)"
   began=$(date +%s)
   local -a command
-  mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/settle_input.json" \
-    "--census=$inputs/census_storyoff.json" "--readings=$inputs/reading_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
+  mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/4/out/settle_input.json" \
+    "--census=$inputs/4/out/census_storyoff.json" "--readings=$inputs/2/out/reading_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))
