@@ -1,7 +1,7 @@
 ---
 id: "FIX.629"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -53,3 +53,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 4724.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: sweep: a1b34fb9d (2026-11-25) names it, nothing reopened; unstaged 12-02 without picture proof

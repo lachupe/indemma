@@ -1,7 +1,7 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Blockers / unverified: none
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 6919.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 4948e21686 FIX.926/924 one-face record; 49bc72a80d seed edits; rule itself unverified

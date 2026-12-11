@@ -1,10 +1,11 @@
 ---
 id: "FIX.499"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
+superseded_by: "FIX.798"
 owner: "unassigned"
 covered_by: "FIX.798"
 ---
@@ -53,3 +54,7 @@ Verdict c (failed verification, still open): Panel fix landed (ae3ecfe30: Drawn 
 This defect is one case of root-cause ticket FIX.798, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.798's proof must cover: when FIX.798 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it; covered by FIX.798); not re-verified by picture. Triage evidence: covered_by: FIX.798; verification 2026-11-15 failed at 117803; no fix commit

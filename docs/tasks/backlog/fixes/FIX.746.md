@@ -1,7 +1,7 @@
 ---
 id: "FIX.746"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -162,3 +162,7 @@ a house model is its own front with its own door (Settlements.turf_house(), MAPE
 gives its way no arch either. NEEDS BAKE (the edge table): preview bake edges,sides for 2427/2431, buildings_smoke ok
 (nearest piece 0.15 under a lid). Left, not failing the smoke: "Bake miss: room 87 side east" (87 End of the Worn Trail, the
 ornate archway east into the tower 758), a separate edge-table miss.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: slices 581316a522, 36ff915506 landed; 36-test list predates Dec rewrites; recheck map tier

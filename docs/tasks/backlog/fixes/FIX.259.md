@@ -1,7 +1,7 @@
 ---
 id: "FIX.259"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.259"
@@ -45,3 +45,7 @@ the clash code landed with FEAT.78 (`ops_clashes.gd` / `geometry_editor.gd`, 118
 branch; on main d24c24851 in a five-test gate it passed too. Like FIX.258 (body_scale), it fails only under a full, loaded
 gate: find the crash in that gate's log (storage/tmp on the desktop, step 8 session's gate) and fix the order or timing
 it depends on.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tests/mapedit_request_smoke.gd rewritten since (5d454a32eb baked layout); now tier fast

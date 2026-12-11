@@ -1,7 +1,7 @@
 ---
 id: "FIX.359"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -34,3 +34,7 @@ Implemented: none
 Validation: none
 Next action: make sea.py keep the three fields when it writes the mask
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: bake/sea.py rewritten as bake/land/sea.py: stage writes sea_mask.bin with classes_sha256, no rerun file

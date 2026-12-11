@@ -1,7 +1,7 @@
 ---
 id: "FIX.1020"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -63,3 +63,7 @@ Blockers / unverified: the suspected cause is the triage's reading, not proven
 Update 2026-12-10 (fix/flying-doors): on main 2da5f9ba54 the row 18525:north|18534:south is a 2.75 x 1.4 field gate in drystone (way_records.
 yard_gate(), landed): window 1.4 high, so neither leaf nor cover reaches the lid; 18534-s/n.png show nothing in the air. Likely the 4.05 was the
 pre-yard-gate leaf. Next: run buildings_smoke by name on the current bake and un-park it (not run here).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: ticket update 12-10: way_records.yard_gate landed, 18534 s/n show nothing; run buildings_smoke to unpark

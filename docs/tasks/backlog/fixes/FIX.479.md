@@ -1,7 +1,7 @@
 ---
 id: "FIX.479"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,7 @@ frame land's own storey faces (the 5 -> 1 and 1 -> 0 terraces round the castle),
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 3988.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: coded on feat/ridges-b (deck footprint spreads level, decks_over_dikes); awaiting preview; landing not confirmed

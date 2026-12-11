@@ -1,7 +1,7 @@
 ---
 id: "FIX.571"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -66,3 +66,7 @@ MAPEDIT.1135: flickering. Fixing the class should close them; check each room wh
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 105219.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: b5d85a693a props clear the floor; tests/prop_floor_clear_smoke.gd ratchet 0; 14 builders left

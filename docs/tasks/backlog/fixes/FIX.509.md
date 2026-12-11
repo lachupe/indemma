@@ -1,7 +1,7 @@
 ---
 id: "FIX.509"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -56,3 +56,7 @@ Implemented: bake/wade.py walked()/walk_area()/walked_beds(); planes_join calls 
 Validation: unit tests pass; simulation 21 -> 1; gate results in the hand-over.
 Next action: land in a package with a bake from planes; then `python3 tests/test_walk_depth_ratchet.py --lower-ratchet` (1).
 Blockers / unverified: no bake run; expected count from the simulation on the shipped world.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: branch fix/walk-depth-rest implemented bake/wade.py walked_beds; ratchet stays 21 until release bake proves 1

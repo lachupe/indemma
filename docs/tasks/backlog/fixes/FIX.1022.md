@@ -1,7 +1,7 @@
 ---
 id: "FIX.1022"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -73,3 +73,7 @@ Blockers / unverified: how many of the 154 lost ground ends come back is not mea
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 14975, 116235, 108025.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: af1811a5f0 (12-10) way up stands under the room above; tests/path_climbs_smoke.gd green; waits for bake

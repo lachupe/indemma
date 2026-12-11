@@ -1,7 +1,7 @@
 ---
 id: "FIX.443"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake/doors"
 renamed_from: []
@@ -39,3 +39,7 @@ Blockers / unverified: the runtime word tables for entrance model, furniture and
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: data/door_reads.json and DoorLook.read_of landed; iron_gate in bake/edges/door_look.gd:4; FIX.794 owns doors

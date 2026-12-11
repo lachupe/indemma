@@ -1,7 +1,7 @@
 ---
 id: "FIX.929"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -56,3 +56,7 @@ Blockers / unverified: the game side is unchanged (CaveMouth already draws NONE 
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 7268.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: f7f653fc93 and c46e4a1f70 on main (word none, rule test 9 passed); not yet seen in a picture

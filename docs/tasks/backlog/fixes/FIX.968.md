@@ -1,7 +1,7 @@
 ---
 id: "FIX.968"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -78,3 +78,7 @@ Validation on 9c186b2af7: height_invariants_smoke plates off 0 of 18592, floors 
 stepped_refloored 15, plates_refloored 127
 Next action: check the six reds of the map tier one by one on 9c186b2af7 (only the terrace one is shown here)
 Blockers / unverified: the other five reds not checked on this bake
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 8ee4064f39 (12-07) planes tile fix for the terrace red; five other reds unchecked; ticket text is from 12-06

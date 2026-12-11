@@ -1,7 +1,7 @@
 ---
 id: "FIX.444"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake/paint"
 renamed_from: []
@@ -41,3 +41,7 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): MAPEDIT.547 (13155 "
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: record tail: MAPEDIT.547 no longer a sink (12-01); cobbles/planks floor part unverified

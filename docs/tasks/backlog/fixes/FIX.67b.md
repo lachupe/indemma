@@ -1,7 +1,7 @@
 ---
 id: "FIX.67b"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.67b"
@@ -62,3 +62,7 @@ The following is dated source material; the triage above and current decisions/c
 ## Track C triage 2026-12-11
 
 Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: Dunland quarter moved 2026-10; only 14415->14416 one-cell jump left, no picture; none found since

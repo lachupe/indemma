@@ -1,7 +1,7 @@
 ---
 id: "FIX.44"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.44"
@@ -94,3 +94,7 @@ Capture rooms: 111413
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 2c4b988e9; BUT stage_note: verification 2026-11-26: failed, se
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: camp walls fixed; FIX.860 commits (404e139b18, e2ad110da6) touch vacated cells; 11-26 verification failed; 111413 unverified

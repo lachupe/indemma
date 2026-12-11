@@ -1,7 +1,7 @@
 ---
 id: "FIX.643"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -36,3 +36,7 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce under a renderer
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tests/map_smoke.gd reworked 57420542c8 (baked fixtures); renderer repro not rechecked

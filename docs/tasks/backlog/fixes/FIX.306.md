@@ -1,7 +1,7 @@
 ---
 id: "FIX.306"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tests"
 legacy_id: "FIX.306"
@@ -57,3 +57,7 @@ Validation: as above
 Next action: (a), the module splits
 Blockers / unverified: (b) is ARCH.11's decision
 Proposed TODO / changelog text: TEST.1: one Python runner in parallel for the gate and the tiers (gate Python step 166 s -> 69 s); tests picked by imports and written paths, not words
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tools/py_tests.sh exists (runner+PYTHON_JOBS landed); remaining (a) test splits unchecked

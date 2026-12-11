@@ -1,7 +1,7 @@
 ---
 id: "FIX.1021"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -57,3 +57,7 @@ Implemented: nothing
 Validation: none
 Next action: port the test to the baked readers
 Blockers / unverified: the suspected cause is the triage's reading, not proven
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: record: containers_smoke ported to baked looks on fix/after-bake-faults; un-park in tiers.txt left

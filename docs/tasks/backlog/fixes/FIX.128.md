@@ -1,7 +1,7 @@
 ---
 id: "FIX.128"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "assets"
 legacy_id: "FIX.128"
@@ -61,3 +61,7 @@ then re-measure lying trunk and grips (`weapon_assets_smoke` allowance 0.3); for
 thighs' outline with a Meshy-sized give. Then move `animation_floor_smoke` / `skin_binding_smoke` back onto Meshy
 player bodies (`floor_checks([...Meshy paths])`).
 Status then: open. Owner: night-occupants (diagnosis); unassigned for the fix.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tests/animation_floor_smoke.gd:22 checks Quaternius people; Meshy player bodies dropped from checks
