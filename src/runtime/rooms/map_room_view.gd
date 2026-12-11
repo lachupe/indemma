@@ -729,10 +729,8 @@ func _notification(what: int) -> void:
 func floor_drawn() -> bool:
 	if ground == null or not is_instance_valid(ground):
 		return false
-	var surface := ground.get_node_or_null(FLOOR_SURFACE) as Node3D
+	var surface := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
 	return surface != null and surface.is_visible_in_tree()
-
-const FLOOR_SURFACE: String = "TerrainSurface"
 
 func cell() -> Vector3i:
 	if ground_facts.has_cell():

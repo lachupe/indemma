@@ -6207,7 +6207,7 @@
    "owner": "bake/side_pieces/frame_land.py:inside_rock",
    "record": "data/world/frame_land.bin#frames (kind plane)",
    "readers": [
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "src/runtime/world/surround_field.gd",
     "src/runtime/world/frame_land.gd"
    ],
