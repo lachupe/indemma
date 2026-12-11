@@ -135,7 +135,7 @@
   "follow_share": 0.97,
   "blend_rooms": 6,
   "readings": {
-   "_comment": "TODO Y.1 option A: the room readings' heights (tools/transform_facts.py, data/world/reading_facts.json) in the first map-wide solve, world_bake.py reading_pass(). off: the bake as it was. stated: the stated quotes alone; soft: the implied ones too; areas: the same per MMapper area tag. A reading weighs weight / sigma^2 on its exit; every room is pulled to its first-solve height at anchor and moves at most cap. Measured on scratch bakes 2026-10-10 (storage/scratch-bake/2026-10-10-y1-first-solve/RESULT.md).",
+   "_comment": "TODO Y.1 option A: the room readings' heights (bake/facts/transform_facts.py, data/world/reading_facts.json) in the first map-wide solve, world_bake.py reading_pass(). off: the bake as it was. stated: the stated quotes alone; soft: the implied ones too; areas: the same per MMapper area tag. A reading weighs weight / sigma^2 on its exit; every room is pulled to its first-solve height at anchor and moves at most cap. Measured on scratch bakes 2026-10-10 (storage/scratch-bake/2026-10-10-y1-first-solve/RESULT.md).",
    "mode": "soft",
    "weight": 0.5,
    "anchor": 0.1,

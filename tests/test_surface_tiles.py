@@ -1,4 +1,4 @@
-"""The surface solve's tiles (tools/surface_bake.py build_constraints(), bake/surface_window.py tile_weight()): every point of
+"""The surface solve's tiles (tools/surface_bake.py build_constraints(), bake/surface/surface_window.py tile_weight()): every point of
 an object (a plate, a corridor) lies where the solved tiles' weights make 1, so solve_all() never fills a share of it from the old grid
 (FIX.316 SS-4: a tile's ramp reaches OVERLAP points into its core, but a neighbour was solved only within 24 points of an object).
 
@@ -12,8 +12,8 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import surface_bake as sb  # noqa: E402
-from bake.surface_window import tile_weight, window_of  # noqa: E402
+from bake.surface import surface_bake as sb  # noqa: E402
+from bake.surface.surface_window import tile_weight, window_of  # noqa: E402
 
 
 def room(i, x, y, f):

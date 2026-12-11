@@ -256,7 +256,7 @@ def stain_shape(f, px, py, floor):
     """(len(OVERLAYS), n) how much of each overlay's amount shows at plan points: never even, as paint is. Patches every STAIN_PATCH
     units; on a floor the dirt and the stains gather toward the walls and wear off along the walking lines and in the rooms' middles
     (field.clearance(): 0 there, 1 toward the walls), and the wet seeps out from the walls' feet; on a wall the patches alone, no dirt."""
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     patch = value_noise(px / STAIN_PATCH + 11.3, py / STAIN_PATCH + 4.7)
     fine = value_noise(px / (STAIN_PATCH * 0.37) + 2.1, py / (STAIN_PATCH * 0.37) + 7.9)
     spots = np.clip((0.65 * patch + 0.35 * fine - 0.38) * 3.0, 0.0, 1.0)     # stains in patches, bare between

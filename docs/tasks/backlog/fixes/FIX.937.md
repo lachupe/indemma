@@ -46,3 +46,18 @@ Implemented: nothing
 Validation: none
 Next action: F6 first: route the ~28 hand-built mume: keys through MapCatalogue.stable_key()/bake.keys, rekey the bare ids
 Blockers / unverified: none
+
+### Slice F4+F7
+
+- F4 records the last applied room-key transition in `data/world/rekey_state.json`. Equivalent exports leave a
+  completed transition alone, including swaps. A state record without a transition requires the operator to check
+  which keys the files use before explicitly applying the rewrite. The map-hash forbid catches the old export calls
+  even when the argument names only the old or new export.
+- F7 uses `bake/keys.py:require_map_lineage` for preflight, release, `land.sh --bake` and direct world bake invocations.
+  The existing anchor policy still permits maps with too few anchors to judge. The shell checks run before baking,
+  and the world entry checks before compiling land or refreshing the manifest.
+- Python unittest passed 105 tests in `test_map_rekey`, `test_room_key_stable`, `test_room_keys`, `test_preflight`,
+  `test_landing` and `test_tools_conventions`. The lineage tests use temporary maps and stubbed bake boundaries.
+  `python3 tools/task_index.py check` passed.
+- Changes are in `fix/937-f4-f7`. The worktree Git index is read-only, so the changes are uncommitted. A real bake,
+  landing and the full gate remain unverified.

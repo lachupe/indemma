@@ -47,9 +47,9 @@ import re
 import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake import mapxml, vocab  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import mapxml, vocab  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -311,11 +311,11 @@ def _aloft(rd):
 def load_sides(mm, sides_dir, map_path):
     """{room id: stored sides reading} for the rooms whose reading matches the room's current text."""
     import gzip
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     out = {}
     if not os.path.isdir(sides_dir):
         return out
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     rmm = rr.load(map_path)
     index = {k: i for i, k in pm.overlay_keys(mm).items()}
     for name in sorted(os.listdir(sides_dir)):
@@ -436,8 +436,8 @@ def load_props_layer(path):
 
 
 def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props_path=None):
-    from bake import pandora_match as pm
-    import terrain_facts as tf
+    from bake.inputs import pandora_match as pm
+    from bake.facts import terrain_facts as tf
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     features_hand = features_hand or os.path.join(ROOT, "data", "world", "features_hand.json")

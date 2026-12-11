@@ -1,5 +1,5 @@
 """Every script path the bake hands to a subprocess or to Godot exists on disk. ARCH.22b S2b moved tools/bake/ to bake/ and the Godot
-steps to bake/steps/; a path put together from parts (os.path.join(HERE, "bake", "paint_stage.py") with HERE = tools/) escaped the
+steps to bake/steps/; a path put together from parts (os.path.join(HERE, "bake", "paint", "paint_stage.py") with HERE = tools/) escaped the
 move script and failed 13 minutes into a bake. Read statically, so no bake runs:
   - in every tools/*.py and bake/*.py, each os.path.join(...) or `/` chain that evaluates (module-level anchors such as HERE, ROOT,
     PROJECT, TOOLS and __file__) to a .py/.sh/.gd path under the project;
@@ -16,10 +16,10 @@ from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 SCRIPT = (".py", ".sh", ".gd")
 PATH_IN_TEXT = re.compile(r"(?<![\w/.\-])((?:tools|bake|src|tests)/[\w/.\-]*\.(?:py|sh|gd))\b")
-RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
+RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/shared/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "bake/facts/terrain_facts.py")
 SHELLS = ("bake/release.sh", "bake/baseline.sh", "tools/props_bake.sh", "tools/found_refresh.sh", "tools/height_quick_world.sh")
 NOT_FILES = ("X.py", "NAME.", "X_smoke")   # placeholders in usage lines
 
@@ -38,7 +38,7 @@ def joined_scripts(path):
         tree = ast.parse(handle.read())
     space = {"os": os, "sys": sys, "Path": Path, "__file__": os.path.abspath(path)}
     for node in tree.body:
-        if isinstance(node, ast.ImportFrom) and node.module == "bake":
+        if isinstance(node, ast.ImportFrom) and node.module == "bake.shared":
             space.update({alias.asname or alias.name: store_paths for alias in node.names if alias.name == "paths"})
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             try:
@@ -77,11 +77,11 @@ class BakeScriptPaths(unittest.TestCase):
         missing = ["%s:%d builds %s" % (rel(f), line, rel(p)) for f in python_files() for line, p in joined_scripts(f) if not os.path.exists(p)]
         self.assertEqual(missing, [], "script paths built from parts that name no file (moved by the folder split?)")
 
-    def test_a_missing_join_is_seen(self):   # the checker itself: today's fault, tools/bake/paint_stage.py, is caught
+    def test_a_missing_join_is_seen(self):   # the checker itself: today's fault, tools/bake/paint/paint_stage.py, is caught
         scratch = os.path.join(ROOT, "tools", "planes_faces_stage.py")   # its in_a_process() joins its own path
         self.assertTrue(joined_scripts(scratch), "no join in planes_faces_stage.py evaluates to a script: the checker reads nothing")
-        self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "bake", "paint_stage.py")))
-        self.assertTrue(os.path.exists(os.path.join(ROOT, "bake", "paint_stage.py")))
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "bake", "paint", "paint_stage.py")))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "bake", "paint", "paint_stage.py")))
 
     def test_literal_script_paths_exist(self):
         missing = []
@@ -92,7 +92,7 @@ class BakeScriptPaths(unittest.TestCase):
         self.assertEqual(missing, [], "script paths in the bake's runners that name no file")
 
     def test_manifest_steps_exist(self):
-        from bake import manifest
+        from bake.shared import manifest
         missing = [s for scripts in manifest.GODOT_CODE.values() for s in scripts if not os.path.exists(os.path.join(ROOT, s))]
         for step, modules in manifest.CODE.items():
             for module in modules:

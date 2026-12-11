@@ -36,11 +36,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared.paths import ROOT as REPO_ROOT  # noqa: E402
+
+import gate_results  # noqa: E402
 import status_store  # noqa: E402
 import uid_check  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(REPO_ROOT)
 IMPORTABLE = ("assets/", "project.godot")
 IMPORTABLE_SUFFIXES = (".import", ".glb", ".gltf", ".png", ".jpg", ".ogg", ".wav", ".ttf", ".fbx", ".obj")
 
@@ -135,42 +138,15 @@ def check_import(root: Path) -> str | None:
     return None
 
 
-def tests_new_to_main(root: Path, names: list[str]) -> list[str]:
-    """FIX.728: the reds whose test file (tests/NAME.gd or tests/NAME.py; `tests.` and `@method` dropped) this branch has and
-    origin/main has not: a test the branch adds, which main has no result for and cannot share."""
-    def exists(ref: str, path: str) -> bool:
-        return run("git", "cat-file", "-e", f"{ref}:{path}", root=root).returncode == 0
-    if run("git", "rev-parse", "-q", "--verify", "origin/main", root=root).returncode != 0:
-        return []
-    new = []
-    for name in names:
-        base = name.split("@")[0].removeprefix("tests.").removesuffix(".py")
-        paths = [f"tests/{base}.gd", f"tests/{base}.py"]
-        if any(exists("HEAD", p) for p in paths) and not any(exists("origin/main", p) for p in paths):
-            new.append(name)
-    return new
-
-
 def check_gate(root: Path) -> tuple[str | None, dict]:
     head = git("rev-parse", "HEAD", root=root)
-    done = run(sys.executable, str(ROOT / "tools/gate_results.py"), "show", "--head=" + head, root=root)
-    if done.returncode != 0:
-        return f"no gate record for HEAD {head[:9]}: run tools/quick_gate.sh (--auto) on this commit", {}
-    record = json.loads(done.stdout)
-    if record.get("dirty"):
-        return "the gate for HEAD ran on a dirty tree: commit, then gate again", record
-    if record.get("status") != 0:
-        accept = run(sys.executable, str(ROOT / "tools/gate_results.py"), "accept", "--head=" + head, root=root)
-        if accept.returncode != 0:
-            return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}; {accept.stdout.strip()}", record
-    own = tests_new_to_main(root, record.get("reds", [])) if record.get("needs_bake") else []
-    record["own_reds"] = own
-    new_reds = [n for n in record.get("new_reds", []) if n not in own]
-    uncompared = [n for n in record.get("reds", []) if n not in own]
-    if new_reds or (uncompared and not record.get("main_known")):
-        why = ("not on main: " + ", ".join(new_reds)) if record.get("main_known") else \
-            "main's result is not stored, so they cannot be compared: " + ", ".join(uncompared)
-        return f"reds beyond main's: {why}", record
+    path = gate_results.record_path(head, root)
+    if not path.is_file():
+        return f"no gate record for HEAD {head[:9]}: run tools/quick_gate.sh on this commit", {}
+    record = json.loads(path.read_text())
+    ok, reasons = gate_results.accepted(record)
+    if not ok:
+        return f"the gate for HEAD did not pass: {'; '.join(reasons)}", record
     return None, record
 
 

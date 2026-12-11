@@ -26,7 +26,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 DEFAULT_CELLS = "134,203,-118,-49"
 
@@ -45,7 +45,6 @@ def child(run_dir, cells, out):
     """Run the stage over `cells` in the child and write the changed files' digests to `out`."""
     os.environ["BAKE_JOBS"] = "1"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    os.environ.pop("MUME_CONSTRAINTS_DIR", None)
     from tools import planes_faces_stage
     run = json.load(open(os.path.join(run_dir, "run.json")))
     folders = {s["name"]: os.path.join(run_dir, s["folder"]) for s in run["snapshots"]}

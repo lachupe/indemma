@@ -1,4 +1,4 @@
-"""bake/tile_pieces.py: tiles solved again only where an input piece they read changed (FEAT.517, worker B2).
+"""bake/shared/tile_pieces.py: tiles solved again only where an input piece they read changed (FEAT.517, worker B2).
 
     python3 -m unittest tests.test_tile_pieces
 """
@@ -11,9 +11,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import store as store_mod  # noqa: E402
-from bake.store import WrongOwner  # noqa: E402
-from bake.tile_pieces import TileRecords, digest_of, window_digest  # noqa: E402
+from bake.shared import store as store_mod  # noqa: E402
+from bake.shared.store import WrongOwner  # noqa: E402
+from bake.shared.tile_pieces import TileRecords, digest_of, window_digest  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
 TILES = ["a", "b", "c"]

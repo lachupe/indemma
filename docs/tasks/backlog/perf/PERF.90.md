@@ -1,14 +1,12 @@
 ---
 id: "PERF.90"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "cd3972caa7de 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.90 — Heartbeat: MUME's socket and the core run on the link's own thread, the transcript is fed first in every frame; drawing never stops input or output
@@ -68,6 +66,10 @@ the user asks.
   "reading the socket on a thread: a new ticket if the figures ask for it"); this is that ticket, asked by the user.
 - Design: storage `perf/room-build-1210/DESIGN.md` (study `STUDY.md` beside it), section 3.
 - Session 1 of 3 (it is independent of PERF.88's files); 7-9 Opus hours.
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 

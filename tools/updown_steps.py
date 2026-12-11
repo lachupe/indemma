@@ -25,8 +25,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import exit_rule  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 WATER = vocab.terrain("water_and_under")
 COMPASS = ("north", "east", "south", "west")
@@ -39,7 +39,7 @@ def step_words():
 
 
 def descs_of(path):
-    from bake import mapxml
+    from bake.shared import mapxml
     return {r.id: r.desc.replace("\n", " ") for r in mapxml.rooms_of(path)}
 
 
@@ -112,7 +112,7 @@ def run(census_path, world, map_path, listing=20):
     meta = json.load(open(os.path.join(world, "world.json")))
     box = meta["box"]
     cs = meta["surface"]["cuts"]
-    from bake.world_io import read_raster
+    from bake.shared.world_io import read_raster
     cuts = read_raster(world, cs)
     table, default = step_words()
     descs = descs_of(map_path)

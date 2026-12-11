@@ -1,4 +1,4 @@
-"""bake/side_small.py (FEAT.210): a room of the world drawn smaller than its cell has its sides on its own rectangle, laid at its scale."""
+"""bake/side_pieces/side_small.py (FEAT.210): a room of the world drawn smaller than its cell has its sides on its own rectangle, laid at its scale."""
 # reads: world
 import random
 import types
@@ -6,13 +6,16 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
-from bake import side_pieces as sp
-from bake import side_checks as chk
-from bake import side_compose as sc
-from bake import side_kits as sk
-from bake import side_small as sm
-from bake import side_water as sw
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import gap_rule
+from bake.side_pieces import way_clear
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_small as sm
+from bake.planes import building_size
+from bake.side_pieces import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -50,22 +53,22 @@ class Below(unittest.TestCase):
 
 class Rect(unittest.TestCase):
     def test_a_small_room_stands_on_its_own_rectangle_and_the_room_across_on_the_cell_line_gives_way(self):
-        hut = cb.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])      # a hut in the middle of its cell
+        hut = pw.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])      # a hut in the middle of its cell
         field = {"x": 0, "y": 1, "z": 0}
         self.assertEqual(hut["rect"], (0.25, 0.25, 0.75, 0.75))
         e = {"a": "field", "b": "hut", "dir_a": "south", "dir_b": "north"}
-        p, q = cb.stretch_of({"field": field, "hut": hut}, e)
+        p, q = pw.stretch_of({"field": field, "hut": hut}, e)
         self.assertEqual((p, q), ((0.25, 0.75), (0.75, 0.75)))       # the hut's own side, not the cell's edge: the strip between is open ground
 
     def test_a_land_body_facing_a_small_room_stays_on_the_cell_line_at_full_size_and_a_built_course_does_not(self):
-        hut = cb.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])
+        hut = pw.drawn_at({"x": 0, "y": 0, "z": 0}, [-0.25, -0.25, 0.5, 0.5, 0, 0.5])
         rooms = {"wood": {"x": 0, "y": 1, "z": 0}, "hut": hut}
-        for body in cb.LINE_BODIES:          # the user, 2026-11-11: a forest, a ridge... is the land's, on the cell's line
+        for body in pw.LINE_BODIES:          # the user, 2026-11-11: a forest, a ridge... is the land's, on the cell's line
             e = {"a": "wood", "b": "hut", "dir_a": "south", "dir_b": "north", "coarse": body + ":0.1.0"}
-            self.assertEqual(cb.stretch_of(rooms, e), ((0, 1), (1, 1)), body)
+            self.assertEqual(pw.stretch_of(rooms, e), ((0, 1), (1, 1)), body)
             self.assertEqual(sm.scale_of({"scales": {"hut": 0.5}}, e), 1.0, body)
         built = {"a": "wood", "b": "hut", "dir_a": "south", "dir_b": "north", "coarse": "ruin:0.1.0"}
-        self.assertEqual(cb.stretch_of(rooms, built), ((0.25, 0.75), (0.75, 0.75)))     # a built run stands on the hut's own side
+        self.assertEqual(pw.stretch_of(rooms, built), ((0.25, 0.75), (0.75, 0.75)))     # a built run stands on the hut's own side
         self.assertEqual(sm.scale_of({"scales": {"hut": 0.5}}, built), 0.5)
 
     def test_a_table_without_the_scale_column_takes_the_square_root_of_the_area(self):
@@ -92,7 +95,7 @@ class Scaled(unittest.TestCase):
 
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
-        # 3.45): the planes hold the land at that floor, and the support surface (bake/support.py) is the land
+        # 3.45): the planes hold the land at that floor, and the support surface (bake/side_pieces/support.py) is the land
         g, s = side(), 0.25
         ground = Flat(z=6.0, k=0.05)
         gv = sm.virtual(sp, g, s)
@@ -217,7 +220,7 @@ def twin_map(terrain, kit):
     drawing): `a` with a way north into n, its twin `b` closed there (a house's kit wall, or the land's course)."""
     rooms = {"f": tk.room(0, 0), "n": tk.room(0, 1), "a": tk.room(0, 0, terrain), "b": tk.room(0, 0, terrain)}
     for r in ("a", "b"):
-        cb.drawn_at(rooms[r], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
+        pw.drawn_at(rooms[r], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
     way = {"a": "a", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "a:north|n:south", "exit_a": True, "exit_b": True,
            "closure_a": {"kind": "none"}, "discovery": {"secret": False}}
     edges = [tk.closed("f", "north", "n", "south")]
@@ -227,7 +230,7 @@ def twin_map(terrain, kit):
         edges.append(tk.closed("b", "north", kit_a=house, side_kit="dwarven", outside_kit="dwarven"))
     else:
         edges.append(tk.closed("b", "north", closure_a={"kind": "none"}))
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"], world["scales"] = {}, {"a": 0.5, "b": 0.5}
     return world, [way] + edges
 
@@ -255,8 +258,8 @@ class Ways(unittest.TestCase):
             self.assertTrue(small, terrain)
             ps = [p for v in result["pieces"].values() for p in v if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
             for key, w in small.items():
-                hits = chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], ground.at, w["cx"], w["cy"],
-                                         w["ax"], w["ay"], w["hw"], w["hl"], chk.CLEAR_H * sm.scale_of(world, by_key[key]))     # as clear as a full room's, at its scale
+                hits = way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], ground.at, w["cx"], w["cy"],
+                                         w["ax"], w["ay"], w["hw"], w["hl"], way_clear.CLEAR_H * sm.scale_of(world, by_key[key]))     # as clear as a full room's, at its scale
                 self.assertEqual(len(hits), 0, (terrain, key, sorted({ps[i].kind for i in hits})))     # ... and nothing of it in the way
             self.assertEqual(result["failures"]["T3"], [], terrain)
 
@@ -291,7 +294,7 @@ class Ways(unittest.TestCase):
         mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]          # the side's own way, as clear as any (CLEAR_H)
         twin = {"cx": 4.0, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 0.6}
         self.assertTrue(sm.on_own(g, twin, mine))                                         # a twin's way as clear: the own doorway keeps it
-        self.assertFalse(sm.on_own(g, dict(twin, h=chk.CLEAR_H / 2), mine))               # a smaller room's lower way: kept in the ways (T3)
+        self.assertFalse(sm.on_own(g, dict(twin, h=way_clear.CLEAR_H / 2), mine))               # a smaller room's lower way: kept in the ways (T3)
 
 
 
@@ -304,7 +307,7 @@ class LegendHouse(unittest.TestCase):
             "home": {"face": "b", "doorway": False, "house": "model"}}
 
     def face(self, k, home=None):
-        from bake import side_portals as spo
+        from bake.side_pieces import side_portals as spo
         e = dict(self.EDGE, home=home if home is not None else self.EDGE["home"])
         return spo.one_face(e, k)
 
@@ -321,7 +324,7 @@ class LegendHouse(unittest.TestCase):
 class ModelReach(unittest.TestCase):
     """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26), by spans (Fable's houses review, 2026-12-02): a building model's
     room's side is the model's (held "model") only where the model's DRAWN footprint, after its fit scale, closes the line (its spans within
-    ACROSS, side_checks.holds_cover()); else the side is laid from its words, nothing over the model's spans."""
+    ACROSS, hold_proofs.holds_cover()); else the side is laid from its words, nothing over the model's spans."""
 
     SIZE = (7.9, 4.5, 7.39)      # a round house: held to a kit house's height, smaller than three rooms
 
@@ -329,7 +332,7 @@ class ModelReach(unittest.TestCase):
         return {"rooms": {r: {"rect": rect} for r, rect in rooms.items()}, "model_paths": paths}
 
     def line(self, rect, side):
-        from bake.side_pieces import Geo
+        from bake.side_pieces.side_pieces import Geo
         w, s, e, n = (v * 16.0 - 8.0 for v in rect)
         course = {"wave": 10.0, "swell": 20.0, "phase": 0.0, "amp": 0.0}
         ends = {"north": ((w, n), (e, n), (0.0, 1.0)), "south": ((w, s), (e, s), (0.0, -1.0)), "east": ((e, s), (e, n), (1.0, 0.0)),
@@ -337,12 +340,12 @@ class ModelReach(unittest.TestCase):
         return Geo("x", ends[0], ends[1], ends[2], -1.0, 1.0, course)
 
     def covered(self, boxes, rooms, room, side):
-        from bake import side_checks as chk
+        from bake.side_pieces import hold_proofs
         g = self.line(rooms[room], side)
-        return chk.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
+        return hold_proofs.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
 
     def test_a_round_house_in_the_middle_of_its_rooms_leaves_the_far_side_to_its_words(self):
-        sm._BOUNDS["res://round.glb"] = self.SIZE
+        building_size.BOUNDS["res://round.glb"] = self.SIZE
         rooms = {"hall": (0.0, 0.0, 1.0, 1.0), "store": (0.5, 1.0, 1.0, 2.0), "corral": (0.0, 1.0, 0.5, 2.0)}
         edges = [{"key": "hall:north|store:south", "a": "hall", "b": "store", "dir_a": "north", "dir_b": "south", "kind": "opening", "exit_a": True},
                  {"key": "corral:east|store:west", "a": "corral", "b": "store", "dir_a": "east", "dir_b": "west", "kind": "opening", "exit_a": True}]
@@ -362,7 +365,7 @@ class ModelReach(unittest.TestCase):
         self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
-        sm._BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)        # a hut that fills its cell (scale 2.0: 16 units)
+        building_size.BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}
         edges = [{"key": "a:north|b:south", "a": "a", "b": "b", "dir_a": "north", "dir_b": "south", "kind": "closed"}]
         boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
@@ -401,7 +404,7 @@ class UnderModel(unittest.TestCase):
         edges = [{"key": "r:south|o:north", "a": "r", "b": "o", "dir_a": "south", "kind": "drawn",
                   "portal": {"face": "a", "entrance_model": "guardpost", "space": "space:outpost"}},
                  {"key": "s:south|p:north", "a": "s", "b": "p", "dir_a": "south", "kind": "drawn",
-                  "portal": {"face": "a", "model": sm.MODEL_BUILT, "entrance_model": "cottage"}}]
+                  "portal": {"face": "a", "model": building_size.MODEL_BUILT, "entrance_model": "cottage"}}]
         over = sm.model_rooms({"scales": {"o": 0.4375, "p": 0.5}}, edges)
         self.assertEqual(over, {})
         for side in ("east", "south", "west"):
@@ -543,7 +546,7 @@ class InsideOnly(unittest.TestCase):
         self.assertEqual(head["model_unreached"], ["b:north|"])
 
     def test_inside_only_lists_only_sides_with_pieces(self):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]
         self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})
 
@@ -567,7 +570,7 @@ class MouthFace(unittest.TestCase):
         self.assertIsNone(sm.mouth_face({"key": "5:north|"}, {}))
 
     def test_the_spans_in_the_footprint_are_the_middle_only(self):
-        from bake.grid import CELL_UNITS, FINE
+        from bake.shared.grid import CELL_UNITS, FINE
         g = side(16.0)              # x 0..16 at y 0
         west, north = 0, 0
         # the footprint: fine points of the line from x = 5 to x = 11 (the mouth 6 units wide on a 16 unit side)
@@ -578,7 +581,7 @@ class MouthFace(unittest.TestCase):
         self.assertEqual(len(spans), 1)
         a, b = spans[0]
         self.assertTrue(3.5 <= a <= 6.5 and 9.5 <= b <= 12.5, spans)
-        self.assertGreaterEqual(g.L - (b - a), chk.GAP_MOST, "past the footprint the side keeps its line")
+        self.assertGreaterEqual(g.L - (b - a), gap_rule.GAP_MOST, "past the footprint the side keeps its line")
         self.assertEqual(sm.mouth_spans(g, set(), west, north), [])
 
 
@@ -588,7 +591,7 @@ class MouthHold(unittest.TestCase):
 
     @staticmethod
     def footprint(x0, x1):
-        from bake.grid import CELL_UNITS, FINE
+        from bake.shared.grid import CELL_UNITS, FINE
         return {(int(np.floor(0.5 * FINE)), int(np.floor((x / CELL_UNITS + 0.5) * FINE))) for x in np.arange(x0, x1, 0.05)}
 
     def test_a_knob_face_names_the_rock(self):
@@ -601,15 +604,15 @@ class MouthHold(unittest.TestCase):
         whole = {("8", "e"): self.footprint(-1.0, 17.0)}
         spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, whole, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
         self.assertEqual(length, g.L)
-        self.assertTrue(chk.holds_cover(spans, length))                   # the land covers the line: held
+        self.assertTrue(hold_proofs.holds_cover(spans, length))                   # the land covers the line: held
         part = {("8", "e"): self.footprint(2.0, 13.0)}      # the three marks (4, 8, 12) in it, 2 and 3 units of the line past it
         spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, part, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
-        self.assertFalse(chk.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
+        self.assertFalse(hold_proofs.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
         self.assertTrue(spans and spans[0][0] > 1.0 and spans[-1][1] <= 14.0, spans)      # on the land's fine grid (2 units)
 
     def test_a_mouth_hold_is_a_span_hold(self):
-        self.assertIn("mouth", chk.SPAN_HOLDERS)
-        self.assertNotIn(sm.KNOB, chk.SPAN_HOLDERS)
+        self.assertIn("mouth", hold_proofs.SPAN_HOLDERS)
+        self.assertNotIn(sm.KNOB, hold_proofs.SPAN_HOLDERS)
 
 
 class Front(unittest.TestCase):
@@ -642,9 +645,9 @@ class Front(unittest.TestCase):
     def test_nothing_closes_the_fronts_opening(self):
         def laid(look):
             rooms = {"f": tk.room(0, 0, "CITY"), "n": tk.room(0, 1, "CITY"), "m": tk.room(0, 0, "CITY")}
-            cb.drawn_at(rooms["m"], [-0.5, -0.5, 1.0, 1.0, 0, 1 / 3])
+            pw.drawn_at(rooms["m"], [-0.5, -0.5, 1.0, 1.0, 0, 1 / 3])
             edges = [self.edge(look), tk.closed("f", "north", "n", "south")]
-            world = cb.make_world(rooms)
+            world = pw.make_world(rooms)
             world["plates"], world["scales"] = {}, {"m": 1 / 3}
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}

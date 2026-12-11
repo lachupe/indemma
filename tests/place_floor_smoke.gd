@@ -12,7 +12,7 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 #   - the same rule holds inside an instance: a cavern is rock, while a named armoury keeps its built floor;
 #   - a roofed sky changes nothing;
 #   - a room whose walls are stated natural rock has a cavern's floor, a look only, bare where its words call it smooth (FIX.537).
-# The bake reads the same lists (bake/fine.py natural_places(); tests/test_held_over_drops.py holds them equal).
+# The bake reads the same lists (bake/land/fine.py natural_places(); tests/test_held_over_drops.py holds them equal).
 #
 #   ./run.sh --headless --script tests/place_floor_smoke.gd
 

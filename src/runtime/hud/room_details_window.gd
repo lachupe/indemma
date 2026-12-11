@@ -31,9 +31,6 @@ extends PanelContainer
 ## The window was dismissed by ×, Escape or its Details icon.
 signal closed
 
-## Above the HUD's ordinary popups (Hud.POPUP_LAYER = 4), including their top-level grips.
-const FOREGROUND_LAYER: int = 5
-
 ## Where the window stands from the card's right edge, and its least size.
 const GAP: float = 6.0
 const LEAST := Vector2(360.0, 160.0)

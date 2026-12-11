@@ -528,7 +528,7 @@ def reads_totals(rows, editing, order, lines_of, top):
 
 
 def sibling_folder(beside, name):
-    """<beside>/<name>, else the same checkout under its old name (bake/paths.py sibling_checkout(), without its import)."""
+    """<beside>/<name>, else the same checkout under its old name (bake/shared/paths.py sibling_checkout(), without its import)."""
     new, old = os.path.join(beside, name), os.path.join(beside, name.replace("indemma", "mume3d", 1))  # rename_repos: keep
     return old if not os.path.exists(new) and os.path.exists(old) else new
 

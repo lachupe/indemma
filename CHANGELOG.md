@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — Transcript mode (Ctrl+T, #mode transcript): a full-screen transcript for fights, the world not drawn under it
+
+## 2026-12-11 — The room you stand in now finishes first, walls, trees and props, before rooms further out; the land under you appears at once at the start instead of seconds later.
+
+## 2026-12-11 — On the Laptop and Minimum presets the game keeps fewer rooms built (at most 3 GB and 2 GB), so a laptop swaps less; the start holds a little less memory.
+
+## 2026-12-11 — Stairs and ladders up to a room drawn over part of the room below now stand under that room, and the way down above them stands at the top of the same flight.
+
+## 2026-12-11 — The far land is mipmapped: distant land no longer shimmers.
+
+## 2026-12-10 — The status board refreshes without moving the page or closing opened rows.
+
+## 2026-12-10 — The status board shows the seven groups of unfinished topics again.
+
 ## 2026-12-10 — A failed release bake is kept and resumes at its failed step
 
 (release.sh --resume=DIR [--from=TAG]; land_package.sh --resume continues
@@ -283,17 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — FIX.996 records the macOS settings that ran (Mobile, warm-up off, land detail off) and corrects earlier findings.
 
 ## 2026-12-07 — FIX.969 records why no stair showed in the pictures: hidden ways down with a cover, one possibly buried by the land.
-
-## 2026-12-07 — FIX.996 names the cause on the AMD Mac: a GPU timeout in the land bake's first draw.
-
-## 2026-12-07 — FIX.996 names the land shader as the cause on the AMD Mac: the Vulkan device is lost in the land bake and the AMD OpenGL driver aborts translating it.
-
-## 2026-12-07 — FIX.996 records that the macOS warm-up stops at 79 percent, the land shader suspected.
-
-## 2026-12-07 — FIX.996 notes memory exhaustion as the likelier cause of the macOS start-up crash.
-
-## 2026-12-07 — FIX.996 filed: the macOS release crash on a two-adapter Intel MacBook Pro.
-
-## 2026-12-07 — The notice and the readme name the author as Azazello.
-
-## 2026-12-07 — PERF.15 now holds one plan for making the land's and the floors' shaders small in play.

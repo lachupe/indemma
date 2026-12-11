@@ -26,7 +26,7 @@ import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -86,7 +86,7 @@ def claim_held(reason, detail, sr):
 
 def main(argv=None):
     import feature_catalogue as fc
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--keys", required=True)

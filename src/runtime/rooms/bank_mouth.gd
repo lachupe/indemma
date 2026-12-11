@@ -2,17 +2,17 @@ class_name BankMouth
 extends RefCounted
 # A cave entered by a way UP out of a river (FIX.636; the placement decided by Fable, 2026-11-25): its mouth stands on the river room's bank
 # side, never at the way's anchor in the stream, where the head of a stair or the rim of a shaft (FIX.518) stood as a dark box in the water
-# (12721 River Glanduin up 13237 Cave in the Cliff, 4745 Green River up 19029). The bake decides the side and the sill (bake/instance_rules.py
+# (12721 River Glanduin up 13237 Cave in the Cliff, 4745 Green River up 19029). The bake decides the side and the sill (bake/planes/instance_rules.py
 # bank_of(), mouth_seats.json `banks`; a world without the row is refused, bank_of()); the game draws the row: the knob, a rock with its dark
 # opening (CaveMouth.build_knob(), as FIX.635's mouth from water), at the bank's foot, in the water, raised by the sill on wet rock, with
 # footholds up to it; the room's own way up draws nothing in the stream (WayBuilder). No stair, rope or ladder. Where the bank side stands a
-# face over the sill (Fable's point 2, FIX.645) the land stage cuts the mouth's pocket into it at the sill (bake/mouth_land.py up_bank_mouths(),
+# face over the sill (Fable's point 2, FIX.645) the land stage cuts the mouth's pocket into it at the sill (bake/planes/mouth_land.py up_bank_mouths(),
 # the bake's word `pocket`): the inset opening there (CaveMouth.look_of(), ModelFooting.mouth_floor()), not this rock. Every way DOWN keeps FIX.518, and so does a way up from land or one a hand gave an icon. No word parsing here: the rules
 # (SpaceRules) gave the space its "cave" icon only where neither room's words name a stair.
 
 ## The bank way's key and the icon's meta: units the opening's sill stands over the waterline.
 const SILL: StringName = &"bank_sill"
-## mouth_seats.json's table of the bake's bank sides, by "room:up" (bake/mouth_water.py up_banks()).
+## mouth_seats.json's table of the bake's bank sides, by "room:up" (bake/water/mouth_water.py up_banks()).
 const BANKS: String = "banks"
 ## The meta of the knob's depth (build()): ModelFooting.bank_to_shore() keeps the bank out of all of it.
 const DEEP: StringName = &"bank_deep"

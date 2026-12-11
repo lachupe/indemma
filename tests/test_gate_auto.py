@@ -27,8 +27,8 @@ class Plan(unittest.TestCase):
         self.assertEqual(gate_auto.plan(["x.md", "assets/a.png"], picker=fake_picker)["kind"], "docs")
         self.assertEqual(gate_auto.plan(["tools/thing.py", "tests/test_x.py"], picker=fake_picker)["kind"], "tools")
         self.assertEqual(gate_auto.plan([], picker=fake_picker)["kind"], "none")
-        for path in ("bake/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes_faces.py",
-                     "bake/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
+        for path in ("bake/land/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes/planes_faces.py",
+                     "bake/water/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
                      "data/overlays/found.json",
                      "data/overlays/landmarks_hand.json"):      # FEAT.137 P3: its fall facts change the land
             chosen = gate_auto.plan([path], picker=fake_picker)
@@ -44,7 +44,7 @@ class Plan(unittest.TestCase):
     def test_no_plan_holds_a_trial_bake(self):
         with tempfile.TemporaryDirectory() as tmp:
             changed = Path(tmp, "changed.txt")
-            changed.write_text("bake/pits.py\nsrc/shared/map/map_overlay.gd\n")
+            changed.write_text("bake/land/pits.py\nsrc/shared/map/map_overlay.gd\n")
             done = subprocess.run([sys.executable, str(ROOT / "tools/gate_auto.py"), f"--files-from={changed}",
                                    f"--write={tmp}/auto"], capture_output=True, text=True, cwd=ROOT)
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -59,7 +59,7 @@ class Plan(unittest.TestCase):
     def test_code_picks_tests_and_a_mixed_change_takes_both(self):
         chosen = gate_auto.plan(["src/a.gd", "x.md"], picker=fake_picker)
         self.assertEqual((chosen["kind"], chosen["bake"], chosen["tests"]), ("code", False, ["alpha_smoke"]))
-        mixed = gate_auto.plan(["src/a.gd", "bake/pits.py"], picker=fake_picker)
+        mixed = gate_auto.plan(["src/a.gd", "bake/land/pits.py"], picker=fake_picker)
         self.assertEqual((mixed["kind"], mixed["bake"], mixed["tests"]), ("bake", True, ["alpha_smoke"]))
         self.assertTrue(all(isinstance(line, str) and line for line in mixed["why"]))
 
@@ -78,10 +78,10 @@ class Results(unittest.TestCase):
 
     def test_compare_splits_new_and_shared_reds(self):
         sha = "a" * 40
-        known, new, shared, _how, _changed = gate_results.compare(sha, "x_smoke 1 1s\n")
+        known, new, shared, _changed = gate_results.compare(sha, "x_smoke 1 1s\n")
         self.assertEqual((known, new, shared), (False, ["x_smoke"], []))
         gate_results.put_main(sha, "x_smoke 1 1s\ny_smoke 0 1s\nz_smoke 1 1s\n")
-        known, new, shared, _how, _changed = gate_results.compare(sha, "x_smoke 1 1s\ny_smoke 1 1s\nz_smoke 0 1s\n")
+        known, new, shared, _changed = gate_results.compare(sha, "x_smoke 1 1s\ny_smoke 1 1s\nz_smoke 0 1s\n")
         self.assertEqual((known, new, shared), (True, ["y_smoke"], ["x_smoke"]))
         stored = json.loads(gate_results.main_file(sha).read_text())
         self.assertEqual((stored["sha"], stored["reds"], stored["tests"]), (sha, ["x_smoke", "z_smoke"], 3))

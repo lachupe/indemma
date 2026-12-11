@@ -2,7 +2,9 @@ class_name GroundFieldFile
 extends RefCounted
 
 const MAGIC: String = "GFLD"
-const VERSION: int = 1
+const VERSION: int = 3
+const TILES_KEPT: int = 16
+const CORNERS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 const HEAD: int = 20
 const ENTRY: int = 20
 const PIXELS: Image.Format = Image.FORMAT_RGBA8
@@ -12,6 +14,8 @@ var pictures: int = 0
 var _handle: FileAccess
 var _where: Dictionary[Vector2i, PackedInt64Array] = {}
 var _lock := Mutex.new()
+var _held: Dictionary[Vector2i, Array] = {}
+var _held_lock := Mutex.new()
 
 static func open(folder: String, spec: Dictionary) -> GroundFieldFile:
 	var file := GroundFieldFile.new()
@@ -53,6 +57,9 @@ func read(path: String, spec: Dictionary) -> String:
 func has(at: Vector2i) -> bool:
 	return _where.has(at)
 
+func drawn_tile(at: Vector2i) -> Array[Image]:
+	return tile(at).slice(0, CoverCodecs.FIELD_PICTURES)
+
 func tile(at: Vector2i) -> Array[Image]:
 	var images: Array[Image] = []
 	if not _where.has(at):
@@ -70,3 +77,48 @@ func tile(at: Vector2i) -> Array[Image]:
 	for index: int in range(pictures):
 		images.append(Image.create_from_data(side, side, false, PIXELS, raw.slice(index * size, (index + 1) * size)))
 	return images
+
+func point(at: Vector2i) -> PackedByteArray:
+	var key := Vector2i(floori(float(at.x) / side), floori(float(at.y) / side))
+	_held_lock.lock()
+	if not _held.has(key):
+		if _held.size() >= TILES_KEPT:
+			_held.erase(_held.keys()[0])
+		var pictures: Array = []
+		for image: Image in tile(key):
+			pictures.append(image.get_data())
+		_held[key] = pictures
+	var held: Array = _held[key]
+	_held_lock.unlock()
+	if held.size() != CoverCodecs.FIELD_ALL_PICTURES:
+		return PackedByteArray()
+	var index: int = ((at.y - key.y * side) * side + (at.x - key.x * side)) * 4
+	var out := PackedByteArray()
+	for picture: PackedByteArray in held:
+		out.append_array(picture.slice(index, index + 4))
+	return out
+
+static func corners_of(p: Vector2) -> Array:
+	var at: Vector2 = (p - Vector2(GroundFieldWindow.CORNER, GroundFieldWindow.CORNER)) / GroundFieldWindow.UNIT
+	var n := Vector2i(floori(at.x), floori(at.y))
+	var f: Vector2 = at - Vector2(n)
+	var out: Array = []
+	for corner: Vector2i in CORNERS:
+		out.append([n + corner, (f.x if corner.x == 1 else 1.0 - f.x) * (f.y if corner.y == 1 else 1.0 - f.y)])
+	return out
+
+func pull_at(p: Vector2) -> Array:
+	var pull: float = 0.0
+	var kind: int = CoverCodecs.EDGE_OPEN
+	var most: float = 0.0
+	for one: Array in corners_of(p):
+		var w: float = one[1]
+		var bytes: PackedByteArray = point(one[0]) if w > 0.0 else PackedByteArray()
+		if bytes.is_empty():
+			continue
+		var here: float = bytes[CoverCodecs.FIELD_PULL_AT] / 255.0
+		pull += here * w
+		if here * w > most:
+			most = here * w
+			kind = bytes[CoverCodecs.FIELD_PULL_AT + 1]
+	return [pull, kind]

@@ -30,7 +30,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 PUBLIC_SCRIPT = os.path.join(ROOT, "src/runtime/launcher/launcher_release_key.gd")
 KEY_IN_KEEP = os.path.join("release-signing", "manifest-key.pem")

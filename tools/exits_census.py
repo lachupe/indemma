@@ -35,13 +35,13 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
-from bake import map_seed  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
 REPO = store_paths.ROOT
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import vocab_directions as ways  # noqa: E402
-from bake import mapxml, vocab  # noqa: E402
+from bake.shared import mapxml, vocab  # noqa: E402
 
 DIRS = list(ways.directions())
 OPP = ways.opposite()
@@ -183,7 +183,7 @@ def load_map(path):
 def load_reading_kinds(Indemma, map_path):
     """{room id: {dir: reading's exit kind}} via overlay keys (pandora_match.overlay_keys())."""
     sys.path.insert(0, os.path.join(Indemma, "tools"))
-    from bake import pandora_match as pm  # noqa: E402
+    from bake.inputs import pandora_match as pm  # noqa: E402
     mm = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mm)
     by_key = {k: str(i) for i, k in keys.items()}

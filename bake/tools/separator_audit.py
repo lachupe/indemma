@@ -13,10 +13,10 @@ import os
 import re
 import sys
 
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 ROOT = store_paths.ROOT
 
-from bake import lexicon
+from bake.shared import lexicon
 SEPARATOR = lexicon.separator()
 INDOOR = ("INDOORS", "CITY", "TUNNEL", "CAVERN", "UNDERWATER")
 LAND = {"cliff_face", "earth_bank", "bank", "ledge", "crevice", "gully", "ditch", "steep_hillside", "scree", "ridge", "rockfall", "stream_bed", "dune", "crag"}
@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
     parser.add_argument("--map", default=None)
     args = parser.parse_args()
-    from bake import mapxml
+    from bake.shared import mapxml
     rooms = mapxml.read_map(args.map or mapxml.default_map())
     with open(os.path.join(args.world, "sides.json"), encoding="utf-8") as handle:
         sides = json.load(handle)["sides"]

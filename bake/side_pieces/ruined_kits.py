@@ -1,0 +1,4 @@
+"""The kit a ruined or razed room wears instead of the whole one: the installed ruined variants, one rule with WallKitRule.STATE_KITS."""
+
+RUINED_KITS = {"dwarven": "dwarven_ruined", "elven": "elven_ruined", "elven_house": "elven_house_ruined", "numenorean": "numenorean_ruined",
+               "mannish": "mannish_ruined"}

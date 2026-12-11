@@ -7,7 +7,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import common  # noqa: E402
+from bake.shared import common  # noqa: E402
 
 
 class ClockTests(unittest.TestCase):
@@ -62,7 +62,7 @@ class ClockTests(unittest.TestCase):
 
 class StageClocksTests(unittest.TestCase):
     def test_parts_and_timed_print_the_clock_line(self):
-        from bake import stage_clocks
+        from bake.shared import stage_clocks
         ticks = iter([0.0, 2.0, 2.0, 5.0, 5.0, 6.0])
         said = []
         with mock.patch.object(stage_clocks.time, "monotonic", lambda: next(ticks)), mock.patch.object(stage_clocks, "cpu_seconds", lambda: 0.0):

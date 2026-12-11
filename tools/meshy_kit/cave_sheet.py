@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 CATALOGUE = os.path.join(paths.ROOT, "data/props/meshy_kits/cave-formations.json")
 CELL, ROW = 1024, 4

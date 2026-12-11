@@ -11,7 +11,7 @@ import json
 import os
 import sys
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 
 def main():
@@ -19,14 +19,15 @@ def main():
     parser.add_argument("--owner", required=True)
     parser.add_argument("--out", default="")
     args = parser.parse_args()
-    from bake import keys, paths as store_paths, room_floors, room_reading as rr
+    from bake.inputs import room_reading as rr
+    from bake.shared import keys, paths as store_paths
     from bake.cave_shell import rooms as R
     map_path = store_paths.map_path()
     edges = os.path.join(ROOT, "data", "world", "edges.json.gz")
     table, names = R.sources(edges, map_path)
     with open(os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
-    shell = {str(k): room.owner for k, (frame, room) in room_floors.owners(table, names, pilot).items()}
+    shell = {str(k): room.owner for k, (frame, room) in R.owners(table, names, pilot).items()}
     key_of = keys.overlay_keys(rr.load(map_path))
     with open(args.owner, encoding="utf-8") as handle:
         owner = json.load(handle)

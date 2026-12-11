@@ -1,4 +1,4 @@
-"""The game's binary files (bake/game_file.py, ADR 0310): Godot's Variant encoding with its native kinds, the row file and the one
+"""The game's binary files (bake/shared/game_file.py, ADR 0310): Godot's Variant encoding with its native kinds, the row file and the one
 decoder. The native kinds' bytes are the ones var_to_bytes() gives in Godot (tests/fixtures/world_pack/native_fixture.bin, written by
 tests/world_pack_twins_smoke.gd --fixture); what the decoder reads is what the encoder wrote."""
 from __future__ import annotations
@@ -15,7 +15,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import game_file as gf, game_rows, godot_variant  # noqa: E402
+from bake.shared import game_file as gf, game_rows, godot_variant  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 

@@ -1,6 +1,6 @@
 """A figure never stands in water over its knees where the client walks it (FIX.497): bake/tools/walk_depth.py counts the walked rooms whose
 middle or arrival spot lies over WADE_MOST under the shipped water, and tests/walk_depth_ratchet.json holds that count to a ceiling that
-may only fall (the pier 110713 alone once the release bake carries bake/wade.py walked_beds(), FIX.509). `--lower-ratchet` writes a lower count in.
+may only fall (the pier 110713 alone once the release bake carries bake/water/wade.py walked_beds(), FIX.509). `--lower-ratchet` writes a lower count in.
 The rule itself (a SHALLOW room's bed is never deeper than SHALLOW's channel; no walked spot deeper than that under the drawn sheet,
 whatever pass dug it) is tested on made-up grids. Reads data/world/."""
 # reads: world
@@ -16,8 +16,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 RATCHET = os.path.join(ROOT, 'tests', 'walk_depth_ratchet.json')
 WORLD = os.path.join(ROOT, 'data', 'world', 'water_sheet.bin')
-from bake import planes_faces as pf  # noqa: E402
-from bake import wade  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.water import wade  # noqa: E402
 
 
 def count_now():

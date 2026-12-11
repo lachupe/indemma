@@ -46,8 +46,6 @@ const FAMILIES: Dictionary = {
 ## How far from a room's middle its pieces lie, as a share of its half width: a round area a little past the sides'
 ## middles and short of the corners, so the cover's outline is neither the cell's square nor a straight line.
 const SPREAD: float = 1.05
-## How far over the ground a patch lies (it fades into the ground, and must not flicker with it), and a bit.
-const LIFT: float = 0.035
 ## How far from a room's floor the ground found under a piece may be and still be its ground (a bank, a slope);
 ## further, the piece is left out (a cliff's foot, another storey).
 const FLOOR_REACH: float = 1.6
@@ -251,7 +249,7 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 				basis = Basis(axis.normalized(), Vector3.UP.angle_to(up)) * basis
 		var stretch: float = lerpf(0.7, 1.3, hashed(id, n, 5))
 		var colour: Color = colours[int(hashed(id, n, 6) * colours.size()) % colours.size()]
-		var lift: float = LIFT * scale
+		var lift: float = SurfaceRank.offset(SurfaceRank.Layer.COVER) * scale
 		if patch:
 			basis = basis.scaled_local(Vector3(across * stretch, 1.0, across / stretch))
 			colour.a = float(spec["alpha"]) * lerpf(0.75, 1.0, hashed(id, n, 7))

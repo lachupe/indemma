@@ -21,8 +21,12 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import story, water_bake, water_falls, water_model  # noqa: E402
-from bake.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
+from bake.water import water_model
+from bake.water import water_bake
+from bake.land.bank_levels import bank_levels
+from bake.land import water_falls
+from bake.land import story  # noqa: E402
+from bake.water.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
 
 
 def room(x, y, name, exits=(), terrain="WATER"):
@@ -142,7 +146,7 @@ class Reaches(unittest.TestCase):
         reach_of = {"1": 0, "2": 0, "3": 1, "4": 1}
         water_falls.hand_fall_levels([("2", "3")], reaches, reach_of, LINKS, dict(FLOORS), {("2", "3"): 4.0}, rise=False)
         self.assertEqual([r["level"] for r in reaches], [10.0, 6.0], "the drop holds: nothing moves, the top is not raised")
-        reaches[0]["level"] = 9.0          # (water_bake.bank_levels() took the top down under its bank)
+        reaches[0]["level"] = 9.0          # (bank_levels() took the top down under its bank)
         water_falls.hand_fall_levels([("2", "3")], reaches, reach_of, LINKS, dict(FLOORS), {("2", "3"): 4.0}, rise=False)
         self.assertEqual([r["level"] for r in reaches], [9.0, 5.0])
 
@@ -181,10 +185,10 @@ class Reaches(unittest.TestCase):
         floors = {"1": 2.96, "2": 2.96}
         for held, want in ((set(), 1.97), ({"1"}, 2.96)):
             reaches = [{"level": 2.96, "rooms": ["1"]}, {"level": 2.96, "rooms": ["2"]}]
-            water_bake.bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, held)
+            bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, held)
             self.assertAlmostEqual(reaches[0]["level"], want, delta=water_bake.F16_STEP, msg="held %s" % sorted(held))
         reaches = [{"level": 2.96, "rooms": ["1"]}, {"level": 2.96, "rooms": ["2"]}]
-        water_bake.bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, {"2"})
+        bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, {"2"})
         self.assertAlmostEqual(reaches[0]["level"], 1.97, delta=water_bake.F16_STEP, msg="the free reach takes its bank")
         self.assertEqual(reaches[1]["level"], 2.96, "the held reach downstream is not let down with it")
 

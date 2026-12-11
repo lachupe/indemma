@@ -20,7 +20,7 @@ import os
 import random
 import re
 import sys
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 
 ROOT = store_paths.ROOT
 
@@ -47,7 +47,7 @@ def readings(rr, mm, index, out_dir):
 
 
 def main(argv=None):
-    from bake import room_reading as rr
+    from bake.inputs import room_reading as rr
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("ref")

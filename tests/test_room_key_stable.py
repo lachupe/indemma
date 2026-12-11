@@ -1,6 +1,6 @@
 """A hand line's room key outlives an edit of the map (FIX.915; fact `room.key`, docs/contracts/facts.json).
 
-The overlay's keys (MapCatalogue.stable_key(), mirrored by bake/keys.py overlay_keys()) were `local:<sha256 of the map file>:<map
+The overlay's keys (MapCatalogue.stable_key(), mirrored by bake/shared/keys.py overlay_keys()) were `local:<sha256 of the map file>:<map
 id>` for the rooms alike to another even in their neighbours' descriptions: any edit of the map file, a moved room or a re-export,
 changed the hash and silently turned every hand line on those rooms off (94 of them, the White Ship's among them); and `fp:`, a
 room's content, for the other rooms MUME gave no id. The user (2026-12-05): the server id is the key, and "For them we write down
@@ -35,7 +35,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from bake import keys, paths  # noqa: E402
+from bake.shared import keys, paths  # noqa: E402
 
 # A key by a map file's hash or a salt, as data held them before FIX.915.
 OLD_KEY = re.compile(r"(?<![0-9a-zA-Z_])local:(?:[0-9a-f]{8,}|[a-z]+):\d+")
@@ -51,7 +51,7 @@ MAKERS = ("bake/", "src/", "tools/")
 FP_FORM = re.compile(r"""['"]fp:|FINGERPRINT_PREFIX""")
 # No code makes an `mm:` key but its one maker and its mirror (fact room.key).
 MM_MAKER = re.compile(r"""LINEAGE_PREFIX\s*\+|['"]mm:['"]\s*[+%]|['"]mm:%|f['"]mm:\{""")
-MM_MAKERS = ("src/shared/map/map_catalogue.gd", "bake/keys.py", "tools/fix915_rekey.py")
+MM_MAKERS = ("src/shared/map/map_catalogue.gd", "bake/shared/keys.py", "tools/fix915_rekey.py")
 # `local:` is still the profile's key of a room MUME gave no id (`local:<map id>`, RoomKey.profile_id(), ProfileKnowledge, and
 # the probes that start in a room by it): a scheme of its own, kept until the profile's records move to `mm:` (a follow-up of
 # FIX.915: the players' profiles hold it). These files only; the list only shrinks. No other code reads `local:` as a key.
@@ -138,7 +138,7 @@ class NoHashKeys(unittest.TestCase):
             if LOCAL_FORM.search(text) and name not in KNOWN_LOCAL_PROFILE:
                 local.append(name)
         self.assertEqual(fp, [], "code reading `fp:` as a key form (FIX.915: gone)")
-        self.assertEqual(mm, [], "code making an mm: key itself: ask MapCatalogue.stable_key() or bake/keys.py overlay_keys()")
+        self.assertEqual(mm, [], "code making an mm: key itself: ask MapCatalogue.stable_key() or bake/shared/keys.py overlay_keys()")
         self.assertEqual(local, [], "code reading `local:` as a key outside the profile's scheme (KNOWN_LOCAL_PROFILE)")
 
     def test_the_maker_keys_alike_rooms_by_map_id(self):
@@ -154,13 +154,16 @@ class NoHashKeys(unittest.TestCase):
 # when FIX.915's key slice landed, by sha256 or sha1 (found.json, the readings layers, terrain_facts, relief, the readings' index,
 # world.json, ...): they only shrink (the per-entry stamps are the next slice, with Bake reshaping's stored answers). A new file
 # that names the map's hash fails here. data/store.json is the store's catalogue of its files, not a stamp: not scanned.
-MAP_HASH_IN_CODE = re.compile(r"source_hash|(file_hash|sha256_of|sha1_of|get_sha256)\([^)]*map")
+MAP_HASH_IN_CODE = re.compile(
+    r"""source_hash|(?:file_hash|sha256_of|sha1_of|get_sha256)\s*\([^)]*map"""
+    r"""|file_hash\s*\([^,()]+,\s*['"]sha(?:1|256)['"]"""
+)
 KNOWN_MAP_HASH_CODE = {
-    "bake/knowledge.py",
-    "bake/masonry.py",
-    "bake/pandora_match.py",
-    "bake/room_reading.py",
-    "bake/sky.py",
+    "bake/land/knowledge.py",
+    "bake/cave_shell/masonry.py",
+    "bake/inputs/pandora_match.py",
+    "bake/inputs/room_reading.py",
+    "bake/inputs/sky.py",
     "src/runtime/features/edit/mapedit_request.gd",
     "src/runtime/session/sync_map.gd",
     "src/shared/map/map_catalogue.gd",
@@ -175,7 +178,7 @@ KNOWN_MAP_HASH_CODE = {
     "tools/room_scout.py",
     "tools/special_places.py",
     "tools/terrain_facts.gd",
-    "tools/terrain_facts.py",
+    "bake/facts/terrain_facts.py",
     "tools/world_bake.py",
     "tools/zone_models.gd",
 }
@@ -192,8 +195,12 @@ NOT_A_STAMP = ("data/store.json",)
 
 
 class NoMapHash(unittest.TestCase):
+    def test_hashing_an_export_is_forbidden_even_without_map_in_the_argument(self):
+        for arg in ("args.old", "args.new"):
+            self.assertRegex(f'keys.file_hash({arg}, "sha256")', MAP_HASH_IN_CODE)
+
     def test_no_new_code_hashes_the_map(self):
-        found = {n for n in tracked(("src/", "bake/", "tools/")) if n.endswith((".py", ".gd", ".sh")) and n not in ALLOW
+        found = {n for n in tracked(MAKERS) if n.endswith((".py", ".gd", ".sh"))
                  and MAP_HASH_IN_CODE.search(read(n))}
         self.assertEqual(sorted(found - KNOWN_MAP_HASH_CODE), [], "code that names the map file's hash (FIX.915: never; stamp per entry)")
         gone = sorted(KNOWN_MAP_HASH_CODE - found)
@@ -203,7 +210,7 @@ class NoMapHash(unittest.TestCase):
         path = paths.map_path()
         if not os.path.exists(path):
             raise unittest.SkipTest("no map at %s" % path)
-        from bake.common import sha1_of
+        from bake.shared.common import sha1_of
         stamps = (keys.file_hash(path, "sha256"), sha1_of(path))
         found = {n for n in tracked(("data/",)) if n.endswith(STORES) and n not in NOT_A_STAMP
                  and any(stamp in read(n) for stamp in stamps)}
@@ -236,7 +243,7 @@ class StableOnTheMap(unittest.TestCase):
         path = paths.map_path()
         if not os.path.exists(path):
             raise unittest.SkipTest("no map at %s (tools/store.sh pull)" % path)
-        from bake.pandora_survey import load_mmapper
+        from bake.inputs.pandora_survey import load_mmapper
         cls.mm = load_mmapper(path)
         cls.resolve = staticmethod(keys.resolver(cls.mm))
         cls.layer_keys = set()

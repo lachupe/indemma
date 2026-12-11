@@ -18,8 +18,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import gem_study  # noqa: E402
-from bake import mapxml  # noqa: E402
-from bake.mapxml import MapExit, MapRoom  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
+from bake.shared.mapxml import MapExit, MapRoom  # noqa: E402
 
 
 def room(rid, name, x, y, exits=(), desc="Words.", contents="", terrain="FIELD", area="Town"):

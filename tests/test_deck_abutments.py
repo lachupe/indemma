@@ -10,7 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 
 
 class DeckAbutments(unittest.TestCase):
@@ -23,7 +23,7 @@ class DeckAbutments(unittest.TestCase):
         self.assertFalse(pf.decks_continue((0.0, 0.0, 1.0, 1.0), (0.0, 2.0, 1.0, 1.0)))
 
     def test_planes_region_skips_only_bridge_to_bridge(self):
-        text = open(os.path.join(os.path.dirname(__file__), "..", "bake", "planes_region.py"), encoding="utf-8").read()
+        text = open(os.path.join(os.path.dirname(__file__), "..", "bake", "planes", "planes_region.py"), encoding="utf-8").read()
         self.assertIn('klass.get(a) == "bridge" and klass.get(b) == "bridge" and pf.decks_continue(', text)
 
 

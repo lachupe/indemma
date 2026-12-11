@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.sides import boundary  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 from tests.test_edges_doors import PAIR, piece, world  # noqa: E402
 
 EAST, WEST = 2, 0

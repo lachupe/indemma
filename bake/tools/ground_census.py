@@ -25,19 +25,19 @@ import os
 
 import numpy as np
 
-from bake import vocab
-from bake.doorways import LINE_MOST, doorway_box, walk_points
+from bake.shared import vocab
+from bake.edges.doorways import LINE_MOST, doorway_box, walk_points
 from bake.needles import NEEDLE          # a needle: this much over all land two points round it (the one owner, bake/needles.py)
 
 ZONE = 4              # a cell peak is looked for within this many points of the cell (a tilted plane's corner runs over its side)
 PROM = 1.0          # a cell peak stands this much over every point of the ring round its cell (land held up from beyond is no peak)
-FAR = LINE_MOST       # an exit whose cores lie further apart (points between their boxes) is a long way: no straight walk (bake/doorways.py)
-UNIT_PT = 2.0       # world units between two fine points (bake/grid.py UNIT)
+FAR = LINE_MOST       # an exit whose cores lie further apart (points between their boxes) is a long way: no straight walk (bake/edges/doorways.py)
+UNIT_PT = 2.0       # world units between two fine points (bake/shared/grid.py UNIT)
 UNDER = 1.2         # a core point this much under its floor is a hollow (a step: bake.json heights.step_max is about this)
 RISE = 3.0          # land this much over both floors is a spike (a storey is about 2.4: no step between rooms climbs over both)
 ON_LAND = 0.3       # a room is on the land when its core's median lies within this of its floor (an upper storey's is not)
 CELL = 8            # fine points a cell (world.json height_fine points_per_cell)
-OPP = vocab.opposite(4, as_letters=True)        # {"n": "s", ...}: directions.json's (bake/vocab.py)
+OPP = vocab.opposite(4, as_letters=True)        # {"n": "s", ...}: directions.json's (bake/shared/vocab.py)
 LONG = vocab.letters(4)                         # {"north": "n", ...}
 
 
@@ -57,7 +57,7 @@ def rooms_on_land(fine, rooms):
 
 
 def walk_of(ca, cb):
-    """[(x, y)] the walk between two cores as the bake holds it: the doorway (bake/doorways.py doorway_box(), the rows or columns both
+    """[(x, y)] the walk between two cores as the bake holds it: the doorway (bake/edges/doorways.py doorway_box(), the rows or columns both
     cores share) where there is one, else the straight line from core to core (walk_points(): cores offset on both axes). One rule for
     the stage and the census."""
     box = doorway_box(ca, cb)
@@ -83,7 +83,7 @@ def on_land(fine, v):
 
 def level_exits(edges):
     """[(a, side letter, b)] each exit on the level between two rooms (edges.json `passage` level), one row a pair. A one-way RANDOM
-    or SPECIAL exit (`one_way_kind` random-or-special) has no fixed partner and is no walk on the land (bake/doorways.py NO_WALK)."""
+    or SPECIAL exit (`one_way_kind` random-or-special) has no fixed partner and is no walk on the land (bake/edges/doorways.py NO_WALK)."""
     out, seen = [], set()
     for e in edges:
         a, b = str(e.get("a")), str(e.get("b"))
@@ -258,7 +258,7 @@ def set_in_unmet(fine, rooms, statements, slack=0.5, walked=frozenset()):
     room as asked: the land half a cell beyond the side (the middle half of that line, its median; the points nearer are the face's own
     foot, which climbs from the floor) stands less than `by_at_least` (less `slack`) over the room's floor. A rule the hand stated, read
     on the land made, whichever stage was meant to make it. A side `walked` names (walked_sides(): an exit on the level) is no set-in
-    side: the walk decides the land there (exits decide passage; the story's set_in rows skip a plain walk too, bake/set_in.py)."""
+    side: the walk decides the land there (exits decide passage; the story's set_in rows skip a plain walk too, bake/land/set_in.py)."""
     out = []
     h, q = CELL // 2, CELL // 4
     cells = {k: c for c, ks in room_cells(rooms).items() for k in ks}
@@ -286,7 +286,7 @@ def set_in_unmet(fine, rooms, statements, slack=0.5, walked=frozenset()):
 
 def read_world(folder):
     """(fine, heights.json's rooms, level exits (level_exits()), portal sides) of a world folder."""
-    from bake.fineio import read_fine
+    from bake.shared.fineio import read_fine
     with open(os.path.join(folder, "world.json")) as handle:
         world = json.load(handle)
     spec = world["height_fine"]
@@ -316,7 +316,7 @@ def read_plates(folder):
 def read_wet(folder, fine):
     """Bool of the fine grid: the points under the water's sheet (bake/shape_checks.py water_surface()), or None without water files."""
     from bake import shape_checks as sc
-    from bake.world_io import as_folder
+    from bake.shared.world_io import as_folder
     try:
         f = fine.astype(np.float32)
         return sc.water_surface(as_folder(folder), f) > f + 0.05
@@ -325,8 +325,8 @@ def read_wet(folder, fine):
 
 
 def read_cuts(folder):
-    """cuts.bin of a world folder (rows x cols uint8, the fine grid's shape: bake/world_io.py read_raster()), or None when it has none."""
-    from bake.world_io import read_raster
+    """cuts.bin of a world folder (rows x cols uint8, the fine grid's shape: bake/shared/world_io.py read_raster()), or None when it has none."""
+    from bake.shared.world_io import read_raster
     with open(os.path.join(folder, "world.json")) as handle:
         spec = (json.load(handle).get("surface") or {}).get("cuts")
     if not spec or not os.path.exists(os.path.join(folder, spec["file"])):

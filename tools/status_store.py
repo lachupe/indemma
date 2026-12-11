@@ -10,6 +10,7 @@ import datetime
 import fcntl
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -20,6 +21,7 @@ PROJECT = ("indemma", "mume3d")
 STORE = "status"
 HOST = "github.com"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
+SESSION_FOLDERS = re.compile(r"^(?:mume|mume3d.*|indemma.*)$", re.I)
 
 
 def beside() -> Path:
@@ -65,6 +67,10 @@ def live(root) -> bool:
 def store_url(root=ROOT) -> str:
     url = origin(root)
     return url[: len(url) - len(project_of(url) + (".git" if url.endswith(".git") else ""))] + f"{PROJECT[0]}-{STORE}.git"
+
+
+def ours(folder: Path) -> bool:
+    return any(SESSION_FOLDERS.match(part) for part in Path(folder).parts)
 
 
 def machine() -> str:

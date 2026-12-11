@@ -47,7 +47,7 @@ in order, no other text."""
 
 def unique(map_path, out_path):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mapxml
+    from bake.shared import mapxml
     lines = collections.Counter()
     first = {}
     for room in mapxml.rooms_of(map_path):

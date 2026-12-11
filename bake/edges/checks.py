@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 
 from bake.edges import kinds, portals
-from bake.room_facts import presentation as p
-from bake.room_facts.catalogue import DIRECTIONS, SIDES
+from bake.room_rules.room_facts import presentation as p
+from bake.room_rules.room_facts.catalogue import DIRECTIONS, SIDES
 
 KINDS = (kinds.CLOSED, kinds.OPEN, kinds.OPENING, kinds.DRAWN, kinds.VERTICAL, kinds.VOID)
 SHOWN = 40

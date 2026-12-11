@@ -14,8 +14,9 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import native, surface_blades  # noqa: E402
-from bake.native_cache import status  # noqa: E402
+from bake.surface import surface_blades
+from bake.shared import native  # noqa: E402
+from bake.shared.native_cache import status  # noqa: E402
 
 THREADS = (1, 2, 3, 7)
 HAS_CXX = bool(os.environ.get("CXX") or shutil.which("g++") or shutil.which("c++"))

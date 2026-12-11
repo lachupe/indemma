@@ -116,3 +116,10 @@ Validation: none
 Next action: FIX.847 first (viewed texts shown at all); a live check of `news <n>` with the viewer external; then the
 spec section for MMapper.Board.List and the user's pick of the window's shape
 Blockers / unverified: none
+
+## The user, 2026-12-11: boards need the room
+
+> For the boards you have to be in the room with them
+
+The board entry in the picker exists only while the player stands in a room with a board (the room contents name it);
+News, Justice, mail and help are available anywhere.

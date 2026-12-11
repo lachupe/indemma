@@ -195,7 +195,7 @@ def plan_room(f, r):
 def rim_stones(f, r):
     """The stones on the rim of each opening the shell cuts in room `r`'s floor (ways.shaft_boxes()): just outside its outline
     (ways.opening_field() = RIM_OUT), none in the sector of the way's mouth, where one steps off."""
-    from bake import way_records
+    from bake.ways import way_records
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():

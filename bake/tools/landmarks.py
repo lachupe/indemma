@@ -1,5 +1,5 @@
-"""Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/hand_layers.py) measured on a
-baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
+"""Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/inputs/hand_layers.py) measured on a
+baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/land/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
 
   summit    the crown (the fine grid at the anchor) against the ring of points 0.75 < d <= radius cells round it
   above     floor(x) - floor(y) >= by          level   max - min of the floors within STORY_LEVEL_TOLERANCE
@@ -23,20 +23,20 @@ import sys
 
 import numpy as np
 
-from bake.grid import FINE
-from bake import water_model
-from bake.world_io import read_fine_grid, read_runs, runs_labels
+from bake.shared.grid import FINE
+from bake.water import water_model
+from bake.shared.world_io import read_fine_grid, read_runs, runs_labels
 
 SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the ring's highest point
 SHORT = 0.05                   # units: a fact is broken where the land is more than this short of it
 FLAT_PROMINENCE = 1.0          # units: under this a summit's mass is no hill at all
 CROWN_RING_INNER = 0.75        # cells: the ring starts here (the crown's own shoulder is not the ring)
-LEVEL_TOLERANCE = 0.3          # bake/story.py STORY_LEVEL_TOLERANCE (imported lazily by level_tolerance())
+LEVEL_TOLERANCE = 0.3          # bake/land/story.py STORY_LEVEL_TOLERANCE (imported lazily by level_tolerance())
 ORDER = ("missing", "wrong place", "too small", "flat", "unmeasured", "present")      # worst first; "n/a" is ignored
 
 
 def level_tolerance():
-    from bake.story import STORY_LEVEL_TOLERANCE
+    from bake.shared.story_levels import STORY_LEVEL_TOLERANCE
     return STORY_LEVEL_TOLERANCE
 
 
@@ -269,7 +269,8 @@ class World:
 
 def world_verdicts(folder, registry=None):
     """The report (module docstring of the spec): one row per landmark of the registry, each fact measured on `folder`."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
     entries = hand_layers.landmarks(registry)
     ctx = World(folder)
     rows = []
@@ -279,7 +280,7 @@ def world_verdicts(folder, registry=None):
             one = measure(fact, ctx)
             facts.append(dict(one, kind=fact["kind"]))
         rows.append({"id": entry["id"], "status": entry["status"], "verdict": landmark_verdict(facts), "facts": facts})
-    return {"schema": 1, "world": folder, "registry": registry or hand_layers.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
+    return {"schema": 1, "world": folder, "registry": registry or hand_layer_files.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
 
 
 def line(row):

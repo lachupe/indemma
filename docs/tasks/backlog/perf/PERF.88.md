@@ -1,14 +1,12 @@
 ---
 id: "PERF.88"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "97e3f33c669c 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.88 — Rooms build on a readiness ladder: shell, cover, props, full; one queue, an adaptive frame slice, built detached, no forced room a frame
@@ -58,6 +56,10 @@ forbid rows at 0; tools/quick_gate.sh; perf_tour before/after, plus one tour wit
   `REACH_SLICE_USEC`, `SKIRT_SLICE_USEC`, `KitLoad.SWAP_USEC`, the `plans = null` main-thread plan path in `make_room`,
   and `build_all_pending`'s second build path.
 - Takes over the room-building half of PERF.14. Session 2 of 3 (after PERF.90, before PERF.89); 14-16 Opus hours.
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 

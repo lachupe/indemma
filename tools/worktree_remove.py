@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
-from bake.paths import STORE_ENV, bake_store  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.paths import STORE_ENV, bake_store  # noqa: E402
 
 ROOT = Path(store_paths.ROOT)
 

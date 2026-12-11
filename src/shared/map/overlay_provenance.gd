@@ -37,7 +37,7 @@ const STAGES: Array[String] = ["terrain default", "region", "derived", "room"]
 const RULE_WHY: Dictionary[String, String] = {
 	"masonry": "resolve() rule: one owner, MasonryRule.of(): the readings, the uncut words, the complex's verdict and the cut rock (FIX.803)",
 	"hewn": "resolve() rule: masonry `hewn` is cut rock (WallKitRule.MASONRY_KITS)",
-	"culture": "resolve() rule: who built the room, PlacePeople alone (data/world/people.json, bake/folk.py)",
+	"culture": "resolve() rule: who built the room, PlacePeople alone (data/world/people.json, bake/inputs/folk.py)",
 	"dressing": "resolve() rule: one dressing per complex, the room's verdict and why (ComplexRule.verdict)",
 	"materials": "resolve() rule: a complex's room takes the complex's stone and paving, or the natural rock (ComplexRule.lay)",
 	"wall_kit": "resolve() rule: the wall kit from culture, state, masonry and roof (WallKitRule.kit_for)",

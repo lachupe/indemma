@@ -303,7 +303,7 @@ class PlainWindows(unittest.TestCase):
     (mesh.plain_widths(), way_records.set_shell_windows()): the side stage's guess is written over."""
 
     def test_a_plain_windows_width_is_the_shells_hollow(self):
-        from bake import way_records
+        from bake.ways import way_records
         p = cave(way_out=False)
         window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 0.0}
         p.plain = [("1:east|2:west", "a", "1", "east", window, "2"), ("1:east|2:west", "b", "2", "west", dict(window, at=[-8.0, 0.0]), "1")]
@@ -333,7 +333,7 @@ class PlainWindows(unittest.TestCase):
         self.assertEqual(mesh.plain_widths(StoreyField(p, 0), p, 0), {})
 
     def test_only_faces_with_nothing_in_them_are_plain(self):
-        from bake import way_records
+        from bake.ways import way_records
         faces = {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0], "width": 2.7}}}
         doc = {"sides": {"rows": {"k1": {"frame": {"kind": "kit_gate"}, "faces": faces}, "k2": {"leaf": {"kind": "boulder"}, "faces": faces},
                                   "k3": {"frame": {"kind": "none"}, "leaf": {"kind": "none"}, "faces": faces}}}}
@@ -420,7 +420,7 @@ class Crossings(unittest.TestCase):
         self.assertEqual(sorted(C.classify(p, 0, v)["way_uncut"]), ["1"])
 
     def test_the_shell_moves_a_window_onto_its_crossing(self):
-        from bake import way_records
+        from bake.ways import way_records
         doc = side_doc({"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, -4.0], "width": 2.0}},
                                                     "b": {"room": "2", "dir": "west", "window": {"at": [-8.0, 0.0], "width": 2.0}}}}})
         self.assertEqual(way_records.set_shell_crossings(doc, {("1", "east"): (8.0, 0.0), ("2", "west"): (-8.0, 0.0)}), 1)

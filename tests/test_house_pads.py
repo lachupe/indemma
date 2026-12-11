@@ -1,4 +1,4 @@
-"""FIX.668: a house model's pad is the land levelled under the model, in the land's own surface (bake/house_pads.py). Rules on made-up rooms:
+"""FIX.668: a house model's pad is the land levelled under the model, in the land's own surface (bake/surface/house_pads.py). Rules on made-up rooms:
   - the pad is the model's drawn footprint (MapRoof's fit: the rooms grown by a wall, the model scaled alike to cover them, no taller than a
     house) and a margin, never the room's square: a small model on a whole cell levels a model-sized pad;
   - a house is the edge table's house record (fact house.front): its rooms on the land, its model, its front; with no front the pad holds
@@ -17,8 +17,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 
-from bake import house_pads, side_small  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.planes import building_size, house_footprint
+from bake.surface import house_pads  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 
 CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 SIZE = (7.2, 5.52, 5.64)            # a small cabin (x, y, z), about Small_Cabin's
@@ -32,20 +33,20 @@ def exits(*pairs):
 
 class Footprint(unittest.TestCase):
     def test_small_model_on_a_big_cell(self):
-        (cx, cy), (hx, hy) = house_pads.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("north",))
+        (cx, cy), (hx, hy) = house_footprint.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("north",))
         self.assertAlmostEqual(cx, 4.0)
         self.assertAlmostEqual(cy, 4.0)
-        scale = side_small.HOUSE_TALLEST / SIZE[1]          # held to a house's height: smaller than the cell
+        scale = building_size.HOUSE_TALLEST / SIZE[1]          # held to a house's height: smaller than the cell
         self.assertAlmostEqual(hx, SIZE[0] * scale / 2.0, places=3)
         self.assertAlmostEqual(hy, SIZE[2] * scale / 2.0, places=3)
-        self.assertLess(hx + house_pads.MARGIN, 8.0, "the pad is the model's size, not the cell's")
+        self.assertLess(hx + house_footprint.MARGIN, 8.0, "the pad is the model's size, not the cell's")
 
     def test_front_turns_the_footprint(self):
-        _c, north = house_pads.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("north",))
-        _c, east = house_pads.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("east",))
+        _c, north = house_footprint.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("north",))
+        _c, east = house_footprint.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ("east",))
         self.assertAlmostEqual(north[0], east[1], places=3)
         self.assertAlmostEqual(north[1], east[0], places=3)
-        _c, both = house_pads.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ())
+        _c, both = house_footprint.footprint([(3.5, 3.5, 4.5, 4.5)], SIZE, ())
         self.assertAlmostEqual(both[0], max(north[0], east[0]), places=3, msg="an unknown front: the box holds both turns")
         self.assertAlmostEqual(both[1], max(north[1], east[1]), places=3)
 
@@ -59,11 +60,11 @@ class Rooms(unittest.TestCase):
         rows = house_pads.lay(rooms, plates, houses, {"1", "2", "3"}, size_of=lambda _path: SIZE)
         self.assertEqual([r["rooms"] for r in rows], [["1"], ["2"]], "one pad a record, its rooms on the land; 3 stands under no model")
         self.assertEqual(plates["3"]["kind"], "blob")
-        _c, north = house_pads.footprint([(0.5, 3.5, 1.5, 4.5)], SIZE, ("north",))
-        self.assertEqual(rows[0]["half"], [round(north[0] + house_pads.MARGIN, 3), round(north[1] + house_pads.MARGIN, 3)],
+        _c, north = house_footprint.footprint([(0.5, 3.5, 1.5, 4.5)], SIZE, ("north",))
+        self.assertEqual(rows[0]["half"], [round(north[0] + house_footprint.MARGIN, 3), round(north[1] + house_footprint.MARGIN, 3)],
                          "the record's front turns the pad")
-        _c, both = house_pads.footprint([(1.5, 3.5, 2.5, 4.5)], SIZE, ())
-        self.assertEqual(rows[1]["half"], [round(both[0] + house_pads.MARGIN, 3), round(both[1] + house_pads.MARGIN, 3)],
+        _c, both = house_footprint.footprint([(1.5, 3.5, 2.5, 4.5)], SIZE, ())
+        self.assertEqual(rows[1]["half"], [round(both[0] + house_footprint.MARGIN, 3), round(both[1] + house_footprint.MARGIN, 3)],
                          "no front: both turns")
 
     def test_land_terrain(self):
@@ -101,7 +102,7 @@ class Hilltop(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         cls.box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def room(i, x, y, f, ex, terrain="HILLS"):
@@ -112,6 +113,7 @@ class Hilltop(unittest.TestCase):
         inputs = sb.synthetic(cls.box, rooms, land=12.0)
         inputs["map"]["1"]["house_floor"] = True
         inputs["houses"] = [{"rooms": ["1"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]
+        inputs["house_sizes"] = {CABIN: building_size.model_size(CABIN)}
         cls.result = sb.build(inputs, "quick", 2, lambda m: None)
         cls.doc = cls.result["document"]
         cls.row = cls.doc["house_pads"]["list"][0]
@@ -131,8 +133,8 @@ class Hilltop(unittest.TestCase):
         hx, hy = self.row["half"]
         for fx in (-1.0, -0.5, 0.0, 0.5, 1.0):
             for fy in (-1.0, 0.0, 1.0):
-                x = 4.0 + fx * (hx - house_pads.MARGIN - 0.5) / 16.0
-                y = 4.0 + fy * (hy - house_pads.MARGIN - 0.5) / 16.0
+                x = 4.0 + fx * (hx - house_footprint.MARGIN - 0.5) / 16.0
+                y = 4.0 + fy * (hy - house_footprint.MARGIN - 0.5) / 16.0
                 self.assertAlmostEqual(self.at(x, y), 17.0, delta=0.05, msg="the land under the model is level at the floor")
 
     def test_rim_eases(self):
