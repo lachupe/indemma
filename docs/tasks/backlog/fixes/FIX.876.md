@@ -1,11 +1,12 @@
 ---
 id: "FIX.876"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "ADR 0273"
 ---
 
 # FIX.876 — gate_auto.py asks stale.py --decide instead of running release.sh --probe itself (one owner of the probe)
@@ -39,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: one tools-only branch
 Blockers / unverified: none
+
+## Superseded 2026-12-11 by ADR 0273
+
+bake/stale.py, state.json resume and the release probe were removed by 6826788b6d (ADR 0273): every release step replays from the piece store and bake/needs.py is the one NEEDS BAKE answer, so this resume/probe logic no longer exists. Closed 2026-12-11 in the Track C triage.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.140"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.140"
@@ -42,3 +42,7 @@ The following is dated source material; the triage above and current decisions/c
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 0d0aaf1d6 (2026-10-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Landed 0d0aaf1d6 (2026-10-12) with keeper_card_smoke; only a live check of keeper figures and clicks is left.

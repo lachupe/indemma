@@ -1,7 +1,7 @@
 ---
 id: "FIX.628"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -48,3 +48,7 @@ Blockers / unverified: <explicit, or none>
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: e2bd3dae9 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Landed e2bd3dae9 (2026-11-25), nothing reopened it; a picture of the model choice per place is left.

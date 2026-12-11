@@ -1,7 +1,7 @@
 ---
 id: "FIX.555"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/mouths"
 renamed_from: []
@@ -81,3 +81,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/mouth-hand-front-555
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Track C triage 2026-12-11
+
+1e8cfe0553 hand_front: bake and game seat the cave mouth there; 8c6c2bab55 landed to shots; a picture is left.

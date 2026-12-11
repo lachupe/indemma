@@ -1,7 +1,7 @@
 ---
 id: "FIX.1082"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ Implemented: MobDatabase.note_looked/looked_recently (7 days, kept in sources.ex
 Validation: collector_smoke week_checks (6 days, 8 days, restart, player examine); laptop quick_gate 4/4 smokes + 167 Python modules
 Next action: picture/live check that a mob is not re-examined within a week
 Blockers / unverified: none
+
+## Track C triage 2026-12-11
+
+Landed 390f8410c5 (Collector.mob_look_due, src collector.gd); only the picture check of repeated auto-examine is left.

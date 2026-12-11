@@ -1,7 +1,7 @@
 ---
 id: "FIX.938"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,7 @@ Implemented: the counter reads apply.log from the line this attempt starts at
 Validation: as above
 Next action: none
 Blockers / unverified: none
+
+## Closed 2026-12-11 (Track C triage)
+
+Verified in tools/land_package.sh:335-337: apply_from is the apply.log line count before this attempt's apply, and kept is counted from that line on, so a resume reports only its own kept lines.
