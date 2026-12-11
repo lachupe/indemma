@@ -108,6 +108,34 @@ class Record(Fixture):
         self.assertEqual(first, again)
         self.assertEqual(sorted(first), [self.pkg + "/deep.py", self.pkg + "/late.py", self.pkg + "/uses_late.py"])
 
+    def built(self, holder):
+        write(self.path("part"), "def part():\n    return 1\n")
+        write(self.path("build"), "from .part import part\n\n\ndef build_table():\n    return {'a': part() + 1}\n")
+        write(self.path("holder"), holder)
+        write(self.path("reader"), "from . import holder\n\n\ndef read():\n    return %s\n" % (
+            "holder.Holder.TABLE['a']" if "class" in holder else "holder.TABLE['a']"))
+
+    def check_built(self, holder):
+        self.built(holder)
+        with self.step():
+            reader = __import__(self.pkg + ".reader", fromlist=["read"])
+            self.assertEqual(reader.read(), 2)
+            first = code_ran.code()
+        with self.step():
+            reader.read()
+            again = code_ran.code()
+        self.assertEqual(first, again)
+        for name in ("build", "part", "holder", "reader"):
+            self.assertIn(self.pkg + "/%s.py" % name, first, name)
+        self.rewrite("part", "return 1", "return 5")
+        self.assertFalse(code_ran.unchanged(again, self.root))
+
+    def test_a_value_a_module_body_builds_counts_the_code_that_built_it_in_every_record(self):
+        self.check_built("from .build import build_table\n\nTABLE = build_table()\n")
+
+    def test_a_value_a_class_body_builds_counts_the_code_that_built_it_in_every_record(self):
+        self.check_built("from .build import build_table\n\n\nclass Holder:\n    TABLE = build_table()\n")
+
     def test_a_name_read_by_a_function_that_did_not_run_counts_nothing(self):
         write(self.path("two"), "from .tables import TABLE\n\n\ndef used():\n    return 1\n\n\ndef unused():\n    return TABLE['up']\n")
         two = __import__(self.pkg + ".two", fromlist=["used"])

@@ -531,8 +531,9 @@ def _bindings(tree, package):
 
 
 def _references(tree):
-    """(name, attributes, scope) of every name `tree` reads: scope None where the module's or a class's body reads it (import time), else the
-    (first line, name) of the innermost function or lambda that reads it, as its code object has them (co_firstlineno, co_name)."""
+    """(name, attributes, scope, called) of every name `tree` reads: scope None where the module's or a class's body reads it (import time), else
+    the (first line, name) of the innermost function or lambda that reads it, as its code object has them (co_firstlineno, co_name); called
+    when the name is called there (a call's function, a decorator)."""
     out = []
 
     def chain(node):
@@ -542,11 +543,11 @@ def _references(tree):
             node = node.value
         return (node.id, list(reversed(attrs))) if isinstance(node, ast.Name) else (None, None)
 
-    def visit(node, scope):
+    def visit(node, scope, called=False):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             decorators = getattr(node, "decorator_list", [])
             for d in decorators:
-                visit(d, scope)
+                visit(d, scope, True)
             visit(node.args, scope)
             if getattr(node, "returns", None) is not None:
                 visit(node.returns, scope)
@@ -555,13 +556,24 @@ def _references(tree):
             for child in body:
                 visit(child, inner)
             return
+        if isinstance(node, ast.ClassDef):
+            for d in node.decorator_list:
+                visit(d, scope, True)
+            for child in node.bases + node.keywords + node.body:
+                visit(child, scope)
+            return
+        if isinstance(node, ast.Call):
+            visit(node.func, scope, True)
+            for child in node.args + node.keywords:
+                visit(child, scope)
+            return
         if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
             name, attrs = chain(node)
             if name is not None:
-                out.append((name, attrs, scope))
+                out.append((name, attrs, scope, called))
                 return
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-            out.append((node.id, [], scope))
+            out.append((node.id, [], scope, called))
             return
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
@@ -591,18 +603,21 @@ def _parsed(path, module):
     return bindings, references
 
 
-def imported_owners(path, module, modules=None, ran=frozenset()):
-    """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule. `ran`: the
-    (first line, name) of the functions of `path` that ran. A name `path` imports from module X, or an attribute of an imported module X, counts
-    X when it is a value (a constant, a table, an object; not a function, a class or a module) that a function of `ran` reads or that the
-    module's body reads, and when it is a function or a class the module's body reads (it ran at import, before the record: its module, by
-    its __module__). A name read by a function that did not run, or bound by an import that did not run here, counts nothing. The rest is
+def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset()):
+    """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule, as
+    (owners, booted). `ran`: the (first line, name) of the functions of `path` that ran in the record; `boot`: those that ran at import (a
+    module's or a class's body called them, booted() below). A name `path` imports from module X, or an attribute of an imported module X (or
+    of a class), counts X when it is a value (a constant, a table, an object; not a function, a class or a module) that a function of `ran`
+    or of `boot` reads or that the module's body reads. A function or a class the module's body or a `boot` function reads was made before
+    the record: its module counts; one they call ran at import, and it is `booted` (_codes_of()), so the closure follows its body as import
+    time too. A name read by a function that did not run, or bound by an import that did not run here, counts nothing. The rest is
     code, recorded when it runs."""
     modules = _modules_by_file() if modules is None else modules
     bindings, references = _parsed(path, module)
-    owners = set()
-    for name, attrs, scope in references:
-        if scope is not None and scope not in ran:
+    owners, booted = set(), set()
+    for name, attrs, scope, called in references:
+        at_import = scope is None or scope in boot
+        if not at_import and scope not in ran:
             continue
         bound = bindings.get(name)
         if bound is None:
@@ -629,13 +644,27 @@ def imported_owners(path, module, modules=None, ran=frozenset()):
         if value is _MISSING or isinstance(value, types.ModuleType):
             continue
         if _is_code(value):
-            if scope is not None:
+            if not at_import:
                 continue
             owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
+            if called:
+                booted.update(_codes_of(value))
         target = getattr(owner, "__file__", None)
         if target:
             owners.add(_real(target))
-    return owners
+    return owners, booted
+
+
+def _codes_of(value):
+    """The code objects a call at import runs first: a function's own; a class's __new__, __init__ and __post_init__."""
+    if inspect.isclass(value):
+        return [code for name in ("__new__", "__init__", "__post_init__") for code in _codes_of_function(getattr(value, name, None))]
+    return _codes_of_function(value)
+
+
+def _codes_of_function(value):
+    code = getattr(inspect.unwrap(value), "__code__", None) if callable(value) else None
+    return [code] if isinstance(code, types.CodeType) else []
 
 
 _CLOSED = {}
@@ -665,17 +694,29 @@ def _close(files, root, codes=()):
     under = tuple(base + os.sep for base in root)
     modules = _modules_by_file()
     scopes = _scopes(codes)
+    boot = collections.defaultdict(set)
+    runner = runner_files()
     out = {_real(p) for p in files}
     queue = sorted(out)
     while queue:
         path = queue.pop()
         module = modules.get(path)
-        if module is None or not path.endswith(".py") or not os.path.isfile(path):
+        if module is None or path in runner or not path.endswith(".py") or not os.path.isfile(path):
             continue
-        for owner in imported_owners(path, module, modules, scopes.get(path, frozenset())):
+        owners, booted = imported_owners(path, module, modules, scopes.get(path, frozenset()), frozenset(boot[path]))
+        for owner in owners:
             if owner.startswith(under) and owner not in out:
                 out.add(owner)
                 queue.append(owner)
+        for code in booted:
+            if code.co_filename.startswith("<"):
+                continue
+            held = _real(code.co_filename)
+            scope = (code.co_firstlineno, code.co_name)
+            if held.startswith(under) and scope not in boot[held]:
+                boot[held].add(scope)
+                out.add(held)
+                queue.append(held)
     return out
 
 
