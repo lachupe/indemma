@@ -10,7 +10,7 @@
     "above": {"cell": [1, 0, 1]}
    },
    "meets": true,
-   "sizes": {"hall": [0.5, 1.0]},
+   "edges": {"hall": {"position_x": -0.25, "end_x": 0.25}},
    "unchanged": ["above"]
   },
   {
