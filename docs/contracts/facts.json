@@ -6723,10 +6723,22 @@
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/opening_dark.gd",
-    "src/runtime/world/cave_shell_draw.gd"
+    "src/runtime/world/cave_shell_draw.gd:dark_material",
+    "src/runtime/rooms/room_ceiling.gd:material_for",
+    "src/runtime/world/place_envelope.gd:canopy_material",
+    "src/runtime/world/surround_field.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "\\bUNSEEN_(DARK|FAINT|SHEET)\\b|CaveLight\\.UNSEEN\\b",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1431 (a ceiling lost in darkness drawn in RoomCeiling's own grey sheet and ribs; every lost ceiling reads CaveLight.lost_ceiling() and lost_veil())"
+    },
     {
      "pattern": "\\b(ROCK_BACKDROP|ROOFED_BACKDROP|VOID_BACKDROP)\\b",
      "paths": [
@@ -6740,9 +6752,10 @@
     }
    ],
    "guards": [
-    "tests/lighting_smoke.gd"
+    "tests/lighting_smoke.gd",
+    "tests/lost_ceiling_smoke.gd"
    ],
-   "drawn_check": "tests/lighting_smoke.gd (dark: the environment's background and haze under rock and under a roof, in and out of an instance and over a void, against the darkest rock under the fill; the sky's lights on OUTSIDE_LAYER under rock; an opening's material colours)",
+   "drawn_check": "tests/lost_ceiling_smoke.gd (a room's lost ceiling, its veil and the cave shell's dark sheet and a vast place's canopy are the one unshaded, unfogged dark no lighter than CaveLight.UNSEEN; what lit rock fades into is no lighter under the fill) and tests/lighting_smoke.gd (dark: the environment's background and haze under rock and under a roof, in and out of an instance and over a void, against the darkest rock under the fill; the sky's lights on OUTSIDE_LAYER under rock; an opening's material colours)",
    "ticket": "FIX.796",
    "state": "settled"
   },
@@ -8051,6 +8064,25 @@
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, exactly these on the world's land, leave no point cut with nothing drawn with their floors hidden or drawn)",
    "ticket": "FIX.998",
    "state": "settled"
+  },
+  {
+   "id": "roof.dome",
+   "sees": "a dome on a building's one roof over each room its own words call domed (\"covered with a low ornamented dome\", \"the domed roof of the hall\", \"Domed Chamber\": data/vocab/room_words.json dome_rule.DOME_WORDS) or a hand's `dome` flag says (true or false, the hand wins): a drum from the eaves to past the ridge and a low cap over it, centred on the room inside its own footprint, on the roof that covers that room only (MAPEDIT.1427, the Domed Chamber 103161)",
+   "stage": "bake (layout: the buildings' roof facts)",
+   "owner": "src/shared/map/dome_rule.gd:domed",
+   "record": "data/world/layout.var buildings.clusters[key].roof.domes (MapBuildings.roof_facts)",
+   "readers": [
+    "bake/rooms/map_buildings.gd:roof_facts",
+    "src/runtime/rooms/map_roof.gd:add_domes"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/roof_dome_smoke.gd"
+   ],
+   "drawn_check": "tests/roof_dome_smoke.gd (a domed room's roof carries a drum from the eaves and a dome springing over the ridge, inside the room's footprint; no dome on a roof with no domed room or over a room the roof does not cover; the words rule on sentences that name a dome elsewhere)",
+   "ticket": "MAPEDIT.1427",
+   "state": "open"
   },
   {
    "id": "guide.walk",

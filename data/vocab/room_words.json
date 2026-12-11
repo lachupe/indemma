@@ -1,4 +1,5 @@
 {
+	"dome_rule.DOME_WORDS": "\\b(?:domed (?:chamber|hall|roof|ceiling|room|temple|shrine)|(?:covered|crowned|roofed|topped|vaulted) (?:by|with) (?:a|an|the) (?:[a-z]+ ){0,2}dome|(?:ceiling|roof) (?:is|forms) (?:a|an|the) (?:[a-z]+ ){0,2}dome|(?:ceiling|roof) (?:is )?(?:[a-z]+ ){0,3}shaped like a dome|under (?:a|the) (?:[a-z]+ ){0,2}dome)\\b",
 	"map_roof.PAVILION_NAMES": "(?i)\\b(?:pavilions?|platforms?|balcon(?:y|ies)|gazebos?|pergolas?|arbou?rs?|bowers?)\\b",
 	"complex_rule.WORKED_WORDS": "(?i)\\b(?:hewn|hewed|hew|cut|carved|carve|chisel\\w*|worked|smooth\\w*|dressed|excavat\\w*|delv\\w*|dug|digging|masonry|paved|workmanship|(?:dwarven|dwarvish) (?:make|work|craft\\w*))\\b",
 	"complex_rule.NATURAL_WORDS": "(?i)\\b(?:natural (?:\\w+ )?(?:caves?|caverns?|tunnels?|passages?|fissures?|grottos?|chambers?|rock|formations?)|(?:is|are|seems?|appears?|looks?) (?:\\w+ )?natural|no signs? (?:that|of|indicating)[^.]*(?:dwar\\w+|mined|mining|worked)|nowhere[^.]*hint of dwar\\w+)\\b",

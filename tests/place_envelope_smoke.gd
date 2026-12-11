@@ -3,24 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The envelope of a vast place (TODO FEAT.29, phase 2; src/runtime/world/place_envelope.gd).
-#
-# On a made-up map: a field, and an instance entered north from it: a tunnel of two rooms, then a cavern of four rooms
-# in a 2x2 ring, all named Vast Cavern, under rock, each with an `envelope` of one place (a cavern reaching 40 past
-# its rooms, the north-west room's rubble at the far wall and boulders, the south-east room's red glow). Then:
-#   - the builder alone: no face of the apron over any room's rectangle, its colour at the reach no brighter than
-#     RoomCeiling.UNSEEN_DARK, the dressing under its cap; the surround's rock sunk within the reach and standing past it;
-#   - the schema's field `envelope`;
-#   - the user's second look (2026-10-16): no straight line in the dark (the canopy's fall wanders, the apron's quads
-#     split on either diagonal, the mouths' backs are ragged arches, the rock over a kept wall is ragged and dark);
-#   - in the explorer: the sides between the cavern's rooms open wide, the side toward the tunnel stays walled; one
-#     place with its four rooms, its apron, at most one light added, the dressing under its cap, the surround's rock
-#     at the reach; with Discovery mode on and one room of the cavern entered, the others stay walled and unbuilt.
-#
-#   ./run.sh --headless --script tests/place_envelope_smoke.gd
-#
-# No map is needed; a --map is ignored.
-
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -177,7 +159,7 @@ func check_builder() -> void:
 		if where.y > 0.0 and where.x >= where.y:
 			at_reach += 1
 			var colour: Color = colours[i]
-			if colour.r > RoomCeiling.UNSEEN_DARK.r + 0.001 or colour.g > RoomCeiling.UNSEEN_DARK.g + 0.001 or colour.b > RoomCeiling.UNSEEN_DARK.b + 0.001:
+			if colour.r > CaveLight.FADE.r + 0.001 or colour.g > CaveLight.FADE.g + 0.001 or colour.b > CaveLight.FADE.b + 0.001:
 				brighter += 1
 		if where.x < 1.0 and colours[i].r > 0.3:
 			near_bright = true
@@ -320,7 +302,7 @@ func check_brows() -> void:
 		top = maxf(top, point.y)
 		bright = maxf(bright, colours[i].r)
 		if point.y > PlaceEnvelope.CANOPY_TOP:
-			top_dark = top_dark and colours[i].r <= RoomCeiling.UNSEEN_DARK.r + 0.01
+			top_dark = top_dark and colours[i].r <= CaveLight.FADE.r + 0.01
 		if point.z > -15.0 and point.z < -1.0:
 			var lane: int = roundi(point.z)
 			feet[lane] = minf(feet.get(lane, INF), point.y)
@@ -331,7 +313,7 @@ func check_brows() -> void:
 		highest = maxf(highest, feet[lane])
 	check(lowest > 3.3 and highest < 4.5 and highest - lowest > 0.25,
 		"Its foot hangs ragged over the wall's top (4.05) along the side: %.2f to %.2f" % [lowest, highest])
-	check(top > PlaceEnvelope.CANOPY_TOP and top_dark and bright > RoomCeiling.UNSEEN_DARK.r + 0.05,
+	check(top > PlaceEnvelope.CANOPY_TOP and top_dark and bright > CaveLight.FADE.r + 0.05,
 		"rock-coloured at its foot, dark into the canopy: to %.1f, brightest %.2f" % [top, bright])
 	var ends: float = INF
 	for point: Vector3 in points:
