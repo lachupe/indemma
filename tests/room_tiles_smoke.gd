@@ -33,6 +33,8 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 static func kind_of(built: Dictionary) -> String:
+	if built["sink"] == null:
+		return ""
 	var batches: Array[Dictionary] = (built["sink"] as RoomSink).of_part(RoomSink.GROUND)
 	if batches.size() != 1:
 		return ""
