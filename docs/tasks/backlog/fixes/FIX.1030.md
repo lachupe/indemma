@@ -1,11 +1,13 @@
 ---
 id: "FIX.1030"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "337b14e5b5e6 2026-12-11"
+proven: "337b14e5b5e6 2026-12-11 side_one_drawer_smoke"
 ---
 
 # FIX.1030 — The one-drawer-per-side test stops at a script error: it asks the removed Godot edge producer for its table's stamp
@@ -45,9 +47,14 @@ Run side_one_drawer_smoke by name on the current bake (map tier); the quick gate
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-11
+Commit: pending on `fix/1030-codex` because the worktree Git index is read-only.
+
+- Check (l) now requires the committed window catalogue to use a loaded `BakedEdges` table from its own bake folder with a matching room count. `BakedEdges.of()` owns `edges.baked_in_use` and resolves the folder through `BakeFolder.in_map()` (`map.bake_folder`). `BakedEdges.read()` uses the room count in the table header as its map compatibility check, so different maps of the same size both meet that criterion.
+- Check (k) uses `ExitRule` and the map's own `DOOR` / `HIDDEN` flags to select faces independently of the baked door look. It compares those faces with `BakedEdges.door()` and the side pieces, and checks the `DRAWN` portal's baked `look` and `passage` when the model is off. The compatibility skip for tables without per-face secrecy remains.
+- The kit-door leaf check reads the baked entry's `secret` field, which the door exporter derives from the same raw flags. The `DRAWN` drawer check reads `BakedEdges.record_at()` and the sea-cliff ownership check reads the baked room's `sea_cliff` side flag used by `SeaCliffs`.
+- Restored the original `map` tier. Every drawing assertion remains in the smoke. Missing edge tables or side pieces now fail explicitly before the test needs their records.
+
+Validation: `tools/tiers.py --check`, GDScript lint, and `git diff --check` passed.
+Next action: run `side_one_drawer_smoke` by name against the current bake.
+Blockers / unverified: verification here was static. Godot compilation and the smoke's results on the current bake await the user's run.

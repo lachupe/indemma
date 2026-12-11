@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Play offline (TODO 11.10, docs/current/hud-and-input.md, "Start screen, login and characters"), synthetic: the world scene with no map, a link
-# that records being opened, and a profile store in memory with two profiles.
-#
-#   - Play offline lists the stored profiles as the account's characters are listed, the one played last selected;
-#   - a click selects, Play plays the selected profile, a double click plays at once; no link is opened, ever;
-#   - Back returns to the start window; New profile… opens the creation view, whose Cancel brings the list back and
-#     whose Create plays the new profile;
-#   - the list takes the world's keys while it stands.
-#
-#   ./run.sh --headless --script tests/offline_start_smoke.gd
-
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
 var failed: bool = false
@@ -38,10 +27,13 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle(5)
-	app.profiles = ProfileStoreScript.new("user://offline_start_smoke_nowhere", false)
-	var idwar: Dictionary = app.profiles.create({"name": "Idwar", "side": "free", "race": "man", "class": "warrior", "mode": "explorer"})
-	idwar["observed"] = {"name": "Idwar", "race": "Man", "subrace": "", "level": 7}
-	app.profiles.save_profile(idwar)
+	app.profiles = ProfileStoreScript.new(test_path("offline_start_profiles"), false)
+	app.profiles.create({"name": "Idwar", "side": "free", "race": "elf", "class": "warrior", "mode": "explorer"})
+	check(app.profiles_controller.before_account_play("Idwar", {"race": "elf", "class": "W", "level": 31}),
+		"an account row can play its existing profile")
+	app.profiles_controller.record_observed(app.profile, {"name": "idwar", "level": 32})
+	var wayfarer: Dictionary = app.profiles.create({"name": "Wayfarer", "class": "mage"})
+	app.profiles.set_field_now(wayfarer, "observed", {"name": "Lindir", "race": "Elf", "level": 12})
 	app.profiles.create({"name": "Woland", "side": "shadow", "race": "orc", "class": "warrior"})
 	var start: StartController = app.start_controller
 
@@ -51,27 +43,30 @@ func run() -> void:
 	await settle()
 	var list: OfflineScreen = start.offline_screen
 	check(list.visible and not start.screen.visible and start.phase == "offline_list", "Play offline lists the stored profiles")
-	check(list.row_panels.size() == 2 and list.row_panels.has("idwar") and list.row_panels.has("woland"), "one row each: %s" % [list.row_panels.keys()])
+	check(list.row_panels.size() == 3 and list.row_panels.has("idwar") and list.row_panels.has("woland") and list.row_panels.has("wayfarer"),
+		"one row per stored profile: %s" % [list.row_panels.keys()])
 	check(list.header_margin.visible and not list.empty_label.visible, "with profiles, the columns' header shows (FIX.776 O1)")
 	check(list.selected == "woland", "the one made (played) last is selected: '%s'" % list.selected)
-	var cells: Node = list.row_panels["idwar"].get_child(0)
-	check(cells.get_child_count() == 2 and (cells.get_child(0) as Label).text == "Idwar" and (cells.get_child(1) as Label).text == "On",
-		"a row has the character's name and Discovery, nothing else: %s" % [cells.get_child_count()])
+	var head := list.header_margin.get_child(0) as ListRow.Head
+	check((head.cells[0] as Label).text == "Name" and (head.cells[1] as Label).text == "Character", "the profile name and character facts have separate columns")
+	var cells: Array[Control] = list.row_panels["idwar"].cells()
+	check(cells.size() == 3 and (cells[0] as Label).text == "Idwar" and (cells[1] as Label).text == "Elf warrior, level 32" and (cells[2] as Label).text == "On",
+		"the Character cell shows the observed race, class and level without repeating the profile name")
+	check((list.row_panels["woland"].cells()[1] as Label).text.is_empty(), "a profile with only offline settings has an empty Character cell")
+	check((list.row_panels["wayfarer"].cells()[1] as Label).text == "Lindir · Elf, level 12", "an older observation can show a different name and partial facts")
 	list.select("idwar")
-	check(list.details.text.contains("level 7") and list.details.text.contains("last played"), "the selection's line has the level seen: %s" % list.details.text)
+	check(list.details.text.contains("level 32") and list.details.text.contains("last played"), "the selection's line has the level seen: %s" % list.details.text)
 	check(list.play_button.get_parent() == list.back_button.get_parent() and list.new_button.get_parent() != list.play_button.get_parent(),
 		"Back and Play together in the foot; Create profile… at the list's head")
 	list.select("woland")
 	check(app.profiles_controller.profile_open(), "the list takes the world's keys")
 
-	# -- Back --
 	list.back_button.pressed.emit()
 	await settle()
 	check(not list.visible and start.screen.visible and start.phase == "choose", "Back: the start window again")
 	start.screen.offline_button.pressed.emit()
 	await settle()
 
-	# -- New profile…, cancelled, then made --
 	list.new_button.pressed.emit()
 	await settle()
 	var creation: ProfileScreen = app.profile_screen
@@ -81,7 +76,6 @@ func run() -> void:
 	await settle()
 	check(not creation.visible and list.visible, "Cancel: the list again")
 
-	# -- Play --
 	await click(list, "idwar")
 	check(list.selected == "idwar" and list.play_button.text == "Play Idwar", "a click selects")
 	list.play_button.pressed.emit()
@@ -90,7 +84,6 @@ func run() -> void:
 	check(link.opened == 0, "and no link was opened")
 	check(not app.profiles_controller.profile_open(), "the world's keys are free again")
 
-	# -- A double click, and a profile made from the list --
 	start.phase = "choose"
 	start.screen.visible = true
 	start.screen.offline_button.pressed.emit()
