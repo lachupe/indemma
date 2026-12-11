@@ -467,6 +467,10 @@ func update_room_details(away_first: bool = false) -> void:
 		var words: Array = AwayWords.of(game_away)
 		show_card(str(words[0]), str(words[1]))
 		return
+	var told: Dictionary = mume_room()
+	if not told.is_empty():
+		show_mume_room(told)
+		return
 	if no_room:
 		show_card("", "")
 		return
@@ -555,6 +559,43 @@ func update_room_details(away_first: bool = false) -> void:
 	refresh_present()
 	update_status()
 
+func mume_room() -> Dictionary:
+	if body_view.body_placed() or body_view.peeking or not game_away.is_empty():
+		return {}
+	if not body_view.body_room.is_empty() and body_view.current != body_view.body_room:
+		return {}
+	return TypedRead.dict_of(readers.gmcp.last.get(Protocol.ROOM_INFO))
+
+func show_mume_room(told: Dictionary) -> void:
+	var order: Array = ["north", "east", "south", "west", "up", "down"]
+	var exits: Array[Dictionary] = []
+	var listed: Dictionary = TypedRead.dict_of(told.get("exits"))
+	for given: Variant in listed:
+		var direction: String = str(ExamineCapture.DIRECTIONS.get(str(given).to_lower(), str(given)))
+		var exit: Dictionary = TypedRead.dict_of(listed[given])
+		var words: PackedStringArray = []
+		var flags: Variant = exit.get("flags", [])
+		if flags is Array:
+			for flag: Variant in flags:
+				words.append(str(flag).to_lower())
+		var door_name: String = str(exit.get("name", "")) if exit.get("name") is String else ""
+		exits.append({"direction": direction, "door": "door" in words or not door_name.is_empty(),
+			"door_name": door_name, "flags": words, "open": not "closed" in words and ("door" in words or not door_name.is_empty())})
+	exits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return (order.find(a["direction"]) if a["direction"] in order else 99) < (order.find(b["direction"]) if b["direction"] in order else 99))
+	var server: int = MumeLink.id_number(told.get("id"))
+	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", str(server) if server >= 0 else "")
+	var kinds: PackedStringArray = []
+	for field: String in ["terrain", "area"]:
+		var said: String = str(told.get(field, "")) if told.get(field) is String else ""
+		if not said.is_empty():
+			kinds.append(said.capitalize() if field == "terrain" else said)
+	hud.info.show_flags(kinds)
+	hud.info.show_exits(exits)
+	main_menu.exit_entries = []
+	refresh_present()
+	update_status()
+
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
@@ -603,9 +644,9 @@ func room_flags(id: String) -> PackedStringArray:
 	return words
 
 func refresh_present() -> void:
-	if body_view.current.is_empty():
+	if body_view.current.is_empty() and mume_room().is_empty():
 		return
-	if body_view.current != body_view.body_room or not (navigator.body_observed() or not game_away.is_empty()):
+	if mume_room().is_empty() and (body_view.current != body_view.body_room or not (navigator.body_observed() or not game_away.is_empty())):
 		hud.info.show_present(PackedStringArray(), PackedStringArray(), false)
 		return
 	var people: Array[Dictionary] = []
