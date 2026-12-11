@@ -16,7 +16,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
   import rule (the record's Run.hand_up()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry
   (its parts' names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
-  Not the runner (bake/folders.json `runner`: manifest.py and the rest of the machinery, which shape no shift; no record holds it, ADR 0318).
+  Not the runner (bake/folders.json `runner`: manifest.py and the rest of the machinery, which shape no shift; no record holds it, ADR 0324).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
 its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store

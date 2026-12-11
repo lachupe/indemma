@@ -286,6 +286,14 @@ shrinks: an entry that no longer crosses fails the test until it is removed. Dyn
 fail. PERF.91 moves the modules into their folders slice by slice; until a slice runs, a folder is the module list in the
 declaration.
 
+**Code sets** (ADR 0324): a step's kept code set (bake/shared/code_ran.py, `<step>.code` in the store) holds the code that decides the step's
+output and nothing else. That is the functions that ran for it, and its callers on the stack when its record began. It also holds the
+modules whose values those functions read (the import rule). Code run under an import or under the **runner** does not count.
+`runner` in bake/folders.json lists the code that runs, records or stores a step (the store, the record, the declaration, input lists, paths).
+A set does not depend on what the process ran before. `python3 -m bake.tools.code_sets --check` holds each set within its row's declared code
+(`manifest.declared_files()`: the row's entries, its `callers`, the entry of a step it hands on to, the kernels). The check also fails a set
+that holds a folder it must never hold (a cave-shell file in land, water, planes, paint, surface or the windows).
+
 ## Recipes
 
 The Godot steps go through `./run.sh --headless`, which takes a slot.

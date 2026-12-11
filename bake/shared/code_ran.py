@@ -4,14 +4,17 @@
         ...
         code_ran.code()                     {file name: sum}: this process's files since the step began, its forked workers' too
 
-A record is the files whose function started or resumed while it ran (sys.monitoring PY_START and PY_RESUME, each code location once per
-restart), and the files of the functions on the stack when it began. A module's or a
-class's body is import time, not running, and is skipped: the values it made are the import rule's job (close(): a module whose value
-a recorded file reads counts too, closed in the process that ran the code). A forked worker inherits the monitoring: the files it
-starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set holds only the code that made its own pieces).
-native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
-the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the
-record: a file edited while the record ran is held as CHANGED, which no later sum equals."""
+A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring
+PY_START and PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the
+step is handed; a memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an
+import or under the runner (bake/folders.json `runner`, runner_files()): neither counts. The values a counted function or a module body
+reads are the import rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did
+not run), closed in the process that ran the code. A forked worker inherits the monitoring and closes its own files (settle()): they reach
+every record running at the fork (the step's spool). Records nest: a file joins every record running, except that a step record is a
+boundary for the step records outside it (a step's set holds only the code that made its own pieces). native.library(name) hands its
+kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to the running record on a hit. A
+result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the record: a file edited
+while the record ran is held as CHANGED, which no later sum equals. A set never depends on what the process ran before."""
 from __future__ import annotations
 
 import ast
@@ -198,9 +201,10 @@ class Run:
     already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack when it began, each
     frame by (id, code): a function started under it while an import runs is import time."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True):
         self.name = name
         self.boundary = boundary
+        self.callers = callers
         self.root = tuple(_real(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
@@ -220,11 +224,13 @@ class Run:
             from bake.shared import paths, reads
             handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
+        runner_files()
         frames = _stack(sys._getframe(1))
         self.begun = frozenset((id(f), f.f_code) for f in frames)
         _STACK.append(self)
         _use_tool()
-        self._take_stack(frames)
+        if self.callers:
+            self._take_stack(frames)
         return self
 
     def _take_stack(self, frames):
@@ -694,7 +700,7 @@ class _Memo:
             saw(entry[2], once=True)
             return entry[1]
         self.misses += 1
-        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False) as fill:
+        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(fill.hand_up())
         self.entries[key] = ((args, kwargs), value, files)

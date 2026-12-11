@@ -153,7 +153,7 @@
   }
  ],
  "runner": {
-  "why": "The code that runs, records or stores a step and decides none of its output (ADR 0318): no code set holds it, and a step's declared code stops at it.",
+  "why": "The code that runs, records or stores a step and decides none of its output (ADR 0324): no code set holds it, and a step's declared code stops at it.",
   "modules": [
    "bake.bake_inputs",
    "bake.shared.code_ran",
@@ -335,6 +335,9 @@
     "mountain": {
      "python": [
       "bake.mountain.field"
+     ],
+     "callers": [
+      "world_bake"
      ]
     }
    }
@@ -485,6 +488,9 @@
     "cover_field": {
      "python": [
       "bake.surface.cover_field"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "surface": {
@@ -649,7 +655,6 @@
     "bake.cave_shell.rooms",
     "bake.cave_shell.secrets",
     "bake.cave_shell.shell_members",
-    "bake.cave_shell.shell_rock",
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
@@ -662,6 +667,7 @@
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
+    "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)"
@@ -681,6 +687,7 @@
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
+    "bake.side_pieces.shell_rock",
     "bake.side_pieces.side_bodies",
     "bake.side_pieces.side_canopy",
     "bake.side_pieces.side_census",
@@ -716,7 +723,6 @@
     "bake.side_pieces.yard_kinds"
    ],
    "imports": {
-    "bake.cave_shell.shell_rock": "the shell's rock: the frame's land and the shell's surround plane are one rule (shell_rock), and the ways out of a frame",
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
@@ -742,56 +748,89 @@
     "side_view": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_first": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_plan": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_laid": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_models": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "frame_land": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "frame_land_view": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "frame_storeys": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "frame_storeys_view": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_census": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     },
     "side_census_view": {
      "python": [
       "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "world_bake"
      ]
     }
    }
@@ -883,6 +922,9 @@
     "far_packed": {
      "python": [
       "bake.far.far_packed"
+     ],
+     "callers": [
+      "bake.far.far_levels"
      ]
     }
    }
@@ -912,11 +954,19 @@
     "land_cells": {
      "python": [
       "bake.edge_land.land_cells_step"
+     ],
+     "callers": [
+      "planes_faces_stage",
+      "bake.land_fixture"
      ]
     },
     "side_bank": {
      "python": [
       "bake.edge_land.side_banks"
+     ],
+     "callers": [
+      "planes_faces_stage",
+      "bake.land_fixture"
      ]
     }
    }

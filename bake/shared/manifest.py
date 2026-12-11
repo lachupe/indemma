@@ -97,7 +97,7 @@ FAR_PRODUCER = step_rows.rows(_DECLARED)["far_levels"]["shader_reach"][0]
 
 
 TOOL_CODE = {
-    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.shared.manifest")),
+    "verify": StepCode(("bake.tools.verify",)),
 }
 
 
@@ -138,10 +138,16 @@ def tool_row(name):
 
 
 def step_files(step, root=ROOTS):
-    """The files a step's run may record (ADR 0318), its declared code: the import graph of its row's entries and callers, the entry file of each
-    step its row stops at (the call that begins that step's record runs in this one), and the kernels native.py compiles. Which folders a step
-    may import: bake/folders.json (ADR 0314)."""
-    return _declared(code_row(step)[1], root)
+    """The Python files a step's key holds (its row's import graph). Which folders a step may import: bake/folders.json (ADR 0314)."""
+    row = step_row(step)
+    return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+
+
+def declared_files(name, root=ROOTS):
+    """The files a run of store name `name` (a step or a check, code_row()) may record (ADR 0324), its declared code: the import graph of its row's
+    entries and callers, the entry file of each step its row stops at (the call that begins that step's record runs in this one), and the
+    kernels native.py compiles."""
+    return _declared(code_row(name)[1], root)
 
 
 def tool_files(name, root=ROOTS):

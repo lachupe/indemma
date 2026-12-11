@@ -232,6 +232,17 @@ class Record(Fixture):
             self.assertEqual(memo.filled(1), 2)
         self.assertEqual(self.names(second), self.names(first))
 
+    def test_a_memo_hit_hands_over_its_fill_not_the_callers_of_its_first_fill(self):
+        memo = __import__(self.pkg + ".memo", fromlist=["filled"])
+        write(self.path("first_caller"), "def call(memo):\n    return memo.filled(1)\n")
+        first_caller = __import__(self.pkg + ".first_caller", fromlist=["call"])
+        with self.step():
+            first_caller.call(memo)
+        with self.step():
+            memo.filled(1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/memo.py", self.pkg + "/steps.py"])
+
     def test_a_memo_hit_in_a_forked_worker_reaches_the_parent(self):
         memo = __import__(self.pkg + ".memo", fromlist=["filled"])
         with self.step():

@@ -35,7 +35,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake.side_pieces import frame_land as fl
-from bake.cave_shell import shell_rock
+from bake.side_pieces import shell_rock
 from bake.shared.land_codecs import DECK_THICKNESS
 from bake.shared.surface_rank import LAND_UNDER
 from bake.shared.paths import ROOT

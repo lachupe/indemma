@@ -2,7 +2,7 @@
 
     python3 -m bake.tools.code_sets [--store PATH] [--check]
 
---check also says, per step, the files its run recorded that lie outside the code its row declares (manifest.step_files(), ADR 0318) and the
+--check also says, per step, the files its run recorded that lie outside the code its row declares (manifest.declared_files(), ADR 0324) and the
 files of a folder the step must never hold (NOT_HELD: the proof of ADR 0314, a cave shell edit leaves heights, water, planes and paint alone).
 A step's row is its own or its longest dotted prefix's, in manifest.STEP_CODE or TOOL_CODE (manifest.code_row()). Exit 1 when --check finds
 any."""
@@ -67,7 +67,7 @@ def declared(step):
     name = row_name(step)
     if name is None:
         return None
-    return {code_ran.name_of(path) for path in manifest.step_files(name)}
+    return {code_ran.name_of(path) for path in manifest.declared_files(name)}
 
 
 def foreign(step, files):
