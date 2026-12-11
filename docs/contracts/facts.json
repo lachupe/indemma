@@ -8479,6 +8479,40 @@
    "state": "settled"
   },
   {
+   "id": "ui.window_fits",
+   "sees": "start and service window sections and actions fit the window down to the minimum logical layout size",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_place.gd:fit_content",
+   "record": "computed from the window's container minima and its current HUD region",
+   "readers": [
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/account_screen.gd",
+    "src/runtime/hud/shop_window.gd",
+    "src/runtime/hud/guild_window.gd",
+    "src/runtime/hud/trophies_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bFittedScroll\\b|fitted_scroll\\.gd",
+     "paths": [
+      "src/runtime/*",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.918 (the profile form's separate viewport subtraction and scroll wrapper)"
+    }
+   ],
+   "guards": [
+    "tests/start_service_window_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/start_service_window_fit_smoke.gd (visible sections and actions stay inside the open start and service windows at the minimum logical layout size)",
+   "ticket": "FIX.918",
+   "state": "settled"
+  },
+  {
    "id": "hud.startup_details_place",
    "sees": "where the start-up details stand: above every window, in the middle when nothing stands there, else at the right of the window in the middle",
    "stage": "game runtime",

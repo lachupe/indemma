@@ -873,3 +873,4 @@ overlay_land_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
 room_ladder_smoke map
+start_service_window_fit_smoke fast
