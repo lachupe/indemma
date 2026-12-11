@@ -146,3 +146,32 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   laid batches are the rows, and packs the real rows with bake/tiles/pack.py and reads them back through TileStore.
 - Not in this slice: placement itself (dress.plan) still runs on the main thread reading the view; DressingPlan and its record move to
   src/shared with NatureKit's numbers. Plan: storage perf/tiles-1210/SESSION2B.md "Next".
+
+### Slice 3 (2026-12-11): static geometry, first family the room ground (branch perf/36-static-geometry)
+
+- The room producer writes data, not nodes: `RoomSink` (src/runtime/rooms/room_sink.gd: batches of a material key, mesh
+  arrays and a record of the material's per-room parameters, place and visibility; `dump_line()` the bake's raw record).
+  `RoomAttach` (src/runtime/rooms/room_attach.gd) is the one drawing path, the same for a sink read from the store
+  (`RoomTiles.sink_of()`, room_tiles.bin through `TileStore`) and one the producer made just now (no file yet: every room).
+- First family moved whole: the room's ground (TerrainSurface). `GroundProducer` (src/runtime/rooms/ground_producer.gd)
+  makes flat rectangles or relief arrays (relief_arrays/raise_shade moved from MapTerrain; relief_lines stays RoomRelief's) under
+  the keys `ground|land`, `ground|cliff`, `ground|water`; the shader's per-room uniforms are the batch's record, made
+  into a material by `RoomAttach.KEYED_SHADERS` and `MaterialLibrary.of_shader(shader, params)`. `MapTerrain.lay_floor` keeps the ground facts and the
+  producer's input; its two node makers and its material making are deleted. Relief still computed on workers (FloorJob). The three scripts sit in src/runtime/rooms while only the game uses them
+  (tests/test_bake_runtime_separate.py: src/shared holds only what both sides use, draws and decides nothing); session 5's
+  bake step moves them to src/shared with their reasons.
+- Format: G batches gain a UV2 plane (flag 2, 1/1024; the ground's shades); `bake/tiles/rooms.py` packs producer dumps into
+  tiles of 8 x 8 cells of one frame and storey, header `rooms` {id: [frame, storey, tile, index]}. The bake step that
+  writes the file stays session 5.
+- Proof: tests/room_tiles_map_smoke.gd, 12 real rooms (land, land+relief, water, water+relief, hidden sheets): the
+  producer's ground dumped, packed by Python, read back and attached equals the producer's own (points within 1/64,
+  normals, triangles, shades, shader and parameters, place, visibility, height grid); tests/room_tiles_smoke.gd the same
+  on made-up rooms (fast); tests/test_room_tiles.py. Facts row `room.static_geometry`.
+- Found: `RoomFaces.cliff_facts()` is a stub returning no cliff, so `ground|cliff` (terrain_cliff.gdshader) is never
+  drawn: no real room of the map makes it. Left as it was (not this slice's decision).
+- Notes: storage perf/tiles-1210/SESSION3.md.
+- Tour (laptop preset, gpu, the test machine, a base worktree at the merge point vs the branch, two runs each): the runs
+  are noisier than the change (base 1 vs base 2: walk fps 25.5 / 20.3, held median 20.4 / 28.0 ms; branch 1 vs 2:
+  19.1 / 30.9, 30.6 / 14.5 ms). Ground cost before (room.ground) 464 against room.attach 531 after, same order: this
+  slice moves the ground to data, it does not make it cheaper yet. The win comes when the bake writes room_tiles.bin
+  (session 5) and more families (sides, skirts, lids) move. Nodes per room unchanged (one TerrainSurface).

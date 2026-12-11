@@ -875,3 +875,5 @@ room_ladder_smoke map
 tile_store_smoke fast
 window_front_smoke fast
 dressing_rows_smoke fast
+room_tiles_smoke fast
+room_tiles_map_smoke map timeout=900

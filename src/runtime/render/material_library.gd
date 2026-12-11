@@ -261,6 +261,14 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	_cache[key] = made
 	return made
 
+static func of_shader(shader: Shader, params: Dictionary) -> Material:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var made := ShaderMaterial.new()
+	made.shader = shader
+	for name: Variant in params:
+		made.set_shader_parameter(StringName(str(name)), params[name])
+	return made
+
 ## The see-through twin of a plain material at `opacity`: a copy blended by its alpha, one per material and opacity,
 ## kept and shared (see the header). Keyed by the base material's identity and the opacity; the base is never changed,
 ## only copied, so it is safe for a base shared by many pieces (MaterialLibrary.standard()'s, or any other): every

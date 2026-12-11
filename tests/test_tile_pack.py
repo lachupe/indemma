@@ -34,10 +34,11 @@ class RoundTrip(unittest.TestCase):
             self.assertTrue((got["layers"] == given["layers"]).all())
             if given.get("tones") is not None:
                 self.assertLessEqual(np.abs(got["tones"] - np.clip(given["tones"], 0, 255 / pack.TONE_STEPS)).max(), 0.5 / pack.TONE_STEPS + 1e-6)
-            if given.get("uvs") is None:
-                self.assertIsNone(got["uvs"])
-            else:
-                self.assertLessEqual(np.abs(got["uvs"] - given["uvs"]).max(), 0.5 / pack.UV_STEPS + 1e-6)
+            for name, steps in (("uvs", pack.UV_STEPS), ("uvs2", pack.UV2_STEPS)):
+                if given.get(name) is None:
+                    self.assertIsNone(got[name])
+                else:
+                    self.assertLessEqual(np.abs(got[name] - given[name]).max(), 0.5 / steps + 1e-6)
 
     def test_two_tiles_meeting_at_a_seam_hold_the_same_point(self):
         seam = np.array([[128.0 + 1 / 3, 2.7182, 40.123], [128.0 + 1 / 3, 5.5, 41.0]])

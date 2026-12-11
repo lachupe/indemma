@@ -141,7 +141,7 @@
 			"res://src/runtime/render/warm_materials.gd": 3,
 			"res://src/runtime/rooms/way_object.gd": 2,
 			"res://src/runtime/rooms/terrain_dressing.gd": 5,
-			"res://src/runtime/rooms/map_terrain.gd": 2,
+			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/maze_mist.gd": 1,
 			"res://src/runtime/ground/palette.gd": 4,
 			"res://src/runtime/rooms/portal_icon.gd": 1,

@@ -2,7 +2,7 @@ class_name RoomBake
 extends RefCounted
 ## A proof of concept (TODO P.9, the user 2026-10-09: "just a POC style to get an application working"): the plans of
 ## RoomPlans -- each room's bands of growth and rock (RoomBands.band_body()'s "out") and its shaped floor's arrays
-## (MapTerrain.relief_arrays()), the two heavy pure computations of a room -- baked for the whole map ahead
+## (GroundProducer.relief_arrays()), the two heavy pure computations of a room -- baked for the whole map ahead
 ## (tools/bake_rooms.gd) and read back instead of made: RoomPlans.end() takes a baked plan as a plan the worker has just
 ## made, and finish() lays it as ever. Everything else of the room is built as before, so the room's own state needs no
 ## saving.
