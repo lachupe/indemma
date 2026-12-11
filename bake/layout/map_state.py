@@ -3,6 +3,7 @@ map catalogue: what the space stages read and write, one object passed from stag
 from __future__ import annotations
 
 from bake.room_rules.room_facts import words
+from bake.room_rules.side_records.geometry import F, rect_cells
 
 WORLD = ""
 HORIZONTAL = ("west", "north", "east", "south")
@@ -10,7 +11,8 @@ VERTICAL = ("up", "down")
 OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
 RULES = ("displaced",)
 SERVER_PREFIX = "mume:"
-SETTINGS = {"space_cut": "space.cut", "give_way": "layout.give_way", "model_cells": "layout.model_cells"}
+SETTINGS = {"space_cut": "space.cut", "give_way": "layout.give_way", "model_cells": "layout.model_cells",
+            "storey_levels": "layout.storey_levels"}
 
 
 def opposite(direction):
@@ -40,6 +42,18 @@ class MapState:
         self.frame_of = {}
         self.front_ways = {}
         self.falls = set()
+        self.local = {}
+        self.sizes = {}
+        self.scales = {}
+        self.centres = {}
+        self.stacked = {}
+        self.moved = {}
+        self.base_moved = []
+        self.stale = []
+        self.frame_cells = {}
+        self.decks = {}
+        self.bridges = set()
+        self.under = {}
         self._incoming = None
         self._levels = None
 
@@ -48,6 +62,29 @@ class MapState:
 
     def cell_or_none(self, rid):
         return self.cell(rid) if rid in self.rooms else None
+
+    def room_name(self, rid):
+        return "%s (%s)" % (self.rooms[rid].get("name", ""), rid)
+
+    def cell_of(self, rid):
+        return self.local[rid] if rid in self.local else self.cell(rid)
+
+    def centre_of(self, rid):
+        if rid in self.centres:
+            return self.centres[rid]
+        cell = self.cell_of(rid)
+        return (F(cell[0]), F(cell[1]))
+
+    def rect_of(self, rid):
+        width, height = self.sizes.get(rid, (F(1.0), F(1.0)))
+        x, y = self.centre_of(rid)
+        return (x - width * F(0.5), y - height * F(0.5), width, height)
+
+    def cells_under(self, rid):
+        return rect_cells(self.rect_of(rid), self.cell_of(rid)[2])
+
+    def space(self, sid):
+        return self.spaces.get(sid) or self.groups.get(sid, {})
 
     def resolve_key(self, key):
         if key.startswith(SERVER_PREFIX):

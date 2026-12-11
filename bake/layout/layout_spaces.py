@@ -3,6 +3,7 @@ the hand's, the groups set apart, the rest settled into which space holds each r
 from __future__ import annotations
 
 from bake.layout.frame_numbers import frame_numbers
+from bake.layout.lay_out import lay_out_spaces
 from bake.layout.space_give_way import give_way
 from bake.layout.space_groups import settle_groups
 from bake.layout.space_resolve import resolve_entry
@@ -29,4 +30,10 @@ def settle_spaces(state, section, derived):
         state.front_ways[record["id"]] = record["front"]
         record["frame"] = frame_numbers(state, record)
     settle_groups(state, groups, holder)
+    return holder
+
+
+def apply_spaces(state, section, derived):
+    holder = settle_spaces(state, section, derived)
+    lay_out_spaces(state)
     return holder
