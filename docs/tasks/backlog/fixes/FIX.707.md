@@ -1,15 +1,13 @@
 ---
 id: "FIX.707"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d1adfe1fc6bb 2026-12-04"
-stage: "fixing"
-branch: "fix/cave-hand-ways-wide"
-stage_note: "verification 2026-12-07: failed, see the record"
+proven: "470966baa114 2026-12-11 entrances_smoke"
 ---
 
 # FIX.707 — Hand portals with no model: escape-passage 107213 east, jasper-s-tavern 11964 west (entrances_smoke on main)
