@@ -337,17 +337,20 @@ func run() -> void:
 		check((inner.covering == "elven") == bool(pair[2]) and (inner.elven_look == "white_tile") == bool(pair[2]),
 			"A house with no area beside room %s: elven in tile is %s: %s, %s" % [pair[1], pair[2], inner.covering, inner.elven_look])
 	check(MapRoof.place_of({"anchor": "hole:50:0:0", "place": ""}, catalogue) == "", "A hole's lid with no room beside it has no place")
-	for flank: Array in [["3", "7"], ["7"], ["3"], ["no-such-room"]]:
+	for given: Array in [["3", "7"], ["7"], ["3"], ["no-such-room"]]:
+		var flank: Array[String] = []
+		flank.assign(given)
 		var hole := MapRoof.new()
 		hole.map_catalogue = holder.get("catalogue")
 		hole.map_overlay = holder.get("overlay")
 		holder.add_child(hole)
-		var place: String = MapRoof.flank_place(catalogue, overlay, flank)
-		hole.build(baked({"rooms": [], "cells": [Vector3i(50, 0, 0)], "anchor": "hole:50:0:0", "place": place, "ridge_x": true,
-			"capped": [false], "eaves": [all_free]}), look)
+		var cell := Vector3i(50, 0, 0)
+		var record: Dictionary = MapBuildings.hole_record(catalogue, BakedFixture.baking(overlay), cell, flank)
+		hole.build({"rooms": [], "cells": [cell], "anchor": SpaceRead.hole_key(cell), "place": MapRoof.flank_place(catalogue, overlay, record["flanking"]),
+			"roof": record["roof"], "ridge_x": true, "capped": [false], "eaves": [all_free]}, look)
 		var wanted: bool = flank.has("7")
-		check((hole.covering == "elven") == wanted,
-			"A mass in a hole flanked by %s is %s: %s" % [flank, "elven" if wanted else "not elven", hole.covering])
+		check((hole.covering == "elven") == wanted and (hole.elven_look == "white_tile") == wanted,
+			"A mass in a hole flanked by %s is %s: %s, %s" % [flank, "elven in tile" if wanted else "not elven", hole.covering, hole.elven_look])
 	check(not "elven" in MapRoof.COVERINGS, "The elven covering is not among those a town model picks from")
 	holder.queue_free()
 	await process_frame

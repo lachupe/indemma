@@ -1336,47 +1336,11 @@ func sync_masses(id: String) -> void:
 			masses[cell] = mass
 
 func build_mass(cell: Vector3i) -> Node3D:
-	var mass := Node3D.new()
-	mass.name = "VacatedMass_%d_%d_%d" % [cell.x, cell.y, cell.z]
-	mass.set_meta("vacated_cell", cell)
-	mass.set_meta("origin", "vacated")
-	mass.set_meta("evidence", "a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
-	add_child(mass)
 	var step: Vector3i = cell - origin
 	var land: float = catalogue.layout.ground.at_cell(cell) if active_frame == MapLayout.WORLD else 0.0
-	mass.position = Vector3(step.x * Grid.SIZE, step.z * Grid.LEVEL_HEIGHT + land, -step.y * Grid.SIZE)
-	var flank: String = ""
-	var flanking: Array = []
-	for side: int in range(4):
-		var beyond: Vector3i = cell + Grid.OFFSETS[side]
-		for room: String in catalogue.layout.taken_by(RectIndex.cell_rect(beyond), active_frame, beyond.z):
-			flanking.append(room)
-			if flank.is_empty():
-				flank = room
-	var colours: Array = Palette.for_room(overlay.resolve(catalogue, flank) if not flank.is_empty() else {})
-	var tint: Color = (colours[0] as Color).lerp(Color.WHITE, 0.35)
-	var walls := MeshInstance3D.new()
-	walls.name = "Walls"
-	var box := ShapeLibrary.make_box(Vector3(Grid.SIZE - 0.1, MapRoof.BASE, Grid.SIZE - 0.1))
-	walls.mesh = box
-	walls.position = Vector3(0.0, MapRoof.BASE * 0.5, 0.0)
-	walls.material_override = Palette.shade(null, tint * Color(0.82, 0.78, 0.72), 1.0, 0.0, Palette.DETAIL_ROCK)
-	walls.set_meta("opaque_material", walls.material_override)
-	mass.add_child(walls)
-	var eaves: Array = []
-	var own: Array[Vector3i] = [cell]
-	for side: int in range(4):
-		eaves.append(buildings.eave_reaches(cell + Grid.OFFSETS[side], own, active_frame))
-	var roof := MapRoof.new()
-	roof.map_catalogue = catalogue
-	roof.map_overlay = overlay
-	mass.set_meta("lid", roof)
-	mass.add_child(roof)
-	roof.build({"rooms": [], "cells": [cell], "anchor": "hole:%d:%d:%d" % [cell.x, cell.y, cell.z], "ridge_x": true,
-		"place": MapRoof.flank_place(catalogue, overlay, flanking), "capped": [false], "eaves": [eaves]}, {"tint": colours[0], "saturation": float(colours[1]),
-		"roof": Color(0.63, 0.47, 0.33) * tint, "gable": Color(0.58, 0.53, 0.45) * tint})
-	MaterialLibrary.keep_under(mass)
-	return mass
+	return VacatedMass.build(self, catalogue, overlay, buildings, active_frame, cell,
+		Vector3(step.x * Grid.SIZE, step.z * Grid.LEVEL_HEIGHT + land, -step.y * Grid.SIZE),
+		"a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
 
 func retire(view: MapRoomView) -> void:
 	view.rung = RoomRung.NONE

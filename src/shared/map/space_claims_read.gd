@@ -140,6 +140,9 @@ static func crossings_of(layout: MapLayout, frame: StringName) -> Array[Array]:
 		return str(a) < str(b))
 	return found
 
+static func hole_key(cell: Vector3i) -> String:
+	return "hole:%d:%d:%d" % [cell.x, cell.y, cell.z]
+
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	var kept: Array[Vector3i] = []
 	kept.assign(layout.claimed.holes.get(frame, []))

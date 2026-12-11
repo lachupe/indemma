@@ -19,6 +19,12 @@ func building(key: String) -> Dictionary:
 	var held: Variant = TypedRead.dict(_held(), "clusters").get(key)
 	return held if held is Dictionary else {}
 
+static func hole(map_data: MapCatalogue, frame: StringName, cell: Vector3i) -> Dictionary:
+	if map_data == null or map_data.layout == null:
+		return {}
+	var here: Dictionary = TypedRead.dict_of(TypedRead.dict(map_data.layout.buildings, "holes").get(str(frame)))
+	return TypedRead.dict_of(here.get(SpaceRead.hole_key(cell)))
+
 func keys_among(ids: Array) -> Dictionary[String, bool]:
 	var result: Dictionary[String, bool] = {}
 	for id: Variant in ids:

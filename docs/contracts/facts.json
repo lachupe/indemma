@@ -5124,6 +5124,39 @@
    "state": "settled"
   },
   {
+   "id": "frame.vacated_lid",
+   "sees": "the closed building on a vacated cell (a hole of its frame): its walls in the colour of the first room flanking it, its lid elven where an elven room flanks it and in the roof its place states (Rivendell's white tile), from the rooms flanking it in the frame; one builder for the world and every space",
+   "stage": "bake",
+   "owner": "bake/rooms/map_buildings.gd:hole_records",
+   "record": "layout buildings.holes (frame -> hole key -> flanking, roof)",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/world/vacated_mass.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"VacatedMass_%d",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/vacated_mass.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1067"
+    }
+   ],
+   "guards": [
+    "tests/elven_roof_smoke.gd"
+   ],
+   "drawn_check": "tests/elven_roof_smoke.gd builds the lid of a hole from the bake's own hole_record and reads the built covering and look (elven in white tile where an elven room of a tiled place flanks it)",
+   "ticket": "FIX.1067",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
    "sees": "a figure's gait while it moves (walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
