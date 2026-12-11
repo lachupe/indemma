@@ -243,9 +243,12 @@ def world_named(folder, record):
 def side_rules(map_path, folder, overlays=None):
     """(rule failures {rule: count}, frame failures, the stage's report) of bake/side_pieces.stage() over the world folder `folder` (a
     kept_world() copy: the stage writes the frames' land into it)."""
+    from bake.cave_shell import shell_members
+    from bake.shared.store import store_path
     from bake.side_pieces import side_frames
     from bake.side_pieces import side_pieces
-    result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"))
+    shell = shell_members.read(store_path())
+    result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"), shell)
     failures = {rule: len(rows) for rule, rows in result["failures"].items() if rows}
     return failures, len(side_frames.failures(framed)), text
 

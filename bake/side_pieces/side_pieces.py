@@ -1857,13 +1857,14 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
     failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
-    `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
+    `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
+    `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
@@ -1891,7 +1892,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"))
@@ -1909,8 +1910,10 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
     the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
     `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
+    from bake.cave_shell import shell_members
+    from bake.shared.store import store_path
     from bake.side_pieces import side_frames as sf
-    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book, memo=memo)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), book=book, memo=memo)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -2005,7 +2008,10 @@ def main(argv=None):
         from bake.side_pieces import side_keys
         from bake.shared.store import Store
         memo = side_keys.Memo(Store(args.store))
-    result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
+    from bake.cave_shell import shell_members
+    from bake.shared.store import store_path
+    shell = shell_members.read(args.store or store_path())
+    result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
     print(text)
     if memo is not None:
         print(memo.report_line())

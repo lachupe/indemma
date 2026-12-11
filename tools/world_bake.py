@@ -131,7 +131,6 @@ from bake.shared.world_io import derived_coarse  # noqa: E402,F401
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_pieces
-from bake.side_pieces import frame_land
 from bake.coarse_plan import coarse_bodies
 from bake.land import horns
 from bake.side_plan import side_hand
@@ -250,8 +249,6 @@ def argument_parser():
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
                         "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
-    parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
-                        "kept in OUT as shell_rooms.json for the frames' land (bake/side_pieces/frame_land.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
@@ -743,8 +740,6 @@ def planes_stage(ctx):
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
     edges = shipped_edges(args)
-    if args.shell_rooms:
-        shutil.copyfile(args.shell_rooms, os.path.join(args.out, frame_land.SHELL_ROOMS))
     site_step.write(args.map, edges, args.out, log)
     play_zones.write(args.out, log)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
@@ -806,8 +801,16 @@ def ledges_of(args):
 def ways_store(args):
     if getattr(args, "tile_pieces", None):
         return store_paths.bake_store(), None
+    from bake.cave_shell import shell_members
+    from bake.shared.store import Store
     scratch = store_paths.scratch_dir("ways-store-")
-    return os.path.join(scratch, "pieces.sqlite"), scratch
+    path = os.path.join(scratch, "pieces.sqlite")
+    store = Store(path)
+    try:
+        shell_members.put_step(store, shipped_edges(args), args.map)
+    finally:
+        store.close()
+    return path, scratch
 
 
 def vertical_ways_after_planes(out, store_path):

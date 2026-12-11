@@ -34,7 +34,7 @@ class AfterPlanes(unittest.TestCase):
                 mock.patch.object(world_bake, "log"), \
                 mock.patch("bake.planes.sites.write"), \
                 mock.patch("bake.cave_shell.rooms.floor_rooms"), mock.patch("bake.rooms.room_floors.write"), \
-                mock.patch("bake.play_zones.write"):   # the site step, the play zones and the room floors at the planes stage's start: their own tests
+                mock.patch("bake.cave_shell.shell_members.put_step"), mock.patch("bake.play_zones.write"):
             try:
                 world_bake.planes_stage(context(lean, finished))
             finally:
@@ -71,7 +71,8 @@ class AfterPlanes(unittest.TestCase):
         with mock.patch.object(world_bake.os.path, "exists", return_value=True), mock.patch.object(world_bake, "paint_after_planes"), mock.patch.object(world_bake, "vertical_ways_after_planes"), mock.patch.object(world_bake, "ways_export"), \
                 mock.patch.object(world_bake, "log"), mock.patch.object(world_bake.side_pieces, "extras", side_effect=SystemExit("T7")), \
                 mock.patch("bake.surface.cover_stage.run"), mock.patch.object(world_bake.cave_shell, "in_bake"), \
-                mock.patch("bake.planes.sites.write"), mock.patch("bake.play_zones.write"), mock.patch("bake.cave_shell.rooms.floor_rooms"), mock.patch("bake.rooms.room_floors.write"):
+                mock.patch("bake.planes.sites.write"), mock.patch("bake.play_zones.write"), mock.patch("bake.cave_shell.rooms.floor_rooms"), mock.patch("bake.rooms.room_floors.write"), \
+                mock.patch("bake.cave_shell.shell_members.put_step"):
             with self.assertRaises(SystemExit):
                 world_bake.planes_stage(context(False))
 
@@ -81,7 +82,7 @@ class Recipe(unittest.TestCase):
         common = dict(arda="/a", settle="/s", census="/c")
         self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", **common))
         for tier in ("release-world", "baseline-full", "quick"):
-            self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", ledges="/l", snapshot_run="/r", workers=1, dump="/d", readings="/r", **common))
+            self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", snapshot_run="/r", workers=1, dump="/d", readings="/r", **common))
 
     def test_release_sh_passes_it_to_stage_one_only(self):
         done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],

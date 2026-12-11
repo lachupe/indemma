@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import argparse
 import collections
-import gzip
-import json
 import os
 import subprocess
 import sys
 
 from bake.layout import baked_layout
+from bake.shared import paths
 from bake.ways import ledge_courses, way_pieces
 
 STEP = "6w"
@@ -48,13 +47,8 @@ def world_of(tx, catalogue, project=None):
     return world
 
 
-def read_json(path):
-    opener = gzip.open if path.endswith(".gz") else open
-    with opener(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def ways_of(tx, map_folder, land, shell, project=None, stage=baked_layout.LAND):
+def ways_of(tx, map_folder, land, project=None, stage=baked_layout.LAND):
+    from bake.cave_shell import shell_members
     from bake.edges import land_ask
     from bake.layout import land_layout
     from bake.room_rules.room_facts.catalogue import Catalogue
@@ -64,9 +58,9 @@ def ways_of(tx, map_folder, land, shell, project=None, stage=baked_layout.LAND):
     positions = {rid: tuple(catalogue.rooms[rid]["coord"]) for rid in catalogue.keys}
     laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
     stairs = os.path.join(land, "front_stairs.json")
-    front = read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
+    front = paths.read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
     asked = land_ask.Asked(tx.all("land_answer"))
-    return placed_ways.Ways(world, asked, laid, read_json(shell).get("rooms") or [], ground_placed.Ground(), front)
+    return placed_ways.Ways(world, asked, laid, shell_members.record_of(tx)["rooms"], ground_placed.Ground(), front)
 
 
 def ends_of(ways):
@@ -82,7 +76,7 @@ def ends_of(ways):
 
 
 def sides_of(edges):
-    rows = (read_json(edges).get("sides") or {}).get("rows") or {}
+    rows = (paths.read_json(edges).get("sides") or {}).get("rows") or {}
     return {key: {k: v for k, v in row.items() if k not in PROSE} for key, row in rows.items()}
 
 
@@ -102,10 +96,10 @@ def checked(ways, ends, say=print, project=None):
     return ends
 
 
-def decide(store, map_folder, land, shell, edges, project=None, say=print):
+def decide(store, map_folder, land, edges, project=None, say=print):
     sides = sides_of(edges)
     with store.tx() as tx:
-        ways = ways_of(tx, map_folder, land, shell, project)
+        ways = ways_of(tx, map_folder, land, project)
         ends = checked(ways, ends_of(ways), say, project)
         courses = ledge_courses.courses(ways, ways.w.catalogue.keys)
         before = dict(tx.puts)
@@ -120,7 +114,7 @@ def decide(store, map_folder, land, shell, edges, project=None, say=print):
 
 
 def laid_out(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, step_tag=STEP, stage=baked_layout.LAND):
-    from bake.shared import game_file, paths
+    from bake.shared import game_file
     with paths.handover(step_tag) as home:
         emit = os.path.join(home, EMIT)
         run(command(map_folder, os.path.abspath(land), edges, emit, people), cwd=paths.ROOT, check=True)
@@ -131,9 +125,9 @@ def laid_out(store, map_folder, land, edges, people=None, say=print, run=subproc
     return counts
 
 
-def step(store, map_folder, land, shell, edges, people=None, say=print, run=subprocess.run, project=None):
+def step(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, project=None):
     counts = laid_out(store, map_folder, land, edges, people, say, run)
-    decide(store, map_folder, land, shell, edges, project, say)
+    decide(store, map_folder, land, edges, project, say)
     return counts
 
 
@@ -142,7 +136,7 @@ def main(argv=None):
                                      description="The land's layout on stage 1's land (bake_ways.gd, put as the land stage's "
                                      "layout pieces land.baked_*), then every room's way ends, the side ways and the ledges' courses decided on it, put as "
                                      "pieces (way_end, way_side, ledge_course).")
-    for name in ("map", "land", "shell", "edges"):
+    for name in ("map", "land", "edges"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--people", default=None)
     parser.add_argument("--store", default=None)
@@ -151,7 +145,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        step(store, a.map, a.land, a.shell, a.edges, a.people)
+        step(store, a.map, a.land, a.edges, a.people)
     except (subprocess.CalledProcessError, baked_layout.NotALayout, game_file.NotDecoded, Refused) as error:
         print("ways on the land: %s; nothing put" % error, file=sys.stderr)
         return 1

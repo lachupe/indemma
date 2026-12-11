@@ -55,7 +55,7 @@ def step(store, seated_doc, say=print):
     return len(new)
 
 
-def seat(store, map_folder, world, shell, edges, people=None, say=print, project=None):
+def seat(store, map_folder, world, edges, people=None, say=print, project=None):
     from bake.layout import baked_layout
     from bake.ways import land_ways
     land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
@@ -63,7 +63,7 @@ def seat(store, map_folder, world, shell, edges, people=None, say=print, project
     if not doc.get("ends"):
         raise ValueError("way records: none to seat")
     with store.tx() as tx:
-        ways = land_ways.ways_of(tx, map_folder, world, shell, project, baked_layout.SEAT)
+        ways = land_ways.ways_of(tx, map_folder, world, project, baked_layout.SEAT)
     return step(store, seated_of(ways, doc), say)
 
 
@@ -72,7 +72,7 @@ def main(argv=None):
                                      description="The ground ends seated on the final land (its layout laid out by bake_ways.gd in the step's hand-over "
                                      "home and put as the seat stage's layout pieces, the ends decided in Python) and every end's heights over the "
                                      "records through the cave shell, put as pieces (way_ground_seat, way_height).")
-    for name in ("map", "world", "shell", "edges"):
+    for name in ("map", "world", "edges"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--people", default=None)
     parser.add_argument("--store", default=None)
@@ -80,7 +80,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        seat(store, a.map, a.world, a.shell, a.edges, a.people)
+        seat(store, a.map, a.world, a.edges, a.people)
     except (ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1

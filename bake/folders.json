@@ -702,7 +702,8 @@
     "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
-    "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one"
+    "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule"
    },
    "code": {
     "way_export": {
@@ -779,6 +780,13 @@
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)"
+   },
+   "rows": {
+    "cave_shell_members": {
+     "python": [
+      "bake.cave_shell.shell_members"
+     ]
+    }
    }
   },
   "side_pieces": {
@@ -851,7 +859,8 @@
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
-    "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)"
+    "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces"
    },
    "rows": {
     "side_view": {

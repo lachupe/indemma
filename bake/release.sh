@@ -125,7 +125,6 @@ fi
 release="$work/world" inputs="$work/inputs" land="$work/land"
 settle="$inputs/settle_input.json" census="$inputs/census_storyoff.json" people="$inputs/people.json"
 facts="$inputs/reading_facts.json" edges_file="$inputs/edges.json.gz" edges_land="$inputs/edges_land.json.gz"
-shell_rooms="$inputs/shell_rooms.json"
 (( run )) && mkdir -p "$release" "$inputs"
 began=$(date +%s) current_tag="" current_title="" began_in="${began_in:-}"
 declare -a times=() done_tags=()
@@ -191,19 +190,19 @@ if (( run )); then
   done
 fi
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
-step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
+step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map"
 step 6w "the land's layout (one Godot run), then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
-  "--map=$map" "--land=$land" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
+  "--map=$map" "--land=$land" "--edges=$edges_land" "--people=$people"
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" || -z "$began_in" ]] || landrun="$work${landrun#"$began_in"}"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
 fi
-bake_command release-world "--out=$release" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
+bake_command release-world "--out=$release" "--edge-land=$edges_land" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 step 8s "the ground ways seated on the final land (its layout by one Godot run on a hand-over home, the ends decided in Python) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
-  "--map=$map" "--world=$(realpath -m "$release")" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
+  "--map=$map" "--world=$(realpath -m "$release")" "--edges=$edges_land" "--people=$people"
 step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--world=$release"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$release"

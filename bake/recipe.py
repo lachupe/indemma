@@ -58,7 +58,7 @@ RELEASE_STEPS = {
     "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
     "5": Code(python=("world_bake",), entry="world_bake"),
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
-    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
+    "6c": Code(rows=("cave_shell_members",), entry="bake.cave_shell.shell_members"),
     "6w": Code(rows=("way_land",), godot=WAYS + ("bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,),
                entry="bake.ways.land_ways"),
     "7": Code(python=("world_bake",), entry="world_bake"),
@@ -79,7 +79,7 @@ RELEASE_STEPS = {
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            people=None, front_stairs=None, edge_land=None, rooms=None, shell_rooms=None):
+            people=None, front_stairs=None, edge_land=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's)."""
     if tier not in TIERS:
@@ -106,7 +106,6 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     if tier == "release-land":
         return argv + ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
     argv += ["--ledges"]
-    argv += ["--shell-rooms", shell_rooms] if shell_rooms else []
     argv += ["--edge-land", edge_land] if edge_land else []
     if out:
         argv += ["--out", out]
@@ -159,7 +158,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "people", "front-stairs", "edge-land", "rooms", "shell-rooms"):
+                 "from-stage", "people", "front-stairs", "edge-land", "rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
@@ -169,7 +168,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
                         label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land, rooms=a.rooms, shell_rooms=a.shell_rooms)
+                        people=a.people, edge_land=a.edge_land, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
         for tag, name, line in inputs(a.map, a.work, a.facts_out):

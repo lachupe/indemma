@@ -259,7 +259,6 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
-    "shell_rooms.json": ("bake", False),         # the rooms and frames the cave shell bakes (bake/cave_shell/shell_members.py, release step 6c): the frames' land reads them (bake/side_pieces/frame_land.py)
     "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/inputs/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),

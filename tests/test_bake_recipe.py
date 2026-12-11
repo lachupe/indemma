@@ -62,7 +62,7 @@ class ReleaseDryRun(unittest.TestCase):
         work, inputs = self.paths()
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("release-land", work + "/land"))
         two = self.recipe_of("release-world", work + "/world", snapshot_run=work + "/runs/<stage 1's run>",
-                             edge_land=inputs + "/edges_land.json.gz", shell_rooms=inputs + "/shell_rooms.json")
+                             edge_land=inputs + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
@@ -116,7 +116,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertNotIn("env", godot)
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
         self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + work + "/land",
-                                 "--shell=" + inputs + "/shell_rooms.json", "--edges=" + inputs + "/edges_land.json.gz",
+                                 "--edges=" + inputs + "/edges_land.json.gz",
                                  "--people=" + recipe.people_file(inputs)]])
 
 
