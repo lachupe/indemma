@@ -325,7 +325,7 @@ class MadeUpLayer(unittest.TestCase):
     def test_lines_left_lost_or_clashing_put_the_layer_back(self):
         with open(self.path) as handle:
             text = handle.read()
-        pbh.guard = lambda spec: ["clash: Narrow Pier (110713) and Shallow Shoreline (110704) at 51, -87, 0 in the world"]
+        pbh.guard = lambda spec, *layers: ["clash: Narrow Pier (110713) and Shallow Shoreline (110704) at 51, -87, 0 in the world"]
         with self.assertRaises(SystemExit):
             self.apply()
         with open(self.path) as handle:

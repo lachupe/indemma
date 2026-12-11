@@ -10,7 +10,7 @@
     -65,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5610",
@@ -20,7 +20,7 @@
     -66,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5612",
@@ -30,7 +30,7 @@
     -66,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5609",
@@ -40,7 +40,7 @@
     -67,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5613",
@@ -50,7 +50,7 @@
     -67,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5608",
@@ -60,7 +60,7 @@
     -67,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5607",
@@ -70,7 +70,7 @@
     -67,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:5606",
@@ -80,7 +80,7 @@
     -67,
     -2
    ],
-   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line"
   },
   {
    "room": "map:100878",

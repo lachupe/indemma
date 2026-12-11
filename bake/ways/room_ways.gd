@@ -164,7 +164,8 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		result["sentence"] = str(best["sentence"])
 		result["evidence"] = "“%s” in the %s of %s" % [sentence, best["where"],
 			"this room" if best["room"] == id else "the room " + ("above" if direction == "up" else "below")]
-		result["material"] = material_for(str(best["kind"]), said_material(str(best["sentence"])), terrains)
+		var said: String = said_of_kind(candidates, best)
+		result["material"] = material_for(str(best["kind"]), said if not said.is_empty() else built_of(catalogue, overlay, id, direction), terrains)
 		var lowered: String = str(best["sentence"]).to_lower()
 		var found: RegExMatch = (_kind_rules[int(best["priority"])]["words"] as RegEx).search(lowered)
 		var sides: Array[String] = RoomProps.directions_near(lowered, found) if found != null else ([] as Array[String])
@@ -204,7 +205,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		result["origin"] = "terrain"
 		result["evidence"] = "the words say nothing; the default for %s" % " and ".join(PackedStringArray(terrains))
 	result["kind"] = kind if kind in WayShape.KINDS else "stairs"
-	result["material"] = material_for(str(result["kind"]), "", terrains)
+	result["material"] = material_for(str(result["kind"]), built_of(catalogue, overlay, id, direction), terrains)
 	return result
 
 static func better(a: Dictionary, b: Dictionary) -> bool:
@@ -262,12 +263,50 @@ static func terrains_of(catalogue: MapCatalogue, id: String, direction: String) 
 			result.append(theirs)
 	return result
 
-static func said_material(sentence: String) -> String:
-	for material: String in ["wood", "stone"]:
-		var words: RegEx = _material_words.get(material)
-		if words != null and words.search(RoomWords.normalize(sentence)) != null:
-			return material
+const SAID_MATERIALS: Array[String] = ["wood", "stone", "iron"]
+const STONE_WALLS: Array[String] = ["dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick"]
+const WOOD_WALLS: Array[String] = ["timber", "living_wood"]
+
+static func said_of_kind(candidates: Array[Dictionary], best: Dictionary) -> String:
+	var same: Array[Dictionary] = candidates.filter(func(candidate: Dictionary) -> bool: return candidate["kind"] == best["kind"])
+	same.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return better(a, b))
+	for candidate: Dictionary in same:
+		var said: String = said_material(str(candidate["sentence"]), str(candidate["match"]))
+		if not said.is_empty():
+			return said
 	return ""
+
+static func said_material(sentence: String, named: String) -> String:
+	var said: String = RoomWords.normalize(sentence)
+	var at: int = maxi(said.find(named), 0)
+	var nearest: String = ""
+	var nearest_gap: int = said.length() + 1
+	for material: String in SAID_MATERIALS:
+		var words: RegEx = _material_words.get(material)
+		if words == null:
+			continue
+		for found: RegExMatch in words.search_all(said):
+			var gap: int = absi(found.get_start() - at)
+			if gap < nearest_gap:
+				nearest_gap = gap
+				nearest = material
+	return nearest
+
+static func built_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
+	if overlay == null:
+		return ""
+	var found: String = ""
+	for room: String in [id, far_end(catalogue, id, direction)]:
+		if room.is_empty() or not catalogue.rooms.has(room):
+			continue
+		var resolved: Dictionary = overlay.resolve(catalogue, room)
+		var materials: Variant = resolved.get("materials")
+		var walls: String = str((materials as Dictionary).get("walls", "")) if materials is Dictionary else ""
+		if walls in STONE_WALLS or (walls.is_empty() and str(resolved.get("masonry", "")) in OverlaySchema.MASONRY):
+			return "stone"
+		if walls in WOOD_WALLS:
+			found = "wood"
+	return found
 
 static func material_for(kind: String, said: String, terrains: Array[String]) -> String:
 	var underground: bool = terrains.has("TUNNEL") or terrains.has("CAVERN")
@@ -280,7 +319,7 @@ static func material_for(kind: String, said: String, terrains: Array[String]) ->
 		"tree":
 			return "bark"
 		"stairs", "winding":
-			if said in ["wood", "stone"]:
+			if said in SAID_MATERIALS:
 				return said
 			return "wood" if terrains.has("INDOORS") and not underground and not terrains.has("CITY") else "stone"
 	if kind in ["climb", "hole"] and not built:

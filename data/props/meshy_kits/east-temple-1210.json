@@ -109,7 +109,7 @@
     "7": {
       "target": [
         {
-          "none": "placed through gem rows: 5619, 5613"
+          "none": "stands in for an iron winding way (RoomWays: a way whose words say iron), the way 5613 up / 5619 down"
         }
       ],
       "name": "Temple_Iron_Spiral_Stair",
@@ -118,7 +118,8 @@
       "source_file": {"path": "east-temple-temple-iron-spiral-stair/model.glb", "name": "model.glb", "md5": "a198ff5e32744666dbb2541ff36a4327", "time": "2026-12-10T20:52:03Z", "bytes": 3395408},
       "tris": 3000,
       "metallic": 1,
-      "height": 4.0
+      "height": 4.0,
+      "way": {"kind": "winding", "materials": ["iron"]}
     },
     "8": {
       "target": [
