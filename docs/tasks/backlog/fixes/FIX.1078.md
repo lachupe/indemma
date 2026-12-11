@@ -31,7 +31,7 @@ The three smokes passed (101 s); quick_gate on the branch.
 
 ## Decisions and evidence
 
-Bisect logs: <storage>/tmp/tc-b2-*.
+Bisect logs: the tc-b2 run folders in the storage scratch.
 
 ## Handoff / resume
 
