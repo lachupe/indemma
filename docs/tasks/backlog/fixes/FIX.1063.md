@@ -32,14 +32,15 @@ quick_gate; the related smoke.
 ## Decisions and evidence
 
 - 2026-12-11, Bug Fixes session: filed from the user's request (intake).
+- 2026-12-11, worker read: the light does follow in every case. One owner, MapLighting.carry(), called every frame from map_explorer.gd with the figure's position; the Lantern omni is world-space, never re-parented, nothing else writes it. What differs at night is its strength: MapLighting.lantern_need() takes MUME's prompt light symbol alone (FIX.844 slice 2, the user's word 2026-12-03): `o` 0, `)` 0.25, `!` 1.0. A character with no light in a dark room (`o`) gets no pool by that rule; the moon gives a faint one (visible in the picture). "lib" may also mean the position tracking in the dark (FEAT.414). No code changed; the user's word is needed on which one.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-11
+Commit: see git log
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing; read only
+Validation: code read only, no run
+Next action: ask the user whether "lib" is the light (then: should a symbol-`o` night room still show a faint personal pool, reversing FIX.844 slice 2) or the position tracking in the dark (FEAT.414)
+Blockers / unverified: the meaning of "lib"
