@@ -6,7 +6,6 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
-import functools
 import gzip
 import json
 import math
@@ -14,10 +13,14 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
-from bake.cave_shell import space, tone, ways
-from bake.mapxml import default_map, read_map
+from bake.cave_shell import shell_rock, space, tone, ways
+from bake.edges.edge_index import edges_by_room, edges_of_rows
+from bake.shared.mapxml import default_map, read_map
+from bake.shared.paths import ROOT
+from bake.side_pieces.ruined_kits import RUINED_KITS
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared import code_ran
 
 
 @dataclass(frozen=True)
@@ -36,8 +39,8 @@ class Size:
 
 
 def folk_size(folk):
-    """The Size of a hollow dug for `folk` ("troll" or ""): data/folk_sizes.json's `cave` columns (bake/folk.py cave_of(), the one home)."""
-    from bake import folk as folks
+    """The Size of a hollow dug for `folk` ("troll" or ""): data/folk_sizes.json's `cave` columns (bake/inputs/folk.py cave_of(), the one home)."""
+    from bake.inputs import folk as folks
     return Size(**folks.cave_of(folk))
 # A troll hold: its area's name or its own names trolls (the Troll Warrens; Troll Lair, Troll Burrow, Lair of the Hill Trolls...).
 TROLL_WORDS = re.compile(r"\btrolls?\b|\btroll(?:-|'s\b)|\btrollish\b", re.I)
@@ -69,7 +72,7 @@ SHARED_LEAST = 0.2    # cells: the least length of a shared side
 
 
 # Who draws a room, the shell or its builder, and in which form, is MasonryRule's (bake/rooms/masonry_rule.gd drawer(), FIX.816), read
-# from found.json `facts.masonry` (bake/masonry.py): the shell's own word rules (a cave name, the cave's lake, a named road, dug words, the
+# from found.json `facts.masonry` (bake/cave_shell/masonry.py): the shell's own word rules (a cave name, the cave's lake, a named road, dug words, the
 # cave-words rule of a cave place) and its share of a place's rooms are gone into it.
 ROCK_DOORS = ("boulder", "heap", "kit", "slab")   # a door of rock: rubble in the arch the shell carves, with no frame
 
@@ -98,36 +101,38 @@ def wall_art(path="data/props/murals.json"):
     return out
 
 
-_RECORDS = {}
-_ROOM_ROWS = {}
+@code_ran.memo()
+def _records_at(path):
+    from bake.ways import way_records as records
+    return records.read(path) if os.path.exists(path) else None
+
+
+@code_ran.memo()
+def _rows_at(path):
+    from bake.ways import way_records as records
+    doc = way_records(path)
+    return records.room_rows(doc) if doc is not None else None
 
 
 def way_records(edges_path):
-    """The way records (bake/way_records.py) beside the edge table `edges_path` (the bake's folder), read once a run; None where there are none."""
-    from bake import way_records as records
+    """The way records (bake/ways/way_records.py) beside the edge table `edges_path` (the bake's folder), read once a run; None where there are none."""
+    from bake.ways import way_records as records
     path = os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
-    if path not in _RECORDS:
-        _RECORDS[path] = records.read(path) if os.path.exists(path) else None
-    return _RECORDS[path]
+    return _records_at(path)
 
 
 def side_index(edges_path):
-    """The side rows of way_records(edges_path) by room (bake/way_records.py room_rows()), made once a run; None where there are no records."""
-    from bake import way_records as records
-    doc = way_records(edges_path)
-    path = os.path.abspath(edges_path)
-    if doc is not None and path not in _ROOM_ROWS:
-        _ROOM_ROWS[path] = records.room_rows(doc)
-    return _ROOM_ROWS.get(path)
+    """The side rows of way_records(edges_path) by room (bake/ways/way_records.py room_rows()), made once a run; None where there are no records."""
+    return _rows_at(os.path.abspath(edges_path))
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/way_records.py shell_spots(): the bake's rules,
+    """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/ways/way_records.py shell_spots(): the bake's rules,
     bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
     if doc is None:
         place.way_spots, place.passages, place.windows, place.plain = {}, [], [], []
         return
-    from bake import way_records as records
+    from bake.ways import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
     place.way_spots = records.shell_spots(doc, shell, hidden)
     place.windows = records.framed_windows(doc, shell, index)
@@ -179,8 +184,8 @@ class Room:
 
     @property
     def way_frame(self):
-        """Its own frame as the game draws it (bake/way_records.py RoomFrame): what a way record's spot and shape are read through (FIX.905)."""
-        from bake.way_records import RoomFrame
+        """Its own frame as the game draws it (bake/ways/way_records.py RoomFrame): what a way record's spot and shape are read through (FIX.905)."""
+        from bake.ways.way_records import RoomFrame
         return RoomFrame(self.centre, (self.width, self.height), self.scale)
 
     @property
@@ -213,7 +218,7 @@ class Room:
 
     @property
     def covered(self):
-        from bake import sky
+        from bake.inputs import sky
         return sky.covered(self.sky or sky.terrain_sky(self.terrain))
 
 
@@ -274,7 +279,7 @@ ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 def end_of(place, k, other, step):
     """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room across that side,
     OPEN_END a room under the open sky across it, of the frame or the outside cell of a way out of the frame (place.outside,
-    frame_land.frame_ways_out()), OUT_END where nothing lies across that side (a void, a room of the frame not across it, a way out
+    shell_rock.frame_ways_out()), OUT_END where nothing lies across that side (a void, a room of the frame not across it, a way out
     whose outside cell a room of the frame holds): the way ends blind past the side."""
     r, o = place.rooms[k], place.rooms.get(str(other))
     if o is None:
@@ -295,9 +300,9 @@ def across(place, k, other, step):
 
 
 def outside_of(room: Room, side) -> Room:
-    """The outside cell past side `side` of shell room `room` (frame_land.outside_box()): a cell deep, the side wide, on the room's storey
+    """The outside cell past side `side` of shell room `room` (shell_rock.outside_box()): a cell deep, the side wide, on the room's storey
     and floor, under the open sky whatever the room beyond it, as the game's surround lays it (InstanceSurround.way_tiles())."""
-    from bake import sky
+    from bake.inputs import sky
     dx, dy = STEP[side]
     west = room.west + (room.width if dx > 0 else -1.0 if dx < 0 else 0.0)
     south = room.south + (room.height if dy > 0 else -1.0 if dy < 0 else 0.0)
@@ -306,11 +311,10 @@ def outside_of(room: Room, side) -> Room:
 
 
 def stand_outside(place, rows, edges) -> None:
-    """place.outside: {(shell room, step): outside_of()} of every way out of the frame a shell room has (frame_land.frame_ways_out(), the
+    """place.outside: {(shell room, step): outside_of()} of every way out of the frame a shell room has (shell_rock.frame_ways_out(), the
     one rule): end_of() ends the way in a mouth onto it, as into a room of the frame under the open sky. Not one of place.rooms: it is
     no room of the map."""
-    from bake import frame_land
-    for k, side in frame_land.frame_ways_out(rows, edges):
+    for k, side in shell_rock.frame_ways_out(rows, edges):
         if k in place.rooms and place.rooms[k].shell:
             place.outside[(k, STEP[side])] = outside_of(place.rooms[k], side)
 
@@ -432,13 +436,13 @@ def held_in(value, lo, hi):
 
 
 def set_crossings(rooms, doc, index=None):
-    """Every room's `crossings` ({step: plan point}) from the way records' side rows (bake/way_records.py side_rows()): ONE point a way,
+    """Every room's `crossings` ({step: plan point}) from the way records' side rows (bake/ways/way_records.py side_rows()): ONE point a way,
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
     face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
     built (its kit wall is cut there), else at the face's window nearer the stretch's middle (two faces of one row may stand apart: each
     is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
     frame or a leaf in its window."""
-    from bake import way_records as records
+    from bake.ways import way_records as records
     for _key, faces, framed in records.side_rows(doc, rooms, index):
         mine = []
         for face in faces:
@@ -501,18 +505,35 @@ def runs_through(a, b, others):
     return False
 
 
-@functools.lru_cache(maxsize=2)
+@code_ran.memo(2)
 def sources(edges_path, map_path):
     """The edge table and the map, read once for a run over many caves."""
     with gzip.open(edges_path, "rt") as handle:
         return json.load(handle), read_map(map_path)
 
 
+def owners(table: dict, names: dict, pilot: dict) -> dict:
+    """{room id: (frame, Room)} of the first frame that owns each room (frame_rooms())."""
+    owned = {}
+    for frame, body in table["frames"].items():
+        for k, room in frame_rooms(table, body["rooms"], names, pilot).items():
+            owned.setdefault(k, (frame, room))
+    return owned
+
+
+def floor_rooms(edges_path, map_path, pilot_path=None) -> set:
+    """The ids of the rooms whose floor the shell draws itself (a finish of FINISHES): the room floors leave them to it."""
+    table, names = sources(edges_path, map_path)
+    with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
+        pilot = json.load(handle)
+    return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
+
+
 def open_shafts():
     """The spaces that show what lies below (the layout's space entry `below: shown`, Storeys.below_shown(): the chasm of Unqalome).
     Only there is a fall an open shaft one looks down; in any other cave the shell keeps a fall's cells rock, as nothing draws a wall
     round the hole (a platform over a pit stood in the air with loose slabs about it)."""
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     spaces = hand_layers.read("layout").get("spaces") or {}
     return {k for k, v in spaces.items() if isinstance(v, dict) and str(v.get("below", "")) == "shown"}
 
@@ -525,26 +546,25 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-_INDEXED = [None, 0, None]   # [the edge table last indexed (held, so its id is not reused), its edge count then, edges_by_room() of it]
+@code_ran.memo(1, key=lambda table: (id(table["edges"]), len(table["edges"])))
+def _indexed(table):
+    return edges_by_room(table)
 
 
 def _edges_of(table, rows):
     """The edges that touch a room of `rows`, in the table's order: the same list as filtering every edge, from edges_by_room()'s index
     made once a table (602 frames over 100,000 edges filtered 90 million lookups: the shell's rooms step took 25 s of its 28)."""
-    edges = table["edges"]
-    if _INDEXED[0] is not edges or _INDEXED[1] != len(edges):
-        _INDEXED[:] = [edges, len(edges), edges_by_room(table)]
-    return edges_of_rows(table, _INDEXED[2], rows)
+    return edges_of_rows(table, _indexed(table), rows)
 
 
 def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
-    """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
+    """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/cave_shell/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
     whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
-    shell (load()) and the frame's land (bake/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
+    shell (load()) and the frame's land (bake/side_pieces/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
     caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
-        from bake import masonry
+        from bake.cave_shell import masonry
         forms = forms or masonry.forms()
         chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
@@ -569,27 +589,12 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
             room.owner = "built"
     hold_with_the_hall(rooms, {k for k, r in rooms.items() if r.shell and k not in finish and r.kit.startswith("orcish")})
-    from bake import falls
+    from bake.water import falls
     for k, room in rooms.items():    # a fall's bottom room is undrawn (the user, 2026-11-25): no hollow; rock, or the open shaft where the place shows it (voids)
         said = names.get(k) or {}
         if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
-
-
-def edges_by_room(table):
-    """{room: [index into table["edges"]]} of every edge's faces: edges_of_rows()'s index, built once for many frames."""
-    out = collections.defaultdict(list)
-    for i, e in enumerate(table.get("edges") or ()):
-        for f in ("a", "b"):
-            if e.get(f) is not None:
-                out[e[f]].append(i)
-    return out
-
-
-def edges_of_rows(table, index, rows):
-    """The table's edges of `rows` in the table's order (frame_rooms()'s `mine`), from edges_by_room()'s `index`."""
-    return [table["edges"][i] for i in sorted({i for rid in rows for i in index.get(rid, ())})]
 
 
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
@@ -612,14 +617,13 @@ def room_across(rooms, room, side, at):
 
 def surround_gives_way(rows, shell):
     """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there. The surround's mesh draws no face with a corner on
-    the shell plane's rock (SurroundMesh, SurroundField.shell_at(); the plane is frame_land.shell_rock(): points nearer a room the shell draws
+    the shell plane's rock (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock(): points nearer a room the shell draws
     than any other room), its faces SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only
     the shell's own mesh can close it there. `shell`: the rooms the shell draws."""
     import numpy as np
-    from bake import frame_land
     order = sorted(rows, key=str)
     mine = [k for k in order if k in shell]
-    rects = {k: frame_land.lattice_rect(rows[k]) for k in order}
+    rects = {k: shell_rock.lattice_rect(rows[k]) for k in order}
     h = SURROUND_FACE / 2
 
     def gives_way(at):
@@ -627,7 +631,7 @@ def surround_gives_way(rows, shell):
             return False
         px = np.array([at[0] - h, at[0] + h]) + 0.5     # the lattice's half-cell offset (lattice_rect())
         py = np.array([at[1] - h, at[1] + h]) + 0.5
-        return bool(frame_land.shell_rock(rects, mine, order, px, py).any())
+        return bool(shell_rock.shell_rock(rects, mine, order, px, py).any())
     return gives_way
 
 
@@ -645,14 +649,13 @@ def ways_by_side(edges, rows):
 
 def closing_sides(rooms, rows, edges, open_over=None) -> list:
     """[(built room, side, (x0, y0, x1, y1) units, (dx, dy) out of it)]: the rock the shell closes behind a RUINED kit's gaps (block B2 rule 2,
-    decided by Fable 2026-11-28). A ruined kit (bake/side_kits.py RUINED_KITS) keeps its broken walls; where the shell owns the rock past a
+    decided by Fable 2026-11-28). A ruined kit (bake/side_pieces/ruined_kits.py) keeps its broken walls; where the shell owns the rock past a
     side of it, along the stretches beside a shell room or where the runtime surround gives way (surround_gives_way()), the shell stands a flat
     face of its rock there, facing the built room (mesh.jambs(), the face it stands beside a way into a built room: one face a side, never a
     second). Never on a side that carries a way (ways_by_side(): a sloped way, a stair, a hidden or a far exit keep their own openings), never
     over an open shaft (`open_over`: Place.open_over(), the chasm the place shows), never beside a built room (its kit closes it) or where the
     surround keeps its rock, and only on a storey the shell draws."""
-    from bake import side_kits
-    ruined = frozenset(side_kits.RUINED_KITS.values())
+    ruined = frozenset(RUINED_KITS.values())
     drawn = {r.storey for r in rooms.values() if r.shell}
     shell = {k for k, r in rooms.items() if r.shell}
     gives_way = surround_gives_way(rows, shell)

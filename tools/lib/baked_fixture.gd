@@ -3,8 +3,8 @@ extends RefCounted
 
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
-const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
-const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
+const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.tools import room_facts_fixture; sys.exit(room_facts_fixture.main(sys.argv[2:]))"
+const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.layout import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
 const LAND_MARGIN: int = 16
 
@@ -16,9 +16,9 @@ class SampledLand extends RefCounted:
 
 	func height_at(x: int, y: int) -> float:
 		return float(reads.call(x, y))
-const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
+const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.shared import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
-const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_defaults.py", "res://bake/game_file.py", "res://bake/godot_bytes.py", "res://bake/godot_variant.py"]
+const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"

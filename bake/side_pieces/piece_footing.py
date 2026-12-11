@@ -1,0 +1,71 @@
+import math
+
+import numpy as np
+
+FLOAT = 0.05
+HERO_BURY = 0.15
+OVERHANG_MOST = 0.1
+RING = np.arange(8) * (math.pi / 4.0)
+RING_X = np.concatenate([[0.0], np.cos(RING)])
+RING_Y = np.concatenate([[0.0], np.sin(RING)])
+
+
+def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
+    """T1 placement for columns of pieces: the base z of each, shrinking a piece that cannot stand (its hull spans more ground than it may bury) up to
+    `rounds` times by 0.8 in size, then dropping it. On a slope a piece first grows taller (up to GROW times) and sinks deeper, as a rock embedded in
+    a hillside does, before it shrinks. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
+    Returns (z, R, H, ok); the z of a not-ok piece is meaningless."""
+    n = len(X)
+    z = np.zeros(n)
+    ok = np.zeros(n, bool)
+    R, H = np.array(R, float), np.array(H, float)
+    todo = np.arange(n)
+    for _ in range(rounds):
+        if not len(todo):
+            break
+        px = X[todo, None] + R[todo, None] * RING_X[None, :]
+        py = Y[todo, None] + R[todo, None] * RING_Y[None, :]
+        G = ground.at(px, py)
+        gc, gmin, gmax = G[:, 0], G.min(axis=1), G.max(axis=1)
+        h = H[todo]
+        zz = np.minimum(gc - BLO[todo] * h, gmin + 0.03)
+        zz = np.where(LIFT[todo] > 0, gmax + LIFT[todo], zz)
+        zz = np.round(zz, 2)
+        good = (LIFT[todo] > 0) | (zz >= gmax - BHI[todo] * h + 0.01)
+        if GROW is not None:
+            need = np.nonzero(~good & (GROW[todo] > 1.0))[0]
+            if len(need):
+                t = todo[need]
+                h2 = np.minimum(H[t] * GROW[t], (gmax[need] - (gmin[need] + 0.03)) / BHI[t] + 0.02)
+                z2 = np.round(np.minimum(gc[need] - BLO[t] * h2, gmin[need] + 0.03), 2)
+                fit = (z2 >= gmax[need] - BHI[t] * h2 + 0.01) & (h2 >= H[t])
+                H[t[fit]] = h2[fit]
+                zz[need[fit]] = z2[fit]
+                good[need[fit]] = True
+        z[todo[good]] = zz[good]
+        ok[todo[good]] = True
+        todo = todo[~good]
+        R[todo] *= 0.8
+        H[todo] *= 0.9
+    return z, R, H, ok
+
+
+def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
+    """T1 over placed columns. Returns the indices that fail: (off the ground band, hero under-buried, hanging). `ground`: the support surface
+    (bake/side_pieces/support.py: the drawn land), built from the folder's files, never a level the laying chose: a
+    check handed the laying's own level passed every piece laid on a wrong one (FIX.792: 45,000 hung while every land.log said "T1 failures: 0").
+    `ALONG` (with `YAW`): the pieces that are a thin wall module facing YAW (side_kits.lay(): its length across the facing), whose foot is the line
+    along its length, not a disc: a disc of half its length reached both rooms' ground across a step it stands on (FIX.792, 4782|18047)."""
+    px = X[:, None] + R[:, None] * RING_X[None, :]
+    py = Y[:, None] + R[:, None] * RING_Y[None, :]
+    if ALONG is not None and np.any(ALONG):
+        t = R[ALONG, None] * RING_X[None, :]
+        px[ALONG] = X[ALONG, None] + t * np.cos(YAW[ALONG])[:, None]
+        py[ALONG] = Y[ALONG, None] + t * np.sin(YAW[ALONG])[:, None]
+    G = ground.at(px, py)
+    d = Z[:, None] - G
+    plain = LIFT <= 0
+    off = plain & (((d > FLOAT + 1e-6).any(axis=1)) | ((d < -(BHI * H)[:, None] - 1e-6).any(axis=1)))
+    hero = plain & HERO & ((G[:, 0] - Z) < HERO_BURY * H - 1e-6)
+    hang = plain & (((d[:, 1:] > FLOAT + 1e-6).sum(axis=1)) > OVERHANG_MOST * 8)
+    return np.nonzero(off)[0], np.nonzero(hero)[0], np.nonzero(hang)[0]

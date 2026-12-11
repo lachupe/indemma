@@ -1,7 +1,7 @@
 class_name MouthFrame
 extends RefCounted
 ## The frame of a laid cave mouth (FEAT.224; the user, 2026-11-12: "The actual models, please use them"): the whole rock mouth model the
-## bake picked (bake/mouth_frames.py; CaveMouth.frame_of()) drawn round the inset's opening, and the opening's shaded dark
+## bake picked (bake/planes/mouth_frames.py; CaveMouth.frame_of()) drawn round the inset's opening, and the opening's shaded dark
 ## (OpeningDark). The bake decides the model and its scale; this only draws what it was given. PortalIcon.build_inset() calls it.
 
 ## The frame models' table: each model's turn to face the room, its bounds and its measured opening (tools/mouth_frames_measure.py).
@@ -14,7 +14,7 @@ const FREE_MOUTHS: String = "res://data/props/free_mouths.json"
 ## How far before the inset's front (toward the room) a frame model's front stands: a hair proud of the face the bake cut.
 const FRAME_FRONT: float = -0.1
 ## The deepest the opening's dark stands behind the inset's front: the bare opening's (PortalIcon.INSET_DARK), before the back of the
-## bake's pocket, which ends just behind that plate (bake/mouth_land.py POCKET_DEPTH, 0.65 behind the seat: the hill behind the plate is
+## bake's pocket, which ends just behind that plate (bake/planes/mouth_land.py POCKET_DEPTH, 0.65 behind the seat: the hill behind the plate is
 ## whole, MAPEDIT.887, FIX.531; 112998 S: a dark panel past the pocket's back went behind its wall, and the wall showed through).
 const FRAME_DARK_MOST: float = 0.6
 ## The share of a frame's opening depth its dark stands at (FRAME_DARK_MOST at most): into the opening, before a recess's back (a
@@ -64,7 +64,7 @@ static func mouth_model_id(path: String) -> String:
 static func mouth_model(path: String) -> bool:
 	return not mouth_model_id(path).is_empty()
 
-## The kind of the frame models of dressed stone (bake/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
+## The kind of the frame models of dressed stone (bake/planes/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
 
 static func tone_of(frame: Dictionary, _rocky: bool, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
@@ -155,14 +155,14 @@ static func own_material(mesh: Mesh, tone: Color) -> Material:
 	var hue := Color(tone.r / top, tone.g / top, tone.b / top)
 	return Palette.shade(source, hue.lerp(Color.WHITE, OWN_KEEP), MUTED_MOST)
 
-## Draws a bare frame (`frame`'s "bare": [width, height], bake/mouth_frames.py bare(): every model stood proud of the knoll round the
+## Draws a bare frame (`frame`'s "bare": [width, height], bake/planes/mouth_frames.py bare(): every model stood proud of the knoll round the
 ## pocket, Fable M1): no model, the knoll's own earth round the opening; only the opening's dark, as the plain frame's.
-## The opening (`frame`'s "open", its [width, height] from bake/mouth_frames.py open_height(): never taller than the face behind it) has a
+## The opening (`frame`'s "open", its [width, height] from bake/planes/mouth_frames.py open_height(): never taller than the face behind it) has a
 ## flat sill at the room's floor (y = 0), the dark's arch springing from that height (round where the opening is wider than tall).
 ## The meta a bare opening's icon carries: its opening's height over the floor (the bake fitted it under the face behind, BARE_UNDER
-## of land over it: bake/mouth_frames.py open_height()).
+## of land over it: bake/planes/mouth_frames.py open_height()).
 const BARE_HIGH: StringName = &"bare_high"
-## Units of land the bake leaves over a bare opening's top (bake/mouth_frames.py BARE_UNDER).
+## Units of land the bake leaves over a bare opening's top (bake/planes/mouth_frames.py BARE_UNDER).
 const BARE_UNDER: float = 0.3
 
 static func bare(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:

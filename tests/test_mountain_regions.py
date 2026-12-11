@@ -1,8 +1,8 @@
 """Mountains by region (FEAT.91 package 14):
-  - bake/regions.py: an area's `land` is its region's with the area's own over it, key by key; the form knobs default where no
+  - bake/inputs/regions.py: an area's `land` is its region's with the area's own over it, key by key; the form knobs default where no
     land says, are held to their ranges; every shipped land row has valid colours, knobs in range and its evidence; face_kinds
     reads a room's region through regions.region_of_areas() (the one place);
-  - bake/mountain.py terrace(): strength 0 leaves the land, 1 steps it (treads nearly level, short risers), never off the land by
+  - bake/mountain/field.py terrace(): strength 0 leaves the land, 1 steps it (treads nearly level, short risers), never off the land by
     more than a step; form_cells(): a room's knobs over its rect, the defaults far from any room, eased between.
 
     python3 -m unittest tests.test_mountain_regions
@@ -14,8 +14,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
-from bake import regions  # noqa: E402
-from bake import mountain  # noqa: E402
+from bake.inputs import regions  # noqa: E402
+from bake.mountain import field as mountain  # noqa: E402
 
 DATA = {
     "regions": {"high": {"land": {"rock": "5d6064", "strata_dip": 0.6, "form": {"ridge": 1.2, "terrace": 0.0}}}, "plain": {}},
@@ -66,7 +66,7 @@ class Regions(unittest.TestCase):
         self.assertTrue(all("Caradhras" in row["note"] and "Undo" in row["note"] for row in red))
 
     def test_face_kinds_reads_here(self):
-        source = open(os.path.join(os.path.dirname(__file__), "..", "bake", "face_kinds.py")).read()
+        source = open(os.path.join(os.path.dirname(__file__), "..", "bake", "planes", "face_kinds.py")).read()
         self.assertIn("region_of_areas()", source)
         self.assertNotIn("regions.json", source.split("def load_rooms")[1].split("def ")[0])
 

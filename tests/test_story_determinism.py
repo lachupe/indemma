@@ -13,7 +13,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import story  # noqa: E402
+from bake.land import story  # noqa: E402
 
 
 def problem(seed=661):

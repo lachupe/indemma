@@ -96,7 +96,6 @@ const MASK_KEEP: float = 0.5
 
 class Source:
 	extends RefCounted
-	const TILES_KEPT: int = 16
 	var cells_width: int = 0
 	var cells_height: int = 0
 	var cells: Array[PackedByteArray] = []
@@ -105,8 +104,6 @@ class Source:
 	var noise_size: int = 0
 	var west: int = 0
 	var north: int = 0
-	var _tiles: Dictionary[Vector2i, Array] = {}
-	var _lock := Mutex.new()
 
 	func _init(cover_cells: Array[Image], ground_field: GroundFieldFile, noise_image: Image, box_west: int, box_north: int) -> void:
 		for image: Image in cover_cells:
@@ -205,27 +202,7 @@ class Source:
 		return cell(CoverCells.REGION, c)
 
 	func point(at: Vector2i) -> PackedByteArray:
-		if field == null:
-			return PackedByteArray()
-		var side: int = field.side
-		var tile := Vector2i(floori(float(at.x) / side), floori(float(at.y) / side))
-		_lock.lock()
-		if not _tiles.has(tile):
-			if _tiles.size() >= TILES_KEPT:
-				_tiles.erase(_tiles.keys()[0])
-			var pictures: Array = []
-			for image: Image in field.tile(tile):
-				pictures.append(image.get_data())
-			_tiles[tile] = pictures
-		var held: Array = _tiles[tile]
-		_lock.unlock()
-		if held.size() != CoverCodecs.FIELD_ALL_PICTURES:
-			return PackedByteArray()
-		var index: int = ((at.y - tile.y * side) * side + (at.x - tile.x * side)) * 4
-		var out := PackedByteArray()
-		for picture: PackedByteArray in held:
-			out.append_array(picture.slice(index, index + 4))
-		return out
+		return field.point(at) if field != null else PackedByteArray()
 
 	func sample(uv: Vector2) -> Color:
 		var s: int = noise_size
@@ -269,15 +246,12 @@ static func row_step(tx: PackedByteArray) -> int:
 	return ((tx[0] >> CoverCodecs.ROW_SHIFT) << 3) | (tx[1] >> CoverCodecs.ROW_SHIFT)
 
 static func read(src: Source, p: Vector2) -> Dictionary:
-	var at: Vector2 = (p - Vector2(GroundFieldWindow.CORNER, GroundFieldWindow.CORNER)) / GroundFieldWindow.UNIT
-	var n := Vector2i(floori(at.x), floori(at.y))
-	var f: Vector2 = at - Vector2(n)
 	var grounds: Dictionary[int, Array] = {}
 	var accents: Dictionary = {}
 	var planted: float = 0.0
-	for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		var wc: float = (f.x if corner.x == 1 else 1.0 - f.x) * (f.y if corner.y == 1 else 1.0 - f.y)
-		var bytes: PackedByteArray = src.point(n + corner) if wc > 0.0 else PackedByteArray()
+	for corner: Array in GroundFieldFile.corners_of(p):
+		var wc: float = corner[1]
+		var bytes: PackedByteArray = src.point(corner[0]) if wc > 0.0 else PackedByteArray()
 		if bytes.is_empty():
 			continue
 		var state: int = bytes[CoverCodecs.FIELD_STATES_AT] & CoverCodecs.STATE_MASK

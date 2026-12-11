@@ -17,7 +17,7 @@ extends SceneTree
 #
 #   ./run.sh --headless --script tools/model_door_check.gd -- --map=MAP.xml [--out=FILE] [--keys=K1,K2] [--seat-only]
 #
-# --seat-only: only the ways set_walls() gives to a model's own leaf (FIX.934, by.drawer bake/model_doors.py's); without it every way a model
+# --seat-only: only the ways set_walls() gives to a model's own leaf (FIX.934, by.drawer bake/room_rules/model_doors.py's); without it every way a model
 # draws. A way WayObject draws the leaf of is no model door: never tested. Secret faces are measured as found (DiscoveryPolicy.learn()).
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -120,7 +120,7 @@ static func wanted(row: Dictionary, seat_only: bool) -> bool:
 	if seat_of(row).is_empty() or not str(row.get("drawer", "")).begins_with("model:"):
 		return false
 	var by: String = str((row.get("by", {}) as Dictionary).get("drawer", "")) if row.get("by") is Dictionary else ""
-	return by.begins_with("bake/model_doors.py") or not seat_only
+	return by.begins_with("bake/room_rules/model_doors.py") or not seat_only
 
 static func in_model_wall(row: Dictionary) -> bool:
 	if seat_of(row).is_empty() or str(row.get("drawer", "")).begins_with("model:"):

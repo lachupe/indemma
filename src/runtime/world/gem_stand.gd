@@ -1,7 +1,7 @@
 class_name GemStand
 extends RefCounted
 ## A special place's gem in its socket (FEAT.287, docs/tasks/backlog/features/FEAT.287.md): the model the bake's record names, stood
-## where the bake laid its bed (surface.json `sockets`, WorldSurface.sockets: bake/socket_bed.py, checked by bake/socket_fit.py).
+## where the bake laid its bed (surface.json `sockets`, WorldSurface.sockets: bake/sockets/socket_bed.py, checked by bake/sockets/socket_fit.py).
 ## Nothing here reads the ground: the bed is level at the row's `level`, the model's bottom stands at `level - sink` (a sunk base: the
 ## crown's drum let into the hill top), and its parts (a few fallen blocks at the drum's foot) on the bed. A room ATOP the gem stands
 ## on the gem's floor because the bake gave it that floor (the row's `floors`, GroundHeight.baked_floor()), so the room's frame is the
@@ -60,7 +60,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if bool((NatureKit.entry_of(piece).get("gem", {}) as Dictionary).get("lift", false)):
 			lift(model, view)       # a model its gem block marks dark as made (the orc camp's black-stained stakes and tents)
 		holder.add_child(model)
-	# its parts, and the pieces its row stands in the model's openings no way uses (`plug`, bake/socket_bed.py plug_parts(): parts too)
+	# its parts, and the pieces its row stands in the model's openings no way uses (`plug`, bake/sockets/socket_bed.py plug_parts(): parts too)
 	for part: Variant in (row.get("parts", []) as Array) + (row.get("plug", []) as Array):
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
@@ -78,7 +78,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	view.add_child(holder)
 	return holder
 
-## A model on the room's own floor (a `socket: floor` row, bake/socket_bed.py floor_row(): no bed, any room, at any depth), in that room's view.
+## A model on the room's own floor (a `socket: floor` row, bake/sockets/socket_bed.py floor_row(): no bed, any room, at any depth), in that room's view.
 static func stand_floor(view: MapRoomView, row: Dictionary, layout: MapLayout) -> Node3D:
 	var model: MeshInstance3D = MapProps.kit_piece({"piece": piece_of(row)}, view)
 	if model == null:
@@ -171,7 +171,7 @@ static func fronts(layout: MapLayout, space: String) -> bool:
 const FRONTED: String = "<gem>"
 
 ## The piece at a way from room `room` into local space `space` whose Portal is `portal` (BakedEdges.portal_on()): FRONTED where the drawn
-## gem of `space` (surface.json `sockets`, laid and drawn: the bake's verdict) is entered from `room` -- the way bake/gem_fronts.py marks,
+## gem of `space` (surface.json `sockets`, laid and drawn: the bake's verdict) is entered from `room` -- the way bake/sockets/gem_fronts.py marks,
 ## read from the row itself, so no record that lost the mark draws the old way-in model (MAPEDIT.1089: a live edge record, made again
 ## after the overlay moved, kept `piece` "" without `gem`, and LocalSpaceRoot.configure_portal() stood its fallback hut at the Blackened
 ## Outpost's 111659 and 112378). Else, for a way the bake marked as a gem's whose fit check failed, the way's old piece (`gem_old_piece`,
@@ -183,7 +183,7 @@ static func way_piece(layout: MapLayout, portal: Dictionary, space: String, room
 		return str(portal.get("gem_old_piece", portal.get("piece", "")))
 	return str(portal.get("piece", ""))
 
-## Whether the way from room `room` into space `space` is drawn by that space's drawn gem (bake/gem_fronts.py fronted(): the gem's row names
+## Whether the way from room `room` into space `space` is drawn by that space's drawn gem (bake/sockets/gem_fronts.py fronted(): the gem's row names
 ## the space and the room is one of its rooms).
 static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):

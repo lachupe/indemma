@@ -1,4 +1,4 @@
-"""Room facts in Python (bake/room_facts/, bake/transform_rooms.py) on a made-up map: the rules (one sky, one maze, the water bodies, a
+"""Room facts in Python (bake/room_rules/room_facts/, bake/rooms/transform_rooms.py) on a made-up map: the rules (one sky, one maze, the water bodies, a
 room's reads), and the step on the piece store: an edit run on the base store == the cold run of the edited map, byte for byte, and one
 worker == twelve.
 
@@ -15,14 +15,15 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import transform, transform_rooms  # noqa: E402
-from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
-from bake.room_facts.overlay import Overlay  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
-from bake.room_facts.world import World  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.rooms import transform_rooms
+from bake.inputs import transform  # noqa: E402
+from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.world import World  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests import way_kinds  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -163,7 +164,7 @@ class Rules(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_a_room_of_the_world_is_at_no_edge_of_a_space(self):
-        from bake.sides import boundary
+        from bake.room_rules.side_records import boundary
         for rid in self.w.catalogue.rooms:
             for side in range(4):
                 self.assertFalse(boundary.edge_of_space(self.w, rid, side), "%s side %d" % (rid, side))
@@ -216,19 +217,19 @@ class Rules(unittest.TestCase):
         self.assertFalse(self.w.maze.is_maze("7"))
 
     def test_a_room_the_found_layer_puts_up_a_tree_stands_aloft(self):
-        from bake.room_facts import presentation
+        from bake.room_rules.room_facts import presentation
         self.assertTrue(presentation.stands_aloft(self.w, "8"))
         self.assertFalse(presentation.stands_aloft(self.w, "7"))
 
     def test_a_rooms_reads_hold_what_its_rules_looked_at(self):
-        from bake.room_facts import facts
+        from bake.room_rules.room_facts import facts
         reads.begin()
         facts.room_of(self.w, "2")
         found = reads.end()
         self.assertTrue({"1", "2", "3"} <= found)
 
     def test_a_secret_door_is_hidden_until_found_and_its_way_crosses_inside_the_side(self):
-        from bake.sides import side_records
+        from bake.room_rules.side_records import side_records
         w = world(self.tmp)
         west = w.catalogue.rooms["9"]["exits"]["west"]
         west["flags"] = list(west["flags"]) + ["DOOR"]
@@ -243,7 +244,7 @@ class Rules(unittest.TestCase):
             self.assertTrue(middle - 0.5 <= record["along"] <= middle + 0.5)
 
     def test_every_room_knows_the_water_under_its_cell_and_a_bridge_is_baked_once(self):
-        from bake.room_facts import facts
+        from bake.room_rules.room_facts import facts
         rooms = {
             31: ["131", "On the Bridge", "Tharbad", "CITY", (0, 0, 0), {"down": [32]}, {}, "A stone bridge."],
             32: ["132", "Under the Bridge", "Tharbad", "WATER", (0, 0, -1), {"up": [31]}, {}, "The river runs under the bridge."],
@@ -274,7 +275,7 @@ class Rules(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_memo_gives_its_reads_again(self):
-        from bake.room_facts import facts
+        from bake.room_rules.room_facts import facts
         reads.begin()
         facts.room_of(self.w, "1")
         first = reads.end()
@@ -351,7 +352,7 @@ class Step(unittest.TestCase):
         project = os.path.join(self.tmp, "project")
         made = []
         for n in ("1", "12"):
-            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.piece_runner.MIN_KEYS", 1):
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.shared.piece_runner.MIN_KEYS", 1):
                 out = os.path.join(self.tmp, n, "rooms.json.gz")
                 run_rooms(os.path.join(self.tmp, n + ".sqlite"), base, project, out)
                 made.append(self.bytes_of(out))

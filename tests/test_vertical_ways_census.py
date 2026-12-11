@@ -1,4 +1,4 @@
-"""The vertical ways census's measures (bake/tools/vertical_ways_census.py, block B10) and the way records' geometry it reads (bake/way_records.py) on
+"""The vertical ways census's measures (bake/tools/vertical_ways_census.py, block B10) and the way records' geometry it reads (bake/ways/way_records.py) on
 made-up plates, ways and shell tops: rules of the classifier, not the map's numbers.
 
     python3 -m pytest tests/test_vertical_ways_census.py
@@ -13,7 +13,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.tools import vertical_ways_census as V  # noqa: E402
-from bake import way_records as W  # noqa: E402
+from bake.ways import way_records as W  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 
 
@@ -33,6 +33,19 @@ class Neighbours(unittest.TestCase):
         self.assertTrue(V.holds((-1.0, -1.0, 3.0, 3.0), room))
         self.assertTrue(V.holds(room, room), "the same rectangle")
         self.assertFalse(V.holds((0.0, 0.8, 1.0, 1.0), room), "over part of it")
+
+
+class Column(unittest.TestCase):
+    def test_the_room_a_way_rises_into_over_it_is_no_neighbour(self):
+        w = V.Rects.__new__(V.Rects)
+        w.rect = {"20": ("f", 0.0, 0.0, 1.0, 1.0, 0), "21": ("f", 0.0, 0.0, 0.5, 1.0, 0), "22": ("f", 0.5, 0.0, 0.5, 1.0, 0),
+                  "23": ("f", 1.0, 0.0, 1.0, 1.0, 0)}
+        w.floor = {"20": 0.0, "21": 4.6, "22": 4.6, "23": 4.6}
+        self.assertEqual(V.column_of(w, "20", "up", "21"), "21", "a level up, over part of this room")
+        self.assertEqual(V.column_of(w, "21", "down", "20"), "20", "a level down, under it")
+        self.assertIsNone(V.column_of(w, "20", "down", "21"), "a way down never leads into the floor above")
+        self.assertIsNone(V.column_of(w, "20", "up", "23"), "beside this room, not over it")
+        self.assertIsNone(V.column_of(w, "20", "up", ""), "no far room")
 
 
 class ShellTops(unittest.TestCase):

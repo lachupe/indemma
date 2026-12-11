@@ -1,6 +1,6 @@
-"""Checks tools/terrain_facts.py (the bake's knowledge layer, not the TerrainFacts class) on its made-up map and match:
+"""Checks bake/facts/terrain_facts.py (the bake's knowledge layer, not the TerrainFacts class) on its made-up map and match:
 no fact of the Pandora map (it seeds positions only), slope cues, peak and river words, the validation, MapElevation's records, determinism. Needs no map file; the real run is
-`tools/terrain_facts.py --area=noc --report`. Also: the tool never writes the hand file.
+`bake/facts/terrain_facts.py --area=noc --report`. Also: the tool never writes the hand file.
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
@@ -13,7 +13,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-import terrain_facts  # noqa: E402
+from bake.facts import terrain_facts  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -36,7 +36,7 @@ class TerrainFacts(unittest.TestCase):
             hand = json.load(handle)
         self.assertEqual(hand["schema"], 1)
         self.assertEqual(sorted(k for k in hand if k != "about"), ["facts", "height", "height_evidence", "schema", "veto"])  # height_evidence: the L1 pins (MAPEDIT.53) record their evidence beside the heights
-        source = open(os.path.join(ROOT, "tools/terrain_facts.py"), encoding="utf-8").read()
+        source = open(os.path.join(ROOT, "bake/facts/terrain_facts.py"), encoding="utf-8").read()
         # the only write in the tool goes to args.out; the hand path is opened for reading only
         self.assertNotIn("open(a.hand, 'w'", source)
         self.assertNotIn('open(a.hand, "w"', source)

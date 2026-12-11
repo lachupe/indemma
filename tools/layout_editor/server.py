@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, unquote
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake import map_seed, paths
+from bake.shared import map_seed, paths
 from tools.layout_editor.export import (
     DRAFT_NAME, draft_baseline, drawn_layout, exit_touches, export_draft, export_layout, overlap_groups, read_moves,
     room_details, text_field,

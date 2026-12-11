@@ -25,7 +25,7 @@ A pair is written where:
     sets the kind of either end's way (`ways`). The seeds under it (pandora_seed.json, relief_climbs.json) do not count.
 
 `rise`: the largest grade the two readings give the way (the lower room's `up` row, the upper room's `down` row;
-GRADE_UNITS of tools/terrain_facts.py: + 1.5, ++ 4.6), whatever the basis (an exit up is a fact; the amount soft, as
+GRADE_UNITS of bake/facts/terrain_facts.py: + 1.5, ++ 4.6), whatever the basis (an exit up is a fact; the amount soft, as
 Y.1 has it), RISE_LEAST at the least. `kind`: what the way is, only where a reading says it with a quote (stated or
 implied), stairs and steps as "stairs", a path, trail, climb or scramble as "path", a slope or ramp as "bank"; else
 none, and GroundWays.choose() derives it. `origin` "reading" (OverlaySchema.LINE_ORIGINS), `evidence` the grade
@@ -45,10 +45,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import exit_rule  # noqa: E402
-from bake import overlay_layer  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_climbs.json')
 OVERLAYS = os.path.join(rr.ROOT, 'data', 'overlays')
@@ -58,7 +58,7 @@ OVERLAYS = os.path.join(rr.ROOT, 'data', 'overlays')
 SHIPPED = ('readings_skies.json', 'readings_places.json', 'readings.json', 'layout_hand.json', 'readings_places_over.json')
 NOTE = 'reading (tools/readings_climbs.py, FIX.125)'
 
-GRADE_UNITS = {'++': 4.6, '+': 1.5, '=': 0.0, '-': -1.5, '--': -4.6}   # tools/terrain_facts.py
+GRADE_UNITS = {'++': 4.6, '+': 1.5, '=': 0.0, '-': -1.5, '--': -4.6}   # bake/facts/terrain_facts.py
 RISE_LEAST = 1.5
 QUOTED = ('stated', 'implied')
 STEP = {'n': (0, 1), 's': (0, -1), 'e': (1, 0), 'w': (-1, 0)}

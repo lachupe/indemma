@@ -76,7 +76,7 @@ func shader_checks() -> void:
 	check(set_colour is Color and near(set_colour as Color, GroundKinds.SEA_COLOUR), "WaterReaches sets the sea's colour: %s" % [set_colour])
 	reaches.free()
 
-## The sea apart from the lakes (bake/sea.py): the mask is made from the shipped classes, set on the gulf's water
+## The sea apart from the lakes (bake/land/sea.py): the mask is made from the shipped classes, set on the gulf's water
 ## (beside the Lhun's rooms: sea_beside_checks()) and not on the Sea of Rhûn's; Lake Evendim's is lake_checks().
 func mask_checks() -> void:
 	var surface := WorldSurface.new()

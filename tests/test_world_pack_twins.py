@@ -1,6 +1,6 @@
 """The world pack's binary twins (FEAT.519, ADR 0262): the bake's JSON files the game reads are read from their Godot-binary twins.
 
-- The encoder (bake/godot_variant.py) writes Godot's Variant encoding: the bytes of a fixture are the ones var_to_bytes() gives in Godot
+- The encoder (bake/shared/godot_variant.py) writes Godot's Variant encoding: the bytes of a fixture are the ones var_to_bytes() gives in Godot
   (tests/fixtures/world_pack/variant_fixture.bin, written by tests/world_pack_twins_smoke.gd --fixture), and the file is FileAccess's
   compressed file holding store_var()'s layout. Same input, same bytes. The game's row files and native kinds: tests/test_game_file.py.
 - The forbid (ratchet 0): no src/ GDScript parses a twinned file's JSON. A src file that names a twinned file (its literal name, or a
@@ -24,7 +24,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import godot_bytes, godot_variant, manifest  # noqa: E402
+from bake.shared import godot_bytes, godot_variant, manifest  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 
@@ -184,8 +184,8 @@ class WorldPackTwins(unittest.TestCase):
         self.assertEqual(re.findall(r'"([^"]+)"', listed), list(godot_variant.TWINNED))
 
     def test_the_twin_writer_holds_no_row_file_encoder(self):
-        """A step that writes only twins does not move with the row file's encoder (bake/game_file.py)."""
-        self.assertFalse(bake_imports("bake.godot_variant") & {"bake.game_file", "bake.game_rows"})
+        """A step that writes only twins does not move with the row file's encoder (bake/shared/game_file.py)."""
+        self.assertFalse(bake_imports("bake.shared.godot_variant") & {"bake.shared.game_file", "bake.shared.game_rows"})
 
     def test_no_twin_written_in_gdscript(self):
         allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "bake/layout/layout_emit.gd"}

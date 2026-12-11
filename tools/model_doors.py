@@ -24,10 +24,10 @@ is not listed: the model carries no door of its own there (a painted or open doo
 `doorways` (fact house.model): every face of the model that offers a way through, the faces a house's exits may meet: the faces that carry
 a leaf, the walls its piece rows' measured doors stand in (data/props/imported_pieces.json `gem.doors`, by bearing: tools/house_models.py
 measured them on the front elevation), and "front" for a piece installed as a way in (`entrance`: PortalIcon and MapRoof turn its +Z to the
-way) and for a model a rule stands as a building with its way in on +Z (door_models' Dunland buildings, house_waves.PIECE_TYPES). bake/sides/door_models.py chooses a house's model from them: a model stands only where it offers a doorway on every side its house
+way) and for a model a rule stands as a building with its way in on +Z (door_models' Dunland buildings, house_waves.PIECE_TYPES). bake/room_rules/side_records/door_models.py chooses a house's model from them: a model stands only where it offers a doorway on every side its house
 has an exit.
 
-Readers: bake/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py, tests.
+Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py, tests.
 """
 import argparse
 import glob
@@ -130,7 +130,7 @@ def record_faces(root=HERE):
             faces.add(min(FACES, key=lambda f: abs((BEARING[f] - float(door["bearing"]) + 180.0) % 360.0 - 180.0)))
         if row.get("entrance"):
             faces.add("front")
-    from bake.sides import door_models
+    from bake.room_rules.side_records import door_models
     from tools import house_waves
     stood = [door_models.DUNLAND_HUT, door_models.DUNLAND_LODGE, door_models.DUNLAND_HALL]
     stood += [pieces[piece]["path"] for piece, _long in house_waves.PIECE_TYPES.values() if piece in pieces]

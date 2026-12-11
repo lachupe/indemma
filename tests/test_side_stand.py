@@ -1,11 +1,11 @@
-# guards: bake/side_stand.py, bake/side_kits.py
-"""B5 step 4: whose a wall shared by two rooms is, on synthetic segments, by its one owner side_kits.tiers() (bake/side_stand.py keeps the two
+# guards: bake/side_plan/side_stand.py, bake/side_pieces/side_kits.py
+"""B5 step 4: whose a wall shared by two rooms is, on synthetic segments, by its one owner side_kits.tiers() (bake/side_plan/side_stand.py keeps the two
 constants): a drop of FACE_STEP or more is the higher room's; a smaller step a wall of each room's own. What a wall stands on is the support
-surface (bake/support.py, FIX.792)."""
+surface (bake/side_pieces/support.py, FIX.792)."""
 import unittest
 
-from bake import side_kits as sk
-from bake import side_stand as ss
+from bake.side_pieces import side_kits as sk
+from bake.side_plan import side_stand as ss
 
 
 class Tiers(unittest.TestCase):

@@ -6,7 +6,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import accents, kinds, runs  # noqa: E402
-from bake.sides import boundary  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 from tests.test_edges_doors import OPEN_PAIR, PAIR, door, emitted, piece, way, world  # noqa: E402
 
 CLASSES = ("rock", "hedge", "stone")

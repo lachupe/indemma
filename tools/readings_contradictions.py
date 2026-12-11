@@ -3,7 +3,7 @@
 and walls, against today's resolved layout and the land's solved heights.
 
   python3 tools/readings_contradictions.py --layout=LAYOUT.json --land=landform_groups.json --out=REPORT.md
-      LAYOUT.json: tools/space_dump.gd --all; landform_groups.json: tools/land_compile.py's objects (its h_rel)
+      LAYOUT.json: tools/space_dump.gd --all; landform_groups.json: bake/surface/land_compile.py's objects (its h_rel)
 
 A height relation (above, below; confidence 0.7 or more) is judged where both rooms are drawn in one frame: by storey
 when the storeys differ, else outdoors by the solved heights. `reversed` is the drawn order against the words; `flat` is
@@ -18,8 +18,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 
 GROUPS = os.path.join(rr.ROOT, 'data', 'world', 'readings', 'groups', 'groups.jsonl.gz')
 CONF = 0.7

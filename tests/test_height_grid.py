@@ -1,4 +1,4 @@
-"""ADR 0260 (FEAT.518): the heights' grid, the per-part stop and the tolerance compare (bake/solver.py), on made-up
+"""ADR 0260 (FEAT.518): the heights' grid, the per-part stop and the tolerance compare (bake/shared/solver.py), on made-up
 rooms: rules any correct solve keeps, never a bake's numbers."""
 import os
 import random
@@ -11,7 +11,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 
-from bake import solver  # noqa: E402
+from bake.shared import solver  # noqa: E402
 
 
 def lattice(side=40, seed=3, prior_weight=0.12):
@@ -126,7 +126,7 @@ class OneOwner(unittest.TestCase):
             for base, _, files in os.walk(os.path.join(ROOT, folder)):
                 for name in files:
                     path = os.path.join(base, name)
-                    if name.endswith(".py") and os.path.relpath(path, ROOT) != os.path.join("bake", "solver.py"):
+                    if name.endswith(".py") and os.path.relpath(path, ROOT) != os.path.join("bake", "shared", "solver.py"):
                         with open(path, encoding="utf-8") as handle:
                             if pattern.search(handle.read()):
                                 found.append(os.path.relpath(path, ROOT))

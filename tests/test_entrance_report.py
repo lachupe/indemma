@@ -95,7 +95,7 @@ class EntranceReport(unittest.TestCase):
         # frame's back plane stands at its top (no ramp open to the sky behind it) and beside both its sides 2/3 of its height
         import numpy as np
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from bake import mouth_frames as mf, mouth_land as ml
+        from bake.planes import mouth_frames as mf, mouth_land as ml
         row = next(r for r in mf.table() if r["id"] == "way_cave_mouth_narrow")
         jj, ii = np.mgrid[-12:13, -2:14]
         ex, ny = ii / 8.0, jj / 8.0                       # cells, a point every 2 units; the side line at x 0, the room west of it
@@ -117,7 +117,7 @@ class EntranceReport(unittest.TestCase):
         # face (the census read 35 "sides open"); with another's land at the floor beside one side, that side is open
         import numpy as np
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from bake import mouth_frames as mf, mouth_land as ml
+        from bake.planes import mouth_frames as mf, mouth_land as ml
         row = next(r for r in mf.table() if r["id"] == "way_cave_mouth_narrow")
         jj, ii = np.mgrid[-12:13, -6:14]
         out, along = ii * 2.0, jj * 2.0                    # a point every 2 units; the side line at 0, the room before it

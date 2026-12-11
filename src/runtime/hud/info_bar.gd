@@ -165,8 +165,8 @@ var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 ## the card, the room's dossier -- `dossier_source`'s, else basic_dossier() -- and the description and Autoresize
 ## switches.
 var details := RoomDetailsWindow.new()
-## Details and its grips have their own foreground canvas; sibling HUD windows cannot draw over them.
-var details_layer := CanvasLayer.new()
+## What the details window stands in: the HUD puts it on the popup layer, where DialogStack.front() orders it with the windows.
+var details_host := Control.new()
 ## What gives the dossier of the room the card shows (RoomDossier.build() for it); none, and the window shows what the
 ## card itself knows (basic_dossier()).
 var dossier_source: Callable = Callable()
@@ -376,11 +376,10 @@ func _build_details() -> void:
 		autoresize_toggled.emit(on))
 	HudStyle.keep_keys_away(autoresize_box)
 	box.add_child(autoresize_box)
-	# A separate canvas also clears the minimap, later popups and the room/log resize grips (FIX.149).
-	details_layer.name = "RoomDetailsLayer"
-	details_layer.layer = RoomDetailsWindow.FOREGROUND_LAYER
-	add_child(details_layer)
-	details_layer.add_child(details)
+	details_host.name = "RoomDetailsHost"
+	details_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	details_host.add_child(details)
 	details_requested.connect(toggle_details)
 	set_notify_transform(true)
 
@@ -412,6 +411,7 @@ func toggle_details() -> void:
 ## The details window, beside the card; it says nothing to the game.
 func open_details() -> void:
 	details.visible = true
+	DialogStack.front(details)
 	write_details(true)
 	if is_inside_tree():
 		details.open_beside(get_global_rect())
@@ -419,7 +419,7 @@ func open_details() -> void:
 ## Keeps the open window beside the card when the card moves or is resized (Hud.layout()).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
-		details_layer.visible = is_visible_in_tree()
+		details_host.visible = is_visible_in_tree()
 	if what == NOTIFICATION_RESIZED:
 		# The column's lines take their new widths after the card's own, so the prose pass runs again next frame.
 		_prose_settling = true

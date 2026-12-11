@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # FIX.922 review F3: the contract between the opening a leaf is sized from (DoorwayOpenings.of(), the table tools/doorway_openings.py measured)
 # and the doorway piece that is drawn. Over EVERY file KitFace.doorway() can name -- the packs' gate and rock mouth, every wall kit's gate,
-# gate_open and gate_rock and its gate's variants (the ruins' broken gates, bake/side_kits.py door_mesh()), every wall look's gate
+# gate_open and gate_rock and its gate's variants (the ruins' broken gates, bake/side_pieces/side_kits.py door_mesh()), every wall look's gate
 # ("look/<look>/gate": WallPieces.mesh(), its model where DoorwayOpenings.look_models() lists one, else built) -- the opening is known (an unknown
 # piece would fall back to the folk's door: the edge bake stops on it, KitFace.doorway_problems()) and agrees with rays cast through the mesh
 # that is drawn: open just inside its jambs and under its crown, closed just beyond them, within MEASURE (the table's step and rounding).

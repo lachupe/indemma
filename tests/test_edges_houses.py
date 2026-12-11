@@ -6,8 +6,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import houses, kit_face  # noqa: E402
-from bake.model_pool import godot_hash  # noqa: E402
-from bake.sides import door_models  # noqa: E402
+from bake.room_rules.model_pool import godot_hash  # noqa: E402
+from bake.room_rules.side_records import door_models  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
 
 HALL = "res://made-up/hall.glb"

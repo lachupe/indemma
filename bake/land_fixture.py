@@ -1,5 +1,5 @@
 """A land folder made up for a test or a smoke (FEAT.586): the rasters a land stage writes, and its land_cells.bin and side_banks.json
-written by the steps themselves (bake/land_cells_step.py, bake/side_banks.py).
+written by the steps themselves (bake/edge_land/land_cells_step.py, bake/edge_land/side_banks.py).
 
     python3 -c "from bake import land_fixture; land_fixture.main([CELLS_JSON, FOLDER])"
 """
@@ -12,8 +12,8 @@ import zlib
 
 import numpy as np
 
-from bake.fineio import write_fine
-from bake.grid import FINE as PER
+from bake.shared.fineio import write_fine
+from bake.shared.grid import FINE as PER
 
 TEXELS = 2
 
@@ -28,12 +28,12 @@ def quiet(*_):
 def write_land(folder, box, heights=None, water=None, banks=None, beside=None, store=None, stage=STAGE):
     """A land folder over `box` (west, east, south, north): `heights` {(x, y): fine height of the whole cell}, `water` {(x, y): the
     blue of each of its texels, a list of TEXELS * TEXELS or one value}, `banks` surface.json's borders.banks; its land_cells.bin
-    and side_banks.json (with `beside` {room: [rooms beside each side]}) written by bake/land_cells_step.py and bake/side_banks.py, as
+    and side_banks.json (with `beside` {room: [rooms beside each side]}) written by bake/edge_land/land_cells_step.py and bake/edge_land/side_banks.py, as
     the planes stage writes them; their pieces of `stage` are put in `store` (a throwaway store without one)."""
-    from bake import land_cells_step, side_banks
-    from bake.dirty import Dirty
-    from bake.store import Store
-    from bake.world_io import as_folder
+    from bake.edge_land import land_cells_step, side_banks
+    from bake.shared.dirty import Dirty
+    from bake.shared.store import Store
+    from bake.shared.world_io import as_folder
     west, east, south, north = box
     wide, deep = east - west + 1, north - south + 1
     os.makedirs(folder, exist_ok=True)
@@ -72,7 +72,7 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None, s
 
 def main(argv):
     """`cells.json` {"box": [west, east, south, north], "rows": [[height of each cell, west to east], north to south], "sea": [[x, y]]} as
-    a land folder `folder` with its land_cells.bin (bake/land_cells_step.py): a smoke's sampled land given the game's cell facts."""
+    a land folder `folder` with its land_cells.bin (bake/edge_land/land_cells_step.py): a smoke's sampled land given the game's cell facts."""
     source, folder = argv
     with open(source) as handle:
         given = json.load(handle)

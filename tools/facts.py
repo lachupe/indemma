@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 REGISTRY = os.path.join("docs", "contracts", "facts.json")
@@ -52,7 +52,7 @@ def load(root: str = ROOT) -> dict:
 
 
 def file_of(where: str) -> str:
-    """"bake/keys.py:key_of" -> "bake/keys.py"."""
+    """"bake/shared/keys.py:key_of" -> "bake/shared/keys.py"."""
     return where.split(":", 1)[0]
 
 

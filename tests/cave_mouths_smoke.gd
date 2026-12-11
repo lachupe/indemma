@@ -65,7 +65,7 @@ func hand_mouth_model_is_a_mouth() -> void:
 		and LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
 	holder.free()
 
-## The bake's pocket ends POCKET_BACK behind the inset's front (bake/mouth_land.py POCKET_DEPTH 0.65 behind the seat, the front
+## The bake's pocket ends POCKET_BACK behind the inset's front (bake/planes/mouth_land.py POCKET_DEPTH 0.65 behind the seat, the front
 ## CaveMouth.SEAT_FRONT before it): its cut face is drawn there within half a crossing step of the cuts (CUT_HALF, 2 units / 8 / 2).
 const POCKET_BACK: float = 0.6 - 0.2 + 0.25 - CaveMouth.SEAT_FRONT
 const CUT_HALF: float = 2.0 / 8.0 / 2.0
@@ -354,7 +354,7 @@ func real_map() -> void:
 				bad.append("%s mouth '%s' has an entrance model on the baked land (the opening only)" % [id, mouth])
 			elif not model and not icon.has_meta("inset") and labelled(icon, "Mouth").is_empty():
 				bad.append("%s mouth '%s' has no opening" % [id, mouth])
-	# A bare opening (bake/mouth_frames.py open_height(): 5 wide, 2.4 high, its sill at the room's floor): its dark stands on the floor,
+	# A bare opening (bake/planes/mouth_frames.py open_height(): 5 wide, 2.4 high, its sill at the room's floor): its dark stands on the floor,
 	# DARK_UNDER under it and no higher than the opening; no panel floats over the sill.
 	var open := PortalIcon.new()
 	holder.add_child(open)
@@ -515,7 +515,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				bad.append("%s: no look (%s)" % [key, look])
 				continue
 			if look == CaveMouth.NONE:
-				# nothing stands only with the bake's reason (bake/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
+				# nothing stands only with the bake's reason (bake/planes/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
 				if str(CaveMouth.look_of(map, record, way)["why"]).is_empty():
 					bad.append("%s: none with no reason" % key)
 				continue

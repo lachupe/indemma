@@ -90,15 +90,13 @@ func step(until: int) -> Array[String]:
 			continue
 		if (not resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
-		if _build_piece(false):
-			continue
-		if not _props_piece(true):
+		if not _piece(false, true):
 			break
 	return woken
 
 func step_background(until: int) -> void:
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not _build_piece(true) and not _props_piece(false):
+		if not _lay(until) and not _piece(true, false):
 			return
 
 func _lay(until: int) -> bool:
@@ -205,10 +203,35 @@ func _next_job(ahead: bool) -> Piecework:
 		cancelled += 1
 	return null
 
+func _piece(ahead: bool, window_only: bool) -> bool:
+	var job: Piecework = _next_job(ahead)
+	var props: MapRoomView = _props_view(window_only)
+	if job != null and (props == null or _job_ring(job) <= _ring(props)):
+		return _build_job(job)
+	if props == null:
+		return false
+	_props_of(props)
+	return true
+
+func _job_ring(job: Piecework) -> float:
+	var layout: MapLayout = window.catalogue.layout
+	var apart: Vector2 = (layout.centre_of(job.id) - layout.centre_of(window.current)).abs()
+	var ring: float = 0.0 if job.id == window.current else maxf(apart.x, apart.y)
+	return ring + (AHEAD_ORDER if job.ahead else 0.0)
+
+func _ring(view: MapRoomView) -> float:
+	var layout: MapLayout = window.catalogue.layout
+	var apart: Vector2 = (layout.centre_of(view.id) - layout.centre_of(window.current)).abs()
+	var ring: float = 0.0 if view.id == window.current else maxf(apart.x, apart.y)
+	return ring + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+
 func _build_piece(ahead: bool) -> bool:
 	var job: Piecework = _next_job(ahead)
 	if job == null:
 		return false
+	return _build_job(job)
+
+func _build_job(job: Piecework) -> bool:
 	var started: int = Time.get_ticks_usec()
 	var plans: RoomPlans = window.plans
 	if job.view != null and not is_instance_valid(job.view):
@@ -259,43 +282,41 @@ func _drop(job: Piecework) -> void:
 		window.pending.erase(job.id)
 
 func _props_piece(window_only: bool) -> bool:
-	while not _props.is_empty():
-		var key: int = _nearest_props()
+	var view: MapRoomView = _props_view(window_only)
+	if view == null:
+		return false
+	_props_of(view)
+	return true
+
+func _props_view(window_only: bool) -> MapRoomView:
+	var best: MapRoomView = null
+	var best_ring: float = INF
+	for key: int in _props.duplicate():
 		var view: MapRoomView = instance_from_id(key) as MapRoomView
 		if view == null or view.rung != RoomRung.SHELL or not view.is_inside_tree():
 			_props.erase(key)
 			_props_step.erase(key)
 			continue
-		if window_only and window.views.get(view.id) != view:
-			return false
-		var started: int = Time.get_ticks_usec()
-		var piece: int = _props_step[key]
-		window.props_piece(view, piece)
-		_note_piece(view.id, RoomRung.PROPS, started)
-		if piece + 1 >= PROPS_PIECES:
-			view.rung = RoomRung.PROPS
-			_props.erase(key)
-			_props_step.erase(key)
-		else:
-			_props_step[key] = piece + 1
-		return true
-	return false
-
-func _nearest_props() -> int:
-	var best: int = _props[0]
-	var best_ring: float = INF
-	var layout: MapLayout = window.catalogue.layout
-	var body: Vector2 = layout.centre_of(window.current)
-	for key: int in _props:
-		var view: MapRoomView = instance_from_id(key) as MapRoomView
-		if view == null:
-			return key
-		var apart: Vector2 = (layout.centre_of(view.id) - body).abs()
-		var ring: float = maxf(apart.x, apart.y) + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+		var ring: float = _ring(view)
 		if ring < best_ring:
 			best_ring = ring
-			best = key
+			best = view
+	if best != null and window_only and window.views.get(best.id) != best:
+		return null
 	return best
+
+func _props_of(view: MapRoomView) -> void:
+	var key: int = view.get_instance_id()
+	var started: int = Time.get_ticks_usec()
+	var piece: int = _props_step[key]
+	window.props_piece(view, piece)
+	_note_piece(view.id, RoomRung.PROPS, started)
+	if piece + 1 >= PROPS_PIECES:
+		view.rung = RoomRung.PROPS
+		_props.erase(key)
+		_props_step.erase(key)
+	else:
+		_props_step[key] = piece + 1
 
 func _note_piece(id: String, rung: int, started: int) -> void:
 	pieces_run += 1

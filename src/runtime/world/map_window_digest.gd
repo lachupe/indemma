@@ -1,7 +1,7 @@
 class_name MapWindowDigest
 extends RefCounted
 ## What a MapWindow draws, as one hash (frame_digest()), for the tests and probes that compare two windows' builds; moved out of
-## MapWindow because only they call it: the bake never does, so an edit here leaves the Godot steps' reach (bake/manifest.py
+## MapWindow because only they call it: the bake never does, so an edit here leaves the Godot steps' reach (bake/shared/manifest.py
 ## godot_reach()) and their stamp as they were. Keep it unnamed by any script the bake reaches.
 
 ## What the window draws, as one md5, for telling a frame shown again from the cache from the same frame built

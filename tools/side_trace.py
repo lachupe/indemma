@@ -24,12 +24,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("PYTHONHASHSEED", "0")
-from bake.grid import FINE  # noqa: E402
-from bake.world_io import read_fine_grid  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.shared.world_io import read_fine_grid  # noqa: E402
 
 
 def map_cells(map_path, ids):
-    from bake import mapxml
+    from bake.shared import mapxml
     want = set(ids)
     return {r.id: (r.x, r.y, r.z) for r in mapxml.rooms_of(map_path) if r.id in want}
 

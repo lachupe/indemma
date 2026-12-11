@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import vocab_directions as ways  # noqa: E402
-from bake import exit_rule  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from capture_review import user_folder  # noqa: E402
 SCOUT_DIR = os.path.join(user_folder(), 'scout')
 DIRS = ways.directions()
@@ -44,7 +44,7 @@ def slug(area):
 
 def reading():
     try:
-        from bake import room_reading
+        from bake.inputs import room_reading
     except ImportError:
         sys.exit('room_scout.py: tools/room_reading.py is missing (R.5\'s tool, docs/current/map-knowledge.md, "Room readings"); land it first')
     return room_reading
@@ -53,11 +53,11 @@ def reading():
 def load_map(path):
     """The export, as tools/room_reading.py loads it (its load() when present, a minimal reader otherwise)."""
     try:
-        from bake import room_reading
+        from bake.inputs import room_reading
         return room_reading.load(path)
     except ImportError:
         pass
-    from bake import mapxml
+    from bake.shared import mapxml
     rooms = {}
     for r in mapxml.rooms_of(path):
         exs, xf, dflags, door = {}, {}, {}, {}

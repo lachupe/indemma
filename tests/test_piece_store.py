@@ -1,4 +1,4 @@
-"""The piece store's rules (bake/store.py, option A, ADR 0256): read-on-write, removals as changes, one transaction a step.
+"""The piece store's rules (bake/shared/store.py, option A, ADR 0256): read-on-write, removals as changes, one transaction a step.
 
     python3 -m unittest tests.test_piece_store
 """
@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import store as store_mod  # noqa: E402
+from bake.shared import store as store_mod  # noqa: E402
 
 
 class Store(unittest.TestCase):

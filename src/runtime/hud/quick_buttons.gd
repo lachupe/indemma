@@ -16,6 +16,11 @@ const QUICK_HELP: String = "#quick [-for SECONDS] [-pri N] LABEL=COMMAND: a butt
 	+ " The same LABEL again replaces the button and starts its time anew. Never saved (#button is the saved kind) · #quick lists them"
 const UNQUICK_HELP: String = "#unquick LABEL: take a #quick button off the quick action bar"
 
+var held_back: bool = false:
+	set(value):
+		held_back = value
+		visible = not held_back and not entries.is_empty()
+
 class Entry:
 	var label: String = ""
 	var command: String = ""
@@ -141,7 +146,7 @@ func rebuild() -> void:
 		button.pressed.connect(press.bind(entry.label))
 		row.add_child(button)
 		buttons.append(button)
-	visible = not entries.is_empty()
+	visible = not held_back and not entries.is_empty()
 	update_minimum_size()
 
 func sides() -> float:

@@ -22,6 +22,7 @@ func run() -> void:
 	check_the_game_does_not_redo_what_the_launcher_wrote()
 	check_writes_through_the_owners()
 	check_a_preset_keeps_its_other_rows()
+	check_the_weak_presets_lower_the_room_cache()
 	check_auto_takes_the_rows_away()
 	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
@@ -196,6 +197,22 @@ func check_a_preset_keeps_its_other_rows() -> void:
 			check(is_equal_approx(rows["scale"], float(GraphicsSettings.PRESETS[name]["scale"])) and rows["land"] == GraphicsSettings.PRESETS[name]["land"],
 				"%s is offered with the game's own rows" % name)
 	check(preset["warm_up"] == "off", "Minimum switches the warm-up off")
+
+
+func check_the_weak_presets_lower_the_room_cache() -> void:
+	reset()
+	var full: int = MemoryBudget.ceiling_bytes("")
+	var ceilings: Dictionary = {}
+	for name: String in GraphicsSettings.PRESETS:
+		GraphicsSettings.store_preset(name, cfg)
+		ceilings[name] = MemoryBudget.ceiling_bytes("", GraphicsSettings.cache_max_in(cfg))
+		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name, "%s reads back as itself with its cache row" % name)
+	check(int(ceilings["laptop"]) < full and int(ceilings["minimum"]) <= int(ceilings["laptop"]),
+		"Laptop and Minimum lower the room cache's ceiling: %s" % [ceilings])
+	check(int(ceilings["balanced"]) == full and int(ceilings["full"]) == full, "Balanced and Full leave it: %s" % [ceilings])
+	GraphicsSettings.store_preset("laptop", cfg)
+	GraphicsSettings.store_preset("balanced", cfg)
+	check(MemoryBudget.ceiling_bytes("", GraphicsSettings.cache_max_in(cfg)) == full, "a preset picked after Laptop takes its ceiling away")
 
 
 func check_auto_takes_the_rows_away() -> void:

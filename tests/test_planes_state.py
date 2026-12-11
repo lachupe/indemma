@@ -1,7 +1,7 @@
-"""ARCH.11 ratchet: bake/planes_faces.py keeps no module state beyond an allowlist that only shrinks (target: empty).
+"""ARCH.11 ratchet: bake/planes/planes_faces.py keeps no module state beyond an allowlist that only shrinks (target: empty).
 
 A module-level binding of a mutable empty value ({}, set(), [], [None, ...], None) or a `global` statement is state that one region or
-tile can leave for the next. New state goes on the RegionContext (bake/planes_region.py) or the stage (tools/planes_faces_stage.py).
+tile can leave for the next. New state goes on the RegionContext (bake/planes/planes_region.py) or the stage (tools/planes_faces_stage.py).
 Remove a name from the lists below when it is gone; never add one.
 
     python3 -m unittest tests/test_planes_state.py
@@ -11,9 +11,9 @@ import os
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, "..", "bake", "planes_faces.py")
+SOURCE = os.path.join(HERE, "..", "bake", "planes", "planes_faces.py")
 # the planes stage's callers of planes_faces' functions (as names inside it, as pf.NAME outside)
-CALLERS = [SOURCE, os.path.join(HERE, "..", "tools", "planes_faces_stage.py"), os.path.join(HERE, "..", "bake", "planes_region.py")]
+CALLERS = [SOURCE, os.path.join(HERE, "..", "tools", "planes_faces_stage.py"), os.path.join(HERE, "..", "bake", "planes", "planes_region.py")]
 
 # module-level mutable bindings still allowed (the stage's facts: S3)
 STATE_ALLOWED = set()

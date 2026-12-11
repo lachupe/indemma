@@ -612,7 +612,7 @@ def verification_section(day: str, reason: str, look_at: str, pictures: list[str
 def storage_path(path: Path) -> str:
     """`<storage>/...` for a file under this machine's storage folder (records carry no absolute paths), else the path."""
     sys.path.insert(0, str(ROOT))
-    from bake import paths  # noqa: PLC0415
+    from bake.shared import paths  # noqa: PLC0415
     try:
         return "<storage>/" + path.resolve().relative_to(Path(paths.storage()).resolve()).as_posix()
     except ValueError:
@@ -901,7 +901,7 @@ def main() -> int:
     if a.cmd == "capture":
         if not a.args and not a.stage:
             ap.error("capture IDS... or --stage=shots or --queue")
-        from bake import paths  # noqa: PLC0415
+        from bake.shared import paths  # noqa: PLC0415
         out = Path(a.out or Path(paths.storage()) / "ticket-shots" / time.strftime("%Y-%m-%d-%H%M"))
         try:
             index = plan_capture(a.args, a.stage, out)
