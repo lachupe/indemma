@@ -8323,6 +8323,46 @@
    "state": "settled"
   },
   {
+   "id": "bake.piece_kind_owner",
+   "sees": "which step owns a piece kind: the writer each piece carries (its by), one writer a kind (the store's guard). Bake begin drops every kind whose writer is no step of the recipe (the ingest, a release step's record, a store name with a row in the step manifest) with its outputs index lines; the journal keeps their history",
+   "stage": "piece store",
+   "owner": "bake/bake_store_driver.py:recipe_writer",
+   "record": "",
+   "readers": [
+    "bake/shared/store.py:drop_orphan_kinds",
+    "bake/bake_store_driver.py:begin"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.drop_orphan_kinds\\(",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/bake_store_driver.py"
+     ],
+     "known": []
+    },
+    {
+     "pattern": "\\bPIECE_KINDS\\b|\\bPIECE_PATTERNS\\b",
+     "paths": [
+      "bake/shared/*.py"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/test_piece_kinds.py",
+    "tests/test_piece_store.py"
+   ],
+   "drawn_check": "tests/test_piece_kinds.py (bake begin drops a kind whose writer is no recipe step and keeps owned kinds; every kind a recorded release step read or wrote has one recipe writer)",
+   "ticket": "FIX.990",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",

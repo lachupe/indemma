@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 import zlib
+from contextlib import closing, nullcontext
 
 import numpy as np
 
@@ -317,11 +318,11 @@ class Pieces:
         from bake.land_inputs import land_inputs
         from bake.shared import paths
         from bake.shared.store import Store, store_path
-        store = store or Store(store_path())
-        with store.tx() as tx:
-            state = room_rows.read(tx)
+        source = closing(Store(store_path(), create=False)) if store is None else nullcontext(store)
+        with source as handle:
+            state = room_rows.read(handle.reader())
+            self.land, images = land_inputs.from_pieces(release, handle, map_path or paths.map_path())
         self.rows = state[room_rows.SECTION]
-        self.land, images = land_inputs.from_pieces(release, store, map_path or paths.map_path())
         box = self.land.box
         self.grids = {"land." + name: Grid(image, box.west, -box.north) for name, image in images.items()}
         self.files = {room_rows.OUT: room_rows.file_of(state), land_inputs.FILE: land_inputs.file_bytes(self.land, images)}
