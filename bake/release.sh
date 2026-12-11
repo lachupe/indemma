@@ -123,7 +123,7 @@ else
   work="$SCRATCH/release-bake.XXXXXX"
 fi
 release="$work/world" inputs="$work/inputs" land="$work/land"
-settle="$inputs/settle_input.json" census="$inputs/census_storyoff.json" ledges="$inputs/ledges.json" people="$inputs/people.json"
+settle="$inputs/settle_input.json" census="$inputs/census_storyoff.json" people="$inputs/people.json"
 facts="$inputs/reading_facts.json" edges_file="$inputs/edges.json.gz" edges_land="$inputs/edges_land.json.gz"
 shell_rooms="$inputs/shell_rooms.json"
 (( run )) && mkdir -p "$release" "$inputs"
@@ -187,20 +187,20 @@ bake_command release-land "--out=$land"
 step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 if (( run )); then
   for file in world.json heights.json height_fine.bin surface.json; do
-    [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
+    [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which step 6w reads" >&2; exit 1; }
   done
 fi
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
 step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
-step 6w "ledge courses and the land's layout (one Godot run), then every way end decided on it, as pieces" python3 -m bake.ways.land_ways \
-  "--map=$map" "--land=$land" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people" "--ledges=$ledges"
+step 6w "the land's layout (one Godot run), then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
+  "--map=$map" "--land=$land" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" || -z "$began_in" ]] || landrun="$work${landrun#"$began_in"}"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
 fi
-bake_command release-world "--out=$release" "--ledges=$ledges" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
+bake_command release-world "--out=$release" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 step 8s "the ground ways seated on the final land (one Godot run on a hand-over home) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(realpath -m "$release")" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
@@ -213,7 +213,7 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$release" "--map=$map"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
-  step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"
+  step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges
   if (( run )); then python3 tools/store_check.py verified "$release" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$release" "$target"

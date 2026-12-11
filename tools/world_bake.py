@@ -145,7 +145,7 @@ from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARA
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
 from bake.land.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
-from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
+from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits, read_land_extras
 from bake.land.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
@@ -248,8 +248,8 @@ def argument_parser():
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
     parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.rooms.transform_rooms`) wrote: every "
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
-    parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
-                        "surface cuts under each lane (surface_bake.notch_ledges())")
+    parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
+                        "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
     parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
                         "kept in OUT as shell_rooms.json for the frames' land (bake/side_pieces/frame_land.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
@@ -496,7 +496,7 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
-              "ledges": read_ledges(args.ledges),
+              "ledges": ledges_of(args)["kept"],
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}  # FIX.330: a miniature is one terrace; FIX.366: the rooms' offsets from their space's ground, how each space stands
     detail = float(heights.get("detail", 1.0))
@@ -704,11 +704,11 @@ def write_stage(ctx):
     }
     ledges_path = os.path.join(args.out, "ledges.json")
     if args.ledges:
-        shipped = read_ledges(args.ledges)
-        planned = len(planned_ledges(args.ledges))
+        held = ledges_of(args)
+        shipped, planned = held["kept"], len(held["planned"])
         world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
-                           "why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
-                           "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
+                           "why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
+                           "from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"}
         with open(ledges_path, "w") as handle:
             json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
                        "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
@@ -788,6 +788,19 @@ def planes_stage(ctx):
     if book is not None and "side_pieces.after_planes" in ran:
         hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
     log(planes_clock.line("after the planes stage"))
+
+
+def ledges_of(args):
+    if not args.ledges:
+        return {"planned": [], "kept": []}
+    from bake.shared.store import Store
+    from bake.ways import ledge_courses, way_pieces
+    store = Store(store_paths.bake_store(), create=False)
+    try:
+        pieces = way_pieces.ledges(store.reader())
+    finally:
+        store.close()
+    return {"planned": ledge_courses.planned(pieces), "kept": ledge_courses.kept(pieces)}
 
 
 def ways_store(args):

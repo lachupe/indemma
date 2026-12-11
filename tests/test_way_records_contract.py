@@ -125,7 +125,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd", "bake/ground/ground_ways.gd")) \
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/ground/ground_ways.gd",)) \
             + hits("tools", ".gd", whole)
         self.assertEqual(found, [])
 
@@ -170,7 +170,7 @@ class Records(unittest.TestCase):
         store = Store(os.path.join(folder.name, "pieces.sqlite"))
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}})
+            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
         said = []
         count = seat_pieces.step(store, seated_path, said.append)
         out = way_export.export(store, None, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)

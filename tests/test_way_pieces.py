@@ -91,7 +91,7 @@ class Folder:
     def bake(self, answers=ANSWERS, seated=SEATED, widths=WIDTHS, crossings=CROSSINGS):
         moved = {}
         with self.store.tx() as tx:
-            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]))
+            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
         gate_pieces.step(self.store, self.world, None, say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))

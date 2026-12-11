@@ -2286,17 +2286,39 @@
   {
    "id": "ledge.steep",
    "sees": "whether a ledge is steep",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/ground/ground_ledges.gd:ledge_whole",
-   "record": "bake/steps/ledge_input.gd",
-   "readers": [],
+   "stage": "6w ways on the land",
+   "owner": "bake/ways/ledge_course.py:ledge_whole",
+   "record": "ledge_course pieces, field whole (bake/ways/ledge_courses.py, put by bake/ways/way_pieces.py in release step 6w)",
+   "readers": [
+    "tools/world_bake.py:ledges_of",
+    "bake/tools/verify.py:planned_courses"
+   ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "\\b(def|func) (ledge_whole|seated_whole)\\(",
+     "paths": [
+      "bake/**/*.py",
+      "bake/**/*.gd",
+      "tools/**/*.py",
+      "tools/**/*.gd",
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "bake/ways/ledge_course.py"
+     ],
+     "known": [
+      "bake/ground/ground_ledges.gd"
+     ],
+     "removed_by": "the layout port (FEAT.586): the Godot layout's GroundChoice still plans the path climbs (ground records' pc) through GroundWays until it runs in Python"
+    }
+   ],
    "guards": [
-    "tests/test_ledge_rule_owner.py"
+    "tests/test_ledge_rule_owner.py",
+    "tests/test_ledge_courses.py"
    ],
    "drawn_check": "",
-   "ticket": "",
+   "ticket": "FEAT.586",
    "state": "settled"
   },
   {

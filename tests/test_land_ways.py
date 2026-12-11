@@ -50,7 +50,7 @@ def store_of(test):
 
 def put(store, ends, sides):
     with store.tx() as tx:
-        way_pieces.put(tx, json.loads(json.dumps(ends)), sides)
+        way_pieces.put(tx, json.loads(json.dumps(ends)), sides, {})
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 
 
@@ -114,8 +114,8 @@ class LandWays(unittest.TestCase):
         self.assertEqual(sorted(way_records.base(None, store.reader())["ends"]), ["1"])
 
     def test_the_godot_run_writes_no_records_file(self):
-        argv = land_ways.command("map", "land", "shell.json", "edges.json.gz", "home/layout.emit", "people.json", "ledges.json")
-        self.assertFalse([w for w in argv if w.startswith("--out=")])
+        argv = land_ways.command("map", "land", "edges.json.gz", "home/layout.emit", "people.json")
+        self.assertFalse([w for w in argv if w.startswith(("--out=", "--ledges", "--shell"))])
         self.assertIn("--emit=home/layout.emit", argv)
 
 

@@ -47,7 +47,6 @@ GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/layout_rooms/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
                   "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
                   "bake/shared/fineio.py"),

@@ -2,14 +2,20 @@ from __future__ import annotations
 
 END = "way_end"
 SIDE = "way_side"
-KINDS = (END, SIDE)
+LEDGE = "ledge_course"
+KINDS = (END, SIDE, LEDGE)
 BY = "way_land"
 
 
-def put(tx, ends, sides):
+def put(tx, ends, sides, ledges):
     from bake.ways import way_records
     way_records.put_kind(tx, END, ends, BY)
+    way_records.put_kind(tx, LEDGE, ledges, BY)
     return way_records.put_kind(tx, SIDE, sides, BY)
+
+
+def ledges(tx):
+    return tx.all(LEDGE)
 
 
 def doc(tx, schema):

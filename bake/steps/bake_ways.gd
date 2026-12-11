@@ -1,14 +1,11 @@
 extends "res://bake/steps/bake_step.gd"
 
-const LedgeInput = preload("res://bake/steps/ledge_input.gd")
-
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
 	var out: String = BakeLoad.argument("out")
-	var ledges: String = BakeLoad.argument("ledges")
 	var seat: bool = BakeLoad.argument("seat") == "ground"
 	var emit: String = BakeLoad.argument("emit")
 	if map_path.is_empty() or (seat and out.is_empty()) or (not seat and emit.is_empty()):
@@ -16,11 +13,7 @@ func run() -> void:
 		done(2)
 		return
 	var started: int = Time.get_ticks_msec()
-	if seat and not ledges.is_empty():
-		push_error("bake_ways: --seat=ground reads the folder's shipped ledges; --ledges plans them, not both")
-		done(2)
-		return
-	if ledges.is_empty() and not give_shell():
+	if seat and not give_shell():
 		done(1)
 		return
 	if not FileAccess.file_exists(BakeFolder.baking(FrontStairsRead.NAME)):
@@ -31,16 +24,11 @@ func run() -> void:
 	if table.is_empty():
 		done(1)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true, [], table)
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, "", true, [], table)
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		done(1)
 		return
-	if not ledges.is_empty():
-		if not LedgeInput.write(laid.catalogue, laid.overlay, map_path, ledges) or not give_shell():
-			done(1)
-			return
-		laid.catalogue.layout.plan_ledges = false
 	if not emit.is_empty():
 		var refused: String = LayoutEmit.write(laid.catalogue, emit)
 		if not refused.is_empty():

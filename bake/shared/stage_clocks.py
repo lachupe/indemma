@@ -60,7 +60,7 @@ def after_planes(parts, lean, paint, side_pieces, cover=None, ways=None):
     """The last parts of the planes stage, each timed in `parts`: paint (None where there is nothing to paint), the cover map (bake/surface/cover_stage.py,
     FEAT.290; None: none) and side_pieces, whose checks stop
     the bake. `ways` (None: none): the ring gates put as the way records' pieces and their ways down reported on the final plates (bake/ways/gate_pieces.py, FIX.795), after the paint
-    and before the cover map. `lean` (release stage 1, FEAT.223 J3) runs neither: ledge_input.gd reads the land alone, and stage 2 restarts from the land snapshot
+    and before the cover map. `lean` (release stage 1, FEAT.223 J3) runs neither: step 6w reads the land alone, and stage 2 restarts from the land snapshot
     and does both on its own world. Returns the names of the parts run."""
     ran = []
     if lean:

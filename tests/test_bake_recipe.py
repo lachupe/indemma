@@ -61,7 +61,7 @@ class ReleaseDryRun(unittest.TestCase):
     def test_stage_one_and_two_are_the_recipes(self):
         work, inputs = self.paths()
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("release-land", work + "/land"))
-        two = self.recipe_of("release-world", work + "/world", ledges=inputs + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>",
+        two = self.recipe_of("release-world", work + "/world", snapshot_run=work + "/runs/<stage 1's run>",
                              edge_land=inputs + "/edges_land.json.gz", shell_rooms=inputs + "/shell_rooms.json")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
@@ -117,7 +117,7 @@ class ReleaseDryRun(unittest.TestCase):
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
         self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + work + "/land",
                                  "--shell=" + inputs + "/shell_rooms.json", "--edges=" + inputs + "/edges_land.json.gz",
-                                 "--people=" + recipe.people_file(inputs), "--ledges=" + inputs + "/ledges.json"]])
+                                 "--people=" + recipe.people_file(inputs)]])
 
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
@@ -427,8 +427,9 @@ class Tiers(unittest.TestCase):
     paths = dict(arda="/a", settle="/s", census="/c", readings="/r", workers=8, dump="/d/inputs.pkl")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run")
+        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", snapshot_run="/run")
         self.assertIn("--ledges", two)
+        self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
         one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c")
         self.assertNotIn("--ledges", one)

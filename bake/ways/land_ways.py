@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from bake.layout import baked_layout
-from bake.ways import way_pieces
+from bake.ways import ledge_courses, way_pieces
 
 STEP = "6w"
 EMIT = "layout.emit"
@@ -21,10 +21,10 @@ class Refused(ValueError):
     pass
 
 
-def command(map_folder, land, shell, edges, emit, people=None, ledges=None):
+def command(map_folder, land, edges, emit, people=None):
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map_folder,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--emit=%s" % emit] + (
-        ["--people=%s" % people] if people else []) + (["--ledges=%s" % ledges] if ledges else [])
+            "--edges=%s" % edges, "--emit=%s" % emit] + (
+        ["--people=%s" % people] if people else [])
 
 
 def put(store, state):
@@ -107,21 +107,23 @@ def decide(store, map_folder, land, shell, edges, project=None, say=print):
     with store.tx() as tx:
         ways = ways_of(tx, map_folder, land, shell, project)
         ends = checked(ways, ends_of(ways), say, project)
+        courses = ledge_courses.courses(ways, ways.w.catalogue.keys)
         before = dict(tx.puts)
-        after = way_pieces.put(tx, ends, sides)
+        after = way_pieces.put(tx, ends, sides, courses)
         moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
     by.update("side " + str(row.get("kind", "")) for row in sides.values())
-    say("ways on the land: %d rooms' ways, %d side ways (%s); pieces %d changed, %d the same, %d removed" % (
-        len(ends), len(sides), ", ".join("%s %d" % kv for kv in sorted(by.items())), moved["changed"], moved["same"], moved["removed"]))
+    say("ways on the land: %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, %d the same, %d removed" % (
+        len(ends), len(sides), ", ".join("%s %d" % kv for kv in sorted(by.items())), len(courses), sum(1 for c in courses.values() if c["whole"]),
+        moved["changed"], moved["same"], moved["removed"]))
     return ends, sides
 
 
-def step(store, map_folder, land, shell, edges, people=None, ledges=None, say=print, run=subprocess.run, project=None):
+def step(store, map_folder, land, shell, edges, people=None, say=print, run=subprocess.run, project=None):
     from bake.shared import game_file, paths
     with paths.handover(STEP) as home:
         emit = os.path.join(home, EMIT)
-        run(command(map_folder, os.path.abspath(land), shell, edges, emit, people, ledges), cwd=paths.ROOT, check=True)
+        run(command(map_folder, os.path.abspath(land), edges, emit, people), cwd=paths.ROOT, check=True)
         state = game_file.read_file(emit)
     counts = put(store, state)
     say("ways on the land: the land's layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
@@ -132,20 +134,19 @@ def step(store, map_folder, land, shell, edges, people=None, ledges=None, say=pr
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.land_ways",
-                                     description="The ledge courses and the land's layout on stage 1's land (bake_ways.gd, put as the land stage's "
-                                     "layout pieces land.baked_*), then every room's way ends and the side ways decided on it, put as pieces "
-                                     "(way_end, way_side).")
+                                     description="The land's layout on stage 1's land (bake_ways.gd, put as the land stage's "
+                                     "layout pieces land.baked_*), then every room's way ends, the side ways and the ledges' courses decided on it, put as "
+                                     "pieces (way_end, way_side, ledge_course).")
     for name in ("map", "land", "shell", "edges"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--people", default=None)
-    parser.add_argument("--ledges", default=None)
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.shared import game_file
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        step(store, a.map, a.land, a.shell, a.edges, a.people, a.ledges)
+        step(store, a.map, a.land, a.shell, a.edges, a.people)
     except (subprocess.CalledProcessError, baked_layout.NotALayout, game_file.NotDecoded, Refused) as error:
         print("ways on the land: %s; nothing put" % error, file=sys.stderr)
         return 1

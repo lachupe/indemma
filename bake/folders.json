@@ -692,6 +692,7 @@
     "bake.ways.ground_placed",
     "bake.ways.ground_plan",
     "bake.ways.ledge_course",
+    "bake.ways.ledge_courses",
     "bake.ways.vec32",
     "bake.ways.way_pieces"
    ],
@@ -716,6 +717,7 @@
       "bake.ways.ground_placed",
       "bake.ways.way_heights",
       "bake.ways.way_refusals",
+      "bake.ways.ledge_courses",
       "bake.ways.way_pieces",
       "bake.ways.way_records"
      ]
