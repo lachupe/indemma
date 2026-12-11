@@ -35,11 +35,23 @@ quick_gate; a picture of the room's view.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-11 (Europe, worker of the Bug Fixes session)
+Commit: branch fix/1065-far-land-spikes, WIP (see below); not to land alone
+Implemented: fault (1) diagnosed; one client half coded. What stands beyond Fornost's town (102589, space:fornost-erain, storey 0) is
+InstanceSurround's rock: a ring 0-100 units north and east of the town, 6 to 16 high in ledges on 16-unit tiles, dark rock colour (a headless
+probe of the drawn meshes; the skirt is not drawn there, the frame has a shell plane). Two causes. (a) Client, SurroundField: a tile knew
+only the holes of the first tile its flood reached; past the town's edge those were nested spaces' footprints, so no ground hole was near and
+sample() made it rock (the frame has one underground room, 3857). Coded on the branch: one flood per land kind (footprint, rock, ground,
+sea; the sea's own flood of FIX.223 folded in), the flood reaching the land cap's box, and a rule test (instance_surround_smoke
+check_nearest_land: red on the old code, green now). (b) Bake, bake/frame_land.py make() `if shell:`: fornost-erain is a frame the cave shell
+draws (its cellar), so every open point past its open rooms' 2-cell spread is ROCK, left to the surround: 24100 of the frame land's 36864
+points, its whole border; FrameLand draws no land and no far plane there.
+Validation: instance_surround_smoke, instance_sea_smoke, place_envelope_smoke, frame_land_made_up_smoke, chimney_shaft_smoke (map),
+instance_cache_smoke (map; one red run under memory pressure, green on rerun) all pass at the WIP. No picture: workers do not capture.
+Next action: a design call (Fable or the coordinator), then one branch: which frames count as "inside the rock" in bake/frame_land.py (a
+surface town with one shelled cellar should get open land and its far plane past the town, not rock), and one owner of rock in a frame with
+land (the bake's kind plane, not SurroundField's nearest-hole rule). With (a) alone the ring at Fornost turns to nothing at all (FrameLand
+leaves ROCK points to the surround, the surround now says ground and draws none there), so (a) waits for (b).
+Blockers / unverified: fault (2), building walls and storeys too high for the miniatures, not reached (candidates: the distance dial's
+STRUCTURE class shrinks a building model far off, src/runtime/world/building_front.gd size_structure(), while walls and side pieces keep
+their height). Findings: fix-1065-findings.md in the storage folder's tmp/hunt.

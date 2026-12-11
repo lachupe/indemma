@@ -71,11 +71,8 @@ var s_sea: float = 0.0
 ## The floor the last sample stands on: the rooms' round it (base_at()).
 var s_base: float = 0.0
 var wets := PackedFloat32Array()
-## The holes nearest each tile, reached tile by tile from the tiles that hold one, and those of the
-## tile and the eight round it.
 var nearest: Dictionary[Vector2i, PackedInt32Array] = {}
-## The same for the sea's holes alone (FIX.223), so that every tile also knows the sea nearest it.
-var nearest_sea: Dictionary[Vector2i, PackedInt32Array] = {}
+var nearest_by_land: Dictionary[int, Dictionary] = {}
 var near: Dictionary[Vector2i, PackedInt32Array] = {}
 var wander_noise := FastNoiseLite.new()
 var rough_noise := FastNoiseLite.new()
@@ -239,23 +236,23 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	tone_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	tone_noise.seed = seed + 21
 	tone_noise.frequency = 1.0 / 23.0
-	# The holes by the tiles they overlap, then outward tile by tile: each tile keeps the holes of the
-	# first tile that reached it, which are the nearest or near it.
 	for index: int in range(holes.size()):
 		var grown: float = reaches[index] + InstanceSurround.FACE if reaches[index] > 0.0 else 0.0
 		bounds = bounds.merge(Rect2(x0[index] - grown, y0[index] - grown, x1[index] - x0[index] + grown * 2.0, y1[index] - y0[index] + grown * 2.0))
-	var low := Vector2i(floori(bounds.position.x / InstanceSurround.TILE) - 6, floori(bounds.position.y / InstanceSurround.TILE) - 6)
-	var high := Vector2i(floori(bounds.end.x / InstanceSurround.TILE) + 6, floori(bounds.end.y / InstanceSurround.TILE) + 6)
+	var reached: Rect2 = bounds.merge(cap_box) if has_cap else bounds
+	var low := Vector2i(floori(reached.position.x / InstanceSurround.TILE) - 6, floori(reached.position.y / InstanceSurround.TILE) - 6)
+	var high := Vector2i(floori(reached.end.x / InstanceSurround.TILE) + 6, floori(reached.end.y / InstanceSurround.TILE) + 6)
 	flood(nearest, range(holes.size()), low, high)
-	# And the sea's holes by themselves (FIX.223): a tile the dry rooms reached first kept none of the sea's, so past
-	# a shore between two waterfronts the ground ran on to the horizon in a strip whose sides stepped tile by tile
-	# (the Grey Havens north of Shipyard, 1667, between Fish Quay 1664 and Fishing Pier 1618).
-	if has_sea:
-		var wet: Array[int] = []
-		for index: int in range(holes.size()):
-			if seas[index] > 0:
-				wet.append(index)
-		flood(nearest_sea, wet, low, high)
+	var by_land: Dictionary[int, Array] = {}
+	for index: int in range(holes.size()):
+		var kind: int = land_of(index)
+		if not by_land.has(kind):
+			by_land[kind] = []
+		by_land[kind].append(index)
+	for kind: int in by_land:
+		var held: Dictionary[Vector2i, PackedInt32Array] = {}
+		flood(held, by_land[kind], low, high)
+		nearest_by_land[kind] = held
 
 ## Fills `into` with, for each tile within low..high, the holes of `indices` of the first tile that reached it from
 ## the tiles they overlap, outward tile by tile.
@@ -284,7 +281,6 @@ func flood(into: Dictionary[Vector2i, PackedInt32Array], indices: Array, low: Ve
 			into[next] = into[bucket]
 			front.append(next)
 
-## The holes to look at from a tile: its own nearest and its eight neighbours'.
 func candidates(bucket: Vector2i) -> PackedInt32Array:
 	var found: PackedInt32Array = near.get(bucket, PackedInt32Array())
 	if not found.is_empty() or near.has(bucket):
@@ -295,12 +291,11 @@ func candidates(bucket: Vector2i) -> PackedInt32Array:
 			for index: int in nearest.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
 				if not gathered.has(index):
 					gathered.append(index)
-			for index: int in nearest_sea.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
-				if not gathered.has(index):
-					gathered.append(index)
-	# Only those that can be the nearest of their kind somewhere in the tile: a hole whose nearest point
-	# to the tile is further than another of its kind's furthest is never the nearest there. A dense
-	# storey has a dozen or more round a tile, and every point of the tile looked at them all.
+			for land: int in nearest_by_land:
+				var held: Dictionary[Vector2i, PackedInt32Array] = nearest_by_land[land]
+				for index: int in held.get(bucket + Vector2i(dx, dy), PackedInt32Array()):
+					if not gathered.has(index):
+						gathered.append(index)
 	var box := Rect2(Vector2(bucket) * InstanceSurround.TILE, Vector2(InstanceSurround.TILE, InstanceSurround.TILE))
 	var corners: Array[Vector2] = [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
 	var best: Dictionary[int, float] = {}
@@ -369,8 +364,9 @@ func envelope_reach(index: int, at: Vector2) -> float:
 		reach += PlaceEnvelope.recess_depth(pressed[k], pressed[k + 1], at)
 	return reach
 
-## The kind a hole is compared within (candidates()): its sky, whether it is cut, whether it is sea, and whether it
-## has a reach, whose distances are not a plain hole's.
+func land_of(index: int) -> int:
+	return 3 if seas[index] > 0 else skies[index]
+
 func kind_of(index: int) -> int:
 	return skies[index] * 2 + cuts[index] + mini(seas[index], 1) * 8 + (16 if reaches[index] > 0.0 else 0)
 
