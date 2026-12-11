@@ -589,6 +589,24 @@
    "state": "settled"
   },
   {
+   "id": "body.sync_room",
+   "sees": "which mapped room the body stands in: MUME's room id where it gives one, else the core's position sync (indemma-libs mumesync Sync::fit: candidates filtered by terrain, name, description, exits and doors, advanced by the move), a dim room (name and exits, no id, no description) included; a position shown with its description and no id is a room MUME does not number",
+   "stage": "6 game",
+   "owner": "src/runtime/session/map_match.gd:place",
+   "record": "",
+   "readers": [
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/position_sync_smoke.gd"
+   ],
+   "drawn_check": "tests/position_sync_smoke.gd (a walk fed as MUME's bytes without ids: a dim room tracks)",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
    "id": "room.hand_position",
    "sees": "where a room the user placed by hand stands",
    "stage": "1 hand",
