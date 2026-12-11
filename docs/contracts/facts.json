@@ -3364,15 +3364,13 @@
     {
      "pattern": "set_instance_(transform|color|custom_data)\\(",
      "paths": [
-      "src/runtime/rooms/terrain_dressing.gd",
       "src/runtime/rooms/dressing_job.gd",
-      "src/runtime/rooms/dressing_plan.gd"
+      "src/runtime/rooms/dressing_plan.gd",
+      "src/runtime/rooms/dressing_rows.gd"
      ],
      "allow": [],
-     "known": [
-      "src/runtime/rooms/terrain_dressing.gd"
-     ],
-     "removed_by": "PERF.36 slice 2b (a room's dressing batches take their rows as one buffer; the cave pieces, webs and eyes still set instances one by one)"
+     "known": [],
+     "removed_by": "PERF.36 slice 2b (a room's dressing batches take their rows as one buffer)"
     }
    ],
    "guards": [
