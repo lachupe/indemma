@@ -97,7 +97,10 @@ class Folder:
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
             shell_pieces.put(tx, seated, widths, crossings)
-        seat_pieces.step(self.store, way_records.read(self.seated), say=lambda _m: None)
+        given = way_records.read(self.seated)
+        shell = way_records.taken(self.store, "shell")
+        with self.store.tx() as tx:
+            seat_pieces.put(tx, shell["ends"], seat_pieces.Seated(given["ends"], given["heights"], set(), {}))
         return moved
 
     def journal(self):

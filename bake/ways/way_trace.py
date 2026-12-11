@@ -128,6 +128,7 @@ def heights_of(ways, rid, ends):
     rooms = ways.w.catalogue.keys
     reads.begin()
     try:
+        reads.touch(END + rid)
         rows = {}
         for direction in ends.get(rid) or {}:
             row = way_heights.row_of(ways.laid, rooms, ways.far, rid, direction, anchor)

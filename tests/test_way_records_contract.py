@@ -180,22 +180,23 @@ class Records(unittest.TestCase):
         with store.tx() as tx:
             way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
             tx.set_step(way_pieces.BY, "ran")
-        said = []
-        count = seat_pieces.step(store, way_records.read(seated_path), said.append)
+        given = way_records.read(seated_path)
+        shell = way_records.taken(store, "shell")
+        with store.tx() as tx:
+            count = len(seat_pieces.put(tx, shell["ends"], seat_pieces.Seated(given["ends"], given["heights"], set(), {})))
         out = way_export.export(store, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
-        return way_records.read(out), count, said, out
+        return way_records.read(out), count, out
 
     def test_the_ground_ends_seated_on_the_final_land_replace_only_theirs(self):
         cave = {"at": [1.0, 1.0], "way": "hole", "ground": False, "plate_fit": "moved"}
         ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True, "stage": "first land"}, "down": cave},
                 "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
         seated = {"1": {"up": {"at": [0.0, 0.0], "way": "ledge", "ground": True}}, "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
-        doc, count, said, out = self.seat(ends, seated)
+        doc, count, out = self.seat(ends, seated)
         self.assertEqual(count, 2)
         self.assertEqual(doc["ends"]["1"]["up"], seated["1"]["up"])
         self.assertEqual(doc["ends"]["1"]["down"], cave)
         self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}, "schema": way_records.SCHEMA})
-        self.assertTrue(said[0].startswith("way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"))
         from bake.shared import godot_variant
         self.assertTrue(godot_variant.twin_holds(out))
 
@@ -203,7 +204,7 @@ class Records(unittest.TestCase):
         stale = {"at": [1.0, 1.0], "way": "hole", "ground": False, "floor_rise": -0.5, "reach": 4.6, "reach_by": "storey", "foot_by": "land"}
         kept = {"at": [2.0, 2.0], "way": "ladder", "ground": False, "floor_rise": 0.2}
         heights = {"1": {"down": {"reach": 5.12, "reach_by": "pair", "foot_by": "plane"}}}
-        doc, _count, _said, _out = self.seat({"1": {"down": stale}, "2": {"up": kept}}, {}, heights)
+        doc, _count, _out = self.seat({"1": {"down": stale}, "2": {"up": kept}}, {}, heights)
         self.assertEqual(doc["ends"]["1"]["down"], {"at": [1.0, 1.0], "way": "hole", "ground": False, "reach": 5.12, "reach_by": "pair",
                                                     "foot_by": "plane"})
         self.assertEqual(doc["ends"]["2"]["up"], kept)

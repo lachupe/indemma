@@ -8,19 +8,25 @@ from bake.ways import way_records
 
 SEAT = "way_ground_seat"
 HEIGHT = "way_height"
+READS = "way_seat_reads"
 KINDS = (SEAT, HEIGHT)
 BY = "way_seat"
 STEP = "8s"
+ANCHOR = "end"
 
 
-def put(tx, doc, seated_doc):
-    seated = seated_doc["ends"]
-    old, new = way_records.ground_ends(doc["ends"]), way_records.ground_ends(seated)
+class Seated:
+    def __init__(self, ground, heights, woken, held):
+        self.ground, self.heights, self.woken, self.held = ground, heights, woken, held
+
+
+def put(tx, shell_ends, seated):
+    old, new = way_records.ground_ends(shell_ends), way_records.ground_ends(seated.ground)
     if old != new:
         raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
-    way_records.put_kind(tx, SEAT, {k: {d: e for d, e in room.items() if e.get("ground")} for k, room in seated.items()
-                                     if any(e.get("ground") for e in room.values())}, BY)
-    way_records.put_kind(tx, HEIGHT, seated_doc.get("heights") or {}, BY)
+    way_records.put_kind(tx, SEAT, {rid: ground_of(own) for rid, own in seated.ground.items() if ground_of(own)}, BY)
+    way_records.put_kind(tx, HEIGHT, seated.heights, BY)
+    way_records.put_kind(tx, READS, seated.held, BY)
     return sorted(new)
 
 
@@ -29,30 +35,79 @@ def lay(doc, tx):
     way_records.put_heights(doc, tx.all(HEIGHT))
 
 
-def seated_of(ways, doc):
-    from bake.ways import placed_ways, way_heights
-    rooms = list(ways.w.catalogue.keys)
-    ground = {}
-    for rid in placed_ways.ordered(rooms):
-        own = {d: e for d, e in ways.records(rid).items() if e.get("ground")}
-        if own:
-            ground[rid] = own
-    laid = {k: dict(room) for k, room in doc["ends"].items()}
+def ground_of(records):
+    return {d: e for d, e in records.items() if e.get("ground")}
+
+
+def unit(ways, rid):
+    from bake.room_rules.room_facts import reads
+    reads.begin()
+    try:
+        own = ground_of(ways.records(rid))
+    finally:
+        found = reads.end()
+    return own, found
+
+
+def laid_of(shell_ends, ground):
+    laid = {k: dict(room) for k, room in shell_ends.items()}
     for rid, own in ground.items():
         laid.setdefault(rid, {}).update(own)
-    return {"ends": ground, "heights": way_heights.of_records(ways.laid, set(rooms), ways.far, laid)}
+    return laid
 
 
-def step(store, seated_doc, say=print):
+def seated(tx, ways, shell_ends, whole):
+    from bake.layout import baked_layout
+    from bake.room_rules.room_facts import reads
+    from bake.ways import placed_ways, way_trace
+    catalogue = ways.w.catalogue
+    state = tx.step(BY)
+    kept = {} if whole else {rid: held for rid, held in tx.all(READS).items() if rid in catalogue.keys}
+    ground = {rid: own for rid, own in tx.all(SEAT).items() if rid in catalogue.keys}
+    laid = laid_of(shell_ends, ground)
+    checked = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
+    decide = way_trace.woken(tx, catalogue, checked, kept, baked_layout.SEAT, state, whole or not kept)
+    found = {}
+    done = set()
+    while decide - done:
+        for rid in placed_ways.ordered(list(decide - done)):
+            before = ground.pop(rid, {})
+            own, found[rid] = unit(ways, rid)
+            done.add(rid)
+            if own:
+                ground[rid] = own
+            if before != own:
+                decide |= {other for other, held in kept.items() if checked.token(ANCHOR, rid) in held["checked"]}
+    laid = laid_of(shell_ends, ground)
+    final = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
+    heights = {rid: rows for rid, rows in tx.all(HEIGHT).items() if rid in catalogue.keys and rid not in done}
+    held = {rid: value for rid, value in kept.items() if rid not in done}
+    prefixes = way_trace.piece_prefixes(baked_layout.SEAT)
+    for rid in sorted(done):
+        rows, heard = way_trace.heights_of(ways, rid, laid)
+        if rows:
+            heights[rid] = rows
+        held[rid] = way_trace.kept_reads(catalogue, found[rid] | heard, final, prefixes)
+    return Seated(ground, heights, done, held)
+
+
+def decided(tx, ways, shell_ends, say=print):
     import collections
-    doc = way_records.taken(store, "shell")
-    with store.tx() as tx:
-        new = put(tx, doc, seated_doc)
-        moved = dict(tx.puts)
-    kinds = collections.Counter(seated_doc["ends"][k][d].get("way", "") for k, d in new)
-    say("way records: %d ends over the ground seated on the final land (%s); pieces %d changed, %d the same, %d removed" % (
-        len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items())), moved["changed"], moved["same"], moved["removed"]))
-    return len(new)
+    from bake.shared import code_ran, manifest
+    state = tx.step(BY)
+    with code_ran.step(BY) as run:
+        kept = code_ran.Kept(tx, BY, state["code"], manifest.static_code(BY))
+        made = seated(tx, ways, shell_ends, not kept.current)
+        before = dict(tx.puts)
+        new = put(tx, shell_ends, made)
+        after = dict(tx.puts)
+    tx.set_step(BY, kept.settle(tx, run))
+    kinds = collections.Counter(made.ground[k][d].get("way", "") for k, d in new)
+    say("way records: %d ends over the ground seated on the final land (%s); %d rooms decided of %d (%s); pieces %d changed, %d the same, "
+        "%d removed" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items())), len(made.woken), len(ways.w.catalogue.keys),
+                        "code " + kept.why if not kept.current else "per edit", after["changed"] - before.get("changed", 0),
+                        after["same"] - before.get("same", 0), after["removed"] - before.get("removed", 0)))
+    return made
 
 
 def seat(store, map_folder, world, edges, people=None, say=print, project=None):
@@ -60,11 +115,11 @@ def seat(store, map_folder, world, edges, people=None, say=print, project=None):
     from bake.ways import land_ways
     land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
     doc = way_records.taken(store, "shell")
-    if not doc.get("ends"):
-        raise ValueError("way records: none to seat")
+    if doc is None:
+        raise ValueError("way records: the way bake has not run in this store, nothing to seat")
     with store.tx() as tx:
         ways = land_ways.ways_of(tx, map_folder, world, project, baked_layout.SEAT)
-    return step(store, seated_of(ways, doc), say)
+        return len(decided(tx, ways, doc["ends"], say).ground)
 
 
 def main(argv=None):

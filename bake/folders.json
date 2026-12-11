@@ -732,7 +732,8 @@
       "bake.ways.placed_ways",
       "bake.ways.ground_placed",
       "bake.ways.way_heights",
-      "bake.ways.way_export"
+      "bake.ways.way_export",
+      "bake.ways.way_trace"
      ]
     }
    },
