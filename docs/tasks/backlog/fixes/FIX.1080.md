@@ -1,11 +1,14 @@
 ---
 id: "FIX.1080"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "5c2978069940 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1080 — After death the character stands in the Halls of Mandos, a room the client does not recognise (not in data/map)

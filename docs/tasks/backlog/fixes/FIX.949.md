@@ -1,11 +1,14 @@
 ---
 id: "FIX.949"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+landed: "0593da5675dc 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.949 — No closing piece in a door's opening: empty the door-opening ratchet
