@@ -96,7 +96,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				return false
 			WayBurrowLook.build(view, holder, turn, side, size)
 		"inlay", "rockdoor":
-			WayInlayLook.build(view, catalogue, holder, turn, side, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
+			WayInlayLook.build(view, catalogue, holder, turn, side, size, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
 		_:
 			return false
 	return holder.get_child_count() > 0

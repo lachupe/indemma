@@ -878,3 +878,4 @@ held_floor_land_smoke fast
 riding_eye_smoke fast
 held_nodes_smoke fast own
 char_moments_smoke fast
+rock_door_size_smoke fast

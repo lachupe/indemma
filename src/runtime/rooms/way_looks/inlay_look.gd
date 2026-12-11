@@ -80,12 +80,10 @@ static func baked_along(catalogue: MapCatalogue, room: String, dir: String) -> f
 	var row: Dictionary = baked_row(catalogue, room, dir)
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
-## Builds the slab and its lines on `side` in `holder`, in the side's frame `turn`; returns the height a label stands at.
-static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
-	var size: float = door_scale
-	var opening: Vector2 = OPENING * size
+static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, doorway: Vector2, door_scale: float = 1.0, pictured: bool = true) -> float:
+	var size: float = scale_of(doorway, door_scale, pictured)
+	var opening: Vector2 = opening_of(doorway, door_scale, pictured)
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
-	# Which way the room lies across the side, in the side's frame: the face falls back the other way, into the rock.
 	var to_view := Transform3D.IDENTITY
 	var node: Node = holder
 	while node != null and node != view:
@@ -94,9 +92,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		node = node.get_parent()
 	var inward: Vector3 = (to_view * turn).affine_inverse() * Vector3(0.0, (to_view * turn).origin.y, 0.0)
 	var room_way: float = 1.0 if inward.z >= 0.0 else -1.0
-	# The bake cut the land to the floor from the room's edge to the face (bake/planes/building_fronts.py ROCK_DOOR, FIX.526), at the spot along
-	# the side it found free; the face stands at the back of that cut. The game searches no cliff of its own: a door the bake did not lay
-	# stands on the side (the land draws the way).
 	var set_back: float = NAN
 	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
 	if cut > 0.0:
@@ -105,32 +100,19 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
-	# Grey granite in the land's own rock picture (RockMass): "the smooth grey cliffs" of 14967's words. The Doors' leaves are
-	# granite; the face round them takes its colour from the mesh's: granite, the land's rock at the rim.
 	var stone: Material = RockMass.shared_material(GRANITE)
 	var rock: Material = RockMass.shared_material(Color.WHITE)
 	var foot: float = ground - SLAB_SINK
 	var bottom: float = ground - 0.1
-	# The mountain's own wall round the Doors (MAPEDIT.148, the user, 2026-10-26: "replace the grey piece with an actual wall,
-	# preferably grey mountain rock granite and then this exact wall should be flat and then place the drawing onto the about as
-	# big part of the wall"): one sheer flat face of granite FLAT wide and tall round the opening, its sides and top falling back
-	# into the land's rock over FEATHER along a wandering edge, up to the land's top and back into it.
-	var reach: Vector2 = face_reach(func(x: float, z: float) -> float:
-		return ground_behind(view, holder, turn, x, -room_way * z) - ground, size)
 	var face := MeshInstance3D.new()
 	face.name = "InlaySlab"
-	var door_top: float = bottom + opening.y - foot
-	if pictured:
-		face.mesh = face_mesh(reach.y + SLAB_SINK, reach.x, door_top, size)
-	else:
-		face.mesh = face_mesh(minf(reach.y + SLAB_SINK, door_top + (SURROUND + 1.8) * size), reach.x, door_top, size, true)
+	face.mesh = face_of(func(x: float, z: float) -> float:
+		return ground_behind(view, holder, turn, x, -room_way * z) - ground, opening, size, pictured)
 	face.material_override = rock
 	face.set_meta("opaque_material", rock)
 	face.set_meta("made", "inlay")
 	holder.add_child(face)
-	# The mesh faces +z; where the room lies the other way it is turned half round (a turn, not a mirror, keeps its faces outward).
 	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, foot, 0.0))
-	# The dark behind the Doors: a shallow recess, nothing modelled past it.
 	var dark := MeshInstance3D.new()
 	dark.name = "InlayRecess"
 	var hole := BoxMesh.new()
@@ -141,8 +123,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	dark.set_meta("opaque_material", black)
 	holder.add_child(dark)
 	dark.transform = turn * Transform3D(Basis(), Vector3(0.0, bottom + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK + RECESS / 2.0)))
-	# The Doors: two leaves of the smooth stone, hinged at the jambs, swinging into the rock when the door opens (RoomDoors' leaves,
-	# opened and shut by the door's state), the picture's faint lines on their faces, split at the seam between them.
 	var halves: Array = split_strokes(strokes())
 	var leaf_wide: float = opening.x / 2.0 - SEAM / 2.0
 	for index: int in range(2):
@@ -166,32 +146,38 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 			DrawReach.none(lines)
 			leaf.add_child(lines)
 			lines.transform = Transform3D(Basis(), Vector3(-centre.x, ground + FOOT * size - centre.y, room_way * (LEAF_THICK / 2.0 + OFF_FACE)))
-		# Into the rock: the left leaf (from its hinge at -x out to the seam) turns about +Y where the room lies at +z, the right
-		# one the other way.
 		var axis: Vector3 = (Vector3.UP if sign_value < 0.0 else Vector3.DOWN) * room_way
 		WayLid.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), WayLid.DOOR_SWING)
 	return ground + FLAT.y * size - SLAB_SINK
+
+static func scale_of(doorway: Vector2, door_scale: float, pictured: bool) -> float:
+	return door_scale if pictured else doorway.y / OPENING.y
+
+static func opening_of(doorway: Vector2, door_scale: float, pictured: bool) -> Vector2:
+	return OPENING * door_scale if pictured else doorway
+
+static func face_of(rise: Callable, opening: Vector2, size: float, pictured: bool) -> ArrayMesh:
+	var reach: Vector2 = face_reach(rise, size)
+	var door_top: float = opening.y + SLAB_SINK - 0.1
+	if pictured:
+		return face_mesh(reach.y + SLAB_SINK, reach.x, Vector2(opening.x, door_top), size)
+	return face_mesh(minf(reach.y + SLAB_SINK, door_top + (SURROUND + 1.8) * size), reach.x, Vector2(opening.x, door_top), size, true)
 
 ## The height of the land at (x, 0, z) in the side's frame `turn` inside `holder` (RoomDoors.ground_at()).
 static func ground_behind(view: MapRoomView, holder: Node3D, turn: Transform3D, x: float, z: float) -> float:
 	return RoomDoors.ground_at(view, holder, turn, Vector3(x, 0.0, z))
 
-## How far back and how high the face reaches over the room's ground, Vector2(depth, tall), from the land's rise behind the
-## face (`rise`: x across, z back into the rock -> units over the room's ground): up to just under the land's top over it
-## (within TOP_SEEK; never lower than the flat and its top's fall back, never over TALL_MOST), and back to where the land
-## first holds that height, a unit into it, so that its top goes under the land; where the land never does, to where it stands
-## highest. `size` scales the flat and its top's fall (`door_sizes`). Pure.
 static func face_reach(rise: Callable, size: float = 1.0) -> Vector2:
 	var top: float = -INF
 	var seek: float = 0.0
 	while seek <= TOP_SEEK:
 		top = maxf(top, float(rise.call(0.0, seek)))
 		seek += CELL
-	var tall: float = clampf(top - 0.3, (FLAT.y + TOP_FALL) * size, TALL_MOST)
+	var tall: float = clampf(top - 0.3, (FLAT.y + TOP_FALL) * size, TALL_MOST * size)
 	var depth: float = NAN
 	var highest: float = -INF
 	var z: float = 0.0
-	while z <= DEPTH_MOST:
+	while z <= DEPTH_MOST * size:
 		var here: float = float(rise.call(0.0, z))
 		if here >= tall:
 			depth = z + 1.0
@@ -200,7 +186,7 @@ static func face_reach(rise: Callable, size: float = 1.0) -> Vector2:
 			highest = here
 			depth = z + 1.0
 		z += CELL
-	return Vector2(clampf(depth, DEPTH_LEAST, DEPTH_MOST), tall)
+	return Vector2(clampf(depth, DEPTH_LEAST * size, DEPTH_MOST * size), tall)
 
 ## How far in from the face's edge a point lies once the edge has wandered (0 on the outer rim): its sides and top, not its foot;
 ## the wander drawn at the face's `size`.
@@ -211,15 +197,12 @@ static func edge_in(x: float, y: float, wide: float, tall: float, size: float = 
 	var wander: float = 0.5 + 0.25 * sin(u * 1.7 + v * 0.6) + 0.25 * sin(v * 2.3 - u * 0.9 + 1.3)
 	return plain - WANDER * size * wander
 
-## The face: a grid over x in [-wide/2, wide/2], y from 0 (its foot) to `tall`, facing +z, flat (z = 0) where it lies FEATHER
-## in from its wandering edge and falling back to -`depth` toward its sides and top; the Doors' opening (OPENING wide,
-## `opening_top` high) left out, its jambs and lintel running back RECESS past the leaves; all of it but the depth and the
-## height scaled by `size` (`door_sizes`), on a grid as fine for its size. Pure.
-static func face_mesh(tall: float, depth: float, opening_top: float, size: float = 1.0, compact: bool = false) -> ArrayMesh:
+static func face_mesh(tall: float, depth: float, opening: Vector2, size: float = 1.0, compact: bool = false) -> ArrayMesh:
+	var opening_top: float = opening.y
 	var wide: float = (FLAT.x + 2.0 * (FEATHER + WANDER)) * size
 	if compact:
-		wide = (OPENING.x + 2.0 * (SURROUND + FEATHER + WANDER)) * size
-	var half: float = OPENING.x * size / 2.0
+		wide = opening.x + 2.0 * (SURROUND + FEATHER + WANDER) * size
+	var half: float = opening.x / 2.0
 	var xs: Array[float] = steps(-wide / 2.0, wide / 2.0, [-half, half], CELL * size)
 	var ys: Array[float] = steps(0.0, tall, [opening_top], CELL * size)
 	var back := func(x: float, y: float) -> Vector3:
@@ -237,7 +220,6 @@ static func face_mesh(tall: float, depth: float, opening_top: float, size: float
 			if (x0 + x1) / 2.0 > -half and (x0 + x1) / 2.0 < half and (y0 + y1) / 2.0 < opening_top:
 				continue
 			quad(tool, depth, back.call(x0, y1), back.call(x1, y1), back.call(x1, y0), back.call(x0, y0), CLIFF_FLAT if compact else GRANITE)
-	# The opening's jambs and lintel, flat-shaded, facing into it.
 	tool.set_smooth_group(-1)
 	var run: float = LEAF_IN + LEAF_THICK + RECESS
 	quad(tool, 0.0, Vector3(-half, opening_top, 0.0), Vector3(-half, opening_top, -run), Vector3(-half, 0.0, -run), Vector3(-half, 0.0, 0.0))

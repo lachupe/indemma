@@ -6466,6 +6466,7 @@
     "src/runtime/rooms/wall_pieces.gd",
     "src/runtime/rooms/way_lid.gd",
     "src/runtime/rooms/way_looks/way_looks.gd",
+    "src/runtime/rooms/way_looks/inlay_look.gd",
     "src/runtime/rooms/way_openings.gd",
     "bake/edges/kit_face.gd",
     "tools/door_fit.py"
