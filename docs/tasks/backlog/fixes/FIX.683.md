@@ -1,7 +1,7 @@
 ---
 id: "FIX.683"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ Blockers / unverified: none
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 646111599 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed 2026-12-11 (Track C triage)
+
+Verified: tests/test_verify_tickets.py RoomPickerTest (file:line numbers are no room, in the title and the prose picker) passes on this tree (23 tests OK); rooms_of() in tools/verify_tickets.py applies the rule.

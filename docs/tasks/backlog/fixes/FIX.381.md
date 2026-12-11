@@ -1,7 +1,7 @@
 ---
 id: "FIX.381"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -57,3 +57,7 @@ Possibly superseded by FEAT.224's decision of 2026-11-11 to drop the runtime mod
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 3ac971af3 (2026-11-07) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.207"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.207"
@@ -44,3 +44,7 @@ Validation: none
 Next action: the headless lid read at 8378599
 Blockers / unverified: whether it still shows
 Proposed TODO / changelog text: none yet
+
+## Track C triage 2026-12-11
+
+The record says it may no longer reproduce; town roofs were reapplied (FIX.50, FIX.57). A picture of the town roofs and lids is left.

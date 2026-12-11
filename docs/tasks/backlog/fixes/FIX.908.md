@@ -1,7 +1,7 @@
 ---
 id: "FIX.908"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -73,3 +73,7 @@ red under the old rule). On the real map 11 rooms in 3 frames take the rule (Tha
 missing from the window; 11595 now draws as 11530 does (storeys -1 and 0, distant map 0, land uncut). 13375 is on storey 0 already (its fault
 was R2's hole, slice 1). Left to Caves: the lids over the body (the bridge deck 11530 is now drawn over 11595 from the map's camera). No
 picture taken; development views from the water at 11595 and 13375.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.571"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -62,3 +62,7 @@ the rooms round it (MAPEDIT.860, MAPEDIT.1135); the cover's own flowers (cover_c
 ## Map edits of this class (intake 2026-11-20, linked 2026-11-21)
 
 MAPEDIT.1135: flickering. Fixing the class should close them; check each room when this lands.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 105219.

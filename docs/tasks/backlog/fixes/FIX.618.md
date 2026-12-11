@@ -1,11 +1,12 @@
 ---
 id: "FIX.618"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.365"
 ---
 
 # FIX.618 — Ground peaks: planes solve mechanism faults (A9)
@@ -188,3 +189,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Under FIX.365 (2026-12-03)
 
 Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.
+
+## Superseded 2026-12-11 by FIX.365
+
+An acceptance kind of FIX.365's read-back list (planes solve ground peaks); it closes when that kind reads 0. Closed 2026-12-11 in the Track C triage: duplicate of FIX.365.

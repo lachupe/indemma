@@ -1,7 +1,7 @@
 ---
 id: "FIX.378"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "map"
 renamed_from: []
@@ -42,3 +42,7 @@ one-trunk stand-in (ObjectBridges.build_trunk()), whose bark's flat top and worn
 fighting, "drawn twice". Not two bridge bodies (one deck, one owner since FIX.491). Fixed with every deck look (tests/deck_one_walk_smoke.gd)
 and the land at the deck's ends (bake). Closes this ticket once landed and seen (two camera angles); a way's head from 11372 still meets the
 deck's east end at its walk (2-4 faces, FIX.525's remainder).
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

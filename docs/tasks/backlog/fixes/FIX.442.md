@@ -1,11 +1,11 @@
 ---
 id: "FIX.442"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
-owner: "Caves track session"
+owner: "unassigned"
 ---
 
 # FIX.442 — Instances vacate cells and the bake leaves hollows and emptied sides
@@ -64,3 +64,7 @@ Capture rooms: 12139, 12340
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit 3654e2ccf: FIX.442: the planes join fills pits again after the banks and the side
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

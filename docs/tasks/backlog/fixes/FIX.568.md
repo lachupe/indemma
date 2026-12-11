@@ -1,7 +1,7 @@
 ---
 id: "FIX.568"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -76,3 +76,7 @@ darkened or swapped. Then pictures of 22650, 15257 and a mountain room before an
 Cause (1) landed (bake/side_facts.py whole_sides()). On the laptop's development pictures (storage/dev-1204/fix568/): 22650 unchanged, as it
 is stacked over 9108 with no land of its own: follow-up FIX.892 (a rock's top over its foot as a tor, a question for the user). 110597's
 face is plausible, not proven; 109190 is a local space, outside the rule. Cause (2) and the look: the user's call at the acceptance.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 22650.

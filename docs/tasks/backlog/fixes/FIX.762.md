@@ -1,7 +1,7 @@
 ---
 id: "FIX.762"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

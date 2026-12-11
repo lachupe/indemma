@@ -1,7 +1,7 @@
 ---
 id: "FIX.834"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -171,3 +171,11 @@ The question: 5584 south: your MAPEDIT.16 line draws the Old Courtyard two cells
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > I guess its fixed
+
+## Note 2026-12-11 (Track C triage)
+
+FIX.503 (superseded here): its four kit sides with a gap for another room's way (5400 west under 5426's way to 5427, 2217 west, 7298 south, 118094 north) are cases of this class; check them when the listed pairs are done.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

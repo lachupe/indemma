@@ -1,7 +1,7 @@
 ---
 id: "FIX.1022"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -69,3 +69,7 @@ Implemented: crosses_room() and its rule test
 Validation: tests/path_climbs_smoke.gd green alone (2026-12-10); no bake
 Next action: the bake; then way_placement_smoke on the new world and un-park it if green
 Blockers / unverified: how many of the 154 lost ground ends come back is not measured without a bake; the stacked-pair lines of way_placement_smoke are FIX.1032
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 14975, 116235, 108025.

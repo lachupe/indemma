@@ -1,7 +1,7 @@
 ---
 id: "FIX.67b"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.67b"
@@ -58,3 +58,7 @@ The following is dated source material; the triage above and current decisions/c
   of 14429, 14428, 14421 meets; `geo verify --area=Dunland` jumps 31 -> 30, nothing new. Left as it was: the same
   one-cell jump on the west side, Track through the Tents (14415) south to Open Square (14416), which moves with the
   quarter. Unseen: no picture.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

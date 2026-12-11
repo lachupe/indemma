@@ -1,7 +1,7 @@
 ---
 id: "FIX.438"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "rooms/sides"
 renamed_from: []
@@ -55,3 +55,7 @@ Implemented: findings only
 Validation: decode of the edge pieces, capture eyes0
 Next action: P2.2 block 2: name the drawer and listing row of the side first; bake causes go to P2.2 with that evidence
 Blockers / unverified: none
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 11932, 12079.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.479"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -36,3 +36,7 @@ shown storey, so the deck (storey 0) over 3988 is not drawn there. Fixed: with 3
 floor spread two cells west of the drawbridge into the dike, where the land the deck lands on stood at the deck's floor; a deck's
 footprint now spreads the deck's level and storey (frame_land.make(), decks_over_dikes()). The brown slabs the wide capture shows are the
 frame land's own storey faces (the 5 -> 1 and 1 -> 0 terraces round the castle), the same in main's frame_land.bin.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 3988.

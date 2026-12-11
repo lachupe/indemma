@@ -1,7 +1,7 @@
 ---
 id: "FIX.523"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -63,3 +63,7 @@ Next action: diagnose with an off-screen capture of 8050 on current main
 Blockers / unverified: whether the panels are FIX.516's kit pieces
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 8050.

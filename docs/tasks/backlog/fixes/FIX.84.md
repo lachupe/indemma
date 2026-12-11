@@ -1,7 +1,7 @@
 ---
 id: "FIX.84"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.84"
@@ -98,3 +98,7 @@ Capture rooms: 15265
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit c40b6b3a2; main commit b41e0f63b: Records: FIX.191 done, FIX.1
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

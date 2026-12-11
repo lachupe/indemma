@@ -1,7 +1,7 @@
 ---
 id: "FIX.510"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: 178f10c03 (2026-11-14) names it; branch fix/icon-fade gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: fix/icon-fade
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

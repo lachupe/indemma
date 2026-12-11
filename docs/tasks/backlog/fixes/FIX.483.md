@@ -1,12 +1,13 @@
 ---
 id: "FIX.483"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
+superseded_by: "FIX.797"
 ---
 
 # FIX.483 — Grey slab door retired as a default way-in: too big, wrong material, does not open (12780, 13351, 12998, 12864); way-in from door name and both rooms' words
@@ -71,3 +72,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.797
+
+The retired grey slab door is a model-per-place case. Closed 2026-12-11 in the Track C triage: duplicate of FIX.797.

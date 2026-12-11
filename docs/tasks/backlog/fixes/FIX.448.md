@@ -1,7 +1,7 @@
 ---
 id: "FIX.448"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake/doors"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: tools/door_shapes_check.py (+ tests/test_door_shapes.py) counts, ov
 Validation: door_leaf_dispatch_smoke, quick_gate passed.
 Next action: P2.2 applies storage-notes/followup/fix448-p22.diff (side_frame.fit_shape(): plank in an arched frame becomes the kit leaf, kit/pair in a square frame the plank or slab); the last mismatch, 1983 east, is a hand's stated plank in a kit doorway (decide whether it is allowed). 2426 north is a secret door (frame none, plank, found rock): the arch round it is not in the side plan, so the shape check does not see it; capture its front from outside to settle.
 Blockers / unverified: the room 2426 case closes with FEAT.210, not here. 2426 is a miniature, and KitFace.of() skips rooms smaller than their cell, so no kit facts reach it and the front wall draws a flat grey leaf; FEAT.210 step 1 gives small rooms kit facts, so the bake then writes the wall, the arch and a fitted leaf. New Worker added 2426 north to FEAT.210's checks. To look at it from outside, capture its front: `tools/world_capture.gd --view=NAME:ROOM:outside:DIR` (e.g. `--view=front:2426:outside:north`; with preview_bake `--then=capture:2426` and CAPTURE_VIEWS=frontN).
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

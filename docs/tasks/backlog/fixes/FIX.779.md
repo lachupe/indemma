@@ -1,7 +1,7 @@
 ---
 id: "FIX.779"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -58,3 +58,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.796, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.796's proof must cover: when FIX.796 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Track C triage 2026-12-11
+
+0b8d92ff8a lined the opening with rock (no void), 7d56c9f707 to shots; also covered by FIX.796; a picture of the cave mouth is left.

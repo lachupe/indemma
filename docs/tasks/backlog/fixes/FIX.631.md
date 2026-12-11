@@ -1,7 +1,7 @@
 ---
 id: "FIX.631"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,11 @@ Implemented: snow sides -> low pale rock
 Validation: python side tests (186 passed); capture of 15247, 15251, 15243 after the landing bake
 Next action: capture the Redhorn rooms after landing
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-11 (Track C triage)
+
+FIX.583 (superseded here): snow pieces at 7649 stood as flat bright-white blocks (distance-dial check 2026-11-20); recheck 7649 with this ticket's rooms.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

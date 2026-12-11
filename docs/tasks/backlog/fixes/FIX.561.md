@@ -1,7 +1,7 @@
 ---
 id: "FIX.561"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -32,3 +32,7 @@ Updated: 2026-11-19
 Commit: none
 Next action: find where the bake cuts the land under a footprint; decide cut-to-model vs trim-footprint
 Blockers / unverified: none
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 4771.
