@@ -92,6 +92,7 @@ class Folder:
         moved = {}
         with self.store.tx() as tx:
             way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
+            tx.set_step(way_pieces.BY, "ran")
         gate_pieces.step(self.store, self.world, say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
@@ -128,6 +129,23 @@ class Pieces(unittest.TestCase):
         out = way_export.export(folder.store, way_records.path_in(folder.world), say=lambda _m: None)
         with gzip.open(out, "rt", encoding="utf-8") as handle:
             self.assertEqual(handle.read(), old_assembly(world()))
+
+    def test_a_map_with_no_vertical_way_still_has_its_records(self):
+        base = world()
+        base["ends"] = {}
+        folder = Folder(self, base)
+        with folder.store.tx() as tx:
+            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]), {})
+            tx.set_step(way_pieces.BY, "ran")
+        doc = way_records.taken(folder.store)
+        self.assertIsNotNone(doc, "the way bake ran: its records are the store's, never another map's")
+        self.assertEqual(doc["ends"], {})
+        self.assertEqual(sorted(doc["sides"]["rows"]), sorted(base["sides"]["rows"]))
+
+    def test_a_store_the_way_bake_never_ran_in_holds_no_records(self):
+        store = Store(os.path.join(Folder(self).dir, "empty.sqlite"))
+        self.addCleanup(store.close)
+        self.assertIsNone(way_pieces.doc(store.reader(), way_records.SCHEMA))
 
     def test_an_unchanged_room_writes_no_piece(self):
         folder = Folder(self)

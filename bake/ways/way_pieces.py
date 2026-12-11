@@ -25,8 +25,8 @@ def ledges(tx):
 
 
 def doc(tx, schema):
-    ends = tx.all(END)
-    if not ends:
+    if tx.step(BY)["code"] is None:
         return None
+    ends = tx.all(END)
     return {"schema": schema, "tool": "bake/ways/land_ways.py", "ends": {k: ends[k] for k in sorted(ends)},
             "sides": {"rows": tx.all(SIDE), "schema": schema}}

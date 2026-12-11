@@ -51,6 +51,7 @@ def store_of(test):
 def put(store, ends, sides):
     with store.tx() as tx:
         way_pieces.put(tx, json.loads(json.dumps(ends)), sides, {})
+        tx.set_step(way_pieces.BY, "ran")
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 
 

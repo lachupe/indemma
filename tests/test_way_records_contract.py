@@ -179,6 +179,7 @@ class Records(unittest.TestCase):
         self.addCleanup(store.close)
         with store.tx() as tx:
             way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
+            tx.set_step(way_pieces.BY, "ran")
         said = []
         count = seat_pieces.step(store, way_records.read(seated_path), said.append)
         out = way_export.export(store, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
