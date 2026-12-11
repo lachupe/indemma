@@ -8900,7 +8900,6 @@
      "known": [
       "src/runtime/rooms/room_hedges.gd",
       "src/runtime/rooms/soil_skirt.gd",
-      "src/runtime/rooms/map_terrain.gd",
       "src/runtime/rooms/room_materials.gd",
       "src/runtime/rooms/stand_clear.gd",
       "src/runtime/rooms/ground_field.gd",

@@ -632,7 +632,7 @@ static func build_water_over(room: MapRoomView, catalogue: MapCatalogue) -> void
 
 static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(room)
-	var floor := ground.get_node_or_null("TerrainSurface") as Node3D
+	var floor := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
 	var height: float = 0.0
 	if floor != null:
 		height = (ground.transform * floor.transform).origin.y
