@@ -1,11 +1,14 @@
 ---
 id: "FIX.920"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "e33d75ce0a4f 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.920 — The bug-report window opens behind other dialogs (and tell and other windows will too): one rule for which window comes to the front
