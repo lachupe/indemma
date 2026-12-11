@@ -1,14 +1,12 @@
 ---
 id: "PERF.86"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.86 — the window's reach in cells by preset, filled nearest first (laptop builds fewer rooms)
@@ -80,6 +78,10 @@ tests/test_fact_owners.py (window.reach forbids a fixed `var radius: int = N` in
 - No stand-in mesh for the ring given up: that is PERF.43.
 - Tests and probes that set `window.radius = N` keep working: a set number wins over the row and, as before, takes
   effect at the next refresh (only the row is followed while running).
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 
