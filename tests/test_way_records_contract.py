@@ -79,12 +79,13 @@ class OnePlacer(unittest.TestCase):
                             r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over)\b")
         self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
 
-    def test_one_margin_each_and_no_python_copy_of_the_opening(self):
+    def test_one_margin_each_and_one_python_owner_of_the_opening(self):
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
         self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 1)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
-        self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
+        owner = os.path.join("bake", "shared", "plate_rim.py")
+        self.assertEqual([hit for hit in hits("bake", ".py", python) + hits("tools", ".py", python) if not hit.startswith(owner + ":")], [])
 
     @staticmethod
     def lines(rel, pattern):

@@ -192,9 +192,8 @@ if (( run )); then
 fi
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
 step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
-  "--people=$people" "--ledges=$ledges")
-step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
+step 6w "ledge courses and the way records on that land (one Godot run), its layout put as the land stage's pieces" python3 -m bake.ways.land_ways \
+  "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people" "--ledges=$ledges"
 step 6m "way records on that land, put in place" mv -f "$inputs/.ways.json.gz" "$ways"
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then

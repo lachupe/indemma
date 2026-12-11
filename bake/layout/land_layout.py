@@ -1,0 +1,256 @@
+from __future__ import annotations
+
+import math
+import os
+
+from bake.layout import baked_layout
+from bake.shared import grid, plate_rim
+
+WORLD = ""
+CELL = grid.CELL_UNITS
+NAN = float("nan")
+OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
+EDGE_INSET = 3.0
+RIM_INSET = 0.3
+FIELDS = ("land",)
+
+
+class Land:
+    def __init__(self, folder):
+        self.folder = folder
+        self._held = {}
+
+    def _once(self, name, make):
+        if name not in self._held:
+            self._held[name] = make()
+        return self._held[name]
+
+    def _json(self, name, fallback):
+        from bake.shared import paths
+        path = os.path.join(self.folder, name)
+        return paths.read_json(path) if os.path.exists(path) else fallback
+
+    @property
+    def world(self):
+        from bake.shared.world_io import as_folder
+        return self._once("world", lambda: as_folder(self.folder))
+
+    @property
+    def box(self):
+        return self.world.box
+
+    @property
+    def fine(self):
+        return self.world.fine
+
+    @property
+    def cuts(self):
+        from bake.shared import land_samples
+        return self._once("cuts", lambda: land_samples.load_cuts(self.world))
+
+    @property
+    def plates(self):
+        return self._once("plates", lambda: self._json("surface.json", {}).get("plates") or {})
+
+    @property
+    def fixed(self):
+        return self._once("fixed", lambda: self._json("heights.json", {}).get("fixed") or {})
+
+    @property
+    def water_rooms(self):
+        return self._once("water", lambda: {str(k): int(v) for k, v in (self._json("water.json", {}).get("rooms") or {}).items()})
+
+    @property
+    def ledges(self):
+        def courses():
+            held = {}
+            for entry in self._json("ledges.json", {}).get("ledges") or []:
+                rooms = sorted(str(room) for room in entry.get("rooms") or [])
+                held["|".join(rooms)] = [tuple(float(n) for n in point) for point in entry.get("course") or []]
+            return held
+        return self._once("ledges", courses)
+
+    def at(self, x, z):
+        from bake.shared import land_samples
+        east, north = x / CELL, -z / CELL
+        box = self.box
+        if east < box["west"] - 0.5 or east > box["east"] + 0.5 or north > box["north"] + 0.5 or north < box["south"] - 0.5:
+            return 0.0
+        return land_samples.sample_drawn(self.fine, self.cuts, box, east, north)
+
+
+class LandLayout:
+    def __init__(self, rooms, grounds, fields, land, positions):
+        self.rooms, self.grounds, self.fields, self.land, self.positions = rooms, grounds, fields, land, positions
+
+    @classmethod
+    def of_store(cls, tx, stage, land_folder, positions):
+        staged = baked_layout.Staged(tx, stage)
+        top = staged.get(baked_layout.FIELD, baked_layout.STATE)
+        if top is None:
+            raise baked_layout.NotALayout("the store holds no %s layout" % stage)
+        rooms = {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.ROOM).items()}
+        grounds = {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.GROUND).items()}
+        fields = {name: baked_layout.plain(value) for name, value in baked_layout.read(staged, FIELDS)["layout"].items()}
+        return cls(rooms, grounds, fields, Land(land_folder), positions)
+
+    def _room(self, rid, path, fallback=None):
+        return (self.rooms.get(rid) or {}).get("layout/" + path, fallback)
+
+    def record(self, rid):
+        return self.grounds.get(rid) or {}
+
+    def realised(self, rid):
+        return self._room(rid, "rects/realised") is not None
+
+    def space_of(self, rid):
+        return str(self._room(rid, "frames/frame_of", WORLD))
+
+    def frame_of(self, rid):
+        realised = self._room(rid, "rects/realised")
+        return str(realised) if realised is not None else self.space_of(rid)
+
+    def cell_of(self, rid):
+        local = self._room(rid, "places/local")
+        cell = local if local is not None else self.positions[rid]
+        return int(cell[0]), int(cell[1]), int(cell[2])
+
+    def storey_of(self, rid):
+        return self.cell_of(rid)[2]
+
+    def centre_of(self, rid):
+        centre = self._room(rid, "rects/centres")
+        if centre is not None:
+            return float(centre[0]), float(centre[1])
+        x, y, _ = self.cell_of(rid)
+        return float(x), float(y)
+
+    def dims_of(self, rid):
+        size = self._room(rid, "rects/sizes")
+        return (float(size[0]), float(size[1])) if size is not None else (1.0, 1.0)
+
+    def rect_of(self, rid):
+        (cx, cy), (w, h) = self.centre_of(rid), self.dims_of(rid)
+        return cx - w * 0.5, cy - h * 0.5, w, h
+
+    def scale_of(self, rid):
+        scale = self._room(rid, "rects/scales")
+        if scale is not None:
+            return float(scale)
+        w, h = self.dims_of(rid)
+        return min(1.0, math.sqrt(w * h))
+
+    def elevation(self, rid):
+        return float(self._room(rid, "land/elevation", 0.0))
+
+    def lift(self, rid):
+        return float(self._room(rid, "lifted/lifts", 0.0))
+
+    def under(self, rid):
+        return self._room(rid, "land/under")
+
+    def land_field(self, name, fallback=None):
+        return (self.fields.get("land") or {}).get(name, fallback)
+
+    def land_holds(self, rid):
+        return bool(self.record(rid).get("h", False))
+
+    def off_land(self, rid):
+        return bool(self.record(rid).get("x", False))
+
+    def built(self, rid):
+        return bool(self.record(rid).get("w", False))
+
+    def on_grid(self, rid):
+        return bool(self.record(rid).get("q", False))
+
+    def room_floor(self, rid):
+        return float(self.record(rid).get("f", 0.0))
+
+    def ground_under(self, rid):
+        return float(self.record(rid).get("g", self.room_floor(rid)))
+
+    def entrance_lift(self, rid):
+        return float(self.record(rid).get("e", 0.0))
+
+    def relief_scale(self, rid):
+        return float(self.record(rid).get("s", 1.0))
+
+    def baked_floor(self, rid):
+        return float(self.record(rid).get("bf", NAN))
+
+    def face_depth(self, rid, side):
+        depths = self.record(rid).get("fd")
+        return float(depths[side]) if depths else 0.0
+
+    def stand_height(self, rid):
+        return self.room_floor(rid) + self.storey_of(rid) * grid.LEVEL_HEIGHT
+
+    def floor_gap(self, a, b):
+        return self.room_floor(a) - self.room_floor(b)
+
+    def is_fixed(self, rid):
+        return rid in self.land.fixed
+
+    def reach_of(self, rid):
+        return self.land.water_rooms.get(rid, 0)
+
+    def plate(self, rid):
+        return self.land.plates.get(rid)
+
+    def at(self, x, z, frame=WORLD, storey=0):
+        if frame != WORLD:
+            return self._floor_at(x, z, frame, storey)
+        return self.land.at(x, z)
+
+    def _floor_at(self, x, z, frame, storey):
+        px, py = x / CELL, -z / CELL
+        for rid in self._members(frame):
+            if self.frame_of(rid) != frame or self.storey_of(rid) != storey:
+                continue
+            left, top, w, h = self.rect_of(rid)
+            if left <= px < left + w and top <= py < top + h:
+                return self.room_floor(rid)
+        return NAN
+
+    def _members(self, frame):
+        held = self.__dict__.setdefault("_by_frame", {})
+        if not held:
+            for rid in sorted(self.rooms, key=_room_order):
+                held.setdefault(self.space_of(rid), []).append(rid)
+        return held.get(frame, [])
+
+    def edge_point(self, rid, side, target=""):
+        left, top, w, h = self.rect_of(rid)
+        mx, my = left + w * 0.5, top + h * 0.5
+        offset = OFFSETS[side] if 0 <= side < 4 else (0, 0)
+        if target and target in self.rooms:
+            tx, ty = self.centre_of(target)
+            toward = (tx - mx, ty - my)
+        else:
+            toward = offset
+        if math.hypot(*toward) < 0.0001:
+            toward = offset if offset != (0, 0) else (1.0, 0.0)
+        length = math.hypot(*toward)
+        hx, hy = toward[0] / length, toward[1] / length
+        reach = math.inf
+        if abs(hx) > 0.0001:
+            reach = min(reach, w * 0.5 / abs(hx))
+        if abs(hy) > 0.0001:
+            reach = min(reach, h * 0.5 / abs(hy))
+        reach *= CELL
+        on_land = self.land_holds(rid)
+        fx, fy = mx * CELL, my * CELL
+        plate = self.plate(rid) if on_land else None
+        if isinstance(plate, dict) and "c" in plate and len(plate.get("rim") or []) == plate_rim.BEARINGS:
+            fx, fy = float(plate["c"][0]) * CELL, float(plate["c"][1]) * CELL
+            reach = min(reach - RIM_INSET, plate_rim.radius_toward(plate["rim"], math.atan2(hy, hx)) - RIM_INSET)
+        else:
+            reach -= EDGE_INSET
+        px, py = fx + hx * max(reach, 0.0), fy + hy * max(reach, 0.0)
+        x, z = px, -py
+        return x, self.land.at(x, z) if on_land else self.stand_height(rid), z
+
+
+def _room_order(rid):
+    return (0, int(rid)) if rid.isdigit() else (1, rid)

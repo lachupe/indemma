@@ -10,6 +10,9 @@ SECTIONS = ("catalogue", "layout", "meta", ROOM_ROWS)
 TAG = "#"
 MARK = "pieces"
 GROUNDS = "layout/grounds"
+WORLD, LAND = "world", "land"
+WRITER = "layout"
+STAGES = (WORLD, LAND)
 
 PATHS = {
     GROUNDS: GROUND,
@@ -40,6 +43,67 @@ PATHS = {
 
 class NotALayout(ValueError):
     pass
+
+
+def kind_of(kind, stage):
+    if stage not in STAGES:
+        raise NotALayout("no layout stage %r: %s" % (stage, ", ".join(STAGES)))
+    return kind if stage == WORLD else "%s.%s" % (stage, kind)
+
+
+class Staged:
+    def __init__(self, tx, stage):
+        kind_of(FIELD, stage)
+        self.tx, self.stage = tx, stage
+
+    def _kind(self, kind):
+        return kind_of(kind, self.stage)
+
+    @property
+    def puts(self):
+        return self.tx.puts
+
+    def get(self, kind, key):
+        return self.tx.get(self._kind(kind), key)
+
+    def all(self, kind):
+        return self.tx.all(self._kind(kind))
+
+    def keys(self, kind):
+        return self.tx.keys(self._kind(kind))
+
+    def put(self, kind, key, value, by):
+        return self.tx.put(self._kind(kind), key, value, by)
+
+    def remove(self, kind, key, by):
+        return self.tx.remove(self._kind(kind), key, by)
+
+    def hashes(self, kinds):
+        return self.tx.hashes(tuple(self._kind(kind) for kind in kinds))
+
+
+def put(tx, state, by):
+    pieces = split(state)
+    for (kind, key), value in sorted(pieces.items()):
+        tx.put(kind, key, value, by)
+    for kind in KINDS:
+        for key in tx.keys(kind):
+            if (kind, key) not in pieces:
+                tx.remove(kind, key, by)
+    return len(pieces)
+
+
+def plain(value):
+    if isinstance(value, list):
+        return [plain(part) for part in value]
+    if not isinstance(value, dict):
+        return value
+    tag = value.get(TAG)
+    if tag == "d":
+        return {key if isinstance(key, (str, int, float)) else tuple(key): held for key, held in zip(plain(value["k"]), plain(value["v"]))}
+    if tag is not None:
+        return plain(value["v"])
+    return {key: plain(held) for key, held in value.items()}
 
 
 def _own(fields, name):

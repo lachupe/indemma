@@ -114,9 +114,10 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(self.every[6][0], ["python3", "-m", "bake.edge_land.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
                                             "--stage=land", "--out=" + inputs + "/edges_land.json.gz"])
         self.assertNotIn("env", godot)
-        runs = [after(words, "env") for words in self.every[6] if "env" in words]
-        self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",
-                                            recipe.people_file(inputs), inputs + "/ledges.json")])
+        ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
+        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + work + "/land", "--out=" + inputs + "/.ways.json.gz",
+                                 "--shell=" + inputs + "/shell_rooms.json", "--edges=" + inputs + "/edges_land.json.gz",
+                                 "--people=" + recipe.people_file(inputs), "--ledges=" + inputs + "/ledges.json"]])
 
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
@@ -143,7 +144,7 @@ class ReleaseDryRun(unittest.TestCase):
 
 
 STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8w", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
-STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6c": "bake.cave_shell.shell_members", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
+STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
@@ -188,8 +189,6 @@ if __name__ == "__main__":
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
     elif what == "command":
         print("\\n".join(["python3", "-m", "bake.s_5" if sys.argv[2] == "release-land" else "bake.s_7", "--out=" + value("--out")]))
-    elif what == "ways":
-        print("\\n".join(["python3", "-m", "bake.s_6w", "--touch=" + value("--out")]))
     elif what == "seat":
         print("\\n".join(["python3", "-m", "bake.s_8s"]))
 """ % (STUB_MODULES, STUB_TAGS, STUB_TAGS)
@@ -234,6 +233,7 @@ class StubRelease(unittest.TestCase):
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
             if tag not in ("9", "12", "6m", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
+        files["bake/ways/land_ways.py"] = "import sys\nsys.argv += ['--touch=' + w.split('=', 1)[1] for w in sys.argv if w.startswith('--out=')]\nfrom bake.stub import step\nstep('6w')\n"
         files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8w')\n"
         for name, text in files.items():
             path = os.path.join(self.project, name)

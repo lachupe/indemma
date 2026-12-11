@@ -1,23 +1,5 @@
 extends "res://bake/steps/bake_step.gd"
 
-# The way bake (FIX.795 step 1): where every way up and down stands, decided ONCE, by the rules (WayRules), on the map laid out as the
-# game lays it (BakeLoad, the shipped layers, the story on) over the land of BakeFolder (release.sh: the stage-1 land, beside the ledges;
-# the ways read the land: a way over the ground's profile, a deck's drop, the rooms the land holds), and the cave shell's rooms of that
-# folder's cave_shell.bin (which rooms the shell draws: their rock's rule, WayRules.shell_placed()). Writes ways.json.gz (WayRecords):
-# every end of every way up or down, the place the rules gave it.
-#
-#   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
-#        [--ledges=FILE.json]
-#
-# --edges: this bake's edge table (bake/steps/bake_edges.gd); the "sides" section (FIX.794: every way through a side, WaySides) is made
-# from it. Without it, BakeFolder's edges.json.gz; none there: exit 1 (a file without its sides would leave the game's doors undrawn).
-#
-# --shell-rooms: the rooms the cave shell draws (python3 -m bake.cave_shell.shell_members, on this bake's edge table); without it, those
-# of BakeFolder's cave_shell.bin.
-#
-# Exit 0 written, 1 the map would not load or the file could not be written, 2 usage, 3 more ways down fit on no spot of their plate than
-# tests/way_plate_ratchet.json allows (FIX.795 step 5: the rooms are named).
-
 const LedgeInput = preload("res://bake/steps/ledge_input.gd")
 
 func _initialize() -> void:
@@ -58,6 +40,13 @@ func run() -> void:
 			done(1)
 			return
 		laid.catalogue.layout.plan_ledges = false
+	var emit: String = BakeLoad.argument("emit")
+	if not emit.is_empty():
+		var refused: String = LayoutEmit.write(laid.catalogue, emit)
+		if not refused.is_empty():
+			push_error("bake_ways: %s" % refused)
+			done(1)
+			return
 	if seat:
 		done(seat_ground(laid.catalogue, laid.overlay, out, started))
 		return
@@ -195,7 +184,6 @@ static func _sides(table: Dictionary, counts: Dictionary) -> Dictionary:
 
 const PROSE: Array[String] = ["by", "disagree"]
 
-## The ceiling of ways down no plate holds (`most.plate_nowhere`): it only falls, by the user's word up (AGENTS.md, Verify).
 const RATCHET: String = "res://tests/way_plate_ratchet.json"
 
 static func unfit_ceiling() -> int:
@@ -204,7 +192,6 @@ static func unfit_ceiling() -> int:
 		return 0
 	return int(((doc as Dictionary)["most"] as Dictionary).get("plate_nowhere", 0))
 
-## "ROOM (name): ..." of every way down in `ends` whose plate held its opening nowhere (WayRules.NOWHERE).
 static func unfitted(ends: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for id: Variant in ends:

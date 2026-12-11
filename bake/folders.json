@@ -32,6 +32,7 @@
     "bake.shared.native_cache",
     "bake.shared.noise",
     "bake.shared.paths",
+    "bake.shared.plate_rim",
     "bake.shared.piece_digest",
     "bake.shared.piece_runner",
     "bake.shared.reads",
@@ -657,6 +658,7 @@
    "modules": [
     "bake.ways.gate_pieces",
     "bake.ways.kinds",
+    "bake.ways.land_ways",
     "bake.ways.seat_pieces",
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",
@@ -664,6 +666,7 @@
     "bake.ways.way_records"
    ],
    "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one"
    },
@@ -671,6 +674,11 @@
     "way_export": {
      "python": [
       "bake.ways.way_export"
+     ]
+    },
+    "way_land": {
+     "python": [
+      "bake.ways.land_ways"
      ]
     },
     "way_seat": {
@@ -683,6 +691,9 @@
    "rows": {
     "way_export": {
      "code": "way_export"
+    },
+    "way_land": {
+     "code": "way_land"
     },
     "way_seat": {
      "code": "way_seat"
@@ -1070,6 +1081,7 @@
     "bake.layout.hand_spaces",
     "bake.layout.in_world",
     "bake.layout.lay_out",
+    "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.layout_spaces",
     "bake.layout.map_state",
