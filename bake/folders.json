@@ -1061,6 +1061,7 @@
    "modules": [
     "bake.layout.baked_layout",
     "bake.layout.decks",
+    "bake.layout.detached",
     "bake.layout.fall_cells",
     "bake.layout.found_spaces",
     "bake.layout.frame_numbers",
@@ -1072,6 +1073,8 @@
     "bake.layout.layout_rows",
     "bake.layout.layout_spaces",
     "bake.layout.map_state",
+    "bake.layout.only_way",
+    "bake.layout.rivers_under",
     "bake.layout.room_rows",
     "bake.layout.shared_cells",
     "bake.layout.space_give_way",
@@ -1084,7 +1087,9 @@
     "bake.layout.stale_hands",
     "bake.layout.storey_fit",
     "bake.layout.transform_layout",
-    "bake.layout.way_in"
+    "bake.layout.way_in",
+    "bake.layout.world_hands",
+    "bake.layout.world_index"
    ],
    "imports": {},
    "code": {

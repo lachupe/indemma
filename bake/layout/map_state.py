@@ -3,6 +3,7 @@ map catalogue: what the space stages read and write, one object passed from stag
 from __future__ import annotations
 
 from bake.room_rules.room_facts import words
+from bake.layout import decks
 from bake.room_rules.side_records.geometry import F, rect_cells
 
 WORLD = ""
@@ -12,7 +13,7 @@ OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
 RULES = ("displaced",)
 SERVER_PREFIX = "mume:"
 SETTINGS = {"space_cut": "space.cut", "give_way": "layout.give_way", "model_cells": "layout.model_cells",
-            "storey_levels": "layout.storey_levels"}
+            "storey_levels": "layout.storey_levels", "detached_rooms": "layout.detached_rooms", "raised_reach": "layout.raised_reach"}
 
 
 def opposite(direction):
@@ -54,11 +55,25 @@ class MapState:
         self.decks = {}
         self.bridges = set()
         self.under = {}
+        self.world_cells = None
         self._incoming = None
         self._levels = None
 
     def cell(self, rid):
         return tuple(self.rooms[rid]["coord"])
+
+    def frame_of_room(self, rid):
+        return self.frame_of.get(rid, WORLD)
+
+    def water(self, rid):
+        return decks.water(self.catalogue, rid)
+
+    def deathtrap(self, rid):
+        return self.catalogue.deathtrap(rid)
+
+    def kept(self, rid):
+        entry = self.hand.get(rid)
+        return isinstance(entry, dict) and bool(entry.get("keep", False))
 
     def cell_or_none(self, rid):
         return self.cell(rid) if rid in self.rooms else None

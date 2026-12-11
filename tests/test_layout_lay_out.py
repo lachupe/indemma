@@ -4,7 +4,7 @@ from bake.layout import layout_spaces, storey_fit
 from bake.layout.map_state import MapState
 from bake.tools.room_facts_fixture import catalogue_of
 
-SETTINGS = {"space_cut": 3, "give_way": 0.8, "model_cells": 2, "storey_levels": 8}
+SETTINGS = {"space_cut": 3, "give_way": 0.8, "model_cells": 2, "storey_levels": 8, "detached_rooms": 6, "raised_reach": 3}
 
 
 def room(at, exits=None, name="Room"):

@@ -2,12 +2,19 @@
 the hand's, the groups set apart, the rest settled into which space holds each room, each with its front way and its frame on the grid."""
 from __future__ import annotations
 
+from bake.layout.detached import place_detached
 from bake.layout.frame_numbers import frame_numbers
 from bake.layout.lay_out import lay_out_spaces
+from bake.layout.map_state import WORLD
+from bake.layout.only_way import place_cellars, place_treetops
+from bake.layout.rivers_under import place_under_bridges
+from bake.layout.shared_cells import warn_shared_cells
 from bake.layout.space_give_way import give_way
 from bake.layout.space_groups import settle_groups
 from bake.layout.space_resolve import resolve_entry
 from bake.layout.space_settle import settle
+from bake.layout.world_hands import apply_world_sizes, place_by_hand
+from bake.layout.world_index import index_world_without
 
 
 def candidates_of(state, section, derived):
@@ -33,7 +40,19 @@ def settle_spaces(state, section, derived):
     return holder
 
 
+def place_world(state):
+    place_by_hand(state)
+    place_detached(state)
+    place_cellars(state)
+    place_treetops(state)
+    apply_world_sizes(state)
+    place_under_bridges(state)
+    warn_shared_cells(state, WORLD, state.world_cells)
+
+
 def apply_spaces(state, section, derived):
     holder = settle_spaces(state, section, derived)
+    index_world_without(state, holder if state.spaces else {})
     lay_out_spaces(state)
+    place_world(state)
     return holder
