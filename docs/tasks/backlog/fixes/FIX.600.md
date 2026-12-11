@@ -75,6 +75,17 @@ Validation: arch, 3a5936ce6: quick_gate (+ hole_on_plate_smoke) green: way_place
 Next action: land (the landing bake re-lays props with the restored stair models); the user may want a new Last Bridge model.
 Blockers / unverified: none
 
+Slice 2026-12-11 (fix/retest-map-reds, bridge_deck_crowd_smoke on the pkg27 bake 8b33bca5bd): 71 checks red, the crowd stood
+over the whole cell (up to 6.88 across a 3.50 half deck) in 3184, 2434, 11312, 117014, 3986, 118677. Cause: Navigator.place_people()
+takes the floor from Walker.floor_rect(), which finds the deck in the drawn view's Props; on arrival the room's props are not built
+yet (RoomLadder lays them over later frames, or the view is woken from the resting pool), so the floor was the whole cell and
+nothing laid the crowd again once the deck stood. Fix: MapWindow.room_dressed(id) when the window's view of a room is complete with
+its props (the last props piece of the window's own view, create_room(), RestingPool.wake() of a dressed view);
+Navigator.room_dressed() puts the body's room's people again when its floor changed. ExplorerRoot connected window signals once,
+but StartupWatch replaces the window on every map load, so the "Building ..." flash was dead too; ExplorerRoot.listen_to_window()
+connects every window. Fact row crowd.floor (owner Walker.floor_rect). Runtime only, no bake. After: 168 placements, nearest to
+a deck's edge 0.80 in, green. The other five smokes of this ticket were not rerun by this slice.
+
 ## Verification 2026-11-22: failed
 
 The verifier's words (tools/verify_tickets.py, off-screen pictures of main):

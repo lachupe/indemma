@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
+
 # Every in-game window stands in the window area (ADR 0235; the user, 2026-12-03: "Allow all dialogs to take space up to
 # avatars HP bars": clear of the player's frame, no longer held off the room info panel), synthetic, no map:
 #   - WindowPlace.window_rect() over a grid of window sizes, at 1280x800 and 1920x1080, with a room panel and the log
@@ -23,36 +25,6 @@ extends "res://tests/test_support.gd"
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
 ## Window scripts the test cannot make bare, with the reason. Empty: every window can be made with no arguments.
 const CANNOT_MAKE: Dictionary[String, String] = {}
-
-func window_scripts() -> Array[String]:
-	var marked: Array[String] = []
-	var all: Array[String] = []
-	collect("res://src/runtime/hud", all)
-	for path: String in all:
-		if FileAccess.get_file_as_string(path).contains("HudStyle.window_ground(self"):
-			marked.append(path)
-	# A script that extends a window is a window too (the shop, guild, inn, trophies and skills windows).
-	var grown: bool = true
-	while grown:
-		grown = false
-		for path: String in all:
-			if marked.has(path):
-				continue
-			var text: String = FileAccess.get_file_as_string(path)
-			for parent: String in marked.duplicate():
-				if text.contains("extends \"%s\"" % parent):
-					marked.append(path)
-					grown = true
-					break
-	marked.sort()
-	return marked
-
-func collect(folder: String, into: Array[String]) -> void:
-	for file: String in DirAccess.get_files_at(folder):
-		if file.ends_with(".gd"):
-			into.append(folder.path_join(file))
-	for sub: String in DirAccess.get_directories_at(folder):
-		collect(folder.path_join(sub), into)
 
 func run() -> void:
 	# -- The placing rule, pure --
@@ -92,15 +64,14 @@ func run() -> void:
 							beside_bad.append("%s beside %s at %s" % [Vector2(width, height), panel, screen])
 	check(beside_bad.is_empty(), "beside_rect() never stands over the card: %s" % [beside_bad.slice(0, 6)])
 
-	# -- Every window, through add_popup() --
-	var scripts: Array[String] = window_scripts()
+	var scripts: Array[String] = WindowFrameSmoke.window_scripts()
 	check(scripts.size() >= 18, "the windows are found by their ground: %d scripts" % scripts.size())
 	var made: Array[Control] = []
 	for path: String in scripts:
 		if CANNOT_MAKE.has(path):
 			continue
 		var script := load(path) as GDScript
-		var window := script.new() as Control if script != null and script.can_instantiate() else null
+		var window := WindowFrameSmoke.bare_window(script)
 		check(window != null, "%s can be made bare (else name it in CANNOT_MAKE with its reason)" % path)
 		if window != null:
 			window.name = path.get_file().get_basename()

@@ -552,8 +552,7 @@ input_routing_smoke map
 instance_sea_smoke map
 inventory_smoke map
 lamp_spacing_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its made-up maps are never baked and it edits its overlay between checks; the game reads baked skies and looks only (56 checks red on any bake); run by name once the fixtures are baked per step
-lighting_smoke parked
+lighting_smoke map
 # parked 2026-11-05 (the user): the map report tool on a made-up map, run by name when the report changes (FEAT.181)
 map_report_smoke parked
 maze_mist_smoke map
@@ -881,3 +880,5 @@ lost_ceiling_smoke fast
 one_building_map_smoke map
 one_building_smoke fast
 roof_dome_smoke fast
+held_nodes_smoke fast own
+char_moments_smoke fast

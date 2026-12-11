@@ -50,6 +50,7 @@ var _left: float = 0.0
 var _area := Rect2()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "StatusCorner"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.name = "FiguresRule"

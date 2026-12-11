@@ -292,10 +292,7 @@ func rooms_late_equal_early(reader: HeldReader) -> void:
 		"rooms: a room built while its files are read holds stand-ins")
 	reader.done = true
 	for _round: int in range(RENEW_ROUNDS):
-		var polls: int = 0
-		while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
-			KitLoad.poll()
-			polls += 1
+		KitLoad.settle()
 		window.settle_now()
 		if ModelMeshes.under(window).is_empty() and KitLoad.pending() == 0:
 			break
@@ -334,23 +331,20 @@ func whole_rooms_watched(reader: HeldReader) -> void:
 	var window: MapWindow = built_window(room_map())
 	var view := MapRoomView.new()
 	view.id = "whole"
-	view.plan_pending = true
+	view.rung = RoomRung.NONE
 	window.add_child(view)
 	window.stand_in_renew.step(-1)
 	KitLoad.ask(path)
 	var piece := MeshInstance3D.new()
 	piece.mesh = KitLoad.stand_in_mesh(path)
 	view.add_child(piece)
-	view.plan_pending = false
+	view.rung = RoomRung.PROPS
 	var before: int = KitLoad.pending()
 	window.stand_in_renew.step(-1)
 	check(KitLoad.pending() > before, "a room built in steps: the stand-ins its finish laid are waited on once it is whole (%s)" % path)
 	window.views[view.id] = view
 	reader.done = true
-	var polls: int = 0
-	while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
-		KitLoad.poll()
-		polls += 1
+	KitLoad.settle()
 	check(view.id in window.pending, "a room built in steps is built again once the files of its stand-ins are in")
 	window.views.erase(view.id)
 	window.free()

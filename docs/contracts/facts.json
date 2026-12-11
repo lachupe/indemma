@@ -4021,6 +4021,22 @@
    "state": "settled"
   },
   {
+   "id": "collector.mob_look_due",
+   "sees": "whether the collector may examine a mob on its own: only when its database key holds no description and was not looked at, by the collector or the player (a timeout counts), in the last 7 days",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:mob_look_due",
+   "record": "mobs.json own entry sources.examined.looked_at (unix seconds), kept by MobDatabase.note_looked",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
+   "ticket": "FIX.1082",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
@@ -5917,12 +5933,13 @@
   },
   {
    "id": "kit.read_order",
-   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead) before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
+   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the spaces' models waiting to be placed (houses, huts, towers, gates, entrance pieces: LocalSpaceRoot.model_files(), nearest first; ADR 0329) before the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead), and both before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
    "stage": "game runtime",
    "owner": "src/runtime/world/kit_warmer.gd:poll",
    "record": "KitWarmer.counters() (requested, queued, flight); KitLoad.counts() stand_ins",
    "readers": [
     "src/runtime/world/map_window.gd:refresh",
+    "src/runtime/world/local_spaces.gd:next_space",
     "src/runtime/world/map_window.gd:warm_ahead"
    ],
    "mirrors": [],
@@ -5930,13 +5947,13 @@
    "guards": [
     "tests/kit_warmer_smoke.gd"
    ],
-   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight)",
+   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight) and houses_before_rooms() (a house's model is asked before the rooms' files and the sweep, and the house is not placed before its model is in)",
    "ticket": "PERF.95",
    "state": "settled"
   },
   {
    "id": "room.readiness",
-   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; a room that leaves the window is cancelled before it is finished (ADR 0313)",
+   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; once the body's room is whole, a space's model whose files are read (nearest first, built or not the room its way leads in from) is placed before any other room's piece (ADR 0329); a room that leaves the window is cancelled before it is finished (ADR 0313)",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_ladder.gd:rung_of",
    "record": "user://logs/frames.jsonl (fill.ladder in the owners; ladder.over pieces by room:rung past 4 ms)",
@@ -6940,6 +6957,26 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell), test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown (the discovery patch reaches the mouth and meets the rock around it); bake/tools/cave_shell_census.py way_out_rock",
    "ticket": "MAPEDIT.1417; FIX.1041",
+   "state": "settled"
+  },
+  {
+   "id": "crowd.floor",
+   "sees": "the floor a room's people stand on: the room's drawn rectangle, narrowed to its deck where the room has a bridge or drawbridge deck (the deck's built width, an L's long arm), and laid again once the room's props are drawn after the crowd was put there (MapWindow.room_dressed)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walker.gd:floor_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd:place_people",
+    "src/runtime/app/navigator.gd:room_dressed",
+    "src/runtime/world/room_occupants.gd:set_viewer"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_deck_crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
+   "ticket": "FIX.600",
    "state": "settled"
   },
   {
@@ -9412,6 +9449,26 @@
    ],
    "drawn_check": "tests/riding_eye_smoke.gd (the first-person camera's place every frame of a ride: at the rider's eyes, the horse's saddle never ahead of it)",
    "ticket": "FIX.1079",
+   "state": "settled"
+  },
+  {
+   "id": "char.moment",
+   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling); never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_moments.gd:on_vitals",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/effect_notices.gd",
+    "src/runtime/session/session_readers.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/char_moments_smoke.gd"
+   ],
+   "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
+   "ticket": "FIX.1083",
    "state": "settled"
   },
   {

@@ -1,11 +1,16 @@
 ---
 id: "FIX.922"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "geometry/presentation"
 renamed_from: []
-owner: "wide9/cities-doorfit"
+owner: "unassigned"
+landed: "28abd2da31b8 2026-12-11"
+stage: "shots"
+branch: "fix/922-door-fit-zero"
+stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)"
+prove_by: "doors_smoke,doorway_openings_smoke,edge_kinds_smoke,scripts_compile_smoke,test_city_ring.py,test_door_fit.py,test_fact_owners.py,test_side_kits.py,way_kit_smoke,way_sides_smoke"
 ---
 
 # FIX.922 — A door leaf and its opening come from two deciders and do not fit
@@ -319,3 +324,8 @@ frame_pieces() (no sheet), rule NothingUnheld, census tests/frame_pieces_ratchet
 and the hunt note doors-notes.md (storage, tmp, hunt); pictures <storage>/shots/flying-doors/now/ (main 2da5f9ba54)): FIX.524 mineworks props, MAPEDIT.827 which room is Tharbad's gate, FIX.1020 already a 1.4 field gate (yard_gate), FIX.1000 the
 vertical way's drawer in open air, MAPEDIT.1355 the land mouth and the kit's gate_rock as two drawers of one opening. Still open from slice 9:
 leaves on a model face with no doorway (FIX.934/935).
+
+Closing slice (2026-12-11, bug fixes session): on main a75a481c4b, tools/door_fit.py misfits() on the shipped rows finds 0
+(the ceiling was 6: the city keys went with FIX.933, the model seats no longer count). tests/door_fit_ratchet.json lowered to
+0. Acceptance left: MAPEDIT.1358, the whole Cloak Room 5089 after the package's bake (verifier, stage shots). FIX.934 (a
+model's own leaf per face) and FIX.935 (a space standing across a way) stay their own tickets.

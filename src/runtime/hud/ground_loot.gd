@@ -50,6 +50,7 @@ var _settle_in: float = -1.0
 var _room: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "GroundLoot"
 
 ## Takes the explorer's parts: `view` draws the markers and pictures from `objects`; the dialog and the card stand on

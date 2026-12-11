@@ -62,6 +62,7 @@ var _mood: String = ""
 var _since_redraw: float = 0.0
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "CharacterSheet"
 	add_to_group(DIALOGS)
 	window.closed.connect(close)

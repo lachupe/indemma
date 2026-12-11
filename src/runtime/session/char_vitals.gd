@@ -37,6 +37,7 @@ const MOVE_WORDS: Array[Array] = [["rested", 50.0], ["tired", 30.0], ["slow", 15
 var vitals: Dictionary = {}
 var status: Dictionary = {}
 var character: String = ""
+var _level: int = -1
 ## Experience at the start of the current level, as far as this client has seen it: exact once a
 ## level has been gained while watching, and otherwise the lowest figure seen at this level, this
 ## session or, where the profile remembers one (`floors`), an earlier one (FIX.14).
@@ -92,8 +93,9 @@ func receive(package: String, payload: Variant) -> void:
 				name_heard(str(fields["name"]))
 			var before: int = level()
 			status.merge(fields, true)
+			if fields.has("level"):
+				_level = int(number(fields["level"], -1.0))
 			if before >= 0 and level() > before:
-				# Watched it happen: whatever the character has now is where this level began.
 				level_floor_xp = number(vitals.get("xp"), -1.0)
 				_floor_level = level()
 				floor_exact = level_floor_xp >= 0.0
@@ -130,6 +132,9 @@ func level_heard(fields: Dictionary) -> void:
 	level_reply = fields.duplicate()
 	_tp_at_reply = number(vitals.get("tp"), -1.0)
 	var xp: float = number(fields.get("xp"), -1.0)
+	var xp_now: float = number(vitals.get("xp"), -1.0)
+	if xp_now < 0.0 or (xp >= 0.0 and is_equal_approx(xp, xp_now)):
+		_level = at
 	var needed: float = number(fields.get("neededXp"), -1.0)
 	if xp >= 0.0 and needed >= 0.0:
 		level_starts[at + 1] = xp + needed
@@ -254,6 +259,7 @@ func max_hit_points() -> float:
 
 func drop_character() -> void:
 	status.clear()
+	_level = -1
 	level_reply = {}
 	_tp_at_reply = -1.0
 	level_starts.clear()
@@ -316,7 +322,7 @@ func note_floor() -> void:
 			"seen": floor_seen})
 
 func level() -> int:
-	return int(number(status.get("level"), -1.0))
+	return _level
 
 ## A pool's fill, 0..1, or -1 while MUME has said nothing about it.
 func fraction(pool: String) -> float:
