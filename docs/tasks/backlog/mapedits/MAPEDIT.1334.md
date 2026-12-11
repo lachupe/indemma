@@ -116,3 +116,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: do the huge-rock model. Direction: one real huge rock model stands in the north-east corner of room 9108 and 22650 (On Top of the Huge Rock) is its top as a special object; a model request is needed (indemma-request-model). This also answers FIX.892's rock-top question for 22650 (the boulder ring is replaced); FIX.892 keeps the general case (17792).
