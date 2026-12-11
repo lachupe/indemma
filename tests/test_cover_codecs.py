@@ -1,4 +1,4 @@
-"""The cover codecs (FEAT.288, bake/cover_codecs.py): the generated GDScript and shader include are what the module makes, and carry the same
+"""The cover codecs (FEAT.288, bake/shared/cover_codecs.py): the generated GDScript and shader include are what the module makes, and carry the same
 numbers (parsed back from their text); the bytes pack and split back; the kinds fit their bit fields; every layer a table names exists.
 
     python3 -m unittest tests.test_cover_codecs
@@ -13,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import cover_codecs as cc, land_codecs as lc  # noqa: E402
+from bake.shared import cover_codecs as cc, land_codecs as lc  # noqa: E402
 import gen_cover_codecs as gen  # noqa: E402
 
 

@@ -1,4 +1,4 @@
-"""bake/entrance_fronts.py (B3 step 2b-2): the bake picks the model of a way into a place by the rule the game used (the hash of the
+"""bake/planes/entrance_fronts.py (B3 step 2b-2): the bake picks the model of a way into a place by the rule the game used (the hash of the
 space's seed over the installed pieces of its look), sizes it by the model's own bounds and seats it as a building front.
 
     python3 -m unittest tests/test_entrance_fronts.py
@@ -12,9 +12,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import building_fronts as bf  # noqa: E402
-from bake import entrance_fronts as ef  # noqa: E402
-from bake import model_pool  # noqa: E402
+from bake.planes import building_fronts as bf  # noqa: E402
+from bake.planes import entrance_fronts as ef  # noqa: E402
+from bake.room_rules import model_pool  # noqa: E402
 
 RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height": 1.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}},
         "b_house": {"path": "res://x/b.glb", "width": 1.0, "depth": 1.0, "height": 3.0, "entrance": {"looks": ["cottage", "ruin"], "tallest": 6.0}},
@@ -55,7 +55,7 @@ class Pick(unittest.TestCase):
         self.assertEqual(ef.pieces_of("nothing", RECS, self.tmp.name), [])
 
     def test_the_pool_pick_gives_the_mirrors_rows(self):
-        # bake/model_pool.py pool_pick() mirrors DoorLook.pool_pick() (FIX.797 H1): both read tests/fixtures/pool_pick.json, the game's side in
+        # bake/room_rules/model_pool.py pool_pick() mirrors DoorLook.pool_pick() (FIX.797 H1): both read tests/fixtures/pool_pick.json, the game's side in
         # tests/entrance_models_smoke.gd
         with open(PARITY, encoding="utf-8") as handle:
             rows = json.load(handle)["rows"]
@@ -300,7 +300,7 @@ class Storeys(unittest.TestCase):
         # counts its storeys from its height over that door (building_size.storeys_over_door()): the two must agree, or the place's pick and
         # the piece's drawn height count different storeys. Pieces with no measured door (the entrance_* icons, sized to `tallest`) are not
         # checked here. HAND_READ: a piece whose stored count a person read off the model against the door ratio (each a reason; only falls).
-        from bake import building_size
+        from bake.planes import building_size
         hand_read = {"houses_elven_cottage": "one floor under a tall elven roof (FIX.797 slice 4: the elven house's one-storey piece); "
                                              "door ratio 4.08 reads two"}
         recs = model_pool.records()

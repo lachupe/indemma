@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A read-only census of the vertical ways' footprints (block B10, FIX.606, FIX.795), end by end, in three classes, read off the way records
-the bake wrote (data/world/ways.json.gz, bake/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
+the bake wrote (data/world/ways.json.gz, bake/ways/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
 recomputes no spot):
 
   opening_off_plate   a way down the rules stood on its plate (`fit_plate`) away from their own spot: `moved` the plate search put it
@@ -34,14 +34,14 @@ import time
 
 import numpy as np
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
-from bake import way_records
+from bake.ways import way_records
 
-from bake.grid import CELL_UNITS as GRID
-from bake.grid import LEVEL_HEIGHT
+from bake.shared.grid import CELL_UNITS as GRID
+from bake.shared.grid import LEVEL_HEIGHT
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
@@ -57,7 +57,7 @@ class Rects:
     drawn off their cell), a room it does not list standing in its map cell; and the rooms of each (frame, storey)."""
 
     def __init__(self, world_dir):
-        from bake import mapxml
+        from bake.shared import mapxml
         with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
             table = json.load(handle)
         self.rect, self.scale, self.floor = {}, {}, {}
@@ -81,7 +81,7 @@ class Rects:
         return (w + wd / 2.0, s + ht / 2.0)
 
     def way_frame(self, k):
-        """Room `k`'s own frame in plan units (bake/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
+        """Room `k`'s own frame in plan units (bake/ways/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
         _f, _w, _s, wd, ht, _st = self.rect[k]
         mx, my = self.middle(k)
         return way_records.RoomFrame((mx * GRID, my * GRID), (wd, ht), self.scale.get(k, 1.0))
@@ -231,7 +231,7 @@ def over(out, held):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     say = "vertical ways %s: %d rooms"
     return [count_bands.check("vertical_ways_opening_off_plate", counts["opening_off_plate"], say % ("opening_off_plate", counts["opening_off_plate"]))[1],
             count_bands.check("vertical_ways_arrow_buried", counts["arrow_buried"], say % ("arrow_buried", counts["arrow_buried"]))[1],

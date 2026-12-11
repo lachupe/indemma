@@ -9,7 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-from bake import house_solve  # noqa: E402
+from bake.land import house_solve  # noqa: E402
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
@@ -48,14 +48,14 @@ class Standing(unittest.TestCase):
     ROOMS = {"1": {"exits": [("north", ["2"], []), ("south", ["3"], [])]}, "2": {"exits": [("south", ["1"], [])]}, "3": {"exits": [("north", ["1"], [])]}}
 
     def test_the_census_takes_the_bake_s_fit(self):
-        from bake.sides import door_models
+        from bake.room_rules.side_records import door_models
         cabin = w.model_path("Small_Cabin")
         front = {"room": "1", "dir": "north", "to": "2", "door": False}
         ways = [("1", "north", "2"), ("1", "south", "3")]
         self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], self.ROOMS), door_models.fit(cabin, front, ways, "1", door_models.family(cabin)))
 
     def test_a_model_stands_only_with_a_doorway_on_every_exit_side(self):
-        from bake import model_doors
+        from bake.room_rules import model_doors
         cabin = w.model_path("Small_Cabin")
         one_way = {"1": {"exits": self.ROOMS["1"]["exits"][:1]}}
         self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], one_way)["model"], cabin)
@@ -165,14 +165,14 @@ class ShireWave(unittest.TestCase):
         self.assertEqual(w.type_of(row(names=["A Barn"]), "", "", shire=True)[0], "Barn")
 
     def test_a_course_goes_on_as_itself_to_an_openings_corner(self):
-        from bake import side_small as small
+        from bake.side_pieces import side_small as small
         built = ("fence", "drystone_wall", "building_back")
         self.assertEqual(small.join_kind("fence", "building_back", built), "fence")
         self.assertEqual(small.join_kind("fence", "shore", built), "shore")
         self.assertEqual(small.join_kind("bramble", "drystone_wall", built), "drystone_wall")
 
     def test_a_built_run_takes_no_other_built_kind_unless_words_name_it(self):
-        from bake import side_small as small
+        from bake.side_pieces import side_small as small
         built = ("fence", "drystone_wall")
         total = {"fence": 3.0, "drystone_wall": 1.0, "bramble": 1.0}
         self.assertEqual(set(small.course_pool("fence", total, [{"fence": "words"}], built)), {"fence", "bramble"})
@@ -265,13 +265,13 @@ class Joining(unittest.TestCase):
 
 class Socket(unittest.TestCase):
     """Every open-world house model stands on a level pad (the user, 2026-11-25: "if a house sits on a socket, the walls should not drift around and
-    down the hill"): the bake lays its footprint at the door's floor (bake/building_fronts.py lay()), or, the last resort, stands it inside its room against
+    down the hill"): the bake lays its footprint at the door's floor (bake/planes/building_fronts.py lay()), or, the last resort, stands it inside its room against
     the wall on a levelled strip (ADR 0163), or says why; never a footprint that follows the slope."""
 
     def test_a_seated_models_footprint_is_level_within_the_walk_limit(self):
         import numpy as np
-        from bake import building_fronts as bf
-        from bake import side_checks
+        from bake.planes import building_fronts as bf
+        from bake.side_pieces import walk_step
         from tests import test_building_fronts as fronts
         for piece in ("house", "hut", "chapel", "tower"):
             for grade in (-0.3, -0.1, 0.05, 0.1, 0.3):
@@ -286,8 +286,8 @@ class Socket(unittest.TestCase):
                     continue
                 self.assertTrue(box.any(), (piece, grade, row))
                 ground = new[box]
-                self.assertLessEqual(float(ground.max() - ground.min()), side_checks.WALK_STEP, (piece, grade, row))
-                self.assertLessEqual(float(np.abs(ground - 15.0).max()), side_checks.WALK_STEP, (piece, grade, row))
+                self.assertLessEqual(float(ground.max() - ground.min()), walk_step.WALK_STEP, (piece, grade, row))
+                self.assertLessEqual(float(np.abs(ground - 15.0).max()), walk_step.WALK_STEP, (piece, grade, row))
 
     def test_a_proposed_seat_moves_the_land_no_more_than_the_bake_lays(self):
         for grade in (0.02, 0.1, 0.2):
@@ -320,7 +320,7 @@ class Spec(unittest.TestCase):
             self.assertNotIn("model", house_spaces.wave_line(row)[1])
 
     def test_a_line_s_size_is_the_layout_s_claim_only(self):
-        # FIX.797 slice 2: a rule's size is the layout's claim on the land (`claim`), never the drawn box: bake/building_size.py sizes the
+        # FIX.797 slice 2: a rule's size is the layout's claim on the land (`claim`), never the drawn box: bake/planes/building_size.py sizes the
         # model by its plot, storeys and door. Without the claim the layout laid whole cells and pushed the neighbours (w7: 118427 W)
         for front in ("5 north", "5 east"):
             portal = house_spaces.wave_line(dict(self.ROW, front=front))[1]["portals"]["map:" + front]
@@ -335,7 +335,7 @@ class Spec(unittest.TestCase):
 
 
 class LandRooms(unittest.TestCase):
-    """A house's rooms go the held way (bake/house_solve.py held()) only where they were rooms of the land on their map cells: the trial of
+    """A house's rooms go the held way (bake/land/house_solve.py held()) only where they were rooms of the land on their map cells: the trial of
     2026-11-24 moved 2,046 floors by holding 64 rooms of the rules' miniatures and 10 cellars and attics the layout stood over a field."""
     ROOMS = {"1": {"exits": [("up", ["9"], [])]}, "2": {"exits": [("down", ["3"], [])]}, "3": {"exits": [("east", ["9"], []), ("up", ["2"], [])]},
              "9": {"exits": [("down", ["1"], []), ("west", ["3"], [])]}}

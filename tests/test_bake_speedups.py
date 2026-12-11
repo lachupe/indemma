@@ -1,6 +1,6 @@
 """The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): the planes stage's world files kept
 in memory between tiles and flushed once (planes_faces.keep_world/flush_world), box_radii kept per size, and the Arda cache's key and
-copies (bake/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
+copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
 # reads: world
 import inspect
 import json
@@ -20,8 +20,11 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import planes_faces as pf  # noqa: E402
-from bake import arda, arda_cache, shapefile, warp  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.land import warp
+from bake.land import arda_cache
+from bake.land import arda
+from bake.shared import shapefile  # noqa: E402
 
 
 def a_world(folder):
@@ -40,7 +43,7 @@ def a_world(folder):
 
 def a_context(folder):
     """The planes stage's context over a world folder, nothing kept yet."""
-    from bake.planes_context import PlanesContext, WorldKeep
+    from bake.planes.planes_context import PlanesContext, WorldKeep
     return PlanesContext(folder, folder, folder, "", WorldKeep(folder))
 
 
@@ -98,7 +101,7 @@ class WindowCommit(unittest.TestCase):
     lowers the same points as over the whole grid; a kept write_world() that fails puts the live world back (planes_faces._Undo)."""
 
     def test_sheet_beds_on_a_part_of_the_grid(self):
-        from bake import water_verdict as wv
+        from bake.water import water_verdict as wv
         rng = np.random.default_rng(3)
         rows, columns = 700, 900
         final = np.zeros((rows, columns), np.int32)
@@ -544,7 +547,7 @@ class OutOfOrderCommit(unittest.TestCase):
     def run_world(self, jobs):
         import numpy as np
         import planes_faces_stage as pfs
-        from bake.tile_order import CommitOrder
+        from bake.shared.tile_order import CommitOrder
         tiles = self.tiles()
         w = self.world()
         seq = []
@@ -575,7 +578,7 @@ class OutOfOrderCommit(unittest.TestCase):
         self.assertEqual(json.dumps(wn), json.dumps(w1))
 
     def test_in_order_leaves_nothing_to_do(self):
-        from bake.tile_order import CommitOrder
+        from bake.shared.tile_order import CommitOrder
         doc = {"reaches": [], "steps": [], "rooms": {}}
         order = CommitOrder(lambda: doc, {})
         for k in range(3):
@@ -591,7 +594,7 @@ class Noise(unittest.TestCase):
 
     @staticmethod
     def int64_noise(px, py):
-        from bake.noise import _lattice
+        from bake.shared.noise import _lattice
         fx, fy = np.floor(px), np.floor(py)
         i, j = fx.astype(np.int64), fy.astype(np.int64)
         tx, ty = px - fx, py - fy
@@ -602,7 +605,7 @@ class Noise(unittest.TestCase):
         return top + ((c + (d - c) * tx) - top) * ty
 
     def test_the_same_floats(self):
-        from bake.noise import value_noise
+        from bake.shared.noise import value_noise
         rng = np.random.default_rng(7)
         for scale in (1.0, 300.0, 1e5, 3e6):
             x, y = rng.uniform(-scale, scale, 20000), rng.uniform(-scale, scale, 20000)
@@ -612,7 +615,7 @@ class Noise(unittest.TestCase):
             self.assertEqual(np.asarray(value_noise(v, v + 2)).tobytes(), np.asarray(self.int64_noise(v, v + 2)).tobytes())
 
     def test_mountain_noises_kept(self):
-        from bake import mountain as m
+        from bake.mountain import field as m
         box = {"west": -3, "east": 40, "south": -30, "north": 2}
         made = m.noises(box, 37, 53, 11, 17)
         xm, zm = m._units(box, 37, 53, m.MID, 11, 17)
@@ -631,7 +634,7 @@ class SurfaceResume(unittest.TestCase):
 
     @staticmethod
     def inputs(ledges, land=32.0):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
 
         def room(i, x, y, terrain, f, exits=()):
             return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "exits": list(exits), "sides": "FFFF", "name": "room"}
@@ -644,7 +647,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_the_key_does_not_hold_the_worker_count(self):
         import inspect
-        from bake import surface_resume
+        from bake.shared import surface_resume
         self.assertNotIn("workers", inspect.signature(surface_resume.key_of).parameters)
         inputs = self.inputs([])
         self.assertEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(dict(inputs), "quick", None))
@@ -652,7 +655,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_a_reordered_restore_gives_the_same_key(self):
         """FIX.341: the miniatures came in `spaces` order, which a snapshot restore changes; an equal dict in another order missed."""
-        from bake import surface_resume
+        from bake.shared import surface_resume
         spaces = {"7": {"rooms": ["30", "10"]}, "2": {"rooms": ["20", "5"]}}
         restored = {"2": {"rooms": ["5", "20"]}, "7": {"rooms": ["10", "30"]}}
         self.assertEqual(surface_resume.miniatures_of(spaces), {"5": "2", "10": "7", "20": "2", "30": "7"})
@@ -663,7 +666,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_a_miss_names_the_parts(self):
         import tempfile
-        from bake import surface_resume
+        from bake.shared import surface_resume
         inputs = self.inputs([])
         parts = surface_resume.parts_of(inputs, "quick", None)
         said = []
@@ -676,7 +679,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_stage_two_read_back(self):
         import pickle
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         quiet = lambda m: None
         ledges = [{"course": [[72.0, 30.0, -82.0], [74.0, 31.0, -84.0], [77.0, 32.5, -84.0], [80.0, 34.0, -84.0], [82.0, 36.0, -86.0]]}]
         whole = pickle.dumps(sb.build(self.inputs(ledges), "quick", 2, quiet)["fine"])
@@ -701,7 +704,7 @@ class SurfaceWorkers(unittest.TestCase):
     @staticmethod
     def inputs():
         import random
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         rnd = random.Random(3)
         box = {"west": 0, "east": 80, "south": 0, "north": 60}
         seen, rooms = set(), []
@@ -717,7 +720,7 @@ class SurfaceWorkers(unittest.TestCase):
 
     def test_one_process_and_four_leave_the_same_bytes(self):
         import pickle
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         for mode in ("quick", "release"):
             made = {}
             for workers in (1, 4):
@@ -761,17 +764,17 @@ class StampResume(unittest.TestCase):
         return made
 
     def run_stage(self, folder, in_spaces=None):
-        from bake import fine_stage as fs
-        from bake import surface_resume
+        from bake.land import fine_stage as fs
+        from bake.shared import surface_resume
         args, solved = self.inputs()
         if in_spaces is not None:
             args[5] = in_spaces
         solved["resume"] = folder
-        handed, said = [], []
-        stub = lambda solved_, *rest: handed.append(surface_resume._pickled([dict(solved_), list(rest)])) or {"fine": rest[-2]}
-        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.common.log", said.append):
+        said = []
+        with mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)
-        return handed, surface_resume._pickled([solved, list(out)]), said
+        handed = [surface_resume.value_bytes([dict(solved), list(out[:2]), out[4], out[5]])]
+        return handed, surface_resume.value_bytes([solved, list(out)]), said
 
     def test_a_hit_hands_the_surface_what_a_miss_does(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -780,11 +783,11 @@ class StampResume(unittest.TestCase):
             hit, after_hit, said = self.run_stage(folder)
             self.assertTrue(any("rooms stamped and the mountains' field read back" in m for m in said))
             self.assertEqual(len(hit), 1)
-            self.assertEqual(hit, missed)                  # surface_stage() called with the same solved and arguments
+            self.assertEqual(hit, missed)                  # the surface is handed the same solved and arguments
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
-        from bake import fine_stage as fs
-        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.common.log", lambda m: None):
+        from bake.land import fine_stage as fs
+        with mock.patch("bake.shared.common.log", lambda m: None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 
@@ -802,7 +805,7 @@ class StampResume(unittest.TestCase):
             self.assertTrue(any("value in_spaces" in m for m in said), said)     # a miss names the part that changed
 
     def test_fine_stamp_reads_only_its_keys_and_writes_none(self):
-        from bake import fine_stage as fs
+        from bake.land import fine_stage as fs
         args, plain = self.inputs()
         read = set()
 
@@ -820,7 +823,7 @@ class StampResume(unittest.TestCase):
                 return dict.__contains__(self, key)
         solved = Recording(plain)
         before = dict(solved)
-        with mock.patch("bake.common.log", lambda m: None):
+        with mock.patch("bake.shared.common.log", lambda m: None):
             state = fs.fine_stamp(*args, solved)
         self.assertEqual(dict(solved), before)
         self.assertLessEqual(read, set(fs.STAMP_READS))
@@ -847,11 +850,12 @@ class StorySweeps(unittest.TestCase):
 
     def test_the_same_solve(self):
         import pickle
-        from bake import native, story
+        from bake.land import story
+        from bake.shared import native
         if shutil.which(os.environ.get("CC") or "cc") is None and shutil.which("gcc") is None:
             self.skipTest("no C compiler: the bake runs the Python loop")
         # a compiler exists: a kernel that does not build is a failure (BAKE.22), with the compiler's own words
-        from bake.native_cache import status
+        from bake.shared.native_cache import status
         self.assertIsNotNone(native.story_sweeps(), status("story_sweeps"))
         for seed in range(6):
             base, springs, held, inequalities, unions, shifts, free = self.problem(seed)
@@ -932,7 +936,7 @@ class WorkerCountTest(unittest.TestCase):
 
     def test_pmap_is_the_same_for_every_worker_count(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import ctx
+        from bake.shared import ctx
         items = list(range(257))
         want = [v * v + 1 for v in items]
         for workers in (1, 2, 3, 5, 8):
@@ -940,14 +944,14 @@ class WorkerCountTest(unittest.TestCase):
 
     def test_chunks_keep_the_order(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import ctx
+        from bake.shared import ctx
         items = list(range(101))
         for n in (1, 2, 7, 16):
             self.assertEqual([v for part in ctx.chunks(items, n) for v in part], items)
 
     def test_planes_tuning_is_in_the_recipe(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-        from bake import grid
+        from bake.shared import grid
         tuning = grid.planes_tuning()
         for key in ("step_stay", "wall_agree", "wall_share", "wall_most", "wall_stay", "wall_walk", "wall_against", "fact_amount"):
             self.assertIn(key, tuning)

@@ -1,7 +1,7 @@
 .godot/
 __pycache__/
 build/
-# The readings' facts map-wide (tools/terrain_facts.py --readings-everywhere, 27 MB, TODO Y.1): made again before
+# The readings' facts map-wide (bake/facts/terrain_facts.py --readings-everywhere, 27 MB, TODO Y.1): made again before
 # every bake (bake.json heights.readings.mode soft reads it), never committed.
 data/world/reading_facts.json
 
@@ -44,7 +44,7 @@ data/mapedit_requests/
 /native/bin/*.so
 /native/bin/*.so.key
 
-# A bake output kept nowhere (bake/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
+# A bake output kept nowhere (bake/shared/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
 /data/world/side_kinds.json
 /data/world/masses.json
 /data/world/sides.json
@@ -162,3 +162,6 @@ data/world/room_records/
 data/world/contradictions.txt
 # FIX.686: the stamp of a passed release verify (bake/release.sh step 10), this machine's only
 data/world/verified.json
+
+# Test fixtures that must lie inside the project (tests/scratch_tree.py); never in bake/, tools/ or tests/.
+/.test-scratch/

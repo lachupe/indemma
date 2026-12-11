@@ -12,10 +12,10 @@
 	"found": {
 		"rules": "ed837361264f0745f60b1462453e1de7",
 		"layers": {
-			"layout_inputs": "520d31aa08a7",
-			"placements": "86a170309ce5",
+			"layout_inputs": "3341080dfeb8",
+			"placements": "a764b03be9c6",
 			"rule_inputs": "801015515e5a",
-			"bake": "520d31aa08a7"
+			"bake": "3341080dfeb8"
 		}
 	},
 	"spaces_from": "found",
@@ -83,7 +83,7 @@
 		"bytes": 52331087
 	},
 	"doors": {
-		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
+		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
 		"list": [
 			{
 				"space": "space:a-bear-s-cave-in-the-ridge",
@@ -7601,7 +7601,7 @@
 			"width": 2644,
 			"height": 1244,
 			"per_cell": 2,
-			"layout": "RG8, 2 texels a cell, rows north to south, deflated: R the share of soft faces (every family but rock) among the texel's points on a cut or steep land, G 32 * family (0 clay, 1 sandstone, 2 ice, 3 cut bank, 4 chalk) + 8 * variant (0..3) + 4 of its most common soft family, + 1 where an abrupt face lies in it; a texel with none takes its neighbours' (bake/face_kinds.py)",
+			"layout": "RG8, 2 texels a cell, rows north to south, deflated: R the share of soft faces (every family but rock) among the texel's points on a cut or steep land, G 32 * family (0 clay, 1 sandstone, 2 ice, 3 cut bank, 4 chalk) + 8 * variant (0..3) + 4 of its most common soft family, + 1 where an abrupt face lies in it; a texel with none takes its neighbours' (bake/planes/face_kinds.py)",
 			"untagged_cuts": 0,
 			"variants": 4,
 			"format": "RG8",
@@ -7626,7 +7626,7 @@
 			"width": 3966,
 			"height": 622,
 			"per_cell": 3,
-			"layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/cover_codecs.py)",
+			"layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
 			"format": "RGBA8",
 			"codec": "deflate",
 			"readers": [
@@ -7752,7 +7752,7 @@
 			"bytes": 28,
 			"version": 3,
 			"layers": 7,
-			"layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"
+			"layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/surface/cover_field.py)"
 		}
 	},
 	"ground": {
@@ -230447,7 +230447,7 @@
 		"count": 48,
 		"planned": 48,
 		"left_to_ladders": 0,
-		"why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
+		"why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"
 	},
 	"land_cells": {

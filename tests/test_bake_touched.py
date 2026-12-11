@@ -1,4 +1,4 @@
-"""bake/touched.py on small fixtures: grown rectangles and the planes tiles they meet (what the planes tiles' pieces read, FEAT.517), and
+"""bake/shared/touched.py on small fixtures: grown rectangles and the planes tiles they meet (what the planes tiles' pieces read, FEAT.517), and
 the old touched area's absence (the reshaping's final merge: no tolerance compare, no seal by a file's hash, no keep folder).
 
     python3 -m unittest tests.test_bake_touched
@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "bake"))
-import touched  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from bake.shared import touched  # noqa: E402
 
 BOX = {"west": 0, "north": 100}
 

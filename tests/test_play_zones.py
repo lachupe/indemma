@@ -8,7 +8,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import hand_layers, play_zones  # noqa: E402
+from bake import play_zones
+from bake.inputs import hand_layers  # noqa: E402
 
 ROW = {"id": "PZ.t", "scale": 0.4, "reason": "test", "author": "test", "made": "2026-11-24"}
 

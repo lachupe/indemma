@@ -1,4 +1,4 @@
-"""The cave shell's task store (bake/cave_shell/step.py, bake/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
+"""The cave shell's task store (bake/cave_shell/step.py, bake/shared/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
 bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and the key names every data file the step's modules read
 when they are imported (a task cannot record those).
 

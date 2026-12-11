@@ -440,5 +440,43 @@
 			"archway",
 			"archways"
 		]
-	}
+	},
+	"ground_words": [
+		"trail",
+		"path",
+		"road",
+		"track",
+		"ground",
+		"land",
+		"slopes?",
+		"hillside",
+		"valley",
+		"ridge(?:line)?",
+		"passage(?:way)?",
+		"tunnel",
+		"corridor",
+		"cavern",
+		"stair\\w*",
+		"plains",
+		"scrubland",
+		"grassland",
+		"fields",
+		"streambed",
+		"floor",
+		"hills?"
+	],
+	"compared_words": [
+		"here",
+		"ground",
+		"land",
+		"hills?",
+		"bank",
+		"ridge(?:line)?",
+		"marsh",
+		"peaks?",
+		"mountain",
+		"area",
+		"place",
+		"plains"
+	]
 }

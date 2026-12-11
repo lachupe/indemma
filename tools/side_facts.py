@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Side facts CLI: python3 tools/side_facts.py [--map=MAP] [--readings=DIR] [--out=FILE] [--rooms=ID,ID,...]
 
-The logic is bake/side_facts.py (the bake imports that); this file is the command line only."""
+The logic is bake/side_plan/side_facts.py (the bake imports that); this file is the command line only."""
 import argparse
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
-from bake.side_facts import facts_for_map  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.side_plan.side_facts import facts_for_map  # noqa: E402
 
 
 def main(argv=None):

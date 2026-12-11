@@ -3,7 +3,7 @@ is today's count, not a golden: a lower count passes, a higher one fails, and `-
 (refused if one rose; the first run creates the file), the way tools/project_audit.py does.
 
   patterns  the old ways of deciding the water, counted in src/ (.gd) and tools/ (.py): each is deleted by a later stage
-  rules     bake/water_verdict.py's fault counts on the shipped data/world (skipped when the pack is not there)"""
+  rules     bake/water/water_verdict.py's fault counts on the shipped data/world (skipped when the pack is not there)"""
 # reads: world
 import json
 import os
@@ -64,7 +64,7 @@ def count_patterns():
 
 
 def count_rules():
-    from bake import water_verdict
+    from bake.water import water_verdict
     return water_verdict.counts(water_verdict.faults(WORLD))
 
 

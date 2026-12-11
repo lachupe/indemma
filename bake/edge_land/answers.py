@@ -1,12 +1,12 @@
 """The land's answers to the edge step's questions (bake/edges/land_ask.py) that the store's pieces hold: a river's bank (`side_bank`,
-bake/side_banks.py's), the land and the sea at a cell (`land_cells`, bake/land_cells_step.py's). The rock face (`face`) is not a land file's: it is the layout's
+bake/edge_land/side_banks.py's), the land and the sea at a cell (`land_cells`, bake/edge_land/land_cells_step.py's). The rock face (`face`) is not a land file's: it is the layout's
 on that land, asked of Godot (bake/steps/edge_land.gd) until the layout on the land is pieces."""
 from __future__ import annotations
 
 import numpy as np
 
 from bake.edges import land_ask
-from bake.land_cells import CellTiles
+from bake.edge_land.land_cells import CellTiles
 
 OF_FILES = (land_ask.BANK, land_ask.LAND, land_ask.SEA)
 NO_BANK = ("", "", "", "")

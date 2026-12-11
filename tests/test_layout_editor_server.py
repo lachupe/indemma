@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 from urllib.parse import urlencode
 
-from bake import map_seed
+from bake.shared import map_seed
 from tests.test_layout_editor_export import make_room, write_json, write_ticket
 from tests.test_layout_editor_page import MemoryConnection
 from tools.layout_editor.export import check_after, export_draft

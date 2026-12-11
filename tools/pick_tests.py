@@ -635,7 +635,7 @@ def main() -> int:
         out = Path(args.out)
         if not out.is_absolute():
             sys.path.insert(0, str(ROOT))
-            from bake import paths as store_paths
+            from bake.shared import paths as store_paths
             out = Path(store_paths.scratch()) / out
         out.write_text(text)
         print(f"wrote {out} ({len(text)} bytes)")

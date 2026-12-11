@@ -12,7 +12,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import edges_per_room as tool  # noqa: E402
 from bake.edges import per_room  # noqa: E402
-from bake.room_facts import catalogue as catalogue_mod, reads  # noqa: E402
+from bake.room_rules.room_facts import catalogue as catalogue_mod, reads  # noqa: E402
 
 READERS = ("reads.py", "catalogue.py", "layout.py", "people.py", "overlay.py", "words.py", os.path.basename(__file__))
 OF_A_RECORD = ("Records.", "row_of", "land_of", "Doors.")

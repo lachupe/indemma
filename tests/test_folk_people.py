@@ -1,4 +1,4 @@
-"""bake/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
+"""bake/inputs/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
 from stage 0-2 inputs only; its readers refuse a missing record.
 
     python3 -m unittest tests/test_folk_people.py
@@ -12,7 +12,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import folk, manifest, needs  # noqa: E402
+from bake import needs
+from bake.inputs import folk
+from bake import bake_inputs  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
            "regions": {"bree": {"culture": "mannish"}}}
@@ -108,9 +110,9 @@ class Owner(unittest.TestCase):
 
 class Freshness(unittest.TestCase):
     def test_the_step_runs_before_godot_and_its_record_is_a_held_input(self):
-        self.assertEqual(manifest.ARGUMENT_INPUTS["people"], "read")
+        self.assertEqual(bake_inputs.ARGUMENT_INPUTS["people"], "read")
         for rel in folk.INPUTS:
-            self.assertIn(rel, manifest.INPUTS, rel)
+            self.assertIn(rel, bake_inputs.INPUTS, rel)
             self.assertIn("people", needs.readers(rel), rel)
 
     def test_a_reader_refuses_a_missing_record_and_the_record_carries_no_stamps(self):

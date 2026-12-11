@@ -12,8 +12,8 @@ sys.path.insert(0, ROOT)  # the project, for the package bake
 import props_bake as pb  # noqa: E402
 import props_drawn  # noqa: E402
 from props_drawn import drawn_building  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 
 
 def reach(mm, room):

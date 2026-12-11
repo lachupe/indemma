@@ -26,8 +26,9 @@ PROJECT = os.path.dirname(HERE)
 
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake.grid import FINE  # noqa: E402
-from bake.common import is_deck  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
+from bake.shared.common import is_deck  # noqa: E402
+from bake.shared.world_io import fine_box_plates  # noqa: E402
 PLATE_OUT = 6.0            # how far out from a plate's side its land is read (units: past the plate's FLOOR_OVER skirt and a point's blur)
 PLATE_DROP = 4.0           # a side whose land lies a storey (4 units) under the floor is listed: a floor on a slope keeps a low side,
                            # its terrace's fill, which the hand may want to see
@@ -86,8 +87,8 @@ def waters_under_their_level(folder, box, plates, under=SHEET_UNDER, sheets=None
     water bodies (water.json `bodies`) parted, the water of the room's own body alone; `other_body` where that stands `under` or more over
     the drawn sheet: another body's water draws the room down. `sheets`: a water_verdict.WindowSheets (one is made here without it): the
     two step sets share every window whose water the bodies' parting leaves alone."""
-    from bake import water_spikes as ws
-    from bake.water_verdict import WindowSheets
+    from bake.water import water_spikes as ws
+    from bake.water.water_verdict import WindowSheets
     sheets = sheets if sheets is not None else WindowSheets()
     with open(os.path.join(folder, "water.json")) as handle:
         doc = json.load(handle)
@@ -137,22 +138,9 @@ def failing_plates(rows):
     return [r for r in rows if r["deepest"] >= PLATE_FAIL and r.get("class") != ROCK_CLASS]
 
 
-def load(folder):
-    """(fine grid float16 rows x columns, box, surface.json plates) of a baked world."""
-    from bake.world_io import WorldFolder
-    world_folder = WorldFolder(folder)
-    world = world_folder.meta
-    box = world["box"]
-    columns, rows = (box["east"] - box["west"] + 1) * FINE, (box["north"] - box["south"] + 1) * FINE
-    fine = world_folder.fine.reshape(rows, columns)
-    with open(os.path.join(folder, world["surface"]["document"])) as handle:
-        plates = json.load(handle)["plates"]
-    return fine, box, plates
-
-
 def main(argv):
     folder = next((a for a in argv if not a.startswith("--")), os.path.join(PROJECT, "data", "world"))
-    fine, box, plates = load(folder)
+    fine, box, plates = fine_box_plates(folder)
     a, b, bad_a, bad_b = faults(folder, fine, box, plates)
     if "--json" in argv:
         print(json.dumps({"plates_over_drops": a, "waters_under_their_level": b}, indent=1))

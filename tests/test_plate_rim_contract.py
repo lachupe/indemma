@@ -14,7 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
-from bake.surface_plates import RIM_BEARINGS, plate_sd, rim_of  # noqa: E402
+from bake.surface.surface_plates import RIM_BEARINGS, plate_sd, rim_of  # noqa: E402
 
 PROP_RADIUS = 1.0   # room_ground.gd PROP_RADIUS
 RIM_MARGIN = 0.3    # room_ground.gd RIM_MARGIN

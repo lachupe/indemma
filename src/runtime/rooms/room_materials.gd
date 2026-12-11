@@ -9,7 +9,7 @@ extends RefCounted
 ##     (MapWindow.update_owners()), so both copies must agree, and a wooden hut beside a stone street shows boards inside
 ##     and stone outside, whichever copy is shown. Timber, rough stone and earth swap the kit's piece for the same piece
 ##     of their own (WallPieces), every other kind keeps the kit's piece in its tint (MaterialRule.wall_tint());
-##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/room_floors.py; terrain.gdshader's
+##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; terrain.gdshader's
 ##     `floor_kind`): planks, earth, rushes (earth tinted straw), cobbles, tiles, marble, rock or sand. The cave shell's rooms
 ##     keep the shell's rock.
 ##
@@ -95,7 +95,7 @@ static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var across: Dictionary = wearing_of(catalogue, overlay, beside)
 	return WallKits.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
 
-## The floor the bake decided from the room's words (RoomFloors, bake/room_floors.py), laid on the terrain shader: as paving
+## The floor the bake decided from the room's words (RoomFloors, bake/rooms/room_floors.py), laid on the terrain shader: as paving
 ## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
 ## keeps its water and takes the kind. The game decides nothing here: no record, no floor. Whether one was laid.
 static func dress_floor(view: MapRoomView, catalogue: MapCatalogue) -> bool:

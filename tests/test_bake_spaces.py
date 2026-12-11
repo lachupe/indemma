@@ -1,4 +1,4 @@
-"""The bake answer's contract (BAKE.19): every key bake/spaces.py reads of found.json's `bake` section is in
+"""The bake answer's contract (BAKE.19): every key bake/inputs/spaces.py reads of found.json's `bake` section is in
 data/schemas/bake_answer.json, the shape BakeAnswer.of() (bake/steps/bake_answer.gd) writes and tests/found_fresh_smoke.gd
 holds it to. A fixture made from the schema alone is read through spaces_of() and bake_paths(); the keys asked for are
 recorded and compared with the schema's.
@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "bake"))
-import spaces  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from bake.inputs import spaces  # noqa: E402
 
 SCHEMA = json.loads((ROOT / "data" / "schemas" / "bake_answer.json").read_text())
 
@@ -101,7 +101,7 @@ class BakeAnswerContract(unittest.TestCase):
     def test_a_cellars_storey_reaches_the_bake(self):
         """FIX.716 (b): the answer's `storey` is carried into the bake's levels, so miniature_levels() digs the cellar under its land (s1130k's
         bake dropped it here: 9175 A Hidden Cellar stood on 9174 Flimsy Hut's floor, the way down climbed nothing)."""
-        from bake import miniature_levels
+        from bake.inputs import miniature_levels
         answer = {"realised": {"1": [0, 0, 1, 1, 0], "2": [0, 0, 1, 1, -1]},
                   "levels": {"1": {"space": "s", "lift": 0.0, "storey": 0}, "2": {"space": "s", "lift": -4.6, "storey": -1}},
                   "spaces": {"s": {"floor_by": "room", "front_room": "1"}}}
@@ -115,10 +115,10 @@ class BakeAnswerContract(unittest.TestCase):
     def test_a_miniatures_empty_cells_are_the_lands(self):
         """FIX.662 (FEAT.216 point 2): an L-shaped house with a cellar under one room and an empty corner in a 2 x 2 box. The answer's
         `room_cells` (LayoutLand.ground_cells(): the cells its rooms take on any storey, the cellar's under its room) leave the corner out;
-        land_cells() gives the corner alone, and the surface owns it (surface_outputs.owned_cells()) while the house's own cells stay unowned.
+        land_cells() gives the corner alone, and the surface owns it (bake/surface/owned_cells.py) while the house's own cells stay unowned.
         A space with no `room_cells` (an answer made before them, or no miniature) gives none."""
         import types
-        from bake.surface_outputs import owned_cells
+        from bake.surface.owned_cells import owned_cells
         house = {"footprint": [(10, 10), (11, 10), (10, 11), (11, 11)], "room_cells": [(10, 10), (11, 10), (10, 11)]}
         portal = {"footprint": [(20, 20)]}
         self.assertEqual(spaces.land_cells({"house": house, "portal": portal}), [[11, 11]])

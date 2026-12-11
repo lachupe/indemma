@@ -520,7 +520,7 @@ class ReliefLand(unittest.TestCase):
         self.assertEqual(world_bake.window_extreme([3.0] * 25, 5, 5, 2, min), [3.0] * 25)
         # numpy's window_extreme gives window_extreme_py()'s values exactly (B7), at every radius and shape
         import random
-        from bake.grid import window_extreme_py
+        from bake.shared.grid import window_extreme_py
         chance = random.Random(5)
         for wide, deep, radius in ((1, 1, 0), (7, 3, 1), (3, 9, 4), (13, 11, 2), (20, 6, 25)):
             values = [chance.uniform(-50, 300) for _ in range(wide * deep)]
@@ -1048,7 +1048,7 @@ class BakeConstantsOnce(unittest.TestCase):
 
     def test_shift_direction_is_pinned(self):
         import numpy as np
-        from bake.grid import shift
+        from bake.shared.grid import shift
         a = np.arange(9, dtype=np.float32).reshape(3, 3)
         down_right = shift(a, 1, 1, -1.0)       # out[j, i] = a[j - 1, i - 1]: the picture moves south and east
         self.assertEqual(down_right.tolist(), [[-1, -1, -1], [-1, 0, 1], [-1, 3, 4]])
@@ -1057,7 +1057,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertTrue(np.isnan(up[2]).all())
 
     def test_limits_come_from_the_recipe(self):
-        from bake import grid
+        from bake.shared import grid
         recipe = json.load(open(os.path.join(ROOT, "data", "world", "bake.json"), encoding="utf-8"))
         heights = recipe["heights"]
         self.assertEqual((grid.STEP_MAX, grid.CLIMB_MAX, grid.STEEP_MIN), (heights["step_max"], heights["climb_max"], heights["rough_step_max"]))
@@ -1065,7 +1065,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(grid.CELL_UNITS, grid.FINE * grid.UNIT)
 
     def test_limits_equal_the_clients(self):
-        from bake import grid
+        from bake.shared import grid
         import re
 
         def constant(path, name):
@@ -1077,16 +1077,16 @@ class BakeConstantsOnce(unittest.TestCase):
         # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)
         self.assertEqual(constant("src/shared/core/grid.gd", "SIZE"), grid.CELL_UNITS)
-        # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/city_ring.py
+        # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/side_pieces/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
         # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number
         self.assertEqual(constant("src/shared/map/height/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
 
     def test_no_copies_of_the_constants(self):
-        """The bake's Python holds none of the numbers bake/grid.py owns, nor a second `shift`, union-find `root` or water-terrain table."""
+        """The bake's Python holds none of the numbers bake/shared/grid.py owns, nor a second `shift`, union-find `root` or water-terrain table."""
         import re
-        owners = {"bake/grid.py", "bake/common.py"}
+        owners = {"bake/shared/grid.py", "bake/shared/common.py"}
         banned = [(re.compile(r"^\s*(?:FINE|PER|UNIT|CELL_UNITS)\s*=\s*(?:8|2\.0|16\.0)\b", re.M), "a copy of FINE / UNIT / CELL_UNITS"),
                   (re.compile(r"^\s*UNIT\s*,\s*FINE\s*=", re.M), "a copy of UNIT, FINE"),
                   (re.compile(r"^\s*(?:SHEER|STEEP_CUT|FACE_DROP|STEP_MAX|CLIMB_MAX|STEEP_MIN|ACCENT_DROP)\s*=\s*(?:2\.4|6\.9|4\.6)\b", re.M), "a copy of a step limit"),
@@ -1106,7 +1106,7 @@ class BakeConstantsOnce(unittest.TestCase):
             "side_facts.py", "side_kinds.py")]
         found = []
         for rel in scope:
-            if rel.replace("tools/", "", 1) in owners | {"bake/words.py"}:
+            if rel.replace("tools/", "", 1) in owners | {"bake/shared/words.py"}:
                 continue
             with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
                 text = handle.read()
@@ -1117,7 +1117,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_word_lists_live_in_the_word_module(self):
-        """A `re.compile` that holds a marsh word, or sheer with cliff, is bake/words.py's (BAKE.6): the stages import the vocabulary or build theirs from its
+        """A `re.compile` that holds a marsh word, or sheer with cliff, is bake/shared/words.py's (BAKE.6): the stages import the vocabulary or build theirs from its
         alternations (words.pattern), so that a word added to one is added to all."""
         import ast
         import re
@@ -1130,7 +1130,7 @@ class BakeConstantsOnce(unittest.TestCase):
                     scope.append("%s/%s" % (folder, name))
         found = []
         for rel in scope:
-            if rel == "bake/words.py":
+            if rel == "bake/shared/words.py":
                 continue
             with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
                 text = handle.read()
@@ -1145,7 +1145,7 @@ class BakeConstantsOnce(unittest.TestCase):
     def test_the_rect_predicates_keep_their_tolerances(self):
         """The four rect questions of the bake (grid.py), each on one overlap arithmetic: what each says of an overlap, a shared side, a
         corner and a gap."""
-        from bake.grid import rects_meet, rects_overlap, rects_touch, side_touch, sides_touch
+        from bake.shared.grid import rects_meet, rects_overlap, rects_touch, side_touch, sides_touch
         a = (0.0, 0.0, 1.0, 1.0)
         over, side, corner, gap, near = (0.5, 0.5, 1.0, 1.0), (1.0, 0.0, 1.0, 1.0), (1.0, 1.0, 1.0, 1.0), (1.5, 0.0, 1.0, 1.0), (1.3, 0.0, 1.0, 1.0)
         self.assertEqual([rects_overlap(a, b) for b in (over, side, corner, gap)], [True, False, False, False])
@@ -1157,7 +1157,7 @@ class BakeConstantsOnce(unittest.TestCase):
 
     def test_the_point_formula_and_the_upsampler(self):
         import numpy as np
-        from bake.grid import FINE, Upsampler, east_cells, east_units, fine_points, north_cells, north_units
+        from bake.shared.grid import FINE, Upsampler, east_cells, east_units, fine_points, north_cells, north_units
         box = {"west": -3, "east": 4, "south": -2, "north": 5}
         i, j = np.arange(0, 6), np.arange(0, 6)
         self.assertEqual(east_cells(box, i).tolist(), [-3 - 0.5 + (k + 0.5) / FINE for k in range(6)])
@@ -1175,7 +1175,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(land.at(np.array([3]), np.array([5])).tolist(), land.block(3, 4, 5, 6).ravel().tolist())
 
     def test_the_sheer_and_marsh_words(self):
-        from bake import words
+        from bake.shared import words
         for text in ("a sheer cliff", "the escarpment", "a vertical wall", "a flume of water", "walls of stone", "rock wall"):
             self.assertTrue(words.SHEER.search(text), text)
         for text in ("a steep slope", "a hillside", "overhanging branches"):

@@ -22,7 +22,7 @@ Each wall's spec openings are matched to the measured ones (nearest offset): cou
 and the footprint (within a tenth). A FAIL names its remedy: an opening the spec does not have is closed by a `plug` (the row's), a wrong
 pattern on the walls may be a `turn` (the check tries all four), a missing opening needs a regeneration (or a cut, S7).
 
-A row with a `curtain` (bake/curtain_walls.py) takes its walls from the wall kit: only its gem block's doors are its openings (curtained()).
+A row with a `curtain` (bake/sockets/curtain_walls.py) takes its walls from the wall kit: only its gem block's doors are its openings (curtained()).
 
 A row's `accepted` list records a decision to keep one FAIL: {"check": the table's `what`, "has": its `model` text, "by", "date", "words"}.
 It turns exactly that FAIL into the verdict "accepted"; bound to the measured text, so a changed model or scale fails again.
@@ -70,7 +70,7 @@ def wall_of(world_side, main_side):
 
 def map_hidden():
     """[[room, direction]] of the map's HIDDEN ways (mapxml.hidden_ways()), [] without a map."""
-    from bake import mapxml
+    from bake.shared import mapxml
     try:
         return [list(w) for w in mapxml.hidden_ways(mapxml.rooms_of(mapxml.default_map()))]
     except OSError:
@@ -81,7 +81,8 @@ def spec_of(row, piece_entry=None, hidden=()):
     """The spec (see the module) a gems_hand.json row's model must meet: its exit table's ways, each on the wall its side falls on when the
     front faces the `main` way, the rest of the walls solid; the footprint the row's (or its piece's) size; the height class. A way of
     `hidden` (map_hidden(), the fit check's rule socket_fit.stays_wall()) is marked `hidden`: the model may keep plain wall there."""
-    from bake import hand_layers, socket_fit
+    from bake.sockets import socket_fit
+    from bake.inputs import hand_layers
     exits = [e for e in row.get("exits") or () if e.get("side") in WORLD]
     main = next((e for e in exits if e.get("main")), exits[0] if exits else None)
     walls = {w: [] for w in WALLS}
@@ -387,7 +388,7 @@ def check(spec, got):
 
 
 def curtained(got, row):
-    """A row with a `curtain` (bake/curtain_walls.py) has its walls from the wall kit, laid round the model with a gate at each of its gem
+    """A row with a `curtain` (bake/sockets/curtain_walls.py) has its walls from the wall kit, laid round the model with a gate at each of its gem
     block's doors: the model's own walls are cut away where the kit stands, so its mesh's gaps are not openings; its gem block's doors stay."""
     if not row.get("curtain"):
         return got
@@ -395,9 +396,9 @@ def curtained(got, row):
 
 
 def plugged(got, row, gem):
-    """`got` (measure()) less the openings the row's `plug` closes (bake/socket_bed.py plug_openings(): a plug stands a piece in them, so
+    """`got` (measure()) less the openings the row's `plug` closes (bake/sockets/socket_bed.py plug_openings(): a plug stands a piece in them, so
     they count as closed)."""
-    from bake import socket_bed
+    from bake.sockets import socket_bed
     plugs = socket_bed.plug_openings((gem or {}).get("doors"), row.get("plug"))
     if not plugs:
         return got
@@ -428,7 +429,7 @@ def table(rows):
 
 
 def gems_rows(path=None):
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     return hand_layers.gems(path)
 
 

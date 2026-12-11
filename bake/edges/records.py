@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import copy
 
-from bake import game_defaults
+from bake.shared import game_defaults
 from bake.edges import checks, doors, portals
-from bake.room_facts import presentation as p, reads
-from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
+from bake.room_rules.room_facts import presentation as p, reads
+from bake.room_rules.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
 VERTICAL = ("up", "down")
 RUNS = ("runs_a", "runs_b")
@@ -319,7 +319,7 @@ class Records:
         return reads.memo(self._emitted, made["n"], lambda: self.alone(made["key"], lambda: self.emit(made)))
 
     def emit(self, made):
-        from bake import edges
+        from bake.edges import step as edges
         return edges.emitted(self, self.held(copy.deepcopy(self.raw(made)), made))
 
     def emitting(self, edge):

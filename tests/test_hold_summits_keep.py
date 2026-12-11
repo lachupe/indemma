@@ -1,4 +1,4 @@
-"""bake/hand.py hold_summits(): the plates are final (water track 4b): no point in `keep` is raised, the summit's top still stands at its
+"""bake/land/hand.py hold_summits(): the plates are final (water track 4b): no point in `keep` is raised, the summit's top still stands at its
 height on free land (what a summit's `height` means)."""
 import os
 import sys
@@ -8,7 +8,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import hand  # noqa: E402
+from bake.land import hand  # noqa: E402
 
 BOX = {"west": 0, "east": 9, "south": -9, "north": 0}
 SUMMIT = [{"id": "LH.t", "at": (4.0, -4.0), "height": 12.0, "radius": 1.0, "steep": None}]

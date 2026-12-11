@@ -7,11 +7,11 @@ generated file such as data/world/reading_targets.json, or a branch made before 
 The old forms: `fp:<fingerprint>`, a room's content (its words, its exits, its neighbours' names: an edit of any renamed it), and for
 the few rooms alike to another even so `local:<sha256 of the map file>:<map id>` (or a salt in place of the hash,
 `local:reading:<map id>`, made by the readings' tools): any edit of the map file changed its hash and turned every such line off. MMapper keeps a room's map id across saves and exports of one map (its ExternalRoomId), so
-each old key is rewritten to the key the current key maker gives its room in the current map (bake/keys.py overlay_keys():
+each old key is rewritten to the key the current key maker gives its room in the current map (bake/shared/keys.py overlay_keys():
 `mm:<map id>`, or `mume:` for a room that gained a server id since); an `fp:` key is found by old_resolver() (here only)
 and one that names no room today already is left and counted. A map id the current map lacks stops the
 run. Only stores of keys are rewritten (json, jsonl, tsv, their .gz), never code. `--lineage` writes data/world/map_lineage.json: anchors {map id: server id} the client and the bake check a map against
-(MapCatalogue.check_lineage(), bake/keys.py lineage()).
+(MapCatalogue.check_lineage(), bake/shared/keys.py lineage()).
 
     python3 tools/fix915_rekey.py                       # report: the keys found, by file, and what each becomes
     python3 tools/fix915_rekey.py --write --lineage     # rewrite the tracked files and write the lineage record
@@ -33,9 +33,9 @@ if ROOT not in sys.path:
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 import map_rekey  # noqa: E402
-from bake import keys, paths  # noqa: E402
-from bake import map_seed  # noqa: E402
-from bake.pandora_survey import load_mmapper  # noqa: E402
+from bake.shared import keys, paths  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
+from bake.inputs.pandora_survey import load_mmapper  # noqa: E402
 
 # The old forms: `local:` then a 64-hex export hash or a lower-case salt, then the map id; and `fp:` and a fingerprint. Not part
 # of a longer token.
@@ -53,7 +53,7 @@ def lineage_record(mm, name, map_path):
     return {"about": ["FIX.915: the map lineage the `mm:<map id>` room keys of data/ are of. MMapper keeps a room's map id across saves "
                       "and exports of one map (renumbered only by its explicit `_map compact`), so such a key names its room in every "
                       "export of this lineage. A map whose rooms at these map ids carry other server ids (or none) is of another "
-                      "lineage: its `mm:` keys name nothing, loudly (MapCatalogue.check_lineage(), bake/keys.py lineage()).",
+                      "lineage: its `mm:` keys name nothing, loudly (MapCatalogue.check_lineage(), bake/shared/keys.py lineage()).",
                       "Made by tools/fix915_rekey.py --lineage from the export named in `made_from`; anchors {map id: server id}."],
             "lineage": name, "made_from": map_seed.file_name(map_path), "anchors": anchors}
 

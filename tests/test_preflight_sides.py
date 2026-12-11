@@ -57,7 +57,7 @@ class KeptWorld(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "out", "sides.json")))
 
     def test_a_verified_release_saves_its_bake_only_files_and_two_keys_stay(self):
-        from bake import manifest
+        from bake.shared import manifest
         self.assertEqual(manifest.OUTPUTS["sides.json"][0], "bake")
         self.put(self.world, "sides.json", self.plan)
         self.put(self.world, "rock.bin", self.check)
@@ -93,7 +93,7 @@ class KeptWorld(unittest.TestCase):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 0)
 
     def complete_record(self, **drop):
-        from bake import manifest
+        from bake.shared import manifest
         outputs = {name: {"sha256": "x"} for name in manifest.OUTPUTS if name != "manifest.json" and name not in drop}
         return {"key": "K1", "outputs": outputs}
 
@@ -103,12 +103,13 @@ class KeptWorld(unittest.TestCase):
             json.dump({"schema": schema, "edges": []}, handle)
 
     def test_a_kept_world_with_every_output_this_code_writes_has_no_layout_change(self):
-        from bake import edge_pieces
+        from bake.edges import edge_pieces
         self.edges(edge_pieces.SCHEMA)
         self.assertEqual(preflight.layout_changes(self.world, self.complete_record()), [])
 
     def test_an_output_the_kept_world_never_had_is_a_layout_change_and_the_side_stage_never_runs(self):
-        from bake import edge_pieces, manifest
+        from bake.edges import edge_pieces
+        from bake.shared import manifest
         new = next(n for n in sorted(manifest.OUTPUTS) if n != "manifest.json" and n not in manifest.CHECK_ONLY)
         self.edges(edge_pieces.SCHEMA)
         record = self.complete_record(**{new: 1})
@@ -121,13 +122,14 @@ class KeptWorld(unittest.TestCase):
         self.assertIn("sides: LAYOUT CHANGED: the kept world predates " + new, " ".join(str(c) for c in said.call_args_list))
 
     def test_a_check_only_output_the_kept_world_lacks_is_no_layout_change(self):
-        from bake import edge_pieces, manifest
+        from bake.edges import edge_pieces
+        from bake.shared import manifest
         self.edges(edge_pieces.SCHEMA)
         for name in manifest.CHECK_ONLY:
             self.assertEqual(preflight.layout_changes(self.world, self.complete_record(**{name: 1})), [])
 
     def test_an_edge_table_of_another_schema_is_a_layout_change(self):
-        from bake import edge_pieces
+        from bake.edges import edge_pieces
         self.edges(edge_pieces.SCHEMA - 1)
         changes = preflight.layout_changes(self.world, self.complete_record())
         self.assertEqual(len(changes), 1)

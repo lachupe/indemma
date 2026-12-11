@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "FIX.797 H1 (where-things-are-decided rule 2): the pick of a building's model from its look's pool, a declared mirror. bake/model_pool.py pool_pick() and DoorLook.pool_pick() (src/shared/rooms/door_look.gd) each read these made-up pools and keys and must give `pick`: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. The pools are unsorted, with capitals, underscores and digits, so the two sorts are held alike; the keys hold non-ASCII letters, as String.hash() runs over code points."
+  "FIX.797 H1 (where-things-are-decided rule 2): the pick of a building's model from its look's pool, a declared mirror. bake/room_rules/model_pool.py pool_pick() and DoorLook.pool_pick() (src/shared/rooms/door_look.gd) each read these made-up pools and keys and must give `pick`: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. The pools are unsorted, with capitals, underscores and digits, so the two sorts are held alike; the keys hold non-ASCII letters, as String.hash() runs over code points."
  ],
  "rows": [
   {

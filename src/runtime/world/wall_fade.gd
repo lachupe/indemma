@@ -343,7 +343,7 @@ func update_cover() -> void:
 ## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from
 ## above. At a faded wall's Palette.FADE_OPACITY, with its shadow on the water, the swimmer under the
 ## Nen-i-Sul bridge was "barely visible"; at 0.08 the bridge itself all but vanished. With the deck 5 over the
-## river (the bake's BRIDGE_CLEARANCE, bake/settle.py), the user chose 17% after captures at 8, 25, 45 and 70 ("Actually, go for 17", 2026-09-30).
+## river (the bake's BRIDGE_CLEARANCE, bake/land/settle.py), the user chose 17% after captures at 8, 25, 45 and 70 ("Actually, go for 17", 2026-09-30).
 const DECK_OPACITY: float = 0.17
 
 ## Makes everything drawn under `node` see-through at `opacity`, or solid again as it was: what is drawn

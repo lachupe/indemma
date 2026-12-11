@@ -42,7 +42,7 @@ class DrawnTest(unittest.TestCase):
         self.assertEqual(classes("Cave", "The cave walls are limestone.", "natural", "CAVERN"), {("stated_not_drawn", "pale_rock")})
 
     def test_floor(self):
-        # a stated floor is laid on every terrain (bake/room_floors.py), but not under the shell, the water or a hand's street
+        # a stated floor is laid on every terrain (bake/rooms/room_floors.py), but not under the shell, the water or a hand's street
         self.assertEqual(classes("Street", "", "land", "FIELD", {"floor": "cobbles"}), {("met", "floor:cobbles")})
         self.assertEqual(classes("Street", "", "land", "CITY", {"floor": "cobbles"}), {("met", "floor:cobbles")})
         self.assertEqual(classes("Room", "", "built", "INDOORS", {"floor": "planks"}), {("met", "floor:planks")})

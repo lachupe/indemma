@@ -10,7 +10,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import folk, manifest, needs  # noqa: E402
+from bake import needs
+from bake.inputs import folk
+from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 
 def write(path, text):
@@ -21,7 +24,7 @@ def write(path, text):
 
 class NeedsBake(unittest.TestCase):
     def project(self, tmp):
-        for rel in manifest.INPUTS:
+        for rel in bake_inputs.INPUTS:
             path = os.path.join(tmp, rel)
             write(os.path.join(path, "a.jsonl") if rel.endswith("/") else path, "{}\n")
         seed = os.path.join(tmp, "map")
@@ -29,7 +32,7 @@ class NeedsBake(unittest.TestCase):
         write(os.path.join(seed, "rooms", "1.txt"), "room 1\n")
         out = os.path.join(tmp, "world")
         write(os.path.join(out, "height.bin"), "x")
-        manifest.write(out, {"map": seed}, project=tmp)
+        bake_inputs.write(out, {"map": seed}, project=tmp)
         return seed, out
 
     def test_needs_bake_one_answer(self):
@@ -39,7 +42,7 @@ class NeedsBake(unittest.TestCase):
             write(os.path.join(seed, "rooms", "1.txt"), "room 1 moved\n")
             self.assertEqual(needs.needs_bake(tmp, out, seed), [("every step", "input arg:map")])
             write(os.path.join(seed, "rooms", "1.txt"), "room 1\n")
-            layer = sorted(r for r in manifest.INPUTS if r in folk.INPUTS)[0]
+            layer = sorted(r for r in bake_inputs.INPUTS if r in folk.INPUTS)[0]
             write(os.path.join(tmp, layer), '{"rooms": {}}\n')
             self.assertEqual({step for step, _why in needs.needs_bake(tmp, out, seed)}, {"people", "world"})
         self.assertIsNone(needs.needs_bake(ROOT, os.path.join(ROOT, "no-such-folder")))

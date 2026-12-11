@@ -29,7 +29,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 QUEUE_WAIT = re.compile(r'^land\.sh: waiting in the landing queue (?:\(no worktree made yet\) )?behind: (.*) \(since (\d+)\)\s*$')
 QUEUE_ENDS = ('land.sh: first in the landing queue', 'land.sh: the landing queue was not free within')

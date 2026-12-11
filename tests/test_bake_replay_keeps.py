@@ -6,6 +6,7 @@ handed one by the handed name, and leave out the memos' own folders and the impo
 """
 import argparse
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -14,8 +15,10 @@ from unittest import mock
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake import constraints_cache, paths, reads, recipe, surface_resume, tile_keep  # noqa: E402
-from bake.store import ENV as STORE_ENV  # noqa: E402
+from bake import recipe
+from tests import scratch_tree  # noqa: E402
+from bake.shared import code_ran, paths, reads, surface_resume, tile_keep  # noqa: E402
+from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 
 
 def args(**more):
@@ -53,22 +56,13 @@ class Keeps(unittest.TestCase):
             self.assertIn("--tile-pieces", argv, tier)
 
     def test_a_state_kept_by_one_release_is_read_by_the_next(self):
-        parts = surface_resume.key_parts("fine stamp", {"rooms": {"1": 2.0}}, code=())
+        parts = surface_resume.key_parts("fine stamp", {"rooms": {"1": 2.0}})
         key = surface_resume.key_of_parts(parts)
-        surface_resume.save(os.path.join(tile_keep.resume_of(args()), "stamp"), key, {"state": 1}, parts)
+        surface_resume.save(os.path.join(tile_keep.resume_of(args()), "stamp"), key, {"state": 1}, parts, code=code_ran.sums([os.path.abspath(__file__)]))
         said = []
         self.assertEqual(surface_resume.load(os.path.join(tile_keep.resume_of(args(tile_pieces="world")), "stamp"), key, parts, said.append),
                          {"state": 1})
         self.assertEqual(said, [])
-
-    def test_the_constraints_keep_stage_ones_entry_beside_the_paints(self):
-        folder = os.path.join(paths.bake_keep(), "constraints")
-        keys = []
-        for sockets in ("stage 1", "the paint"):
-            parts = surface_resume.key_parts("constraints", {"sockets": sockets}, code=())
-            keys.append(surface_resume.key_of_parts(parts))
-            surface_resume.save(folder, keys[-1], {"sockets": sockets}, parts, keep=constraints_cache.KEEP)
-        self.assertEqual([surface_resume.load(folder, key) for key in keys], [{"sockets": "stage 1"}, {"sockets": "the paint"}])
 
 
 class KeyHoldsEveryInput(unittest.TestCase):
@@ -93,21 +87,56 @@ class KeyHoldsEveryInput(unittest.TestCase):
         with open(self.data, "w") as handle:
             handle.write(text)
 
-    def test_every_kept_states_code_holds_the_kernels(self):
-        from bake import manifest
-        names = {os.path.basename(f) for f in surface_resume.surface_code()}
-        self.assertTrue({"story_sweeps.c", "surface_kernels.cpp", "mountain_kernels.cpp"} <= names, names)
-        self.assertEqual(manifest.code_and_kernels(*surface_resume.SURFACE_CODE, stop=manifest.NO_BYTES), surface_resume.surface_code())
+    def test_a_state_is_read_back_only_while_the_code_of_its_making_has_its_sums(self):
+        folder = scratch_tree.folder("made_by_")
+        self.addCleanup(shutil.rmtree, folder)
+        module = os.path.join(folder, "made_by.py")
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 1\n")
+        parts = surface_resume.key_parts("fine stamp", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        surface_resume.save(self.folder, key, {"state": 1}, parts, code=code_ran.sums([module]))
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 22\n")
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
-    def test_a_kernel_edit_moves_the_key(self):
-        from bake import manifest
-        key = surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1}))
-        real = manifest.source_bytes
+    def test_a_state_whose_inner_steps_file_is_edited_is_made_again(self):
+        folder = scratch_tree.folder("made_by_")
+        self.addCleanup(shutil.rmtree, folder)
+        module = os.path.join(folder, "inner_made_%d.py" % os.getpid())
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 1\n")
+        sys.path.insert(0, folder)
+        self.addCleanup(sys.path.remove, folder)
+        inner = __import__(os.path.basename(module)[:-3])
+        self.addCleanup(sys.modules.pop, inner.__name__, None)
+        parts = surface_resume.key_parts("surface state", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        with surface_resume.making("surface state") as (made, record):
+            with code_ran.step("inner"):
+                inner.make()
+        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made), code=record.code())
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 22\n")
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
-        def edited(path, root=manifest.ROOTS):
-            return real(path, root) + (b"\n// edited" if path.endswith("surface_kernels.cpp") else b"")
-        with mock.patch.object(manifest, "source_bytes", edited):
-            self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1})), key)
+    def test_a_save_that_dies_before_its_state_is_written_leaves_nothing_to_read_back(self):
+        parts = surface_resume.key_parts("fine stamp", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        code = code_ran.sums([os.path.abspath(__file__)])
+        surface_resume.save(self.folder, key, {"state": 1}, parts, code=code)
+        with mock.patch.object(surface_resume.pickle, "dumps", side_effect=OSError("killed")):
+            with self.assertRaises(OSError):
+                surface_resume.save(self.folder, key, {"state": 2}, parts, code=code)
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_state_without_a_code_set_is_not_read_back(self):
+        parts = surface_resume.key_parts("fine stamp", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        surface_resume.save(self.folder, key, {"state": 1}, parts)
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
     def test_a_module_imported_lazily_after_the_windows_counts_its_data_file(self):
         import importlib
@@ -127,9 +156,9 @@ class KeyHoldsEveryInput(unittest.TestCase):
         self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
     def keep(self, made=None):
-        parts = surface_resume.key_parts("fine stamp", {"a": 1}, code=())
+        parts = surface_resume.key_parts("fine stamp", {"a": 1})
         key = surface_resume.key_of_parts(parts)
-        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made))
+        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made), code=code_ran.sums([os.path.abspath(__file__)]))
         return key, parts
 
     def test_a_file_read_while_making_the_state_misses_when_it_changes(self):

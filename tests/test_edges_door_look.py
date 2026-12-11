@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import door_look  # noqa: E402
 
 KIT = {"cause": "building", "family": "worked", "kit": "mannish"}
@@ -190,7 +190,7 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
     """MAPEDIT.1391/1410: a door whose word names a thing of nature is that thing, never a built board or slab, whatever wall it stands in."""
 
     def named(self, name, secret=False, **more):
-        from bake.sides import boundary
+        from bake.room_rules.side_records import boundary
         return door_look.of(facts({"named": name, "called": name, "family": boundary.door_family(name), "secret": secret}, **more))
 
     def test_natural_words_never_end_on_a_built_leaf_in_any_wall(self):
