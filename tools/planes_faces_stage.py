@@ -492,20 +492,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     box = json.load(open(os.path.join(world, "world.json")))["box"]
 
     def land_key(k):
-        """The sha256 of today's fine land in tile k's reach (its cells, MARGIN, SUB_EXTRA and 4 more: what tiles_side_by_side() holds it
-        reads) as the world stands now: a kept outcome is replayed only on the land it was solved on (bake/planes/planes_keep.py replay())."""
+        """The sha256 of today's fine land and water levels in tile k's reach (its cells grown by planes_faces.READ_CELLS, what
+        tiles_side_by_side() holds it reads) as the world stands now: a kept outcome is replayed only on the land it was solved on
+        (bake/planes/planes_keep.py replay()). The water is hashed by level, never by the reaches' ids, which the commit order moves."""
         if not kept.keep:
             return None
         import numpy as np
         meta = pf._live_json(pc.keep, "world.json")["height_fine"]
         fine = pf._live_array(pc.keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))
-        x0, x1, y0, y1 = tiles[k][0]
-        r = pf.MARGIN + pf.SUB_EXTRA + 4
-        i0, i1 = max((x0 - r - box["west"]) * pf.FINE, 0), max((x1 + r - box["west"] + 1) * pf.FINE, 0)
-        j0, j1 = max((box["north"] - y1 - r) * pf.FINE, 0), max((box["north"] - y0 + r + 1) * pf.FINE, 0)
+        j0, j1, i0, i1 = (max(v, 0) for v in pf.window_points(tiles[k][0], box, pf.READ_CELLS))
         h = hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes())
         if getattr(kept, "rec", None) is not None:
-            # (the store's tiles: the water the tile reads too, by level, never by the reaches' ids, which the commit order moves)
             wdoc = pf._live_json(pc.keep, "water.json")
             levels = np.zeros(max([int(e["id"]) for e in wdoc["reaches"]] + [0]) + 1, np.float32)
             for e in wdoc["reaches"]:
@@ -615,7 +612,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         order = CommitOrder(lambda: pf._live_json(pc.keep, "water.json"), keyed)
         ended = False
         try:
-            clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.MARGIN + pf.SUB_EXTRA + 4)
+            clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.READ_CELLS)
             ended = True
         finally:
             ahead.close(ended)

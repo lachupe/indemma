@@ -110,7 +110,7 @@ SHAPE = (71 * FINE, 211 * FINE)
 
 
 class Wakes(unittest.TestCase):
-    """Three tiles side by side; room 1 in the first, room 2 in the third (each grown by MARGIN_CELLS stays in its own tile)."""
+    """Three tiles side by side; room 1 in the first, room 2 in the third (each grown by planes_faces.READ_CELLS stays in its own tile)."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

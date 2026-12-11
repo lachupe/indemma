@@ -63,6 +63,7 @@ from bake.shared.common import env  # noqa: E402
 MARGIN = 3
 EDGE_HELD = 2
 SUB_EXTRA = 3
+READ_CELLS = MARGIN + SUB_EXTRA + 4
 
 W_PRIOR = 1.0
 W_TILT = 0.3
