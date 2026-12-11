@@ -8,13 +8,14 @@ func _initialize() -> void:
 func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
 	var out: String = BakeLoad.argument("out")
-	if map_path.is_empty() or out.is_empty():
-		push_error("bake_ways: --map= and --out= are needed")
+	var ledges: String = BakeLoad.argument("ledges")
+	var seat: bool = BakeLoad.argument("seat") == "ground"
+	var emit: String = BakeLoad.argument("emit")
+	if map_path.is_empty() or (seat and out.is_empty()) or (not seat and emit.is_empty()):
+		push_error("bake_ways: --map= and either --seat=ground --out= or --emit= are needed")
 		done(2)
 		return
 	var started: int = Time.get_ticks_msec()
-	var ledges: String = BakeLoad.argument("ledges")
-	var seat: bool = BakeLoad.argument("seat") == "ground"
 	if seat and not ledges.is_empty():
 		push_error("bake_ways: --seat=ground reads the folder's shipped ledges; --ledges plans them, not both")
 		done(2)
@@ -40,7 +41,6 @@ func run() -> void:
 			done(1)
 			return
 		laid.catalogue.layout.plan_ledges = false
-	var emit: String = BakeLoad.argument("emit")
 	if not emit.is_empty():
 		var refused: String = LayoutEmit.write(laid.catalogue, emit)
 		if not refused.is_empty():
@@ -50,57 +50,8 @@ func run() -> void:
 	if seat:
 		done(seat_ground(laid.catalogue, laid.overlay, out, started))
 		return
-	var counts: Dictionary = {}
-	var doc: Dictionary = file_of(laid.catalogue, laid.overlay, table, counts)
-	var ends: Dictionary = doc["ends"]
-	var sides: Dictionary = doc["sides"]
-	var refused: PackedStringArray = refused_ends(laid.catalogue, ends)
-	for line: String in refused:
-		push_error("bake_ways: %s" % line)
-	if not refused.is_empty():
-		done(4)
-		return
-	if not write_gzip(out, doc):
-		done(1)
-		return
-	var nowhere: PackedStringArray = unfitted(ends)
-	var most: int = unfit_ceiling()
-	for line: String in nowhere:
-		if nowhere.size() > most:
-			push_error("bake_ways: %s" % line)
-		else:
-			print("bake_ways: no plate holds it: %s" % line)
-	if nowhere.size() > most:
-		push_error("bake_ways: %d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or move the way by hand)" % [
-			nowhere.size(), most, RATCHET])
-		done(3)
-		return
-	var keys: Array = counts.keys()
-	keys.sort()
-	var by: PackedStringArray = []
-	for key: Variant in keys:
-		by.append("%s %d" % [key, counts[key]])
-	var side_rows: int = (sides["rows"] as Dictionary).size()
-	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
-		(Time.get_ticks_msec() - started) / 1000.0])
+	print("bake_ways: the land's layout of %d rooms -> %s (%.1f s)" % [laid.catalogue.rooms.size(), emit, (Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
-
-static func refused_ends(catalogue: MapCatalogue, ends: Dictionary) -> PackedStringArray:
-	var refused: PackedStringArray = []
-	for id: String in ends:
-		var exits: Dictionary = catalogue.exits_of(id) if catalogue.rooms.has(id) else {}
-		var own: Dictionary = ends[id]
-		for direction: String in own:
-			var end: Dictionary = own[direction]
-			if not exits.has(direction):
-				refused.append("room %s: an end %s where the room has no exit %s" % [id, direction, direction])
-			elif not end.has("at") or (end["at"] as Array).size() < 2:
-				refused.append("room %s: its way %s has no spot" % [id, direction])
-			elif str(end.get("way", "")).is_empty() and not bool(end.get("arrow", false)):
-				refused.append("room %s: its way %s has no kind" % [id, direction])
-			elif end.has("column") and str(end["column"]) != str(end.get("far", "")):
-				refused.append("room %s: its way %s stands in the column of %s, not of its far room %s" % [id, direction, end["column"], end.get("far", "")])
-	return refused
 
 static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
 	var ends: Dictionary = records(catalogue, overlay, counts)
@@ -183,23 +134,6 @@ static func _sides(table: Dictionary, counts: Dictionary) -> Dictionary:
 	return sides
 
 const PROSE: Array[String] = ["by", "disagree"]
-
-const RATCHET: String = "res://tests/way_plate_ratchet.json"
-
-static func unfit_ceiling() -> int:
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(RATCHET))
-	if not doc is Dictionary or not (doc as Dictionary).get("most") is Dictionary:
-		return 0
-	return int(((doc as Dictionary)["most"] as Dictionary).get("plate_nowhere", 0))
-
-static func unfitted(ends: Dictionary) -> PackedStringArray:
-	var out: PackedStringArray = []
-	for id: Variant in ends:
-		var end: Variant = (ends[id] as Dictionary).get("down")
-		if end is Dictionary and str((end as Dictionary).get("plate_fit", "")) == WayRules.NOWHERE:
-			out.append("%s (%s): its way down's opening (%s) fits on no spot of its plate" % [id, str((end as Dictionary).get("room_name", "")),
-				str((end as Dictionary).get("way", ""))])
-	return out
 
 static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictionary) -> Dictionary:
 	var cache: Dictionary = {}

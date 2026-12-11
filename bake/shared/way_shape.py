@@ -7,7 +7,7 @@ import os
 
 import numpy as np
 
-from bake.shared import code_ran
+from bake.shared import code_ran, grid
 from bake.shared.common import PROJECT
 
 TABLE = "data/props/way_shapes.json"
@@ -36,8 +36,7 @@ def deck_half(project=PROJECT):
 
 
 F = np.float32
-GRID_SIZE = 16.0
-LEVEL_HEIGHT = 4.6
+GRID_SIZE = grid.CELL_UNITS
 FINISH_NATURAL = "natural"
 FINISH_ROUGH = "rough"
 FINISHED = "finished"

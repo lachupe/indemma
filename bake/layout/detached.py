@@ -9,7 +9,7 @@ from bake.room_rules.room_facts import words
 from bake.shared import vocab
 
 DETACHED_RULE = "L-4"
-BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
 
 def _step(direction):

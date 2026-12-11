@@ -364,7 +364,7 @@ class LandLayout:
     def _members(self, frame):
         held = self.__dict__.setdefault("_by_frame", {})
         if not held:
-            for rid in sorted(self.rooms, key=_room_order):
+            for rid in sorted(self.rooms, key=_by_number):
                 held.setdefault(self.space_of(rid), []).append(rid)
         return held.get(frame, [])
 
@@ -442,5 +442,5 @@ def rect_cells(rect, storey):
     return cells or [(math.floor(rect[0] + rect[2] * 0.5 + 0.5), math.floor(rect[1] + rect[3] * 0.5 + 0.5), storey)]
 
 
-def _room_order(rid):
+def _by_number(rid):
     return (0, int(rid)) if rid.isdigit() else (1, rid)

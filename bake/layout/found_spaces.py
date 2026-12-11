@@ -94,7 +94,7 @@ def as_rules(spaces, catalogue):
 def _entry(entry):
     for field in ("members", "own"):
         entry[field] = sorted(entry.get(field, []), key=int)
-    entry["depth"] = int(entry.get("depth", 0))
+    entry.update(depth=int(entry.get("depth", 0)))
     if isinstance(entry.get("skies"), dict):
         entry["skies"] = {k: int(v) for k, v in entry["skies"].items()}
     kinds = entry.get("flags", [])

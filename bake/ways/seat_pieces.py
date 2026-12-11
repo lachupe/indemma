@@ -29,9 +29,9 @@ def lay(doc, tx):
     way_records.put_heights(doc, tx.all(HEIGHT))
 
 
-def step(store, given, seated_path, say=print):
+def step(store, seated_path, say=print):
     import collections
-    doc = way_records.taken(given, store, "shell")
+    doc = way_records.taken(None, store, "shell")
     seated_doc = way_records.read(seated_path)
     with store.tx() as tx:
         new = put(tx, doc, seated_doc)
@@ -48,24 +48,23 @@ def seat_command(map_folder, world, out, shell, edges, people, records):
         ["--people=%s" % people] if people else [])
 
 
-def seat(store, given, map_folder, world, shell, edges, people=None, say=print):
+def seat(store, map_folder, world, shell, edges, people=None, say=print):
     import subprocess
     from bake.shared import paths
     from bake.ways import way_export
     with paths.handover(STEP) as home:
-        records = way_export.export(store, given, os.path.join(home, "records.json.gz"), "shell", say)
+        records = way_export.export(store, None, os.path.join(home, "records.json.gz"), "shell", say)
         if records is None:
             raise ValueError("way records: none to seat")
         seated = os.path.join(home, "seated.json.gz")
         subprocess.run(seat_command(map_folder, os.path.abspath(world), seated, shell, edges, people, records), cwd=paths.ROOT, check=True)
-        return step(store, given, seated, say)
+        return step(store, seated, say)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.seat_pieces",
                                      description="The ground ends seated on the final land (bake_ways.gd --seat=ground, handed the records through "
                                      "the cave shell in the step's hand-over home) and every end's heights, put as pieces (way_seat, way_height).")
-    parser.add_argument("--ways", default=None, help="the way bake's records (release step 6m)")
     for name in ("map", "world", "shell", "edges"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--people", default=None)
@@ -74,7 +73,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        seat(store, a.ways, a.map, a.world, a.shell, a.edges, a.people)
+        seat(store, a.map, a.world, a.shell, a.edges, a.people)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1

@@ -62,7 +62,7 @@ class ReleaseDryRun(unittest.TestCase):
         work, inputs = self.paths()
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("release-land", work + "/land"))
         two = self.recipe_of("release-world", work + "/world", ledges=inputs + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>",
-                             ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz", shell_rooms=inputs + "/shell_rooms.json")
+                             edge_land=inputs + "/edges_land.json.gz", shell_rooms=inputs + "/shell_rooms.json")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
@@ -115,7 +115,7 @@ class ReleaseDryRun(unittest.TestCase):
                                             "--stage=land", "--out=" + inputs + "/edges_land.json.gz"])
         self.assertNotIn("env", godot)
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
-        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + work + "/land", "--out=" + inputs + "/.ways.json.gz",
+        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + work + "/land",
                                  "--shell=" + inputs + "/shell_rooms.json", "--edges=" + inputs + "/edges_land.json.gz",
                                  "--people=" + recipe.people_file(inputs), "--ledges=" + inputs + "/ledges.json"]])
 
@@ -143,7 +143,7 @@ class ReleaseDryRun(unittest.TestCase):
                 self.assertIn(row, manifest.STEP_CODE, (tag, row))
 
 
-STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8w", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
+STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8w", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
 STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
@@ -178,7 +178,7 @@ class Code(NamedTuple):
     entry: str = ""
     always: str = ""
 MODULES = %r
-RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub") for tag in %r if tag not in ("6m", "12")}
+RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub") for tag in %r if tag not in ("12",)}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",) if tag == "12" else (), always="a stub")) for tag in %r}
 def value(name):
     return [w.split("=", 1)[1] for w in sys.argv if w.startswith(name + "=")][0]
@@ -231,9 +231,9 @@ class StubRelease(unittest.TestCase):
         })
         for tag in STUB_TAGS:
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
-            if tag not in ("9", "12", "6m", "1", "1s", "8x"):
+            if tag not in ("9", "12", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
-        files["bake/ways/land_ways.py"] = "import sys\nsys.argv += ['--touch=' + w.split('=', 1)[1] for w in sys.argv if w.startswith('--out=')]\nfrom bake.stub import step\nstep('6w')\n"
+        files["bake/ways/land_ways.py"] = "from bake.stub import step\nstep('6w')\n"
         files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8w')\n"
         for name, text in files.items():
             path = os.path.join(self.project, name)
@@ -336,7 +336,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.scratch_left(), [])
         failed = self.failed(folder)
         self.assertEqual(failed["tag"], "8o")
-        self.assertEqual(failed["done"], ["2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8w", "8"])
+        self.assertEqual(failed["done"], ["2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8w", "8"])
         self.assertEqual(failed["argv"], ["--run", "--no-found", "--kept-record=" + os.path.join(self.tmp, "bake-kept")])
         self.assertEqual(set(failed["code"]), set(STUB_TAGS))
         self.assertIn("bake/ground_owners/ground_owners.py", failed["code"]["8o"])

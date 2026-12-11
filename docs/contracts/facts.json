@@ -1354,7 +1354,8 @@
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
      "allow": [
-      "src/runtime/ground/room_ground.gd"
+      "src/runtime/ground/room_ground.gd",
+      "bake/shared/plate_rim.py"
      ],
      "known": [
       "src/shared/map/height/plate_rim.gd"
@@ -1377,7 +1378,8 @@
      "pattern": "[\"'](footprint_off|opening_off|arrow_off)[\"']",
      "allow": [
       "bake/ways/way_records.py",
-      "src/shared/map/way_records.gd"
+      "src/shared/map/way_records.gd",
+      "bake/ways/way_encode.py"
      ],
      "known": [],
      "removed_by": "FIX.905 (a record's spot is in its room's own frame, its shape at the room's scale: Python lays a way's shape in plan only through bake/ways/way_records.py RoomFrame; the shell's unstretched cx + x0 deleted)"
@@ -1581,8 +1583,8 @@
    "id": "way.height",
    "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "4 ways (bake)",
-   "owner": "bake/ways/way_heights.gd:row_of",
-   "record": "ways.json.gz: floor_rise, reach, foot_by, reach_by (bake/steps/bake_ways.gd file_of and --seat=ground, bake/ways/way_records.py put_heights)",
+   "owner": "bake/ways/way_heights.py:row_of",
+   "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on stage 1's land; the seat on the final land, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
    "readers": [
     "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
@@ -1639,6 +1641,32 @@
    ],
    "drawn_check": "tests/stairs_smoke.gd (every drawn way on the real map: its built pieces reach from its recorded foot to its far end's foot)",
    "ticket": "FIX.795 one height per pair (FIX.1047, FIX.725)",
+   "state": "settled"
+  },
+  {
+   "id": "ground.drawn_relief",
+   "sees": "the height a room's ground is drawn at a point of its own frame from its ground record's relief and edge rows (ReliefHeight.drawn_height: the relief's lifts, banks, ways and hills, eased to its edge, on the relief's one-unit grid)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/relief_height.gd:drawn_height",
+   "record": "",
+   "readers": [
+    "src/shared/map/height/ground_height.gd",
+    "bake/layout/land_layout.py:drawn_floor"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/shared/relief_height.py",
+     "of": "src/shared/map/height/relief_height.gd",
+     "parity": "tests/test_relief_height.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/relief_height_smoke.gd",
+    "tests/test_relief_height.py"
+   ],
+   "drawn_check": "tests/relief_height_smoke.gd (the game's ReliefHeight.drawn_height, which draws the room's ground, on the shared rows of tests/fixtures/parity/relief_height.json taken from stage-1 ground records)",
+   "ticket": "FEAT.586",
    "state": "settled"
   },
   {

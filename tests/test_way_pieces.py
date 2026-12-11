@@ -16,9 +16,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared.store import Store  # noqa: E402
-from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
+from bake.ways import gate_pieces, seat_pieces, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
 
-WRITERS = {gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
+WRITERS = {way_pieces: way_pieces.KINDS, gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
 
 
 def face(room, frame, side, at):
@@ -43,7 +43,7 @@ def world():
         "2:west|8:east": {"key": "2:west|8:east", "drawer": "kit", "kind": "open",
                           "faces": {"a": face("2", "space:c", "west", [-0.5, 0.1]), "b": face("8", "space:c", "east", [0.5, 0.1])}},
     }
-    return {"schema": way_records.SCHEMA, "tool": "made up", "ends": ends, "sides": {"schema": 1, "rows": rows}}
+    return {"schema": way_records.SCHEMA, "tool": "bake/ways/land_ways.py", "ends": ends, "sides": {"rows": rows, "schema": way_records.SCHEMA}}
 
 
 SOCKETS = [{"space": "space:g", "enclosure": {"kind": "palisade", "gates": [{"room": "1"}]}}]
@@ -77,13 +77,12 @@ class Folder:
         tmp = tempfile.TemporaryDirectory()
         test.addCleanup(tmp.cleanup)
         self.dir = tmp.name
-        self.given = os.path.join(self.dir, "given.json.gz")
+        self.base = base or world()
         self.seated = os.path.join(self.dir, "seated.json.gz")
         self.world = os.path.join(self.dir, "world")
         os.makedirs(self.world)
-        for path, doc in ((self.given, base or world()), (self.seated, SEAT_DOC)):
-            with gzip.open(path, "wt", encoding="utf-8") as handle:
-                json.dump(doc, handle)
+        with gzip.open(self.seated, "wt", encoding="utf-8") as handle:
+            json.dump(SEAT_DOC, handle)
         with open(os.path.join(self.world, "surface.json"), "w", encoding="utf-8") as handle:
             json.dump({"sockets": {"list": SOCKETS}}, handle)
         self.store = Store(os.path.join(self.dir, "pieces.sqlite"))
@@ -91,11 +90,13 @@ class Folder:
 
     def bake(self, answers=ANSWERS, seated=SEATED, widths=WIDTHS, crossings=CROSSINGS):
         moved = {}
-        gate_pieces.step(self.store, self.world, self.given, say=lambda _m: None)
+        with self.store.tx() as tx:
+            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]))
+        gate_pieces.step(self.store, self.world, None, say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
             shell_pieces.put(tx, seated, widths, crossings)
-        seat_pieces.step(self.store, self.given, self.seated, say=lambda _m: None)
+        seat_pieces.step(self.store, self.seated, say=lambda _m: None)
         return moved
 
     def journal(self):
@@ -124,7 +125,7 @@ class Pieces(unittest.TestCase):
     def test_the_export_equals_the_old_assembly(self):
         folder = Folder(self)
         folder.bake()
-        out = way_export.export(folder.store, folder.given, way_records.path_in(folder.world), say=lambda _m: None)
+        out = way_export.export(folder.store, None, way_records.path_in(folder.world), say=lambda _m: None)
         with gzip.open(out, "rt", encoding="utf-8") as handle:
             self.assertEqual(handle.read(), old_assembly(world()))
 

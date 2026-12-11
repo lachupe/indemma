@@ -458,13 +458,20 @@ def walled(doc, answers):
     return n
 
 
-def source(given=None):
-    """The way bake's records a world folder takes in: `given` (bake_ways.gd's file), else data/world's (a trial with no --ways); None
-    where there are neither."""
-    if given:
-        return given
+def last_world():
     last = path_in(os.path.join(PROJECT, "data", "world"))
     return last if os.path.exists(last) else None
+
+
+def base(given=None, tx=None):
+    if given:
+        return plain(read(given))
+    from bake.ways import way_pieces
+    doc = way_pieces.doc(tx, SCHEMA) if tx is not None else None
+    if doc is not None:
+        return doc
+    last = last_world()
+    return plain(read(last)) if last else None
 
 
 def layers():
@@ -473,13 +480,10 @@ def layers():
 
 
 def taken(given=None, store=None, through=None):
-    path = source(given)
-    if path is None:
-        return None
-    doc = plain(read(path))
-    if store is None:
+    tx = store.reader() if store is not None else None
+    doc = base(given, tx)
+    if doc is None or tx is None:
         return doc
-    tx = store.reader()
     for name, module in layers():
         module.lay(doc, tx)
         if name == through:

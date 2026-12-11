@@ -37,13 +37,12 @@ def main(argv=None):
                                      "layer of pieces laid over them (bake/ways/way_records.py taken()).")
     parser.add_argument("what", choices=["export"])
     parser.add_argument("--world", required=True)
-    parser.add_argument("--ways", default=None, help="the way bake's records (release step 6m)")
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        done = export(store, a.ways, way_records.path_in(a.world))
+        done = export(store, None, way_records.path_in(a.world))
     finally:
         store.close()
     return 0 if done else 1

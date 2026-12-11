@@ -9,8 +9,8 @@ A separate step after the sides. It reads the finished bake (edges.json.gz) and 
 """
 
 
-def in_bake(out, map_path, say=print, given=None):
+def in_bake(out, map_path, say=print, ways_store=None):
     """The release bake's step (tools/world_bake.py, after the planes stage): bake/cave_shell/step.py in_bake(). Imported here, not at the package's
     top, so that importing the package imports no shell module."""
     from bake.cave_shell import step
-    step.in_bake(out, map_path, say, given)
+    step.in_bake(out, map_path, say, ways_store)

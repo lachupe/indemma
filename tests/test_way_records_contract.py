@@ -74,6 +74,12 @@ class OnePlacer(unittest.TestCase):
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/ways/way_records.py read the records (by NAME, path_in())")
 
+    def test_the_records_are_refused_and_put_in_python_only(self):
+        gone = re.compile(r"\b(refused_ends|unfitted|unfit_ceiling|way_plate_ratchet)\b|\.ways\.json\.gz")
+        self.assertEqual(hits("bake", ".gd", gone) + hits("tools", ".gd", gone) + hits("src", ".gd", gone), [])
+        handed = re.compile(r"\.ways\.json\.gz|--ways=|\b6m\b")
+        self.assertEqual(hits("bake", ".sh", handed) + hits("bake", ".py", re.compile(r"\.ways\.json\.gz|add_argument\(\"--ways\""), ("bake/tools/room_facts_fixture.py",)), [])
+
     def test_the_python_placement_lives_in_the_ways_step(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
                             r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over|crossed_rooms|"
@@ -155,19 +161,19 @@ class Records(unittest.TestCase):
         import gzip
         import tempfile
         from bake.shared.store import Store
-        from bake.ways import seat_pieces, way_export
+        from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        given = os.path.join(folder.name, "given.json.gz")
-        for path, doc in ((given, {"schema": way_records.SCHEMA, "ends": ends, "sides": {"rows": {"a|b": {"drawer": "kit"}}}}),
-                          (os.path.join(folder.name, "seated.json.gz"), {"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}})):
-            with gzip.open(path, "wt", encoding="utf-8") as handle:
-                json.dump(doc, handle)
+        seated_path = os.path.join(folder.name, "seated.json.gz")
+        with gzip.open(seated_path, "wt", encoding="utf-8") as handle:
+            json.dump({"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}}, handle)
         store = Store(os.path.join(folder.name, "pieces.sqlite"))
         self.addCleanup(store.close)
+        with store.tx() as tx:
+            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}})
         said = []
-        count = seat_pieces.step(store, given, os.path.join(folder.name, "seated.json.gz"), said.append)
-        out = way_export.export(store, given, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
+        count = seat_pieces.step(store, seated_path, said.append)
+        out = way_export.export(store, None, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
         return way_records.read(out), count, said, out
 
     def test_the_ground_ends_seated_on_the_final_land_replace_only_theirs(self):
@@ -179,7 +185,7 @@ class Records(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertEqual(doc["ends"]["1"]["up"], seated["1"]["up"])
         self.assertEqual(doc["ends"]["1"]["down"], cave)
-        self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}})
+        self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}, "schema": way_records.SCHEMA})
         self.assertTrue(said[0].startswith("way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"))
         from bake.shared import godot_variant
         self.assertTrue(godot_variant.twin_holds(out))

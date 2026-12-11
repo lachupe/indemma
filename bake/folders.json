@@ -692,12 +692,14 @@
     "bake.ways.ground_placed",
     "bake.ways.ground_plan",
     "bake.ways.ledge_course",
-    "bake.ways.vec32"
+    "bake.ways.vec32",
+    "bake.ways.way_pieces"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
+    "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one"
    },
@@ -709,7 +711,13 @@
     },
     "way_land": {
      "python": [
-      "bake.ways.land_ways"
+      "bake.ways.land_ways",
+      "bake.ways.placed_ways",
+      "bake.ways.ground_placed",
+      "bake.ways.way_heights",
+      "bake.ways.way_refusals",
+      "bake.ways.way_pieces",
+      "bake.ways.way_records"
      ]
     },
     "way_seat": {
@@ -724,7 +732,10 @@
      "code": "way_export"
     },
     "way_land": {
-     "code": "way_land"
+     "code": "way_land",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "way_seat": {
      "code": "way_seat"

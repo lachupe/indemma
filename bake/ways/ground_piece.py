@@ -3,7 +3,7 @@ a face climbed by a ladder or a ledge, a slope walked as a path or steps; an arr
 from __future__ import annotations
 
 from bake.room_rules.room_facts import words as room_words
-from bake.shared import way_shape as ws
+from bake.shared import grid, way_shape as ws
 from bake.ways import ground_faces as gf
 
 HAND_PIECES = {"stairs": "steps", "winding": "steps", "slope": "path", "climb": "ladder", "ladder": "ladder", "rope": "rope",
@@ -12,7 +12,7 @@ SHEER_GRADE = 2.4
 
 
 def stair_most():
-    return ws.LEVEL_HEIGHT * ws.number("stair_most_storeys")
+    return grid.LEVEL_HEIGHT * ws.number("stair_most_storeys")
 
 
 def _said(key, text):

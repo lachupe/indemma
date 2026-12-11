@@ -1,6 +1,6 @@
 """The cave shell's bake step: every place of the waves (data/cave_shell_waves.json) into one file, cave_shell.bin, in a bake folder.
 
-    python3 -m bake.cave_shell.step --out=DIR [--frames=LIST.json] [--edges=...] [--map=...] [--ways=...]
+    python3 -m bake.cave_shell.step --out=DIR [--frames=LIST.json] [--edges=...] [--map=...]
 
 The file: a tile store (bake/tiles/pack.py write_store()), read by TileStore.
 """
@@ -53,7 +53,7 @@ def wave_frames(path=WAVES, table=None):
     return list(dict.fromkeys(out))
 
 
-def in_bake(out, map_path, say=print, given=None, ways_store=None):
+def in_bake(out, map_path, say=print, ways_store=None):
     if not os.path.exists(os.path.join(out, "edges.json.gz")):
         return
     import subprocess
@@ -61,7 +61,7 @@ def in_bake(out, map_path, say=print, given=None, ways_store=None):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"),
-                                              *(["--map", map_path] if map_path else []), *(["--ways", given] if given else []), *(["--ways-store", ways_store] if ways_store else [])), cwd=root, env=env, capture_output=True, text=True)
+                                              *(["--map", map_path] if map_path else []), *(["--ways-store", ways_store] if ways_store else [])), cwd=root, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
     say("  cave shell: " + done.stdout.strip().splitlines()[-1])
@@ -503,7 +503,6 @@ if __name__ == "__main__":
     ap.add_argument("--frames", help="a JSON file listing the frames to bake, instead of the waves' (data/cave_shell_waves.json)")
     ap.add_argument("--edges", help="the edge table (default: data/world/edges.json.gz)")
     ap.add_argument("--map", help="the map (default: the bake's)")
-    ap.add_argument("--ways", help="the way bake's records the world folder takes in (bake/ways/way_records.py source(); default: data/world's)")
     ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")
     ap.add_argument("--split-rooms", type=int, help="bake a frame of at least this many rooms a storey and a hidden way at a time "
@@ -511,5 +510,5 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if args.split_rooms is not None:
         SPLIT_ROOMS = args.split_rooms
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways, args.ways_store))
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, None, args.ways_store))
     sys.exit(0)
