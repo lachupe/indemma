@@ -1,7 +1,7 @@
 ---
 id: "FIX.1086"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -41,3 +41,6 @@ Implemented: nothing
 Validation: red on origin/main fc4dbcdaed (FIX.986 worker)
 Next action: find the control added since c2082352e2 without a tooltip and give it one
 Blockers / unverified: none
+
+Fixed 2026-12-11 (bug fixes session, on fix/986-codex): DoorRow's Which button steps to the next door but had no tooltip
+(its key hint is metadata, not a tooltip); it now names itself with NEXT_NOTE. tooltips_smoke: 49 unnamed, ceiling 49.
