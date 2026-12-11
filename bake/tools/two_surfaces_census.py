@@ -38,7 +38,7 @@ from bake.side_pieces import frame_land as fl
 from bake.side_pieces import shell_rock
 from bake.shared.land_codecs import DECK_THICKNESS
 from bake.shared.surface_rank import LAND_UNDER
-from bake.shared.surface_recipe import BRIDGE_HALF
+from bake.shared import way_shape
 from bake.shared.paths import ROOT
 from bake.shared.world_io import WorldFolder, runs_labels
 
@@ -176,10 +176,10 @@ def min_gap_faces(fa, fb):
 
 # --- the world --------------------------------------------------------------------------------------------------------------------
 def plate_rect(p):
-    """A kind plate's footprint (x0, y0, x1, y1) cells: a bridge's strip (a cell along its span, BRIDGE_HALF units across), else its `part`."""
+    """A kind plate's footprint (x0, y0, x1, y1) cells: a bridge's strip (a cell along its span, the deck's half width across), else its `part`."""
     cx, cy = p["c"]
     if p.get("kind") == "bridge":
-        along = 0.5, BRIDGE_HALF / GRID
+        along = 0.5, way_shape.deck_half() / GRID
         hx, hy = along if p.get("along") == "x" else (along[1], along[0])
     else:
         pw, ph = (p.get("part") or (16.0, 16.0))[:2]

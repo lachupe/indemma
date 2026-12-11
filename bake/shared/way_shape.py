@@ -25,3 +25,7 @@ def built_spaces(project=PROJECT):
 
 def number(name, project=PROJECT):
     return float(table(project)["numbers"][name])
+
+
+def deck_half(project=PROJECT):
+    return number("deck_width", project) / 2.0

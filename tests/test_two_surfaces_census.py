@@ -91,7 +91,7 @@ class Footprints(unittest.TestCase):
     def test_a_bridge_is_a_strip_along_its_span(self):
         x0, y0, x1, y1 = T.plate_rect({"kind": "bridge", "c": [10.0, 5.0], "along": "x"})
         self.assertAlmostEqual(x1 - x0, 1.0)
-        self.assertAlmostEqual(y1 - y0, 2 * T.BRIDGE_HALF / T.GRID)
+        self.assertAlmostEqual(y1 - y0, 2 * T.way_shape.deck_half() / T.GRID)
 
     def test_a_plate_takes_its_part(self):
         x0, y0, x1, y1 = T.plate_rect({"kind": "built", "c": [0.0, 0.0], "part": [8.0, 16.0]})

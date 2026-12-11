@@ -419,10 +419,16 @@
    },
    "rows": {
     "land": {
-     "code": "world"
+     "code": "world",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "solve_regions": {
-     "code": "world"
+     "code": "world",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     }
    },
    "entry": [
@@ -497,7 +503,10 @@
      ]
     },
     "surface": {
-     "code": "world"
+     "code": "world",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     }
    },
    "entry": [
@@ -627,7 +636,10 @@
    },
    "rows": {
     "planes": {
-     "code": "planes"
+     "code": "planes",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     }
    },
    "entry": [
@@ -754,6 +766,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_first": {
@@ -762,6 +777,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_plan": {
@@ -770,6 +788,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_laid": {
@@ -778,6 +799,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_models": {
@@ -786,6 +810,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "frame_land": {
@@ -794,6 +821,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "frame_land_view": {
@@ -802,6 +832,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "frame_storeys": {
@@ -810,6 +843,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "frame_storeys_view": {
@@ -818,6 +854,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_census": {
@@ -826,6 +865,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "side_census_view": {
@@ -834,6 +876,9 @@
      ],
      "callers": [
       "world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     }
    }
@@ -858,6 +903,9 @@
     "paint": {
      "python": [
       "bake.paint.paint_stage"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     }
    }

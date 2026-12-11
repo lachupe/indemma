@@ -72,5 +72,5 @@ table parsed once per stage; a tile's commit finds each room's mates by lookups 
 the pool; the sea mask built from runs of water; no memo on the across lookup. Merged: perf/code-ran-memo. Rule tests: each split
 pass equals the one-by-one pass on made-up land, also checked; the mouths and the ways read their unchanged pieces back. Gate: failed
 only on the base's known reds (elven_roof_smoke, test_way_sides_carried). Before: release stage 1, 374 s at 1.3 cores. After: still
-to measure. The replay (storage/tmp/perf77/replays.sh base-cold br-cold br-check base-warm br-warm) waits for a time with no package
+to measure. The replay (the perf77 kit's replays.sh in the storage scratch: base-cold br-cold br-check base-warm br-warm) waits for a time with no package
 running; it gives the before/after and the byte check against the base.

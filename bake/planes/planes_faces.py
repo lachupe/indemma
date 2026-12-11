@@ -37,7 +37,7 @@ import time
 
 import numpy as np
 
-from bake.shared import exit_rule, way_shape  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake.planes import abrupt_face, canyon_planes
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -153,7 +153,6 @@ def load_rock_edges(path):
     return {str(r["room"]): {"sheer": r.get("sheer", ""), "gentle": r.get("gentle", "")} for r in rows
             if isinstance(r, dict) and r.get("room") and hand_layers.provenance_ok(r)}
 ABUT_UNDER = 2.2
-ABUT_HALF = way_shape.number("deck_width") / 2.0
 
 
 def decks_continue(rect_a, rect_b, tol=1e-6):

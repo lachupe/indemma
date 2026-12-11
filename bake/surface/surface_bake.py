@@ -33,7 +33,7 @@ from bake.shared.common import CpuLaps, log, durations_line  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402,F401
 from bake.shared.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
-from bake.shared.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
+from bake.shared.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
                                  FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, G, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS,
                                  G_CLIMB, G_WALK, HALF, MARSH_WORDS, MOB_RING, OVERLAP_CELLS, PLATE_CLEAR,
