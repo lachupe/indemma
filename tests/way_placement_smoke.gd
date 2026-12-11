@@ -22,6 +22,7 @@ func run() -> void:
 	WayRules.use_rules(true)
 	synthetic_checks()
 	well_checks()
+	plate_checks()
 	WayRules.use_rules(false)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -333,20 +334,32 @@ static func rect_gap(a: Rect2, b: Rect2) -> float:
 	return Vector2(dx, dz).length()
 
 
-const HOLE_SAMPLE: float = 0.25
+func plate_checks() -> void:
+	var radii: Array = []
+	radii.resize(PlateRim.BEARINGS)
+	radii.fill(3.55)
+	var plate: Dictionary = PlateRim.plate_from({"rim": radii, "c": [0.0, -2.0 / Grid.SIZE]}, Vector2.ZERO)
+	var hole: Dictionary = {"at": [0.0, 3.0], "way": "hole", "size": [1.7, 1.55], "facing": 180.0}
+	var north := Vector2(0.0, 0.05)
+	check(PlateRim.opening_on(plate, WayRules.opening_outline(hole, north)) and not WayRules.clear_at(hole, north),
+		"The plate can hold a north opening that overlaps a standing spot")
+	var fitted: Dictionary = WayRules.fit_on(plate, hole)
+	var point: Vector3 = WayShape.point(fitted)
+	check(point.z > 0.0 and WayRules.clear_at(fitted, Vector2(point.x, -point.z)) and not plate_holds_north(plate, fitted),
+		"A clear opening in the south wins when the northern fits overlap standing spots")
+	radii.fill(6.0)
+	var wide: Dictionary = PlateRim.plate_from({"rim": radii, "c": [0.0, -2.0 / Grid.SIZE]}, Vector2.ZERO)
+	check(plate_holds_north(wide, fitted), "The north slot rule still catches a south opening when the plate can hold a clear north opening")
+
 func plate_holds_north(plate: Dictionary, anchor: Dictionary) -> bool:
 	if plate.is_empty():
 		return true
-	var half: float = Grid.SIZE * 0.5
-	var east: float = -half
-	while east <= half:
-		var north: float = 0.0
-		while north <= half:
-			if PlateRim.opening_on(plate, WayRules.opening_outline(anchor, Vector2(east, north))):
-				return true
-			north += HOLE_SAMPLE
-		east += HOLE_SAMPLE
-	return false
+	var point: Vector3 = WayShape.point(anchor)
+	var spot := Vector2(point.x, -point.z)
+	var outline: Rect2 = WayRules.opening_outline(anchor, spot)
+	var room: float = WayRules.opening_search_radius(plate, outline, spot)
+	var people: Dictionary = anchor if WayRules.clear_at(anchor, spot) else {}
+	return room >= 0.0 and WayRules.nearest_opening(plate, outline, spot, room, 1.0, people) != null
 
 func map_checks() -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
@@ -410,7 +423,7 @@ func map_checks() -> void:
 					var piece: Rect2 = WayRules.piece_rect(layout, id, direction, anchor)
 					if not layout.rect_of(far).grow(WayRules.ENCLOSE_SLACK).encloses(piece):
 						outside_above.append("%s up to %s: %s" % [id, far, anchor["at"]])
-				elif direction == "down" and not plate_holds_north(PlateRim.plate_of(layout, id), anchor):
+				elif direction == "down" and bool(anchor.get("fit_plate", false)) and not plate_holds_north(PlateRim.plate_of(layout, id), anchor):
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
@@ -441,7 +454,7 @@ func map_checks() -> void:
 	check(outside_above.is_empty(), "A default way up in the south half stands under the room it leads to: %s" % [outside_above.slice(0, 8)])
 	check(south.is_empty(), "Default ways subject to the north slot rule stand in the north half: %s" % [south.slice(0, 8)])
 	if not plate_south.is_empty():
-		print("WARNING: %d way(s) down in the south half on a plate that holds the opening nowhere in its north half: %s" % [
+		print("WARNING: %d way(s) down in the south half where the plate has no north opening with the same standing clearance: %s" % [
 			plate_south.size(), plate_south])
 	border_checks(catalogue, overlay)
 	app.queue_free()

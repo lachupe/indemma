@@ -61,17 +61,30 @@ both worlds.
 
 ## Handoff / resume
 
-Updated: 2026-12-11 CET
+Updated 2026-12-11. Round one is `e7a094d1b9`, tested after merge `0322a09ad0`. The gate passed and the named map smoke
+still reported the north-slot assertion for `111350:down` and `6056:down`. Round two is uncommitted on `fix/1042-codex`.
 
-Commit: dirty `tests/way_placement_smoke.gd` and this record on `fix/1042-codex` at 6013cddf92. Git refused the read-only
-worktree index. Target main ae23a26843 already includes 911b2e00e9.
+The `way.vertical` owner is `bake/steps/bake_ways.gd`, which uses `WayRules` for placement. `RoomAnchors.placed_ways()`
+reads `WayRecords.ends()`, whose decoder takes `at` from the row and decodes `arrive_off` separately. The baked `at` is
+`[east, north]`, so `-1.70` and `-1.31` are already south. `WayShape.point()` negates north into Godot Z, which gives
+footprint centers at Z `+1.70` and `+1.31`. The smoke's hemisphere measurement agrees with the bake.
 
-Implemented: shared-plan linked ends, south-half footprint checked against the room above, and ground ways checked through
-the game reader. The made-up south landing exercises unequal room rectangles. A failed map load now reports its error before
-the geometry checks start.
+Both ends have `plate_fit=moved`. Their plates can fit openings in the north half, but those spots overlap the room's
+standing spots. The recorded south openings fit their plates and leave the standing spots clear. When moving a way to fit
+its plate, `WayRules._fit_on()` searches both halves for a clear opening before allowing overlap (716a4bd0b3). The smoke's
+coarse grid scan only checked the plate rim and treated the occupied north positions as eligible.
 
-Validation: Python column and way-record contract tests, GDScript lint, and task-index check. The map smoke and gate await
-the user's run. The smoke stays parked for named runs.
+The smoke now calls the owner's opening search with the clearance of the recorded footprint. A plate-fitted south end
+still fails when a north opening can provide at least that much clearance. The plate-fit assertion still checks where
+the end actually stands. `WayRules.opening_search_radius()` exposes the radius calculation used by the bake. A synthetic
+plate exercises the preference for a clear south opening, and a wider plate proves that a clear north alternative is caught.
 
-Next action: verify on the integrated main rules with the matching baked world. The final commit requires the
-`Fixes: FIX.1042` and `Co-Authored-By: Codex <noreply@openai.com>` trailers in that order.
+The baked-data audit reproduced the original two failures and found no north candidate meeting the clearance requirement
+for any of the 29 default down ends in the south half. The Python way-record, column, support, cave-shell, census and
+ownership tests passed, as did GDScript lint against its baseline. Godot verification remains pending. With the same
+map seed and baked world as the failing run, run the parked smoke by name. It should pass both the synthetic plate
+checks and the map's north-slot assertion.
+
+```sh
+MUME_WORLD_FINE="$BAKE_DIR" ./run.sh --headless --script tests/way_placement_smoke.gd -- --map="$MAP_SEED"
+```
