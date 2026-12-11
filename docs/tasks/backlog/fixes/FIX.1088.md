@@ -1,14 +1,13 @@
 ---
 id: "FIX.1088"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/1088-codex"
-stage_note: "Python and lint passed. Named Godot smoke pending."
+landed: "737224877801 2026-12-11"
+proven: "029e8c91f8ff 2026-12-11 variance_smoke"
 ---
 
 # FIX.1088 — variance_smoke measures an unbaked map: it loads the map and layers by hand, so no baked looks or grounds; opened as the game opens it, 9 checks go red
