@@ -15,7 +15,7 @@ Found 2026-12-11 by the Reminder processor session (asked by the Coordinator), r
 tests/under_bridge_smoke.gd is red on the current bake. It was green in main's map record at 9e61949508 (before pkg25), so
 pkg25 (its code or its bake) made it red.
 
-Failing checks (verbatim, <storage>/tmp/ub-main-0803.log):
+Failing checks (verbatim, the storage folder's ub-main-0803.log under tmp):
 
 - `SCRIPT ERROR: Invalid access to property or key 'reach' on a base object of type 'Dictionary'` at reach_of
   (src/shared/map/way_shape.gd:65).
@@ -46,8 +46,21 @@ with a package bake.
 
 ## Handoff / resume
 
-Updated: 2026-12-11 CET (Bug Fixes)
-Commit: none (ticket only)
-Implemented: nothing.
-Next action: find which pkg25 change dropped the bridge's bank branch for these ends.
-Blockers / unverified: none.
+Updated: 2026-12-11 CET (Bug Fixes worker)
+Commit: 911b2e00e9 (fix and rule tests) on fix/bridge-way-reach; this ticket update on top.
+Implemented: cause is ad9f0d80e3 (FIX.1032, pkg25): WayRules.stacked() took a room of the same frame and storey whose rectangle
+overlaps and whose floor is a level up or down as the room above. LayoutLand.place_under_bridges() seats a river in its bridge's
+cell a level under the deck, so every bridge pair became stacked: placed_own() skipped the deck branch, the river's way up went to a
+corner and the deck's way down linked to its column as an arrow (no beside_deck; no reach, as WayHeights.drawn() gives arrows none:
+the record was self-consistent, the reader's contract is right). Fix: stacked() is false for a deck pair (deck_pair()), and
+placed_own() reads deck_pair() without the `"" if over` guard. Fact way.vertical (bake/steps/bake_ways.gd).
+Tests: tests/way_piece_rooms_smoke.gd deck_over_river() (made-up river under its deck; red before, green after);
+tests/test_way_records_contract.py StoredEnds (whole ways file: every drawn end carries reach and foot_by, every linked end names its
+column). under_bridge_smoke run on the live rules (a scratch copy of data/world without the way records): before the fix the same
+three reds as main; after it every ways check passes. quick_gate PASSED at 911b2e00e9, new_reds [] and bake_reds [], needs a bake
+(ways and the stages after it).
+Next action: land with a package bake; then under_bridge_smoke by name on that bake.
+Blockers / unverified: under_bridge_smoke's "parapet left open by the landing" check reads the view's anchors from the records, so it
+was not green on the records-less copy; it needs the package bake. Seen, not fixed (ticket candidate): room_ceiling.gd reads
+WayShape.top_of() of any exit:up, arrows included (7 up arrow ends with no reach on main's bake), and WayShape.hatch() reads reach for
+any up end.
