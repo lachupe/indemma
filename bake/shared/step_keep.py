@@ -141,7 +141,8 @@ def holds(step, key, work, project=None):
 
 
 def bring(step, names, work, project=None):
-    """Put the files `names` of the step's copy (held(): its sums checked) into `work`, as the step made them."""
+    """Put the files `names` of the step's copy (held(): its sums checked) into `work`, as the step made them. A plain copy: each file's
+    modification time is the copy's, never the kept one's, so the folder's note (bake/step_run.py state()) sees it as written now."""
     _copy(sorted(names), os.path.join(folder(step, project), FILES), work)
 
 

@@ -523,9 +523,27 @@ class Resumes(Release):
         self.ordered("a", "b", "m", "c")
         self.steps("a", fails="c")
         self.assertEqual(self.text(self.work, "a.txt"), "ONE~")
+        made = step_run.begun(self.work)["files"]["b"]["inputs/a.txt"]
         self.edit("b", 'text + "!"', 'text + "!!"')
         self.assertEqual(self.resume("b"), (["b", "m", "c"], []))
         self.assertEqual(self.texts("a.txt", "b.txt"), ("ONE~", "ONE!!"))
+        back = step_run.begun(self.work)["files"]["b"]["inputs/a.txt"]
+        self.assertEqual(back[0], made[0])
+        self.assertGreater(back[1], made[1], "the copy brought back is noted with its own time, not the kept file's")
+
+    def test_a_second_resume_rewinds_to_its_own_start_and_no_further(self):
+        self.ordered("a", "b", "t", "c")
+        self.assertEqual(self.steps("a", fails="b"), (["a"], []))
+        self.assertEqual(self.resume(fails="t"), (["b"], []))
+        after_b = step_run.state(self.work)
+        self.write(os.path.join(self.work, "inputs"), "t.txt", "half")
+        self.assertEqual(release_resume.check(self.work, "", self.map, []), ("t", None))
+        plan = release_resume.rewound(self.work, "t")
+        self.assertEqual((plan["remove"], plan["back"]), (["inputs/t.txt"], {}))
+        self.assertEqual(self.resume(fails="c"), (["t"], []))
+        self.assertEqual({rel: stamp for rel, stamp in step_run.state(self.work)[0].items() if rel != "inputs/t.txt"}, after_b[0])
+        self.assertEqual(self.resume(), (["c"], []))
+        self.assertEqual(self.texts("a.txt", "b.txt", "t.txt", "c.txt"), ("ONE", "ONE!", "one#", "twoone"))
 
     def test_a_file_changed_in_place_with_no_kept_copy_of_its_maker_starts_at_the_maker(self):
         self.ordered("a", "b", "m", "c")
@@ -542,6 +560,8 @@ class Resumes(Release):
         os.remove(os.path.join(self.work, step_run.BEGUN))
         start, why = self.resume()
         self.assertIn(step_run.BEGUN, why)
+        self.assertIn("run the bake anew", why)
+        self.assertEqual(self.text(self.work, "b.txt"), "ONE!")
 
     def test_a_finished_step_with_no_record_of_its_own_runs_again_when_a_step_before_it_changed_what_it_reads(self):
         recipe.RELEASE_STEPS["b"] = recipe.Code(python=(self.modules["b"],))

@@ -156,7 +156,10 @@ def _recorded(row, code, work, reader):
 
 
 def state(work):
-    """({file: [size, mtime_ns]}, [folder]) of the work folder, relative, but the release's own notes (step_keep.notes())."""
+    """({file: [size, mtime_ns]}, [folder]) of the work folder, relative, but the release's own notes (step_keep.notes()). A file is judged by
+    its size and its modification time, never its bytes: a resume's rewind (bake/release_resume.py rewound()) takes a file whose two are as a
+    step's start noted them for the file that step found. Every write gives a new time, a copy brought back from a kept copy too
+    (step_keep.bring(), restore(): a plain copy, its time the copy's), and the step that starts next notes it."""
     files, folders = {}, []
     for base, dirs, names in os.walk(work):
         dirs.sort()
