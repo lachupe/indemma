@@ -170,7 +170,7 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 			return {"leaf": "branches" if branches else "thicket"}
 		"cloth":
 			by["leaf"] = "a hanging over the gap (look cloth)"
-			return {"leaf": "cloth"}
+			return {"leaf": "cloth", "model": str(facts.get("model", ""))}
 		"barred":
 			by["leaf"] = "a door of bars (look barred)"
 			return {"leaf": "iron_gate"}

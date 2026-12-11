@@ -339,8 +339,8 @@ class WhatTheDrawerNeedsOfALeaf(MadeUpSides):
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.assertEqual(self.leaf(leaf="inlay")["per_face"], {"a": {"pictured": False}, "b": {"pictured": True}})
 
-    def test_a_slab_or_furniture_with_a_model_is_carved_as_it(self):
-        for kind in ("slab", "furniture"):
+    def test_a_slab_furniture_or_hanging_with_a_model_is_carved_as_it(self):
+        for kind in ("slab", "furniture", "cloth"):
             self.assertEqual(self.leaf(leaf=kind, model="res://assets/doors/x.glb", named="statue")["carved"], {"file": "res://assets/doors/x.glb", "named": "statue"})
         self.assertNotIn("carved", self.leaf(leaf="plank", model="res://assets/doors/x.glb"))
         self.assertNotIn("carved", self.leaf(leaf="slab"))

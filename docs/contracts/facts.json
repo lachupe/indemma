@@ -1331,6 +1331,54 @@
    "state": "settled"
   },
   {
+   "id": "door.model",
+   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\")",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:door_model",
+   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`)",
+   "readers": [
+    "bake/edges/door_look.py:of",
+    "bake/edges/way_sides.py:leaf_details",
+    "src/runtime/rooms/way_looks/way_looks.gd:build"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/edge_ways.gd:_door_model",
+     "of": "bake/edges/doors.py:door_model",
+     "parity": "tools/edges_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py",
+    "tests/test_edges_door_look.py",
+    "tests/test_gems.py"
+   ],
+   "drawn_check": "tests/doors_smoke.gd check_door_model() (the statuary model over its slab from both rooms) and check_hanging_model() (a door named curtain hangs as its model, not a woven sheet)",
+   "ticket": "MAPEDIT.1429",
+   "state": "settled"
+  },
+  {
+   "id": "gem.floor_ground",
+   "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:level_boxes",
+   "record": "data/world/cave_shell.bin (the shell's floor)",
+   "readers": [
+    "bake/cave_shell/rooms.py:floor_models",
+    "bake/cave_shell/mesh.py:way_floors",
+    "bake/cave_shell/mesh.py:stands_flat"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_a_floor_model_stands_on_its_rooms_floor_nowhere_under_the_drawn_ground (the shell's drawn ground, mesh.floor_field(), over every floor model's footprint at most FLOOR_OVER over its room's floor)",
+   "ticket": "MAPEDIT.1434",
+   "state": "settled"
+  },
+  {
    "id": "door.state_key",
    "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
    "stage": "6 game",

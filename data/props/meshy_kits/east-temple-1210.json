@@ -39,7 +39,7 @@
     "2": {
       "target": [
         {
-          "none": "placed through gem row to add: 5617 west wall"
+          "none": "the leaf of the curtain doors (data/door_models.json curtain, drape): 5617 west, MAPEDIT.1429; never a floor gem"
         }
       ],
       "name": "Temple_Dark_Curtain",

@@ -118,6 +118,36 @@ class Rules(unittest.TestCase):
         self.assertGreaterEqual(float(H[F < 0].min()), mesh.FLOOR_OVER - 1e-6)
         self.assertGreater(float(H[F < 0].max()), 0.2)
 
+    def test_a_floor_model_stands_on_its_rooms_floor_nowhere_under_the_drawn_ground(self):
+        from dataclasses import replace
+        for p in (place([room(1, 10, 10)]), place([replace(room(1, 10, 10), floor=1.5), room(2, 11, 10)], [("1", "2")])):
+            r = p.rooms["1"]
+            (cx, cy), (hx, hy) = r.centre, r.half
+            p.floor_models = [("1", (x - 1.2, y - 0.8, x + 1.2, y + 0.8)) for x, y in
+                              ((cx - hx + 2.0, cy - hy + 2.0), (cx + hx - 2.5, cy), (cx, cy + hy - 1.5))]
+            f = StoreyField(p, 0)
+            for _k, (x0, y0, x1, y1) in p.floor_models:
+                X, Y = np.meshgrid(np.linspace(x0, x1, 13), np.linspace(y0, y1, 9))
+                ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
+                self.assertLessEqual(float(ground.max()), mesh.FLOOR_OVER + 1e-6, (len(p.rooms), x0, y0))
+
+    def test_the_floor_models_are_the_gems_drawn_on_a_shell_rooms_floor_where_their_row_stands_them(self):
+        from unittest import mock
+        from bake.inputs import hand_layers
+        from bake.sockets import socket_bed
+        rooms = {"1": room(1, 10, 10), "2": room(2, 11, 10, owner="built")}
+        names = {"1": {"server": "11", "exits": [], "hidden": []}, "2": {"server": "12", "exits": [], "hidden": []}}
+        gem = {"socket": "floor", "gem": "object_model", "piece": "plate", "cells": [1, 1], "turn": 90, "scale": 1.0}
+        gems = [dict(gem, id="on-shell", rooms={"mume:11": "on"}, at=[-3.0, 2.0]), dict(gem, id="on-built", rooms={"mume:12": "on"}, at=[0.0, 0.0])]
+        with mock.patch.object(hand_layers, "gems", lambda: gems), \
+                mock.patch.object(socket_bed, "gem_pieces", lambda: {"plate": {"size": [4.0, 2.0], "floor": 0.0, "sink": 0.0}}):
+            got = R.floor_models(rooms, names)
+        self.assertEqual([k for k, _box in got], ["1"])
+        (x0, y0, x1, y1), (cx, cy) = got[0][1], rooms["1"].centre
+        self.assertAlmostEqual((x0 + x1) / 2.0, cx - 3.0)
+        self.assertAlmostEqual((y0 + y1) / 2.0, cy + 2.0)
+        self.assertGreater(y1 - y0, x1 - x0)
+
     def test_a_vast_place_has_its_heart_in_the_hollow_past_its_rooms(self):
         p = place([room(1, 10, 10, hall="h", reach={"e": 80.0, "s": 80.0})])
         f = StoreyField(p, 0)
