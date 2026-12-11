@@ -140,6 +140,7 @@ func course_draw() -> CourseDraw:
 	var draw := CourseDraw.new()
 	draw.catalogue = catalogue
 	draw.pieces = sides
+	draw.follow_origin(Vector3i.ZERO)
 	return draw
 
 func course_pieces(draw: CourseDraw, posed: Dictionary) -> Array[Dictionary]:
@@ -354,7 +355,7 @@ func hedge_cover(middle: float, edge: float, pieces: Array[Dictionary]) -> Dicti
 		var mesh: Mesh = piece["mesh"]
 		var local: Transform3D = piece["at"]
 		for surface: int in range(mesh.get_surface_count()):
-			var arrays: Array = mesh.surface_get_arrays(surface)
+			var arrays: Array = GpuReadback.arrays(mesh, surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 			if order.is_empty():

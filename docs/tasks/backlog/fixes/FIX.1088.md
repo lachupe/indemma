@@ -49,8 +49,27 @@ variance_smoke by name, alone; tools/quick_gate.sh.
 
 ## Handoff / resume
 
-Updated 2026-12-11. The changes are uncommitted on `fix/1088-codex`. The ticket record is at
-`gate`. The shared status store rejected the stage event because it is read-only.
+Updated 2026-12-11. Round 1 is in `579b833f4d` on `fix/1088-codex`, including the
+`MapOverlay.looks.is_valid()` fix for the Callable. The test machine ran 623 checks with both
+loader errors gone and five failures in hedge span, outline spread, outline range, plan crossing
+and ground closure. Round 2 is uncommitted. The ticket stays at `gate`.
+
+The bake contains the hedge. `ways.json.gz` has no `sides.rows` entry for `5055:north|5057:south`
+because that table lists ways through sides. `edges.json.gz` records the edge as `closed` with
+`kind_by` set to `no exit` and `hedge` on both faces. `side_pieces.bin` supplies 17 thickets and
+5 tufts marked as closing pieces, all in world tile `(66, -20)` on storey 0. `SideDraw` selects
+the dense thicket model and uses the tile-local poses from `posed_here()` as instance transforms
+in `MultiMeshInstance3D` layers under the tile's `Part_*` nodes. The part nodes share the tile's
+origin. The tile node is placed by `tile_position()` relative to the window origin.
+
+The test added `tile_position()` while the drawer still held its initial X origin of `1 << 30`
+cells. This moved the poses about 17.18 billion units west of the room rect and terrain samples.
+The drawer now takes `follow_origin(Vector3i.ZERO)` in the common test constructor, so the bank
+and hedge poses use the same coordinates as the layout and ground. The hedge raster reads the
+drawn mesh arrays through `GpuReadback.arrays()`. All five checks retain their original limits.
+An offline projection reproduced the 15.00 gap and empty outline with the initial origin. With
+the zero origin it found continuous span and foot coverage, outline spread and range above both
+limits, and no 0.3-unit crossing.
 
 `variance_smoke` opens the shipped map with `open_baked_map()`. That loader fills the layout's
 grounds and takes the overlay's looks from `BakedRooms`. The nine failures in the earlier load-only
@@ -76,11 +95,10 @@ geometry on closed sides. Rock dressing and albedo, repeatable roofs, and plain-
 rules still run.
 
 The changes are confined to the smoke and this record. The side, ground and roof owners already
-supply the required draw data. 226 relevant Python tests passed with writable scratch. The
-GDScript lint, test tier and diff checks passed. Offline inspection of the shipped bake confirmed
-the multi-storey clusters, the fine road samples and the main hedge's plan and foot coverage.
+supply the required draw data. Round 1 passed 226 Python tests, GDScript lint, test tier and diff
+checks. Offline inspection confirmed the multi-storey clusters, the fine road samples and the
+main hedge's plan and foot coverage. Round 2 passed GDScript lint, the diff check and 37 Python
+checks for test tiers and fact ownership.
 
-Godot was unavailable for this session. Run
-`tests/run_all.sh --no-cache --no-shared --map=data/map variance_smoke` on the current bake.
-Confirm a pass with zero errors, including the absence of the two original loader errors, then
-run `tools/quick_gate.sh`.
+Round 2 still needs the Godot run `tests/run_all.sh --no-cache --no-shared variance_smoke` on the
+current bake. Confirm all checks pass and neither loader error returns, then run `tools/quick_gate.sh`.
