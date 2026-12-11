@@ -58,7 +58,7 @@ func made_up_map() -> MapCatalogue:
 
 ## The world offset an arm should have for a crossing of `record` on `side` of `room`.
 func expected(layout: MapLayout, room: String, side: int, crossing: PathRecord.Crossing) -> float:
-	return PathRecord.offset_on(layout, room, side, crossing, float(WayShape.trail()["width"]))
+	return PathRecord.offset_on(layout, room, side, crossing, WayShape.trail_width())
 
 func arm(map: MapCatalogue, overlay: MapOverlay, room: String, direction: String) -> Dictionary:
 	return MapPresentation.roads(map, overlay, room).get(direction, {})
