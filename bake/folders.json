@@ -1061,6 +1061,7 @@
    "modules": [
     "bake.layout.baked_layout",
     "bake.layout.decks",
+    "bake.layout.found_spaces",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
     "bake.layout.transform_layout"
