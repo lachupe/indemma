@@ -71,8 +71,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		var hung := MeshInstance3D.new()
 		hung.name = VEIL
 		hung.mesh = lifted(veil, view.ground_facts.relief, int(plan["turn"]), scale)
-		hung.material_override = MaterialLibrary.standard(UNSEEN_DARK, 1.0,
-			MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS)
+		hung.material_override = CaveLight.lost_veil()
 		DrawReach.none(hung)
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
@@ -399,9 +398,6 @@ const ROCK_MOST: float = 6.0
 const LIFT_MOST_ROOFED: float = 2.4
 const LIFT_MOST_UNDER: float = 4.4
 
-const UNSEEN_DARK := Color(0.03, 0.028, 0.026)
-const UNSEEN_FAINT := Color(0.5, 0.46, 0.42)
-const UNSEEN_SHEET := Color(0.06, 0.061, 0.062)
 const VEIL_UNDER: float = 1.5
 const VEIL_SHORT: float = 1.1
 const VEIL_LAYERS: int = 12
@@ -776,13 +772,14 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		"":
 			var half: float = Grid.SIZE / 2.0
 			var level: float = float(plan["edge"])
+			var sheet: Color = CaveLight.lost_tone(0.0)
 			quad(surface, Vector3(-half, level, -half), Vector3(half, level, -half), Vector3(half, level, half),
-				Vector3(-half, level, half), Vector3.DOWN, UNSEEN_SHEET, uv)
+				Vector3(-half, level, half), Vector3.DOWN, sheet, uv)
 			var face_top: float = maxf(level, minf(level + FACE_OVER, float(plan.get("cap", INF))))
 			for side: int in range(4):
 				if side_of(plan, side) == MOUTH:
 					var rim: Array[Vector3] = [on_side(side, -half, level), on_side(side, half, level)]
-					face_side(surface, plan, side, rim, face_top, UNSEEN_SHEET, uv)
+					face_side(surface, plan, side, rim, face_top, sheet, uv)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = int(plan["variant"]) * 7919 + 101
 			for rib: int in range(2 + int(plan["variant"]) % 2):
@@ -797,15 +794,17 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 					line.append(Vector3(along, level - rng.randf_range(0.25, 0.9) * swell, at + rng.randf_range(-0.45, 0.45)))
 					widths.append(rng.randf_range(0.25, 0.85) * (0.35 + 0.65 * swell))
 				for k: int in range(joints):
-					var tone: Color = UNSEEN_SHEET.lerp(Color.WHITE, rng.randf_range(0.12, 0.4))
+					var lift: float = rng.randf_range(0.3, 1.0)
 					var a0: Vector3 = line[k] + Vector3(0.0, 0.0, -widths[k])
 					var a1: Vector3 = line[k + 1] + Vector3(0.0, 0.0, -widths[k + 1])
 					var b0: Vector3 = line[k] + Vector3(0.0, 0.0, widths[k])
 					var b1: Vector3 = line[k + 1] + Vector3(0.0, 0.0, widths[k + 1])
-					quad(surface, a0, a1, b1, b0, Vector3.DOWN, tone, uv)
+					quad(surface, a0, a1, b1, b0, Vector3.DOWN, CaveLight.lost_tone(lift), uv)
 					var flank: float = rng.randf_range(0.3, 0.9)
-					toned_quad(surface, a0, a1, Vector3(a1.x, level, a1.z - flank), Vector3(a0.x, level, a0.z - flank), tone * 0.7, UNSEEN_SHEET, uv)
-					toned_quad(surface, b0, b1, Vector3(b1.x, level, b1.z + flank), Vector3(b0.x, level, b0.z + flank), tone * 0.55, UNSEEN_SHEET, uv)
+					toned_quad(surface, a0, a1, Vector3(a1.x, level, a1.z - flank), Vector3(a0.x, level, a0.z - flank),
+						CaveLight.lost_tone(lift * 0.7), sheet, uv)
+					toned_quad(surface, b0, b1, Vector3(b1.x, level, b1.z + flank), Vector3(b0.x, level, b0.z + flank),
+						CaveLight.lost_tone(lift * 0.55), sheet, uv)
 		ROCK, CUT:
 			build_rock(surface, plan, uv)
 		HEWN, VAULT:
@@ -840,19 +839,27 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	material.shader = ART_SHADER
 	material.set_shader_parameter("art", load(picture))
 	material.set_shader_parameter("tile", Grid.SIZE)
+	material.set_shader_parameter("once", not repeats(catalogue, view.id))
 	return material
+
+static func ceiling_entry(catalogue: MapCatalogue, id: String) -> Variant:
+	return ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, id))
+
+static func repeats(catalogue: MapCatalogue, id: String) -> bool:
+	var entry: Variant = ceiling_entry(catalogue, id)
+	return entry is Dictionary and bool((entry as Dictionary).get("repeat", false))
 
 static func ceiling_picture(view: MapRoomView, catalogue: MapCatalogue, unseen: bool) -> String:
 	if catalogue == null or not catalogue.rooms.has(view.id) or unseen:
 		return ""
-	var entry: Variant = ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, view.id))
+	var entry: Variant = ceiling_entry(catalogue, view.id)
 	var picture: String = str((entry as Dictionary).get("picture", "")) if entry is Dictionary else str(view.get_meta("ceiling_mural", ""))
 	return picture if not picture.is_empty() and ResourceLoader.exists(picture) else ""
 
 static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	var kind: String = str(plan["kind"])
 	if bool(plan.get("unseen", false)):
-		return MaterialLibrary.standard(UNSEEN_FAINT, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
+		return CaveLight.lost_ceiling() if (plan["hole"] as Rect2).has_area() else CaveLight.lost_toned()
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
@@ -941,8 +948,9 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		if bool(plan.get("unseen", false)):
 			var mid: float = minf(bottom + 2.0, lerpf(bottom, top, 0.5))
 			toned_quad(surface, b + Vector3.UP * bottom, a + Vector3.UP * bottom, a + Vector3.UP * mid, b + Vector3.UP * mid,
-				UNSEEN_SHEET.lerp(Color.WHITE, 0.12), UNSEEN_SHEET, tex)
-			quad(surface, a + Vector3.UP * mid, b + Vector3.UP * mid, b + Vector3.UP * top, a + Vector3.UP * top, -normal, UNSEEN_SHEET, tex)
+				CaveLight.lost_tone(1.0), CaveLight.lost_tone(0.0), tex)
+			quad(surface, a + Vector3.UP * mid, b + Vector3.UP * mid, b + Vector3.UP * top, a + Vector3.UP * top, -normal,
+				CaveLight.lost_tone(0.0), tex)
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)

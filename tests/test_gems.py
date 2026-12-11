@@ -6,6 +6,8 @@
     instead of opening the model; socket_bed.resolve() takes every shipped row whose rooms are on the map;
   - a gem's model stands only in its socket: no prop kind (data/props rules.json, registry.json) and no other overlay (a hand prop line in
     layout_hand.json, the crown's old way) names a piece that carries a `gem` block (the whole-model hand prop line does not come back).
+  - no floor gem stands a piece that stands in for a way up or down (its `way`): the way draws that model, never a second stair
+    beside it (MAPEDIT.1433).
 
     python3 -m unittest tests.test_gems
 """
@@ -20,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.sockets import socket_bed
 from bake.inputs import hand_layers  # noqa: E402
+from bake.edges import doors as door_rules  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "gems_rows.json")
@@ -98,6 +101,22 @@ class Shipped(unittest.TestCase):
                     self.assertIn(key, gem, "%s: the piece's gem block has its %s" % (row["id"], key))
                 if row.get("base") == "sunk":
                     self.assertGreater(gem.get("sink", 0.0), 0.0, "%s: a sunk base has its sink" % row["id"])
+
+    def test_no_gem_stands_as_a_ways_door(self):
+        doors = {str(entry.get("model", "")) for entry in door_rules.door_models().values() if isinstance(entry, dict)} - {""}
+        self.assertTrue(doors)
+        for row in self.rows:
+            names = ([row["piece"]] if row.get("piece") else []) + [p["piece"] for p in row.get("parts") or []]
+            for name in names:
+                self.assertNotIn(str((self.pieces.get(name) or {}).get("path", "")), doors,
+                                 "%s: piece %s is a way's door (data/door_models.json): the way hangs it in its opening" % (row["id"], name))
+
+    def test_no_gem_stands_as_a_way(self):
+        for row in self.rows:
+            if row.get("socket") == "floor":
+                self.assertNotIn("way", self.pieces.get(str(row.get("piece", ""))) or {},
+                                 "%s: piece %s stands in for a way up or down (its `way`): the way draws it, never a floor model beside it"
+                                 % (row["id"], row.get("piece")))
 
     def test_every_shipped_row_resolves(self):
         keys = {key for row in self.rows for key in row["rooms"]}

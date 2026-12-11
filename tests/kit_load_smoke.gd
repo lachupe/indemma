@@ -40,6 +40,38 @@ const POLLS_MOST: int = 10000
 
 var failed: bool = false
 
+func rooms_registered_after_their_files(reader: HeldReader) -> void:
+	reader.done = false
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var path: String = unread_model()
+	if path.is_empty():
+		skip("every model with a stand-in is in already")
+		return
+	var window: MapWindow = built_window(room_map())
+	var view := MapRoomView.new()
+	view.id = "ahead"
+	view.rung = RoomRung.PROPS
+	var piece := MeshInstance3D.new()
+	piece.mesh = KitLoad.stand_in_mesh(path)
+	view.add_child(piece)
+	KitLoad.ask(path)
+	reader.done = true
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	window.add_child(view)
+	window.stand_in_renew.step(-1)
+	check(not view.id in window.pending, "a room built ahead is not rebuilt while the window does not stand for it")
+	check(window.stand_in_renew.waiting() > 0, "a room built ahead whose stand-ins' files are in stays waiting until the window stands for it (%s)" % path)
+	window.views[view.id] = view
+	window.stand_in_renew.step(-1)
+	check(view.id in window.pending, "a room built ahead is built again once the window stands for it, its files already in")
+	check(window.stand_in_renew.waiting() == 0, "a renewed room waits no more")
+	window.views.erase(view.id)
+	window.free()
+
 func run() -> void:
 	check(not KitLoad.threaded(), "no reads on the loader's threads under the headless display (INDEMMA_KIT_WARM unset)")
 	check(KitLoad.mode == KitLoad.Mode.OFFLINE, "headless tools and tests read at once")
@@ -65,6 +97,8 @@ func run() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	rooms_late_equal_early(reader)
 	whole_rooms_watched(reader)
+	KitLoad.settle(false)
+	rooms_registered_after_their_files(reader)
 	KitLoad.settle(false)
 	failed_read_retried_once()
 	KitLoad.settle(false)

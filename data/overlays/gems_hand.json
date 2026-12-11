@@ -834,21 +834,6 @@
 			"made": "2026-12-10"
 		},
 		{
-			"id": "gem.temple-study-curtain-5617",
-			"socket": "floor",
-			"gem": "object_model",
-			"model": "prop:east-temple-dark-curtain",
-			"piece": "east_temple_dark_curtain",
-			"rooms": {"mume:1934200": "on"},
-			"cells": [1, 1],
-			"at": [-6.0, 0.0],
-			"turn": 90,
-			"scale": 1.0,
-			"reason": "The Priest's Study 5617: \"the other is covered by a dark curtain\", the west wall over the way in from the hidden passage (5616: \"a heavy dark curtain, covering the entrance to some room\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
-			"author": "the user",
-			"made": "2026-12-10"
-		},
-		{
 			"id": "gem.temple-bell-5625",
 			"socket": "floor",
 			"gem": "object_model",
@@ -860,52 +845,6 @@
 			"turn": 20,
 			"scale": 1.0,
 			"reason": "In the Bell-tower 5625: \"Somebody cut the thick rope, and the bell now lies uselessly on the ground. The sides of the bell are grey, but inside it is still shiny\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
-			"author": "the user",
-			"made": "2026-12-10"
-		},
-		{
-			"id": "gem.temple-iron-stair-5619",
-			"socket": "floor",
-			"gem": "object_model",
-			"model": "prop:east-temple-iron-spiral-stair",
-			"piece": "east_temple_iron_spiral_stair",
-			"rooms": {
-				"mume:7918978": "on"
-			},
-			"cells": [
-				1,
-				1
-			],
-			"at": [
-				0.0,
-				0.0
-			],
-			"turn": 0,
-			"scale": 1.0,
-			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
-			"author": "the user",
-			"made": "2026-12-10"
-		},
-		{
-			"id": "gem.temple-iron-stair-5613",
-			"socket": "floor",
-			"gem": "object_model",
-			"model": "prop:east-temple-iron-spiral-stair",
-			"piece": "east_temple_iron_spiral_stair",
-			"rooms": {
-				"mume:8716606": "on"
-			},
-			"cells": [
-				1,
-				1
-			],
-			"at": [
-				2.0,
-				-2.0
-			],
-			"turn": 0,
-			"scale": 1.0,
-			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
 			"author": "the user",
 			"made": "2026-12-10"
 		},

@@ -1,0 +1,45 @@
+{
+ "cases": [
+  {
+   "name": "rooms of one building on neighbouring cells meet, grow only, and stay on their cell",
+   "rooms": {
+    "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "east": {"cell": [1, 0, 0]},
+    "west": {"cell": [-1, 0, 0]},
+    "south": {"cell": [0, -1, 0], "size": [0.75, 0.75]},
+    "above": {"cell": [1, 0, 1]}
+   },
+   "meets": true,
+   "edges": {"hall": {"position_x": -0.25, "end_x": 0.25}},
+   "unchanged": ["above"]
+  },
+  {
+   "name": "two narrowed rooms side by side meet on the line between their cells",
+   "rooms": {
+    "a": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "b": {"cell": [1, 0, 0], "size": [0.5, 1.0]}
+   },
+   "meets": true,
+   "edges": {"a": {"end_x": 0.5}, "b": {"position_x": 0.5}}
+  },
+  {
+   "name": "a room under the open sky is no room of a building: its neighbour keeps its rectangle",
+   "rooms": {
+    "yard": {"cell": [0, 0, 0], "size": [0.5, 1.0], "terrain": "ROAD"},
+    "house": {"cell": [1, 0, 0]}
+   },
+   "meets": false,
+   "unchanged": ["house"]
+  },
+  {
+   "name": "a room never grows over a third room standing in the gap",
+   "rooms": {
+    "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "east": {"cell": [1, 0, 0]},
+    "niche": {"cell": [0, 0, 0], "size": [0.2, 0.2], "centre": [0.4, 0.0]}
+   },
+   "meets": false,
+   "unchanged": ["east"]
+  }
+ ]
+}

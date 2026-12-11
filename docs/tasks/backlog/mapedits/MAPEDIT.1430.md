@@ -125,3 +125,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1430.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Handoff
+
+Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1430).
+- 2026-12-11 the user's decision (asked in the session, recommended option): "Carved stone": the stair 5614-5615-5625 is a stone spiral as the room text says ("carved from the bone of the hills"); the wood default for hewn-rock rooms goes; the iron spiral stays in 5613/5619.
+- Branch temple/job-e-stairs (2026-12-11): RoomWays.derive() reads a way's material from any sentence naming its kind (the word nearest the kind's), else from its rooms' build (stone or rock walls, a stone masonry: stone; timber: wood), else the terrain (ADR 0330); 5614/5615's hewn-rock walls make the stair 5611-5614-5615-5625 stone, drawn as the stone spiral model where it fits. Rule test tests/way_kind_rules_smoke.gd. Needs the bake.

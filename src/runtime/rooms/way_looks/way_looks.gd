@@ -44,7 +44,6 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
 	var turn := Transform3D.IDENTITY
 	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
-	# The model a statuary door carries over its slab (data/door_models.json), and the name it is told by (the row's leaf.carved).
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
@@ -69,7 +68,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			else:
 				hang_furniture_leaf(view, holder, turn, side, family, size, leaf.get("furniture", {}) as Dictionary if leaf.get("furniture") is Dictionary else {})
 		"cloth":
-			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")))
+			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")), carved)
 		"thicket":
 			if not NatureKit.available():
 				return false
@@ -465,21 +464,17 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
-## A door of cloth (the record's leaf "cloth"): a tapestry, a curtain or a web hung from the top of the
-## gap over the face of the wall, with no frame, and lifted about its top edge into the room when the way opens,
-## showing the gap behind it. On the face or faces whose room speaks of it (door_faces): the one towards this room in
-## the wall group, fading with the wall, and the one towards the room across in `frame`, each lifting into its own
-## room. In rock or dressed stone the wall is closed over the hanging by a lintel of the wall's own stone.
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
-		make: String = "folded") -> void:
+		make: String = "folded", carved: Dictionary = {}) -> void:
 	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family) if not kit_family.is_empty() else null
-	# Over the window (the row's leaf.size) and a little more; the wall over it stands (it was a lintel of the wall's stone here).
 	var width: float = size.x + (0.1 if kit_wall != null else 0.2)
 	var top: float = size.y + 0.1
 	var near: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH if kit_wall != null else 0.2 * 0.5
 	var height: float = top - 0.05
+	var named: String = str(carved.get("named", "")).to_lower()
+	var file: String = str(carved.get("file", ""))
+	var model: Mesh = CaveKit.loaded("door_model/" + named, file) if not file.is_empty() else null
 	var faces: int = view.door_faces[side] if side < view.door_faces.size() else 3
-	# One web across the gap, not one on each face: two veils one behind the other stood as a pale board.
 	if make == "web" and faces == 3:
 		faces = 1
 	for face: int in [1, 2]:
@@ -487,18 +482,24 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 			continue
 		var leaf := MeshInstance3D.new()
 		leaf.name = PIECE
-		leaf.mesh = WayObject.hanging_sheet(width, height, make)
+		var fit := Transform3D.IDENTITY
+		if model != null:
+			var own: AABB = model.get_aabb()
+			leaf.mesh = model
+			leaf.set_meta("door_model", named)
+			fit = Transform3D(Basis.from_scale(Vector3(width / maxf(own.size.x, 0.01), height / maxf(own.size.y, 0.01), 1.0)), Vector3.ZERO) \
+					* Transform3D(Basis(), -own.get_center())
+		else:
+			leaf.mesh = WayObject.hanging_sheet(width, height, make)
+			var material: Material = WayObject.hanging_dress(make, view.edge_key(side))
+			leaf.material_override = material
+			leaf.set_meta("opaque_material", material)
 		var depth: float = leaf.mesh.get_aabb().size.z
-		var material: Material = WayObject.hanging_dress(make, view.edge_key(side))
-		leaf.material_override = material
-		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("made", "cloth")
 		leaf.set_meta("face", face)
-		# This room is -Z and the one across +Z: the hinge runs along the top edge at the face, and the hanging
-		# lifts towards its own room.
 		var out: float = -1.0 if face == 1 else 1.0
 		var hinge := Vector3(0.0, top, out * (near + 0.03))
-		var rest := Transform3D(Basis(), Vector3(0.0, top - height * 0.5, out * (near + 0.03 + depth * 0.5)))
+		var rest := Transform3D(Basis(), Vector3(0.0, top - height * 0.5, out * (near + 0.03 + depth * 0.5))) * fit
 		(holder if face == 1 else frame).add_child(leaf)
 		WayLid.hang_leaf(view, leaf, turn, Vector3.RIGHT if face == 1 else Vector3.LEFT, hinge, Vector3.ONE,
 			Transform3D(Basis(), -hinge) * rest, 1.1)

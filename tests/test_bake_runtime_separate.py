@@ -38,6 +38,7 @@ DECIDING_LEFT = {
     "room.house_floor": "MapLayout.house_floor: to become a baked room field",
     "room.on_ground": "MapLayout.on_its_ground: to become a baked room field",
     "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
+    "room.drawn_scale": "MapLayout.scale_of: to become a baked room field",
     "room.static_geometry": "the room producer: the bake's room_tiles step stores it, the game runs it for a room the store does not hold",
 }
 

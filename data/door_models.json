@@ -1,11 +1,19 @@
 {
 	"_comment": [
-		"Door models by the door's name (RoomDoors.door_model(), dress_model()): a door of the wall whose name is here is drawn with the model over its slab, carved face to the room it is hidden from. The user, 2026-10-09 (TODO MAPEDIT.21): a table by name, \"statuary\" first; each further name one entry and one generated model, with the user's yes on its cost."
+		"Door models by the door's name (doors.door_model(); the way row's leaf.carved, WaySides.leaf_details()): a door of the wall whose name is here is drawn with the model over its slab, carved face to the room it is hidden from; a hanging (a cloth door) whose name is here is that model, hung in the opening in place of the woven sheet (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain\"). The user, 2026-10-09 (TODO MAPEDIT.21): a table by name, \"statuary\" first; each further name one entry and one generated model, with the user's yes on its cost."
 	],
 	"doors": {
 		"statuary": {
 			"model": "res://assets/doors/meshy/Statuary_Door_Meshy.glb",
 			"why": "MAPEDIT.21, the user: \"The statuary door model must be replaced\". A Great Hall (34276) south, Moria: a door hidden among the hall's statues; the Small Alcove (38018) behind it says \"The northern wall is smooth and well fit, revealing a moveable slab\". Meshy picture and meshy-t2 model from docs/statuary-door-prompt.json (21 credits; the statue lost its head and beard in the model, the user: use this one)."
+		},
+		"curtain": {
+			"model": "res://assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
+			"why": "MAPEDIT.1429, the user 2026-12-11 at The Priest's Study 5617 west (\"the other is covered by a dark curtain\"; 5616: \"a heavy dark curtain, covering the entrance to some room\"): \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\". The east temple kit's curtain (east-temple-1210, piece east_temple_dark_curtain) is the way's leaf, hung in the opening; no floor gem stands for it."
+		},
+		"drape": {
+			"model": "res://assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
+			"why": "MAPEDIT.1429, the user 2026-12-11 at The Priest's Study 5617 west (\"the other is covered by a dark curtain\"; 5616: \"a heavy dark curtain, covering the entrance to some room\"): \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\". The east temple kit's curtain (east-temple-1210, piece east_temple_dark_curtain) is the way's leaf, hung in the opening; no floor gem stands for it."
 		}
 	}
 }

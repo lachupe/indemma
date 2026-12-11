@@ -23,6 +23,8 @@ class Floors:
         rooms = overlay.rooms()
         self.rock_floors = {rid for rid, e in rooms.items() if isinstance(e, dict) and str(e.get("masonry", "")) == "natural"}
         self.open_skies = {rid for rid, e in rooms.items() if isinstance(e, dict) and str(e.get("sky", "")) == "open"}
+        self.laid_floors = {rid for rid, e in rooms.items() if isinstance(e, dict) and isinstance(e.get("materials"), dict)
+                            and str(e["materials"].get("floor_look", ""))}
         self._table = None
 
     def table(self):
@@ -68,6 +70,9 @@ class Floors:
         return self.facts.of("natural_terrain", rid, lambda: self.laid_as(rid))
 
     def laid_as(self, rid):
+        reads.touch(rid)
+        if rid in self.laid_floors:
+            return ""
         found = self.table_terrain(rid)
         if found and self.catalogue.field(rid, "terrain") == "INDOORS" and self.built_space(rid):
             return ""

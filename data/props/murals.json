@@ -1,5 +1,5 @@
 {
-	"_comment": "TODO FEAT.17 (2026-10-17): painted and inlaid ceilings the words name, by room key: the picture (assets/murals, tools/murals/install.py) laid over the room's ceiling from below (RoomCeiling.ceiling_art()). Wall art is the `mural` kind of data/props/rules.json.",
+	"_comment": "TODO FEAT.17 (2026-10-17): painted and inlaid ceilings the words name, by room key: the picture (assets/murals, tools/murals/install.py) laid over the room's ceiling from below (RoomCeiling.ceiling_art()): one picture over the whole of the room's ceiling, centred on the room and fitted to it (a dome, a scene); `repeat` true for a pattern laid one picture a cell in the world's frame, running on unbroken across a hall's rooms (a painted sky, tracery). Wall art is the `mural` kind of data/props/rules.json.",
 	"ceilings": {
 		"mume:6709027": {
 			"picture": "res://assets/murals/sky-dome.jpg",
@@ -28,36 +28,43 @@
 		},
 		"mume:8855258": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "39 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:8820323": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "40 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:9884469": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "41 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:10998261": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "42 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:3424429": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "75 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:10958360": {
 			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"repeat": true,
 			"room": "81 Trader's Way (Blue Mountains)",
 			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
 		},
 		"mume:9982930": {
 			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"repeat": true,
 			"room": "1 Kizdin Crafts (Blue Mountains)",
 			"evidence": "the ceiling ... is covered with an intricate pattern of stonework (FEAT.420, ADR 0186)"
 		},

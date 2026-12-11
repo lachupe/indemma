@@ -290,7 +290,7 @@ func set_secret_cuts(cuts: PackedVector4Array) -> void:
 
 func dark_material() -> Material:
 	if not _materials.has("#dark"):
-		_materials["#dark"] = MaterialLibrary.standard(CaveLight.UNSEEN, 1.0, MaterialLibrary.UNSHADED)
+		_materials["#dark"] = CaveLight.lost_ceiling()
 	return _materials["#dark"]
 
 func clear_to(focus: Vector3) -> void:

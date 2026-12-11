@@ -1,41 +1,7 @@
 class_name PlaceEnvelope
 extends WindowHook
 
-const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MazeMistScript = preload("res://src/runtime/world/maze_mist.gd")
-const DarkShader: Shader = preload("res://src/runtime/world/shaders/envelope_dark.gdshader")
-
-# The envelope of a vast place (TODO FEAT.29, phase 2: "bigger than the room"; docs/tasks/backlog/features/FEAT.29.md,
-# "Design decision" and "Phase 2 prototype"). The walkable rectangles stay as MMapper and the layout have them; what
-# grows is what is seen round them: a room's `envelope` (OverlaySchema "envelope", data/overlays/places_envelopes.json
-# written by tools/place_envelopes.py) names its place, a preset, how far the place reaches past the rectangle, what
-# each of its outer sides is (`sides`: a near wall, a rim, a drop, open), its dressing, mist and a glow. For each place,
-# over its rooms that are drawn (MapCatalogue.drawn(): Discovery leaves a room not entered out, walled, and builds
-# nothing for it), on the storeys the window draws, this lays:
-#
-#   - a floor apron past the rectangles, to each side's reach (directional_reach(): a near wall's at the room's edge,
-#     where the surround's rock stands, curved and broken; a rim's and an open side's at the place's reach), its vertex
-#     colour fading from the floor's colour to RoomCeiling.UNSEEN_DARK at the reach. Along a rim the walkable floor runs
-#     on a ragged rim's width (RIM, its outline wandering), then broken ground: bumps and a rougher, darker tone. No fog
-#     volume, nothing of the global fog: it works on Compatibility. A hole is cut for every drawn room's rectangle, and
-#     the apron stops BLEND short of every room not of the place (own_ground()), so it lies round the place's own rooms;
-#   - a trodden track across the walkable floor between the room's ways out, a little darker and smoother;
-#   - the dressing, in capped MultiMesh batches (one a mesh: NatureKit's rock, CaveKit's rubble, CaveKit's pillar as
-#     stalagmites), each piece darkened by its distance, left out far from the camera: past a rim, uneven clumps of
-#     rubble and stalagmites (TerrainDressing.stalagmites()) with gaps that do not line up; in each blocked passage mouth
-#     (a wall's `recesses`, pressed into the surround's rock by recess_depth()) a heap of rubble before a dark back;
-#   - mist veils along the rims (maze_mist.gd's ridge of two sheets and its shader: unshaded, drifting, no fog volume),
-#     where the place's words name mist;
-#   - one dark over the whole place where its ceiling is out of sight: a canopy of black, unshaded, out of the fog,
-#     coming down into the rock past the reach, shown with the ceilings (WindowRoofs.ceilings); the rooms' own unseen
-#     sheets and veils give way to it (RoomCeiling.build()), so no straight seam shows between rooms;
-#   - at most one light, the place's glow (a dragon's lair, lava), in RenderLayers.LAMP_GROUP as a room lamp is.
-#
-# The sides between two drawn rooms of one place, and a room's outer sides with no way out, are open floor at draw time
-# (MapRoomView.open_to_envelope()); the grid, the exits, the layout and the editor never see it. The meshes and places
-# are made on a worker (the JobQueue pattern of InstanceSurround) from a plan gathered on the main thread, again when
-# the layout, the frame, the origin, the storeys drawn or what has been discovered change (DiscoveryPolicy.map_revision).
-# It watches the window itself, as the place cover does.
 
 ## The apron's lattice step: the rooms' rectangles lie on its lines, so a hole is cut exactly.
 const STEP: float = 2.0
@@ -582,13 +548,12 @@ static func make(plan: Dictionary) -> Dictionary:
 			var floor_colour: Color = member["colour"]
 			var height: float = float(member["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.APRON)
 			if rim > 0.0 and out > rim:
-				# Broken ground past the rim: heaves and a rougher, darker tone.
 				var heave: float = smoothstep(rim, rim + 2.5, out)
 				height += BROKEN * heave * absf(noise.get_noise_2d(at.x * 5.0, at.y * 5.0))
 				floor_colour = floor_colour * (0.82 + 0.12 * noise.get_noise_2d(at.x * 7.0 + 13.0, at.y * 7.0))
-			var colour: Color = floor_colour.lerp(RoomCeiling.UNSEEN_DARK, smoothstep(0.0, 1.0, share))
+			var colour: Color = floor_colour.lerp(CaveLight.FADE, smoothstep(0.0, 1.0, share))
 			if share >= 1.0:
-				colour = RoomCeiling.UNSEEN_DARK
+				colour = CaveLight.FADE
 			colour.a = 1.0
 			if drop:
 				height -= DROP * smoothstep(0.25, 1.0, share)
@@ -724,7 +689,7 @@ static func dressing_of(plan: Dictionary, group: Array[Dictionary], holes: Array
 		var out: float = maxf(nearest(group, at).x, 0.0)
 		var batch: String = piece[0]
 		var base: Color = PILLAR_COLOUR if batch in ["pillar", "grown"] else RUBBLE_COLOUR if batch == "rubble" else ROCK_COLOUR
-		var colour: Color = base.lerp(RoomCeiling.UNSEEN_DARK, smoothstep(0.0, float(plan["reach"]), out))
+		var colour: Color = base.lerp(CaveLight.FADE, smoothstep(0.0, float(plan["reach"]), out))
 		colour.a = 1.0
 		place.origin.y += float(group[int(piece[2])]["floor"])
 		(pieces[batch] as Array).append([place, colour, piece[3]])
@@ -922,7 +887,6 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 				for column: int in range(columns + 1):
 					var along: float = -half + half * 2.0 * float(column) / float(columns)
 					var on: Vector2 = middle + tangent * along
-					# Its foot: ragged, and coming down at the ends, past the side, into the floor's dark.
 					var end: float = smoothstep(half - BROW_PAST - 0.5, half, absf(along))
 					var foot: float = BROW_FOOT + BROW_FOOT_WANDER * noise.get_noise_2d(on.x * 4.0 + 5.0, on.y * 4.0) \
 						- end * (BROW_FOOT + 0.5)
@@ -933,7 +897,7 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 					var at: Vector2 = on + normal * (lean + rough)
 					lattice.append(Vector3(at.x, floor_y + height, at.y))
 					var tone: Color = ROCK_COLOUR * (0.62 + 0.12 * noise.get_noise_2d(on.x * 7.0 + on.y, height * 7.0))
-					tone = tone.lerp(RoomCeiling.UNSEEN_DARK, smoothstep(foot + 0.6, foot + 4.5, height))
+					tone = tone.lerp(CaveLight.FADE, smoothstep(foot + 0.6, foot + 4.5, height))
 					tone.a = 1.0
 					tones.append(tone)
 			var inward := Vector3(-normal.x, 0.35, -normal.y).normalized()
@@ -1119,9 +1083,8 @@ func mist_material() -> Material:
 			.replace("uniform float near_least = 1.0;", "uniform float near_least = %.3f;" % MazeMistScript.NEAR_LEAST)
 	return MaterialLibrary.shaded(_mist_shader)
 
-## The canopy's material: envelope_dark.gdshader, black, unshaded, both faces, out of the fog.
 static func canopy_material() -> Material:
-	return MaterialLibrary.shaded(DarkShader)
+	return CaveLight.lost_ceiling()
 
 ## One batch of dressing: its pieces' places and colours, in one MultiMesh, left out far from the camera.
 static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInstance3D:

@@ -37,12 +37,13 @@ func settle_stale_roofs() -> void:
 
 var roofs_dirty: Dictionary[String, bool] = {}
 
-func renew_roof(roof: MapRoof) -> void:
+func renew_roof(roof: MapRoof) -> bool:
 	var key: Variant = roofs.find_key(roof)
 	if key == null:
-		return
+		return false
 	stale_roofs[key] = true
 	roofs_dirty[key] = true
+	return true
 
 ## Syncs the lids waiting (roofs_dirty, sync_roofs_near()), oldest first: one at least and more until the
 ## microsecond `until` (the lids' share of the frame's budget, _process()); all of them for `until` < 0. How many
