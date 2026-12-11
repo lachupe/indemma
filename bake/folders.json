@@ -105,6 +105,7 @@
     "bake.room_rules.model_pool",
     "bake.room_rules.room_facts",
     "bake.room_rules.room_facts.catalogue",
+    "bake.room_rules.room_facts.death_kind",
     "bake.room_rules.room_facts.facts",
     "bake.room_rules.room_facts.floor",
     "bake.room_rules.room_facts.layout",
@@ -495,7 +496,6 @@
     "bake.planes.building_size": "the model's size reader (model_size): the surface hands the house pads the sizes of their models as data",
     "bake.planes.house_footprint": "a house model's drawn footprint (footprint, MARGIN): the pad the surface lays under it is that footprint and its margin",
     "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
-    "bake.water.falls": "the water's falls rule (is_fall): a fall is air, no cover stands on the land under it",
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
@@ -717,7 +717,6 @@
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
-    "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)"
    }
@@ -1061,6 +1060,7 @@
    "modules": [
     "bake.layout.baked_layout",
     "bake.layout.decks",
+    "bake.layout.fall_cells",
     "bake.layout.found_spaces",
     "bake.layout.frame_numbers",
     "bake.layout.hand_positions",

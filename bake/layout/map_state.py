@@ -39,6 +39,7 @@ class MapState:
         self.group_of = {}
         self.frame_of = {}
         self.front_ways = {}
+        self.falls = set()
         self._incoming = None
         self._levels = None
 

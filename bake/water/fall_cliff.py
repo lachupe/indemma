@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from bake.land import face_line
-from bake.water.falls import is_fall
+from bake.room_rules.room_facts.death_kind import is_fall
 from bake.shared.exit_rule import walk_kind
 from bake.shared.grid import FINE, east_cells, north_cells
 
