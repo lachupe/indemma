@@ -22,10 +22,15 @@ func run() -> void:
 	var unroofed: Array[String] = []
 	var seen: Dictionary[String, bool] = {}
 	var measured: int = 0
+	var stacks: Dictionary[String, Array] = {}
 	for id: String in laid.catalogue.rooms:
 		if not layout.inside_instance(id):
 			continue
 		measured += 1
+		var floor_key: String = "%s|%d" % [layout.space_of(id), layout.storey_of(id)]
+		if not stacks.has(floor_key):
+			stacks[floor_key] = []
+		stacks[floor_key].append(id)
 		var key: String = index.key_of(id)
 		for side: int in range(4):
 			for other: Variant in layout.beside(id, side):
@@ -46,12 +51,20 @@ func run() -> void:
 			var lidded: Dictionary = BuildingIndex.on_level(building, level, level, layout)
 			if not all.is_empty() and (lidded["rooms"] as Array).size() != (all["rooms"] as Array).size():
 				unroofed.append("%s on storey %d: %d of %d rooms under its lid" % [key, level, (lidded["rooms"] as Array).size(), (all["rooms"] as Array).size()])
-	print("instance rooms: %d; buildings split beside each other: %d; gaps: %d; buildings with rooms off their lid: %d" % [
-		measured, split.size(), gaps.size(), unroofed.size()])
+	var overlaps: Array[String] = []
+	for floor_key: String in stacks:
+		var rooms: Array = stacks[floor_key]
+		for i: int in rooms.size():
+			for j: int in range(i + 1, rooms.size()):
+				if RectIndex.rects_overlap(layout.rect_of(rooms[i]), layout.rect_of(rooms[j])):
+					overlaps.append("%s and %s on %s" % [rooms[i], rooms[j], floor_key])
+	print("instance rooms: %d; buildings split beside each other: %d; gaps: %d; buildings with rooms off their lid: %d; rooms over each other: %d" % [
+		measured, split.size(), gaps.size(), unroofed.size(), overlaps.size()])
 	check(measured > 100, "the instances' rooms are measured: %d" % measured)
 	check(split.is_empty(), "roofed rooms beside each other inside an instance are one building under one roof: %s" % [split.slice(0, 8)])
 	check(gaps.is_empty(), "rooms of a building inside an instance on neighbouring cells meet, no gap: %s" % [gaps.slice(0, 8)])
 	check(unroofed.is_empty(), "every room of a building inside an instance stands under its lid: %s" % [unroofed.slice(0, 8)])
+	check(overlaps.is_empty(), "no room inside an instance stands over another of its space and storey, a grown room least of all: %s" % [overlaps.slice(0, 8)])
 	end_test(0)
 
 func gap_to(layout: MapLayout, id: String, side: int) -> Array[String]:

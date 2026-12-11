@@ -40,6 +40,16 @@
    },
    "meets": false,
    "unchanged": ["east"]
+  },
+  {
+   "name": "a room never grows over a third room in the gap, a cave of no building either",
+   "rooms": {
+    "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "east": {"cell": [1, 0, 0]},
+    "nook": {"cell": [0, 0, 0], "size": [0.2, 0.2], "centre": [0.4, 0.0], "terrain": "CAVERN"}
+   },
+   "meets": false,
+   "unchanged": ["east"]
   }
  ]
 }

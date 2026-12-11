@@ -45,9 +45,13 @@ const MEET_SIDES: Array[int] = [1, 2]
 static func meet_neighbours(layout: MapLayout, members: Array) -> void:
 	var by_cell: Dictionary[Vector3i, Array] = {}
 	var built: Array[String] = []
+	var placed: Array[String] = []
 	for room: Variant in members:
 		var id: String = str(room)
-		if not layout.rooms.has(id) or layout.rects.realised.has(id) or layout.terrain_of(id) != BUILDING_TERRAIN:
+		if not layout.rooms.has(id) or layout.rects.realised.has(id):
+			continue
+		placed.append(id)
+		if layout.terrain_of(id) != BUILDING_TERRAIN:
 			continue
 		built.append(id)
 		var cell: Vector3i = layout.cell_of(id)
@@ -57,9 +61,9 @@ static func meet_neighbours(layout: MapLayout, members: Array) -> void:
 	for id: String in built:
 		for side: int in MEET_SIDES:
 			for other: Variant in by_cell.get(layout.cell_of(id) + Grid.OFFSETS[side], []):
-				meet(layout, id, str(other), side, built)
+				meet(layout, id, str(other), side, placed)
 
-static func meet(layout: MapLayout, low: String, high: String, side: int, built: Array[String]) -> void:
+static func meet(layout: MapLayout, low: String, high: String, side: int, placed: Array[String]) -> void:
 	var axis: int = 0 if side == 2 else 1
 	var across: int = 1 - axis
 	var low_rect: Rect2 = layout.rect_of(low)
@@ -85,7 +89,7 @@ static func meet(layout: MapLayout, low: String, high: String, side: int, built:
 	if not keeps_cell(layout, low, grown_low) or not keeps_cell(layout, high, grown_high):
 		return
 	var storey: int = layout.storey_of(low)
-	for other: String in built:
+	for other: String in placed:
 		if other == low or other == high or layout.storey_of(other) != storey:
 			continue
 		var there: Rect2 = layout.rect_of(other)
