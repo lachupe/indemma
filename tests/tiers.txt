@@ -153,8 +153,7 @@ call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its reference copy of the pipeline no longer matches the loader (the place_people meta, no bridge decks found, fingerprints differ); run by name once the copy follows the loader
-layout_pipeline_smoke parked
+layout_pipeline_smoke map own
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
