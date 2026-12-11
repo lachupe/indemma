@@ -179,13 +179,13 @@ static func outer_space(layout: MapLayout, space: StringName) -> StringName:
 static func front_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Color:
 	var front_room: String = str(catalogue.layout.front_way(outer_space(catalogue.layout, space)).get("room", ""))
 	if not catalogue.rooms.has(front_room):
-		return Color(str(MapRoomView.COLORS["FIELD"]))
+		return Color(str(RoomFloor.COLORS["FIELD"]))
 	return room_ground(catalogue, overlay, front_room)
 
 static func room_ground(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Color:
 	var country: String = catalogue.field(id, "terrain", "FIELD")
 	var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
-	return Color(str(resolved.get("ground_color", MapRoomView.COLORS.get(country, MapRoomView.COLORS["FIELD"]))))
+	return Color(str(resolved.get("ground_color", RoomFloor.COLORS.get(country, RoomFloor.COLORS["FIELD"]))))
 
 static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Dictionary:
 	var layout: MapLayout = catalogue.layout

@@ -176,7 +176,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		style: String, look: Dictionary, massif: Array[Vector2i] = [], ground: Dictionary[Vector2i, float] = {},
 		floors: Array[Vector2i] = [], land: Callable = Callable()) -> MeshInstance3D:
 	var rock_colour: Color = look.get("rock_colour", Palette.COUNTRY * ROCK_TONE)
-	var turf_colour: Color = look.get("turf_colour", Color(str(MapRoomView.COLORS["FIELD"])))
+	var turf_colour: Color = look.get("turf_colour", Color(str(RoomFloor.COLORS["FIELD"])))
 	var heights: PackedStringArray = []
 	var keys: Array[Vector2i] = ground.keys()
 	keys.sort()

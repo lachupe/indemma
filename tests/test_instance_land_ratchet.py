@@ -2,7 +2,7 @@
   surround_sea       a line of src/runtime/world/instance_surround.gd that decides the surround's sea (SeaLevel.open_water( / sea_sides( /
                      sea_level( / the gathered `has_sea`) without a mention of the gathered `state["land"]` on it or the 4 lines before:
                      a frame with a land would get a sea of the words'
-  sea_words_readers  SeaLevel.sea_words( read anywhere but sea_level.gd itself and the world's branch of MapTerrain.sea_look(): no runtime
+  sea_words_readers  SeaLevel.sea_words( read anywhere but sea_level.gd itself and the world's branch of RoomFloor.sea_look(): no runtime
                      sea-from-words for a framed room
 A rule of the old ways (a forbidding scan), not a count of today's map. That the surround lays no ground of its own over a frame
 with a land is a behaviour check of tests/instance_sea_smoke.gd (the Grey Havens)."""
@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SURROUND = os.path.join(ROOT, "src", "runtime", "world", "instance_surround.gd")
 SEA_LEVEL = os.path.join("bake", "ground", "sea_level.gd")
-SEA_LOOK = os.path.join("src", "runtime", "rooms", "map_terrain.gd")
+SEA_LOOK = os.path.join("src", "shared", "rooms", "ground_input.gd")
 DECIDES_SEA = re.compile(r"SeaLevel\.(open_water|sea_sides|sea_level)\(|state\[\"has_sea\"\]\)\s*(and|:)")
 
 

@@ -112,7 +112,7 @@
   "src/runtime/rooms/face_dressing.gd": {
    "unused-argument": 1
   },
-  "src/runtime/rooms/frame_land_file.gd": {
+  "src/shared/map/frame_land_file.gd": {
    "max-line-length": 1
   },
   "src/runtime/rooms/growth_barrier.gd": {

@@ -715,7 +715,6 @@ gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke map
-cave_shell_file_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
 complex_rule_smoke fast
@@ -868,7 +867,11 @@ overlay_land_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
 room_ladder_smoke map
+tile_store_smoke fast
 window_front_smoke fast
+dressing_rows_smoke fast
+room_tiles_smoke fast
+room_tiles_map_smoke map timeout=900
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast

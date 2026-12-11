@@ -72,7 +72,7 @@ static func road_point(record: Dictionary) -> Vector3:
 				continue
 			var at := Vector2(point.x * scale.x, point.z * scale.y)
 			for part: Dictionary in record["parts"]:
-				if MapTerrain.road_distance(part, at, record["widths"], record["styles"], record["offsets"], record["reach"]) < ON_ROAD:
+				if RoadLines.road_distance(part, at, record["widths"], record["styles"], record["offsets"], record["reach"]) < ON_ROAD:
 					best = point
 					break
 	return best

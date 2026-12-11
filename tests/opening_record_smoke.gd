@@ -1,10 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A way down's opening stands where the BAKE decided (FIX.518, FIX.606, FIX.795): the rules stand a way down of a room of the land where its
-# plate holds its opening outline (WayRules.fit_on_plate(): the record's `opening`, RoomSpots.hole_rect() grown by WayShape.OPENING_MARGIN,
-# PlateRim.HOLE_MARGIN inside the rim, PlateRim.opening_on() the one check), and the game reads the record. A made-up plate: a spot the
-# plate holds is kept, one it does not is moved to the nearest that does (in its half of the room first); a plate too small holds it nowhere.
 
 var failed: bool = false
 
@@ -15,7 +11,7 @@ func run() -> void:
 	var plate: Dictionary = PlateRim.plate_from({"rim": Array(radii), "c": [0.05, -0.03], "middle": [0.0, 0.0]}, Vector2.ZERO)
 	var hole: Dictionary = {"at": [1.5, 0.5], "facing": 180.0, "way": "hole", "size": [2.0, 2.0]}
 	var outline: Rect2 = WayRules.opening_outline(hole, Vector2(1.5, 0.5))
-	check(is_equal_approx(outline.size.x, 1.4 + 2.0 * WayShape.OPENING_MARGIN), "The outline is the hole and the one cut margin: %s" % outline)
+	check(is_equal_approx(outline.size.x, 1.4 + 2.0 * WayShape.opening_margin()), "The outline is the hole and the one cut margin: %s" % outline)
 	check(PlateRim.opening_on(plate, outline), "A spot the plate holds is held")
 	var west: Rect2 = WayRules.opening_outline(hole, Vector2(-4.0, 0.5))
 	check(not PlateRim.opening_on(plate, west), "A spot by the narrow west rim is not")

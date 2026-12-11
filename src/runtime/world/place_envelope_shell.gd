@@ -15,7 +15,7 @@ const HOT_SHADER: StringName = &"shell_hot_mist"
 
 ## `plan` (PlaceEnvelope.gather()) with what a shell gives it, unchanged for a place with no shell.
 static func fit(plan: Dictionary, catalogue: MapCatalogue, frame: Variant, rooms: Array, origin: Vector3i) -> Dictionary:
-	var shells: CaveShellFile = CaveShellFile.of(catalogue)
+	var shells: TileStore = TileStore.of(catalogue)
 	if not shells.owns(str(rooms[0])):
 		return plan
 	plan["shell"] = true

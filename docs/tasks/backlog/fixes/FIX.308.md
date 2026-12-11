@@ -77,7 +77,7 @@ release run for this).
 Steps, in the user's order:
 
 - **(a) The Bree instance with its hill, the outside part included** (FEAT.137 P7, relief inside instances; T1).
-  Code: the instance's floors (`src/runtime/map/space_floor.gd`, `LocalSpaceRoot`/`InstanceSurround` for the land round the
+  Code: the instance's floors (`src/shared/map/space_floor.gd`, `LocalSpaceRoot`/`InstanceSurround` for the land round the
   town inside the instance, `src/runtime/world/instance_surround.gd`), the per-space relief solve of P7, buildings on the
   floors (`bake/rooms/map_buildings.gd`; lesson 3 of the prototype: houses must stand on the floors), the hill facts in
   `indemma-knowledge/proposals/landmarks-2026-10-28/bree-prototype/`. Size: the hill's crest about +9 over the road

@@ -35,18 +35,19 @@ static func dress(groups: Dictionary[String, Array], room: MapRoomView, rng: Ran
 	for i: int in range(edges.size() + spots.size()):
 		if stood >= wanted:
 			break
-		var edge: bool = i < edges.size()
-		var point: Vector3 = edges[i] if edge else spots[i - edges.size()]
+		var point: Vector3 = edges[i] if i < edges.size() else spots[i - edges.size()]
 		if RoomExits.in_stairwell(room, point, 0.6):
 			continue
 		var height: float = rng.randf_range(tall.x, tall.y)
+		var stands: bool = false
 		if rng.randf() < dead:
-			TerrainDressing.stand_dead(groups, point, height * rng.randf_range(0.6, 0.8), rng.randf_range(0.0, TAU))
+			stands = TerrainDressing.stand_dead(groups, point, height * rng.randf_range(0.6, 0.8), rng.randf_range(0.0, TAU))
 		else:
 			var kind: String = str(species[rng.randi() % species.size()])
-			TerrainDressing.stand_tall(groups, kind, point, height * NatureKit.trial_height(kind) * NatureKit.trial_tall(room.id, room.tree_mood),
-				rng.randf_range(0.0, TAU), edge)
-		stood += 1
+			stands = TerrainDressing.stand_tall(groups, kind, point, height * NatureKit.trial_height(kind) * NatureKit.trial_tall(room.id, room.tree_mood),
+				rng.randf_range(0.0, TAU))
+		if stands:
+			stood += 1
 	for i: int in range(4 if tier == Canopy.CLOSED else 3):
 		TerrainDressing.thicket(groups, room, rng, TerrainDressing.edge_point(rng, room), 2.0, rng.randi_range(3, 6),
 			NatureKit.UNDERGROWTH["ferns"] + NatureKit.UNDERGROWTH["shrubs"], 0.6)
@@ -70,11 +71,15 @@ static func dress_lone(groups: Dictionary[String, Array], room: MapRoomView, rng
 	if one:
 		stand_named(groups, room, catalogue, places, str(species[rng.randi() % species.size()]), rng.randf_range(0.0, TAU))
 		return
-	for i: int in range(trees):
-		if RoomExits.in_stairwell(room, places[i], 0.6):
+	var stood: int = 0
+	for place: Vector3 in places:
+		if stood >= trees:
+			break
+		if RoomExits.in_stairwell(room, place, 0.6):
 			continue
 		var kind: String = str(species[rng.randi() % species.size()])
-		TerrainDressing.stand_tall(groups, kind, places[i], rng.randf_range(LONE_TALL.x, LONE_TALL.y), rng.randf_range(0.0, TAU), true)
+		if TerrainDressing.stand_tall(groups, kind, place, rng.randf_range(LONE_TALL.x, LONE_TALL.y), rng.randf_range(0.0, TAU)):
+			stood += 1
 
 const NAMED_DROP: float = 1.0
 
@@ -85,28 +90,27 @@ static func stand_named(groups: Dictionary[String, Array], room: MapRoomView, ca
 		tries.append(corner * 6.0)
 	var ground: Callable = Placement.view_ground(room)
 	var floor_: float = float(ground.call(Vector3.ZERO))
-	var best: Array = []
+	var best: Vector3 = Vector3.INF
 	var best_drop: float = INF
 	for place: Vector3 in tries:
 		if RoomExits.in_stairwell(room, place, 0.6):
 			continue
 		var trial: Dictionary[String, Array] = {}
-		TerrainDressing.stand_tall(trial, kind, place, LONE_TALL.y, yaw, true)
-		DressingKeepOuts.apply(room, catalogue, trial, TerrainDressing.dressing_roads())
+		TerrainDressing.stand_tall(trial, kind, place, LONE_TALL.y, yaw)
+		DressingKeepOuts.of(room, catalogue, TerrainDressing.dressing_roads()).apply(trial)
 		if (trial.get(kind, []) as Array).is_empty():
 			continue
 		var drop: float = floor_ - float(ground.call(place))
 		if drop < best_drop:
-			best = trial[kind]
+			best = place
 			best_drop = drop
 		if drop <= NAMED_DROP:
 			break
-	if best.is_empty():
+	if best == Vector3.INF:
 		return
-	if not groups.has(kind):
-		groups[kind] = []
-	groups[kind].append_array(best)
-	DialRanks.count(room, best)
+	var before: int = (groups.get(kind, []) as Array).size()
+	if TerrainDressing.stand_tall(groups, kind, best, LONE_TALL.y, yaw):
+		DialRanks.count(room, (groups[kind] as Array).slice(before))
 
 static func close(room: MapRoomView, rng: RandomNumberGenerator, catalogue: MapCatalogue, tier: StringName,
 		groups: Dictionary[String, Array]) -> void:

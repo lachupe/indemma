@@ -170,7 +170,7 @@ const KINDS: Dictionary[String, String] = {
 	"reader_receive": "\\.receive\\(",
 	"tests_from_tools": "res://tests/",
 	"tools_from_src": "res://(?:tools|bake)/",
-	"surround_shell": "\\bCaveShellFile\\b|\"shell\"\\s*:",
+	"surround_shell": "\\bTileStore\\b|\"shell\"\\s*:",
 	"props_ahead": "\\b(?:derive_ahead|_derive_ahead|derived_ahead|ahead_usec|_derived_lock|_derived_generation|_ahead_(?:lock|done|asked|queue|task|catalogue))\\b",
 	"props_derive": "\\bRoomProps\\.derive\\(",
 	"props_old_layer": "readings_props",

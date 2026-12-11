@@ -18,7 +18,7 @@ func floor_follows_the_surface() -> void:
 	view.ground.name = "Ground"
 	view.add_child(view.ground)
 	var surface := MeshInstance3D.new()
-	surface.name = MapRoomView.FLOOR_SURFACE
+	surface.name = RoomAttach.GROUND_NODE
 	view.ground.add_child(surface)
 	check(view.floor_drawn(), "A shown ground with its surface draws the floor")
 	surface.visible = false

@@ -81,7 +81,7 @@ class Fixture(unittest.TestCase):
 
     def fill(self, folder):
         record = self.record()
-        key, count = story_cache.store(folder, self.base(), record.files, b'{"shifts":{}}', self.root)
+        key, count = story_cache.store(folder, self.base(), record.hand_up(), b'{"shifts":{}}', self.root)
         return key
 
 
@@ -89,7 +89,7 @@ class Record(Fixture):
     def test_the_files_run_and_the_values_read(self):
         record = self.record()
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
-        code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
+        code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.hand_up(), self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
         self.assertEqual(mine, ["steps.py", "story.py", "tables.py"])   # TABLE is a value: its module counts; surface's code never ran
 
@@ -117,15 +117,11 @@ class Record(Fixture):
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["planes.py", "steps.py", "story.py"])
         self.assertIsNone(code_ran.files_now())
 
-    def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "shared", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
+    def test_the_runner_is_not_code(self):
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "shared", "manifest.py"), os.path.join(ROOT, "bake", "shared", "store.py")])
         names = {code_ran.name_of(p) for p in files}
-        self.assertFalse(names & set(story_cache.KEY_MACHINERY))
+        self.assertFalse(names & {"bake/shared/manifest.py", "bake/shared/store.py"})
         self.assertIn("bake/shared/story_cache.py", names)
-        self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface/surface_bake.py", "bake/water/water_bake.py", "bake/planes/planes_faces.py"} & names)
-
-
-class Key(Fixture):
     def test_a_hit_hands_the_bytes_back(self):
         with tempfile.TemporaryDirectory() as folder:
             key = self.fill(folder)
@@ -189,7 +185,7 @@ class Key(Fixture):
         with code_ran.step("story") as record:
             native.library("story_sweeps")
             native.library("mountain_kernels", "c++")
-        files = {os.path.basename(f) for f in story_cache.code_of(record.files)}
+        files = {os.path.basename(f) for f in story_cache.code_of(record.hand_up())}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= files, files)
         self.assertNotIn("surface_kernels.cpp", files)
 
