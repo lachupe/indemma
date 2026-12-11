@@ -147,6 +147,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0317 — The room you stand in is built whole first, then rooms by distance](0317-the-room-you-stand-in-is-built-whole-first-then-rooms-by-distance.md) · accepted · perf, streaming, rooms
 - [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
 - [0326 — Meshy 7.5 is not adopted; meshy-t2.5 stays the house model](0326-meshy-7-5-not-adopted-meshy-t2-5-stays-the-house-model.md) · accepted · models, meshy
+- [0327 — One building in an instance shares one roof, and its rooms meet](0327-one-building-in-an-instance-shares-one-roof-and-its-rooms-meet.md) · accepted · rooms, roofs, instances, layout
 
 ## Land, layout and sides
 
@@ -397,14 +398,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
-- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
+- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0327
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300
+- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300, 0327
 - **link**: 0313
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302, 0304
 - **lore**: 0124
@@ -442,8 +443,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
-- **roofs**: 0174, 0259
-- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325
+- **roofs**: 0174, 0259, 0327
+- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0327
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297
 - **security**: 0207
