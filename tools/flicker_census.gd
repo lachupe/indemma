@@ -8,7 +8,7 @@ extends "res://tools/lib/tool_base.gd"
 #   ./run.sh --headless --script tools/flicker_census.gd -- --map=$(tools/store_paths.py map) --rooms=1196,116166 [--out=FILE]
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const CLEAR: float = 0.02
+const CLEAR: float = SurfaceRank.STEP
 const RADIUS: float = 14.0
 const BUCKET: float = 2.0
 const LAND: String = "land"
@@ -136,7 +136,7 @@ func census(room: String) -> Dictionary:
 		if on_land:
 			var cell := Vector2i(roundi(mid.x / Grid.SIZE) + window.origin.x, roundi(-mid.z / Grid.SIZE) + window.origin.y)
 			if layout.ground.owns(cell):
-				var drawn: float = layout.ground.at_local(Vector2(mid.x, mid.z), window.origin) - ReliefMaths.LAND_UNDER
+				var drawn: float = layout.ground.at_local(Vector2(mid.x, mid.z), window.origin) - SurfaceRank.LAND_UNDER
 				if absf(drawn - mid.y) < CLEAR:
 					add(pairs, t[4], LAND, area, absf(drawn - mid.y), false)
 	var kept: Dictionary = {}

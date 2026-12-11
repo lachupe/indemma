@@ -778,6 +778,11 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 			var level: float = float(plan["edge"])
 			quad(surface, Vector3(-half, level, -half), Vector3(half, level, -half), Vector3(half, level, half),
 				Vector3(-half, level, half), Vector3.DOWN, UNSEEN_SHEET, uv)
+			var face_top: float = maxf(level, minf(level + FACE_OVER, float(plan.get("cap", INF))))
+			for side: int in range(4):
+				if side_of(plan, side) == MOUTH:
+					var rim: Array[Vector3] = [on_side(side, -half, level), on_side(side, half, level)]
+					face_side(surface, plan, side, rim, face_top, UNSEEN_SHEET, uv)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = int(plan["variant"]) * 7919 + 101
 			for rib: int in range(2 + int(plan["variant"]) % 2):
@@ -1171,18 +1176,23 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 static func face_side(surface: SurfaceTool, plan: Dictionary, side: int, line: Array[Vector3], top: float,
 		colour: Color, uv: Vector2) -> void:
 	var outward: Vector3 = NORMALS[side]
-	var hole: Rect2 = plan["hole"]
+	var spans: Array[Vector2] = side_spans(plan["hole"], side)
 	for k: int in range(line.size() - 1):
 		var a: Vector3 = line[k]
 		var b: Vector3 = line[k + 1]
-		var middle: float = (a.z + b.z) / 2.0 if side % 2 == 0 else (a.x + b.x) / 2.0
-		var free: bool = false
-		for span: Vector2 in side_spans(hole, side):
-			free = free or (middle > span.x and middle < span.y)
-		if not free:
+		var from: float = a.z if side % 2 == 0 else a.x
+		var to: float = b.z if side % 2 == 0 else b.x
+		if is_equal_approx(from, to):
 			continue
-		quad(surface, a + Vector3.DOWN * 0.02, b + Vector3.DOWN * 0.02, Vector3(b.x, top, b.z), Vector3(a.x, top, a.z),
-			outward, colour, uv)
+		for span: Vector2 in spans:
+			var low: float = clampf(minf(from, to), span.x, span.y)
+			var high: float = clampf(maxf(from, to), span.x, span.y)
+			if high - low < 0.001:
+				continue
+			var p: Vector3 = a.lerp(b, (low - from) / (to - from))
+			var q: Vector3 = a.lerp(b, (high - from) / (to - from))
+			quad(surface, p + Vector3.DOWN * 0.02, q + Vector3.DOWN * 0.02, Vector3(q.x, top, q.z), Vector3(p.x, top, p.z),
+				outward, colour, uv)
 
 static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array], colour: Color, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]

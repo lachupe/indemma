@@ -12,6 +12,7 @@ VALUE = "value"
 SECTIONS = ("catalogue", "layout", "meta")
 GROUNDS_FIELD = "layout/grounds"
 WORLD_CELLS_FIELD = "layout/_world_cells"
+STORY_FIELD = "layout/story"
 PACKED = ""
 UNFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
 
@@ -117,6 +118,8 @@ def document(state):
     for section in SECTIONS:
         for name, value in state[section].items():
             field = "%s/%s" % (section, name)
+            if field == STORY_FIELD:
+                raise NotNative("the layout holds the story, heights.json a second time: the game reads heights.json itself (HeightStory.read)")
             if field == GROUNDS_FIELD:
                 grounds = {room: native(record, objects, single=True) for room, record in value.items()}
             elif field == WORLD_CELLS_FIELD:

@@ -11,12 +11,8 @@ const OPEN: int = FrameLandFile.OPEN
 const ROOM: int = FrameLandFile.ROOM
 const ROCK: int = FrameLandFile.ROCK
 const WATER: int = FrameLandFile.WATER
-## Land sunk under a room's floor, so that the room's own floor lies over it.
-const UNDER_ROOM: float = 0.03
 ## A step between neighbouring points smaller than this draws no face.
 const STEP_MIN: float = 0.05
-## The water's sheet over its level, so that it does not lie in the bed's plane.
-const SHEET_RISE: float = 0.0
 ## The bed's colour against the land's.
 const BED_SHADE: float = 0.55
 ## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
@@ -126,9 +122,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var top: int = j * (wide + 1) + i
 				var low: int = top + wide + 1
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
-					Vector3(xa, corners[low], z1), h - (UNDER_ROOM if kind == ROOM else 0.0), bed if w != 0 else Color(), grounds, origin, noise)
+					Vector3(xa, corners[low], z1), h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0), bed if w != 0 else Color(), grounds, origin, noise)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
-					sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, xa, xb, z0, z1)
+					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
 				continue
 			var run: int = i + 1
@@ -137,13 +133,13 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
-			var y: float = h - (UNDER_ROOM if kind == ROOM else 0.0)
+			var y: float = h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0)
 			if w != 0:
 				quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, bed)
 			else:
 				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), grounds, origin, noise)
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
-				sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, x0, x1, z0, z1)
+				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
 	# Faces: a step to the east or south neighbour, the higher point's family, from the lower point's height up to the higher's.
 	for j: int in range(deep):
@@ -230,11 +226,6 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	under_floors(heights, e, per, origin, floors)
 	return heights
 
-## The land never stands over the floor of a room drawn with the storey shown (`floors`, make()): a point whose middle lies in such a room's
-## rectangle keeps UNDER_ROOM under its floor, the room's own floor over it. FIX.504: the cut lays the land of a higher storey CUT_RISE over
-## the shown storey's floor, and a room of that storey under it (an underground room, which is no footing in the bake, below a room of a
-## higher storey: 116948 Beneath the Ruins and 116951 Cold Cellar under the ruined castle on the Road to Fornost) had the land's flat soil
-## over its floor instead of its own; so did a room whose column's land the bake solved over its floor.
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array) -> void:
 	if floors.is_empty():
 		return
@@ -245,8 +236,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var north: float = window_z(e, per, origin, 0)
 	for found: Variant in floors:
 		var rect: Rect2 = (found as Dictionary)["rect"]
-		var top: float = float((found as Dictionary)["floor"]) - UNDER_ROOM
-		# The points whose middle (west + (i + 0.5) * step) lies inside the rectangle.
+		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 		var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
 		var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
 		var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
@@ -393,7 +383,7 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByte
 		quad(arrays[0], arrays[1], arrays[2], Vector3(rect.position.x, far, rect.position.y), Vector3(rect.end.x, far, rect.position.y),
 			Vector3(rect.end.x, far, rect.end.y), Vector3(rect.position.x, far, rect.end.y), Vector3.UP, bed if w != 0 else plain)
 		if w != 0 and sheet_shown(e, w, shown, cut):
-			sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
+			sheet_quad(sheets, w, water_level(e, w) - lift, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
 
 ## The level the land of a storey over `shown` is cut at, in the frame's units: the shown storey's floor and CUT_RISE.
 static func cut_level(header: Dictionary, shown: int) -> float:

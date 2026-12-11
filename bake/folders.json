@@ -49,6 +49,7 @@
     "bake.shared.story_levels",
     "bake.shared.surface_math",
     "bake.shared.surface_pieces",
+    "bake.shared.surface_rank",
     "bake.shared.surface_recipe",
     "bake.shared.surface_resume",
     "bake.shared.tile_keep",

@@ -40,8 +40,7 @@ var focus := Vector2.ZERO
 var focus_height: float = 0.0
 var ramp_near: float = 0.0
 var ramp_far: float = 0.0
-## The shader's `base` (-ReliefMaths.LAND_UNDER).
-var base: float = -ReliefMaths.LAND_UNDER
+var base: float = -SurfaceRank.LAND_UNDER
 ## The land node's height in the world (its rings stand at 0 under it).
 var node_y: float = 0.0
 ## The cells the land is the ground of (WorldTerrain.owned_image, the shader's world_owned: one texel a cell of the box, 255 there),

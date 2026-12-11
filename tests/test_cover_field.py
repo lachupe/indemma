@@ -124,6 +124,53 @@ class TheGrass(unittest.TestCase):
         self.assertEqual(float(points["grass"][0]), 0.0)
 
 
+def wood_beside(across, cols=8, rows=8):
+    window = uniform(cc.B["heath"], cols, rows)
+    window.base[3, 3, 0] |= np.uint8((4 & 7) << cc.EDGE_SHIFT)
+    window.base[3, 4, 1] |= np.uint8(across << cc.EDGE_KIND_SHIFT)
+    return window
+
+
+def across_line(window, ps=48.0):
+    pe = np.arange(44.0, 68.0, 0.05)
+    return pe, cf.split(cf.at_points(window, pe, np.full(len(pe), ps), NEAR))
+
+
+class ThePull(unittest.TestCase):
+    def test_no_soft_side_no_pull(self):
+        pe, ps = np.meshgrid(np.arange(4.0, 120.0, 3.0), np.arange(4.0, 120.0, 3.0))
+        points = cf.split(cf.at_points(uniform(cc.B["heath"]), pe, ps, NEAR))
+        self.assertEqual(float(points["pull"].max()), 0.0)
+
+    def test_the_pull_meets_the_line_of_a_soft_side_with_the_across_kind(self):
+        for name in ("open", "road", "brush"):
+            _pe, points = across_line(wood_beside(cc.EDGE_KINDS.index(name)))
+            most = int(np.argmax(points["pull"]))
+            self.assertGreater(float(points["pull"][most]), 0.97, name)
+            self.assertEqual(int(points["pull_kind"][most]), cc.EDGE_KINDS.index(name), name)
+
+    def test_a_bank_follows_the_shore_not_the_wander(self):
+        points = cf.split(cf.at_points(wood_beside(cc.EDGE_KINDS.index("water")), np.array([55.95]), np.array([48.0]), NEAR))
+        self.assertGreater(float(points["pull"][0]), 0.9)
+        self.assertEqual(int(points["pull_kind"][0]), cc.EDGE_KINDS.index("water"))
+
+    def test_cells_away_from_any_soft_side_hold_no_pull(self):
+        pe, ps = np.meshgrid(np.arange(4.0, 24.0, 1.0), np.arange(4.0, 24.0, 1.0))
+        points = cf.split(cf.at_points(wood_beside(cc.EDGE_KINDS.index("open")), pe, ps, NEAR))
+        self.assertEqual(float(points["pull"].max()), 0.0)
+
+    def test_a_planted_point_holds_no_pull_and_every_kind_is_an_edge_kind(self):
+        window = made_up(5, 24, 24, crops=0.3, soft=0.6)
+        pe, ps = np.meshgrid(np.arange(16.0, 360.0, 2.5), np.arange(16.0, 360.0, 2.5))
+        pe, ps = pe.ravel(), ps.ravel()
+        points = cf.split(cf.at_points(window, pe, ps, NEAR))
+        home = np.floor(np.stack([pe / cf.CELL + 0.5, ps / cf.CELL + 0.5], -1)).astype(np.int64)
+        crop = cf.is_crop(window.read(window.base, home[:, 0], home[:, 1]))
+        self.assertTrue(bool(crop.any()) and bool((points["pull"] > 0.0).any()))
+        self.assertEqual(float(points["pull"][crop].max()), 0.0)
+        self.assertLess(int(points["pull_kind"].max()), len(cc.EDGE_KINDS))
+
+
 class WhereAPointLooks(unittest.TestCase):
     def test_a_tile_is_its_own_cells_and_two_around(self):
         window = made_up(5, 48, 48, -16, -16)

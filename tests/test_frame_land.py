@@ -14,6 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.side_pieces import frame_land as fl
 from bake.cave_shell import shell_rock  # noqa: E402
 from bake.side_pieces import side_frames as sf  # noqa: E402
+from bake.shared import surface_rank  # noqa: E402
+
+UNDER_ROOM = -surface_rank.offset("frame_land")
 
 LH = fl.LEVEL_HEIGHT
 
@@ -110,7 +113,7 @@ class UnderRoom(unittest.TestCase):
     that stands on it; the open spread past a room sinks the way the room's own points do; an underground room's column is rock."""
 
     def drawn(self, land):
-        return land.height - np.where(land.kind == fl.ROOM, fl.UNDER_ROOM, 0.0)
+        return land.height - np.where(land.kind == fl.ROOM, UNDER_ROOM, 0.0)
 
     def test_nothing_under_a_room_rises_to_its_floor(self):
         rows = {"1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(1, 0, 1), "4": row(2, 0, 2, 0.4), "5": row(0, 1, -1, terrain="CITY", sky="roofed"),
@@ -123,7 +126,7 @@ class UnderRoom(unittest.TestCase):
             for oid, o in rows.items():
                 if o[8] != fl.UNDERGROUND and top(o) > top(r) + 1e-6:
                     above |= mask(land, o)
-            self.assertTrue(np.all(drawn[m & ~above] <= top(r) - fl.UNDER_ROOM + 1e-3) or fl.is_water(r), "land over room %s" % rid)
+            self.assertTrue(np.all(drawn[m & ~above] <= top(r) - UNDER_ROOM + 1e-3) or fl.is_water(r), "land over room %s" % rid)
 
     def test_the_open_land_sinks_like_a_room(self):
         rows = {"1": row(0, 0, 0), "2": row(0, 0, 1)}
@@ -131,7 +134,7 @@ class UnderRoom(unittest.TestCase):
         px, py = game_axes(land)
         near = mask(land, [-0.5 - 1.0 / fl.PER, -0.5 - 1.0 / fl.PER, 1.0 + 2.0 / fl.PER, 1.0 + 2.0 / fl.PER]) & ~mask(land, rows["1"])        # the ring of points just outside the room
         self.assertTrue(near.any() and np.all(land.kind[near] == fl.OPEN))
-        self.assertTrue(np.all(np.abs(land.height[near] - (0.0 - fl.UNDER_ROOM)) < 1e-3), "open land beside a room is not sunk as its points are")
+        self.assertTrue(np.all(np.abs(land.height[near] - (0.0 - UNDER_ROOM)) < 1e-3), "open land beside a room is not sunk as its points are")
         self.assertFalse(np.any((land.kind == fl.OPEN) & (np.abs(land.height) < 1e-3)), "open ground coplanar with a room's floor")
 
     def test_an_underground_room_alone_in_its_column_is_rock(self):
@@ -250,7 +253,7 @@ class Terraces(Rules, unittest.TestCase):
         self.assertTrue((self.land.face > 0).any())
 
     def test_past_the_rooms_never_under_the_base(self):
-        self.assertGreaterEqual(float(self.land.height.min()), self.land.base - fl.UNDER_ROOM - 1e-3)
+        self.assertGreaterEqual(float(self.land.height.min()), self.land.base - UNDER_ROOM - 1e-3)
 
     def test_round_trip(self):
         head, lands = fl.decode(fl.encode({"f": self.land}))
@@ -334,7 +337,7 @@ class Water(Rules, unittest.TestCase):
         self.assertTrue(np.all(land.water[-1, core] == body))
         wet = land.water == body
         self.assertTrue(np.all(land.height[wet] < top(self.rows["12"])))     # the bed under the level
-        self.assertGreaterEqual(float(land.height[~wet & (land.kind == fl.OPEN)].min()), top(self.rows["12"]) - fl.UNDER_ROOM - 1e-3)    # no land under it beside
+        self.assertGreaterEqual(float(land.height[~wet & (land.kind == fl.OPEN)].min()), top(self.rows["12"]) - UNDER_ROOM - 1e-3)    # no land under it beside
 
 
 class RiverBodies(Rules, unittest.TestCase):
@@ -531,7 +534,7 @@ class SunkFloor(Rules, unittest.TestCase):
 
     def test_the_land_round_it_stays_at_its_storey(self):
         inside = mask(self.land, self.rows["53"])
-        self.assertGreaterEqual(float(self.land.height[~inside].min()), 0.0 - fl.UNDER_ROOM - 1e-3)
+        self.assertGreaterEqual(float(self.land.height[~inside].min()), 0.0 - UNDER_ROOM - 1e-3)
         self.assertEqual(self.land.base, 0.0)
 
 
@@ -694,7 +697,7 @@ class DecksOverDikes(unittest.TestCase):
         west = np.zeros(land.height.shape, bool)
         west[np.ix_(np.abs(py) < 0.3, (px > -1.3) & (px < -0.7))] = True          # the cell west of the deck
         self.assertTrue(west.any() and np.all(land.kind[west] == fl.OPEN))
-        self.assertTrue(np.all(np.abs(land.height[west] - (0.0 - fl.UNDER_ROOM)) < 1e-3), "the land past the deck sank into the dike")
+        self.assertTrue(np.all(np.abs(land.height[west] - (0.0 - UNDER_ROOM)) < 1e-3), "the land past the deck sank into the dike")
         self.assertTrue(np.all(land.storey[west] == 0))
         under = mask(land, rows["u"]) & ~mask(land, rows["e"])
         self.assertTrue(np.all(land.height[under] < -LH + 0.01), "the room under the deck lost its floor")

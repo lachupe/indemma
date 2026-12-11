@@ -26,7 +26,6 @@ PATHS = {
     "layout/places/hand": ROOM, "layout/places/local": ROOM, "layout/places/moved": ROOM, "layout/places/stacked": ROOM,
     "layout/rects/authored": ROOM, "layout/rects/centres": ROOM, "layout/rects/realised": ROOM, "layout/rects/scales": ROOM,
     "layout/rects/sizes": ROOM,
-    "layout/story/data/rooms": ROOM,
     "layout/claimed/cells": SPACE, "layout/claimed/holes": SPACE, "layout/claimed/nested": SPACE, "layout/claimed/rects": SPACE,
     "layout/claimed/touching": SPACE, "layout/claimed/vertical": SPACE,
     "layout/derived": SPACE,
