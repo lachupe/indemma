@@ -118,11 +118,11 @@ def _rows_at(source):
 
 
 def records_source(edges_path, ways=None):
-    """Where a frame's way records come from: `ways` (given, world dir), the records the stages before the shell leave in the world dir
+    """Where a frame's way records come from: `ways` (the ways' store path), the records the stages before the shell leave in the world dir
     (bake/ways/way_records.py shell_input(), the shell's step); else the file beside the edge table `edges_path` (a finished folder's, for
     the tools that read one)."""
     if ways is not None:
-        return (ways[0] or None, os.path.abspath(ways[1]) if ways[1] else None)
+        return (os.path.abspath(ways[0]) if ways[0] else None,)
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 

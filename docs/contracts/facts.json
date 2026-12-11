@@ -1335,7 +1335,7 @@
    "id": "way.vertical",
    "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a bridge's ladder beside its deck; a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
    "stage": "4 bake Godot steps",
-   "owner": "bake/steps/bake_ways.gd",
+   "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
    "readers": [
     "src/shared/map/way_records.gd",
@@ -1967,11 +1967,11 @@
    "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/ways/way_records.py:sides",
-    "bake/steps/bake_ways.gd:_sides"
+    "bake/ways/land_ways.py:sides_of"
    ],
    "mirrors": [],
    "forbid": [

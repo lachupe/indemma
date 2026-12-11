@@ -92,7 +92,7 @@ class Folder:
         moved = {}
         with self.store.tx() as tx:
             way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
-        gate_pieces.step(self.store, self.world, None, say=lambda _m: None)
+        gate_pieces.step(self.store, self.world, say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
             shell_pieces.put(tx, seated, widths, crossings)
@@ -125,7 +125,7 @@ class Pieces(unittest.TestCase):
     def test_the_export_equals_the_old_assembly(self):
         folder = Folder(self)
         folder.bake()
-        out = way_export.export(folder.store, None, way_records.path_in(folder.world), say=lambda _m: None)
+        out = way_export.export(folder.store, way_records.path_in(folder.world), say=lambda _m: None)
         with gzip.open(out, "rt", encoding="utf-8") as handle:
             self.assertEqual(handle.read(), old_assembly(world()))
 

@@ -463,9 +463,7 @@ def last_world():
     return last if os.path.exists(last) else None
 
 
-def base(given=None, tx=None):
-    if given:
-        return plain(read(given))
+def base(tx=None):
     from bake.ways import way_pieces
     doc = way_pieces.doc(tx, SCHEMA) if tx is not None else None
     if doc is not None:
@@ -479,9 +477,9 @@ def layers():
     return (("gates", gate_pieces), ("walls", wall_pieces), ("shell", shell_pieces), ("seat", seat_pieces))
 
 
-def taken(given=None, store=None, through=None):
+def taken(store=None, through=None):
     tx = store.reader() if store is not None else None
-    doc = base(given, tx)
+    doc = base(tx)
     if doc is None or tx is None:
         return doc
     for name, module in layers():
@@ -498,10 +496,10 @@ def opened(store_path):
     return Store(store_path, create=False)
 
 
-def shell_input(given, store_path):
+def shell_input(store_path):
     store = opened(store_path)
     try:
-        return taken(given, store, "walls")
+        return taken(store, "walls")
     finally:
         if store is not None:
             store.close()

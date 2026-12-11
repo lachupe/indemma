@@ -404,12 +404,12 @@ class Bake:
 LOOSE_MOST = 0
 
 
-def run(out, only=None, edges=None, map_path=None, jobs=None, given=None, ways_store=None):
+def run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     with code_ran.step("cave shell"):
-        return _run(out, only, edges, map_path, jobs, given, ways_store)
+        return _run(out, only, edges, map_path, jobs, ways_store)
 
 
-def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None, ways_store=None):
+def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     edges = edges or "data/world/edges.json.gz"
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
     frames = only if only is not None else wave_frames(table=table)
@@ -417,7 +417,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None, ways_
     count = workers(jobs) if FORK_SAFE else 1
     started = time.perf_counter()
     store = open_store()
-    source = (given, ways_store)
+    source = (ways_store,)
     bake = Bake(frames, sizes, edges, map_path, 0 if store is not None else None if count > 1 else float("inf"), store, source)
     bake.run(count)
     header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
@@ -510,5 +510,5 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if args.split_rooms is not None:
         SPLIT_ROOMS = args.split_rooms
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, None, args.ways_store))
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways_store))
     sys.exit(0)

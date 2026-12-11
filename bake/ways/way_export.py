@@ -21,8 +21,8 @@ def write(doc, path):
     return path
 
 
-def export(store, given, out, through=None, say=print):
-    doc = way_records.taken(given, store, through)
+def export(store, out, through=None, say=print):
+    doc = way_records.taken(store, through)
     if doc is None:
         say("way records: none given and none in data/world: no way records written")
         return None
@@ -42,7 +42,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        done = export(store, None, way_records.path_in(a.world))
+        done = export(store, way_records.path_in(a.world))
     finally:
         store.close()
     return 0 if done else 1

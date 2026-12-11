@@ -14,8 +14,8 @@ def lay(doc, tx):
     return way_records.lay_gates(doc, tx.all(KIND))
 
 
-def step(store, world_dir, given=None, say=print):
-    doc = way_records.base(given, store.reader())
+def step(store, world_dir, say=print):
+    doc = way_records.base(store.reader())
     gated = way_records.gated_rows(doc, way_records.sockets_in(world_dir)) if doc is not None else {}
     with store.tx() as tx:
         way_records.put_kind(tx, KIND, gated, BY)

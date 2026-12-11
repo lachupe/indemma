@@ -97,12 +97,44 @@ class Land:
         return land_samples.sample_drawn(self.fine, self.cuts, box, east, north)
 
 
+class SampledLand(Land):
+    def __init__(self, folder, cells=None):
+        Land.__init__(self, folder)
+        self.cells = cells or {}
+
+    def _cell(self, x, y):
+        west, _east, _south, north = self.cells["box"]
+        rows = self.cells["rows"]
+        row, column = north - y, x - west
+        if row < 0 or column < 0 or row >= len(rows) or column >= len(rows[row]):
+            return 0.0
+        return float(rows[row][column])
+
+    def at(self, x, z):
+        if not self.cells.get("rows"):
+            return 0.0
+        cell_x, cell_y = x / CELL, -z / CELL
+        i0, j0 = math.floor(cell_x), math.floor(cell_y)
+        fx, fy = cell_x - i0, cell_y - j0
+        if fx < 0.0001 and fy < 0.0001:
+            return self._cell(i0, j0)
+        if fx > 0.9999 and fy > 0.9999:
+            return self._cell(i0 + 1, j0 + 1)
+        low = _lerp(self._cell(i0, j0), self._cell(i0 + 1, j0), fx)
+        high = _lerp(self._cell(i0, j0 + 1), self._cell(i0 + 1, j0 + 1), fx)
+        return _lerp(low, high, fy)
+
+
+def _lerp(a, b, t):
+    return a + (b - a) * t
+
+
 class LandLayout:
     def __init__(self, rooms, grounds, fields, land, positions):
         self.rooms, self.grounds, self.fields, self.land, self.positions = rooms, grounds, fields, land, positions
 
     @classmethod
-    def of_store(cls, tx, stage, land_folder, positions):
+    def of_store(cls, tx, stage, land, positions):
         staged = baked_layout.Staged(tx, stage)
         top = staged.get(baked_layout.FIELD, baked_layout.STATE)
         if top is None:
@@ -110,7 +142,7 @@ class LandLayout:
         rooms = {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.ROOM).items()}
         grounds = {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.GROUND).items()}
         fields = {name: baked_layout.plain(value) for name, value in baked_layout.read(staged, FIELDS)["layout"].items()}
-        return cls(rooms, grounds, fields, Land(land_folder), positions)
+        return cls(rooms, grounds, fields, land, positions)
 
     def _room(self, rid, path, fallback=None):
         return (self.rooms.get(rid) or {}).get("layout/" + path, fallback)

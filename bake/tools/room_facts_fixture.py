@@ -7,9 +7,14 @@ on a catalogue read as Catalogue.read() reads a seed.
     python3 -m bake.tools.room_facts_fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
                                                                           step emit, written as the step writes it: DIR/edges.json.gz + twin
-    python3 -m bake.tools.room_facts_fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
-                                                                          world bake finishes it: the ring gates and the face walls the side stage
-                                                                          answers for a map it laid no piece on (no land), as pieces, exported with its twin"""
+    python3 -m bake.tools.room_facts_fixture --in=MAP.json --emit=FILE --ways=DIR [--land=FOLDER]
+                                                                          the ways step on the map (BakedFixture.ways): the layout FILE (LayoutEmit)
+                                                                          put as the land stage in a scratch store, every room's ways decided by the
+                                                                          ways step's own rules (bake/ways/land_ways.py decided) on the map's World
+                                                                          and DIR's edge table, then the ring gates and the face walls the side stage
+                                                                          answers for a map it laid no piece on, as pieces, exported to DIR's
+                                                                          ways.json.gz with its twin; the land is FOLDER's drawn land, else MAP's
+                                                                          sampled cells (`land`), else none"""
 from __future__ import annotations
 
 import argparse
@@ -76,30 +81,45 @@ def write_edges(given, folder):
     return out
 
 
-def finish_ways(folder):
+def world_of(given):
+    layout = Layout(given.get("layout") or {}, bool(given.get("paths_drawn", True)), bool(given.get("has_elevation", False)))
+    world = World(catalogue_of(given), overlay_mod.Overlay(overlay_data(given), given.get("found") or {}), People(given.get("people") or {}), layout)
+    world.prepare()
+    return world
+
+
+def land_of(given, folder, land=None):
+    from bake.layout import land_layout
+    return land_layout.Land(land) if land else land_layout.SampledLand(folder, given.get("land"))
+
+
+def write_ways(given, emit, folder, land=None):
     import shutil
     import tempfile
-    from bake.shared import paths
+    from bake.shared import game_file, paths
     from bake.shared.store import Store
-    from bake.ways import gate_pieces, wall_pieces, way_export
-    base = way_records.path_in(folder)
+    from bake.ways import gate_pieces, land_ways, wall_pieces, way_export
+    quiet = lambda _m: None
+    edges_file = os.path.join(folder, os.path.basename(transform_edges.OUT))
     scratch = tempfile.mkdtemp(prefix="fixture-ways-", dir=paths.scratch())
     try:
-        given = os.path.join(scratch, way_records.NAME)
-        shutil.copyfile(base, given)
         store = Store(os.path.join(scratch, "pieces.sqlite"))
         try:
-            gate_pieces.step(store, folder, given, say=lambda _m: None)
-            table = pw.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
-            answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(given, store, "gates")), {e["key"]: e for e in table["edges"]})
+            land_ways.put(store, game_file.read_file(emit))
+            with store.tx() as tx:
+                land_ways.decided(tx, land_ways.ways_on(tx, world_of(given), land_of(given, folder, land), {}), land_ways.sides_of(edges_file), say=quiet)
+            gate_pieces.step(store, folder, say=quiet)
+            table = pw.read_edges(edges_file)
+            answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")), {e["key"]: e for e in table["edges"]})
             with store.tx() as tx:
                 wall_pieces.put(tx, answers)
-            way_export.export(store, given, base, say=lambda _m: None)
+            out = way_records.path_in(folder)
+            way_export.export(store, out, say=quiet)
         finally:
             store.close()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    return godot_variant.twin_path(base)
+    return godot_variant.twin_path(out)
 
 
 def write_folder(table_path, folder):
@@ -117,9 +137,12 @@ def main(argv=None):
     parser.add_argument("--folder")
     parser.add_argument("--edges")
     parser.add_argument("--ways")
+    parser.add_argument("--emit")
+    parser.add_argument("--land")
     a = parser.parse_args(argv)
     if a.ways:
-        finish_ways(a.ways)
+        with open(a.source, encoding="utf-8") as handle:
+            write_ways(json.load(handle), a.emit, a.ways, a.land)
         return 0
     if a.edges:
         with open(a.source, encoding="utf-8") as handle:

@@ -91,7 +91,7 @@ class LandWays(unittest.TestCase):
         store, _folder = store_of(self)
         ends = {"1": {"up": end()}, "2": {"down": end(far="1", way="hole")}}
         put(store, ends, {"1:up|2:down": {"kind": "open"}})
-        doc = way_records.taken(None, store)
+        doc = way_records.taken(store)
         self.assertEqual(doc["ends"], ends)
         self.assertEqual(way_records.sides(doc), {"1:up|2:down": {"kind": "open"}})
 
@@ -104,14 +104,10 @@ class LandWays(unittest.TestCase):
         self.assertEqual(sorted(again[len(first):]), [(way_pieces.END, "1"), (way_pieces.END, "2")])
         self.assertEqual(store.reader().keys(way_pieces.END), ["1"])
 
-    def test_a_given_file_wins_over_the_pieces(self):
-        store, folder = store_of(self)
+    def test_the_base_layer_is_the_pieces(self):
+        store, _folder = store_of(self)
         put(store, {"1": {"up": end()}}, {})
-        given = os.path.join(folder, "given.json.gz")
-        with gzip.open(given, "wt", encoding="utf-8") as handle:
-            json.dump({"schema": 1, "ends": {"5": {"up": end(far="6")}}, "sides": {"rows": {}}}, handle)
-        self.assertEqual(sorted(way_records.base(given, store.reader())["ends"]), ["5"])
-        self.assertEqual(sorted(way_records.base(None, store.reader())["ends"]), ["1"])
+        self.assertEqual(sorted(way_records.base(store.reader())["ends"]), ["1"])
 
     def test_the_godot_run_writes_no_records_file(self):
         argv = land_ways.command("map", "land", "edges.json.gz", "home/layout.emit", "people.json")

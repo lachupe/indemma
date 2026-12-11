@@ -80,6 +80,14 @@ class OnePlacer(unittest.TestCase):
         handed = re.compile(r"\.ways\.json\.gz|--ways=|\b6m\b")
         self.assertEqual(hits("bake", ".sh", handed) + hits("bake", ".py", re.compile(r"\.ways\.json\.gz|add_argument\(\"--ways\""), ("bake/tools/room_facts_fixture.py",)), [])
 
+    def test_the_fixtures_ways_are_the_python_steps(self):
+        step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
+        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith((BAKE_STEP + ":", "bake/ways/way_heights.gd:"))], [])
+        called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
+        self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
+        given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")
+        self.assertEqual(hits("bake", ".py", given) + hits("tools", ".py", given), [])
+
     def test_the_python_placement_lives_in_the_ways_step(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
                             r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over|crossed_rooms|"
@@ -173,7 +181,7 @@ class Records(unittest.TestCase):
             way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
         said = []
         count = seat_pieces.step(store, way_records.read(seated_path), said.append)
-        out = way_export.export(store, None, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
+        out = way_export.export(store, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
         return way_records.read(out), count, said, out
 
     def test_the_ground_ends_seated_on_the_final_land_replace_only_theirs(self):

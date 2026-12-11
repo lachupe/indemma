@@ -45,7 +45,7 @@ def seated_of(ways, doc):
 
 def step(store, seated_doc, say=print):
     import collections
-    doc = way_records.taken(None, store, "shell")
+    doc = way_records.taken(store, "shell")
     with store.tx() as tx:
         new = put(tx, doc, seated_doc)
         moved = dict(tx.puts)
@@ -59,7 +59,7 @@ def seat(store, map_folder, world, edges, people=None, say=print, project=None):
     from bake.layout import baked_layout
     from bake.ways import land_ways
     land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
-    doc = way_records.taken(None, store, "shell")
+    doc = way_records.taken(store, "shell")
     if not doc.get("ends"):
         raise ValueError("way records: none to seat")
     with store.tx() as tx:

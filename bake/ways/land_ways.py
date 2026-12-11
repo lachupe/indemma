@@ -48,17 +48,22 @@ def world_of(tx, catalogue, project=None):
 
 
 def ways_of(tx, map_folder, land, project=None, stage=baked_layout.LAND):
+    from bake.layout import land_layout
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    world = world_of(tx, Catalogue.read(map_folder), project)
+    stairs = os.path.join(land, "front_stairs.json")
+    front = paths.read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
+    return ways_on(tx, world, land_layout.Land(land), front, stage)
+
+
+def ways_on(tx, world, land, front, stage=baked_layout.LAND):
     from bake.cave_shell import shell_members
     from bake.edges import land_ask
     from bake.layout import land_layout
-    from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.ways import ground_placed, placed_ways
-    catalogue = Catalogue.read(map_folder)
-    world = world_of(tx, catalogue, project)
+    catalogue = world.catalogue
     positions = {rid: tuple(catalogue.rooms[rid]["coord"]) for rid in catalogue.keys}
     laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
-    stairs = os.path.join(land, "front_stairs.json")
-    front = paths.read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
     asked = land_ask.Asked(tx.all("land_answer"))
     return placed_ways.Ways(world, asked, laid, shell_members.record_of(tx)["rooms"], ground_placed.Ground(), front)
 
@@ -99,12 +104,15 @@ def checked(ways, ends, say=print, project=None):
 def decide(store, map_folder, land, edges, project=None, say=print):
     sides = sides_of(edges)
     with store.tx() as tx:
-        ways = ways_of(tx, map_folder, land, project)
-        ends = checked(ways, ends_of(ways), say, project)
-        courses = ledge_courses.courses(ways, ways.w.catalogue.keys)
-        before = dict(tx.puts)
-        after = way_pieces.put(tx, ends, sides, courses)
-        moved = {k: after[k] - before.get(k, 0) for k in after}
+        return decided(tx, ways_of(tx, map_folder, land, project), sides, project, say)
+
+
+def decided(tx, ways, sides, project=None, say=print):
+    ends = checked(ways, ends_of(ways), say, project)
+    courses = ledge_courses.courses(ways, ways.w.catalogue.keys)
+    before = dict(tx.puts)
+    after = way_pieces.put(tx, ends, sides, courses)
+    moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
     by.update("side " + str(row.get("kind", "")) for row in sides.values())
     say("ways on the land: %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, %d the same, %d removed" % (

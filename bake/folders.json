@@ -736,7 +736,10 @@
    },
    "rows": {
     "way_export": {
-     "code": "way_export"
+     "code": "way_export",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "way_land": {
      "code": "way_land",
@@ -745,7 +748,10 @@
      ]
     },
     "way_seat": {
-     "code": "way_seat"
+     "code": "way_seat",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     }
    }
   },
@@ -785,6 +791,9 @@
     "cave_shell_members": {
      "python": [
       "bake.cave_shell.shell_members"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     }
    }

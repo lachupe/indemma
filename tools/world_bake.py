@@ -818,7 +818,7 @@ def vertical_ways_after_planes(out, store_path):
     from bake.ways import gate_pieces
     store = Store(store_path)
     try:
-        return gate_pieces.step(store, out, None, log)
+        return gate_pieces.step(store, out, log)
     finally:
         store.close()
 
@@ -828,7 +828,7 @@ def ways_export(out, store_path):
     from bake.ways import way_export, way_records
     store = Store(store_path)
     try:
-        return way_export.export(store, None, way_records.path_in(out), say=log)
+        return way_export.export(store, way_records.path_in(out), say=log)
     finally:
         store.close()
 

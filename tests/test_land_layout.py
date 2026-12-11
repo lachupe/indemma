@@ -59,11 +59,11 @@ class Stored(unittest.TestCase):
 
     def laid(self, made, positions, land=None):
         with self.store.tx() as tx:
-            return land_layout.LandLayout.of_store(tx, baked_layout.LAND, self.folder.name, positions) if land is None else \
+            return land_layout.LandLayout.of_store(tx, baked_layout.LAND, land_layout.Land(self.folder.name), positions) if land is None else \
                 land_layout.LandLayout(*self._parts(tx), land, positions)
 
     def _parts(self, tx):
-        read = land_layout.LandLayout.of_store(tx, baked_layout.LAND, self.folder.name, {})
+        read = land_layout.LandLayout.of_store(tx, baked_layout.LAND, land_layout.Land(self.folder.name), {})
         return read.rooms, read.grounds, read.fields
 
     def test_the_land_stage_keeps_its_own_kinds(self):
@@ -147,9 +147,23 @@ class Stored(unittest.TestCase):
     def test_no_land_layout_is_refused(self):
         with self.store.tx() as tx:
             with self.assertRaises(baked_layout.NotALayout):
-                land_layout.LandLayout.of_store(tx, baked_layout.LAND, self.folder.name, {})
+                land_layout.LandLayout.of_store(tx, baked_layout.LAND, land_layout.Land(self.folder.name), {})
             with self.assertRaises(baked_layout.NotALayout):
                 baked_layout.Staged(tx, "stage-two")
+
+
+class SampledCells(unittest.TestCase):
+    def test_a_fixtures_sampled_land_is_its_cells_bilinear_as_the_godot_sampler_reads_them(self):
+        cells = {"box": [0, 1, 0, 1], "rows": [[3.0, 5.0], [1.0, 2.0]]}
+        land = land_layout.SampledLand("", cells)
+        cell = land_layout.CELL
+        self.assertEqual(land.at(0.0, 0.0), 1.0)
+        self.assertEqual(land.at(cell, -cell), 5.0)
+        self.assertEqual(land.at(cell, 0.0), 2.0)
+        self.assertAlmostEqual(land.at(0.5 * cell, 0.0), 1.5)
+        self.assertAlmostEqual(land.at(0.5 * cell, -0.5 * cell), (1.0 + 2.0 + 3.0 + 5.0) / 4.0)
+        self.assertEqual(land.at(9.0 * cell, -9.0 * cell), 0.0)
+        self.assertEqual(land_layout.SampledLand("").at(0.5 * cell, 0.0), 0.0)
 
 
 class LandFolder(unittest.TestCase):
