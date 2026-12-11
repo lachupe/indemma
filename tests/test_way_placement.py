@@ -1,0 +1,225 @@
+"""The rules that place a room's ways in it (ways port W6 b2: bake/ways/way_columns.py, ground_reach.py, room_clear.py, inside_stand.py,
+way_lean.py, shell_ways.py, spiral_ways.py, placed_ways.py) on made-up rooms laid by a made-up land layout.
+
+    python3 -m unittest tests.test_way_placement
+"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake.layout import land_layout  # noqa: E402
+from bake.shared import way_shape as ws  # noqa: E402
+from bake.ways import (ground_reach, inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
+                       way_columns, way_encode, way_lean)
+
+OPEN = [0.3, 0.3, 0.3, 0.3]
+SHUT = [False, False, False, False]
+
+
+class FlatLand:
+    plates, fixed, water_rooms = {}, {}, {}
+
+    def at(self, x, z):
+        return 0.0
+
+
+def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
+    positions, cells, by_frame = {}, {}, {}
+    pieces = {}
+    for rid, spec in rooms.items():
+        x, y, z = spec["cell"]
+        positions[rid] = (x, y, z)
+        piece = {}
+        frame = (frames or {}).get(rid, "")
+        if frame:
+            piece["layout/frames/frame_of"] = frame
+            piece["layout/places/local"] = [x, y, z]
+        if "centre" in spec:
+            piece["layout/rects/centres"] = list(spec["centre"])
+        if "size" in spec:
+            piece["layout/rects/sizes"] = list(spec["size"])
+        pieces[rid] = piece
+        by_frame.setdefault(frame, {}).setdefault((x, y, z), []).append(rid)
+    grounds = {rid: {"h": rid in held, "f": (floors or {}).get(rid, 0.0)} for rid in rooms}
+    fields = {"land": {}, "_world_cells": by_frame.get("", {}),
+              "frames": {"cells": {frame: index for frame, index in by_frame.items() if frame}, "spaces": {}}}
+    land = FlatLand()
+    land.fixed = {rid: True for rid in fixed}
+    return land_layout.LandLayout(pieces, grounds, fields, land, positions)
+
+
+def spot(kind, direction, at, facing, size=None):
+    out = {"way": kind, "at": list(at), "facing": facing}
+    out["size"] = list(size or ws.size(kind))
+    return out
+
+
+class Columns(unittest.TestCase):
+    def test_a_room_straight_above_is_stacked_one_beside_is_not(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}, "3": {"cell": (1, 0, 1)}})
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "down"))
+        self.assertFalse(way_columns.stacked(laid, "1", "3", "up"))
+
+    def test_an_overlapping_room_a_half_storey_up_on_one_storey_is_stacked(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 3.0})
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 1.0})
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "up"))
+
+    def test_the_far_room_lies_toward_the_side_of_its_longer_offset_within_three_cells(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "e": {"cell": (2, 1, 1)}, "n": {"cell": (0, 3, 0)}, "far": {"cell": (4, 0, 0)},
+                         "diag": {"cell": (1, 1, 0)}})
+        self.assertEqual(way_columns.toward_side(laid, "1", "e"), 2)
+        self.assertEqual(way_columns.toward_side(laid, "1", "n"), 1)
+        self.assertEqual(way_columns.toward_side(laid, "1", "far"), -1)
+        self.assertEqual(way_columns.toward_side(laid, "1", "diag"), -1)
+
+    def test_a_linked_way_carries_its_partners_spot_into_the_lower_rooms_frame(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "centre": (0.0, 0.0)}, "2": {"cell": (0, 0, 1), "centre": (0.25, 0.0)}})
+        joined = way_columns.column_under(laid, "1", "2", {"at": [1.0, 2.0]})
+        self.assertEqual(joined["at"], [5.0, 2.0])
+        self.assertEqual(joined["column"], "2")
+        depths = way_columns.under(laid, "1", "2", [1.0, 2.0, 3.0, 4.0])
+        self.assertEqual([round(d, 3) for d in depths], [5.0, 2.0, -1.0, 4.0])
+
+
+class Reach(unittest.TestCase):
+    def test_a_ground_way_reaches_a_near_room_of_its_frame_and_not_across_a_third(self):
+        rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}, "3": {"cell": (4, 0, 0)}}
+        laid = laid_out(rooms)
+        self.assertTrue(ground_reach.applies(laid, "1", "2"))
+        self.assertFalse(ground_reach.applies(laid, "1", "3"))
+        laid = laid_out(dict(rooms, north={"cell": (0, 3, 0)}))
+        self.assertFalse(ground_reach.applies(laid, "1", "north"))
+        laid = laid_out(dict(rooms, mid={"cell": (1, 0, 0)}))
+        self.assertFalse(ground_reach.applies(laid, "1", "2"))
+
+    def test_overlapping_rooms_take_a_ground_way_only_when_one_is_fixed(self):
+        rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}}
+        self.assertFalse(ground_reach.applies(laid_out(rooms), "1", "2"))
+        self.assertTrue(ground_reach.applies(laid_out(rooms, fixed=("2",)), "1", "2"))
+
+
+class Clear(unittest.TestCase):
+    def test_a_piece_reaching_into_a_neighbour_moves_to_a_free_slot(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)},
+                         "3": {"cell": (0, 0, 0), "centre": (-0.3, 0.3), "size": (0.5, 0.5)}})
+        way = spot("stairs", "up", (7.0, 0.0), 90.0)
+        self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", way), ["2"])
+        ways = {"up": dict(way, placed_by="default")}
+        room_clear.clear_of_rooms(laid, "1", ways, {"up": OPEN}, SHUT, {})
+        self.assertEqual(ways["up"]["clear_of"], ["2"])
+        self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), [])
+
+    def test_a_hand_way_keeps_its_spot_over_a_neighbour(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}})
+        ways = {"up": dict(spot("stairs", "up", (7.0, 0.0), 90.0), placed_by="hand")}
+        room_clear.clear_of_rooms(laid, "1", ways, {"up": OPEN}, SHUT, {})
+        self.assertEqual(ways["up"]["at"], [7.0, 0.0])
+        self.assertNotIn("into_rooms", ways["up"])
+
+
+class Stand(unittest.TestCase):
+    def test_a_way_on_the_land_comes_near_the_middle_but_never_onto_a_persons_spot(self):
+        ctx = type("Ctx", (), {})()
+        ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}}, held=("1",))
+        ctx.w = type("W", (), {"catalogue": type("C", (), {"rooms": {}})()})()
+        way = spot("ladder", "up", (5.0, 5.0), 0.0)
+        self.assertIs(inside_stand.inside_stand(ctx, "1", "up", way, 2), way)
+        near = inside_stand.inside_stand(ctx, "1", "up", way, -1)["at"]
+        self.assertAlmostEqual((near[0] ** 2 + near[1] ** 2) ** 0.5, 2.0, places=1)
+        ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}})
+        self.assertIs(inside_stand.inside_stand(ctx, "1", "up", way, -1), way)
+
+    def test_the_shorter_walk_wins(self):
+        near, far = {"at": [1.0, 0.0]}, {"at": [-6.0, 0.0]}
+        self.assertIs(inside_stand.shorter_walk([far, near], [(8.0, 0.0)]), near)
+
+
+class Lean(unittest.TestCase):
+    def test_a_climb_with_its_back_on_a_face_leans_on_it(self):
+        depths = [0.3, 2.9, 0.3, 0.3]
+        placed = rs.place_against("ladder", "up", 1, rs.corner_of("up", 1), False, depths)
+        way = dict(placed, way="ladder", placed_by="described")
+        self.assertTrue(way_lean.against(way, "up", 1, depths[1]))
+        held = way_lean.behind(way, "up", depths, [False, True, False, False])
+        self.assertEqual((held["kind"], held["side"], held["normal"]), ("face", "north", [-0.0, -1.0]))
+        self.assertEqual(way_lean.behind(way, "up", depths, [False, False, False, False]), {})
+
+    def test_the_default_way_never_leans_on_the_south(self):
+        depths = [0.3, 0.3, 0.3, 2.9]
+        placed = rs.place_against("ladder", "up", 3, rs.corner_of("up", 3), False, depths)
+        faces = [False, False, False, True]
+        self.assertTrue(way_lean.behind(dict(placed, way="ladder", placed_by="described"), "up", depths, faces))
+        self.assertEqual(way_lean.behind(dict(placed, way="ladder", placed_by="default"), "up", depths, faces), {})
+
+    def test_a_way_moved_against_a_side_keeps_clear_of_the_other_way(self):
+        way = spot("ladder", "up", (0.0, 0.0), 0.0)
+        moved = way_lean.moved_against(dict(way, well=True), "up", 1, SHUT, OPEN, {})
+        self.assertTrue(moved)
+        self.assertNotIn("well", moved)
+        other = dict(spot("ladder", "down", moved["at"], 0.0))
+        self.assertEqual(way_lean.moved_against(way, "up", 1, SHUT, OPEN, other), {})
+
+
+class Shell(unittest.TestCase):
+    def test_a_shell_way_backs_onto_the_side_of_its_far_room(self):
+        ctx = type("Ctx", (), {})()
+        ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
+        ctx.shell = {"1", "2"}
+        placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
+        self.assertTrue(placed["shell_rule"])
+        self.assertGreater(placed["at"][0], 0.0)
+        ctx.shell = {"2"}
+        self.assertEqual(shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT), {})
+
+    def test_a_room_centred_on_another_cell_stacks_under_it(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1), "centre": (0.5, 0.0), "size": (2.0, 1.0)}})
+        self.assertTrue(shell_ways.shell_stacked(laid, "1", "2", "up"))
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
+        self.assertFalse(shell_ways.shell_stacked(laid, "1", "2", "up"))
+
+
+class Spiral(unittest.TestCase):
+    def test_the_spiral_turns_a_quarter_a_storey_and_its_ends_lie_on_its_walk(self):
+        for storey in range(4):
+            share = spiral_ways.share_at(storey)
+            self.assertAlmostEqual(share["begin"], storey * spiral_ways.SWEEP)
+            low, high = spiral_ways.on_steps(share, 0.1), spiral_ways.on_steps(share, 0.9)
+            for point in (low, high):
+                self.assertAlmostEqual(((point[0] - share["pivot"][0]) ** 2 + (point[1] - share["pivot"][1]) ** 2) ** 0.5, spiral_ways.WALK)
+            self.assertLess(low[2], high[2])
+
+
+class Placed(unittest.TestCase):
+    def test_a_hand_spot_is_bare_only_with_at_alone(self):
+        self.assertEqual(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "by_hand": True}}, "up"), (1.5, 2.0))
+        self.assertIsNone(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "facing": 90.0}}, "up"))
+
+    def test_a_hand_way_down_faces_a_quarter_turn(self):
+        out = placed_ways.by_hand("exit:down", {"facing": 0.0, "way": "ladder"}, {"facing": 100.0})
+        self.assertEqual((out["facing"], out["by_hand"], out["way"]), (90.0, True, "ladder"))
+        self.assertEqual(placed_ways.by_hand("exit:up", {}, {"facing": 100.0})["facing"], 100.0)
+
+    def test_a_way_runs_toward_its_far_room(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}, "3": {"cell": (0, 1, 0)}})
+        for far, facing in (("2", 90.0), ("3", 0.0)):
+            way = spot("stairs", "up", (0.0, 0.0), facing)
+            turned = dict(way, facing=facing + 180.0)
+            self.assertLess(placed_ways.run_toward(way, "up", laid, "1", far) * placed_ways.run_toward(turned, "up", laid, "1", far), 0.0)
+
+
+class Numbers(unittest.TestCase):
+    def test_a_float_is_written_as_godot_writes_it(self):
+        self.assertEqual(way_encode.number_text(0.0984932752388987), "0.0984932752389")
+        self.assertEqual(way_encode.number_text(-6.74852427967815), "-6.74852427967815")
+        self.assertEqual(way_encode.number_text(472.5), "472.5")
+        self.assertEqual(way_encode.number_text(123.456789012345678), "123.456789012346")
+        self.assertEqual(way_encode.number_text(3), "3.0")
+
+
+if __name__ == "__main__":
+    unittest.main()

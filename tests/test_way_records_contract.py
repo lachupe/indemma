@@ -76,11 +76,17 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_python_placement_lives_in_the_ways_step(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
-                            r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over)\b")
+                            r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over|crossed_rooms|"
+                            r"shell_placed|moved_against|stand_free|placed_own|one_drawer|drawer_rank|column_under)\b")
         found = hits("bake", ".py", mirror) + hits("tools", ".py", mirror)
         self.assertEqual([hit for hit in found if not hit.startswith("bake/ways/")], [])
         owners = {"place_in_corner": "bake/ways/room_slots.py", "place_against": "bake/ways/room_slots.py", "place_in_slot": "bake/ways/room_slots.py",
-                  "nearest_opening": "bake/ways/plate_fit.py", "fit_on_plate": "bake/ways/plate_fit.py"}
+                  "nearest_opening": "bake/ways/plate_fit.py", "fit_on_plate": "bake/ways/plate_fit.py",
+                  "inside_stand": "bake/ways/inside_stand.py", "shorter_walk": "bake/ways/inside_stand.py", "crossed_rooms": "bake/ways/room_clear.py",
+                  "clear_of_rooms": "bake/ways/room_clear.py", "shell_placed": "bake/ways/shell_ways.py", "moved_against": "bake/ways/way_lean.py",
+                  "stand_free": "bake/ways/way_lean.py", "wall_depths": "bake/ways/wall_depths.py", "placed_own": "bake/ways/placed_ways.py",
+                  "one_drawer": "bake/ways/placed_ways.py", "drawer_rank": "bake/ways/placed_ways.py", "column_under": "bake/ways/way_columns.py",
+                  "lean": "bake/ways/way_lean.py"}
         for name, owner in owners.items():
             defined = hits("bake", ".py", re.compile(r"\bdef %s\b" % name))
             self.assertEqual([hit.split(":")[0] for hit in defined], [owner], name)

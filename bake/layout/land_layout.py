@@ -12,7 +12,8 @@ NAN = float("nan")
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
 EDGE_INSET = 3.0
 RIM_INSET = 0.3
-FIELDS = ("land",)
+FIELDS = ("land", "_world_cells", "claimed", "frames", "doors", "paths", "paths_drawn")
+RECT_EPSILON = 0.001
 
 
 class Land:
@@ -152,6 +153,56 @@ class LandLayout:
     def land_field(self, name, fallback=None):
         return (self.fields.get("land") or {}).get(name, fallback)
 
+    def _part(self, field, name):
+        return (self.fields.get(field) or {}).get(name) or {}
+
+    def under_bridge(self, rid):
+        under = self.under(rid)
+        return str(under[0]) if under else ""
+
+    def index_of(self, frame):
+        if frame == WORLD:
+            return self.fields.get("_world_cells") or {}
+        return self._part("frames", "cells").get(frame) or {}
+
+    def claimed_cells(self, frame):
+        return self._part("claimed", "cells").get(frame) or {}
+
+    def space(self, frame):
+        spaces = self._part("frames", "spaces")
+        return spaces[frame] if frame in spaces else self._part("frames", "groups").get(frame) or {}
+
+    def parent_of(self, frame):
+        return str(self.space(frame).get("parent", WORLD))
+
+    def front_way(self, space):
+        return self._part("doors", "front_ways").get(space) or {}
+
+    @property
+    def paths_drawn(self):
+        return bool(self.fields.get("paths_drawn", False))
+
+    def path_of(self, rid, direction):
+        return (self.fields.get("paths") or {}).get(rid + "|" + direction)
+
+    def rect_in(self, rid, frame):
+        authored = self._room(rid, "rects/authored")
+        if authored is None or not self.realised(rid) or frame == self.frame_of(rid):
+            return self.rect_of(rid)
+        cell = authored["cell"]
+        cx, cy = authored["centre"] if isinstance(authored.get("centre"), (list, tuple)) else (cell[0], cell[1])
+        w, h = authored["size"] if isinstance(authored.get("size"), (list, tuple)) else (1.0, 1.0)
+        return cx - w * 0.5, cy - h * 0.5, w, h
+
+    def taken_by(self, rect, frame, storey, others=()):
+        found = []
+        index = self.index_of(frame)
+        for cell in rect_cells(rect, storey):
+            for rid in index.get(cell) or ():
+                if rid not in found and rid not in others and rects_overlap(self.rect_in(rid, frame), rect):
+                    found.append(rid)
+        return found
+
     def land_holds(self, rid):
         return bool(self.record(rid).get("h", False))
 
@@ -250,6 +301,16 @@ class LandLayout:
         px, py = fx + hx * max(reach, 0.0), fy + hy * max(reach, 0.0)
         x, z = px, -py
         return x, self.land.at(x, z) if on_land else self.stand_height(rid), z
+
+
+def rects_overlap(a, b):
+    return min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > RECT_EPSILON and min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > RECT_EPSILON
+
+
+def rect_cells(rect, storey):
+    cells = [(x, y, storey) for y in range(math.floor(rect[1] + 0.5 + RECT_EPSILON), math.ceil(rect[1] + rect[3] + 0.5 - RECT_EPSILON))
+             for x in range(math.floor(rect[0] + 0.5 + RECT_EPSILON), math.ceil(rect[0] + rect[2] + 0.5 - RECT_EPSILON))]
+    return cells or [(math.floor(rect[0] + rect[2] * 0.5 + 0.5), math.floor(rect[1] + rect[3] * 0.5 + 0.5), storey)]
 
 
 def _room_order(rid):

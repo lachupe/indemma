@@ -11,14 +11,21 @@ ARRIVE_STEP = 3.5
 ARRIVE_MOST = 4.0
 ARRIVE_CLEAR = 0.5
 ARRIVE_RING = 0.5
+DECIMALS = 14
 FLAGS = ("fit_plate", "shell_linked", "shell_rule", "spiral")
 
 
 def number_text(value):
-    text = "%.15g" % float(value)
-    if "e" in text or "n" in text:
-        return text
-    return text if "." in text else text + ".0"
+    value = float(value)
+    if math.isnan(value) or math.isinf(value):
+        return "%.15g" % value
+    decimals = DECIMALS
+    if abs(value) > 10.0:
+        decimals -= math.floor(math.log10(abs(value)))
+    text = "%.*f" % (max(decimals, 0), value)
+    if "." in text:
+        text = text.rstrip("0")
+    return text + "0" if text.endswith(".") else text if "." in text else text + ".0"
 
 
 def gd_float(value):
