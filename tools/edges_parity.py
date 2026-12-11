@@ -96,9 +96,9 @@ def read_said(name):
         return said_by_godot(handle.read().splitlines())
 
 
-def said_by_python(map_folder, layout):
+def said_by_python(map_folder, layout, people):
     try:
-        table, report = edges.run(map_folder, layout)
+        table, report = edges.run(map_folder, layout, people)
     except checks.Problems as stopped:
         return None, {"report": None, "last": None, "problems": str(stopped), "lines": stopped.said()}
     return table, {"report": report, "last": checks.summary(table), "problems": "none"}
@@ -265,6 +265,7 @@ def main(argv=None):
     parser.add_argument("--room", type=int, default=None)
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--table", default=None)
+    parser.add_argument("--people", default=None)
     a = parser.parse_args(argv)
     name = a.name or os.path.basename(os.path.normpath(a.map))
     if a.what == "cut":
@@ -272,17 +273,19 @@ def main(argv=None):
             raise SystemExit("edges_parity: cut needs --room=ID and --name=NAME")
         print("%s (%d rooms)" % cut(a.map, a.room, a.steps, name))
         return 0
+    if a.what in ("looks", "compare") and not a.people and not (a.what == "looks" and a.table):
+        parser.error("--people is required: the people file of the run (2p/out/people.json)")
     if a.what == "layout":
         print(make_layout(a.map, name))
         return 0
     if a.what == "looks":
-        table = read_table(a.table) if a.table else said_by_python(a.map, read_layout(name))[0]
+        table = read_table(a.table) if a.table else said_by_python(a.map, read_layout(name), a.people)[0]
         if table is None:
             raise SystemExit("edges_parity: the edge step stopped on %s: no table to hold the looks to" % name)
         found = looks_census(read_looks(name), table)
         say_looks(found)
         return 1 if found["differ"] else 0
-    table, said = said_by_python(a.map, read_layout(name))
+    table, said = said_by_python(a.map, read_layout(name), a.people)
     report = compare(table, read_reference(name)) if table is not None else {}
     report.update(compare_said(said, read_said(name)))
     say(report)

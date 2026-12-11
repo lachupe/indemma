@@ -146,8 +146,8 @@ def said(say, counted):
         say("    %3d  %s" % (count, line))
 
 
-def causes(map_folder, layout, say=print):
-    inputs = tool.read(map_folder, layout)
+def causes(map_folder, layout, people, say=print):
+    inputs = tool.read(map_folder, layout, people)
     with Traced() as traced:
         step = tool.step_of(inputs)
         base = per_room.run(step)
@@ -171,9 +171,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("map")
     parser.add_argument("--layout", required=True)
+    parser.add_argument("--people", required=True)
     a = parser.parse_args(argv)
     with open(a.layout, encoding="utf-8") as handle:
-        causes(a.map, json.load(handle))
+        causes(a.map, json.load(handle), a.people)
     return 0
 
 

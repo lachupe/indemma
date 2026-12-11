@@ -29,9 +29,9 @@ class Step(World):
         return reads.memo(self.records.loose, (rid, side), lambda: boundary.door_look(self, rid, side))
 
     @classmethod
-    def of_seed(cls, map_folder, layout):
+    def of_seed(cls, map_folder, layout, people):
         catalogue = Catalogue.read(map_folder)
-        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)),
+        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue, people), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)),
                                                                                       layout.get("spaces")))
         step.prepare()
         return step
@@ -236,8 +236,8 @@ def decided(step):
     return held, made, edges, side_rows(held)
 
 
-def run(map_folder, layout):
-    return of_step(Step.of_seed(map_folder, layout))
+def run(map_folder, layout, people):
+    return of_step(Step.of_seed(map_folder, layout, people))
 
 
 def of_step(step):
@@ -246,5 +246,5 @@ def of_step(step):
     return per_room.table_of(step, made.pieces), per_room.report(step, made.pieces)
 
 
-def table(map_folder, layout):
-    return run(map_folder, layout)[0]
+def table(map_folder, layout, people):
+    return run(map_folder, layout, people)[0]
