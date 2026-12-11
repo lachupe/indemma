@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 95, gate 27, package 0, baking 0, shots 126, live 1, user 21 (270 in flight).
+Counts: fixing 95, gate 27, package 0, baking 0, shots 130, live 1, user 21 (274 in flight).
 
 ## fixing (95) — a worker is on it
 
@@ -142,7 +142,7 @@ none
 
 none
 
-## shots (126) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (130) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.922](../../docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0) — fix/922-door-fit-zero — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)
 - [FIX.1089](../../docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and ha… (needs-verification, P0) — fix/release-fixture-bake — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)
@@ -150,6 +150,7 @@ none
 - [PERF.83](../../docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on… (needs-verification, P0) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.573](../../docs/tasks/backlog/features/FEAT.573.md) The launcher picks the first start's preset from a rough hardware tab… (needs-verification, P1) — feat/573-launcher-hardware-table — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.595](../../docs/tasks/backlog/features/FEAT.595.md) Offline characters and the new-character wizard: Play offline makes a… (needs-verification, P1) — feat/offline-wizard — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.645](../../docs/tasks/backlog/fixes/FIX.645.md) Cave entered up out of a river: cut its mouth seat into the bank's cl… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.725](../../docs/tasks/backlog/fixes/FIX.725.md) stairs_smoke red on main: ways up in tunnels and caverns reach about… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (needs-verification, P1) — fix/way-openings-795-ab — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -180,6 +181,8 @@ none
 - [FIX.1077](../../docs/tasks/backlog/fixes/FIX.1077.md) Giving an item to a mob does nothing visible (maybe the mob gives it… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1078](../../docs/tasks/backlog/fixes/FIX.1078.md) The hover card never comes: the room details window's host stays visi… (needs-review, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1079](../../docs/tasks/backlog/fixes/FIX.1079.md) First-person riding: the horse runs ahead of the rider; rider and mou… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1080](../../docs/tasks/backlog/fixes/FIX.1080.md) After death the character stands in the Halls of Mandos, a room the c… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1081](../../docs/tasks/backlog/fixes/FIX.1081.md) Room info shows everything MUME sent about the room, placed or not (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1083](../../docs/tasks/backlog/fixes/FIX.1083.md) Death and a lost level never reach the notifications: 'You are dead'… (needs-verification, P1) — fix/1083-death-notice — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -265,6 +268,7 @@ none
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.59](../../docs/tasks/backlog/perf/PERF.59.md) Read-only map tests share one loaded world (a world product held for… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.61](../../docs/tasks/backlog/perf/PERF.61.md) A local change of the land requeues its own chunks (needs-verification, P2) — claude/heuristic-tu-f45c9c — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.988](../../docs/tasks/backlog/fixes/FIX.988.md) World files not byte-stable: ways.json.gz, side_ways.json.gz and room… (needs-verification, P3) — fix/988-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.989](../../docs/tasks/backlog/fixes/FIX.989.md) planes_faces.json ships per-tile timing and seconds fields: timings b… (needs-verification, P3) — fix/989-no-time-in-planes — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1006](../../docs/tasks/backlog/fixes/FIX.1006.md) Profile selector: the Role column says only "plays Idwar", repeating… (needs-verification, P3) — fix/1006-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

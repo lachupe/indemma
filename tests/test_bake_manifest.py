@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 
 from bake import needs
-from bake.shared import code_ran, manifest  # noqa: E402
+from bake.shared import code_ran, manifest, step_rows  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
@@ -74,7 +74,7 @@ class NoBytes(unittest.TestCase):
 
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
-                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code"},
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "gd_files"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
     def graphs(self):
@@ -90,7 +90,8 @@ class NoBytes(unittest.TestCase):
             self.assertFalse({"manifest.py", "bake_inputs.py", "verify.py", "needs.py"} & held, name)
 
     def test_the_keys_really_leave_them_out(self):
-        self.assertEqual(manifest.NO_BYTES, ("bake.shared.manifest", "bake.bake_inputs"))
+        self.assertEqual(manifest.NO_BYTES, step_rows.runner(step_rows.read(manifest.PROJECT)))
+        self.assertTrue({"bake.shared.manifest", "bake.bake_inputs"} <= set(manifest.NO_BYTES))
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
         self.assertIn("bake/shared/manifest.py", bake_inputs.trigger_paths())

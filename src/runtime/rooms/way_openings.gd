@@ -114,7 +114,6 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 	var rise: float = float(step.get("rise", 0.0))
 	var lower: String = id if rise > 0.0 else other
 	var upper: String = other if rise > 0.0 else id
-	# The lower room's way up first: it is the one built whole (RoomWaysBuilder), and both rooms ask in this order.
 	for candidate: Array in [[lower, "up", upper], [upper, "down", lower], [lower, "down", upper], [upper, "up", lower]]:
 		var border: Dictionary = LandRead.border_way(catalogue.layout, str(candidate[0]), str(candidate[1]))
 		if border.is_empty() or str(border.get("to", "")) != str(candidate[2]) or bool(border.get("eased", false)):
@@ -122,15 +121,11 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 		var ledge: bool = bool(border.get("ledge", false))
 		var kind: String = str(border.get("kind", "path")) if ledge \
 			else BakedRooms.exit_word(catalogue, str(candidate[0]), str(candidate[1]), "derived_kind")
-		var width: float = (WayShape.SIZES.get(kind, WayShape.SIZES["stairs"]) as Vector2).x
+		var width: float = WayShape.size(kind).x
 		if kind == "stairs":
-			# A flight's steps are that much narrower than its floor (RoomWaysBuilder.way_model(), Mesher.flight()).
 			width -= 0.2
 		if ledge:
-			width = WayShape.WIDTH
-		# A door on the way's own exit (the rocks over the Collapsed Mineshaft, a trapdoor): the doorway takes the door
-		# where the character knows the exit (a secret not found is left out by exits_of(), and way_between() above has
-		# already answered {"hidden": true} for it).
+			width = WayShape.width()
 		var exit: Dictionary = catalogue.exits_of(str(candidate[0])).get(str(candidate[1]), {})
 		return {"along": float(border.get("along", 0.0)) if ledge else 0.0, "width": width,
 			"rise": absf(float(border.get("rise", rise))), "ledge": ledge, "kind": kind,

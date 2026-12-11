@@ -13,7 +13,7 @@ extends RefCounted
 ## lighting_smoke) from the darkest rock the shell is drawn in, lit by the underground fill alone (what MapLighting.flat_light()
 ## reads of the environment), and is a share under it: fog under rock only ever darkens (tests/lighting_smoke.gd, "dark:").
 
-## The darkest rock a cave shell is drawn in: a frame's `rock` (data/cave_shell_pilot.json; the shell's default, CaveShellFile.look_of(),
+## The darkest rock a cave shell is drawn in: a frame's `rock` (data/cave_shell_pilot.json; the shell's default, TileStore.look_of(),
 ## is 6a6058, lighter). A frame given darker rock lowers this with it.
 const DARKEST_ROCK: Color = Color(0.31, 0.29, 0.278)
 ## The fill under rock (MapLighting.SKIES' UNDERGROUND `ambient` and `ambient_color`): the only light the far rock has, the carried

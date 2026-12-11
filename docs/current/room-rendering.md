@@ -176,9 +176,7 @@ Where two rooms side by side stand at different heights, the higher room builds 
 (`build_corner_lips()`, `build_corner_masses()`). From a bank's height up, a face no way crosses is a cliff of faceted
 rock (`build_cliff()`, `face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
-along the row. A floor with a cliff side is drawn with `terrain_cliff.gdshader` (`MapTerrain.lay_floor()`): the upper
-floor turns to the cliff's rock over its last 1.5 units and is cut along the cliff's line; the lower lays scree under its
-foot. Every other floor uses `terrain.gdshader`, which has none of this. [ground-and-ways.md](ground-and-ways.md) has
+along the row. Every floor uses `terrain.gdshader` (`RoomFloor.lay()`, `GroundProducer`). [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land.
 
 ## Doors

@@ -38,8 +38,8 @@ SCHEMA = 1
 
 from bake.shared import common, step_rows  # noqa: E402
 
-NO_BYTES = ("bake.shared.manifest", "bake.bake_inputs")
 _DECLARED = step_rows.read(PROJECT)
+NO_BYTES = step_rows.runner(_DECLARED)
 _CODES = step_rows.codes(_DECLARED)
 CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
@@ -55,6 +55,7 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 
 STOP = ("bake.needs",) + NO_BYTES
@@ -63,11 +64,12 @@ BAKE_TOOLS = "bake/tools/"
 
 class StepCode(NamedTuple):
     """One step's code: `python` entry modules (their import graph, `stop` not entered), `godot` scripts (godot_sums()), `data` files
-    by their bytes."""
+    by their bytes, `callers` the entries that run the step in their own process (their functions on the stack decide what it is handed)."""
     python: tuple = ()
     stop: tuple = STOP
     godot: tuple = ()
     data: tuple = ()
+    callers: tuple = ()
 
 
 _INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
@@ -90,13 +92,13 @@ for _name, _record in step_rows.rows(_DECLARED).items():
     _godot = tuple(_record.get("godot", ()))
     for _shader in _record.get("shader_reach", ()):
         _godot += shader_reach(_shader)
-    STEP_CODE[_name] = StepCode(_python, tuple(_extra) + STOP, _godot, tuple(_record.get("data", ())))
+    STEP_CODE[_name] = StepCode(_python, tuple(_extra) + STOP, _godot, tuple(_record.get("data", ())), tuple(_record.get("callers", ())))
 FAR_HARNESS = STEP_CODE["far_levels"].godot[0]
 FAR_PRODUCER = step_rows.rows(_DECLARED)["far_levels"]["shader_reach"][0]
 
 
 TOOL_CODE = {
-    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.shared.manifest")),
+    "verify": StepCode(("bake.tools.verify",)),
 }
 
 
@@ -142,10 +144,27 @@ def step_files(step, root=ROOTS):
     return code_files(*row.python, root=root, stop=row.stop) if row.python else []
 
 
+def declared_files(name, root=ROOTS):
+    """The files a run of store name `name` (a step or a check, code_row()) may record (ADR 0324), its declared code: the import graph of its row's
+    entries and callers, the entry file of each step its row stops at (the call that begins that step's record runs in this one), and the
+    kernels native.py compiles."""
+    return _declared(code_row(name)[1], root)
+
+
 def tool_files(name, root=ROOTS):
     """The Python files a check's key holds (its TOOL_CODE row's import graph): bake tools and the bake modules they read."""
     row = tool_row(name)
     return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+
+
+def _declared(row, root):
+    entries = tuple(row.python) + tuple(row.callers)
+    if not entries:
+        return []
+    files = code_files(*entries, root=root, stop=row.stop)
+    handed = [module_file(name, root) for name in row.stop if name not in STOP]
+    files = sorted(set(files) | {path for path in handed if path})
+    return files + kernels(files)
 
 
 def tool_code(name, root=ROOTS, project=PROJECT):
@@ -266,6 +285,7 @@ OUTPUTS = {
     "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_plan/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
     "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_pieces/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
     "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_pieces/side_land.py, P1.8): their treads' stones go into side_pieces.bin
+    "room_tiles.bin": ("world", True),
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
     "way_walls.json": ("bake", False),

@@ -27,6 +27,7 @@ func run() -> void:
 	size_rule()
 	kinds_rule()
 	other_views_rule()
+	frame_end_rule()
 	saved_rule()
 	LabelKinds.load_settings({})
 	send(36.0, false)
@@ -142,6 +143,18 @@ func other_views_rule() -> void:
 	for kind: StringName in LabelKinds.ORDER:
 		check(LabelKinds.share(kind, Vector3(5000.0, 0.0, 0.0)) == 1.0 and LabelKinds.size_factor(kind) == 1.0,
 			"%s: outside third person the word is whole and as sized before" % kind)
+
+func frame_end_rule() -> void:
+	fresh()
+	LabelKinds.set_size(LabelKinds.THINGS, &"large")
+	LabelKinds.dial_frame(func(_point: Vector3, _pixels: float) -> float: return 12.0)
+	check(ReadableSize.factor(camera, NEAR) == 12.0, "a frame's held rule sizes what stands in it")
+	LabelKinds.end_frame()
+	check(not LabelKinds.live.third and not LabelKinds.live.held_at.is_valid() and LabelKinds.live.reaches.is_empty(),
+		"the frame ends with its sender: no third person, no held rule, no reaches")
+	check(ReadableSize.factor(camera, NEAR) == 1.0, "and nothing is held after it")
+	check(LabelKinds.size_name(LabelKinds.THINGS) == &"large", "the settings outlive the frame")
+	LabelKinds.load_settings({})
 
 func saved_rule() -> void:
 	fresh()

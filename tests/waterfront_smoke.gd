@@ -130,7 +130,7 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 		sea_rooms.append("110683")
 	var looks: Array[String] = []
 	for id: String in sea_rooms + ["104375", "104371", "2403", "98125"]:
-		if map.rooms.has(id) and MapTerrain.sea_look(map, id, overlay) != (id in sea_rooms):
+		if map.rooms.has(id) and RoomFloor.sea_look(map, id, overlay) != (id in sea_rooms):
 			looks.append(id)
 	check(looks.is_empty(), "The gulf's rooms are drawn as the world's sea and the rivers as rivers (wrong: %s)" % ", ".join(looks))
 
@@ -178,8 +178,8 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var frame: StringName = map.layout.frame_of("1618")
 	var level: float = SeaLevel.sea_level(map, frame, RectIndex.authored_cell(map.layout, "1618").z, overlay)
 	var deck_y: float = SpaceRead.floor_in_frame(map.layout, "1618", frame)
-	var drop: float = MapTerrain.waterfront_drop(map, "1618")
-	check(not is_nan(level) and is_equal_approx(drop, minf(level - deck_y, -MapTerrain.BRIDGE_SHEET)) and drop <= -MapTerrain.BRIDGE_SHEET,
+	var drop: float = RoomFloor.waterfront_drop(map, "1618")
+	check(not is_nan(level) and is_equal_approx(drop, minf(level - deck_y, -RoomFloor.BRIDGE_SHEET)) and drop <= -RoomFloor.BRIDGE_SHEET,
 		"Its water lies at the frame's sea, %.2f under the deck (the sea %.2f, the deck %.2f)" % [-drop, level, deck_y])
 	var crag: MapRoomView = app.window.view_of("1619")
 	check(crag != null, "Rocky Crag (1619) is built beside the pier")
@@ -206,12 +206,12 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 
 func check_dock(map: MapCatalogue) -> void:
 	check(map.layout.frame_of("709") == MapLayout.WORLD, "On a Dock (709) stands in the world's frame")
-	var beside: float = MapTerrain.water_beside(map, "709")
+	var beside: float = RoomFloor.water_beside(map, "709")
 	check(not is_nan(beside), "On a Dock has water rooms beside it")
 	if not is_nan(beside):
-		var want: float = minf(beside - map.layout.ground.room_floor("709"), -MapTerrain.BRIDGE_SHEET)
-		check(is_equal_approx(MapTerrain.waterfront_drop(map, "709"), want),
-			"Its water lies at the water beside it (%.2f, want %.2f)" % [MapTerrain.waterfront_drop(map, "709"), want])
+		var want: float = minf(beside - map.layout.ground.room_floor("709"), -RoomFloor.BRIDGE_SHEET)
+		check(is_equal_approx(RoomFloor.waterfront_drop(map, "709"), want),
+			"Its water lies at the water beside it (%.2f, want %.2f)" % [RoomFloor.waterfront_drop(map, "709"), want])
 	var ground: GroundHeight = map.layout.ground
 	var decks: Dictionary = ground.land.surface.water_decks if ground.land.surface != null else {}
 	check(not decks.is_empty(), "The bake decks its docks over their water (water.json decks)")
@@ -297,8 +297,8 @@ func check_water_decks(map: MapCatalogue) -> void:
 			"%s is a deck, %s (%s)" % [id, pin[1], deck.get_meta("appearance", "") if deck != null else "none"])
 		if map.field(id, "terrain", "") in MapPresentation.WATERY:
 			check(app.walker.room_water(id) == "", "%s's deck is walked, not waded or swum (%s)" % [id, app.walker.room_water(id)])
-			var drop: float = MapTerrain.waterfront_drop(map, id)
-			check(drop <= -MapTerrain.BRIDGE_SHEET, "%s's water lies under its deck (%.2f)" % [id, drop])
+			var drop: float = RoomFloor.waterfront_drop(map, id)
+			check(drop <= -RoomFloor.BRIDGE_SHEET, "%s's water lies under its deck (%.2f)" % [id, drop])
 			var props: Node = view.get_node_or_null("Props")
 			if props != null:
 				for prop: Node in props.get_children():

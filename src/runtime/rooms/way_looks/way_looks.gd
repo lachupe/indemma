@@ -80,7 +80,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			WayGrowthLook.hang_branch_leaves(view, holder, turn, side, size.y / WayGrowthLook.BRANCH_HEIGHT, size.x)
 		"plug":
 			# A vast place's boulder door: the cave shell's rubble in the arch its rock carves, else a boulder of the banks filling the gap.
-			var shell: CaveShellFile = CaveShellFile.of(catalogue) if catalogue != null else null
+			var shell: TileStore = TileStore.of(catalogue) if catalogue != null else null
 			if not NatureKit.available():
 				return false
 			if shell != null and not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():

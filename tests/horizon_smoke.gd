@@ -223,7 +223,7 @@ func check_land_offsets(catalogue: MapCatalogue, terrain: Node3D, record: Dictio
 		for side: int in range(4):
 			if widths[side] <= 0.0:
 				continue
-			var offset: float = float(MapTerrain.road_leaves(catalogue, id, side)["offset"])
+			var offset: float = float(RoadLines.road_leaves(catalogue, id, side, KnownWays.side_facts(catalogue, id, DiscoveryPolicy.of(catalogue))[side])["offset"])
 			var expected: int = clampi(roundi(offset * terrain.OFFSET_STEP) + terrain.OFFSET_ZERO, 0, 255)
 			var value: int = roundi(got[side] * 255.0)
 			shifted += 1 if expected != terrain.OFFSET_ZERO else 0

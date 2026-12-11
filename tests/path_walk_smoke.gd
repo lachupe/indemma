@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 #   - off: step_way() and the walk's end are the same as with no paths at all;
 #   - on: each case's walked points pass every crossing of the course in order, stay within half a trail's width of the
 #     course as the floor and the land draw it (the floors' arms, PathRecord.offset_on(), and each cell's
-#     MapTerrain.road_line(), worked out here on their own), and stand within 0.2 of the land's height over the free
+#     RoadLines.road_line(), worked out here on their own), and stand within 0.2 of the land's height over the free
 #     cells and of the drawn ground in the rooms; the X walked back the other way too;
 #   - the step is given time for its length at a jog (Walker.PATH_PACE), no more than Walker.PATH_LONGEST_STEP;
 #   - the navigator's step walks it: the body goes to the far room's spot by the course.
@@ -99,7 +99,7 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 		widths[side] = width
 		offsets[side] = PathRecord.offset_on(app.catalogue.layout, str(end[0]), side, end[2] as PathRecord.Crossing, width)
 		var piece := PackedVector3Array()
-		for at: Vector2 in MapTerrain.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets, reach, 0.1):
+		for at: Vector2 in RoadLines.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets, reach, 0.1):
 			piece.append(app.window.in_room(str(end[0]), Vector3(at.x, 0.0, at.y)))
 		pieces.append(piece)
 	for k: int in range(1, crossings.size()):
@@ -114,7 +114,7 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 		offsets[b.side] = along_side(b, b.cell, b.side)
 		var middle := Vector3((b.cell.x - origin.x) * 16.0, 0.0, -(b.cell.y - origin.y) * 16.0)
 		var piece := PackedVector3Array()
-		for at: Vector2 in MapTerrain.road_line(MapTerrain.road_parts(widths)[0], widths, Vector4.ZERO, offsets, reach, 0.1):
+		for at: Vector2 in RoadLines.road_line(RoadLines.road_parts(widths)[0], widths, Vector4.ZERO, offsets, reach, 0.1):
 			piece.append(middle + Vector3(at.x, 0.0, at.y))
 		pieces.append(piece)
 	return pieces

@@ -514,25 +514,34 @@ def apply(sides, world, say=print):
     corridors = surface["corridor_rows"] if surface else []
     rows = []
     counts = collections.Counter()
-    for st in sides:
+
+    def compute(st):
         j0, j1, i0, i1 = st.win
-        j0c, i0c = max(j0, 0), max(i0, 0)
-        if j0c != j0 or i0c != i0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
-            rows.append({"room": st.rid, "side": st.side, "skipped": "the window leaves the map"})
-            counts["skipped"] += 1
-            continue
+        if max(j0, 0) != j0 or max(i0, 0) != i0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
+            return None
         st.keep = st.keep | (ms.dist_points(wet[j0:j1, i0:i1], 2) <= 1) | corridor_lines(corridors, st.win, st.box)
-        # every room's core the bake stamped (heights.json) is its stand area where the tiles named none (a stub room with unmapped
-        # exits, 120220 under 13674's wall: the wall's back ran over its middle)
         for oid, (c0, c1, d0, d1) in cores:
             if c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 sub = st.owner[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0]
                 sub[sub == ""] = oid
+        before = fine[j0:j1, i0:i1].copy()
         new, bits, row = lay(st, fine[j0:j1, i0:i1])
+        touched = None if np.array_equal(fine[j0:j1, i0:i1], before, equal_nan=True) else fine[j0:j1, i0:i1].copy()
+        return new, bits, row, touched
+
+    def commit(st, laid):
+        if laid is None:
+            rows.append({"room": st.rid, "side": st.side, "skipped": "the window leaves the map"})
+            counts["skipped"] += 1
+            return
+        j0, j1, i0, i1 = st.win
+        new, bits, row, touched = laid
+        if touched is not None:
+            fine[j0:j1, i0:i1] = touched
         rows.append(row)
         if new is None or "skipped" in row:
             counts["skipped"] += 1
-            continue
+            return
         counts["across"] += int(bool(row.get("across")))
         counts["turned"] += int(bool(row.get("turned")))
         fine[j0:j1, i0:i1] = new
@@ -547,6 +556,8 @@ def apply(sides, world, say=print):
             if hrow is not None and len(str(hrow.get("sides", ""))) == 4:
                 side_record.set_letter(hrow, st.side, side_record.CLIFF_LETTER)
                 counts["letters_c"] += 1
+    from bake.shared import piece_runner
+    piece_runner.in_order("word_cliffs", sides, lambda st: {"fine": st.win}, compute, commit, {"fine": fine})
     world.put_fine(fine, meta)
     world.put_raster(cspec["file"], cuts, 6)
     world.put_raster(rspec["file"], rock, 6)

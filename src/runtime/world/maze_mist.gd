@@ -240,7 +240,7 @@ static func mist_sides(map: MapCatalogue, id: String, wanted: Variant) -> Array[
 	return found
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
-	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in WayShape.WATER_TERRAINS
+	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in Vocab.terrain("water_and_under")
 
 ## The room's place mist, worked out once for the map and overlay.
 func place_mist(id: String) -> Dictionary:

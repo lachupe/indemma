@@ -187,5 +187,67 @@ class Merge(unittest.TestCase):
             self.assertIn("name Edited\n", after["rooms/000.txt"])
 
 
+class SeedRooms(unittest.TestCase):
+
+    def seed(self, *rooms):
+        return Seed([("type", "mmapper2xml"), ("version", "1.0.0")], list(rooms), [])
+
+    def ours(self):
+        return self.seed(room(1, "100", [("name", "Square"), ("coord", "10 10 0")]),
+                         room(2, "101", [("name", "Road"), ("coord", "11 10 0")]))
+
+    def reference(self):
+        return self.seed(room(50, "100", [("name", "Square"), ("coord", "0 0 0")]),
+                         room(51, "101", [("name", "Road"), ("coord", "1 0 0")]),
+                         room(60, "900", [("name", "Death Hall"), ("coord", "3 0 0")]),
+                         room(70, "901", [("name", "Cell"), ("coord", "1 0 0"),
+                                          ("exit", Exit("north", [("to", "71")]))]),
+                         room(71, "902", [("name", "Yard"), ("coord", "1 1 0"),
+                                          ("exit", Exit("south", [("to", "70")])),
+                                          ("exit", Exit("east", [("to", "50")]))]))
+
+    def test_mmappers_seed_list_is_read_from_its_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cpp = os.path.join(folder, "World-BaseMap.cpp")
+            with open(cpp, "w", encoding="utf-8") as handle:
+                handle.write("static const std::unordered_set<ServerRoomId> seeds = {\n"
+                             "    ServerRoomId{900}, // a\n    ServerRoomId{901},\n};\nServerRoomId{5};\n")
+            self.assertEqual(map_import.mmapper_seeds(cpp), ["mume:900", "mume:901"])
+
+    def test_a_seed_room_the_map_lacks_comes_from_the_reference_with_the_rooms_it_reaches(self):
+        merged, added = map_import.add_seed_rooms(self.ours(), self.reference(), ["mume:100", "mume:900", "mume:901"])
+        self.assertEqual([r.key for r in added], ["mume:900", "mume:901", "mume:902"])
+        by_key = merged.by_key()
+        self.assertEqual([by_key[k].id for k in ("mume:900", "mume:901", "mume:902")], [3, 4, 5])
+        self.assertEqual(by_key["mume:900"].coord(), (13, 10, 0))
+        self.assertEqual([(e.dir, e.to) for e in by_key["mume:902"].exits], [("south", ["4"]), ("east", ["1"])])
+        coords = [r.coord() for r in merged.rooms]
+        self.assertEqual(len(coords), len(set(coords)))
+        self.assertNotEqual(by_key["mume:901"].coord(), by_key["mume:101"].coord())
+
+    def test_nothing_is_added_when_every_seed_room_is_there(self):
+        merged, added = map_import.add_seed_rooms(self.ours(), self.reference(), ["mume:100"])
+        self.assertEqual(added, [])
+        self.assertEqual(len(merged.rooms), 2)
+
+    def test_a_seed_room_no_map_holds_is_refused(self):
+        with self.assertRaises(SeedError):
+            map_import.add_seed_rooms(self.ours(), self.reference(), ["mume:999"])
+
+    def test_an_import_lacking_a_seed_room_without_a_reference_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            xml = os.path.join(folder, "map.xml")
+            with open(xml, "wb") as handle:
+                handle.write(map_seed.export_xml(map_seed.read(FIXTURE)))
+            with self.assertRaises(SeedError):
+                map_import.run(xml, os.path.join(folder, "seed"), say=lambda *_: None, seeds=["mume:424242"])
+
+    def test_the_checkouts_map_holds_every_room_mmapper_seeds(self):
+        source = map_import.mmapper_source()
+        if not map_seed.is_seed(paths.seed_dir()) or not os.path.isfile(source):
+            self.skipTest("no data/map or no MMapper checkout beside this one")
+        self.assertEqual(map_import.missing_seeds(map_seed.read(paths.seed_dir()), map_import.mmapper_seeds(source)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -908,7 +908,7 @@ func look(id: String) -> Dictionary:
 	if _cells.has(id):
 		return _cells[id]
 	var terrain: String = source.field(id, "terrain", "FIELD")
-	var colour: Color = source.ground_colour(id, str(MapRoomView.COLORS.get(terrain, "73796c")))
+	var colour: Color = source.ground_colour(id, str(RoomFloor.COLORS.get(terrain, "73796c")))
 	var roads: Array[bool] = []
 	for side: String in BakedRooms.SIDES:
 		roads.append(source.road(id, side))

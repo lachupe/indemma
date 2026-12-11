@@ -9,18 +9,18 @@ pieces the tile reads, each by its hash (digest_of(): exact bytes, never a toler
 
   rooms    {room: {field: digest}}  the per-room inputs (a room's spec, its plane, its floor entry...): a room whose record differs from
                                      the one the step read last time is changed, and the tiles its core (grown by the step's margin) meets
-                                     are dirty (bake/shared/touched.py planes_tiles(), the same mapping the old keep used, now by piece hash);
-  ledges   {key: course}            a ledge course added or removed is changed (its course's rectangle, grown by the margin);
+                                     are dirty (bake/shared/touched.py planes_tiles(): the margin is the step's stated read reach);
   ctx      {name: digest}           the inputs every tile reads whole (the rivers, the box...): one differs -> every tile;
   tile_in  {tile: {part: digest}}   the windows of the arrays a tile reads (its own land, water, the surface's grids): a differing part
                                      makes that tile dirty, and the live parts (the land as the tiles before it left it) are checked again
                                      where the tile is solved (replay_ok()).
 
-The step's own kinds in the piece store (one owner each, bake/shared/store.py's guard): `<step>.room`, `<step>.ledge`, `<step>.ctx`,
+The step's own kinds in the piece store (one owner each, bake/shared/store.py's guard): `<step>.room`, `<step>.ctx`,
 `<step>.tile_in`, `<step>.tile` (the tile's outcome bytes) and `<step>.order` (whatever the tiles' order decides, one piece: never an
 ordinal inside a tile's piece). A tile not dirty whose outcome piece exists is replayed from it; every other tile is solved. Cold (an
 empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved. `base`: another step's kinds read as "last time" where
-this step has none of its own with unchanged code (release stage 2 against stage 1: its tiles away from the ledges' notches).
+this step has none of its own with unchanged code (release stage 2 against stage 1: the ledges' notches reach a planes tile as its land,
+a live part).
 """
 from __future__ import annotations
 
@@ -110,30 +110,30 @@ class TileRecords:
         self.d = Dirty(step, [], store=store, own_line=True)
         self.path = self.d.store.path
         db = self.d.store.db
-        self.source = None                  # the step whose kinds are "last time" (this one, the base, or None: cold)
+        self.source = None
         if not self.d.all:
             self.source = step
         elif base and self.d.code_current(base):
             self.source = base
-        self.prev = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
+        self.prev = {"room": {}, "ctx": {}, "tile_in": {}}
         if self.source:
             for name in self.prev:
                 self.prev[name] = self.d.store.reader().all("%s.%s" % (self.source, name))
             self.has_tile = set(self.d.store.reader().keys("%s.tile" % self.source))
         else:
             self.has_tile = set()
-        self.new = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
+        self.new = {"room": {}, "ctx": {}, "tile_in": {}}
         self.why = {}
         self.dirty = None
 
     def kind(self, name, step=None):
         return "%s.%s" % (step or self.step, name)
 
-    def plan(self, tiles, rooms=None, ledges=None, ctx=None, tile_in=None, room_rect=None, ledge_rect=None, meets=None):
-        """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ledges`, `ctx`, `tile_in` the
-        records as the module doc names them; room_rect(room) -> the room's rectangles grown by the margin (as it was and as it is; empty: unknown ->
-        every tile); ledge_rect(course) the same for a ledge; meets(rects) -> {tile key} those rectangles reach."""
-        self.new = {"room": dict(rooms or {}), "ledge": dict(ledges or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
+    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None):
+        """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ctx`, `tile_in` the records as
+        the module doc names them; room_rect(room) -> the room's rectangles grown by the margin (as it was and as it is; empty: unknown ->
+        every tile); meets(rects) -> {tile key} those rectangles reach."""
+        self.new = {"room": dict(rooms or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
         self.tiles = list(tiles)
         why = {t: [] for t in self.tiles}
         if self.source is None:
@@ -150,18 +150,13 @@ class TileRecords:
         rects, unknown = [], []
         moved_rooms = sorted(k for k in set(p["room"]) | set(self.new["room"]) if p["room"].get(k) != self.new["room"].get(k))
         import collections
-        self.moved_fields = collections.Counter()       # which field of the room records moved, over the moved rooms (the change log's why)
+        self.moved_fields = collections.Counter()
         for k in moved_rooms:
             a, b = p["room"].get(k) or {}, self.new["room"].get(k) or {}
             self.moved_fields.update(q for q in set(a) | set(b) if a.get(q) != b.get(q))
         for room in moved_rooms:
             got = room_rect(room) if room_rect else None
             (rects.extend((r, "room " + room) for r in got) if got else unknown.append(room))
-        moved_ledges = sorted(set(p["ledge"]) ^ set(self.new["ledge"]))
-        for key in moved_ledges:
-            course = self.new["ledge"].get(key, p["ledge"].get(key))
-            got = ledge_rect(course) if ledge_rect else None
-            (rects.extend((r, "ledge " + key[:12]) for r in got) if got else unknown.append("ledge " + key[:12]))
         if unknown:
             for t in self.tiles:
                 why[t].append("no rectangle for %s" % ",".join(unknown[:4]))
@@ -181,7 +176,7 @@ class TileRecords:
                 why[t].append("no kept outcome")
         self.why = {t: w for t, w in why.items() if w}
         self.dirty = set(self.why)
-        self.moved = {"ctx": moved_ctx, "rooms": moved_rooms, "ledges": moved_ledges}
+        self.moved = {"ctx": moved_ctx, "rooms": moved_rooms}
         return self.dirty
 
     def replay_ok(self, tile, live):
@@ -209,7 +204,7 @@ class TileRecords:
         digest}} the live parts as read; `order` the order piece's value (None: none); `failed` the tiles with no outcome (their pieces are
         removed, so the next run solves them). Returns Dirty.done()'s counts."""
         d = self.d
-        for name in ("room", "ledge", "ctx"):
+        for name in ("room", "ctx"):
             for k, v in self.new[name].items():
                 d.put(self.kind(name), k, v)
             old_keys = set(d.store.reader().keys(self.kind(name)))
@@ -236,7 +231,7 @@ class TileRecords:
         self.d.close()
 
 
-LIVE = ("land",)        # the tile_in parts read where the tile is solved (the land the tiles before it left), checked by replay_ok()
+LIVE = ("land",)
 
 
 def record(fields):
@@ -248,10 +243,10 @@ def summary(rec, solved, replayed):
     """One line: why the dirty tiles are dirty (counts by first reason word) and what was replayed."""
     import collections
     reasons = collections.Counter(w.split(" ")[0] for t in rec.dirty for w in rec.why.get(t, [])[:1])
-    moved = getattr(rec, "moved", {"ctx": [], "rooms": [], "ledges": []})
-    return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, %d ledges, ctx %s"
+    moved = getattr(rec, "moved", {"ctx": [], "rooms": []})
+    return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
-               rec.source or "-", len(moved["rooms"]), len(moved["ledges"]), ",".join(moved["ctx"]) or "same")
+               rec.source or "-", len(moved["rooms"]), ",".join(moved["ctx"]) or "same")
             + ("; room fields moved: %s" % ", ".join("%s %d" % kv for kv in getattr(rec, "moved_fields", {}).most_common(8))
                if getattr(rec, "moved_fields", None) else ""))
 

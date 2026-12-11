@@ -751,10 +751,10 @@ func turn_selected(degrees: float) -> void:
 	place_item(room, item, placement, "Turn the " + label_of(item))
 
 func set_way(room: String, direction: String, kind: String) -> void:
-	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.KINDS):
+	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.kinds()):
 		return
 	var label: String = ("Let the words say what the %s is" % label_of("exit:" + direction)) if kind.is_empty() \
-		else "Make the %s a %s" % [label_of("exit:" + direction), str(WayShape.TITLES.get(kind, kind))]
+		else "Make the %s a %s" % [label_of("exit:" + direction), WayShape.title(kind)]
 	edit_room(room, label, func(entry: Dictionary) -> void:
 		var ways: Dictionary = (entry.get("ways", {}) as Dictionary).duplicate(true)
 		if kind.is_empty():

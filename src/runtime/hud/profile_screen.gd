@@ -78,8 +78,18 @@ var discovery := DiscoverySection.new()
 var problem := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var create_button := Button.new()
 var back_button := Button.new()
-const STARTS: PackedStringArray = [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE, ProfileStoreScript.START_OTHER]
-const START_NAMES: PackedStringArray = ["Defaults", "My profile", "Another profile"]
+const STARTS: PackedStringArray = [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE, ProfileStoreScript.START_OTHER,
+	ProfileStoreScript.START_TEMPLATES]
+const START_NAMES: PackedStringArray = ["Defaults", "My profile", "Another profile", "Templates"]
+const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
+const NO_CLASS_FILE: String = "No class file"
+const SHIPPED_KEYS: String = "Shipped keys"
+var offline: bool = false
+var template_class := OptionButton.new()
+var template_keys := OptionButton.new()
+var _template_class_ids: Array[String] = []
+var _template_key_ids: Array[String] = []
+var _template_controls: Array[Control] = []
 var start_from := OptionButton.new()
 var other_profile := OptionButton.new()
 var _other_slugs: Array[String] = []
@@ -244,6 +254,22 @@ func build_creation() -> void:
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
 	add_field(grid, "Profile", other_profile)
 	_other_controls.append_array([grid.get_child(grid.get_child_count() - 2), other_profile])
+	template_class.name = "TemplateClass"
+	template_class.add_item(NO_CLASS_FILE)
+	_template_class_ids.append("")
+	for id: String in ConfigTree.template_classes():
+		template_class.add_item(id.capitalize())
+		_template_class_ids.append(id)
+	add_field(grid, "Class file", template_class)
+	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_class])
+	template_keys.name = "TemplateKeys"
+	template_keys.add_item(SHIPPED_KEYS)
+	_template_key_ids.append("")
+	for id: String in ConfigTree.key_layouts():
+		template_keys.add_item(id)
+		_template_key_ids.append(id)
+	add_field(grid, "Keys layout", template_keys)
+	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_keys])
 	var parts := HFlowContainer.new()
 	parts.add_theme_constant_override("h_separation", 8)
 	for group: String in ProfileStoreScript.GROUPS:
@@ -425,11 +451,13 @@ func show_creation() -> void:
 	remember_form.call_deferred()
 	for_character = ""
 	back_cancels = false
+	offline = false
 	editing_slug = ""
 	avatar_picker.selected_id = ""
 	_body_avatar = ""
 	name_field.editable = true
 	name_field.tooltip_text = ""
+	name_field.placeholder_text = "Your MUME name"
 	create_button.text = "Create profile"
 	for control: Control in _start_controls + _identity_controls:
 		control.visible = true
@@ -498,6 +526,16 @@ func show_creation_returning() -> void:
 	back_button.visible = true
 	back_button.text = "Cancel"
 
+func show_offline_creation() -> void:
+	show_creation_returning()
+	offline = true
+	title.text = "New offline character"
+	name_field.placeholder_text = "Optional"
+	create_button.text = "Create and play"
+	fill_starts()
+	validate()
+	remember_form.call_deferred()
+
 func fill_starts() -> void:
 	other_profile.clear()
 	_other_slugs.clear()
@@ -505,8 +543,16 @@ func fill_starts() -> void:
 		for entry: Dictionary in store.list():
 			other_profile.add_item(str(entry.get("name", "")))
 			_other_slugs.append(str(entry.get("slug", "")))
+		if offline:
+			for entry: Dictionary in store.list_offline():
+				other_profile.add_item("%s (offline)" % ProfileStoreScript.label_of(entry))
+				_other_slugs.append(str(entry.get("slug", "")))
 	start_from.set_item_disabled(STARTS.find(ProfileStoreScript.START_OTHER), _other_slugs.is_empty())
-	start_from.select(0)
+	for start: String in [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE]:
+		start_from.set_item_disabled(STARTS.find(start), offline)
+	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES) if offline else 0)
+	template_class.select(maxi(0, _template_class_ids.find(current(klass, class_ids))))
+	template_keys.select(0)
 	if not _other_slugs.is_empty():
 		other_profile.select(0)
 	for group: String in copies:
@@ -540,12 +586,16 @@ func update_start(refill: bool = false) -> void:
 	var start: String = start_choice()
 	for control: Control in _other_controls:
 		control.visible = start == ProfileStoreScript.START_OTHER and _start_controls[0].visible
+	for control: Control in _template_controls:
+		control.visible = start == ProfileStoreScript.START_TEMPLATES and _start_controls[0].visible
 	for group: String in copies:
 		copies[group].disabled = start == ProfileStoreScript.START_DEFAULTS
 	copy_knowledge.visible = start == ProfileStoreScript.START_OTHER
 	match start:
 		ProfileStoreScript.START_DEFAULTS:
 			start_note.text = "As shipped: nothing is copied."
+		ProfileStoreScript.START_TEMPLATES:
+			start_note.text = "The ticked parts of the class file, and the keys layout as an include."
 		ProfileStoreScript.START_MINE:
 			var mine: Dictionary = store.row(record_source()) if store != null else {}
 			start_note.text = "Your core.txt is shared by every character; other settings from %s." % str(mine.get("name", "")) \
@@ -788,10 +838,12 @@ func values() -> Dictionary:
 	}
 
 func validate() -> bool:
-	var reason: String = store.name_problem(name_field.text, editing_slug) if store != null else "No profile store."
+	var reason: String = "No profile store."
+	if store != null:
+		reason = store.offline_name_problem(name_field.text) if offline else store.name_problem(name_field.text, editing_slug)
 	if races == null or races.sides.is_empty() or race_ids.is_empty():
 		reason = races.error if races != null and not races.error.is_empty() else "The race table lists no races."
-	elif name_field.text.strip_edges().is_empty():
+	elif name_field.text.strip_edges().is_empty() and not offline:
 		reason = NAME_PROMPT
 	elif reason.is_empty() and chosen_body().is_empty():
 		reason = "This race has no body installed."
@@ -802,6 +854,8 @@ func validate() -> bool:
 	if fine:
 		var tidy: String = ProfileStoreScript.tidy_name(name_field.text)
 		problem.text = "Kept as %s." % tidy if tidy != name_field.text else ""
+		if offline and tidy.is_empty():
+			problem.text = OFFLINE_NAME_PROMPT
 		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	return fine
 
@@ -816,7 +870,7 @@ func create_profile() -> void:
 		close()
 		edited.emit(saved)
 		return
-	var profile: Dictionary = store.create(values())
+	var profile: Dictionary = store.create_offline(values()) if offline else store.create(values())
 	if profile.is_empty():
 		problem.text = store.error
 		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
@@ -829,6 +883,7 @@ func create_profile() -> void:
 		store.copy_groups(profile, source, groups, copy_knowledge.button_pressed and start_choice() == ProfileStoreScript.START_OTHER)
 	for_character = ""
 	back_cancels = false
+	offline = false
 	close()
 	chosen.emit(profile)
 
@@ -839,6 +894,10 @@ func start_config(profile: Dictionary, groups: PackedStringArray, source: String
 	for group: String in by_group:
 		if start_choice() == ProfileStoreScript.START_DEFAULTS or group in groups:
 			kinds.append(by_group[group])
+	if start_choice() == ProfileStoreScript.START_TEMPLATES:
+		var layout: String = current(template_keys, _template_key_ids)
+		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds, "",
+			PackedStringArray([layout]) if not layout.is_empty() else PackedStringArray())
 	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""
 	return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), str(profile.get("class", "")), kinds, from)
 

@@ -6,7 +6,7 @@ extends RefCounted
 # whose guard rooms, kennels and halls MMapper marks INDOORS or CITY: laid by their terrain they were cobbled like a
 # town's streets. Its entry in the generated layer data/overlays/pandora.json says "floor": "cave"
 # (tools/pandora_place.py, the area's `place.floor`), and every dry room of it under rock is laid with the cave's rock
-# (MapTerrain.lay_floor()); a cell its rooms left is rock too, not a closed house (MapWindow.sync_masses()).
+# (RoomFloor.lay()); a cell its rooms left is rock too, not a closed house (MapWindow.sync_masses()).
 #
 # It says what the ground is, not how high it stands. The rooms of a space drawn as a frame already stand level on
 # their storeys: a storey times Grid.LEVEL_HEIGHT and the room's own `elevation` (GroundHeight.room_floor(), which reads

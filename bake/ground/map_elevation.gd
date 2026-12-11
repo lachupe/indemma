@@ -146,12 +146,13 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 		var index: int = [3, 7, 5, 1][side]
 		if abutment(catalogue, id, side, around[index], watery):
 			var ends: Array[float] = [corners[[0, 0, 1, 3][side]], corners[[3, 1, 2, 2][side]]]
-			result.append_array(PackedFloat32Array([side + ReliefMaths.ABUTMENT_CODE, -8.0, -ABUTMENT_HALF, 0.0, ends[0], edges[side],
-				side + ReliefMaths.ABUTMENT_CODE, -ABUTMENT_HALF, ABUTMENT_HALF, 0.0, edges[side], edges[side],
-				side + ReliefMaths.ABUTMENT_CODE, ABUTMENT_HALF, 8.0, 0.0, edges[side], ends[1]]))
+			result.append_array(PackedFloat32Array([side + ReliefMaths.ABUTMENT_CODE, -8.0, -abutment_half(), 0.0, ends[0], edges[side],
+				side + ReliefMaths.ABUTMENT_CODE, -abutment_half(), abutment_half(), 0.0, edges[side], edges[side],
+				side + ReliefMaths.ABUTMENT_CODE, abutment_half(), 8.0, 0.0, edges[side], ends[1]]))
 	return kept_controls(result, raised)
 
-const ABUTMENT_HALF: float = WayShape.DECK_WIDTH / 2.0 + 0.3
+static func abutment_half() -> float:
+	return WayShape.deck_width() / 2.0 + 0.3
 
 static func abutment(catalogue: MapCatalogue, id: String, side: int, other: String, watery: bool) -> bool:
 	if watery or other.is_empty():
