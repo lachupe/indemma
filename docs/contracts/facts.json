@@ -7098,6 +7098,24 @@
    "state": "open"
   },
   {
+   "id": "way.end_point",
+   "sees": "where a way over the ground meets a room: the point of the room's stand area on the line from the room's middle to the other room's middle, kept inside the plate's rim, so a way points at the room it leads to whatever the plate's centre is (FIX.1024: 8413 and 8416, plates centred 3 units either side of the line, ran 36 degrees off)",
+   "stage": "bake (ways)",
+   "owner": "src/shared/map/height/ground_height.gd:edge_point",
+   "record": "data/world/ways.json.gz#ways",
+   "readers": [
+    "bake/ground/ground_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ways_ends_smoke.gd"
+   ],
+   "drawn_check": "tests/ways_ends_smoke.gd (map tier: AIM, every way over the ground in the sample points at its target's middle within 30 degrees, ruled 0)",
+   "ticket": "FIX.1024",
+   "state": "open"
+  },
+  {
    "id": "ground.owner",
    "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise",
    "stage": "bake (after found land, release step 8)",

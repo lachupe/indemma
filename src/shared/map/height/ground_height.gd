@@ -738,6 +738,7 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 	var toward: Vector2 = map.rect_of(target).get_center() - middle if not target.is_empty() and map.rooms.has(target) else offset
 	if toward.length() < 0.0001:
 		toward = offset if offset != Vector2.ZERO else Vector2.RIGHT
+	var toward_target: bool = not target.is_empty() and map.rooms.has(target)
 	var heading: Vector2 = toward.normalized()
 	var reach: float = INF
 	if absf(heading.x) > 0.0001:
@@ -752,9 +753,14 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 		if plate is Dictionary and (plate as Dictionary).has("rim") and (plate as Dictionary).has("c") and ((plate as Dictionary)["rim"] as Array).size() == PlateRim.BEARINGS:
 			var radii: Array = (plate as Dictionary)["rim"]
 			var centre: Array = (plate as Dictionary)["c"]
-			from = Vector2(float(centre[0]), float(centre[1])) * Grid.SIZE
-			var rim: float = PlateRim.radius_toward(PackedFloat32Array(radii), heading.angle())
-			reach = minf(reach - RIM_INSET, rim - RIM_INSET)
+			var plate_centre: Vector2 = Vector2(float(centre[0]), float(centre[1])) * Grid.SIZE
+			var rim_radii := PackedFloat32Array(radii)
+			if toward_target:
+				reach = rim_reach_along(rim_radii, plate_centre, from, heading, reach)
+			else:
+				from = plate_centre
+				var rim: float = PlateRim.radius_toward(rim_radii, heading.angle())
+				reach = minf(reach - RIM_INSET, rim - RIM_INSET)
 		else:
 			reach -= EDGE_INSET
 	else:
@@ -763,6 +769,25 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 	var x: float = point.x
 	var z: float = -point.y
 	return Vector3(x, at(x, z) if on_land else stand_height(id), z)
+
+static func rim_reach_along(radii: PackedFloat32Array, plate_centre: Vector2, from: Vector2, heading: Vector2, limit: float) -> float:
+	var inside := func(distance: float) -> bool:
+		var offset: Vector2 = from + heading * distance - plate_centre
+		return offset.length() <= PlateRim.radius_toward(radii, offset.angle()) - RIM_INSET
+	var wanted: float = maxf(limit - RIM_INSET, 0.0)
+	if not inside.call(0.0):
+		return 0.0
+	if inside.call(wanted):
+		return wanted
+	var low: float = 0.0
+	var high: float = wanted
+	for step: int in range(24):
+		var mid: float = (low + high) * 0.5
+		if inside.call(mid):
+			low = mid
+		else:
+			high = mid
+	return low
 
 func is_fixed(id: String) -> bool:
 	return land.surface != null and land.surface.room_fixed.has(id)
