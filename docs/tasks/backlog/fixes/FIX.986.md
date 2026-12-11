@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "work"
+stage: "fixing"
 branch: "fix/986-codex"
 stage_note: "Codex keeper change fails alone (command_engine 103, equipment_doll 833); needs a Godot-running worker."
 ---
