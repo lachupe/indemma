@@ -146,5 +146,8 @@ branch must not land before the finishing commit.
 
 Slice 2026-12-11 (bug fixes worker, test machine, finishing): HeldNodes.own() is the one way an owner's not-yet-parented
 nodes are freed; 37 owners, contract tests/held_nodes_smoke.gd. Leaks alone: command_engine 0, tooltips 0, startup_in_game
-23, equipment_doll 0. Gated; waiting to land (no PLEASE LAND sent by this worker).
+23, equipment_doll 0. Quick gate at 143fbaf73a (merged origin/main dcc77edc4f): every check passes but tooltips_smoke,
+FIX.1086's ratchet red (50 > 49, red on main too), which the gate counts as new because main has no stored result at
+the base; handover_check refuses on it. Next: `tools/quick_gate.sh --record-main` at origin/main (the map tier; the
+coordinator's call) or FIX.1086 landing, then gate this branch again and hand over. No PLEASE LAND sent.
 
