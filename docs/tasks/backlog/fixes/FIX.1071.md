@@ -1,11 +1,13 @@
 ---
 id: "FIX.1071"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b1609173e19c 2026-12-11"
+proven: "cfab189290bd 2026-12-11 test_store_check.py"
 ---
 
 # FIX.1071 — A failed package leaves its branch's store files in the landing worktree
