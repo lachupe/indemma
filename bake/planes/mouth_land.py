@@ -737,9 +737,9 @@ def across_of(m):
     return _across(str(m.get("key", "")), str(m["room"]))
 
 
-@code_ran.memo(1 << 16)
 def _across(key, room):
-    """across_of() by its two strings (building_fronts.lay_all() asks it once a corridor a mouth: 7 million times a join, FEAT.517 R2 A)."""
+    """across_of() by its two strings: two splits, cheaper than any memo's lookup and record (building_fronts.lay_all() asks it once a
+    corridor a mouth)."""
     ends = [t.split(":")[0] for t in key.split("|")]
     rest = [e for e in ends if e and e != room]
     return rest[0] if rest else ""
