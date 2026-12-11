@@ -219,11 +219,6 @@ def bake_keep(project=None):
     return os.path.join(os.path.dirname(os.path.abspath(bake_store(project))), 'keep')
 
 
-def bake_steps(project=None):
-    """Where a checkout keeps what each release step made, one folder a step (bake/shared/step_keep.py), beside its states."""
-    return os.path.join(bake_keep(project), 'steps')
-
-
 def storage():
     """The per-machine folder of reports, caches and scratch: MUME_STORAGE, else storage/ beside the checkout."""
     return os.environ.get('MUME_STORAGE') or os.path.join(beside_checkout(), 'storage')

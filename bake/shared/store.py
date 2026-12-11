@@ -346,6 +346,23 @@ class Tx:
             out[kind] = row[0] or 0
         return out
 
+    def seq_now(self):
+        """The seq of the last transaction (0 for a new store)."""
+        row = self.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+        return int(row[0]) if row else 0
+
+    def kinds_since(self, seq):
+        """The kinds with a real change after `seq` (the journal): what was written since."""
+        return [r[0] for r in self.db.execute("SELECT DISTINCT kind FROM journal WHERE seq>? ORDER BY kind", (seq,))]
+
+    def steps_since(self, seq):
+        """The transformers that ran after `seq` (their step row moved)."""
+        return [r[0] for r in self.db.execute("SELECT name FROM step WHERE seen>? ORDER BY name", (seq,))]
+
+    def forget(self, names):
+        """The transformers `names` start from nothing at their next run (their code key and cursor removed)."""
+        self.db.executemany("DELETE FROM step WHERE name=?", [(name,) for name in names])
+
     def step(self, name):
         """{"code", "seen"} of a transformer: the code key it last ran with and the seq it has seen ({None, -1} for a new store)."""
         row = self.db.execute("SELECT code, seen FROM step WHERE name=?", (name,)).fetchone()

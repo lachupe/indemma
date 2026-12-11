@@ -1,4 +1,4 @@
-"""A release step's own record (PERF.91 B4, ADR 0314): what one run of the step read and ran, written for bake/step_run.py.
+"""A release step's own record (PERF.91 B4, ADR 0314): what one run of the step read and ran, written for bake/step_folders.py.
 
     python3 -m bake.shared.step_record ENTRY ARGS...     the step's Python entry run in this fresh process, its record begun before its imports
 

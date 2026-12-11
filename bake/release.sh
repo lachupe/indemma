@@ -2,13 +2,14 @@
 # The release bake as one recipe (docs/current/bake-pipeline.md, "The release bake"). It prints each step's command and, with --run,
 # runs it and prints its wall time. It never commits: the last line says what to commit.
 #
-#   bake/release.sh [--run|--dry-run] [--map=MAP] [--out=DIR] [--no-found] [--no-push] [--no-verify]
+#   bake/release.sh [--run|--dry-run] [--map=MAP] [--out=DIR] [--no-found] [--no-push] [--no-verify] [--work=DIR]
 #   bake/release.sh --run --resume=DIR [--from=TAG] [the same options]
 #
 #   (none)      a dry run: the steps' commands, nothing run, each under its tag [TAG] (bake/recipe.py RELEASE_STEPS)
 #   --run       run them, in order, stopping at the first that fails (its log named)
-#   --resume=DIR  continue the failed run kept in DIR from its failed step: the steps before it are not run
-#   --from=TAG  with --resume: start at the earlier step TAG instead
+#   --resume=DIR  continue the failed run kept in DIR: a step whose done.json still holds is not run again
+#   --from=TAG  with --resume: remove step TAG's folder and every later one first, so they run again from nothing
+#   --work=DIR  a dry run's work folder (bake/step_folders.py try reads a step's command from it)
 #   --kept-record=FILE  a failed run writes its kept folder's path into FILE (a package's record); a run that ends well removes FILE
 #   --map=MAP   the map seed folder (default: map.conf's, data/map)
 #   --out=DIR   place the release into DIR instead of data/world: a trial (no found refresh, no store push)
@@ -16,14 +17,14 @@
 #   --no-found  leave out the found refresh (step 1)
 #   --no-push   leave out tools/store.sh push (step 12)
 #
-# Every step writes into one scratch folder: its inputs/ (the reading facts, the people, the edge table, the settle input, the
-# census, the ledges, the ways) and world/, the release folder the world bake fills. Nothing is written under data/world until the
-# release is verified; then bake/place.py copies its outputs into DIR (data/world), manifest.json and verified.json last. A run that
-# ends well removes its folder. A failed one is kept with failed.json under <scratch>/bake-failed/ (bake/release_resume.py) and never
-# places or pushes; --resume refuses when the code or the inputs of a step before its start changed, naming the step to start from.
+# Every step runs in its own folder of the work folder (bake/step_folders.py): <work>/<tag>/in/ the links to the earlier steps' files it
+# declares (bake/recipe.py Code.reads), <work>/<tag>/out/ what it writes, tmp/ its scratch, step.log, done.json. It reads and writes nowhere
+# else; the runner checks that after every step. Nothing is written under data/world until the release is verified; then bake/place.py
+# copies the release's files from its in/ into DIR (data/world), manifest.json and verified.json last. A run that ends well removes its
+# folder. A failed one is kept with failed.json under <scratch>/bake-failed/ and never places or pushes.
 # Whether a release is needed is bake/needs.py's one answer.
 #
-# Exit: 0 every step ran (or the dry run), 1 a step failed, 4 a resume refused, 5 usage, 75 refused beside a landing package.
+# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
@@ -31,7 +32,7 @@ source ./map.conf
 source tools/machine.sh
 pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
-run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" kept_record=""
+run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" kept_record="" dry_work=""
 argv=("$@")
 for argument in "$@"; do
   case "$argument" in
@@ -44,6 +45,7 @@ for argument in "$@"; do
     --no-push) push=0 ;;
     --resume=*) resume="${argument#--resume=}" ;;
     --from=*) from="${argument#--from=}" ;;
+    --work=*) dry_work="${argument#--work=}" ;;
     --kept-record=*) kept_record="${argument#--kept-record=}" ;;
     -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "release.sh: unknown argument $argument (--help)" >&2; exit 5 ;;
@@ -55,11 +57,8 @@ if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; th
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
 [[ -z "$resume" ]] || (( run )) || { echo "release.sh: --resume=DIR goes with --run" >&2; exit 5; }
+[[ -z "$dry_work" ]] || (( ! run )) || { echo "release.sh: --work=DIR is for a dry run; a run makes its own folder or resumes one" >&2; exit 5; }
 [[ -z "$resume" || -f "$resume/failed.json" ]] || { echo "release.sh: --resume=$resume holds no failed.json (a failed run release.sh kept)" >&2; exit 5; }
-left_out=""
-(( found )) || left_out+="1 1s "
-(( verify )) || left_out+="10 "
-(( push )) || left_out+="12 "
 if (( run )); then
   python3 tools/preflight.py map-lineage "--map=$map" || exit 1
 fi
@@ -84,21 +83,26 @@ finish() {
   local code=$? kept
   keep_logs
   if (( code == 0 )); then
+    chmod -R u+w -- "$work"
     rm -rf -- "$work"
     [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     return
   fi
-  if kept="$(python3 -m bake.release_resume keep "--work=$work" "--tag=$current_tag" "--title=$current_title" "--done=${done_tags[*]}" \
-    "--map=$map" "--label=$(basename "$(realpath -m "$target")")" "--left-out=$left_out" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
+  if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
+    "--label=$(basename "$(realpath -m "$target")")" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
     echo "release bake: the failed run is kept in $kept (failed.json); nothing placed, nothing pushed; continue it: $(resume_line "$kept")" >&2
   else
     echo "release bake: the failed run could not be kept; its folder is $work" >&2
   fi
 }
 keep_logs() {
-  local kept="$logs/$stamp-$(basename "$(realpath -m "$target")")"
-  compgen -G "$work/step*.log" > /dev/null || return 0
-  mkdir -p "$kept" && cp "$work"/step*.log "$kept/" || { echo "release bake: the step logs were not kept" >&2; return 0; }
+  local kept="$logs/$stamp-$(basename "$(realpath -m "$target")")" log tag
+  compgen -G "$work/*/step.log" > /dev/null || return 0
+  mkdir -p "$kept" || { echo "release bake: the step logs were not kept" >&2; return 0; }
+  for log in "$work"/*/step.log; do
+    tag="$(basename "$(dirname "$log")")"
+    cp "$log" "$kept/step$tag.log" || { echo "release bake: the step logs were not kept" >&2; return 0; }
+  done
   ls -1dt "$logs"/*/ | tail -n +6 | xargs -r rm -rf --
   echo "release bake: step logs kept in $kept" >&2
 }
@@ -106,72 +110,63 @@ if (( run )); then
   for dead in "$SCRATCH"/release-bake.*/; do
     [[ -d "$dead" ]] || continue
     echo "release.sh: removing $dead, the scratch of a release that did not end"
+    chmod -R u+w -- "$dead"
     rm -rf -- "$dead"
   done
-  python3 -m bake.release_resume sweep ${resume:+"--except=$resume"}
+  python3 -m bake.step_folders sweep ${resume:+"--except=$resume"}
   logs="$(python3 tools/store_paths.py storage)/bake-logs" stamp="$(date +%Y%m%d-%H%M%S)"
   if [[ -n "$resume" ]]; then
     work="$(realpath "$resume")"
-    resumed="$(python3 -m bake.release_resume check "--work=$work" "--from=$from" "--map=$map" "--left-out=$left_out")" || exit 4
-    { read -r from; read -r began_in; } <<< "$resumed"
-    echo "release bake: resuming the failed run in $work from step $from"
+    echo "release bake: resuming the failed run in $work"
+    if [[ -n "$from" ]]; then python3 -m bake.step_folders forget "--work=$work" "--from=$from" || exit 5; fi
   else
     work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
   fi
   trap finish EXIT
 else
-  work="$SCRATCH/release-bake.XXXXXX"
+  work="${dry_work:-$SCRATCH/release-bake.XXXXXX}"
 fi
-release="$work/world" inputs="$work/inputs" land="$work/land"
-settle="$inputs/settle_input.json" census="$inputs/census_storyoff.json" ledges="$inputs/ledges.json" people="$inputs/people.json"
-facts="$inputs/reading_facts.json" edges_file="$inputs/edges.json.gz" edges_land="$inputs/edges_land.json.gz"
-ways="$inputs/ways.json.gz" shell_rooms="$inputs/shell_rooms.json"
-(( run )) && mkdir -p "$release" "$inputs"
-began=$(date +%s) current_tag="" current_title="" began_in="${began_in:-}"
-declare -a times=() done_tags=()
+in_of() { printf '%s/%s/in%s' "$work" "$1" "${2:+/$2}"; }
+out_of() { printf '%s/%s/out%s' "$work" "$1" "${2:+/$2}"; }
+began=$(date +%s) current_tag="" current_title=""
+declare -a times=()
 
 step() {
   local tag="$1" title="$2"; shift 2
   local line; printf -v line '%q ' "$@"
   echo "[$tag] $title"
-  if [[ -n "$from" && "$tag" != "$from" ]]; then
-    echo "    kept from the failed run"
-    done_tags+=("$tag")
-    return 0
-  fi
-  from=""
   echo "    nice -n $NICE $line"
   (( run )) || return 0
   current_tag="$tag" current_title="$title"
-  local log="$work/step$tag.log" start=$(date +%s) code
-  rm -f "$work/.store/kept-$tag" "$work/.store/why-$tag"
-  nice -n "$NICE" python3 -m bake.step_run run "--tag=$tag" "--work=$work" "--log=$log" -- "$@" > "$log" 2>&1
-  code=$?
+  local start=$(date +%s) code
+  nice -n "$NICE" python3 -m bake.step_folders run "$tag" "--work=$work" -- "$@" | sed 's/^/    /'
+  code=${PIPESTATUS[0]}
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
-    echo "    FAILED (exit $code after $wall s); the end of its log:" >&2
-    tail -n 25 "$log" | sed 's/^/      /' >&2
+    echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
+    tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
     exit 1
   fi
-  done_tags+=("$tag")
-  local why; why="$(cat "$work/.store/why-$tag" 2>/dev/null)"
-  echo "    step $tag: ${why:-ran, no reason written} ($wall s)"
 }
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-run_of() { sed -n 's/^  snapshot run: //p' "$1"; }
+land_run() {
+  local runs; runs="$(out_of 5 runs)"
+  local found=("$runs"/*/)
+  if [[ -d "${found[0]}" && ${#found[@]} == 1 ]]; then printf '%s/%s' "$(in_of 7 runs)" "$(basename "${found[0]}")"; else printf '%s' "$(in_of 7 runs)/<stage 1's run>"; fi
+}
 
 bake_command() {
-  local tier="$1"; shift
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" \
-    "--people=$people" "--arda=$arda" "--front-stairs=$inputs/no_land/front_stairs.json" "--rooms=$inputs/rooms.json.gz" \
-    "--readings=$facts" "$@")
+  local tag="$1" tier="$2"; shift 2
+  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
+    "--census=$(in_of "$tag" census_storyoff.json)" "--edges=$(in_of "$tag" edges.json.gz)" "--people=$(in_of "$tag" people.json)" "--arda=$arda" \
+    "--front-stairs=$(in_of "$tag" front_stairs.json)" "--rooms=$(in_of "$tag" rooms.json.gz)" "--readings=$(in_of "$tag" reading_facts.json)" "$@")
 }
 
 if (( run )); then
-  python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$release" || exit 1
+  [[ -f "$work/.store/begin.json" ]] || python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
 fi
 echo "release bake of $target from $map$( (( run )) || echo ' (a dry run: --run runs it)'), in $work"
 if (( found )); then
@@ -182,44 +177,34 @@ while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   case "$tag" in 2|2p|3l|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$inputs" "--facts-out=$facts")
-bake_command release-land "--out=$land"
-step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
-if (( run )); then
-  for file in world.json heights.json height_fine.bin surface.json; do
-    [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
-  done
-fi
-step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
-step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
-  "--people=$people" "--ledges=$ledges")
+done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
+bake_command 5 release-land "--out=$(out_of 5)"
+step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
+step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
+step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$(in_of 6c edges_land.json.gz)" "--map=$map" "--out=$(out_of 6c shell_rooms.json)"
+mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$(in_of 6w)" "--out=$(out_of 6w ways.json.gz)" "--shell=$(in_of 6w shell_rooms.json)" \
+  "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)" "--ledges=$(out_of 6w ledges.json)")
 step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
-step 6m "way records on that land, put in place" mv -f "$inputs/.ways.json.gz" "$ways"
-landrun="$work/runs/<stage 1's run>"
-if (( run )); then
-  landrun="$(run_of "$work/step5.log")"
-  [[ -d "$landrun" || -z "$began_in" ]] || landrun="$work${landrun#"$began_in"}"
-  [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
-fi
-bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
-step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
-mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
-  "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
+bake_command 7 release-world "--out=$(out_of 7)" "--ledges=$(in_of 7 ledges.json)" "--ways=$(in_of 7 ways.json.gz)" "--edge-land=$(in_of 7 edges_land.json.gz)" \
+  "--shell-rooms=$(in_of 7 shell_rooms.json)" "--snapshot-run=$(land_run)"
+step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$(out_of 7 runs)" "${command[@]}"
+mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(in_of 8s)" "--out=$(out_of 8s ways_seated.json.gz)" \
+  "--shell=$(in_of 8s shell_rooms.json)" "--edges=$(in_of 8s edges_land.json.gz)" "--people=$(in_of 8s people.json)")
 step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
-step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
-step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
-step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$release"
-step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "$release" "--map=$map"
-step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--world=$release"
-step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "$release" "--map=$map"
-step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$release" "--map=$map"
-step 9 "manifest again" "${command[@]}" --manifest-only
+step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$(in_of 8r)" "--seated=$(in_of 8r ways_seated.json.gz)" "--out=$(out_of 8r)"
+step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(in_of 8)" "--out=$(out_of 8)"
+step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$(in_of 8o)" "--out=$(out_of 8o ground_owners.json.gz)"
+step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
+step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
+step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
+step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$(in_of 8t)" "--map=$map" "--out=$(out_of 8t)"
+bake_command 9 release-world "--out=$(out_of 9)" "--ledges=$(in_of 9 ledges.json)" "--snapshot-run=$(in_of 9)"
+step 9 "manifest again" "${command[@]}" --manifest-only "--world=$(in_of 9)"
 if (( verify )); then
-  step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"
-  if (( run )); then python3 tools/store_check.py verified "$release" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
+  step 10 "verify" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "$(in_of 10 ledges.json)" "--out=$(out_of 10)"
+  if (( run )); then python3 tools/store_check.py verified "$(out_of 10)" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
-step 11 "place the release into $target" python3 -m bake.place "$release" "$target"
+step 11 "place the release into $target" python3 -m bake.place "$(in_of 11)" "$target"
 if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$target" || echo "release: warning: the side probe's copy was not kept"; fi
 if (( push )); then step 12 "store push" tools/store.sh push ${RELEASE_PUSH_ARGS:-}; else skip 12 "store push" "$( (( trial )) && echo "a trial --out" || echo "--no-push")"; fi
 (( run )) && python3 tools/entrance_report.py "$target" || true

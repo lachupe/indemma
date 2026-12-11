@@ -20,7 +20,9 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
 runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
-other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
+other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files); bake/step_folders.py sums them for a step's done.json.
+Each step's folder (bake/step_folders.py): `reads` ((TAG, NAME) an earlier step's out/ file, NAME a glob over its writes, linked into in/;
+("store", KIND) a piece kind it reads) and `writes` (NAME a file of its out/; ("store", KIND) a piece kind it writes).
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
@@ -63,7 +65,6 @@ RELEASE_STEPS = {
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
     "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
     "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
-    "6m": Code(always="a move of one file: nothing to keep"),
     "7": Code(python=("world_bake",), entry="world_bake"),
     "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
     "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),

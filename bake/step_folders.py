@@ -1,0 +1,592 @@
+#!/usr/bin/env python3
+"""One folder a release step (the user, 2026-12-11: "Make it read from input folder of this step and write in output folder of this
+step ... They NEVER read outside of them, they NEVER write outside of them"). The runner bake/release.sh calls for every step.
+
+    <work>/<tag>/in/       relative symlinks to the declared files of earlier steps' out/ (bake/recipe.py Code.reads), read-only
+    <work>/<tag>/out/      what the step writes (Code.writes), read-only once the step is checked
+    <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked
+    <work>/<tag>/step.log  the step's output;  <work>/<tag>/done.json  written last, by rename, when the step held to its folder
+
+prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
+its folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare
+(the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
+folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
+its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read. A step done is not run
+again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
+write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
+
+    python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
+    python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
+    python3 -m bake.step_folders forget --work=DIR --from=TAG                         TAG's folder and every later one removed
+    python3 -m bake.step_folders keep --work=DIR --tag=T --title=S --label=L [--record=FILE] -- ARGV...
+    python3 -m bake.step_folders sweep [--except=DIR]
+
+`try` takes the step's command from `bake/release.sh --dry-run --work=DIR`; in/ links come from DIR's earlier steps or, for a first try,
+from the files of the same name in a run kept in the old layout (KEPT/inputs, KEPT/land, KEPT/world)."""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+
+from bake import recipe
+from bake.shared import manifest, paths
+
+STORE = "store"
+OUTSIDE = ("1", "1s", "11", "12")
+DONE = "done.json"
+BEFORE = ".before.json"
+LOG = "step.log"
+RECORD = "record.json"
+FAILED = "failed.json"
+OLD_LAYOUT = ("inputs", "land", "world")
+LAUNCHER = ["-m", "bake.shared.step_record"]
+KEEP_DAYS = 3
+KEEP_RUNS = 3
+WORLD = os.path.join(manifest.PROJECT, "data", "world")
+
+
+class Broke(RuntimeError):
+    """A step that did not hold to its folder."""
+
+
+def order():
+    return list(recipe.RELEASE_STEPS)
+
+
+def folder(work, tag):
+    return os.path.join(work, tag)
+
+
+def _code(tag):
+    return recipe.RELEASE_STEPS[tag]
+
+
+def kind_reads(tag):
+    return sorted({name for source, name in _code(tag).reads if source == STORE})
+
+
+def file_writes(tag):
+    return [entry for entry in _code(tag).writes if isinstance(entry, str)]
+
+
+def kind_writes(tag):
+    return sorted({entry[1] for entry in _code(tag).writes if not isinstance(entry, str) and entry[0] == STORE})
+
+
+def links(tag):
+    """{name: producer tag} of step `tag`'s in/: its file reads, a name a glob over the producer's declared file writes; a later entry wins
+    a name."""
+    steps = order()
+    out = {}
+    for source, pattern in _code(tag).reads:
+        if source == STORE:
+            continue
+        if source not in steps or steps.index(source) >= steps.index(tag):
+            raise Broke("step %s reads %s of step %s, which is no earlier step" % (tag, pattern, source))
+        names = [name for name in file_writes(source) if fnmatch.fnmatchcase(name, pattern)]
+        if not names:
+            raise Broke("step %s reads %s of step %s, which declares no such output (its writes: %s)"
+                        % (tag, pattern, source, " ".join(file_writes(source)) or "none"))
+        for name in names:
+            out[name] = source
+    return out
+
+
+def file_sha(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def step_sums(tag, python=True):
+    """{file: sha256} of the code of one step of recipe.RELEASE_STEPS: its Python entries' import graph (`python`), its Godot scripts' reach (with
+    those of its manifest.STEP_CODE rows) with the engine and the native libraries (manifest.godot_sums()), its files."""
+    code = _code(tag)
+    rows = [manifest.step_row(name) for name in code.rows]
+    entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
+    godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+    sums = manifest.python_file_sums(*entries, stop=manifest.STOP) if entries and python else {}
+    if godot:
+        sums.update(manifest.godot_sums(godot))
+    for rel in code.files:
+        full = os.path.join(manifest.PROJECT, rel)
+        sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
+    return sums
+
+
+def _tree_sums(root):
+    out = {}
+    for base, dirs, files in os.walk(root):
+        dirs.sort()
+        for name in sorted(files):
+            full = os.path.join(base, name)
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+            out[rel] = "link:" + os.readlink(full) if os.path.islink(full) else file_sha(full)
+    return out
+
+
+def _entry(path):
+    st = os.lstat(path)
+    if os.path.islink(path):
+        return ["l", os.readlink(path)]
+    return ["f", st.st_size, st.st_mtime_ns, st.st_ino]
+
+
+def _listing(root, skip=None):
+    """{path: [type, ...]} of every file, link and folder under `root` (not following links), `skip` (a folder) left out."""
+    out = {}
+    if not os.path.lexists(root):
+        return out
+    if not os.path.isdir(root) or os.path.islink(root):
+        return {root: _entry(root)}
+    for base, dirs, files in os.walk(root):
+        if skip is not None:
+            dirs[:] = [d for d in dirs if os.path.join(base, d) != skip]
+        for name in dirs:
+            full = os.path.join(base, name)
+            out[full] = _entry(full) if os.path.islink(full) else ["d"]
+        for name in files:
+            full = os.path.join(base, name)
+            out[full] = _entry(full)
+    return out
+
+
+def _store_seq():
+    from bake.shared import store
+    if not os.path.isfile(paths.bake_store()):
+        return 0
+    held = store.Store(paths.bake_store(), create=False)
+    try:
+        return held.reader().seq_now()
+    finally:
+        held.close()
+
+
+def _store_since(seq):
+    """(kinds written, transformers run) since the store's seq `seq`: the journal and the step table, the store's own record."""
+    from bake.shared import store
+    if not os.path.isfile(paths.bake_store()):
+        return [], []
+    held = store.Store(paths.bake_store(), create=False)
+    try:
+        reader = held.reader()
+        return reader.kinds_since(seq), reader.steps_since(seq)
+    finally:
+        held.close()
+
+
+def _seqs(kinds):
+    from bake.shared import store
+    if not kinds or not os.path.isfile(paths.bake_store()):
+        return {kind: 0 for kind in kinds}
+    held = store.Store(paths.bake_store(), create=False)
+    try:
+        return held.reader().seqs(kinds)
+    finally:
+        held.close()
+
+
+def _normalized(argv, work):
+    real = os.path.realpath(work)
+    return [word.replace(real, "<work>").replace(work, "<work>") for word in argv]
+
+
+def _writable(root):
+    for base, dirs, _files in os.walk(root):
+        for name in dirs:
+            full = os.path.join(base, name)
+            if not os.path.islink(full):
+                os.chmod(full, os.stat(full).st_mode | 0o700)
+    if os.path.isdir(root) and not os.path.islink(root):
+        os.chmod(root, os.stat(root).st_mode | 0o700)
+
+
+def _read_only(root):
+    for base, dirs, files in os.walk(root, topdown=False):
+        for name in files + dirs:
+            full = os.path.join(base, name)
+            if not os.path.islink(full):
+                os.chmod(full, os.stat(full).st_mode & ~0o222)
+    os.chmod(root, os.stat(root).st_mode & ~0o222)
+
+
+def remove(work, tag):
+    base = folder(work, tag)
+    if os.path.lexists(base):
+        _writable(base)
+        shutil.rmtree(base)
+
+
+def _old_file(from_run, name):
+    for part in OLD_LAYOUT:
+        top = os.path.join(from_run, part)
+        if os.path.lexists(os.path.join(top, name)):
+            return os.path.join(top, name)
+        for base, dirs, files in os.walk(top):
+            dirs.sort()
+            if name in files or name in dirs:
+                return os.path.join(base, name)
+    return None
+
+
+def prepare(work, tag, argv=(), from_run=None):
+    """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/ and the store hold now, for
+    check()."""
+    work = os.path.abspath(work)
+    remove(work, tag)
+    base = folder(work, tag)
+    into = os.path.join(base, "in")
+    for name in ("out", "tmp", "in"):
+        os.makedirs(os.path.join(base, name))
+    watched = []
+    for name, producer in sorted(links(tag).items()):
+        target = os.path.join(work, producer, "out", name)
+        if not os.path.lexists(target) and from_run:
+            target = _old_file(from_run, name) or target
+            watched.append(target)
+        if not os.path.lexists(target):
+            raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
+        os.symlink(os.path.relpath(target, into), os.path.join(into, name))
+    os.chmod(into, 0o555)
+    listing = _listing(work, skip=base)
+    listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
+    for path in watched:
+        listing.update(_listing(path))
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched}
+    with open(os.path.join(base, BEFORE), "w") as handle:
+        json.dump(before, handle)
+    return before
+
+
+def _moved(before, now):
+    return sorted(path for path in set(before) | set(now) if before.get(path) != now.get(path))
+
+
+def _record_problems(tag, record):
+    problems = []
+    for _kind, name, _seen in record.get("reads", ()):
+        if name.startswith("work/") and not name.startswith("work/%s/" % tag):
+            problems.append("read %s, outside its folder" % name)
+        if name.startswith("data/world/") and name[len("data/world/"):] in manifest.OUTPUTS:
+            problems.append("read the last release's %s (a release output: read it from in/)" % name)
+    return problems
+
+
+def check(work, tag, record=None):
+    """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
+    `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
+    work = os.path.abspath(work)
+    base = folder(work, tag)
+    with open(os.path.join(base, BEFORE)) as handle:
+        before = json.load(handle)
+    now = _listing(work, skip=base)
+    now.update(_listing(os.path.join(manifest.PROJECT, "data")))
+    for path in before["watched"]:
+        now.update(_listing(path))
+    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
+    out = os.path.join(base, "out")
+    left = set(os.listdir(out))
+    declared = set(file_writes(tag))
+    problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
+    problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
+    written, transformers = _store_since(before["seq"])
+    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in written if kind not in kind_writes(tag)]
+    read_kinds = set(kind_reads(tag))
+    if record is not None:
+        problems += _record_problems(tag, record)
+        read_kinds |= set(record.get("kinds", {})) - set(written)
+    if problems:
+        raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
+    _read_only(out)
+    shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "inputs": _inputs(work, tag),
+            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
+            "out": _tree_sums(out)}
+    done["key"] = hashlib.sha256(json.dumps(done, sort_keys=True).encode()).hexdigest()
+    paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
+    os.remove(os.path.join(base, BEFORE))
+    return done
+
+
+def _done_record(work, tag):
+    try:
+        with open(os.path.join(folder(work, tag), DONE)) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def _inputs(work, tag):
+    out = {}
+    for producer in sorted(set(links(tag).values())):
+        held = _done_record(work, producer)
+        out[producer] = held["key"] if held else None
+    return out
+
+
+def why_not(work, tag, argv=None):
+    """"" when step `tag`'s done.json in `work` still holds (module doc), else why it runs."""
+    work = os.path.abspath(work)
+    held = _done_record(work, tag)
+    if held is None:
+        return "not done in this folder"
+    if _code(tag).always:
+        return "it always runs: " + _code(tag).always
+    if argv is not None and held["argv"] != _normalized(argv, work):
+        return "its arguments changed"
+    if held["knobs"] != manifest.knobs():
+        return "a knob changed"
+    sums = step_sums(tag)
+    if held["code"] != sums:
+        moved = sorted(name for name in set(sums) | set(held["code"]) if sums.get(name) != held["code"].get(name))
+        return "its code changed: %s" % ", ".join(moved[:4])
+    now = _inputs(work, tag)
+    if held["inputs"] != now:
+        return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
+    seqs = _seqs(sorted(held["kinds"]))
+    if held["kinds"] != seqs:
+        return "piece kinds it read changed: %s" % ", ".join(sorted(k for k in seqs if seqs[k] != held["kinds"][k])[:4])
+    missing = [name for name in file_writes(tag) if not os.path.lexists(os.path.join(folder(work, tag), "out", name))]
+    if missing:
+        return "its out/ lost %s" % ", ".join(missing)
+    return ""
+
+
+def done(work, tag, argv=None):
+    return not why_not(work, tag, argv)
+
+
+def forget(work, start):
+    """Remove step `start`'s folder and every later step's, and forget in the store the transformers they ran (their next run
+    starts from nothing); the tags removed."""
+    from bake.shared import store
+    steps = order()
+    if start not in steps:
+        raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
+    later = steps[steps.index(start):]
+    seqs = []
+    for tag in later:
+        held = _done_record(work, tag)
+        if held is not None:
+            seqs.append(held["seq"])
+        else:
+            try:
+                with open(os.path.join(folder(work, tag), BEFORE)) as handle:
+                    seqs.append(json.load(handle)["seq"])
+            except (OSError, ValueError):
+                pass
+    if seqs and os.path.isfile(paths.bake_store()):
+        held = store.Store(paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.forget(tx.steps_since(min(seqs)))
+        finally:
+            held.close()
+    removed = [tag for tag in later if os.path.lexists(folder(work, tag))]
+    for tag in removed:
+        remove(work, tag)
+    return removed
+
+
+def launched(words, entry):
+    """`words` with the Python process that runs `entry` (`python -m ENTRY`, `python path/ENTRY.py`) started through bake/shared/step_record.py.
+    ValueError when no word starts it."""
+    words = list(words)
+    for at, word in enumerate(words):
+        if not os.path.basename(word).startswith("python"):
+            continue
+        rest = words[at + 1:]
+        if rest[:3] == LAUNCHER + [entry]:
+            return words
+        if rest[:2] == ["-m", entry]:
+            return words[:at + 1] + LAUNCHER + [entry] + rest[2:]
+        if rest and rest[0].endswith(".py") and manifest.module_name(os.path.realpath(rest[0]))[:-3].replace("/", ".") == entry:
+            return words[:at + 1] + LAUNCHER + [entry] + rest[1:]
+    raise ValueError("no Python process of `%s` runs the step's entry %s" % (" ".join(words[:6]), entry))
+
+
+def say(text):
+    print(text, flush=True)
+
+
+def run(tag, work, command, from_run=None):
+    """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code."""
+    work = os.path.abspath(work)
+    code = _code(tag)
+    why = why_not(work, tag, command)
+    if not why:
+        say("done in this folder, not run")
+        return 0
+    try:
+        prepare(work, tag, command, from_run)
+    except Broke as error:
+        say(str(error))
+        return 1
+    base = folder(work, tag)
+    env = dict(os.environ, BAKE_STEP_SCRATCH=os.path.join(base, "tmp"))
+    record_file = os.path.join(base, "tmp", RECORD)
+    from bake.shared import step_record
+    env.pop(step_record.PARENT, None)
+    if code.entry and tag not in OUTSIDE:
+        command = launched(command, code.entry)
+        env[step_record.ENV] = record_file
+        env[step_record.NAMES] = json.dumps({work: "work", WORLD: "data/world"})
+    say("runs: %s" % why)
+    began = time.time()
+    with open(os.path.join(base, LOG), "w") as log:
+        result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT)
+    if result.returncode != 0:
+        return result.returncode
+    if tag in OUTSIDE:
+        shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
+        return 0
+    record = None
+    if code.entry:
+        if not os.path.isfile(record_file):
+            say("step %s wrote no record of its reads (%s)" % (tag, record_file))
+            return 1
+        with open(record_file) as handle:
+            record = json.load(handle)
+    try:
+        check(work, tag, record)
+    except Broke as error:
+        with open(os.path.join(base, LOG), "a") as log:
+            log.write(str(error) + "\n")
+        say(str(error))
+        return 1
+    say("checked in %.0f s" % (time.time() - began))
+    return 0
+
+
+def release_command(tag, work, map_path=None):
+    """Step `tag`'s command as `bake/release.sh --dry-run --work=WORK` prints it."""
+    argv = ["bash", os.path.join(manifest.PROJECT, "bake", "release.sh"), "--dry-run", "--work=" + work, "--no-push"]
+    argv += ["--map=" + map_path] if map_path else []
+    printed = subprocess.run(argv, cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.splitlines()
+    for at, line in enumerate(printed):
+        if line.startswith("[%s] " % tag) and at + 1 < len(printed) and printed[at + 1].startswith("    nice -n"):
+            return shlex.split(printed[at + 1])[3:]
+    raise Broke("bake/release.sh --dry-run prints no command for step %s" % tag)
+
+
+def try_step(tag, work, from_run=None, map_path=None):
+    work = os.path.abspath(work)
+    os.makedirs(work, exist_ok=True)
+    if not os.path.isfile(os.path.join(work, ".store", "begin.json")):
+        from bake import bake_store_driver
+        bake_store_driver.begin(map_path or paths.map_path(), work, work)
+    command = release_command(tag, work, map_path)
+    code = run(tag, work, command, from_run)
+    say("step %s: exit %d; its log: %s" % (tag, code, os.path.join(folder(work, tag), LOG)))
+    return code
+
+
+def bake_failed(name=""):
+    """Where a failed release bake's work folder is kept for its resume: <scratch>/bake-failed[/<name>]. Its in/ links are relative, so
+    keeping it is a rename."""
+    base = os.path.join(paths.scratch(), "bake-failed")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, name) if name else base
+
+
+def _commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def keep(work, tag, title, label, argv, record=None):
+    """The failed run `work` kept for its resume (moved under bake_failed() unless it is there) with failed.json: the step that failed."""
+    work = os.path.realpath(work)
+    if work.startswith(os.path.realpath(bake_failed()) + os.sep):
+        dest = work
+    else:
+        name = "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label)
+        dest, count = bake_failed(name), 1
+        while os.path.exists(dest):
+            count += 1
+            dest = bake_failed("%s-%d" % (name, count))
+        shutil.move(work, dest)
+    failed = {"tag": tag, "title": title, "when": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": _commit(), "argv": argv}
+    paths.write_json(os.path.join(dest, FAILED), failed, sort_keys=True)
+    if record:
+        with open(record, "w") as handle:
+            handle.write(dest + "\n")
+    return dest
+
+
+def sweep(spared=None):
+    """Remove the kept runs older than KEEP_DAYS and all but the newest KEEP_RUNS (never `spared`); the removed folders."""
+    root = bake_failed()
+    spared = os.path.realpath(spared) if spared else ""
+    runs = []
+    for name in os.listdir(root):
+        path = os.path.join(root, name)
+        if os.path.isdir(path) and not os.path.islink(path) and os.path.realpath(path) != spared:
+            runs.append((os.path.getmtime(path), path))
+    runs.sort(reverse=True)
+    removed = []
+    for at, (when, path) in enumerate(runs):
+        if at >= KEEP_RUNS or time.time() - when > KEEP_DAYS * 86400:
+            _writable(path)
+            shutil.rmtree(path, ignore_errors=True)
+            removed.append(path)
+    return removed
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    rest = []
+    if "--" in argv:
+        at = argv.index("--")
+        argv, rest = argv[:at], argv[at + 1:]
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="what", required=True)
+    for verb in ("run", "try"):
+        one = sub.add_parser(verb)
+        one.add_argument("tag", choices=order())
+        one.add_argument("--work", required=True)
+        one.add_argument("--from-run", default=None)
+        one.add_argument("--map", default=None)
+    two = sub.add_parser("forget")
+    two.add_argument("--work", required=True)
+    two.add_argument("--from", dest="start", required=True)
+    three = sub.add_parser("keep")
+    for name in ("work", "tag", "title", "label", "record"):
+        three.add_argument("--" + name, default="")
+    four = sub.add_parser("sweep")
+    four.add_argument("--except", dest="spared", default="")
+    a = parser.parse_args(argv)
+    if a.what == "run":
+        return run(a.tag, a.work, rest, a.from_run)
+    if a.what == "try":
+        return try_step(a.tag, a.work, a.from_run, a.map)
+    if a.what == "forget":
+        try:
+            removed = forget(a.work, a.start)
+        except Broke as error:
+            print("release.sh: %s" % error, file=sys.stderr)
+            return 5
+        print("release bake: from step %s: removed %s" % (a.start, " ".join(removed) or "nothing"))
+        return 0
+    if a.what == "keep":
+        print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))
+        return 0
+    for path in sweep(a.spared or None):
+        print("release.sh: removed the kept failed run %s (older than %d days or past the newest %d)" % (path, KEEP_DAYS, KEEP_RUNS))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

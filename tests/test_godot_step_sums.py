@@ -8,7 +8,7 @@ import unittest.mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe, release_resume  # noqa: E402
+from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest  # noqa: E402
 
 
@@ -16,9 +16,9 @@ class GodotStepSums(unittest.TestCase):
     def test_a_godot_step_keys_on_the_engine(self):
         tag = next(tag for tag, code in recipe.RELEASE_STEPS.items() if code.godot and not code.entry and not code.always)
         with unittest.mock.patch.object(manifest, "godot_engine", return_value="4.7.2.stable"):
-            before = release_resume.step_sums(tag, python=False)
+            before = step_folders.step_sums(tag, python=False)
         with unittest.mock.patch.object(manifest, "godot_engine", return_value="4.7.3.stable"):
-            after = release_resume.step_sums(tag, python=False)
+            after = step_folders.step_sums(tag, python=False)
         self.assertNotEqual(before, after)
 
     def test_a_rebuilt_native_library_changes_the_sums(self):

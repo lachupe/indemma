@@ -11,7 +11,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe, step_run  # noqa: E402
+from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest  # noqa: E402
 
 GODOT_ONLY = ("4", "6w", "8s")
@@ -62,7 +62,7 @@ class Contract(unittest.TestCase):
             if not code.entry or tag not in commands:
                 continue
             try:
-                step_run.launched(commands[tag], code.entry)
+                step_folders.launched(commands[tag], code.entry)
             except ValueError as error:
                 missing.append("%s: %s" % (tag, error))
         self.assertEqual(missing, [])
