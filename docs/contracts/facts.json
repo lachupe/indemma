@@ -9387,6 +9387,37 @@
    "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
    "ticket": "FIX.1083",
    "state": "settled"
+  },
+  {
+   "id": "profile.offline_kind",
+   "sees": "which characters are offline-only (ADR 0333): listed under Play offline, never among MUME characters, never taken or corrected by a MUME login, may be nameless (shown as Nameless); their key, folder and config file are offline-N",
+   "stage": "6 game",
+   "owner": "src/runtime/profile/profile_store.gd:offline_only",
+   "record": "<profiles>/index.json rows and <profiles>/offline-N/profile.json (the slug's offline- prefix)",
+   "readers": [
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/profiles_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"offline-\"",
+     "allow": [
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.595: OFFLINE_PREFIX is the one spelling"
+    }
+   ],
+   "guards": [
+    "tests/offline_wizard_smoke.gd",
+    "tests/offline_kind_contract_smoke.gd"
+   ],
+   "drawn_check": "tests/offline_wizard_smoke.gd: the offline window's drawn rows hold only offline characters, a nameless one labelled Nameless, and the MUME list none of them",
+   "ticket": "FEAT.595",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
