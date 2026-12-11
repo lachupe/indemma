@@ -117,13 +117,12 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+T=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
-	add("mode", "#mode world|log: the view, the world or the opened-up log (Ctrl+T steps through them: #cycle view)",
+	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
+		+ " the room view (Ctrl+T steps through them: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
-		var word: String = args.strip_edges().to_lower()
-		if word not in ["world", "log"]:
-			engine.said.emit("#mode: world or log", true)
-		else:
-			ports.ui.console.set_expanded(word == "log"), "Windows", "View mode")
+		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
+		if not why.is_empty():
+			engine.said.emit("#mode: " + why, true), "Windows", "View mode")
 	add("view", "#view next|prev|first|third|high: the camera's view",func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.view(args)
 		if not why.is_empty():
