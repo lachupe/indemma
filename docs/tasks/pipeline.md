@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 96, gate 27, package 0, baking 0, shots 110, live 0, user 23 (256 in flight).
+Counts: fixing 98, gate 30, package 0, baking 0, shots 110, live 0, user 23 (261 in flight).
 
-## fixing (96) — a worker is on it
+## fixing (98) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -23,6 +23,7 @@ Counts: fixing 96, gate 27, package 0, baking 0, shots 110, live 0, user 23 (256
 - [FIX.829](../../docs/tasks/backlog/fixes/FIX.829.md) Items lying in a room (loot, a corpse's contents) float above the gro… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.902](../../docs/tasks/backlog/fixes/FIX.902.md) Random exits: fog at the exit (the user: "open side, arrow and random… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.904](../../docs/tasks/backlog/fixes/FIX.904.md) A mouth under a bridge or behind water: a dark opening in the abutmen… (open, P1) — no branch — acceptance 2026-12-08: broken, see the record
+- [FIX.918](../../docs/tasks/backlog/fixes/FIX.918.md) Profile editor: sections still need scrolling on the user's Windows s… (open, P1) — fix/918-profile-fits — Patch ready in the worktree. The Git index is read-only.
 - [MAPEDIT.840](../../docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its plac… (open, P1) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.903](../../docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
@@ -104,8 +105,9 @@ Counts: fixing 96, gate 27, package 0, baking 0, shots 110, live 0, user 23 (256
 - [MAPEDIT.1315](../../docs/tasks/backlog/mapedits/MAPEDIT.1315.md) whats up with the icon to the east? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
+- [FIX.1031](../../docs/tasks/backlog/fixes/FIX.1031.md) The layout loader's reference copy in its test is out of step: no pla… (open, P3) — fix/1031-codex — Local smoke test revision ready for the Godot run.
 
-## gate (27) — branch pushed, waiting for or in the quick gate
+## gate (30) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -130,6 +132,9 @@ Counts: fixing 96, gate 27, package 0, baking 0, shots 110, live 0, user 23 (256
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.1026](../../docs/tasks/backlog/fixes/FIX.1026.md) The room dossier shows no Props in its Developer section (open, P2) — fix/1026-codex — Awaiting the named smoke on the current bake and the quick gate.
+- [FIX.1027](../../docs/tasks/backlog/fixes/FIX.1027.md) A place's words (a hollow in a tree, a small hut) give it no front (open, P2) — fix/1027-codex — Smoke and gate run pending. Worktree index is read-only.
+- [FIX.1064](../../docs/tasks/backlog/fixes/FIX.1064.md) Examining a mob from the dialog options writes its full equipment out… (open, P2) — fix/1064-dialog-examine — Local Examine change, awaiting commit, headless smoke and quick gate
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
