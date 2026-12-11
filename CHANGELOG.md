@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — A partly lit room no longer leaves the body behind: the position sync tracks it from the move and the room's name and exits.
+
 ## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
 
 ## 2026-12-11 — A door in a rock face no longer stands a flying black square in front of the cliff.
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Three new fixes filed from the stair pictures: broken ground at room 113197, what an unfound secret way shows, a floating frame at room 10037.
 
 ## 2026-12-08 — FIX.996 and FEAT.556 now carry the Mac crash evidence, the commands and the next tests.
-
-## 2026-12-08 — FEAT.556 filed: a Minimum graphics preset for old and fragile GPUs, applied before the first start.
