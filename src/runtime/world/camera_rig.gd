@@ -182,6 +182,9 @@ var keep_reads: int = 0
 var keep_usec: int = 0
 var keep_snaps: int = 0
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func _ready() -> void:
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE

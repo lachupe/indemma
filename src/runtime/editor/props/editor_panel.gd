@@ -52,6 +52,9 @@ var things := VBoxContainer.new()
 var _refreshing: bool = false
 var _rows: Array[String] = []
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func _ready() -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 10.0, true))

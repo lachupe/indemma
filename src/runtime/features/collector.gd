@@ -509,6 +509,9 @@ func wanted(id: String) -> bool:
 
 # -- Mobs -----------------------------------------------------------------------------------
 
+func mob_look_due(key: String) -> bool:
+	return not mobs.entry(key).has("description") and not mobs.looked_recently(key)
+
 func mob_targets() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var listed: Dictionary[String, bool] = {}
@@ -520,7 +523,7 @@ func mob_targets() -> Array[Dictionary]:
 		if key.is_empty():
 			continue
 		key = mobs.filed_under(key)
-		if listed.has(key) or _examined_ids.has(id) or not wanted("mob|" + key) or mobs.entry(key).has("description"):
+		if listed.has(key) or _examined_ids.has(id) or not wanted("mob|" + key) or not mob_look_due(key):
 			continue
 		# A creature whose look cannot be named is left for later, not counted as tried.
 		var target: Dictionary = means(command_for(chars, id), "mob", key)
@@ -980,7 +983,7 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 		return
 	match kind:
 		"mob":
-			# Filed by MobDatabase, which the capture hands the same reply.
+			mobs.note_looked(str(target["key"]))
 			filed["mob"] += 1
 		"exit":
 			exits.record(str(target["room"]), str(target["direction"]), text, command, str(target.get("door", "")), said)
@@ -1003,6 +1006,8 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 func on_given_up(target: Dictionary, command: String, why: String) -> void:
 	_tried[target_id(target)] = true
 	_stale = true
+	if str(target.get("kind", "")) == "mob":
+		mobs.note_looked(str(target["key"]))
 	if why == "empty" and str(target.get("kind", "")) == "exit":
 		note("reply to %s: nothing to see" % command)
 		exits.record(str(target["room"]), str(target["direction"]), "", command, str(target.get("door", "")), "nothing")

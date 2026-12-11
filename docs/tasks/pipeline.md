@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 95, gate 27, package 0, baking 0, shots 119, live 0, user 23 (264 in flight).
+Counts: fixing 95, gate 27, package 0, baking 0, shots 122, live 1, user 21 (266 in flight).
 
 ## fixing (95) — a worker is on it
 
@@ -142,10 +142,9 @@ none
 
 none
 
-## shots (119) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (122) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
-- [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.922](../../docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0) — fix/922-door-fit-zero — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)
 - [PERF.63](../../docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.83](../../docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on… (needs-verification, P0) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -226,6 +225,7 @@ none
 - [FIX.769](../../docs/tasks/backlog/fixes/FIX.769.md) store.sh pull leaves files a new pack version dropped: take them away… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.769 (no pictures)
 - [FIX.882](../../docs/tasks/backlog/fixes/FIX.882.md) world_bake.py names its snapshot run when it creates it: a second fai… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.954](../../docs/tasks/backlog/fixes/FIX.954.md) Straight edges at cave ways and walls: 119854 square slope plate with… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.954 (no pictures)
+- [FIX.986](../../docs/tasks/backlog/fixes/FIX.986.md) Four fast smokes fail alone on LEAK: the exit walk stops before the s… (needs-verification, P2) — fix/986-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1002](../../docs/tasks/backlog/fixes/FIX.1002.md) The land bake stays off after two ceiling trips, across starts (needs-verification, P2) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1004](../../docs/tasks/backlog/fixes/FIX.1004.md) The land bake is never told when the detail mask changes (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1012](../../docs/tasks/backlog/fixes/FIX.1012.md) A profile has one name, the MUME character's: no Role column, no sepa… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -248,6 +248,9 @@ none
 - [FIX.1068](../../docs/tasks/backlog/fixes/FIX.1068.md) The cave shell reads the way records it rewrote: a rerun of the step… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1073](../../docs/tasks/backlog/fixes/FIX.1073.md) Arrow ways up have no reach, but the ceiling and the hatch read it fo… (needs-verification, P2) — fix/1073-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1075](../../docs/tasks/backlog/fixes/FIX.1075.md) A failed gate record names its failed checks (needs-review, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1084](../../docs/tasks/backlog/fixes/FIX.1084.md) ceilings_smoke reads a hand ceiling rise from readings.json only: the… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1085](../../docs/tasks/backlog/fixes/FIX.1085.md) instance_cache_smoke red: node count not level (side tiles still buil… (needs-verification, P2) — fix/instance-cache-nodes — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1086](../../docs/tasks/backlog/fixes/FIX.1086.md) tooltips_smoke red on main: icon-only controls without a tooltip 50,… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -264,16 +267,15 @@ none
 - [FIX.1031](../../docs/tasks/backlog/fixes/FIX.1031.md) The layout loader's reference copy in its test is out of step: no pla… (needs-verification, P3) — fix/1031-codex — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1031 (no pictures)
 - [FIX.1046](../../docs/tasks/backlog/fixes/FIX.1046.md) get_meta(name, null) logs an error when the meta is missing (settle e… (needs-verification, P3) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (0) — waiting for verification in the live game
+## live (1) — waiting for verification in the live game
 
-none
+- [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — code verified 2026-12-11; needs a visit to Fornost 3855 with its four guards in the live game
 
-## user (23) — waiting for the user's own check
+## user (21) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
 - [FEAT.361](../../docs/tasks/backlog/features/FEAT.361.md) Miniature wall detectors as bake-verify warn bands (FEAT.360 classes… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
-- [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — no note
 - [PERF.52](../../docs/tasks/backlog/perf/PERF.52.md) Profile editor: shader compilation blocks the rendering on Windows (t… (needs-verification, P1) — perf/warm-figures-1205 — acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?
 - [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (needs-verification, P1) — perf/dim-setting-1205 — acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?
 - [FEAT.441](../../docs/tasks/backlog/features/FEAT.441.md) Indemma: the player-facing places that still say mume3d (window title… (needs-verification, P2) — feat/logo-screen — acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?
@@ -292,4 +294,3 @@ none
 - [FIX.987](../../docs/tasks/backlog/fixes/FIX.987.md) Ladders' tops stored on an older ground: the bake plans the ways' sta… (needs-verification, P2) — no branch — no note
 - [FIX.995](../../docs/tasks/backlog/fixes/FIX.995.md) A hand reading that moves no height re-solves every height window (needs-verification, P2) — fix/height-window-key — no note
 - [PERF.41](../../docs/tasks/backlog/perf/PERF.41.md) one rule for visibility ranges: by size, by preset, following the zoo… (needs-verification, P2) — perf/41-visibility — acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?
-- [PERF.49](../../docs/tasks/backlog/perf/PERF.49.md) CommandEngine: gag_of() and hear() rebuild effective_actions() for ev… (needs-verification, P2) — perf/49-actions-once — no note

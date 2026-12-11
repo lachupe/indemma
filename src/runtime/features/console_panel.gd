@@ -89,8 +89,12 @@ class TabView:
 	## bring it back.
 	var edited: bool = false
 
-	func _init(shown_in: RichTextLabel) -> void:
-		label = shown_in
+	func _init(shown_in: RichTextLabel = null) -> void:
+		if shown_in != null:
+			label = shown_in
+			return
+		label = PassingText.new()
+		HeldNodes.own(self)
 
 ## The label of the tab being read. Each tab has a label of its own, shown while it is read, so
 ## that what the player selected in a tab, and how far back it was scrolled, is still there when
@@ -193,8 +197,9 @@ var _recall_at: int = 0
 var _typed: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	for tab: String in CHANNELS:
-		_views[tab] = TabView.new(transcript if tab == channel else PassingText.new())
+		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
 	# The glow of a highlighted line (FEAT.43), before any line is written: on every label a highlighted line reaches,
 	# each tab's and the split's live part (FIX.700: without it the label showed the raw [hlpulse ...] tags).
 	for tab: String in CHANNELS:

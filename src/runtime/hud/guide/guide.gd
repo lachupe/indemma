@@ -40,6 +40,7 @@ var _building: bool = false
 
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "Guide"
 	view.next_pressed.connect(next)
 	view.back_pressed.connect(back)
@@ -49,11 +50,6 @@ func _init() -> void:
 	view.answered.connect(answer)
 	view.content.mouse_entered.connect(func() -> void: _paused = true)
 	view.content.mouse_exited.connect(func() -> void: _paused = false)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(view) and view.get_parent() == null:
-		view.free()
 
 
 func bind_contexts(contexts: Contexts) -> void:

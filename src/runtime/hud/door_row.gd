@@ -149,6 +149,7 @@ func _init() -> void:
 	row.add_child(inner)
 	HudStyle.soft_button(which, "", HudStyle.TINY_SIZE)
 	which.name = "Which"
+	which.tooltip_text = NEXT_NOTE
 	HudStyle.tint(which, &"title")
 	which.pressed.connect(next_door)
 	inner.add_child(which)

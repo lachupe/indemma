@@ -96,6 +96,7 @@ var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "AccountScreen"
 	visible = false
 	custom_minimum_size.x = WindowPlace.class_width(&"workspace", Vector2.ZERO)
