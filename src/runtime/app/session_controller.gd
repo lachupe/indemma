@@ -240,6 +240,7 @@ func setup_link() -> void:
 	ports.ui.add_node(avatar_state)
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
+	hud.notices.follow_moments(readers.char_moments)
 	# The client's own reads go through one helper (QuietRead): only while this client drives and no trade runs, as
 	# MMapper's quiet command where it has one (the reply hidden, its pager answered), else typed and never echoed.
 	# It hears the session's state ahead of those who ask through it.

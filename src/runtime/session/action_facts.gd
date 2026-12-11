@@ -258,7 +258,7 @@ static func gather(vitals: CharVitals, modes: CharModes, chars: RoomChars, group
 		facts.take_riding(str(riding.get("here", "")), riding.get("ways", {}) if riding.get("ways") is Dictionary else {})
 	# Step 6: what the door row and the place actions read. Each part is plain data or a store of this layer.
 	if vitals != null:
-		facts.level = int(CharVitals.number(vitals.status.get("level"), -1.0))
+		facts.level = vitals.level()
 	facts.char_class = word(extra.get("class"))
 	facts.room_keys = words_in_order(extra.get("room_keys"))
 	if extra.get("skills") is KnownSkills:

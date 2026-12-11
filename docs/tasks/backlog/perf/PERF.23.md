@@ -1,7 +1,7 @@
 ---
 id: "PERF.23"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -45,3 +45,7 @@ Next action: proposed: close, answered by PERF.43 (the sides already are static 
 mesh per 16-unit part; a merged mesh per zone lowers draws, which are not the laptop's limit, and raises triangles in
 view, FIX.578; design `<storage>/perf/hlod-1210/DESIGN.md` section 3)
 Blockers / unverified: the tour (PERF.1)
+
+## Superseded by PERF.36 (2026-12-11)
+
+Folded into PERF.36 by its design (2026-12-10, section 5): answered: merged per room and material inside 128-unit tiles; per zone is refused by FIX.578; the far version stays PERF.43's far ring. Owner: the perf session.

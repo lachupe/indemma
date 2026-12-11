@@ -9690,6 +9690,26 @@
    "drawn_check": "tests/riding_eye_smoke.gd (the first-person camera's place every frame of a ride: at the rider's eyes, the horse's saddle never ahead of it)",
    "ticket": "FIX.1079",
    "state": "settled"
+  },
+  {
+   "id": "char.moment",
+   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling); never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_moments.gd:on_vitals",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/effect_notices.gd",
+    "src/runtime/session/session_readers.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/char_moments_smoke.gd"
+   ],
+   "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
+   "ticket": "FIX.1083",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

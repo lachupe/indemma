@@ -147,11 +147,12 @@ static func style_part(style: Dictionary, side: int) -> Vector2:
 	var reach: float = 0.0 if along.ends_with("half") else Grid.SIZE * 0.5 * 0.4
 	return Vector2(-INF, -reach) if way in ["west", "north"] else Vector2(reach, INF)
 
-static func side_facts(view: MapRoomView, side: int) -> Dictionary:
-	if view.room_build == null:
+static func side_facts(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> Dictionary:
+	catalogue = catalogue if catalogue != null else view.room_build.catalogue if view.room_build != null else null
+	if catalogue == null:
 		return {}
-	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else view.room_build.layout.beside(view.id, side)
-	return BakedEdges.side_facts_on(view.room_build.catalogue, view.id, side, beside)
+	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else catalogue.layout.beside(view.id, side)
+	return BakedEdges.side_facts_on(catalogue, view.id, side, beside)
 
 static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary:
 	return BakedEdges.side_style_of(side_facts(view, side), kind)

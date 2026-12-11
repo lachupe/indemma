@@ -66,6 +66,8 @@ func run() -> void:
 
 func synthetic() -> void:
 	var map: MapCatalogue = made_up_map()
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	for id: String in ["1", "2", "3"]:
 		check(MazeMist.random_all_round(map, id), "Room %s leads at random all round" % id)
 	for id: String in ["4", "5", "6", "7"]:
@@ -78,7 +80,7 @@ func synthetic() -> void:
 	check(MazeMist.random_sides(map, "7") == [false, true, false, false], "Room 7 is random north only")
 	var window := MapWindow.new()
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "2")
+	window.configure(map, overlay, "2")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	await frames(3)
 	var mist: Node = window.maze_mist
@@ -88,7 +90,6 @@ func synthetic() -> void:
 	check(window.desired.size() == 7, "The window holds all seven rooms: %s" % str(window.desired))
 	for id: String in ["4", "6"]:
 		check(mist.sides_of(id).is_empty(), "An ordinary room %s has no mist" % id)
-	# Rooms 1-3: ten sides; 5 adds west and east (its south is room 1's north, shared); 7 adds its north.
 	check(mist.sides.size() == 13, "Thirteen sides, each drawn once: %d" % mist.sides.size())
 	check(mist.sides_of("5").size() == 3, "Room 5 has mist on its three random sides: %d" % mist.sides_of("5").size())
 	var seven: Array[Dictionary] = mist.sides_of("7")
@@ -98,9 +99,6 @@ func synthetic() -> void:
 		var north: Vector3 = window.center("7") + Vector3.FORWARD * Grid.SIZE * 0.5
 		check(Vector2(middle.x, middle.z).distance_to(Vector2(north.x, north.z)) < 0.01 and bool(seven[0]["boundary"]),
 			"on its random side, the north one, on the boundary")
-	# FIX.902 (the user, 2026-12-04: "open side, arrow and random exit fog for randoms"): a way to a room not across its side
-	# keeps its open side and its arrow (RoomExits.way_marker()); a RANDOM one has this mist at its exit, and no other has.
-	# Room 7's north (RANDOM) leads to room 2, south of it; its east (not RANDOM) to room 5, west of it; room 6's north to room 1, far off.
 	var catalogue_seven: Dictionary = map.exits_of("7")
 	check("RANDOM" in (catalogue_seven["north"] as Dictionary)["flags"] and not "RANDOM" in (catalogue_seven["east"] as Dictionary)["flags"],
 		"FIX.902: room 7's north is a random way to a room not across it, its east an ordinary one")
@@ -120,7 +118,6 @@ func synthetic() -> void:
 		check((entry["rooms"] as Array).size() == 2, "a shared side belongs to both rooms")
 	check(mist.sides_of("1").size() == 4 and mist.sides_of("2").size() == 4 and mist.sides_of("3").size() == 4,
 		"Every maze room has mist on all four sides")
-	# The side of room 3 towards the ordinary room 4 is on the boundary, and lies along the side.
 	var east: Vector3 = window.center("3") + Vector3.RIGHT * Grid.SIZE * 0.5
 	var found: bool = false
 	for entry: Dictionary in mist.sides_of("3"):
@@ -128,11 +125,9 @@ func synthetic() -> void:
 		if Vector2(middle.x, middle.z).distance_to(Vector2(east.x, east.z)) < 0.01:
 			found = bool(entry["boundary"])
 	check(found, "The side towards an ordinary room is the maze's boundary")
-	# One mesh for the window, drawn see-through and unshaded, not writing depth; the room's middle clear.
 	var mesh: ArrayMesh = mist.mesh_instance.mesh
 	check(mesh != null and mesh.get_surface_count() == 1, "One mesh for the window's maze")
 	check(mist.mesh_instance.visible, "It shows")
-	# The maze's mist is magic and tinted apart from a place's plain mist (the user, 2026-10-10).
 	var maze_material := mist.mesh_instance.material_override as ShaderMaterial
 	var place_material := mist.place_instance.material_override as ShaderMaterial
 	check(maze_material.get_shader_parameter("colour") != place_material.get_shader_parameter("colour")
@@ -157,17 +152,13 @@ func synthetic() -> void:
 		check(highest <= MazeMist.CREST * (1.0 + MazeMist.CREST_VARY) + 0.01, "The mist stays below its crest: %.2f" % highest)
 		check(highest >= MazeMist.CREST * (1.0 - MazeMist.CREST_VARY) - 0.01 and MazeMist.CREST >= 3.0,
 			"and stands well above the knees (a figure is 3.9 tall): %.2f" % highest)
-	# FEAT.91 package 12: a misty place's ridge stands taller the thicker its words make the mist (no FogVolume): a thick place's
-	# over a figure's head (3.9), a light one's between, the maze's at CREST.
 	check(is_equal_approx(MazeMist.place_crest(0.0), MazeMist.CREST) and MazeMist.place_crest(0.3) >= 7.0
 		and MazeMist.place_crest(0.15) > MazeMist.CREST and MazeMist.place_crest(0.15) < MazeMist.place_crest(0.3),
 		"A misty place's ridge rises with its density: %.1f, %.1f, %.1f" % [MazeMist.place_crest(0.0), MazeMist.place_crest(0.15),
 		MazeMist.place_crest(0.3)])
-	# Built again only when the window changes.
 	var builds: int = mist.build_count
 	await frames(5)
 	check(mist.build_count == builds, "Standing still builds nothing: %d then %d" % [builds, mist.build_count])
-	# Discovery mode: only rooms entered.
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	for id: String in ["1", "2", "4"]:
@@ -190,7 +181,6 @@ func synthetic() -> void:
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(mist.sides.size() == 13, "The mode off shows the whole maze's mist again")
-	# Hidden with the rooms in the whole-map view.
 	window.details_shown = false
 	await frames(2)
 	check(not mist.mesh_instance.visible, "Hidden in the whole-map view")
