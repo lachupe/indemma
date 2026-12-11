@@ -33,6 +33,12 @@ class LogGuard(unittest.TestCase):
         self.assertLess(took, 20)
         self.assertTrue(text.rstrip().endswith("RUNAWAY: stopped at a stack overflow (endless recursion)"))
 
+    def test_a_command_forking_while_it_is_stopped_leaves_no_process_behind(self):
+        code, text, took = guard("echo 'SCRIPT ERROR: Stack overflow.'; while :; do sleep 300 & done")
+        self.assertEqual(code, 141)
+        self.assertLess(took, 20)
+        self.assertTrue(text.rstrip().endswith("RUNAWAY: stopped at a stack overflow (endless recursion)"))
+
     def test_output_faster_than_the_rate_stops_the_run(self):
         code, text, took = guard("yes spew", LOG_GUARD_RATE_MB="1")
         self.assertEqual(code, 141)

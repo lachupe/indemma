@@ -147,7 +147,6 @@ func build_space(space: StringName, signature: int) -> LocalSpaceRoot:
 	root.drawn_signature = signature
 	root.visible = window.details_shown
 	window.add_child(root)
-	_shells_for = ""
 	root.configure(window.catalogue, window.overlay, space, window.buildings, window.origin, window.active_frame)
 	MaterialLibrary.keep_under(root)
 	space_roots[space] = root
@@ -171,7 +170,6 @@ func renew_root(root: LocalSpaceRoot) -> bool:
 		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
 	window.remove_child(root)
 	root.queue_free()
-	_shells_for = ""
 	return true
 
 func wake_space(space: StringName) -> LocalSpaceRoot:
@@ -179,7 +177,6 @@ func wake_space(space: StringName) -> LocalSpaceRoot:
 	resting_spaces.erase(space)
 	space_roots[space] = root
 	root.visible = window.details_shown
-	_shells_for = ""
 	spaces_rested += 1
 	return root
 
@@ -425,21 +422,17 @@ func under_shell(id: String) -> bool:
 	return false
 
 var _shelled: Array[LocalSpaceRoot] = []
-var _shells_for: String = "?"
-var _shells_roots: int = -1
+var _shells_for: String = ""
 
 func apply_shells() -> void:
-	if _shells_for.is_empty() or _shells_roots != space_roots.size():
-		_shells_roots = space_roots.size()
-		_shelled.clear()
-		for root: LocalSpaceRoot in space_roots.values():
-			if root.shell != null:
-				_shelled.append(root)
-		_shells_for = "?"
+	_shelled.clear()
+	for root: LocalSpaceRoot in space_roots.values():
+		if root.shell != null:
+			_shelled.append(root)
 	if _shelled.is_empty():
+		_shells_for = ""
 		return
-	var key: String = shells_key()
-	if key == _shells_for:
+	if shells_key() == _shells_for:
 		return
 	for root: LocalSpaceRoot in _shelled:
 		root.apply_shell(window.current)
@@ -448,6 +441,7 @@ func apply_shells() -> void:
 func shells_key() -> String:
 	var key: String = "%s|%d" % [window.current, window.views.size()]
 	for root: LocalSpaceRoot in _shelled:
+		key += "|%d:" % root.get_instance_id()
 		for id: String in root.wanted:
 			key += "%d" % int(window.views.has(id) and (window.views[id] as MapRoomView).visible)
 	return key

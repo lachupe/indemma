@@ -50,12 +50,22 @@ def is_slot(pid):
 
 
 def stop(root):
-    for pid in reversed(descendants(root)):
-        if not is_slot(pid):
+    frozen = set()
+    while True:
+        found = [pid for pid in descendants(root) if pid not in frozen and not is_slot(pid)]
+        if not found:
+            break
+        for pid in found:
             try:
-                os.kill(pid, signal.SIGKILL)
+                os.kill(pid, signal.SIGSTOP)
             except OSError:
                 pass
+            frozen.add(pid)
+    for pid in frozen:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
 
 
 def main(argv):

@@ -67,3 +67,16 @@ far moan for tombs, night rows (owls) for forests, a weather column (WeatherStat
 short trimmed one-shot files for the drips and creaks instead of spans cut from the loops.
 Blockers / unverified: not heard by anyone (no ear here); the season column stays unused (WorldClock.season exists from
 MMapper.Time.State, but no row uses it yet).
+
+### Slice 2: one-shots for the other lands (2026-12-10)
+
+The user, on the candidates of the listening page (forest birds, field birds, a sheep, a crow, gulls, dog barks,
+town bells, crickets, a cicada, a marsh bug, a far wolf): "town bell is so-so, not real wolf far also. The rest is good"
+
+Built (branch feat/land-stingers-553): fields have small birds and a rare sheep by day, crickets at night; forest its
+birds by day, crickets at night; hills birds, sheep, a crow, crickets at night; marsh a cicada and insects; mountains,
+dead forest, ruins and wasteland a rare crow; shores gulls; towns a far dog and small birds. A bed with rows of its own
+keeps them over its fallback's (BedStingers.owner): a shore plays the hills' file with its own gulls. The birds and the
+sheep are also what a room's words now sound where they state them (pt.birds, pt.sheep had no file). Not built: the
+town bell and the far wolf (dropped by the user), an owl, frogs (no free recording). Left of the ticket: the weather
+filter, the season, a switch per sound in Settings.
