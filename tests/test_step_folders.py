@@ -313,18 +313,7 @@ def python_modules():
 
 
 ALLOWLIST = {
-    "bake/cave_shell/rooms.py:716": "load() default edges_path: the last release's edge table when no path is given",
     "bake/cave_shell/step.py:418": "step 6c falls back to the last release's edges when --edges is absent",
-    "bake/coarse_plan/coarse_bodies.py:866": "coarse_bodies CLI default --edges: a tool, not a release step",
-    "bake/coarse_plan/coarse_bodies.py:867": "coarse_bodies CLI default --heights: a tool, not a release step",
-    "bake/planes/sites.py:326": "planes sites CLI default --edges: a tool",
-    "bake/shared/manifest.py:739": "the quick world's stamp reads the last release's manifest.json",
-    "bake/side_pieces/side_compose.py:1289": "side_compose CLI default --edges: the side stage's tool",
-    "bake/side_pieces/side_compose.py:1290": "side_compose CLI default --heights: the side stage's tool",
-    "bake/side_pieces/side_frames.py:1098": "side_frames CLI default --edges: the side stage's tool",
-    "bake/surface/land_compile.py:33": "land_compile OUT: writes landform_groups.json into data/world, no step reads it from there",
-    "bake/tools/cave_owner_census.py:289": "census tool default edges_path",
-    "bake/tools/masonry_census.py:26": "census tool reads the last release's edge table",
     "tools/world_bake.py:243": "world_bake --edges default: steps 5 and 7 are handed --edges by the recipe",
     "tools/world_bake.py:245": "world_bake --people default: steps 5 and 7 are handed --people by the recipe",
 }

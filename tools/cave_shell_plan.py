@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Floor plans of the cave shell (FEAT.212 POC) for the places of data/cave_shell_pilot.json, with the shell's rule check.
 
-    python3 tools/cave_shell_plan.py --out=DIR [--frame=space:...]   writes DIR/<place>.png and DIR/<place>.json; exit 1 if a rule breaks"""
+    python3 tools/cave_shell_plan.py --edges=FILE --out=DIR [--frame=space:...]   writes DIR/<place>.png and DIR/<place>.json; exit 1 if a rule breaks"""
 from __future__ import annotations
 
 import argparse
@@ -59,8 +59,8 @@ def draw(place, results, path):
     plt.close(fig)
 
 
-def run(frame, out):
-    place = room_data.load(frame)
+def run(frame, out, edges):
+    place = room_data.load(frame, edges)
     results, report, broken = [], {}, 0
     for storey in place.storeys():
         f = StoreyField(place, storey)
@@ -90,10 +90,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--frame")
+    ap.add_argument("--edges", required=True)
     args = ap.parse_args()
     with open("data/cave_shell_pilot.json") as handle:
         frames = [args.frame] if args.frame else json.load(handle)["frames"]
-    return 1 if sum(run(f, args.out) for f in frames) else 0
+    return 1 if sum(run(f, args.out, args.edges) for f in frames) else 0
 
 
 if __name__ == "__main__":

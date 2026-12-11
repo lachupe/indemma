@@ -713,7 +713,7 @@ def place_voids(frame, rooms, names):
     return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
 
 
-def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
+def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
     with open(pilot_path) as handle:

@@ -727,7 +727,7 @@ def code_keys():
 
 
 @reads.for_caller
-def stamp_code(project=PROJECT):
+def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
     data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
@@ -736,7 +736,7 @@ def stamp_code(project=PROJECT):
     changes its sum and the stamp."""
     keys = {step: code_key(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
     try:
-        with open(os.path.join(project, "data", "world", "manifest.json")) as handle:
+        with open(manifest_path) as handle:
             held = json.load(handle).get("inputs", {})
     except (OSError, ValueError):
         held = {}

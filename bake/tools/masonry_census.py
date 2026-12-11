@@ -1,7 +1,7 @@
 """FIX.816 step 2: who draws each room, the owner's answer (tools/masonry_census.gd: MasonryRule.drawer(), what found.json
 `facts.masonry` will hold) against the cave shell's own rule today (bake/cave_shell/rooms.py frame_rooms()), room by room.
 
-    python3 -m bake.tools.masonry_census --owner=FILE [--out=FILE.json]
+    python3 -m bake.tools.masonry_census --owner=FILE --edges=FILE [--out=FILE.json]
 
 Prints the counts of each (shell's, owner's) pair and writes every room whose drawer or form changes, with its name and words' head.
 """
@@ -17,13 +17,14 @@ from bake.shared.paths import ROOT
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--owner", required=True)
+    parser.add_argument("--edges", required=True)
     parser.add_argument("--out", default="")
     args = parser.parse_args()
     from bake.inputs import room_reading as rr
     from bake.shared import keys, paths as store_paths
     from bake.cave_shell import rooms as R
     map_path = store_paths.map_path()
-    edges = os.path.join(ROOT, "data", "world", "edges.json.gz")
+    edges = args.edges
     table, names = R.sources(edges, map_path)
     with open(os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)

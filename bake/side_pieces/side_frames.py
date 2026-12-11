@@ -1095,7 +1095,7 @@ def main(argv=None):
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the sides of local frames over an edge table with `frames`: the report")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))
+    parser.add_argument("--edges", required=True)
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     args = parser.parse_args(argv)
     t0 = time.time()

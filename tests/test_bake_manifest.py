@@ -292,18 +292,18 @@ class QuickStamp(unittest.TestCase):
     def test_a_godot_output_sum_moves_the_stamp_and_godot_code_does_not(self):
         with tempfile.TemporaryDirectory() as root:
             self.project(root, {"settle": "a", "census": "b", "ledges": "c"})
-            held = manifest.stamp_code(root)
+            held = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
             self.assertEqual([held["godot " + n] for n in ("settle", "census", "ledges")], ["a", "b", "c"])
             with mock.patch.object(manifest, "code_keys", side_effect=AssertionError("the stamp must not hold the Godot code keys")):
-                self.assertEqual(manifest.stamp_code(root), held)
+                self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
             self.project(root, {"settle": "a", "census": "b", "ledges": "d"})
-            self.assertNotEqual(manifest.stamp_code(root), held)
+            self.assertNotEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
 
     def test_no_manifest_is_missing_not_an_error(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(manifest.stamp_code(root)["godot ledges"], "missing")
+            self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))["godot ledges"], "missing")
         for step in manifest.GODOT_CODE:
-            self.assertNotIn(step, manifest.stamp_code(root))
+            self.assertNotIn(step, manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")))
 
 
 class RecipeInputOnly(unittest.TestCase):

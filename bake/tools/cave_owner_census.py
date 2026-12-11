@@ -40,7 +40,7 @@ Word lists: the owner rule's own (bake/cave_shell/rooms.py CAVE_WORDS, BUILDER_W
 --what-if: gone with the cave-words rule (FIX.816); the flag is kept for old command lines and counts nothing.
 Passage and Tunnel rooms: frame_rooms() again with owner_of() given `in_cave_place` for every room.
 
-    python3 -m bake.tools.cave_owner_census [--frame=NAME ...] [--room=ID ...] [--what-if] [--json]
+    python3 -m bake.tools.cave_owner_census --edges=FILE [--frame=NAME ...] [--room=ID ...] [--what-if] [--json]
 """
 from __future__ import annotations
 
@@ -281,12 +281,11 @@ def undrawn_fall(said):
     return "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", ""))
 
 
-def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None):
+def census(frames, edges_path, map_path=None, what_if=False, say=None):
     """{"frames", "rooms", "counts", "kits", "rows", "apart", "gaps", "what_if"} over every shell place (or `frames`)."""
     from bake.cave_shell import step
     from bake.side_pieces import frame_land, side_kits
     from bake.tools.cave_shell_census import ShellFile
-    edges_path = edges_path or os.path.join(ROOT, "data", "world", "edges.json.gz")
     table, names = R.sources(edges_path, map_path or R.default_map())
     with open(os.path.join(ROOT, "data", "cave_shell_pilot.json")) as handle:
         pilot = json.load(handle)
@@ -373,7 +372,7 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--edges", help="the bake's edge table (default data/world/edges.json.gz; cave_shell.bin is read beside it)")
+    ap.add_argument("--edges", required=True, help="the bake's edge table (cave_shell.bin is read beside it)")
     ap.add_argument("--frame", action="append", help="only this frame (repeatable)")
     ap.add_argument("--room", action="append", help="list only this room's rows (repeatable); the counts stay the frames'")
     ap.add_argument("--what-if", action="store_true", help="also count what the proposed owner rule would give (see the docstring)")

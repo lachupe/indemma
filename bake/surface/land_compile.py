@@ -2,7 +2,7 @@
 """The neighbourhood tool (FEAT.226; spec: reading v2 re-check 2026-11-12, section 4): h_rel, name_facts, and the objects
 hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_crest.py), written as work files (gitignored, deterministic, ids as MMapper ids).
 
-  python3 -m bake.surface.land_compile [--map=<xml>] [--out=data/world/landform_groups.json] [--calibration=FILE]
+  python3 -m bake.surface.land_compile [--map=<xml>] --out=FILE [--calibration=FILE]
 
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
@@ -30,7 +30,6 @@ import land_trench  # noqa: E402
 import land_world  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
-OUT = os.path.join(land_world.ROOT, 'data', 'world', 'landform_groups.json')
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
           'lexicon': land_names.LEXICON, 'land': land_world.LAND}
 
@@ -111,7 +110,7 @@ def dump(path, doc):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
     ap.add_argument('--map', default=None)
-    ap.add_argument('--out', default=OUT)
+    ap.add_argument('--out', required=True)
     ap.add_argument('--calibration', default=None, help='JSON rows (data/vocab/land_calibration.json)')
     ap.add_argument('--settle', default=None, help="a settle file (the bake's): its bridges and decks span canyons")
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")

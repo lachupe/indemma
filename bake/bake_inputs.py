@@ -268,6 +268,7 @@ def main(argv=None):
     kind.add_argument("paths", nargs="+")
     stamp = sub.add_parser("stamp")
     stamp.add_argument("--map", default=None)
+    stamp.add_argument("--manifest", required=True)
     stamp.add_argument("files", nargs="*", help="more files the stamp holds (by their bytes)")
     sub.add_parser("files")
     sub.add_parser("commits", help="the files a release commits, one line (bake/release.sh)")
@@ -281,7 +282,7 @@ def main(argv=None):
             print("%s %s" % (kind_of_path(path, triggers, reach), path))
         return 0
     if args.command == "stamp":
-        parts = {"inputs": input_sums({"map": args.map}), "code": stamp_code()}
+        parts = {"inputs": input_sums({"map": args.map}), "code": stamp_code(args.manifest)}
         parts.update({"file " + p: file_sha(p) if os.path.exists(p) else "missing" for p in args.files})
         print(key(parts))
         return 0
