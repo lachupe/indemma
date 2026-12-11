@@ -32,11 +32,11 @@ def _journal(path, workers):
     state = _Unpicklable(64)
     store = store_mod.Store(path)
     try:
-        with codes({"step": "c"}):
-            d = Dirty("step", [], store=store)
-        fresh = piece_runner.compute("step", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
+        with codes({"people": "c"}):
+            d = Dirty("people", [], store=store)
+        fresh = piece_runner.compute("people", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
         for k in sorted(fresh):
-            d.put("step:out", k, fresh[k])
+            d.put("people", k, fresh[k])
         d.done()
         return (list(store.db.execute("SELECT seq, kind, key, by, old_hash, new_hash FROM journal ORDER BY rowid")),
                 list(store.db.execute("SELECT kind, key, hash, value, seq FROM piece ORDER BY kind, key")))

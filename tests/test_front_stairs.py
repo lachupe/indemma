@@ -3,8 +3,7 @@ decided once by the layout step with no land (bake/steps/layout_rooms.gd front_s
 bake/layout_rooms/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
 records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
 front stair never moves (its spot is kept, bake/ways/way_records.py shell_spots()): only its arrow may part from the file, and only where
-the cave shell seated it (`seated_by`). The edge step decides, puts and writes none: the pieces it put before the layout step took
-the fact over are removed by its next run.
+the cave shell seated it (`seated_by`). The layout step owns the stair pieces.
 
     python3 -m unittest tests.test_front_stairs
 """
@@ -62,20 +61,8 @@ class EdgesWriteNone(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(os.path.join(tmp, "out"))), ["edges.json.gz", "edges.var"])
             self.assertEqual([kind for kind, by in self.kinds(store) if "stair" in kind and by == transform_edges.NAME], [])
 
-    def test_the_stair_pieces_the_edge_step_put_before_are_removed_by_its_next_run(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, "s.sqlite")
-            store = Store(path)
-            try:
-                with store.tx() as tx:
-                    tx.put("front_stair", "k2", STAIRS["2"], transform_edges.NAME)
-            finally:
-                store.close()
-            self.run_edges(tmp, path)
-            self.assertNotIn(("front_stair", transform_edges.NAME), self.kinds(path))
-
-    def test_the_layout_steps_kind_is_not_one_the_edge_step_ever_put(self):
-        self.assertNotIn(transform_layout_rooms.STAIR, transform_edges.KINDS + transform_edges.RETIRED)
+    def test_the_layout_step_owns_the_stair_pieces(self):
+        self.assertEqual(manifest.piece_owner(transform_layout_rooms.STAIR), transform_layout_rooms.NAME)
 
 
 class StepKeys(unittest.TestCase):

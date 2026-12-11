@@ -35,7 +35,7 @@ class Records(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def run_once(self, step="s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
+    def run_once(self, step="planes.s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
         with codes({step: code}):
             rec = TileRecords(step, base=base, store=self.store)
         rooms = self.rooms if rooms is None else rooms
@@ -78,18 +78,18 @@ class Records(unittest.TestCase):
 
     def test_live_parts_checked_where_solved(self):
         self.run_once()
-        with codes({"s": "k"}):
-            rec = TileRecords("s", store=self.store)
+        with codes({"planes.s": "k"}):
+            rec = TileRecords("planes.s", store=self.store)
         rec.plan(TILES, rooms=self.rooms, ctx={"box": "1"}, tile_in=self.tile_in, meets=meets)
         self.assertTrue(rec.replay_ok("a", {"w.land": digest_of("a")}))
         self.assertFalse(rec.replay_ok("a", {"w.land": "other"}))
 
     def test_one_owner_a_kind(self):
-        self.run_once(step="s")
-        with codes({"t": "k"}):
-            rec = TileRecords("t", store=self.store)
+        self.run_once(step="planes.s")
+        with codes({"planes.t": "k"}):
+            rec = TileRecords("planes.t", store=self.store)
         with self.assertRaises(WrongOwner):
-            rec.d.put("s.tile", "a", b"x")
+            rec.d.put("planes.s.tile", "a", b"x")
 
 
 class Digests(unittest.TestCase):

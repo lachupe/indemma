@@ -100,6 +100,80 @@ TOOL_CODE = {
 }
 
 
+PIECE_KINDS = {
+    "ingest": ("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry"),
+    "facts": ("fact",),
+    "people": ("people",),
+    "rooms": ("room_fact", "room_fact_reads"),
+    "edges": (
+        "edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table",
+        "edge_room", "edge_reads", "edge_kept", "edge_fact",
+    ),
+    "layout_rooms": ("layout_room", "layout_space", "layout_stair"),
+    "mountain": ("mountain_block",),
+    "surface": (
+        "surface_tile", "surface_border", "surface_crag_band", "surface_blade_band", "surface_river", "surface_drain",
+        "surface_plate", "surface_room_cuts", "surface_corridor", "surface_lip_line", "surface_fill_hole",
+        "land_block", "land_block_stamp", "water_reach", "water_window", "water_lines", "water_sheet",
+    ),
+    "side_view": ("side_view:key", "side_view:land", "side_view:world", "side_view:global"),
+    "side_first": ("side_first:cand",),
+    "side_plan": ("side_plan:given",),
+    "side_laid": ("side_laid:cand",),
+    "side_models": ("side_models:size",),
+    "far_levels": ("far_levels.drawn_by",),
+    "edge_land": ("land_asked", "land_answer"),
+    "land_cells": ("land_cells",),
+    "side_bank": ("side_bank",),
+    "layout": ("baked_layout", "baked_ground", "baked_room", "baked_space", "baked_export"),
+    "verify": ("verify_verdict",),
+}
+
+_TILE_RECORDS = r"(?:room|ledge|ctx|tile|tile_in|order|code)"
+_LAND_PASS = r"[^.]+\.(?:real|trial-a|trial-b)"
+RELEASE_RECEIPT_TAGS = ("2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f")
+PIECE_PATTERNS = tuple(map(re.compile, (
+    rf"(?P<step>land\.{_LAND_PASS})\.(?:area|code)",
+    rf"(?P<step>solve_regions\.{_LAND_PASS})\.(?:window|code)",
+    rf"(?P<step>(?:paint|cover_field)\.[^.]+|far_levels|far_packed|land_inputs)\.{_TILE_RECORDS}",
+    rf"(?P<step>planes\.[^.]+)\.(?:{_TILE_RECORDS}|plane)",
+    r"(?P<step>planes\.[^.]+\.(?:join\.(?:banks|ways|mouths|decks_banks)|room_planes\.solve))(?:\.code)?",
+    r"(?P<step>planes\.[^.]+\.join_sheet)\.(?:sheet|code)",
+    r"(?P<step>planes\.[^.]+\.join_window)\.(?:window|code)",
+    r"(?P<step>(?:frame_land|frame_storeys|side_census)_view):(?:in|common)",
+    r"(?P<step>frame_land|frame_storeys|side_census):out",
+    rf"(?P<step>release_(?:{'|'.join(RELEASE_RECEIPT_TAGS)}))\.run",
+)))
+
+
+def _piece_owners(rows):
+    owners = {}
+    for step, kinds in rows.items():
+        for kind in kinds:
+            if kind in owners:
+                raise ValueError(f"piece kind {kind!r} is declared by {owners[kind]} and {step}")
+            owners[kind] = step
+    return owners
+
+
+_PIECE_OWNERS = _piece_owners(PIECE_KINDS)
+
+
+def piece_owner(kind):
+    owner = _PIECE_OWNERS.get(kind)
+    if owner is not None:
+        return owner
+    if kind.endswith(".code"):
+        step = kind.removesuffix(".code")
+        if step in STEP_CODE or step in TOOL_CODE:
+            return step
+    for pattern in PIECE_PATTERNS:
+        match = pattern.fullmatch(kind)
+        if match:
+            return match["step"]
+    return None
+
+
 class UnknownStep(KeyError):
     pass
 

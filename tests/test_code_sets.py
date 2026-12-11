@@ -20,6 +20,10 @@ from tests.step_codes import codes  # noqa: E402
 
 class Fixture(unittest.TestCase):
     def setUp(self):
+        extra = {"fixture.piece": "fixture", "fixture.code": "fixture"}
+        owners = unittest.mock.patch.dict(store_mod.manifest._PIECE_OWNERS, extra)
+        owners.start()
+        self.addCleanup(owners.stop)
         self.folder = scratch_tree.folder("fixture_sets_")
         self.name = os.path.basename(self.folder)
         self.write("__init__.py", "")
@@ -85,16 +89,16 @@ class Report(Fixture):
 
 class CaveShellStaysOut(Fixture):
     def test_a_set_of_heights_water_planes_or_paint_holding_a_cave_shell_file_fails(self):
-        for step in ("solve_regions.land.1", "water", "planes.land.join", "paint"):
+        for step in ("solve_regions.land.real", "surface", "planes.land.join.banks", "paint"):
             self.keep(step, ["bake/cave_shell/field.py", "bake/shared/dirty.py"])
         sets = code_sets.kept_sets(self.store.db)
         with unittest.mock.patch.object(code_sets, "declared", side_effect=lambda step: {"bake/cave_shell/field.py", "bake/shared/dirty.py"}):
             found = [item for item in code_sets.problems(sets) if "never hold" in item[2]]
-        self.assertEqual(sorted(item[0] for item in found), ["paint", "planes.land.join", "solve_regions.land.1", "water"])
+        self.assertEqual(sorted(item[0] for item in found), ["paint", "planes.land.join.banks", "solve_regions.land.real", "surface"])
         self.assertTrue(all(item[3] == ["bake/cave_shell/field.py"] for item in found))
 
     def test_the_same_sets_without_a_cave_shell_file_pass(self):
-        for step in ("solve_regions.land.1", "water", "planes.land.join", "paint"):
+        for step in ("solve_regions.land.real", "surface", "planes.land.join.banks", "paint"):
             self.keep(step, ["bake/land/story.py", "bake/shared/dirty.py"])
         sets = code_sets.kept_sets(self.store.db)
         with unittest.mock.patch.object(code_sets, "declared", side_effect=lambda step: {"bake/land/story.py", "bake/shared/dirty.py"}):
@@ -108,7 +112,6 @@ class CaveShellStaysOut(Fixture):
         self.assertTrue(any(line.startswith("PROBLEM paint") for line in lines))
 
     def test_the_cave_shell_may_hold_its_own_files(self):
-        self.keep("cave_shell", ["bake/cave_shell/field.py"])
         self.assertEqual(code_sets.foreign("cave_shell", ["bake/cave_shell/field.py"]), [])
 
 

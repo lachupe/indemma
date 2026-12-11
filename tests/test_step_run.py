@@ -1,6 +1,6 @@
 """bake/step_run.py (PERF.91 B4, ADR 0314): an unchanged release step runs nothing and its files come back; an edit runs the steps it reaches and
-only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind fx.a), b (reads a.txt, writes b.txt) and c (reads data
-e and the piece kind fx.a, writes c.txt), each a process of its own launched through bake/shared/step_record.py. Steps d (reads a data file at import) and e (starts a Python child that reads
+only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind people), b (reads a.txt, writes b.txt) and c (reads data
+e and the piece kind people, writes c.txt), each a process of its own launched through bake/shared/step_record.py. Steps d (reads a data file at import) and e (starts a Python child that reads
 a data file) hold what a record begun late or a child unrecorded would miss."""
 import contextlib
 import importlib
@@ -18,10 +18,12 @@ sys.path.insert(0, ROOT)
 
 from bake import recipe, release_resume, step_run  # noqa: E402
 from tests import scratch_tree  # noqa: E402
-from bake.shared import paths, store as store_mod  # noqa: E402
+from bake.shared import manifest, paths, store as store_mod  # noqa: E402
 
 A = '''import sys
-from bake.shared import store
+from unittest.mock import patch
+
+from bake.shared import manifest, store
 
 
 def make(text):
@@ -29,14 +31,15 @@ def make(text):
 
 
 def main():
-    source, out, data = sys.argv[1:4]
+    source, out, data, tags = sys.argv[1:5]
     with open(source) as handle:
         text = handle.read()
     with open(out, "w") as handle:
         handle.write(make(text))
-    handle = store.Store(data)
+    with patch.dict(manifest._PIECE_OWNERS, {"release_" + tag + ".run": "release_" + tag for tag in tags.split(",")}):
+        handle = store.Store(data)
     with handle.tx() as tx:
-        tx.put("fx.a", "k", {"text": text}, "fx_a")
+        tx.put("people", "k", {"text": text}, "people")
     handle.close()
 
 
@@ -64,8 +67,8 @@ def main():
     with open(source) as handle:
         text = handle.read()
     handle = store.Store(data, create=False)
-    held = handle.reader().get("fx.a", "k")
-    extra = handle.reader().get("fx.ext", "k")
+    held = handle.reader().get("people", "k")
+    extra = handle.reader().get("reading", "k")
     handle.close()
     with open(out, "w") as handle:
         handle.write(text + str(held["text"]) + (extra["text"] if extra else ""))
@@ -146,6 +149,9 @@ class Release(unittest.TestCase):
         patch = unittest.mock.patch.dict(recipe.RELEASE_STEPS, steps, clear=True)
         patch.start()
         self.addCleanup(patch.stop)
+        owners = unittest.mock.patch.dict(manifest._PIECE_OWNERS, {step_run.kind_of(tag): step_run.step_name(tag) for tag in "abcde"})
+        owners.start()
+        self.addCleanup(owners.stop)
         self.modules = modules
         importlib.invalidate_caches()
         self.releases = 0
@@ -163,7 +169,8 @@ class Release(unittest.TestCase):
     def commands(self, work):
         data = paths.bake_store()
         inputs = os.path.join(work, "inputs")
-        return {"a": [sys.executable, "-m", self.modules["a"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "a.txt"), data],
+        kept_tags = ",".join(tag for tag, code in recipe.RELEASE_STEPS.items() if not code.always)
+        return {"a": [sys.executable, "-m", self.modules["a"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "a.txt"), data, kept_tags],
                 "b": [sys.executable, "-m", self.modules["b"], os.path.join(inputs, "a.txt"), os.path.join(inputs, "b.txt")],
                 "c": [sys.executable, "-m", self.modules["c"], os.path.join(self.data, "e.txt"), os.path.join(inputs, "c.txt"), data]}
 
@@ -288,7 +295,7 @@ class Skips(Release):
         self.release()
         handle = store_mod.Store(paths.bake_store())
         with handle.tx() as tx:
-            tx.put("fx.ext", "k", {"text": "+"}, "ext")
+            tx.put("reading", "k", {"text": "+"}, "ingest")
         handle.close()
         ran, kept, work = self.release()
         self.assertEqual((ran, kept), (["c"], ["a", "b"]))

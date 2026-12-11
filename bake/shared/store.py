@@ -12,9 +12,8 @@ change by hash (D9: hashes, not values; never pruned in this slice); `made` the 
 Where it lives: store_path() (bake/shared/paths.py bake_store(), D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
 with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
 
-The guard (FEAT.517, Fable's concept review section 3): a piece kind has ONE owner step (the `by` of its rows): a put or removal by
-another step raises WrongOwner, so two steps can never mutate the same pieces one after another; the later one reads the earlier one's
-pieces and writes its own kind. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
+The guard (FEAT.517, FIX.990): a put or removal requires the kind's owner in the step manifest. A writable open drops kinds no
+current step declares. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
 (both writers named); with the same bytes it is counted in `Tx.twice` (waste, not a fault). The transaction then rolls back.
 `put_bytes` stores raw bytes (a binary tile, a span of a file) under the same hash, seq and journal, without canon().
 """
@@ -27,6 +26,7 @@ import os
 import sqlite3
 import urllib.parse
 
+from bake.shared import manifest
 from bake.shared.paths import STORE_ENV, bake_store as store_path  # noqa: F401
 
 SCHEMA = """
@@ -88,12 +88,18 @@ def digest(data):
 
 
 class WrongOwner(RuntimeError):
-    """A step put or removed a piece of a kind another step owns (one owner a kind)."""
+    """A step tried to write a piece kind it does not own."""
 
     def __init__(self, kind, key, owner, by):
-        super().__init__("piece (%s, %s) belongs to step %s; step %s may not write it (one owner a kind: write your own kind)"
-                         % (kind, key, owner, by))
+        declaration = f"belongs to step {owner}" if owner is not None else "has no owner in the step manifest"
+        super().__init__(f"piece ({kind}, {key}) {declaration}. Step {by} may only write its declared kinds")
         self.kind, self.key, self.owner, self.by = kind, key, owner, by
+
+
+def require_owner(kind, key, by):
+    owner = manifest.piece_owner(kind)
+    if owner is None or owner != by:
+        raise WrongOwner(kind, key, owner, by)
 
 
 class SecondWrite(RuntimeError):
@@ -205,20 +211,10 @@ class Tx:
         self.puts = {"changed": 0, "same": 0, "removed": 0}
         self.written = {}
         self.twice = 0
-        self.owners = {}
-
-    def _owner(self, kind):
-        if kind not in self.owners:
-            row = self.db.execute("SELECT by FROM piece WHERE kind=? LIMIT 1", (kind,)).fetchone()
-            self.owners[kind] = row[0] if row is not None else None
-        return self.owners[kind]
 
     def _guard(self, kind, key, new, by):
         """One owner a kind, one write a piece a transaction (module doc): raises, never repairs."""
-        owner = self._owner(kind)
-        if owner is not None and owner != by:
-            raise WrongOwner(kind, key, owner, by)
-        self.owners[kind] = by
+        require_owner(kind, key, by)
         first = self.written.get((kind, key))
         if first is not None:
             if first[0] != new:
@@ -238,8 +234,8 @@ class Tx:
         """put() of raw bytes (FEAT.517: a tile of a binary file, a span of a text file): no canon(), the same hash, seq and journal."""
         data = bytes(data)
         new = digest(data)
-        _note("w", kind)
         self._guard(kind, key, new, by)
+        _note("w", kind)
         old = self._hash(kind, key)
         if old == new:
             self.puts["same"] += 1
@@ -251,8 +247,8 @@ class Tx:
 
     def remove(self, kind, key, by):
         """A piece gone: its row stays with no hash, so changed() shows the removal. False where there was none."""
-        _note("w", kind)
         self._guard(kind, key, None, by)
+        _note("w", kind)
         old = self._hash(kind, key)
         if old is None:
             return False
@@ -389,9 +385,23 @@ class Store:
             return
         os.makedirs(folder, exist_ok=True)
         self.db = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
-        self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.executescript(SCHEMA)
+        try:
+            self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.executescript(SCHEMA)
+            self._drop_orphans()
+        except BaseException:
+            self.close()
+            raise
+
+    def _drop_orphans(self):
+        orphans = [(kind,) for (kind,) in self.db.execute("SELECT DISTINCT kind FROM piece")
+                   if manifest.piece_owner(kind) is None]
+        if orphans:
+            self.db.execute("BEGIN IMMEDIATE")
+            with self.db:
+                self.db.executemany("DELETE FROM made WHERE kind=?", orphans)
+                self.db.executemany("DELETE FROM piece WHERE kind=?", orphans)
 
     def close(self):
         self.db.close()

@@ -11,7 +11,6 @@ from bake.shared import game_file
 from bake.shared.common import PROJECT
 
 NAME = "layout"
-KINDS = baked_layout.KINDS
 EXPORT = "baked_export"
 OUT = "layout.var"
 PRODUCER = "tools/found.gd"
@@ -51,7 +50,7 @@ def put(store, state):
     with store.tx() as tx:
         for (kind, key), value in sorted(pieces.items()):
             tx.put(kind, key, value, NAME)
-        for kind in KINDS:
+        for kind in baked_layout.KINDS:
             for key in tx.keys(kind):
                 if (kind, key) not in pieces:
                     tx.remove(kind, key, NAME)

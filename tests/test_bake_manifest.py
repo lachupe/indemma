@@ -72,9 +72,8 @@ class NoBytes(unittest.TestCase):
     code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
     (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
-    # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
-                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code"},
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "PIECE_KINDS", "piece_owner"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
     def graphs(self):
@@ -101,9 +100,11 @@ class NoBytes(unittest.TestCase):
         used = set()
         for files in self.graphs().values():
             for path in files:
-                for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
+                with open(path, encoding="utf-8") as handle:
+                    tree = ast.parse(handle.read())
+                for node in ast.walk(tree):
                     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in self.ALLOWED:
-                        if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
+                        if node.attr != "get":
                             used.add((node.value.id, node.attr, os.path.basename(path)))
                     elif isinstance(node, ast.ImportFrom) and node.module in ("bake.shared.manifest", "bake.bake_inputs"):
                         used.update((node.module.rpartition(".")[2], a.name, os.path.basename(path)) for a in node.names)

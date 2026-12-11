@@ -12,8 +12,7 @@ since the step's cursor become the per-room run's tokens (a room, a cell, a spac
 `meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
 one of them; the rest keep their pieces. Every run puts the whole table read-on-write, so only what really moved changes. The checks
 stop the step with nothing put: a face in two records or a side of a room in none (FaceHole), an order that is not the records
-(NotTheEmit), any of bake/edges/checks.py (checks.Problems). The front stairs are the layout step's: the kinds this step put before
-(RETIRED) are removed by its next run.
+(NotTheEmit), any of bake/edges/checks.py (checks.Problems).
 """
 from __future__ import annotations
 
@@ -23,7 +22,7 @@ import sys
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
-from bake.shared import game_rows
+from bake.shared import game_rows, manifest
 from bake.shared.common import PROJECT
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
@@ -38,8 +37,6 @@ SKIPPABLE = True
 LAYOUT, LAYOUT_SPACE, META = "layout_room", "layout_space", "meta"
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE)
 OUTPUT = "edge"
-KINDS = per_room.KINDS
-RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
@@ -103,11 +100,11 @@ def step_of(tx, got):
 
 
 def held(tx):
-    return {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
+    return {(kind, key): value for kind in manifest.PIECE_KINDS[NAME] for key, value in tx.all(kind).items()}
 
 
 def changed_since(tx, catalogue):
-    from bake.shared import code_ran, manifest
+    from bake.shared import code_ran
     state = tx.step(NAME)
     if not code_ran.Kept(tx, NAME, state["code"], manifest.static_code(NAME)).current:
         return per_room.ALL

@@ -6,7 +6,7 @@ step's compute of those calls only; its outputs put read-on-write, the woken cal
 and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
 
 A transformer T (a module) declares:
-    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code: the set its run recorded (bake/shared/code_ran.py), kept in its step row
+    NAME, INPUTS (piece kinds it reads)   output kinds in the step manifest, recorded code kept in its step row
     REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
                                          puts per piece, read-on-write: the outputs that really changed are the only ones that move)
     all_calls(got)                       every call on the map now
@@ -19,8 +19,6 @@ A transformer T (a module) declares:
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
-    KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
-                                         is removed (the step's own kinds, and the kinds it wrote once and writes no more).
 """
 from __future__ import annotations
 
@@ -34,7 +32,7 @@ from bake.shared import code_ran, manifest, piece_runner
 from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
-WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+WHOLE_MAP = "whole map"
 
 
 def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
@@ -61,7 +59,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
             for call in calls:
                 old.update(tx.made(T.NAME, call))
             if calls and T.REACH == WHOLE_MAP:
-                for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
+                for kind in manifest.PIECE_KINDS.get(T.NAME, ()):
                     old.update((kind, key) for key in tx.keys(kind))
             for (kind, key), value in sorted(produced.items()):
                 tx.put(kind, key, value, T.NAME)
@@ -105,8 +103,6 @@ def arguments(description, default_out):
 
 def main(T, description, default_out, argv=None):
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
-        # F7 (FEAT.517): a step's set iteration order must not change between runs: started from a shell, it starts itself again with the
-        # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = arguments(description, default_out).parse_args(argv)
     from bake.shared import paths

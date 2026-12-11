@@ -7860,6 +7860,39 @@
    "state": "settled"
   },
   {
+   "id": "bake.piece_kind_owner",
+   "sees": "which step owns a piece kind, including kinds derived from a step or pass name. Only that step may write or remove pieces of the kind. A writable store open drops undeclared kinds and their outputs index entries",
+   "stage": "piece store",
+   "owner": "bake/shared/manifest.py:piece_owner",
+   "record": "",
+   "readers": [
+    "bake/shared/store.py:require_owner",
+    "bake/shared/store.py:_drop_orphans",
+    "bake/inputs/transform.py:run"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "SELECT\\s+(?:DISTINCT\\s+)?by\\s+FROM\\s+piece\\b|\\bRETIRED\\b",
+     "paths": [
+      "bake/shared/store.py",
+      "bake/inputs/transform.py",
+      "bake/edges/transform_edges.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.990"
+    }
+   ],
+   "guards": [
+    "tests/test_piece_store.py",
+    "tests/test_piece_kinds.py"
+   ],
+   "drawn_check": "tests/test_piece_store.py (a writable scratch store drops orphan pieces and their outputs index entries while retaining owned pieces across reopens)",
+   "ticket": "FIX.990",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",

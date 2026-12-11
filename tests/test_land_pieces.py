@@ -155,7 +155,7 @@ class WindowSheetsShared(unittest.TestCase):
             def grid(path, d):
                 store = Store(path)
                 try:
-                    sheets = V.WindowSheets(land_pieces.StepPieces("verify.sheet", store))
+                    sheets = V.WindowSheets(land_pieces.StepPieces("planes.test.join_window", store))
                     g = V.sheet_grid(labels, d, sheets)
                     sheets.done()
                     return g, sheets.counts

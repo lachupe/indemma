@@ -19,91 +19,91 @@ class DirtySet(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         with self.store.tx() as tx:
-            tx.put_bytes("edge", "a", b"1", "ingest")
-            tx.put_bytes("edge", "b", b"2", "ingest")
+            tx.put_bytes("room", "a", b"1", "ingest")
+            tx.put_bytes("room", "b", b"2", "ingest")
 
     def tearDown(self):
         self.store.close()
         self.tmp.cleanup()
 
-    def dirty(self, code="c1", kinds=("edge",)):
-        with codes({"s": code}):
-            return Dirty("s", kinds, self.store)
+    def dirty(self, code="c1", kinds=("room",)):
+        with codes({"people": code}):
+            return Dirty("people", kinds, self.store)
 
     def test_new_step_is_all_and_runs(self):
         d = self.dirty()
-        self.assertIs(d.keys("edge"), ALL)
+        self.assertIs(d.keys("room"), ALL)
         self.assertFalse(d.skip)
-        self.assertEqual(d.keys_or_all("edge"), ["a", "b"])
+        self.assertEqual(d.keys_or_all("room"), ["a", "b"])
         with self.assertRaises(TypeError):
             list(ALL)
 
     def test_done_moves_cursor_then_skip(self):
         d = self.dirty()
-        d.put("out", "x", b"x1")
+        d.put("people", "x", b"x1")
         self.assertEqual(d.done()["changed"], 1)
         d = self.dirty()
         self.assertTrue(d.skip)
-        self.assertEqual(d.keys("edge"), [])
+        self.assertEqual(d.keys("room"), [])
 
     def test_changes_and_removals_since_cursor(self):
         self.dirty().done()
         with self.store.tx() as tx:
-            tx.put_bytes("edge", "b", b"22", "ingest")
-            tx.put_bytes("edge", "c", b"3", "ingest")
-            tx.remove("edge", "a", "ingest")
-            tx.put_bytes("edge", "b", b"22", "ingest")
+            tx.put_bytes("room", "b", b"22", "ingest")
+            tx.put_bytes("room", "c", b"3", "ingest")
+            tx.remove("room", "a", "ingest")
+            tx.put_bytes("room", "b", b"22", "ingest")
         d = self.dirty()
         self.assertFalse(d.skip)
-        self.assertEqual(d.keys("edge"), ["a", "b", "c"])
-        self.assertIsNone(d.get_bytes("edge", "a"))
-        self.assertEqual(d.all_bytes("edge"), {"b": b"22", "c": b"3"})
+        self.assertEqual(d.keys("room"), ["a", "b", "c"])
+        self.assertIsNone(d.get_bytes("room", "a"))
+        self.assertEqual(d.all_bytes("room"), {"b": b"22", "c": b"3"})
 
     def test_equal_put_is_no_change(self):
         self.dirty().done()
         with self.store.tx() as tx:
-            self.assertFalse(tx.put_bytes("edge", "a", b"1", "ingest"))
+            self.assertFalse(tx.put_bytes("room", "a", b"1", "ingest"))
         self.assertTrue(self.dirty().skip)
 
     def test_code_key_change_is_all(self):
         self.dirty("c1").done()
         d = self.dirty("c2")
-        self.assertIs(d.keys("edge"), ALL)
+        self.assertIs(d.keys("room"), ALL)
         self.assertFalse(d.skip)
 
     def test_cursor_is_the_read_seq_not_done_time(self):
         d = self.dirty()
-        with self.store.tx() as tx:     # another step commits during our compute
-            tx.put_bytes("edge", "z", b"9", "ingest")
+        with self.store.tx() as tx:
+            tx.put_bytes("room", "z", b"9", "ingest")
         d.done()
-        self.assertEqual(self.dirty().keys("edge"), ["z"])
+        self.assertEqual(self.dirty().keys("room"), ["z"])
 
     def test_nothing_before_done_and_guard(self):
         d = self.dirty()
-        d.put("out", "x", b"1")
+        d.put("people", "x", b"1")
         with self.store.tx() as tx:
-            self.assertIsNone(tx.get_bytes("out", "x"))
+            self.assertIsNone(tx.get_bytes("people", "x"))
         d.done()
-        with codes({"t": "c"}):
-            other = Dirty("t", ["edge"], self.store)
+        with codes({"edges": "c"}):
+            other = Dirty("edges", ["room"], self.store)
         with self.assertRaises(store_mod.WrongOwner):
-            other.put("out", "y", b"1")
+            other.put("people", "y", b"1")
         with self.assertRaises(store_mod.WrongOwner):
-            self.dirty().put("edge", "a", b"1")      # an input is read only
+            self.dirty().put("room", "a", b"1")
 
     def test_put_value_and_remove(self):
         d = self.dirty()
-        d.put("out", "x", {"b": 1, "a": 2})
+        d.put("people", "x", {"b": 1, "a": 2})
         d.done()
         d = self.dirty()
-        d.remove("out", "x")
+        d.remove("people", "x")
         self.assertEqual(d.done()["removed"], 1)
         with self.store.tx() as tx:
-            self.assertEqual(tx.keys("out"), [])
+            self.assertEqual(tx.keys("people"), [])
 
     def test_undeclared_kind(self):
         with self.assertRaises(KeyError):
-            self.dirty().keys("room")
+            self.dirty().keys("exit")
 
 
 if __name__ == "__main__":
@@ -126,7 +126,7 @@ class TransformerSkip(unittest.TestCase):
         from bake.inputs import transform
 
         class T:
-            NAME, INPUTS, OUTPUT, REACH, SKIPPABLE = "tt", ("k",), "o", transform.WHOLE_MAP, True
+            NAME, INPUTS, OUTPUT, REACH, SKIPPABLE = "people", ("room",), "people", transform.WHOLE_MAP, True
             computed = 0
 
             @staticmethod
@@ -136,7 +136,7 @@ class TransformerSkip(unittest.TestCase):
             @classmethod
             def compute(cls, calls, tx, got):
                 cls.computed += 1
-                return {("o", "x"): 1}
+                return {("people", "x"): 1}
 
             @staticmethod
             def makers(kind, key, value):
@@ -144,17 +144,17 @@ class TransformerSkip(unittest.TestCase):
 
             @staticmethod
             def export(tx, got, out, say=print):
-                return len(tx.keys("o"))
+                return len(tx.keys("people"))
 
         got = mock.Mock(keys={})
         s = store_mod.Store(store_mod.store_path())
-        with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"tt": "c1"}):
-            transform.run(T, s, "m", "o", say=lambda *a: None)
-            transform.run(T, s, "m", "o", say=lambda *a: None)
+        with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"people": "c1"}):
+            transform.run(T, s, "m", "out", say=lambda *a: None)
+            transform.run(T, s, "m", "out", say=lambda *a: None)
             self.assertEqual(T.computed, 1, "the second run computed nothing")
             with s.tx() as tx:
-                tx.put_bytes("k", "a", b"1", "ingest")
-            transform.run(T, s, "m", "o", say=lambda *a: None)
+                tx.put_bytes("room", "a", b"1", "ingest")
+            transform.run(T, s, "m", "out", say=lambda *a: None)
             self.assertEqual(T.computed, 2)
         s.close()
 
