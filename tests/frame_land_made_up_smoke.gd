@@ -159,7 +159,7 @@ func check_edge() -> void:
 				border_off += 1
 		elif not inside and absf(v.y - far) > 0.01:
 			outside_off += 1
-		if inside and absf(v.y - (3.0 - FrameLand.UNDER_ROOM)) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
+		if inside and absf(v.y - (3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND))) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
 				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
 	check(on_border > 0 and border_off == 0, "the land meets the far level all along its border: no vertical step there (%d of %d off)" % [border_off, on_border])

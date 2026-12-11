@@ -448,6 +448,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void: layout())
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
+	add_overlay(info.details_host)
 	add_overlay(HoverCard.new()) # what is known of the figure under a resting pointer (TODO 12.7); it wires itself
 
 ## Writes the palette into the project theme and tells every control under the window (HudPalette.apply()).
@@ -1167,6 +1168,7 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 		popup_layer.add_child(sheet)
 		sheet.visibility_changed.connect(func() -> void:
 			if sheet.visible:
+				DialogStack.front(sheet)
 				place_sheet())
 		sheet.minimum_size_changed.connect(func() -> void:
 			if sheet.visible:

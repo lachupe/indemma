@@ -243,7 +243,7 @@ unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map
 | `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
 | `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
 | `room_rows.bin` | The rooms' rows the land and the far step read (`b` for a room behind a secret way, the feet's `hidden`), beside `layout.var` | `RoomRowsFile` |
-| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron, four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
+| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron and their mips to mip 2 (about 211 MB), four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
 | `reading_targets.json` | Rooms worth a sides reading (`tools/reading_targets.py`, not the bake) | Tools only |
 
 The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are the store's world pack (`WORLD_FILES` in
