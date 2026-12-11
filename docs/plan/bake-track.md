@@ -115,6 +115,8 @@ Each owner removes what it left and marks the row. The census of 2026-12-11 (`<s
 | perf session | kept: tiles5 (= pkg28) until pkg28 lands; tiles6a until it merges into tiles-store; tilestore (active); storage/perf/tiles-1210 (PERF.36 evidence) until PERF.36 closes | held |
 | east-temple session | worktrees doorfix, temple, templefix, two worker worktrees, 7 branches; storage/m75 | removed 2026-12-11 |
 | east-temple session | kept: mume3d-hill (open temple batch), two running worker worktrees, mume3d-knowledge-temple (study), storage/temple-deep-1211 | held |
+| Bug Fixes | merged worktrees | removed 2026-12-11 |
+| Bug Fixes | kept: relfix (FIX.1089), mapreds (release runtime reds), relshape2 (FIX.1087/1090-1093, to port onto way_shapes.json after pkg28), 1083 (FIX.1083), codex-1042/982/1059/990 (pkg29; FIX.990 redone on the one-owner design), codex-1028 (FIX.1028, dirty, Codex at its limit); to check and remove: codex-1054, codex-936, codex-937f6 | held |
 | Coordinator | the failed bake runs kept in the storage scratch (bake-failed); the rest of the census | open |
 | Each other session | its rows of the census | open |
 
