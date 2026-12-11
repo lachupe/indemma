@@ -86,7 +86,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var modelled: bool = overlay != null and catalogue.rooms.has(id) \
 			and not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
 		var laid: String = laid_model(catalogue, overlay, id, far, direction)
-		var deck: String = "" if over else deck_pair(layout, id, far)
+		var deck: String = deck_pair(layout, id, far)
 		var point: Vector2 = bare_point(hand, direction)
 		if (not hand.has("exit:" + direction) or hand_toward(hand, direction, layout, id, far) or (not deck.is_empty() and point.is_finite())) \
 				and (not modelled or not laid.is_empty()) and not over and GroundWays.applies(layout, id, far, not laid.is_empty()):
@@ -1030,7 +1030,7 @@ static func under(layout: MapLayout, id: String, far: String, above: Array[float
 	return [minf(a.x, b.x) + half, half - maxf(-a.z, -b.z), half - maxf(a.x, b.x), minf(-a.z, -b.z) + half]
 
 static func stacked(layout: MapLayout, id: String, far: String, direction: String) -> bool:
-	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):
+	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id) or not deck_pair(layout, id, far).is_empty():
 		return false
 	var rise: int = 1 if direction == "up" else -1
 	var offset: Vector3i = layout.cell_of(far) - layout.cell_of(id)
