@@ -144,7 +144,7 @@ class Run:
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
         self.name = name
         self.boundary = boundary
-        self.root = tuple(os.path.realpath(base) for base in roots(root))
+        self.root = tuple(_real(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
         self.handed = set()
@@ -416,12 +416,22 @@ class Kept:
         return "code: %d pieces read back, %d redone for code%s" % (read_back, redone if not self.current else 0, files)
 
 
+_REAL = {}
+
+
+def _real(path):
+    real = _REAL.get(path)
+    if real is None:
+        real = _REAL[path] = os.path.realpath(path)
+    return real
+
+
 def _modules_by_file():
     out = {}
     for module in list(sys.modules.values()):
         path = getattr(module, "__file__", None)
         if isinstance(module, types.ModuleType) and path:
-            out.setdefault(os.path.realpath(path), module)
+            out.setdefault(_real(path), module)
     return out
 
 
@@ -534,16 +544,29 @@ def imported_owners(path, module, modules=None):
             owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
         target = getattr(owner, "__file__", None)
         if target:
-            owners.add(os.path.realpath(target))
+            owners.add(_real(target))
     return owners
 
 
+_CLOSED = {}
+
+
 def close(files, root=ROOTS):
-    """`files` closed by the import rule in this process (the process that ran the code): the files under `root` as a set."""
-    root = tuple(os.path.realpath(base) for base in roots(root))
+    """`files` closed by the import rule in this process (the process that ran the code): the files under `root` as a set. Kept by the
+    files, the root and the modules loaded, each name with its module object (a memo's fills close the same few files thousands of
+    times a step; a module imported, removed or put back since makes another key)."""
+    key = (frozenset(files), roots(root), frozenset(sys.modules.items()))
+    held = _CLOSED.get(key)
+    if held is None:
+        held = _CLOSED[key] = frozenset(_close(files, root))
+    return set(held)
+
+
+def _close(files, root):
+    root = tuple(_real(base) for base in roots(root))
     under = tuple(base + os.sep for base in root)
     modules = _modules_by_file()
-    out = {os.path.realpath(p) for p in files}
+    out = {_real(p) for p in files}
     queue = sorted(out)
     while queue:
         path = queue.pop()
