@@ -4,7 +4,9 @@ A memo whose key is what its computation really read cannot miss an input. recor
 listings of this process and of the processes it forks while recording; touch() names a file a loader hands from memory. fingerprint()
 gives the reads with their digests, each by the name of the handed path it is, lies under or lies above, unchanged() says whether every
 one still holds the same. A file rewritten after it was read
-fingerprints as REWRITTEN, which nothing equals: a result made from a file this run replaced is never taken as current.
+fingerprints as REWRITTEN, which nothing equals: a result made from a file this run replaced is never taken as current. A file the run made
+is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, and one absent at the recording's first look and
+there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN.
 """
 from __future__ import annotations
 
@@ -41,23 +43,54 @@ class Recording:
         self._taken = 0
         self._spooled = set()
         self.created = set()
+        self._seen = set()
+        self._absent = set()
 
     def wrote(self, path):
-        """A write of `path`: a file whose first access in this recording is a write is the run's own output, and a later read of it is no input."""
+        """A write of `path`: a file whose first access in this recording is a write, or that was absent at its first look, is the run's own
+        output, and a read of it is no input."""
         path = os.path.abspath(os.fsdecode(path))
-        if ("f", path) not in self._reads and ("s", path) not in self._reads:
+        if path in self._absent:
+            self._made(path)
+        elif path not in self._seen:
             self.created.add(path)
+            self._seen.add(path)
+
+    def _made(self, path):
+        self.created.add(path)
+        self._absent.discard(path)
+        for kind in ("f", "s", "l"):
+            self._reads.pop((kind, path), None)
+
+    def _look(self, path, stamp):
+        if path not in self._seen:
+            self._seen.add(path)
+            if stamp is None:
+                self._absent.add(path)
+            return False
+        if path in self._absent and stamp is not None:
+            self._made(path)
+            return True
+        return False
 
     @property
     def reads(self):
         self._take_spool()
+        for path in [p for p in self._absent if _stamp(p) is not None]:
+            self._made(path)
         return self._reads
 
     def add(self, kind, path):
         path = os.path.abspath(os.fsdecode(path))
-        if (kind, path) in self._reads or path in self.created:
+        if path in self.created:
+            return
+        if (kind, path) in self._reads:
+            if path in self._absent:
+                self._look(path, _stamp(path))
             return
         stamp = _stamp(path)
+        if self._look(path, stamp):
+            return
         self._reads[(kind, path)] = stamp
         if os.getpid() != self.owner and self.spool is not None and (kind, path) not in self._spooled:
             self._spooled.add((kind, path))
@@ -103,7 +136,10 @@ class Recording:
         self._taken += end
         for line in data[:end].decode().splitlines():
             kind, stamp, path = line.split("\t", 2)
-            self._reads.setdefault((kind, path), tuple(int(n) for n in stamp.split(",")) if stamp else None)
+            held = tuple(int(n) for n in stamp.split(",")) if stamp else None
+            if path in self.created or self._look(path, held):
+                continue
+            self._reads.setdefault((kind, path), held)
 
 
 _SPOOLS = []
