@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1440"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1440.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Review 2026-12-11
+
+Closed by the bug fixes session as a duplicate of FIX.1076 (the user's 12-10 report of the same lag: "drag an item, the
+inventory updates 5 s later"), landed in batch/nb3 0f595cea64 (fix/inventory-sync 69e66f0186): the inventory window moves
+a dragged item to its new place at once, settles it when MUME answers and puts it back when MUME refuses
+(inventory_actions_smoke check_sync). Not seen in the live game by this session; the user's next drag is the check.
