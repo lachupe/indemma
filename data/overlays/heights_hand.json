@@ -5289,6 +5289,16 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.990",
+			"kind": "at",
+			"rooms": ["5705"],
+			"height": 11.5,
+			"reason": "MAPEDIT.1186 (the user, 2026-12-11: \"the temple is sitting in a valley and the hills around are at least too high. I think they are actuall the hills the temple stands on\"; \"the temple is in teh valley\"): Among the Ruins, the temple's ground room, 8.4 to 11.5, the ridge's level east and north of it (land 11-12). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-11",
+			"request": "MAPEDIT.1186"
 		}
 	]
 }
