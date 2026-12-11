@@ -1047,9 +1047,8 @@
     "debris mound"
    ],
    "said": "The stone columns have largely collapsed on the north side of the pavement; although the great slabs upholding the pavement have not collapsed, they are tilted dangerously at crazy angles.",
-   "today": "bridge:viaduct_ruined (the stand-in)",
-   "model_swapped_out": "ks2_dwarven_causeway_span",
-   "swapped_out_why": "FIX.600 (verifier 2026-11-22: \"an intact flat slab\"): the whole span model said nothing of the words' ruin; drawn by the ruined viaduct stand-in (ObjectBridges.build_viaduct_ruined(): tilted slabs, the north columns broken to stumps, the flood's debris at the ends) until prop:dwarven-causeway-ruined-span is made",
+   "today": "bridge:stone@north",
+   "model": "ks2_dwarven_causeway_span",
    "model_origin": "the room's words (FEAT.120, 2026-11-15): the dwarven causeway's straight span on its black-marble columns, drawn as the deck's look (one owner per bridge, FIX.491); drawn whole until prop:dwarven-causeway-ruined-span is made (docs/model-requests.md)",
    "note": "Ruined Bridge on the Causeway: FEAT.120's dwarven-causeway-ruined-span"
   },
