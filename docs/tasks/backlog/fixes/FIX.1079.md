@@ -1,11 +1,14 @@
 ---
 id: "FIX.1079"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "5e1b1ffa359a 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1079 — First-person riding: the horse runs ahead of the rider; rider and mount do not move as one
