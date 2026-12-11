@@ -1420,8 +1420,8 @@
   {
    "id": "way.ground",
    "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/steps/bake_ways.gd:seat_ground",
+   "stage": "8s ways seated on the final land",
+   "owner": "bake/ways/seat_pieces.py:seated_of",
    "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake: pieces way_ground_seat and way_height put by bake/ways/seat_pieces.py, release step 8s; exported by bake/ways/way_export.py)",
    "readers": [
     "src/shared/map/way_records.gd:ends",

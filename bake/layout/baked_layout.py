@@ -10,9 +10,9 @@ SECTIONS = ("catalogue", "layout", "meta", ROOM_ROWS)
 TAG = "#"
 MARK = "pieces"
 GROUNDS = "layout/grounds"
-WORLD, LAND = "world", "land"
+WORLD, LAND, SEAT = "world", "land", "seat"
 WRITER = "layout"
-STAGES = (WORLD, LAND)
+STAGES = (WORLD, LAND, SEAT)
 
 PATHS = {
     GROUNDS: GROUND,

@@ -725,6 +725,10 @@
     "way_seat": {
      "python": [
       "bake.ways.seat_pieces",
+      "bake.ways.land_ways",
+      "bake.ways.placed_ways",
+      "bake.ways.ground_placed",
+      "bake.ways.way_heights",
       "bake.ways.way_export"
      ]
     }

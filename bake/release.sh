@@ -202,7 +202,7 @@ if (( run )); then
 fi
 bake_command release-world "--out=$release" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
-step 8s "the ground ways seated on the final land (one Godot run on a hand-over home) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
+step 8s "the ground ways seated on the final land (its layout by one Godot run on a hand-over home, the ends decided in Python) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(realpath -m "$release")" "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people"
 step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--world=$release"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"

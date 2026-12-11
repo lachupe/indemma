@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import os
+import subprocess
 import sys
 
 from bake.ways import way_records
@@ -29,10 +29,23 @@ def lay(doc, tx):
     way_records.put_heights(doc, tx.all(HEIGHT))
 
 
-def step(store, seated_path, say=print):
+def seated_of(ways, doc):
+    from bake.ways import placed_ways, way_heights
+    rooms = list(ways.w.catalogue.keys)
+    ground = {}
+    for rid in placed_ways.ordered(rooms):
+        own = {d: e for d, e in ways.records(rid).items() if e.get("ground")}
+        if own:
+            ground[rid] = own
+    laid = {k: dict(room) for k, room in doc["ends"].items()}
+    for rid, own in ground.items():
+        laid.setdefault(rid, {}).update(own)
+    return {"ends": ground, "heights": way_heights.of_records(ways.laid, set(rooms), ways.far, laid)}
+
+
+def step(store, seated_doc, say=print):
     import collections
     doc = way_records.taken(None, store, "shell")
-    seated_doc = way_records.read(seated_path)
     with store.tx() as tx:
         new = put(tx, doc, seated_doc)
         moved = dict(tx.puts)
@@ -42,29 +55,23 @@ def step(store, seated_path, say=print):
     return len(new)
 
 
-def seat_command(map_folder, world, out, shell, edges, people, records):
-    return ["env", "MUME_WORLD_FINE=%s" % world, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map_folder,
-            "--out=%s" % out, "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground", "--records=%s" % records] + (
-        ["--people=%s" % people] if people else [])
-
-
-def seat(store, map_folder, world, shell, edges, people=None, say=print):
-    import subprocess
-    from bake.shared import paths
-    from bake.ways import way_export
-    with paths.handover(STEP) as home:
-        records = way_export.export(store, None, os.path.join(home, "records.json.gz"), "shell", say)
-        if records is None:
-            raise ValueError("way records: none to seat")
-        seated = os.path.join(home, "seated.json.gz")
-        subprocess.run(seat_command(map_folder, os.path.abspath(world), seated, shell, edges, people, records), cwd=paths.ROOT, check=True)
-        return step(store, seated, say)
+def seat(store, map_folder, world, shell, edges, people=None, say=print, project=None):
+    from bake.layout import baked_layout
+    from bake.ways import land_ways
+    land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
+    doc = way_records.taken(None, store, "shell")
+    if not doc.get("ends"):
+        raise ValueError("way records: none to seat")
+    with store.tx() as tx:
+        ways = land_ways.ways_of(tx, map_folder, world, shell, project, baked_layout.SEAT)
+    return step(store, seated_of(ways, doc), say)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.seat_pieces",
-                                     description="The ground ends seated on the final land (bake_ways.gd --seat=ground, handed the records through "
-                                     "the cave shell in the step's hand-over home) and every end's heights, put as pieces (way_seat, way_height).")
+                                     description="The ground ends seated on the final land (its layout laid out by bake_ways.gd in the step's hand-over "
+                                     "home and put as the seat stage's layout pieces, the ends decided in Python) and every end's heights over the "
+                                     "records through the cave shell, put as pieces (way_ground_seat, way_height).")
     for name in ("map", "world", "shell", "edges"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--people", default=None)
@@ -74,7 +81,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         seat(store, a.map, a.world, a.shell, a.edges, a.people)
-    except ValueError as error:
+    except (ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
     finally:

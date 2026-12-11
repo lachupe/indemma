@@ -27,9 +27,9 @@ def command(map_folder, land, edges, emit, people=None):
         ["--people=%s" % people] if people else [])
 
 
-def put(store, state):
+def put(store, state, stage=baked_layout.LAND):
     with store.tx() as tx:
-        count = baked_layout.put(baked_layout.Staged(tx, baked_layout.LAND), state, baked_layout.WRITER)
+        count = baked_layout.put(baked_layout.Staged(tx, stage), state, baked_layout.WRITER)
         return dict(tx.puts, pieces=count)
 
 
@@ -54,7 +54,7 @@ def read_json(path):
         return json.load(handle)
 
 
-def ways_of(tx, map_folder, land, shell, project=None):
+def ways_of(tx, map_folder, land, shell, project=None, stage=baked_layout.LAND):
     from bake.edges import land_ask
     from bake.layout import land_layout
     from bake.room_rules.room_facts.catalogue import Catalogue
@@ -62,7 +62,7 @@ def ways_of(tx, map_folder, land, shell, project=None):
     catalogue = Catalogue.read(map_folder)
     world = world_of(tx, catalogue, project)
     positions = {rid: tuple(catalogue.rooms[rid]["coord"]) for rid in catalogue.keys}
-    laid = land_layout.LandLayout.of_store(tx, baked_layout.LAND, land, positions)
+    laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
     stairs = os.path.join(land, "front_stairs.json")
     front = read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
     asked = land_ask.Asked(tx.all("land_answer"))
@@ -119,15 +119,20 @@ def decide(store, map_folder, land, shell, edges, project=None, say=print):
     return ends, sides
 
 
-def step(store, map_folder, land, shell, edges, people=None, say=print, run=subprocess.run, project=None):
+def laid_out(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, step_tag=STEP, stage=baked_layout.LAND):
     from bake.shared import game_file, paths
-    with paths.handover(STEP) as home:
+    with paths.handover(step_tag) as home:
         emit = os.path.join(home, EMIT)
         run(command(map_folder, os.path.abspath(land), edges, emit, people), cwd=paths.ROOT, check=True)
         state = game_file.read_file(emit)
-    counts = put(store, state)
-    say("ways on the land: the land's layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
-        counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
+    counts = put(store, state, stage)
+    say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
+        stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
+    return counts
+
+
+def step(store, map_folder, land, shell, edges, people=None, say=print, run=subprocess.run, project=None):
+    counts = laid_out(store, map_folder, land, edges, people, say, run)
     decide(store, map_folder, land, shell, edges, project, say)
     return counts
 

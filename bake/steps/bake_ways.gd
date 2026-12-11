@@ -5,17 +5,12 @@ func _initialize() -> void:
 
 func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
-	var out: String = BakeLoad.argument("out")
-	var seat: bool = BakeLoad.argument("seat") == "ground"
 	var emit: String = BakeLoad.argument("emit")
-	if map_path.is_empty() or (seat and out.is_empty()) or (not seat and emit.is_empty()):
-		push_error("bake_ways: --map= and either --seat=ground --out= or --emit= are needed")
+	if map_path.is_empty() or emit.is_empty():
+		push_error("bake_ways: --map= and --emit= are needed")
 		done(2)
 		return
 	var started: int = Time.get_ticks_msec()
-	if seat and not give_shell():
-		done(1)
-		return
 	if not FileAccess.file_exists(BakeFolder.baking(FrontStairsRead.NAME)):
 		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
@@ -29,16 +24,12 @@ func run() -> void:
 		push_error(laid.error)
 		done(1)
 		return
-	if not emit.is_empty():
-		var refused: String = LayoutEmit.write(laid.catalogue, emit)
-		if not refused.is_empty():
-			push_error("bake_ways: %s" % refused)
-			done(1)
-			return
-	if seat:
-		done(seat_ground(laid.catalogue, laid.overlay, out, started))
+	var refused: String = LayoutEmit.write(laid.catalogue, emit)
+	if not refused.is_empty():
+		push_error("bake_ways: %s" % refused)
+		done(1)
 		return
-	print("bake_ways: the land's layout of %d rooms -> %s (%.1f s)" % [laid.catalogue.rooms.size(), emit, (Time.get_ticks_msec() - started) / 1000.0])
+	print("bake_ways: the layout of %d rooms on %s -> %s (%.1f s)" % [laid.catalogue.rooms.size(), BakeFolder.folder(), emit, (Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
 
 static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
@@ -54,58 +45,6 @@ static func write_gzip(out: String, doc: Dictionary) -> bool:
 		return false
 	written.store_buffer(JSON.stringify(doc, "", false).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
 	written.close()
-	return true
-
-static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: String, started: int) -> int:
-	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.land.surface
-	if surface == null or not surface.ledges_shipped:
-		push_error("bake_ways: --seat=ground needs the folder's ledges.json, the world bake's after the notch: %s" % BakeFolder.folder())
-		return 1
-	var ground: Dictionary = {}
-	var ways: Dictionary = {}
-	var ends: Dictionary = records(catalogue, overlay, {})
-	for id: String in ends:
-		for direction: String in ends[id]:
-			var row: Dictionary = ends[id][direction]
-			if not bool(row.get("ground", false)):
-				continue
-			if not ground.has(id):
-				ground[id] = {}
-			ground[id][direction] = row
-			ways[str(row.get("way", ""))] = int(ways.get(str(row.get("way", "")), 0)) + 1
-	var records: String = BakeLoad.argument("records")
-	if records.is_empty():
-		push_error("bake_ways: --seat=ground needs --records=FILE, the way records through the cave shell (python3 -m bake.ways.way_export hand)")
-		return 2
-	var laid: Dictionary = WayRecords.read(records).rooms.duplicate(true)
-	for id: String in ground:
-		if not laid.has(id):
-			laid[id] = {}
-		for direction: String in ground[id]:
-			laid[id][direction] = ground[id][direction]
-	var heights: Dictionary = WayHeights.of_records(catalogue, laid)
-	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd --seat=ground", "ends": ground, "heights": heights}):
-		return 1
-	var keys: Array = ways.keys()
-	keys.sort()
-	var by: PackedStringArray = []
-	for key: Variant in keys:
-		by.append("%s %d" % [key, ways[key]])
-	print("bake_ways: the ground ways seated on %s: %d rooms' ends over the ground (%s), %d courses shipped -> %s (%.1f s)" % [
-		BakeFolder.folder(), ground.size(), ", ".join(by), surface.ledges.size(), out, (Time.get_ticks_msec() - started) / 1000.0])
-	return 0
-
-static func give_shell() -> bool:
-	var shell: String = BakeLoad.argument("shell-rooms")
-	if shell.is_empty():
-		return true
-	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
-	if not record is Dictionary or not (record as Dictionary).get("rooms") is Array:
-		push_error("bake_ways: %s holds no list of rooms under \"rooms\"" % shell)
-		return false
-	WayRules.shell_given = true
-	for id: Variant in ((record as Dictionary)["rooms"] as Array):
-		WayRules.shell_rooms[str(id)] = true
 	return true
 
 static func _sides(table: Dictionary, counts: Dictionary) -> Dictionary:
