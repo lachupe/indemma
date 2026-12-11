@@ -1,4 +1,4 @@
-# 0328 — A side piece's model variant is a column the bake decides; the game only draws it
+# 0331 — A side piece's model variant is a column the bake decides; the game only draws it
 Status: accepted
 Date: 2026-12-11   Decided by: the user
 Tags: sides, bake, props, variety   Tickets: FIX.963   Refines: 0133
