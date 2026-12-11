@@ -41,8 +41,7 @@ func run() -> void:
 	var ctx := Contexts.new()
 	ctx.map.bind_ports(func() -> MapCatalogue: return null, func() -> MapOverlay: return null,
 		func() -> MapWindow: return window)
-	ctx.body._room = func() -> String: return room.id
-	ctx.body._facing = func() -> Vector3: return Vector3.FORWARD
+	ctx.body.bind_ports(func() -> String: return room.id, func() -> Vector3: return Vector3.FORWARD)
 	var occupants := RoomOccupants.new()
 	occupants.ground = GroundField.new(null, null, window.views, Callable(), window.shaped)
 	ctx.session.occupants = occupants

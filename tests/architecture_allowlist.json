@@ -273,7 +273,7 @@
 		"private_reach": {
 			"res://tests/side_dial_smoke.gd": 1,
 			"res://src/runtime/app/main_menu.gd": 1,
-			"res://src/runtime/app/map_explorer.gd": 30,
+			"res://src/runtime/app/map_explorer.gd": 23,
 			"res://src/runtime/app/navigator.gd": 2,
 			"res://src/runtime/app/profiles_controller.gd": 3,
 			"res://src/runtime/core/io_queue.gd": 10,
