@@ -109,6 +109,7 @@ func run() -> void:
 	toggle_checks()
 	mode_checks()
 	index_checks()
+	week_checks()
 
 	collector.free()
 	app.link.free()
@@ -568,3 +569,41 @@ func index_checks() -> void:
 	check(collector.carried_keys("dagger").is_empty(), "and so is a list set by hand")
 	package("Room.Info", {"id": 801, "exits": {}})
 	check(not collector.room_answers("torch"), "Another room has no objects until its contents come")
+
+func enter_named(room_id: int, mob_id: int, name: String) -> void:
+	chars.apply_set([{"id": mob_id, "name": name, "type": "npc"}])
+	package("Room.Info", {"id": room_id, "exits": {}})
+	package("MMapper.Room.Contents", {"serverId": room_id, "objects": []})
+	collector.rebuild()
+
+func week_checks() -> void:
+	var day: float = 86400.0
+	var clock: SessionClock = SessionClock.frozen_at(1000.0)
+	db.clock = clock
+	collector.set_mode(Collector.DEVELOPER, false)
+	enter_named(300, 1, "a black boar")
+	check(collector.commands() == PackedStringArray(["examine boar"]), "FIX.1082: a creature never looked at is asked: %s" % str(collector.commands()))
+	collector.ask(collector.queue[0])
+	collector.capture.abort("timeout")
+	enter_named(301, 2, "a black boar")
+	check(collector.commands().is_empty(), "FIX.1082: a creature whose look timed out is not asked in the next room: %s" % str(collector.commands()))
+	enter_named(302, 3, "a black boar")
+	check(collector.commands().is_empty(), "FIX.1082: nor in the one after: %s" % str(collector.commands()))
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(db.own_entries))
+	var again := MobDatabase.new()
+	again.persist = false
+	again.path = scratch("week-mobs")
+	again.local_path = scratch("week-mobs-own")
+	again.clock = clock
+	again.take_in_own(kept)
+	check(again.looked_recently("black boar"), "FIX.1082: the time of a look survives a restart")
+	again.free()
+	db.note_looked("red stag")
+	clock.advance(6.0 * day)
+	enter_named(303, 4, "a red stag")
+	check(collector.commands().is_empty(), "FIX.1082: six days on a creature is still not asked: %s" % str(collector.commands()))
+	clock.advance(2.0 * day)
+	enter_named(304, 5, "a red stag")
+	check(collector.commands() == PackedStringArray(["examine stag"]), "FIX.1082: eight days on it is asked again: %s" % str(collector.commands()))
+	db.record_examined("grey fox", "examine fox", "fox", "A lean grey fox with yellow eyes, watching you.")
+	check(db.looked_recently("grey fox"), "FIX.1082: a look by the player counts as well")

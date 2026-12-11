@@ -1163,6 +1163,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 
 signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
+signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
@@ -1374,6 +1375,7 @@ func create_room(id: String) -> void:
 	views[id] = view
 	wall_fade.look_again(id)
 	created_count += 1
+	room_dressed.emit(id)
 
 func make_view(id: String, frame: StringName) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
@@ -1454,6 +1456,8 @@ func props_piece(view: MapRoomView, piece: int) -> void:
 			timer.lap(RoomPhases.KEEP)
 			timer.note(id)
 			view.phases = null
+		if views.get(id) == view:
+			room_dressed.emit(id)
 	FrameBudget.end(&"room.props")
 
 func renew_stand_ins(node: Node) -> void:
