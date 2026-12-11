@@ -1,11 +1,14 @@
 ---
 id: "FIX.1067"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "933a35e5768d 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1067 — Holes' lids lost their place's stated roof (cut 14): Rivendell's white tile on the Bruinen path
