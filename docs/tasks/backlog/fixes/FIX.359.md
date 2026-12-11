@@ -1,7 +1,7 @@
 ---
 id: "FIX.359"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -28,9 +28,11 @@ Found by the ARCH.18 worker (arch/arch18-dir-layer 567e3591a), filed 2026-11-03 
 
 ## Handoff / resume
 
-Updated: 2026-11-03
-Commit: none
-Implemented: none
-Validation: none
-Next action: make sea.py keep the three fields when it writes the mask
+Updated: 2026-12-12
+Commit: none (no code change needed)
+Implemented: nothing; the defect is gone on main eaff3f6610. bake/sea.py no longer exists: the mask is made by bake/land/sea.py
+and written by tools/planes_faces_stage.py write_sea_mask(), which loads the existing sea_mask.json and updates only its own
+fields, so other fields survive. sea_mask.json is a bake output in the world folder, no longer a committed file under data/world.
+Validation: read of write_sea_mask() and `git show origin/main:data/world/sea_mask.json` (absent)
+Next action: none (closed). Its classes_sha256 stamp belongs to FIX.936 (no input stamps on stored results).
 Blockers / unverified: none
