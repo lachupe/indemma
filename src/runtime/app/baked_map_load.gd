@@ -21,6 +21,7 @@ class Loaded:
 	var layout: MapLayout = null
 	var surface: WorldSurfaceScript = null
 	var ground: RefCounted = null
+	var land_inputs: LandInputsFile = null
 	var land_pictures: Dictionary = {}
 	var timings: Dictionary[String, int] = {}
 	var error: String = ""
@@ -61,6 +62,11 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	elif progress != null:
 		progress.skip("land", "kept from the map loaded before in this run")
 	loaded.surface = surface
+	if surface.fits(catalogue):
+		loaded.land_inputs = LandInputsFile.new()
+		var refused: String = loaded.land_inputs.read_in(surface.bake_dir)
+		if not refused.is_empty():
+			return _failed(loaded, progress, "land", refused)
 	at = _begin(progress, "layout")
 	var why: String = BakedWorld.lay(catalogue, loaded.overlay, surface)
 	if why.is_empty():
@@ -84,7 +90,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		var edges_held: bool = TypedRead.flag_of(opts.edges_read.call(catalogue, loaded.layout, loaded.overlay))
 		_end(loaded, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	if opts.land_prep.is_valid():
-		var made: Variant = opts.land_prep.call(surface)
+		var made: Variant = opts.land_prep.call(surface, loaded.land_inputs)
 		loaded.land_pictures = made if made is Dictionary else {}
 	loaded.timings["total_ms"] = _ms_since(started)
 	return loaded

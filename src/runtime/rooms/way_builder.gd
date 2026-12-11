@@ -5,7 +5,7 @@ extends RefCounted
 static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: String, anchor: Dictionary) -> Vector3:
 	if anchor.has("ground_way"):
 		return build_ground(view, well, direction, anchor)
-	if anchor.has("way") and WayShape.arrow_only(anchor):
+	if not WayShape.drawn_room_end(anchor):
 		return WayShape.exit_pivot(direction) + Vector3.UP * 0.35
 	return build_room(view, stairs, direction, anchor)
 
@@ -28,7 +28,7 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 				var two: PackedVector3Array = WayShape.local_points(catalogue.layout, view.id, PackedVector3Array([stage[0], stage[1]]))
 				stages.append([two[0], two[1]])
 			GroundWayBuilder.build(land, points, piece, WayShape.local_faces(view.id, planned),
-				WayShape.WIDTH, WayShape.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
+				WayShape.width(), WayShape.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
 				GroundWayBuilder.rock_for(view, piece), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
 				view.kit_tint)
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)
@@ -43,7 +43,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 	var arrow: Vector3 = way.position + WayShape.mouth(anchor) + Vector3.UP * 0.35
 	var far_down: String = KnownWays.far_end(catalogue, view.id, "down", DiscoveryPolicy.of(catalogue)) if direction == "down" else ""
 	var deep: bool = not far_down.is_empty() and view.laid_out(far_down) \
-		and catalogue.layout.ground.stand_height(view.id) - catalogue.layout.ground.stand_height(far_down) > WayShape.STAIR_MOST
+		and catalogue.layout.ground.stand_height(view.id) - catalogue.layout.ground.stand_height(far_down) > WayShape.stair_most()
 	var covered: bool = direction == "down" and view.surfaced and view.buried_way(stairs)
 	if direction == "down" and not covered:
 		LandHoles.forget(view)

@@ -46,7 +46,7 @@ static func sheer_way(rise: float, land: bool) -> Dictionary:
 ## ladder's; the zigzag up such a cut is whole and held by the face (the notch carves it). Off the land, or with no face, the
 ## profile chooses as with no hand.
 func hand_ledge() -> void:
-	check(WayShape.valid_ways({"down": "ledge"}) and RoomWays.OWN_KIND.get("ledge", "") == "slope" and not "ledge" in WayShape.CLIMBED,
+	check(WayShape.valid_ways({"down": "ledge"}) and RoomWays.OWN_KIND.get("ledge", "") == "slope" and not "ledge" in WayShape.climbed(),
 		"the overlay takes a hand's ledge, walked, a slope in its own room")
 	var way: Dictionary = sheer_way(7.0, true)
 	check(GroundWays.choose(way, "") == "ladder", "a sheer cut with no hand: a ladder (%s)" % way["chosen_by"])

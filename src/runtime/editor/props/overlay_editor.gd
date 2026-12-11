@@ -234,8 +234,9 @@ func begin_drag() -> void:
 	if RoomSpots.is_place(item):
 		start = WayShape.point(view.anchors[item])
 		facing = float(view.anchors[item].get("facing", 0.0))
-		if item.begins_with("exit:") and view.stair_frames.has(item.trim_prefix("exit:")):
-			node = view.stair_frames[item.trim_prefix("exit:")].get_parent() as Node3D
+		var direction: String = item.trim_prefix("exit:")
+		if item.begins_with("exit:") and direction in MapLayout.VERTICAL:
+			node = RoomGroundFrame.ground_node(view).get_node_or_null(NodePath(MapRoomView.way_well_name(direction))) as Node3D
 	else:
 		node = found.get("holder")
 		if node == null or not is_instance_valid(node) or not bool(node.get_meta("movable", true)):
@@ -749,10 +750,10 @@ func turn_selected(degrees: float) -> void:
 	place_item(room, item, placement, "Turn the " + label_of(item))
 
 func set_way(room: String, direction: String, kind: String) -> void:
-	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.KINDS):
+	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.kinds()):
 		return
 	var label: String = ("Let the words say what the %s is" % label_of("exit:" + direction)) if kind.is_empty() \
-		else "Make the %s a %s" % [label_of("exit:" + direction), str(WayShape.TITLES.get(kind, kind))]
+		else "Make the %s a %s" % [label_of("exit:" + direction), WayShape.title(kind)]
 	edit_room(room, label, func(entry: Dictionary) -> void:
 		var ways: Dictionary = (entry.get("ways", {}) as Dictionary).duplicate(true)
 		if kind.is_empty():

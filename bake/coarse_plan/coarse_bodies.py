@@ -39,6 +39,7 @@ from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from bake.shared import code_ran
+from bake.shared.gzip_io import gzip_writer
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
 
 MIN_ROOMS = 3
@@ -810,7 +811,7 @@ def write_marked(table, path):
     if os.path.islink(path):
         os.unlink(path)
     temporary = path + ".part"
-    with open(temporary, "wb") as raw, gzip.GzipFile(filename=path, mode="wb", fileobj=raw, mtime=0) as handle:
+    with gzip_writer(temporary) as handle:
         handle.write(json.dumps(table, separators=(",", ":"), sort_keys=True).encode("utf-8"))
     os.replace(temporary, path)
 

@@ -36,7 +36,7 @@ func check_variant(variant: String) -> void:
 	deck.build("bridge", variant)
 	root.add_child(deck)
 	var width: float = float(deck.get_meta(ObjectBridges.WIDTH_META, 0.0))
-	check(width > 0.0 and width <= ObjectBridges.DECK_WIDTH + 0.01, "%s: built %.1f wide for its people" % [variant, width])
+	check(width > 0.0 and width <= WayShape.deck_width() + 0.01, "%s: built %.1f wide for its people" % [variant, width])
 	var walk := AABB()
 	var hanging: Array[String] = []
 	var outside: Array[String] = []

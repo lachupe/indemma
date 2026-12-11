@@ -77,7 +77,7 @@ class OverlappingCores(unittest.TestCase):
         c0, c1, c2, c3 = box
         j0, i0 = self.origin
         boxes = boxes or {room: box}
-        sub = cc.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], room, k_of, rects or self.rects, boxes)
+        sub = cc.Mates(k_of, rects or self.rects, boxes).own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], room)
         a0, a1, b0, b1 = cc.kept_box(sub)
         return (b1 - b0, a1 - a0)
 
@@ -138,7 +138,7 @@ class WidenedNeighbours(unittest.TestCase):
                 c0, c1, _, _ = boxes[o]
                 owner[:, c0 - i_lo:c1 - i_lo] = k_of[o]
             for o, (c0, c1, c2, c3) in boxes.items():
-                sub = cc.own_points(owner[c2 - j_lo:c3 - j_lo, c0 - i_lo:c1 - i_lo], o, k_of, rects, boxes)
+                sub = cc.Mates(k_of, rects, boxes).own_points(owner[c2 - j_lo:c3 - j_lo, c0 - i_lo:c1 - i_lo], o)
                 a0, a1, b0, b1 = cc.kept_box(sub)
                 self.assertEqual((b1 - b0, a1 - a0), (cc.MIN_SIDE, cc.MIN_SIDE), (o, winner))
 
@@ -149,8 +149,41 @@ class WidenedNeighbours(unittest.TestCase):
         self.assertEqual(cc.widened_mates("field", rects, boxes), [])        # whole cells side by side never share a point
         owner = np.full((8, 8), 1, np.int32)
         owner[0, :] = 3                                                       # a neighbour's raster still peels a plate
-        sub = cc.own_points(owner, "field", {"field": 1, "beside": 3}, rects, boxes)
+        sub = cc.Mates({"field": 1, "beside": 3}, rects, boxes).own_points(owner, "field")
         self.assertEqual(cc.kept_box(sub), (1, 8, 0, 8))
+
+
+class IndexedMates(unittest.TestCase):
+    """Mates finds a room's mates by lookups: the same points as the scan over every room (rooms on one rectangle to EPS, a rectangle's
+    west edge on a bucket's border, widened cores sharing points)."""
+
+    def scan(self, owner, i, k_of, rects, boxes):
+        present = set(np.unique(owner).tolist())
+        near = {o: b for o, b in boxes.items() if o == i or k_of.get(o) in present}
+        same = [o for o, r in rects.items() if o != i and cc.same_rect(rects.get(i), r)]
+        mates = [i] + same + cc.widened_mates(i, rects, near)
+        return np.isin(owner, [k_of[o] for o in mates if o in k_of])
+
+    def test_lookups_equal_the_scan(self):
+        rng = np.random.default_rng(5)
+        rects, boxes, k_of = {}, {}, {}
+        for n in range(240):
+            room = "r%d" % n
+            west = round(float(rng.integers(0, 12)) + float(rng.choice([0.0, 0.001, 0.1667, 0.5])), 6)
+            if n % 7 == 0 and n:
+                west = rects["r%d" % (n - 1)][0] + float(rng.choice([0.0, 5e-7, -5e-7]))
+            south = rects["r%d" % (n - 1)][1] if n % 7 == 0 and n else float(rng.integers(0, 12))
+            rects[room] = (west, south, 0.17 if n % 5 == 0 else 1.0, 0.17 if n % 5 == 0 else 1.0)
+            c0, c1 = int(west * 8), int(west * 8) + int(rng.integers(2, 9))
+            c2, c3 = int(south * 8), int(south * 8) + int(rng.integers(2, 9))
+            boxes[room] = (c0, c1, c2, c3)
+            k_of[room] = n % 97
+        owner = rng.integers(-1, 97, (104, 104)).astype(np.int32)
+        mates = cc.Mates(k_of, rects, boxes)
+        for room, (c0, c1, c2, c3) in boxes.items():
+            sub = owner[c2:c3, c0:c1]
+            self.assertTrue(np.array_equal(mates.own_points(sub, room), self.scan(sub, room, k_of, rects, boxes)), room)
+            self.assertEqual(mates.same_land(room), [o for o, r in rects.items() if o != room and cc.same_rect(rects[room], r)], room)
 
 
 if __name__ == "__main__":

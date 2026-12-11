@@ -460,7 +460,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		reached.append(walked)
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
-		maxf(duration, WayShape.LONGEST_STEP))
+		maxf(duration, WayShape.longest_step()))
 	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
@@ -634,11 +634,11 @@ const FPS_WELL_RIM: float = 1.0
 
 func stairwell_box(id: String, way: String) -> AABB:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + way, {})
-	if anchor.is_empty():
+	if not WayShape.drawn_room_end(anchor):
 		return AABB()
 	var rect: Rect2 = WayShape.stairwell_rect(way, anchor)
 	var floor_y: float = WayShape.foot_of(anchor)
-	var reach: float = WayShape.reach_of(anchor, way) if anchor.has(WayShape.REACH) else Grid.LEVEL_HEIGHT
+	var reach: float = WayShape.reach_of(anchor, way)
 	var bottom: float = floor_y if way == "up" else floor_y - reach
 	var top: float = floor_y + reach if way == "up" else floor_y + FPS_WELL_RIM
 	return ports.map.window().ground_placement(id) * AABB(Vector3(rect.position.x, bottom, rect.position.y),
@@ -672,7 +672,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		var far: String = KnownWays.far_end(ports.map.catalogue(), id, direction, DiscoveryPolicy.of(ports.map.catalogue()))
 		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
-		if drawn.has("way") and not WayShape.arrow_only(drawn) and not drawn.has("ground_route"):
+		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
 				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))
@@ -689,7 +689,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	figure.snap(points[0])
 	var off: Vector3 = goal - points[points.size() - 2]
 	off.y = 0.0
-	var climbed: bool = str(climb_anchor["way"]) in WayShape.CLIMBED
+	var climbed: bool = str(climb_anchor["way"]) in WayShape.climbed()
 	var facing: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(climb_direction, climb_anchor)) \
 		* WayShape.climb_facing(climb_anchor, climb_direction)
 	if climbed:
@@ -781,7 +781,7 @@ static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing
 	return clampf(along * Grid.SIZE, -reach, reach)
 
 static func path_width() -> float:
-	return float(WayShape.TRAIL["width"])
+	return float(WayShape.trail()["width"])
 
 func cell_middle(cell: Vector2i, storey: int) -> Vector3:
 	var origin: Vector3i = ports.map.window().origin

@@ -13,13 +13,11 @@ const META: StringName = &"land_hole"
 ## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
 static var version: int = 0
 
-## Marks the opening of `view`'s covered way down, `frame` carrying the way's own frame (x across, z down the way) into the view's,
-## `anchor` its record: the hole WayShape.hole() (its footprint if it has none) cut WayShape.OPENING_MARGIN past, the one cut margin.
 static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> void:
 	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
 		cut = WayShape.footprint(anchor)
-	cut = cut.grow(WayShape.OPENING_MARGIN)
+	cut = cut.grow(WayShape.opening_margin())
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))

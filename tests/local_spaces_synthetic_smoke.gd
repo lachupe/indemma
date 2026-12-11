@@ -343,7 +343,7 @@ func check_rules() -> void:
 	check(not cellar.is_empty() and SpaceSchema.front_stair(cellar) == "down" and SpaceSchema.front_side(cellar) == -1 and SpaceSchema.front_into(cellar) == "20",
 		"The cellar is entered by the street's way down, not taken as north: %s %s" % [SpaceSchema.front_stair(cellar), SpaceSchema.front_side(cellar)])
 	if not cellar.is_empty():
-		var spot: Array = WayShape.EXITS["down"]["at"]
+		var spot: Array = WayShape.exit_place("down")["at"]
 		check(cellar["footprint_by"] == "stairwell" and (LayoutPlacement.fit_in_units(cellar)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))
 			and cellar["icon"] in ["stair", "shaft"], "Its model stands at the street room's stairwell, a %s: %s" % [cellar["icon"], cellar["front_fit"]])
 		check(cellar["display"] == "miniature" and is_equal_approx(float(cellar["fit"]), 1.0),

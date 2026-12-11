@@ -68,12 +68,14 @@ func covers_opening(view: MapRoomView, named: String) -> void:
 	if piece == null:
 		check(false, "%s's way down has its %s" % [view.id, named])
 		return
-	var hole: Rect2 = WayShape.hole(view.anchors.get("exit:down", {}))
+	var covered: Dictionary = WayMouth.cover(WayMouth.stamped(view, "down", view.anchors.get("exit:down", {})), "down")
+	var middle: Vector3 = covered["center"]
+	var hole := Rect2(Vector2(middle.x, middle.z) - (covered["size"] as Vector2) / 2.0, covered["size"])
 	var box: AABB = piece.transform * piece.mesh.get_aabb()
 	var flat := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
 	var plank: bool = not piece.has_meta("made")
-	check(flat.grow(0.02).encloses(hole) and (not plank or hole.grow(0.02).encloses(flat)),
-		"%s's way down: its %s (%s) lies over exactly its opening %s" % [view.id, named, flat, hole])
+	check(flat.grow(0.02).encloses(hole) and (not plank or hole.grow(WayMouth.CLEAR + WayMouth.BAND - WayShape.opening_margin() + 0.02).encloses(flat)),
+		"%s's way down: its %s (%s) covers its whole opening %s" % [view.id, named, flat, hole])
 
 func blocked(meshes: Array[PackedVector3Array], from: Vector3, to: Vector3) -> bool:
 	var low: Vector3 = from.min(to) - Vector3.ONE * 0.01

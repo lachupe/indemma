@@ -81,7 +81,7 @@ import numpy as np
 
 from bake.shared import common
 from bake.planes import face_kinds as fk
-from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
+from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
 from bake.shared import surface_rank
 from bake.side_pieces import frame_land_file
@@ -456,9 +456,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     fall = np.ceil(np.maximum(ring - reach, 0) / TERRACE) * LEVEL_HEIGHT
     past = np.maximum(base, seed - fall)
     if shell:
-        sky_open = np.array([row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED) for rid in order] or [False], bool)
-        under_sky = (source >= 0) & sky_open[np.clip(source, 0, None)] & (ring <= reach)
-        kind[~held & (kind == OPEN) & ~under_sky & ~outside(rects, mouths, px, py)] = ROCK
+        kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
     height = np.where(open_, np.where(ring <= reach, seed, past) + surface_rank.offset("frame_land"), height)
     for body in described:
@@ -564,6 +562,12 @@ def water_faults(land, rows):
             if best > 2 * PER:
                 out["straight"].append(round(best / PER, 2))
     return out
+
+
+def inside_rock(rows, order, source):
+    surface = {int(rows[rid][4]) for rid in order if row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED)}
+    under = np.array([int(rows[rid][4]) not in surface for rid in order] or [True], bool)
+    return (source < 0) | under[np.clip(source, 0, None)]
 
 
 def shell_plane(rows, shelled, ways=()):

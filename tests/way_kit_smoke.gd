@@ -604,14 +604,15 @@ func check_models() -> void:
 			window.free()
 			continue
 		var anchor: Dictionary = view.anchors.get("exit:up", {})
-		check(str(anchor.get("way", "")) == str(row[2]) and not anchor.has("border"), "%s's way up is a %s inside the room: %s" % [row[0], row[2], anchor.get("way", "")])
+		var drawn_here: bool = WayShape.drawn_room_end(anchor) and not anchor.has("border")
+		check(drawn_here and str(anchor.get("way", "")) == str(row[2]), "%s's way up is a %s inside the room: %s" % [row[0], row[2], anchor.get("way", "")])
 		var models: Array[Node] = view.find_children("StairModel", "MeshInstance3D", true, false)
 		if str(row[1]).is_empty():
 			check(models.is_empty(), "%s keeps its built ramp: its words name no loose rock" % [row[0]])
 			window.free()
 			continue
 		check(models.size() == 1 and (models[0] as MeshInstance3D).mesh == NatureMeshes.mesh(str(row[1])), "%s's way up is drawn by %s: %d models" % [row[0], row[1], models.size()])
-		if models.size() == 1:
+		if models.size() == 1 and drawn_here:
 			var model := models[0] as MeshInstance3D
 			var family: String = "natural" if view.masonry == "natural" else "worked"
 			var drawn: Material = model.get_surface_override_material(0)

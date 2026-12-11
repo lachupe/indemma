@@ -88,7 +88,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0) -> Node3D:
 	var deck := Node3D.new()
 	deck.name = NODE
 	deck.add_child(drawn)
-	deck.set_meta(ObjectBridges.WIDTH_META, minf((box.size.x if along_z else box.size.z) * grown, ObjectBridges.DECK_WIDTH))
+	deck.set_meta(ObjectBridges.WIDTH_META, minf((box.size.x if along_z else box.size.z) * grown, WayShape.deck_width()))
 	return deck
 
 ## A corner piece (CORNER_PIECES) of `turn` (+1 or -1) stood as a deck: in its own frame, as fitted, mirrored across Z for -1.
@@ -105,7 +105,7 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	var deck := Node3D.new()
 	deck.name = NODE
 	deck.add_child(drawn)
-	deck.set_meta(ObjectBridges.WIDTH_META, ObjectBridges.DECK_WIDTH)
+	deck.set_meta(ObjectBridges.WIDTH_META, WayShape.deck_width())
 	return deck
 
 ## The height of the model's roadway in its own frame: the highest vertex near its middle (WALK_ALONG, WALK_ACROSS), the top

@@ -24,6 +24,7 @@ from bake.edges import land_ask
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
 from bake.shared.world_io import as_folder
+from bake.shared.gzip_io import gzip_writer
 
 NAME = "edge_land"
 ANSWER = "land_answer"
@@ -115,33 +116,12 @@ def answered(table, answers):
 
 
 RUN_RECORDS = ("manifest.json",)
-CLOCKED = ("planes_faces.json",)
-
-
-def unclocked(value):
-    """`value` without the run's clocks: every `timing` and every `*seconds` field, at any depth."""
-    if isinstance(value, dict):
-        return {k: unclocked(v) for k, v in value.items() if k != "timing" and not k.endswith("seconds")}
-    if isinstance(value, list):
-        return [unclocked(v) for v in value]
-    return value
 
 
 def land_sums(land):
-    """{name: sha256} of every file of the land folder (below it too) but the run's records: manifest.json left out (it records the
-    outputs' sums and every step's code key) and planes_faces.json taken without its clocks (unclocked()). A file a load of the land
-    may read is never left out: a mistake asks the land again."""
-    import hashlib
+    """Hash the files in the land folder, excluding the run manifest."""
     from bake.shared import manifest
-    sums = {}
-    for name, sha in manifest.tree_sums(land).items():
-        if name in RUN_RECORDS:
-            continue
-        if name in CLOCKED:
-            with open(os.path.join(land, name)) as handle:
-                sha = hashlib.sha256(json.dumps(unclocked(json.load(handle)), sort_keys=True).encode()).hexdigest()
-        sums[name] = sha
-    return sums
+    return {name: sha for name, sha in manifest.tree_sums(land).items() if name not in RUN_RECORDS}
 
 
 def faces_key(code, map_path, land, questions):
@@ -210,8 +190,8 @@ def edge_pieces_write(table, out):
     folder = os.path.dirname(os.path.abspath(out))
     os.makedirs(folder, exist_ok=True)
     temporary = out + ".part"
-    with open(temporary, "wb") as handle:
-        handle.write(edge_pieces.gz(edge_pieces.text(table)))
+    with gzip_writer(temporary, compresslevel=-1) as handle:
+        handle.write(edge_pieces.text(table))
     os.replace(temporary, out)
 
 

@@ -282,11 +282,11 @@ static func beside_ends(layout: MapLayout, deck: String, under: String, side: in
 	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
 	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 	var across := Vector3(-along.z, 0.0, along.x)
-	var out: float = WayShape.DECK_WIDTH * 0.5 + WayShape.WIDTH * 0.5
+	var out: float = WayShape.deck_width() * 0.5 + WayShape.width() * 0.5
 	var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN) + across * out
 	head.y = ground.stand_height(deck)
 	var low: float = ground.at(head.x, head.z) if ground.land_holds(under) else ground.stand_height(under)
-	var run: float = clampf(absf(head.y - low) / BESIDE_GRADE, WayShape.WIDTH, Grid.SIZE * 0.5 - BESIDE_IN)
+	var run: float = clampf(absf(head.y - low) / BESIDE_GRADE, WayShape.width(), Grid.SIZE * 0.5 - BESIDE_IN)
 	var foot: Vector3 = head - along * run
 	foot.y = ground.at(foot.x, foot.z) if ground.land_holds(under) else ground.stand_height(under)
 	return [head, foot]
@@ -309,7 +309,7 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 		var out := Vector3(-along.z, 0.0, along.x) * sign
 		var t: float = 0.0
 		while t <= Grid.SIZE * 0.5 - BESIDE_IN:
-			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (WayShape.DECK_WIDTH * 0.5 + LADDER_OUT)
+			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (WayShape.deck_width() * 0.5 + LADDER_OUT)
 			head.y = top
 			var low: float = -INF
 			for p: Vector3 in [head + along * LADDER_HALF, head - along * LADDER_HALF, head + out * LADDER_FOOT_OUT,
@@ -562,7 +562,7 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 			way["face"] = step
 			way["faces"] = [way["face"]]
 			return "ladder"
-		if absf(rise) <= WayShape.STAIR_MOST:
+		if absf(rise) <= WayShape.stair_most():
 			return "steps"
 		return "arrow"
 	var face: Array = face_of(section, false)
@@ -589,7 +589,7 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 	var window: int = maxi(int(roundf(2.0 / SAMPLE)), 1)
 	for i: int in range(section.size() - window):
 		steepest = maxf(steepest, absf(section[i + window].y - section[i].y) / (window * SAMPLE))
-	return "path" if steepest <= WayShape.PATH_GRADE else "steps"
+	return "path" if steepest <= WayShape.path_grade() else "steps"
 
 const LOOK_SCRAMBLE_RISE: float = 3.5
 const LOOK_SCRAMBLE_SHARE: float = 0.5
@@ -754,6 +754,6 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 		bearing = fposmod(rad_to_deg(atan2(-out.x, out.z)), 360.0)
 	var piece: String = str(way["piece"])
 	return {"at": [snappedf(east, 0.01), snappedf(north, 0.01), snappedf(here.y - layout.ground.stand_height(id), 0.01)],
-		"facing": snappedf(bearing, 0.1), "size": [WayShape.WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
+		"facing": snappedf(bearing, 0.1), "size": [WayShape.width(), 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
 		"drawn_here": str(way["builder"]) == id and piece != "arrow", "facing_way": "arrow" if piece == "arrow" or str(way["builder"]) != id else "ground",
 		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": WayShape.ground_route(layout, id, way)}

@@ -20,7 +20,7 @@ static func make() -> Node3D:
 	drawn.name = "RopeBridge"
 	drawn.mesh = mesh
 	drawn.rotation.y = PI / 2
-	drawn.scale = Vector3(ObjectBridges.DECK_WIDTH / box.size.x, HEIGHT / box.size.y, ObjectBridges.DECK_LENGTH / box.size.z)
+	drawn.scale = Vector3(WayShape.deck_width() / box.size.x, HEIGHT / box.size.y, ObjectBridges.DECK_LENGTH / box.size.z)
 	var middle: Vector3 = drawn.basis * box.get_center()
 	drawn.position = Vector3(-middle.x, -box.position.y * drawn.scale.y - SINK, -middle.z)
 	var deck := Node3D.new()

@@ -142,12 +142,12 @@ One `tools/world_bake.py` run. It runs its first stages three times: two story t
   `sea_mask.bin`, `side_kinds.json`, `mouth_seats.json`.
 - **How:**
   - room planes: one solve over all rooms (21 s, whole map, one core);
-  - 62 tiles of 35 cells, each solved on the land the earlier tiles left, in up to 12 processes (121 s);
+  - tiles of 16 cells in 9 colours (ADR 0322), each solved on the land the tiles of earlier colours near it left, in up to BAKE_JOBS processes;
   - massifs and word cliffs (10 s);
   - the join: steps between waters, pits filled, door thresholds, banks, valleys, side land, cave mouths, decks
     (124 s, one core, over the whole grid);
   - face kinds and closing (14 s).
-- **Reach:** a tile reads 3 cells of margin; faces, banks and steps reach a few cells.
+- **Reach:** a tile reads 10 cells round it (`planes_faces.READ_CELLS`, its window 3); faces, banks and steps reach a few cells.
 - **Time:** 311 s. **Why:** the surface is smooth; this stage makes it match the descriptions: a cliff where the
   text says cliff, a bank at the river, no pit that would hold water.
 

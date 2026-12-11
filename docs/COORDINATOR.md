@@ -28,7 +28,7 @@ It prints the running package, the landing queue, the last packages' last lines,
 - Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never
   queue a gated single landing then (the 12-04 starvation; Fable review exits3 R2). land.sh refuses any other landing
-  with tests while a package is live (exit 2; `--after-package=MIN` waits outside the queue).
+  with tests while a package is live (exit 2; `--after-package=MIN` waits outside the queue, through packages that follow each other, for its own MIN).
 - **The list freezes at the first bake** (R1). A resume takes the fix commits for its reds, started within 10 minutes of
   the fix's push. A new branch joins a resume only if it is already gated, has passed the pre-bake probes, and is there
   when the fix is; never wait for one. "More in one bake" is planned before the package starts, not during it.

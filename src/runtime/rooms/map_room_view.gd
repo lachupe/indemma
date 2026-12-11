@@ -658,9 +658,12 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 	var size: float = float(gate["sized"])
 	return Vector3(along, size * 0.5, layout.ground.floor_gap(across, id) + size - float(gate.get("sink", 0.0)))
 
+static func way_well_name(direction: String) -> String:
+	return "Ascent" if direction == "up" else "Descent"
+
 func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var well := Node3D.new()
-	well.name = "Ascent" if direction == "up" else "Descent"
+	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	var anchor: Dictionary = anchors["exit:" + direction]
 	well.position = WayShape.point(anchor) + Vector3.UP * float(anchor.get(WayShape.FLOOR_RISE, 0.0))
@@ -670,7 +673,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	stairs.name = "Pieces"
 	stairs.position = -WayShape.exit_pivot(direction)
 	well.add_child(stairs)
-	stair_frames[direction] = stairs
+	if WayShape.drawn_room_end(anchor) or (anchor.has("ground_way") and not WayShape.arrow_only(anchor)):
+		stair_frames[direction] = stairs
 	well.visible = not hidden
 	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
 		return
@@ -721,6 +725,12 @@ static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: S
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
+
+func floor_drawn() -> bool:
+	if ground == null or not is_instance_valid(ground):
+		return false
+	var surface := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
+	return surface != null and surface.is_visible_in_tree()
 
 func cell() -> Vector3i:
 	if ground_facts.has_cell():

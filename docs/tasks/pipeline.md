@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 in flight).
+Counts: fixing 96, gate 27, package 0, baking 0, shots 109, live 0, user 23 (255 in flight).
 
-## fixing (98) — a worker is on it
+## fixing (96) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -61,7 +61,6 @@ Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 
 - [MAPEDIT.324](../../docs/tasks/backlog/mapedits/MAPEDIT.324.md) Chieftain's lodge (13764): an instance, not a miniature; bridge over… (open, P2) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.1000](../../docs/tasks/backlog/mapedits/MAPEDIT.1000.md) countless bones and skills, moaaar! (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1005](../../docs/tasks/backlog/mapedits/MAPEDIT.1005.md) this cave to the east could be a bit bigger (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1009](../../docs/tasks/backlog/mapedits/MAPEDIT.1009.md) one mnore time - why are there white boulders to the south? The cave… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1086](../../docs/tasks/backlog/mapedits/MAPEDIT.1086.md) instance (open, P2) — mapedit/pack-1119 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1105](../../docs/tasks/backlog/mapedits/MAPEDIT.1105.md) the bridge needs some landing into the room it goes in. Right now it… (open, P2) — mapedit/land-200-200-1201 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1106](../../docs/tasks/backlog/mapedits/MAPEDIT.1106.md) to previous ticket. landing to this room, It should be lifted a bit,… (open, P2) — mapedit/land-200-200-1201 — acceptance 2026-12-01: broken, see the record
@@ -81,7 +80,6 @@ Counts: fixing 98, gate 27, package 0, baking 0, shots 96, live 0, user 23 (244 
 - [MAPEDIT.1159](../../docs/tasks/backlog/mapedits/MAPEDIT.1159.md) room name say this is a peak, forested. I see none of this (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1162](../../docs/tasks/backlog/mapedits/MAPEDIT.1162.md) dense and nearly impassable undergrown. I see none (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1174](../../docs/tasks/backlog/mapedits/MAPEDIT.1174.md) west is actually a door, normal door, not rockslab (open, P2) — mapedit/simple-1127@a2a945f06 — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1187](../../docs/tasks/backlog/mapedits/MAPEDIT.1187.md) and west exit hier may as well be covered by the chapel side. Chapel… (open, P2) — mapedit/land-300-1201 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1242](../../docs/tasks/backlog/mapedits/MAPEDIT.1242.md) exit north has no walls, only an arch (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1247](../../docs/tasks/backlog/mapedits/MAPEDIT.1247.md) no walls in this room and also wall to the north with an opening and… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1250](../../docs/tasks/backlog/mapedits/MAPEDIT.1250.md) east is broken. No wall, ground missing (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
@@ -145,7 +143,7 @@ none
 
 none
 
-## shots (96) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (109) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -160,6 +158,7 @@ none
 - [FIX.920](../../docs/tasks/backlog/fixes/FIX.920.md) The bug-report window opens behind other dialogs (and tell and other… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.921](../../docs/tasks/backlog/fixes/FIX.921.md) Inventory does not work, or not when the character wears no equipment (needs-verification, P1) — no branch — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.921 (no pictures)
 - [FIX.960](../../docs/tasks/backlog/fixes/FIX.960.md) 13065 Below a Crumbling Tower: its way down to 13066 is planned off t… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.960 (no pictures)
+- [FIX.998](../../docs/tasks/backlog/fixes/FIX.998.md) 113197 (a camp of tents and a ruined shed): the room group is drawn a… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1001](../../docs/tasks/backlog/fixes/FIX.1001.md) GPU readbacks left after FIX.994: meshes made without a kept CPU copy… (needs-verification, P1) — fix/1001-no-readbacks — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1009](../../docs/tasks/backlog/fixes/FIX.1009.md) Fresh install: the game lets the player log in while the first shader… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1010](../../docs/tasks/backlog/fixes/FIX.1010.md) Music stutters while shaders compile, and still after loading (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -172,6 +171,10 @@ none
 - [FIX.1052](../../docs/tasks/backlog/fixes/FIX.1052.md) Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1053](../../docs/tasks/backlog/fixes/FIX.1053.md) Main red: smial_roofs_smoke: turf lids come out thatch, shingles or s… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)
 - [FIX.1054](../../docs/tasks/backlog/fixes/FIX.1054.md) Main red: upper_storey_town_smoke: surround at storey 1 and 22047's e… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1061](../../docs/tasks/backlog/fixes/FIX.1061.md) A hand-placed cave mouth's door leaf and cover stand at the side's mi… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1066](../../docs/tasks/backlog/fixes/FIX.1066.md) Treading water, the default body's head dips under the water's cleara… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1067](../../docs/tasks/backlog/fixes/FIX.1067.md) Holes' lids lost their place's stated roof (cut 14): Rivendell's whit… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1072](../../docs/tasks/backlog/fixes/FIX.1072.md) under_bridge_smoke red on main since pkg25: bridge 5012's linked way… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -201,6 +204,7 @@ none
 - [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (needs-verification, P1) — perf/64-input-output-delay — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.78](../../docs/tasks/backlog/perf/PERF.78.md) Cave shell: tasks read back from the piece store, and the largest tas… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.481](../../docs/tasks/backlog/features/FEAT.481.md) Transcript mode: a full-screen transcript over the room view, the HUD… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -233,15 +237,22 @@ none
 - [FIX.1048](../../docs/tasks/backlog/fixes/FIX.1048.md) A player's own '#bind Middle on mob' no longer works on a people row… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1049](../../docs/tasks/backlog/fixes/FIX.1049.md) Removing a worktree leaves its bake store and kept states behind (<st… (needs-verification, P2) — fix/1049-worktree-store — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1049 (no pictures)
 - [FIX.1056](../../docs/tasks/backlog/fixes/FIX.1056.md) ground_jobs_stress_smoke: no room of level 0 in the box round 4657 ha… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1068](../../docs/tasks/backlog/fixes/FIX.1068.md) The cave shell reads the way records it rewrote: a rerun of the step… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1073](../../docs/tasks/backlog/fixes/FIX.1073.md) Arrow ways up have no reach, but the ceiling and the hatch read it fo… (needs-verification, P2) — fix/1073-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1075](../../docs/tasks/backlog/fixes/FIX.1075.md) A failed gate record names its failed checks (needs-review, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1245](../../docs/tasks/backlog/mapedits/MAPEDIT.1245.md) this and room 1e flicker, but BELOW the pier. the pier is ok (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.42](../../docs/tasks/backlog/perf/PERF.42.md) every drawn mesh has levels of detail (HLOD study, package 3) (needs-verification, P2) — perf/42-levels-at-the-memo — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.59](../../docs/tasks/backlog/perf/PERF.59.md) Read-only map tests share one loaded world (a world product held for… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.61](../../docs/tasks/backlog/perf/PERF.61.md) A local change of the land requeues its own chunks (needs-verification, P2) — claude/heuristic-tu-f45c9c — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.988](../../docs/tasks/backlog/fixes/FIX.988.md) World files not byte-stable: ways.json.gz, side_ways.json.gz and room… (needs-verification, P3) — fix/988-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.989](../../docs/tasks/backlog/fixes/FIX.989.md) planes_faces.json ships per-tile timing and seconds fields: timings b… (needs-verification, P3) — fix/989-no-time-in-planes — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1006](../../docs/tasks/backlog/fixes/FIX.1006.md) Profile selector: the Role column says only "plays Idwar", repeating… (needs-verification, P3) — fix/1006-codex — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1046](../../docs/tasks/backlog/fixes/FIX.1046.md) get_meta(name, null) logs an error when the meta is missing (settle e… (needs-verification, P3) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game

@@ -42,6 +42,7 @@ import os
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 from bake.shared.common import PROJECT
+from bake.shared.gzip_io import gzip_writer
 
 NAME = "ways.json.gz"
 WALLS_FILE = "way_walls.json"
@@ -75,7 +76,7 @@ def write(path, doc):
     """The records written back as the stages left them (plain())."""
     plain(doc)
     tmp = path + ".tmp"
-    with gzip.open(tmp, "wt", encoding="utf-8") as handle:
+    with gzip_writer(tmp, "wt") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
     os.replace(tmp, path)
 

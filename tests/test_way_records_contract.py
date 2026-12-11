@@ -80,12 +80,9 @@ class OnePlacer(unittest.TestCase):
         self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
 
     def test_one_margin_each_and_no_python_copy_of_the_opening(self):
-        """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (WayShape.OPENING_MARGIN) and its plate one keep-in
-        margin (PlateRim.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
-        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)]
-                         + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
-        self.assertEqual(len(hits("src", ".gd", cut)), 2)
+        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
+        self.assertEqual(len(hits("src", ".gd", cut)), 1)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
 
@@ -190,6 +187,30 @@ class Records(unittest.TestCase):
         folder = self.folder(ends, {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
         with self.assertRaises(ValueError):
             way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+
+
+class StoredEnds(unittest.TestCase):
+    def stored(self):
+        world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
+        path = way_records.path_in(world)
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        return way_records.ends(way_records.read(path))
+
+    def test_every_drawn_end_carries_what_its_readers_need(self):
+        from bake.shared.grid import LEVEL_HEIGHT
+        missing = []
+        for k, direction, end in self.stored():
+            if end.get("ground") or end.get("arrow") or not end.get("way"):
+                continue
+            reach = end.get("reach")
+            if not isinstance(reach, (int, float)) or not 0.0 < reach <= 2.0 * LEVEL_HEIGHT or not end.get("foot_by"):
+                missing.append("%s %s (%s, placed by %s)" % (k, direction, end.get("way"), end.get("placed_by")))
+        self.assertEqual(missing, [], "a drawn end (WayHeights.drawn()) carries its reach and foot_by; arrows and ways over the ground carry none")
+
+    def test_a_linked_end_names_its_column(self):
+        lost = ["%s %s" % (k, d) for k, d, end in self.stored() if end.get("placed_by") == "linked" and not end.get("column")]
+        self.assertEqual(lost, [])
 
 
 if __name__ == "__main__":

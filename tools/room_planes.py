@@ -874,13 +874,13 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["miniature_levels"] = {"spaces": len(space_levels), "rooms": len(floors)}
     moved = np.array([planes[i][0] - rooms[i]["f"] for i in free]) if free else np.zeros(0)
     rep.update(rounds=rounds, cg=iters[-1] if iters else None, cg_iterations=sum(i for i, _ in iters), unmet=dict(unmet),
-               worst_unmet=sorted(worst, reverse=True)[:20], seconds=round(time.time() - t0, 1),
+               worst_unmet=sorted(worst, reverse=True)[:20],
                moved={"p50": round(float(np.percentile(np.abs(moved), 50)), 2) if len(moved) else 0,
                       "p99": round(float(np.percentile(np.abs(moved), 99)), 2) if len(moved) else 0,
                       "max": round(float(np.abs(moved).max()), 2) if len(moved) else 0})
     say("room planes: %d rounds, %d CG iterations (last residual %.1e), unmet %s, moved from the story's floors p50 %.2f p99 %.2f "
         "max %.2f, in %.0fs" % (rounds, rep["cg_iterations"], iters[-1][1] if iters else 0.0, dict(unmet), rep["moved"]["p50"],
-                                 rep["moved"]["p99"], rep["moved"]["max"], rep["seconds"]))
+                                 rep["moved"]["p99"], rep["moved"]["max"], time.time() - t0))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
     # the planes leave the solve on their grids (ADR 0260, bake/shared/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's

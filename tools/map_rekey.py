@@ -26,6 +26,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import keys, paths  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 ROOT = paths.ROOT
 KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|mm:\d+)(?![0-9a-zA-Z])')
@@ -80,9 +81,8 @@ def read_text(path):
 
 def write_text(path, text):
     if path.endswith(GZ_SUFFIXES):
-        with open(path, 'wb') as raw:
-            with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as handle:
-                handle.write(text.encode('utf-8'))
+        with gzip_writer(path, 'wt') as handle:
+            handle.write(text)
         return
     with open(path, 'w', encoding='utf-8', newline='') as handle:
         handle.write(text)

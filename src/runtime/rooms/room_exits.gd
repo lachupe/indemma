@@ -325,17 +325,19 @@ static func hidden_down(view: MapRoomView, catalogue: MapCatalogue, entry: Dicti
 	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, catalogue, direction)
 
 static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
-	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
+	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
+	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownWays.far_end(catalogue, view.id, "up", DiscoveryPolicy.of(catalogue))): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
 	if hidden and direction != "down": return
-	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
+	var border: bool = anchor.has("border")
+	var place: Dictionary = {} if border else WayMouth.cover(WayMouth.stamped(view, direction, anchor), direction)
+	if not border and place.is_empty(): return
 	var hatch := Node3D.new()
 	hatch.name = "Hatch_" + direction
 	view.add_child(hatch)
-	var place: Dictionary = WayShape.hatch(anchor, direction)
-	if anchor.has("border"):
+	if border:
 		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
@@ -364,7 +366,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty()))
+		var leaf := view.box(hatch, Vector3.ZERO, lid_size("", opening), lid_material(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty()))
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
@@ -409,12 +411,24 @@ const CARPET_SWING: float = PI - 0.12
 
 const LID_MADE: Dictionary = {"growth": "growth", "boulder": "rock", "coffin": "furniture", "altar": "furniture", "carpet": "cloth"}
 
+static func lid_size(lid_leaf: String, opening: Vector2) -> Vector3:
+	match str(LID_MADE.get(lid_leaf, "")):
+		"growth":
+			return Vector3(opening.x + 0.3, 0.55, opening.y + 0.3)
+		"rock":
+			return Vector3(opening.x + 0.3, 0.7, opening.y + 0.3)
+		"furniture":
+			return Vector3(opening.x + 0.2, 0.55 if lid_leaf == "coffin" else 0.8, opening.y + 0.2)
+		"cloth":
+			return Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
+	return Vector3(opening.x, 0.1, opening.y)
+
 static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, direction: String, center: Vector3, opening: Vector2) -> bool:
 	var lid_leaf: String = str(lid.get("leaf", ""))
 	var made: String = str(LID_MADE.get(lid_leaf, ""))
 	var mesh: Mesh = null
 	var turn := Basis()
-	var size := Vector3(opening.x + 0.3, 0.0, opening.y + 0.3)
+	var size: Vector3 = lid_size(lid_leaf, opening)
 	var material: Material = null
 	var swing: float = HATCH_SWING
 	var rng := RandomNumberGenerator.new()
@@ -424,7 +438,6 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 			return false
 		var pool: Array[String] = NatureKit.HEDGE_PLANTS if made == "growth" else NatureKit.BANK_ROCKS
 		mesh = NatureMeshes.mesh(pool[rng.randi() % pool.size()])
-		size.y = 0.55 if made == "growth" else 0.7
 		if mesh != null:
 			material = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
 	elif made == "furniture":
@@ -433,11 +446,9 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 			return false
 		mesh = NatureMeshes.mesh(piece)
 		turn = Basis(Vector3.UP, PI / 2.0) if piece == "coffin" else Basis()
-		size = Vector3(opening.x + 0.2, 0.55 if piece == "coffin" else 0.8, opening.y + 0.2)
 	elif made == "cloth":
 		var shape := ShapeLibrary.make_box(Vector3(1.0, 1.0, 1.0))
 		mesh = shape
-		size = Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
 		material = WayObject.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
 		if direction == "down":
 			swing = CARPET_SWING
@@ -470,7 +481,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if anchor.is_empty() or anchor.has("ground_way") or WayShape.arrow_only(anchor):
+	if not WayShape.drawn_room_end(anchor):
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()
