@@ -50,10 +50,6 @@ def _path(rel, work, out):
     return os.path.join(work if root == "work" else out, rest)
 
 
-def _store():
-    return Store(store_path())
-
-
 def _side(name):
     return os.path.join(os.path.dirname(os.path.abspath(store_path())), name)
 
@@ -76,9 +72,10 @@ def first_difference(name, a, b):
 
 def begin(map_path, work, out, readings=None):
     from bake.inputs import ingest
-    store = _store()
+    store = Store(store_path())
     try:
         with store.tx() as tx:
+            tx.drop_orphan_kinds()
             ingest.ingest(tx, map_path, readings)
             tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('bake_begin', ?)", (tx.seq,))
             seq = tx.seq
@@ -94,7 +91,7 @@ def begin(map_path, work, out, readings=None):
 def end(work, label=None):
     with open(os.path.join(work, ".store", "begin.json")) as f:
         seq = json.load(f)["seq"]
-    store = _store()
+    store = Store(store_path(), create=False)
     try:
         rows = store.db.execute("SELECT kind, by, old_hash IS NULL, new_hash IS NULL, COUNT(*) FROM journal WHERE seq>=? "
                                 "GROUP BY kind, by, old_hash IS NULL, new_hash IS NULL", (seq,)).fetchall()

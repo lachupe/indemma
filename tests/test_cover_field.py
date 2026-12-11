@@ -302,7 +302,7 @@ class TilesInTheStore(unittest.TestCase):
     def build(self, window, code="k"):
         from tests.step_codes import codes
         with codes({"cover_field": code}):
-            return cf.build(window, "cover_field.t", 1, self.lines.append, self.store)
+            return cf.build(window, "cover_field.world", 1, self.lines.append, self.store)
 
     def solved(self, window, code="k"):
         made = []

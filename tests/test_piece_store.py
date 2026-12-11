@@ -6,11 +6,15 @@ import os
 import sys
 import tempfile
 import unittest
+from contextlib import closing, redirect_stdout
+from io import StringIO
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import manifest, store as store_mod  # noqa: E402
+from bake import bake_store_driver  # noqa: E402
+from bake.inputs import ingest  # noqa: E402
 
 
 class Store(unittest.TestCase):
@@ -52,7 +56,7 @@ class Store(unittest.TestCase):
                 self.assertIsNone(caught.exception.owner)
             self.assertNotIn("undeclared", tx.kinds())
 
-    def test_reopening_drops_orphan_pieces_and_keeps_current_pieces(self):
+    def test_only_bake_begin_drops_orphans(self):
         with mock.patch.dict(manifest._PIECE_OWNERS, {"old_output": "people", "people": "previous_writer"}):
             with self.store.tx() as tx:
                 tx.put("old_output", "a", 1, "people")
@@ -63,21 +67,60 @@ class Store(unittest.TestCase):
                 tx.remove("old_output", "b", "people")
                 seq = tx.seq
         path = self.store.path
-        self.store.close()
-        self.store = store_mod.Store(path)
+        history = self.store.db.execute("SELECT COUNT(*) FROM journal").fetchone()[0]
+        for create in (False, True):
+            with self.subTest(create=create), closing(store_mod.Store(path, create=create)) as opened:
+                reader = opened.reader()
+                self.assertEqual(reader.get("old_output", "a"), 1)
+                self.assertIn(("old_output", "a"), reader.made("people", "a"))
+                self.assertEqual(opened.db.total_changes, 0)
+
+        with mock.patch.object(bake_store_driver, "store_path", return_value=path), \
+                mock.patch.object(ingest, "ingest") as ingest_map, redirect_stdout(StringIO()):
+            ingest_map.side_effect = ValueError("invalid map")
+            with self.assertRaisesRegex(ValueError, "invalid map"):
+                bake_store_driver.begin("map", self.tmp.name, "out")
+            self.assertEqual(self.store.reader().get("old_output", "a"), 1)
+            ingest_map.side_effect = None
+            for _ in range(2):
+                self.assertEqual(bake_store_driver.begin("map", self.tmp.name, "out"), 0)
         tx = self.store.reader()
         self.assertNotIn("old_output", tx.kinds())
         self.assertEqual(tx.all("people"), {"a": 3})
         self.assertEqual(tx.made("people", "a"), [("people", "a")])
         self.assertEqual(tx.seqs(["people"]), {"people": seq - 1})
-
-        self.store.close()
-        self.store = store_mod.Store(path)
-        self.assertEqual(self.store.db.total_changes, 0)
-        self.assertEqual(self.store.reader().all("people"), {"a": 3})
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM journal").fetchone()[0], history)
         with self.store.tx() as tx:
-            self.assertEqual(tx.seq, seq + 1)
+            self.assertEqual(tx.seq, seq + 3)
             self.assertTrue(tx.put("people", "a", 4, "people"))
+
+    def test_bake_begin_drops_retired_namespaces(self):
+        retired = {
+            "planes.retired.plane": "planes.retired",
+            "planes.retired.join.banks": "planes.retired.join.banks",
+            "planes.retired.join_sheet.sheet": "planes.retired.join_sheet",
+            "planes.retired.join_window.code": "planes.retired.join_window",
+            "paint.retired.tile": "paint.retired",
+            "cover_field.retired.code": "cover_field.retired",
+            "land.retired.trial-a.area": "land.retired.trial-a",
+            "solve_regions.retired.trial-b.window": "solve_regions.retired.trial-b",
+            "release_retired.run": "release_retired",
+        }
+        with mock.patch.dict(manifest._PIECE_OWNERS, retired), self.store.tx() as tx:
+            for kind, step in retired.items():
+                tx.put(kind, "key", "old", step)
+            tx.put("paint.world.tile", "key", "current", "paint.world")
+
+        with self.store.tx() as tx:
+            for kind, step in retired.items():
+                with self.subTest(kind=kind), self.assertRaises(store_mod.WrongOwner):
+                    tx.put(kind, "new", "stale", step)
+
+        with mock.patch.object(bake_store_driver, "store_path", return_value=self.store.path), \
+                mock.patch.object(ingest, "ingest"), redirect_stdout(StringIO()):
+            bake_store_driver.begin("map", self.tmp.name, "out")
+        self.assertEqual(self.store.reader().live_kinds(), ["paint.world.tile"])
+        self.assertTrue(set(self.store.reader().kinds()).isdisjoint(retired))
 
     def test_a_second_write_in_one_transaction(self):
         with self.assertRaises(store_mod.SecondWrite) as caught:

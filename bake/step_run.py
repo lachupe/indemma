@@ -21,21 +21,13 @@ import time
 
 from bake import recipe, release_resume
 from bake.shared import code_ran, manifest, paths, reads, step_keep, step_record, store
+from bake.shared.step_rows import release_kind as kind_of, release_step_name as step_name
 
 KEY = "run"
 MARKER = ".store/kept-%s"
 WHY = ".store/why-%s"
 LAUNCHER = ["-m", "bake.shared.step_record"]
 CODE_FILES = (".py", ".sh", ".gd")
-SUFFIX = ".run"
-
-
-def step_name(tag):
-    return "release_" + tag
-
-
-def kind_of(tag):
-    return step_name(tag) + SUFFIX
 
 
 def normalize(text, work):
@@ -258,7 +250,7 @@ def main(argv=None):
     cut = arguments.index("--")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("verb", choices=("run",))
-    parser.add_argument("--tag", required=True)
+    parser.add_argument("--tag", required=True, choices=tuple(recipe.RELEASE_STEPS))
     parser.add_argument("--work", required=True)
     parser.add_argument("--log", required=True)
     args = parser.parse_args(arguments[:cut])

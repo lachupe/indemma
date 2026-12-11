@@ -27,8 +27,6 @@ from typing import NamedTuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.join(PROJECT, "tools")
-# Where the bake's modules are found, as on sys.path: its commands in tools/ (world_bake.py ...) and the package
-# `bake` in the project. A module's name in a code key is its path under the root it was found in (world_bake.py, bake/land/story.py).
 ROOTS = (TOOLS, PROJECT)
 VERSION = b"bake-manifest 2"
 SCHEMA = 1
@@ -51,8 +49,6 @@ GODOT_CODE = {
     "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
                   "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
                   "bake/shared/fineio.py"),
-    # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
-    # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
 }
@@ -127,22 +123,24 @@ PIECE_KINDS = {
     "side_bank": ("side_bank",),
     "layout": ("baked_layout", "baked_ground", "baked_room", "baked_space", "baked_export"),
     "verify": ("verify_verdict",),
+    "verify.sheet": ("verify.sheet.window", "verify.sheet.code"),
+    **{step_rows.release_step_name(tag): (step_rows.release_kind(tag),)
+       for tag, step in step_rows.RELEASE_STEPS.items() if not step.always},
 }
 
 _TILE_RECORDS = r"(?:room|ledge|ctx|tile|tile_in|order|code)"
-_LAND_PASS = r"[^.]+\.(?:real|trial-a|trial-b)"
-RELEASE_RECEIPT_TAGS = ("2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f")
+_TILE_STAGE = "(?:" + "|".join(map(re.escape, step_rows.TILE_STAGES)) + ")"
+_LAND_PASS = "(?:" + "|".join(map(re.escape, step_rows.LAND_PASSES)) + ")"
 PIECE_PATTERNS = tuple(map(re.compile, (
-    rf"(?P<step>land\.{_LAND_PASS})\.(?:area|code)",
-    rf"(?P<step>solve_regions\.{_LAND_PASS})\.(?:window|code)",
-    rf"(?P<step>(?:paint|cover_field)\.[^.]+|far_levels|far_packed|land_inputs)\.{_TILE_RECORDS}",
-    rf"(?P<step>planes\.[^.]+)\.(?:{_TILE_RECORDS}|plane)",
-    r"(?P<step>planes\.[^.]+\.(?:join\.(?:banks|ways|mouths|decks_banks)|room_planes\.solve))(?:\.code)?",
-    r"(?P<step>planes\.[^.]+\.join_sheet)\.(?:sheet|code)",
-    r"(?P<step>planes\.[^.]+\.join_window)\.(?:window|code)",
+    rf"(?P<step>land\.{_TILE_STAGE}\.{_LAND_PASS})\.(?:area|code)",
+    rf"(?P<step>solve_regions\.{_TILE_STAGE}\.{_LAND_PASS})\.(?:window|code)",
+    rf"(?P<step>(?:paint|cover_field)\.{_TILE_STAGE}|far_levels|far_packed|land_inputs)\.{_TILE_RECORDS}",
+    rf"(?P<step>planes\.{_TILE_STAGE})\.(?:{_TILE_RECORDS}|plane)",
+    rf"(?P<step>planes\.{_TILE_STAGE}\.(?:join\.(?:banks|ways|mouths|decks_banks)|room_planes\.solve))(?:\.code)?",
+    rf"(?P<step>planes\.{_TILE_STAGE}\.join_sheet)\.(?:sheet|code)",
+    rf"(?P<step>planes\.{_TILE_STAGE}\.join_window)\.(?:window|code)",
     r"(?P<step>(?:frame_land|frame_storeys|side_census)_view):(?:in|common)",
     r"(?P<step>frame_land|frame_storeys|side_census):out",
-    rf"(?P<step>release_(?:{'|'.join(RELEASE_RECEIPT_TAGS)}))\.run",
 )))
 
 
@@ -258,7 +256,6 @@ def _row_code(row, root, project):
     return key(parts)
 
 
-# The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
 KNOBS = (
     "BAKE_STOP_AFTER", "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
     "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
@@ -267,87 +264,75 @@ KNOBS = (
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
 )
-# The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
-# kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
-# made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
              "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE")
 
-# name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
 OUTPUTS = {
     "classes.bin": ("world", True),
     "cuts.bin": ("world", True),
     "faces.bin": ("world", True),
-    "cover.bin": ("world", True),               # the land cover map (bake/surface/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
-    "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
-    "cover.bin": ("world", True),               # the land cover map (bake/surface/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
-    "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
+    "cover.bin": ("world", True),
+    "cover.json": ("world", False),
+    "cover.bin": ("world", True),
+    "cover.json": ("world", False),
     "ground_field.bin": ("world", True),
     "far_levels.0.bin": ("world", True),
     "land_inputs.bin": ("world", True),
     "far_levels.1.bin": ("world", True),
     "far_levels.2.bin": ("world", True),
     "far_levels.3.bin": ("world", True),
-    "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
-                                                # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
+    "found_land.json": ("world", True),
     "layout.var": ("world", True),
     "room_rows.bin": ("world", True),
     "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),
-    "height_fine.bin": ("world", True),         # a file of the world pack since the world branch (store_check.py, FIX.327)
+    "height_fine.bin": ("world", True),
     "heights.json": ("world", True),
     "ledges.json": ("world", True),
     "front_stairs.json": ("git", True),
     "rooms.json.gz": ("world", True),
-    "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/ways/way_records.py); WayRecords
+    "ways.json.gz": ("world", True),
     "paint.bin": ("world", True),
-    "paint_classes.bin": ("world", False),      # the planes stage's and the crags' own (rock footprints, gravel bars); the game reads the cover
-                                                # map instead (FEAT.290: no reader in src/, tests/test_cover_forbid.py); its removal: FEAT.290's follow-up
+    "paint_classes.bin": ("world", False),
     "paint_ways.bin": ("world", True),
     "planes_faces.json": ("world", False),
     "sea_mask.bin": ("world", True),
     "land_cells.bin": ("world", True),
     "side_banks.json": ("world", True),
-    "far_rivers.bin": ("bake", False),           # the far rivers' own blue for the planes tiles (bake/arda_rivers.far_blue(), FIX.372)
+    "far_rivers.bin": ("bake", False),
     "sea_mask.json": ("world", True),
     "side_probes.json": ("world", False),
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
-    "shell_rooms.json": ("bake", False),         # the rooms and frames the cave shell bakes (bake/cave_shell/shell_members.py, release step 6c): the frames' land reads them (bake/side_pieces/frame_land.py)
-    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/inputs/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
+    "shell_rooms.json": ("bake", False),
+    "hand_receipts.json": ("bake", False),
     "water.bin": ("world", True),
     "water.json": ("world", True),
-    "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()
-    "side_kinds.json": ("bake", False),         # the planes stage's side-kinds table on this bake's land (BAKE.12): its sha is the record; not in
-                                                # the store's pack, not committed (tools/side_kinds.py regenerates it for a census)
-    "corridors.bin": ("bake", False),           # check-only (BAKE.20 item 2): shape_checks / word_cliffs / planes read it in the bake's folder; no client or
-    "rock.bin": ("bake", False),                # shipped reader. Written by the one flush as before, kept in the bake's folder, not in the store's pack
+    "water_sheet.bin": ("world", True),
+    "side_kinds.json": ("bake", False),
+    "corridors.bin": ("bake", False),
+    "rock.bin": ("bake", False),
     "world.json": ("git", True),
     "massifs.json": ("git", True),
-    "sites.json": ("git", False),               # the site per space (bake/planes/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
-                                                # start of the planes stage from the edge table the bake read; the land and side steps will read it
-    "people.json": ("git", True),               # which people built each room (O1 place.people, ADR 0231; bake/people/transform_people.py's export, ADR 0256): by the
-                                                # release's people step before any Godot step (--people), held and copied here by the world bake;
-                                                # read by bake/inputs/folk.py people_of() and the game's PlacePeople
-    "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
-    "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/rooms/room_floors.py, B9 FIX.444): read by RoomFloors
-    "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/planes/mouth_land.py, FEAT.224):
-                                                # its own file, not the edge table's (one writer a file); read by CaveMouth.seat_of()
-    "landform_groups.json": ("world", True),    # land_compile's objects (FEAT.226), compiled at the bake's start (world_bake.py land_objects()):
-    "room_land.json.gz": ("world", True),       # bake/land/landform_field.py reads them (the solve's hills, the sides' hill land); in the world pack, read by the room record and card
-    "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_plan/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
-    "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_pieces/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
-    "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_pieces/side_land.py, P1.8): their treads' stones go into side_pieces.bin
-    "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
-    "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
-    "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
-    "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_pieces/side_frames.py ways_doc(), FIX.833): the
-                                                # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
-    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
-    "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
-    "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
+    "sites.json": ("git", False),
+    "people.json": ("git", True),
+    "play_zones.json": ("git", True),
+    "room_floors.json": ("git", True),
+    "mouth_seats.json": ("git", True),
+    "landform_groups.json": ("world", True),
+    "room_land.json.gz": ("world", True),
+    "masses.json": ("bake", False),
+    "sides.json": ("bake", False),
+    "side_land.json": ("bake", False),
+    "cave_shell.bin": ("world", True),
+    "play_zones_cave.json": ("bake", False),
+    "side_pieces.bin": ("world", True),
+    "side_ways.json.gz": ("world", False),
+    "ground_owners.json.gz": ("world", False),
+    "frame_land.bin": ("world", True),
+    "edges.json.gz": ("git", True),
     "steps.json": ("git", True),
     "manifest.json": ("git", False),
 }
@@ -356,10 +341,8 @@ from bake.shared import godot_variant  # noqa: E402
 for _name in godot_variant.TWINNED:
     OUTPUTS[godot_variant.twin_name(_name)] = ("world", True)
     OUTPUTS[_name] = (OUTPUTS[_name][0], False)
-# The outputs only the bake's own checks read, never the client: kept "bake", so never in the store's world pack (tests/test_bake_manifest.py).
 CHECK_ONLY = frozenset({"corridors.bin", "rock.bin", "far_rivers.bin"})
 RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays/readings_sides.json")
-# Files of the world pack that another tool writes into data/world (not the bake): tools/reading_targets.py.
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
 
@@ -390,12 +373,9 @@ def pack_files(pack):
     return tuple(sorted(names))
 
 
-# =============================================================================================================================
-# The code
-# =============================================================================================================================
-_PARSED_SOURCE: dict = {}   # (package, source bytes) -> ([module names], normalised source): the same source in a copied tree (FIX.814)
-_PARSED: dict = {}          # (root, path) -> ((mtime_ns, size), [module names], normalised source)
-_KEYS: dict = {}            # (root, entries) -> (signature, key)
+_PARSED_SOURCE: dict = {}
+_PARSED: dict = {}
+_KEYS: dict = {}
 
 
 def _roots(root):
@@ -488,7 +468,7 @@ def code_files(*entries, root=ROOTS, stop=()):
         seen[path] = True
         parent = name.rpartition(".")[0]
         if parent:
-            stack.append(parent)                   # a package's __init__ runs before its module
+            stack.append(parent)
         stack += _parse(path, root)[0]
     return sorted(seen)
 
@@ -513,7 +493,7 @@ GODOT_PROJECT = "project.godot"
 _GD_CLASS = re.compile(r"^\s*class_name\s+(\w+)", re.M)
 
 
-_GD_STRIPPED: dict = {}     # (text, strings) -> stripped text: gd_files() reads the same scripts for every Godot step (FIX.814)
+_GD_STRIPPED: dict = {}
 
 
 def _gd_strip(text, strings):
@@ -655,7 +635,7 @@ def source_bytes(path, root=ROOTS):
         return handle.read()
 
 
-KERNEL_SOURCES = (".c", ".cpp", ".h")  # what native.py compiles, in every code key that holds native.py
+KERNEL_SOURCES = (".c", ".cpp", ".h")
 
 
 def kernels(files):
@@ -809,9 +789,6 @@ def code_file_sums():
     return out
 
 
-# =============================================================================================================================
-# Keys, inputs, knobs
-# =============================================================================================================================
 def key(parts):
     """The sha256 of a named slice: {name: str | bytes | json-able}, by name."""
     digest = hashlib.sha256(VERSION)
@@ -919,21 +896,3 @@ def tree_sums(path):
 def knobs(environ=None):
     """{name: value} of the KNOBS set in the environment that can change what a bake makes (not RUN_KNOBS)."""
     return {k: v for k, v in common.knobs(KNOBS, environ).items() if k not in RUN_KNOBS}
-
-
-# =============================================================================================================================
-# The record, the freshness, the gate's kind
-# =============================================================================================================================
-
-
-
-
-
-
-
-
-
-
-
-
-

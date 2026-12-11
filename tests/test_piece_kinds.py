@@ -3,6 +3,8 @@ import inspect
 import sys
 import textwrap
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -21,6 +23,7 @@ from bake.land_inputs import land_inputs
 from bake.layout import baked_layout, transform_layout
 from bake.layout_rooms import transform_layout_rooms
 from bake.mountain import field
+from bake.paint import paint_stage
 from bake.people import transform_people
 from bake.planes import join_pieces, planes_keep
 from bake.rooms import transform_rooms
@@ -31,6 +34,8 @@ from bake.tools import verify
 from bake.water import water_bake, water_pieces, water_verdict
 
 import planes_join
+import planes_faces_stage
+import world_bake
 
 
 def syntax(source):
@@ -181,12 +186,41 @@ class WriterKinds(unittest.TestCase):
                     self.assert_owner(owner, {call.args[0] for call in writer.put.call_args_list} | {code_ran.kind_of(owner)})
 
     def test_release_receipts_and_code_records(self):
-        tags = {tag for tag, step in recipe.RELEASE_STEPS.items() if not step.always}
-        self.assertEqual(set(manifest.RELEASE_RECEIPT_TAGS), tags)
-        for tag in tags:
-            self.assert_owner(step_run.step_name(tag), {step_run.kind_of(tag)})
+        for tag, step in recipe.RELEASE_STEPS.items():
+            with self.subTest(tag=tag):
+                self.assertEqual(manifest.piece_owner(step_run.kind_of(tag)), None if step.always else step_run.step_name(tag))
         for step in (*manifest.STEP_CODE, *manifest.TOOL_CODE):
             self.assert_owner(step, {code_ran.kind_of(step)})
+
+
+class NamespaceArguments(unittest.TestCase):
+    def test_release_recipe_names_are_accepted_by_the_writers(self):
+        for tier in ("release-land", "release-world"):
+            with self.subTest(tier=tier):
+                command = recipe.command(tier, "map", "out", settle="settle", census="census", ledges="ledges", snapshot_run="fixture")
+                args = world_bake.argument_parser().parse_args(command[2:])
+                with mock.patch.object(planes_faces_stage, "run", return_value={"failed": []}) as planes:
+                    planes_faces_stage.main(["out", "--inputs", "inputs", "--map", "map", *tile_keep.planes_flags(args)])
+                self.assertEqual(planes.call_args.kwargs["keep"], tile_keep.planes_keep_of(args))
+                paint_step = "paint." + args.tile_pieces
+                with mock.patch.object(paint_stage, "run") as paint:
+                    paint_stage.main(["out", "--inputs", "inputs", "--tiles-store", paint_step])
+                self.assertEqual(paint.call_args.kwargs["store_step"], paint_step)
+
+    def test_undeclared_names_are_refused_during_argument_parsing(self):
+        planes_args = ["out", "--inputs", "inputs", "--map", "map"]
+        jobs = (
+            (world_bake.main, ["--tile-pieces", "review.v2"]),
+            (planes_faces_stage.main, [*planes_args, "--tiles-store", "planes.review.v2"]),
+            (planes_faces_stage.main, [*planes_args, "--tiles-store", "planes.world", "--tiles-store-base", "planes.retired"]),
+            (paint_stage.main, ["out", "--inputs", "inputs", "--tiles-store", "paint.review.v2"]),
+            (step_run.main, ["run", "--tag", "retired", "--work", "work", "--log", "log", "--", "command"]),
+        )
+        for main, args in jobs:
+            with self.subTest(args=args), redirect_stderr(StringIO()) as errors, self.assertRaises(SystemExit) as caught:
+                main(args)
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn("invalid choice", errors.getvalue())
 
 
 if __name__ == "__main__":

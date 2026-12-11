@@ -21,9 +21,8 @@ from tests import scratch_tree  # noqa: E402
 from bake.shared import manifest, paths, store as store_mod  # noqa: E402
 
 A = '''import sys
-from unittest.mock import patch
 
-from bake.shared import manifest, store
+from bake.shared import store
 
 
 def make(text):
@@ -31,13 +30,12 @@ def make(text):
 
 
 def main():
-    source, out, data, tags = sys.argv[1:5]
+    source, out, data = sys.argv[1:4]
     with open(source) as handle:
         text = handle.read()
     with open(out, "w") as handle:
         handle.write(make(text))
-    with patch.dict(manifest._PIECE_OWNERS, {"release_" + tag + ".run": "release_" + tag for tag in tags.split(",")}):
-        handle = store.Store(data)
+    handle = store.Store(data)
     with handle.tx() as tx:
         tx.put("people", "k", {"text": text}, "people")
     handle.close()
@@ -169,8 +167,7 @@ class Release(unittest.TestCase):
     def commands(self, work):
         data = paths.bake_store()
         inputs = os.path.join(work, "inputs")
-        kept_tags = ",".join(tag for tag, code in recipe.RELEASE_STEPS.items() if not code.always)
-        return {"a": [sys.executable, "-m", self.modules["a"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "a.txt"), data, kept_tags],
+        return {"a": [sys.executable, "-m", self.modules["a"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "a.txt"), data],
                 "b": [sys.executable, "-m", self.modules["b"], os.path.join(inputs, "a.txt"), os.path.join(inputs, "b.txt")],
                 "c": [sys.executable, "-m", self.modules["c"], os.path.join(self.data, "e.txt"), os.path.join(inputs, "c.txt"), data]}
 

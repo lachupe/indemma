@@ -17,7 +17,7 @@ from bake.shared.tile_pieces import TileRecords, digest_of, window_digest  # noq
 from tests.step_codes import codes  # noqa: E402
 
 TILES = ["a", "b", "c"]
-RECT = {"a": (0, 9, 0, 9), "b": (10, 19, 0, 9), "c": (20, 29, 0, 9)}       # a tile's rectangle (i0, i1, j0, j1)
+RECT = {"a": (0, 9, 0, 9), "b": (10, 19, 0, 9), "c": (20, 29, 0, 9)}
 
 
 def meets(rects):
@@ -35,7 +35,7 @@ class Records(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def run_once(self, step="planes.s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
+    def run_once(self, step="planes.land", code="k", base=None, rooms=None, ctx=None, tile_in=None):
         with codes({step: code}):
             rec = TileRecords(step, base=base, store=self.store)
         rooms = self.rooms if rooms is None else rooms
@@ -73,23 +73,22 @@ class Records(unittest.TestCase):
         self.assertEqual(dirty, set())
         self.assertEqual(replayed["a"], b"out-a")
         self.assertEqual(self.store.db.execute("SELECT by FROM piece WHERE kind='planes.world.tile' AND key='a'").fetchone()[0], "planes.world")
-        # another code key in the base: every tile solved
-        self.assertEqual(self.run_once(step="planes.world2", base="planes.land", code="k9")[0], set(TILES))
+        self.assertEqual(self.run_once(step="planes.world", base="planes.land", code="k9")[0], set(TILES))
 
     def test_live_parts_checked_where_solved(self):
         self.run_once()
-        with codes({"planes.s": "k"}):
-            rec = TileRecords("planes.s", store=self.store)
+        with codes({"planes.land": "k"}):
+            rec = TileRecords("planes.land", store=self.store)
         rec.plan(TILES, rooms=self.rooms, ctx={"box": "1"}, tile_in=self.tile_in, meets=meets)
         self.assertTrue(rec.replay_ok("a", {"w.land": digest_of("a")}))
         self.assertFalse(rec.replay_ok("a", {"w.land": "other"}))
 
     def test_one_owner_a_kind(self):
-        self.run_once(step="planes.s")
-        with codes({"planes.t": "k"}):
-            rec = TileRecords("planes.t", store=self.store)
+        self.run_once(step="planes.land")
+        with codes({"planes.world": "k"}):
+            rec = TileRecords("planes.world", store=self.store)
         with self.assertRaises(WrongOwner):
-            rec.d.put("planes.s.tile", "a", b"x")
+            rec.d.put("planes.land.tile", "a", b"x")
 
 
 class Digests(unittest.TestCase):

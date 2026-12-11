@@ -79,17 +79,17 @@ class JoinPiecesTest(unittest.TestCase):
 
     def test_base_read_only_under_the_same_code(self):
         store = Store(self.path)
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+        with codes({"planes.land": "c1", "planes.world": "c1"}):
             p = join_pieces.Patches("planes.land.join", "banks", store=store)
         p.put("k", b"d" * join_pieces.DIGEST, {"v": 1})
         p.done()
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+        with codes({"planes.land": "c1", "planes.world": "c1"}):
             q = join_pieces.Patches("planes.world.join", "banks", base="planes.land.join", store=store)
         self.assertEqual(q.get("k", b"d" * join_pieces.DIGEST), {"v": 1})
         self.assertIsNone(q.get("k", b"e" * join_pieces.DIGEST))
         q.done()
-        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
-            r = join_pieces.Patches("planes.world2.join", "banks", base="planes.land.join", store=store)
+        with codes({"planes.land": "c1", "planes.world": "c2"}):
+            r = join_pieces.Patches("planes.world.join", "banks", base="planes.land.join", store=store)
         self.assertIsNone(r.get("k", b"d" * join_pieces.DIGEST))
         r.done()
         store.close()

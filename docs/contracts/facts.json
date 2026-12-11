@@ -7861,13 +7861,15 @@
   },
   {
    "id": "bake.piece_kind_owner",
-   "sees": "which step owns a piece kind, including kinds derived from a step or pass name. Only that step may write or remove pieces of the kind. A writable store open drops undeclared kinds and their outputs index entries",
+   "sees": "which step owns a piece kind, including kinds derived from a step or pass name. Only that step may write or remove pieces of the kind. Bake begin drops undeclared kinds and their outputs index entries",
    "stage": "piece store",
    "owner": "bake/shared/manifest.py:piece_owner",
    "record": "",
    "readers": [
     "bake/shared/store.py:require_owner",
-    "bake/shared/store.py:_drop_orphans",
+    "bake/shared/store.py:drop_orphan_kinds",
+    "bake/bake_store_driver.py:begin",
+    "bake/shared/tile_keep.py:store_steps",
     "bake/inputs/transform.py:run"
    ],
    "mirrors": [],
@@ -7882,13 +7884,24 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.990"
+    },
+    {
+     "pattern": "\\.drop_orphan_kinds\\(",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/bake_store_driver.py"
+     ],
+     "known": []
     }
    ],
    "guards": [
     "tests/test_piece_store.py",
     "tests/test_piece_kinds.py"
    ],
-   "drawn_check": "tests/test_piece_store.py (a writable scratch store drops orphan pieces and their outputs index entries while retaining owned pieces across reopens)",
+   "drawn_check": "tests/test_piece_store.py (bake begin drops orphan pieces and their outputs index entries while store opens preserve them)",
    "ticket": "FIX.990",
    "state": "settled"
   },

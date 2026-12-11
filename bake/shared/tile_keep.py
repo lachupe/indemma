@@ -7,15 +7,20 @@ file's hash. Both release stages pass the flag (bake/recipe.py); without it (the
 the release's kept states (the stamp, the surface before the notch, the constraints) are read back from paths.bake_keep()
 (resume_of()). docs/current/bake-pipeline.md, "Steps start clean", says why a read back is no warm start.
 """
-from bake.shared import paths
+from bake.shared import manifest, paths
+from bake.shared.step_rows import TILE_STAGES
 
 
 def add_arguments(parser):
     """world_bake.py's flag of the tiled steps' pieces."""
-    parser.add_argument("--tile-pieces", default=None, metavar="STAGE", help="FEAT.517: the tiled steps as pieces of the bake store "
+    parser.add_argument("--tile-pieces", choices=TILE_STAGES, help="FEAT.517: the tiled steps as pieces of the bake store "
                         "(bake/shared/store.py store_path()): the surface's tiles (stage land), the planes and paint tiles (steps planes.STAGE, "
-                        "paint.STAGE; world reads planes.land's where it has none), the side pieces' keys; "
-                        "STAGE land or world (bake/recipe.py, both release stages)")
+                        "paint.STAGE; world reads planes.land's where it has none), and the side pieces' keys")
+
+
+def store_steps(family):
+    steps = (f"{family}.{stage}" for stage in TILE_STAGES)
+    return tuple(step for step in steps if manifest.piece_owner(f"{step}.tile") == step)
 
 
 def tile_keep_of(args):

@@ -12,8 +12,8 @@ change by hash (D9: hashes, not values; never pruned in this slice); `made` the 
 Where it lives: store_path() (bake/shared/paths.py bake_store(), D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
 with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
 
-The guard (FEAT.517, FIX.990): a put or removal requires the kind's owner in the step manifest. A writable open drops kinds no
-current step declares. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
+The guard (FEAT.517, FIX.990): a put or removal requires the kind's owner in the step manifest. The bake driver drops
+undeclared kinds at begin. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
 (both writers named); with the same bytes it is counted in `Tx.twice` (waste, not a fault). The transaction then rolls back.
 `put_bytes` stores raw bytes (a binary tile, a span of a file) under the same hash, seq and journal, without canon().
 """
@@ -257,6 +257,14 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def drop_orphan_kinds(self):
+        if not self.seq or not self.db.in_transaction:
+            raise RuntimeError("Orphan cleanup requires a write transaction")
+        kinds = self.db.execute("SELECT kind FROM piece UNION SELECT kind FROM made")
+        orphans = [(kind,) for (kind,) in kinds if manifest.piece_owner(kind) is None]
+        self.db.executemany("DELETE FROM made WHERE kind=?", orphans)
+        self.db.executemany("DELETE FROM piece WHERE kind=?", orphans)
+
     def get(self, kind, key):
         _note("r", kind)
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
@@ -389,19 +397,9 @@ class Store:
             self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SCHEMA)
-            self._drop_orphans()
         except BaseException:
             self.close()
             raise
-
-    def _drop_orphans(self):
-        orphans = [(kind,) for (kind,) in self.db.execute("SELECT DISTINCT kind FROM piece")
-                   if manifest.piece_owner(kind) is None]
-        if orphans:
-            self.db.execute("BEGIN IMMEDIATE")
-            with self.db:
-                self.db.executemany("DELETE FROM made WHERE kind=?", orphans)
-                self.db.executemany("DELETE FROM piece WHERE kind=?", orphans)
 
     def close(self):
         self.db.close()

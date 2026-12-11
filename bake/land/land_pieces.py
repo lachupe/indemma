@@ -19,6 +19,8 @@ import sys
 import numpy as np
 import PIL
 
+from bake.shared.step_rows import FIRST_TRIAL_PASS, LATER_TRIAL_PASS, REAL_PASS
+
 
 def libraries():
     return {"python": "%d.%d" % tuple(sys.version_info[:2]), "numpy": np.__version__, "pillow": PIL.__version__}
@@ -28,8 +30,8 @@ def pass_of(args):
     """Which pass of a bake this is: `real`, or the story's trial pass without (`trial-a`) or with (`trial-b`) the shifts of one before.
     Every step that runs once a pass names its pieces by it (step_of() here, solve_regions.step_of())."""
     if getattr(args, "story_shifts_only", False):
-        return "trial-b" if getattr(args, "story_shifts", None) else "trial-a"
-    return "real"
+        return LATER_TRIAL_PASS if getattr(args, "story_shifts", None) else FIRST_TRIAL_PASS
+    return REAL_PASS
 
 
 def step_of(args):

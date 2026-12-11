@@ -27,54 +27,16 @@ import argparse
 import os
 import shlex
 import sys
-from typing import NamedTuple
+
+if not __package__:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake.shared.step_rows import Code as Code, RELEASE_STEPS as RELEASE_STEPS, TILE_STAGES  # noqa: E402
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
-TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
+TIERS = tuple("release-" + stage for stage in TILE_STAGES) + ("baseline-fast", "baseline-full", "quick")
 STORY_PASSES = "3"
-
-
-class Code(NamedTuple):
-    python: tuple = ()
-    godot: tuple = ()
-    files: tuple = ()
-    rows: tuple = ()
-    entry: str = ""
-    always: str = ""
-
-
-GODOT_RUN = "run.sh"
-FOUND = ("tools/found.gd", "bake/steps/found_tool.gd")
-WAYS = ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd")
-FOUND_WRITES = "writes the found layer under data/, which has one writer"
-RELEASE_STEPS = {
-    "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
-    "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
-    "2": Code(python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts"),
-    "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people"),
-    "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms"),
-    "3": Code(python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges"),
-    "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms"),
-    "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
-    "5": Code(python=("world_bake",), entry="world_bake"),
-    "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
-    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
-    "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
-    "6m": Code(always="a move of one file: nothing to keep"),
-    "7": Code(python=("world_bake",), entry="world_bake"),
-    "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),
-    "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout"),
-    "8o": Code(python=("bake.ground_owners.ground_owners",), entry="bake.ground_owners.ground_owners"),
-    "8i": Code(rows=("land_inputs",), entry="bake.land_inputs.land_inputs"),
-    "8x": Code(python=("bake.layout.transform_layout",), entry="bake.layout.transform_layout"),
-    "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels"),
-    "9": Code(python=("world_bake",), always="the manifest of the placed release, the sums of its files: cheap"),
-    "10": Code(python=("bake.tools.verify",), always="the verify stamp is the proof of this release, written by this run"),
-    "11": Code(python=("bake.place",), always="writes data/world, outside the release"),
-    "12": Code(files=("tools/store.sh",), always="pushes to the store, outside the release"),
-}
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
@@ -102,7 +64,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--planes-faces=all", "--arda", arda]
     if readings:
         argv += ["--readings", readings]
-    argv += ["--tile-pieces", "land" if tier == "release-land" else "world"]
+    argv += ["--tile-pieces", tier.removeprefix("release-")]
     if tier == "release-land":
         return argv + ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
     argv += ["--ledges", ledges]

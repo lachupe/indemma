@@ -13,9 +13,11 @@ so the store could not detect orphan kinds. The edge transformer tracked individ
 
 ## Decision
 
-Each step's output kinds are declared in the step manifest, with patterns for kinds derived at runtime. The store uses that
-declaration to guard writes and removals. A writable open drops every undeclared kind and its entries in the outputs index.
-The journal keeps its history. A read-only open leaves the store intact.
+Each step's output kinds are declared in the step manifest. The tiled and land-pass families use the stage and pass names
+shared with the world driver. The release receipt kinds follow the recipe's steps that keep results. The command-line
+parsers validate stage and store names before starting a job. The store uses the manifest to guard writes and removals.
+The bake driver's `begin()` drops undeclared kinds and their outputs index entries in the ingest transaction. The
+journal keeps its history. Opening the store leaves the pieces intact on both read-only and writable connections.
 
 This refines [ADR 0256](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and
 [ADR 0314](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md).

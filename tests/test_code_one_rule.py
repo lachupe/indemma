@@ -170,26 +170,26 @@ class BaseCopy(FixtureStep):
         return got
 
     def test_a_solver_edit_resolves_stage_one_and_stage_two_does_not_lay_the_old_solve(self):
-        with codes({"planes.stage1.room_planes.solve": "", "planes.stage2.room_planes.solve": ""}):
-            self.assertEqual((self.solve("planes.stage1"), self.solve("planes.stage2", "planes.stage1")), ("kk", "kk"))
+        with codes({"planes.land.room_planes.solve": "", "planes.world.room_planes.solve": ""}):
+            self.assertEqual((self.solve("planes.land"), self.solve("planes.world", "planes.land")), ("kk", "kk"))
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
             importlib.reload(self.a)
-            self.assertEqual(self.solve("planes.stage1"), "kkk")
-            self.assertEqual(self.solve("planes.stage2", "planes.stage1"), "kkk")
+            self.assertEqual(self.solve("planes.land"), "kkk")
+            self.assertEqual(self.solve("planes.world", "planes.land"), "kkk")
 
     def test_tiles_taken_from_the_base_step_bring_its_code(self):
         from bake.shared import tile_pieces
-        with codes({"planes.stage1": "", "planes.stage2": ""}):
-            first = tile_pieces.TileRecords("planes.stage1", store=self.store)
+        with codes({"planes.land": "", "planes.world": ""}):
+            first = tile_pieces.TileRecords("planes.land", store=self.store)
             self.a.make("k")
             first.d.done()
             first.d.close()
-            second = tile_pieces.TileRecords("planes.stage2", base="planes.stage1", store=self.store)
-            self.assertEqual(second.source, "planes.stage1")
+            second = tile_pieces.TileRecords("planes.world", base="planes.land", store=self.store)
+            self.assertEqual(second.source, "planes.land")
             second.d.done()
             second.d.close()
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
-            self.assertIsNone(tile_pieces.TileRecords("planes.stage2", base="planes.stage1", store=self.store).source)
+            self.assertIsNone(tile_pieces.TileRecords("planes.world", base="planes.land", store=self.store).source)
 
 
 class CacheHit(unittest.TestCase):
