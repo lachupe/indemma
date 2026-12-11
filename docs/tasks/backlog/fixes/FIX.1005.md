@@ -1,15 +1,12 @@
 ---
 id: "FIX.1005"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0118e3c27ad8 2026-12-08"
-stage: "shots"
-branch: "fix/1005-white-walls"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1005 — Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the near floor is dark; dungeon objects to remove
@@ -69,3 +66,10 @@ model's relief).
 Rule tests in tests/kit_load_smoke.gd: a side kit wall asked for while its file is read is drawn in its file's stone
 once the file is in; a room built in steps is built again for the stand-ins its finish laid; rooms built late equal
 rooms built early in what each piece is drawn in, not only its bounds. The objects to remove are not part of this fix.
+
+## Review 2026-12-11
+
+Verified by the bug fixes session on pictures (main a75a481c4b, off-screen on the edit machine; <storage>/verify-1005-room1-laptop/):
+pass. Room 1 (Kizdin Crafts, mume:9982930) from the user's own camera of MAPEDIT.1370 and from the eyes in the room toward
+bearings 56.6, 90 and 0: every far wall and column is drawn in its own stone and lit as the near ones are; the flat white
+stand-ins of the user's picture are gone. The dungeon objects the user asked to remove are not part of this fix (MAPEDIT.1370).
