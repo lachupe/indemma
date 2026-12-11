@@ -35,60 +35,60 @@ class Collector(unittest.TestCase):
         self.store = store_mod.Store(os.path.join(self.tmp.name, "pieces.sqlite"))
         self.addCleanup(self.store.close)
         with self.store.tx() as tx:
-            tx.put("room", "1", {"x": 1}, "ingest")
-            tx.put("people", "1", {"x": 2}, "people")
-            tx.put("fact", "1", {"x": 3}, "facts")
+            tx.put("a", "1", {"x": 1}, "s")
+            tx.put("b", "1", {"x": 2}, "t")
+            tx.put("c", "1", {"x": 3}, "u")
 
     def test_reads_and_writes_note_their_kinds(self):
         with store_mod.recording() as rec:
             tx = self.store.reader()
-            tx.get("room", "1")
-            tx.keys("people")
+            tx.get("a", "1")
+            tx.keys("b")
             with self.store.tx() as write:
-                write.put("fact", "2", {"x": 4}, "facts")
-        self.assertEqual(rec.read, {"room", "people"})
-        self.assertEqual(rec.written, {"fact"})
+                write.put("c", "2", {"x": 4}, "u")
+        self.assertEqual(rec.read, {"a", "b"})
+        self.assertEqual(rec.written, {"c"})
 
     def test_every_reading_method_notes_its_kind(self):
         tx = self.store.reader()
-        calls = {"get": ("room", "1"), "get_bytes": ("room", "1"), "all_bytes": ("room",), "keys": ("room",), "all": ("room",), "rows": ("room",), "moved": ("room", 0, 9)}
+        calls = {"get": ("a", "1"), "get_bytes": ("a", "1"), "all_bytes": ("a",), "keys": ("a",), "all": ("a",), "rows": ("a",), "moved": ("a", 0, 9)}
         for name, args in calls.items():
             with store_mod.recording() as rec:
                 getattr(tx, name)(*args)
-            self.assertEqual(rec.read, {"room"}, name)
+            self.assertEqual(rec.read, {"a"}, name)
         with store_mod.recording() as rec:
-            tx.changed(["room", "people"], 0)
-            tx.hashes(["fact"])
-        self.assertEqual(rec.read, {"room", "people", "fact"})
+            tx.changed(["a", "b"], 0)
+            tx.hashes(["c"])
+        self.assertEqual(rec.read, {"a", "b", "c"})
         for name, args in {"kinds": (), "live_kinds": (), "live_counts": ()}.items():
             with store_mod.recording() as rec:
                 getattr(tx, name)(*args)
-            self.assertEqual(rec.read, {"room", "people", "fact"}, name)
+            self.assertEqual(rec.read, {"a", "b", "c"}, name)
         with store_mod.recording() as rec:
-            tx.live_hashes("people")
-        self.assertEqual(rec.read, {"people"})
+            tx.live_hashes("b")
+        self.assertEqual(rec.read, {"b"})
 
     def test_a_forked_workers_kinds_reach_the_recording(self):
         with store_mod.recording() as rec:
             child = os.fork()
             if child == 0:
                 try:
-                    store_mod.read_piece(self.store.path, "people", "1")
+                    store_mod.read_piece(self.store.path, "b", "1")
                 finally:
                     os._exit(0)
             os.waitpid(child, 0)
-        self.assertEqual(rec.read, {"people"})
+        self.assertEqual(rec.read, {"b"})
 
     def test_a_no_op_put_moves_no_seq_and_a_change_moves_its_kind_only(self):
-        before = self.store.reader().seqs(["room", "people", "fact"])
+        before = self.store.reader().seqs(["a", "b", "c"])
         with self.store.tx() as tx:
-            tx.put("room", "1", {"x": 1}, "ingest")
-        self.assertEqual(self.store.reader().seqs(["room", "people", "fact"]), before)
+            tx.put("a", "1", {"x": 1}, "s")
+        self.assertEqual(self.store.reader().seqs(["a", "b", "c"]), before)
         with self.store.tx() as tx:
-            tx.put("people", "1", {"x": 9}, "people")
-        after = self.store.reader().seqs(["room", "people", "fact"])
-        self.assertEqual((after["room"], after["fact"]), (before["room"], before["fact"]))
-        self.assertGreater(after["people"], before["people"])
+            tx.put("b", "1", {"x": 9}, "t")
+        after = self.store.reader().seqs(["a", "b", "c"])
+        self.assertEqual((after["a"], after["c"]), (before["a"], before["c"]))
+        self.assertGreater(after["b"], before["b"])
 
 
 class OneDoor(unittest.TestCase):

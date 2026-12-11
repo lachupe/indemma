@@ -27,7 +27,7 @@ import numpy as np
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake.shared import ctx, tile_keep  # noqa: E402
+from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
@@ -154,7 +154,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world")
     ap.add_argument("--inputs", required=True, help="the surface's inputs the bake pickled (--surface-dump)")
-    ap.add_argument("--tiles-store", choices=tile_keep.store_steps("paint"), help="the paint tiles as pieces of STEP in the piece store (bake/paint/paint_tiles.py, FEAT.517)")
+    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint/paint_tiles.py, FEAT.517)")
     a = ap.parse_args(argv)
     run(a.world, a.inputs, store_step=a.tiles_store)
     return 0

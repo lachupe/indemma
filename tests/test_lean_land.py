@@ -10,7 +10,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import recipe  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "bake"))
+import recipe  # noqa: E402
 import world_bake  # noqa: E402
 
 MAP = "/nowhere/map.xml"

@@ -38,10 +38,14 @@ leaf-way corridors 6 held closing pieces by raw frame index; read by frame name 
 
 ## Handoff / resume
 
-Updated: 2026-12-05 CET
-Commit: none (filed with wide16/miniature-seat-922)
-Implemented: nothing yet
-Validation: none
-Next action: find why a neighbour side's dressing (2661 S, role small with the closing bit) is laid inside another way's opening, and keep every
-closing piece out of a leaf way's opening where the side pass lays it.
-Blockers / unverified: none
+Updated: 2026-12-11 CET
+Commit: fix/door-opening-949 (from land/pkg28 5477ce1a96)
+Implemented: a leaf way's corridor clears every piece (way_clear.LEAF_CLEAR_H 0.0), not only those over CLEAR_H: exit_way() takes
+`leaf` (side_pieces.leaf_way(), the edge step's side row) from every maker of a way (run()'s corridors, flagged_ways(), side_small's own
+way, city_ring.way_apart()), so clear_ways(), city_ring.clear(), T3 and the census read one height. pkg28's reds: a 0.08 tuft of the shut
+side 18548:south| in 18534's door (the ground's footing shrank it under 18534's scaled clear height 0.0876 in pkg28; at 0.13 in pkg27 it
+was cleared) and a 0.06 tuft of 117867:south|118166:north in 117867's field gate (there since before pkg28).
+Validation: tests/test_door_fit.py Opening (two rule tests red on the old code); the shipped ratchet needs the rebake from step 7.
+Next action: the Coordinator rebakes from step 7 (side pieces, planes stage); crossed should read 0, then lower door_opening_ratchet.json.
+Blockers / unverified: T3 at height 0 on the full map is unproven until the bake (every low piece found in leaf corridors on pkg28's world
+is laid through clear_ways()).

@@ -45,7 +45,7 @@ What is written for an area of kind `local_space`:
   spaces[<space>].heights    "stated" where the area says `place.heights`: the rooms stand at the heights written, 0
                              where none is, and the client's own elevation rule raises none (OverlaySchema.HEIGHTS).
   spaces[<space>].floor      the area's `place.floor` where it says one: "cave", the cave's rock under every dry room
-                             under rock whatever the room's terrain (SpaceFloor, MapTerrain.lay_floor()). Said in the
+                             under rock whatever the room's terrain (SpaceFloor, RoomFloor.lay()). Said in the
                              areas, never derived: a stair up a tower is a local space too, and no cave.
   rooms[key].region          the area's `place.region` where it says one, for the rooms MMapper files under no area:
                              the client gives a room its region by its area (data/overlays/regions.json), so those

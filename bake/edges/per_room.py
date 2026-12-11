@@ -12,6 +12,7 @@ ROOM = "edge_room"
 READS = "edge_reads"
 KEPT = "edge_kept"
 FACTS = "edge_fact"
+KINDS = edge_pieces.KINDS + (ROOM, READS, KEPT, FACTS)
 BY_EDGE = ("edge", "side_row", edge_pieces.LAND)
 BY_FACE = ("door", "exit_door")
 BY_ROOM = ("world_moved", ROOM, KEPT)

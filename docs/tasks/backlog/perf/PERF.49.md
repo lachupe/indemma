@@ -1,16 +1,14 @@
 ---
 id: "PERF.49"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "b14a664bf52d 2026-12-05"
-prove_by: "client_actions_smoke,command_engine_smoke,gag_engine_smoke"
 asked_user: "2026-12-08 b14a664bf52d fee050e149f6a486 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
-branch: "perf/49-actions-once"
+proven: "470966baa114 2026-12-11 client_actions_smoke,command_engine_smoke,config_include_smoke,gag_engine_smoke"
 ---
 
 # PERF.49 — CommandEngine: gag_of() and hear() rebuild effective_actions() for every line

@@ -288,7 +288,7 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 	LayoutPlacement.set_door(layout, record, -1)
 	record["inside"] = true
 	var seated: bool = ways.has("outside") and not (ways["outside"] as Dictionary).is_empty() and not fit.has("at")
-	var spot: Array = WayShape.EXITS[way]["at"]
+	var spot: Array = WayShape.exit_place(way)["at"]
 	var found: Vector2 = way_spot(layout, front_room, ways["outside"]) if seated else Vector2(float(spot[0]), float(spot[1]))
 	var stated: Dictionary = LayoutPlacement.hand_footprint(fit, {"at": found, "size": Vector2.ONE * RuleSettings.of(layout).stairwell_spot, "facing": 0.0})
 	var at: Vector2 = stated["at"]

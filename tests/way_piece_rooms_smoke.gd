@@ -161,7 +161,7 @@ func deck_over_river() -> void:
 		"so the deck's way down links to no column under it (%s, %s)" % [down, up])
 
 static func way(direction: String, kind: String) -> Dictionary:
-	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+	var anchor: Dictionary = WayShape.exit_place(direction)
 	anchor["way"] = kind
 	anchor["size"] = [WayShape.size_of({"way": kind}).x, WayShape.size_of({"way": kind}).y]
 	anchor["placed_by"] = "default"

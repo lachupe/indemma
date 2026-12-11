@@ -169,7 +169,7 @@ while IFS=$'\t' read -r tag title line; do
     3l) cmd_layout=("${words[@]}") ;;
     3) cmd_edges=("${words[@]}") ;;
   esac
-done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$out/inputs")
+done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$out/inputs")
 cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world)
 cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$root/data/world" --stage=world "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)

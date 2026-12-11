@@ -52,6 +52,7 @@ var enabled: bool = false
 var look: MouseLook = null
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "FirstPersonView"
 	camera.name = "FirstPersonCamera"
 	camera.fov = 72.0

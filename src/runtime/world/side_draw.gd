@@ -205,7 +205,7 @@ func _process(_delta: float) -> void:
 			follow_origin(window.origin)
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
-			pieces.use_shells(CaveShellFile.of(window.catalogue))
+			pieces.use_shells(TileStore.of(window.catalogue))
 			var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
 			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here))
@@ -476,9 +476,8 @@ func clear() -> void:
 func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
-## Whether tiles are still out with a worker (asked, or rebuilt and not yet taken up): the world is not settled (HeadlessWorld.busy()).
 func building() -> bool:
-	return not _asked.is_empty() or not _rebuild.is_empty()
+	return not _asked.is_empty() or not _rebuild.is_empty() or (visible and not waiting().is_empty())
 
 ## Drops the workers' tiles not taken up yet: their results, made from what was shown before, are let go (JobQueue.bump()).
 func forget_asked() -> void:

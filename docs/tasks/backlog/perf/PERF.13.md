@@ -1,7 +1,7 @@
 ---
 id: "PERF.13"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "perf"
 renamed_from: ["FEAT.341"]
@@ -36,3 +36,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+## Superseded by PERF.36 (2026-12-11)
+
+Folded into PERF.36 by its design (2026-12-10, section 5): the per-zone model lists are the room tiles header's model keys, which KitWarmer reads. Owner: the perf session.

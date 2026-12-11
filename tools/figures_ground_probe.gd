@@ -574,7 +574,7 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 			return "lone pool"
 		if pool.x == 2.0:
 			return "lone creek run"
-		if MapTerrain.course_sides(catalogue, id) != Vector4.ZERO:
+		if RoomFloor.course_sides(catalogue, id) != Vector4.ZERO:
 			return "river course (painted banks)"
 		return "shallows" if terrain == "SHALLOW" else "open water"
 	if terrain in ["FIELD", "FOREST"]:

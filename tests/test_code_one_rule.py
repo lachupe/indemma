@@ -64,10 +64,6 @@ class FixtureStep(unittest.TestCase):
     """A step with two modules: A (its pieces' code) imports B, whose function the step never calls."""
 
     def setUp(self):
-        extra = {"fixture.piece": "fixture", "fixture.code": "fixture", "outer.piece": "outer", "outer.code": "outer"}
-        owners = unittest.mock.patch.dict(store_mod.manifest._PIECE_OWNERS, extra)
-        owners.start()
-        self.addCleanup(owners.stop)
         self.folder = scratch_tree.folder("fixture_code_")
         self.name = os.path.basename(self.folder)
         self.write("__init__.py", "")
@@ -161,7 +157,7 @@ class BaseCopy(FixtureStep):
     def solve(self, step, base=None):
         from bake.planes import join_pieces
         from bake.shared.piece_digest import DIGEST
-        pieces = join_pieces.Patches(step, "room_planes.solve", base=base, store=self.store)
+        pieces = join_pieces.Patches(step, "solve", base=base, store=self.store)
         got = pieces.get("all", b"d" * DIGEST)
         if got is None:
             got = self.a.make("k")
@@ -170,26 +166,26 @@ class BaseCopy(FixtureStep):
         return got
 
     def test_a_solver_edit_resolves_stage_one_and_stage_two_does_not_lay_the_old_solve(self):
-        with codes({"planes.land.room_planes.solve": "", "planes.world.room_planes.solve": ""}):
-            self.assertEqual((self.solve("planes.land"), self.solve("planes.world", "planes.land")), ("kk", "kk"))
+        with codes({"stage1.solve": "", "stage2.solve": ""}):
+            self.assertEqual((self.solve("stage1"), self.solve("stage2", "stage1")), ("kk", "kk"))
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
             importlib.reload(self.a)
-            self.assertEqual(self.solve("planes.land"), "kkk")
-            self.assertEqual(self.solve("planes.world", "planes.land"), "kkk")
+            self.assertEqual(self.solve("stage1"), "kkk")
+            self.assertEqual(self.solve("stage2", "stage1"), "kkk")
 
     def test_tiles_taken_from_the_base_step_bring_its_code(self):
         from bake.shared import tile_pieces
-        with codes({"planes.land": "", "planes.world": ""}):
-            first = tile_pieces.TileRecords("planes.land", store=self.store)
+        with codes({"stage1": "", "stage2": ""}):
+            first = tile_pieces.TileRecords("stage1", store=self.store)
             self.a.make("k")
             first.d.done()
             first.d.close()
-            second = tile_pieces.TileRecords("planes.world", base="planes.land", store=self.store)
-            self.assertEqual(second.source, "planes.land")
+            second = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
+            self.assertEqual(second.source, "stage1")
             second.d.done()
             second.d.close()
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
-            self.assertIsNone(tile_pieces.TileRecords("planes.world", base="planes.land", store=self.store).source)
+            self.assertIsNone(tile_pieces.TileRecords("stage2", base="stage1", store=self.store).source)
 
 
 class CacheHit(unittest.TestCase):

@@ -27,7 +27,7 @@ import weakref
 
 from bake.shared import code_ran
 from bake.shared import store as store_mod
-from bake.shared.store import Store, Tx, WrongOwner, canon, digest, require_owner, store_path
+from bake.shared.store import Store, Tx, WrongOwner, canon, digest, store_path
 
 
 class _All:
@@ -67,6 +67,7 @@ class Dirty:
 
     def _moved(self):
         if self._changed is None:
+            # a change committed after this Dirty was made is not ours yet: the window is (cursor, read_seq]
             self._changed = {kind: self._read.moved(kind, self.cursor, self.read_seq) for kind in self.input_kinds}
         return self._changed
 
@@ -100,7 +101,9 @@ class Dirty:
         return {} if self.all else self._read.all_bytes(kind)
 
     def _owned(self, kind, key):
-        require_owner(kind, key, self.step)
+        owner = self._read._owner(kind)
+        if owner is not None and owner != self.step:
+            raise WrongOwner(kind, key, owner, self.step)
         if kind in self.input_kinds:
             raise WrongOwner(kind, key, "(input of %s)" % self.step, self.step)
 

@@ -82,6 +82,9 @@ def rows_of(project):
 
     declared = os.path.exists(os.path.join(project, step_rows.FOLDERS))
     names = ROW_NAMES if declared else LITERAL_ROW_NAMES
+    if declared:
+        env["NO_BYTES"] = step_rows.runner(step_rows.read(project))
+        names = names - {"NO_BYTES"}
     for stmt in tree.body:
         if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in names:
             env[stmt.targets[0].id] = value(stmt.value)
@@ -100,6 +103,8 @@ def rows_of(project):
 
 
 def no_bytes_of(project):
+    if os.path.exists(os.path.join(project, step_rows.FOLDERS)):
+        return step_rows.runner(step_rows.read(project))
     with open(os.path.join(project, "bake", "shared", "manifest.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     for stmt in tree.body:

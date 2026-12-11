@@ -14,7 +14,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import recipe  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "bake"))
+import recipe  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 MAP = "/nowhere/map.xml"
@@ -141,9 +142,9 @@ class ReleaseDryRun(unittest.TestCase):
                 self.assertIn(row, manifest.STEP_CODE, (tag, row))
 
 
-STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f", "9", "10", "11", "12")
+STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
 STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6c": "bake.cave_shell.shell_members", "8r": "bake.ways.way_records", "8": "bake.layout.transform_layout",
-                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
+                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
     if "--machine" in sys.argv:
@@ -224,6 +225,7 @@ class StubRelease(unittest.TestCase):
             "tools/entrance_report.py": "",
             "bake/__init__.py": "",
             "bake/tools/__init__.py": "",
+            "bake/room_tiles/__init__.py": "",
             "bake/bake_store_driver.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
@@ -348,7 +350,7 @@ class ReleaseResume(StubRelease):
         folder, record = self.fail_at_8o()
         done = self.release("--resume=" + folder)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8f", "9", "10", "11", "12"])
+        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
 
     def test_resume_from_an_earlier_step(self):
@@ -371,7 +373,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.kept(), [folder])
         failed = self.failed(folder)
         self.assertEqual(failed["tag"], "10")
-        self.assertEqual(failed["done"][-3:], ["8x", "8f", "9"])
+        self.assertEqual(failed["done"][-3:], ["8f", "8t", "9"])
         self.assertNotIn("11", self.traced())
 
     def test_a_changed_early_file_refuses_naming_its_step(self):

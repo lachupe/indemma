@@ -1,6 +1,6 @@
 """bake/step_run.py (PERF.91 B4, ADR 0314): an unchanged release step runs nothing and its files come back; an edit runs the steps it reaches and
-only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind people), b (reads a.txt, writes b.txt) and c (reads data
-e and the piece kind people, writes c.txt), each a process of its own launched through bake/shared/step_record.py. Steps d (reads a data file at import) and e (starts a Python child that reads
+only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind fx.a), b (reads a.txt, writes b.txt) and c (reads data
+e and the piece kind fx.a, writes c.txt), each a process of its own launched through bake/shared/step_record.py. Steps d (reads a data file at import) and e (starts a Python child that reads
 a data file) hold what a record begun late or a child unrecorded would miss."""
 import contextlib
 import importlib
@@ -18,10 +18,9 @@ sys.path.insert(0, ROOT)
 
 from bake import recipe, release_resume, step_run  # noqa: E402
 from tests import scratch_tree  # noqa: E402
-from bake.shared import manifest, paths, store as store_mod  # noqa: E402
+from bake.shared import paths, store as store_mod  # noqa: E402
 
 A = '''import sys
-
 from bake.shared import store
 
 
@@ -37,7 +36,7 @@ def main():
         handle.write(make(text))
     handle = store.Store(data)
     with handle.tx() as tx:
-        tx.put("people", "k", {"text": text}, "people")
+        tx.put("fx.a", "k", {"text": text}, "fx_a")
     handle.close()
 
 
@@ -65,8 +64,8 @@ def main():
     with open(source) as handle:
         text = handle.read()
     handle = store.Store(data, create=False)
-    held = handle.reader().get("people", "k")
-    extra = handle.reader().get("reading", "k")
+    held = handle.reader().get("fx.a", "k")
+    extra = handle.reader().get("fx.ext", "k")
     handle.close()
     with open(out, "w") as handle:
         handle.write(text + str(held["text"]) + (extra["text"] if extra else ""))
@@ -147,9 +146,6 @@ class Release(unittest.TestCase):
         patch = unittest.mock.patch.dict(recipe.RELEASE_STEPS, steps, clear=True)
         patch.start()
         self.addCleanup(patch.stop)
-        owners = unittest.mock.patch.dict(manifest._PIECE_OWNERS, {step_run.kind_of(tag): step_run.step_name(tag) for tag in "abcde"})
-        owners.start()
-        self.addCleanup(owners.stop)
         self.modules = modules
         importlib.invalidate_caches()
         self.releases = 0
@@ -292,7 +288,7 @@ class Skips(Release):
         self.release()
         handle = store_mod.Store(paths.bake_store())
         with handle.tx() as tx:
-            tx.put("reading", "k", {"text": "+"}, "ingest")
+            tx.put("fx.ext", "k", {"text": "+"}, "ext")
         handle.close()
         ran, kept, work = self.release()
         self.assertEqual((ran, kept), (["c"], ["a", "b"]))
@@ -337,6 +333,67 @@ class Skips(Release):
         self.assertFalse(os.path.exists(os.path.join(work, step_run.MARKER % "b")))
         self.assertEqual(self.why(work, "b"), step_run.resumed(work, "b"))
         self.assertFalse(os.path.exists(os.path.join(paths.bake_steps(), "release_b")))
+
+    def failed_at_c(self):
+        work = os.path.join(self.base, "failed")
+        os.makedirs(os.path.join(work, "inputs"))
+        commands = self.commands(work)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for tag in "ab":
+                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), commands[tag]), 0)
+        self.write(work, release_resume.FAILED, '{"tag": "c", "done": ["a", "b"]}')
+        return work, commands
+
+    def resume(self, work, commands):
+        ran = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            for tag in "abc":
+                marker = os.path.join(work, step_run.MARKER % tag)
+                if os.path.exists(marker):
+                    os.remove(marker)
+                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), commands[tag]), 0)
+                if not os.path.exists(marker):
+                    ran.append(tag)
+        return ran
+
+    def again_in(self, work):
+        ran, kept = [], []
+        for tag, command in self.commands(work).items():
+            marker = os.path.join(work, step_run.MARKER % tag)
+            if os.path.exists(marker):
+                os.remove(marker)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(step_run.run(tag, work, os.path.join(work, "step%s.log" % tag), command), 0, tag)
+            (kept if os.path.exists(marker) else ran).append(tag)
+        return ran, kept
+
+    def test_a_file_a_step_writes_is_its_output_not_a_file_it_was_handed(self):
+        work = self.release()[2]
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.again_in(work), (["a", "b"], ["c"]))
+        self.assertEqual(self.again_in(work), ([], ["a", "b", "c"]))
+
+    def test_a_resume_runs_again_only_the_step_that_failed(self):
+        work, commands = self.failed_at_c()
+        self.assertEqual(self.resume(work, commands), ["c"])
+        self.assertEqual((self.text(work, "a.txt"), self.text(work, "b.txt"), self.text(work, "c.txt")), ("ONE", "ONE!", "twoone"))
+
+    def test_a_finished_step_whose_output_changed_in_the_failed_folder_runs_again(self):
+        work, commands = self.failed_at_c()
+        self.write(os.path.join(work, "inputs"), "b.txt", "left over")
+        self.assertEqual(self.resume(work, commands), ["b", "c"])
+
+    def test_a_finished_step_runs_again_when_a_step_before_it_changed_a_file_it_reads_in_the_folder(self):
+        recipe.RELEASE_STEPS["b"] = recipe.Code(python=(self.modules["b"],))
+        work, commands = self.failed_at_c()
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        self.assertEqual(self.resume(work, commands), ["a", "b", "c"])
+        self.assertEqual(self.text(work, "b.txt"), "ONE?!")
+
+    def test_a_finished_step_whose_input_changed_since_runs_again(self):
+        work, commands = self.failed_at_c()
+        self.write(self.data, "d.txt", "uno")
+        self.assertEqual(self.resume(work, commands), ["a", "b", "c"])
 
     def test_a_resume_checks_the_steps_before_it_by_their_records(self):
         _, _, work = self.release()

@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "fixing"
 branch: "fix/990-codex"
-stage_note: "pkg29: after pkg28 lands, kinds derived from pkg28 rows plus a declared-kinds test (Bake reshaping)"
+stage_note: "pkg29: redone on pkg28 to the one-owner design; Bake reshaping checks the merge diff"
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns
@@ -20,7 +20,7 @@ Remove computed piece kinds that no current step owns. A retired kind must not s
 
 Area: the step manifest, piece store, and the bake driver's `begin()` transaction.
 
-Fact: `bake.piece_kind_owner` in the step manifest, which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../features/FEAT.517.md).
+Fact: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_writer`), which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../features/FEAT.517.md).
 
 ## Acceptance
 
@@ -36,7 +36,7 @@ Use temporary stores to verify write refusal, retention across opens, cleanup at
 
 Duplicate search: `task_index.py find` for "orphan", "orphaned", "orphan store", "step owns", "obsolete kind" and "no longer owned" found no record covering this scope. FEAT.517 covers ownership guards, not retirement cleanup.
 
-The Bug Fixes session decided on 2026-12-11 that the step manifest declares each step's piece kinds in one place. The FEAT.517 guard checks the current declaration on every write. The bake driver removes kinds with no current owner when it starts the ingest transaction. [Architecture decision](../../../adr/0321-the-step-manifest-owns-piece-kind-declarations.md)
+Superseded the same day by Bake reshaping's one-owner design: a kind belongs to the writer its pieces carry, and bake begin drops a kind whose writer is no recipe step. [Architecture decision](../../../adr/0321-a-piece-kind-belongs-to-its-writer-bake-begin-drops-kinds-no-recipe-step-writes.md)
 
 Its numbered ID was reserved through origin.
 
@@ -77,3 +77,13 @@ names each piece's writer (step_run's tx.put(kind, KEY, row, step_name(tag)), th
 the drop becomes "a kind whose writer is no step in the recipe", derived, with no list. Test: every kind in a recorded
 step's record["kinds"] has an owner. After pkg28, manifest.py and step_rows.py are runner files (ADR 0324): editing them
 re-keys no step. Bake reshaping checks the merge diff of recipe.py, manifest.py and step_rows.py.
+
+Slice 2026-12-11 (redo on pkg28, 0593da5675): Bake reshaping's one-owner design. The branch's PIECE_KINDS/PIECE_PATTERNS
+list, the manifest-based guard, the CLI namespace choices and the step_rows/recipe moves are gone: every file they touched is
+pkg28's again. What stays: `Tx.writers()` (each kind's writer, by the store's own `by`, else the outputs index's step) and
+`Tx.drop_orphan_kinds(owned)`, called only by `bake_store_driver.begin()` in the ingest transaction with `recipe_writer`
+(the ingest, `step_run.step_name(tag)` of a recipe tag, or a name `manifest.code_row()` resolves); the journal keeps the
+history. Readers open read-only (far levels, constraint readback, the change report). On the landing store (202 kinds) the
+drop would remove nothing. Tests (tests/test_piece_kinds.py): the drop on a temporary store, two writers fail, and
+requirement 2 on the checkout's own store (read-only; passed on the landing store). Left open: a kind a live step stopped
+writing is not dropped by begin (its writer is still a step); the edge step's RETIRED list stays for those.

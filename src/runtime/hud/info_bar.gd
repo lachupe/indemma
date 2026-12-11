@@ -203,6 +203,7 @@ var _server_id: String = ""
 var _flag_words: PackedStringArray = []
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "InfoBar"
 	add_theme_stylebox_override("panel", HudStyle.margins(10.0)) # on the HUD's corner ground under it (HudCorners)
 	clip_contents = true
@@ -427,11 +428,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_prose_settling = true
 		_update_prose_wrap()
-	if what == NOTIFICATION_PREDELETE:
-		for kept: Node in [place_column, exit_flags]:
-			if is_instance_valid(kept) and kept.get_parent() == null:
-				kept.free()
-		return
 	if what == NOTIFICATION_RESIZED or what == NOTIFICATION_TRANSFORM_CHANGED:
 		if details.visible and is_inside_tree():
 			details.place_beside(get_global_rect())

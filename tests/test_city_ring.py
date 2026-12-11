@@ -338,7 +338,7 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
             p.z = 10.0
         kept = ring_clear(mods, [way], ground)
         self.assertEqual([round(p.u, 1) for p in kept], [3.3, 12.7])
-        apart = ring.way_apart(sp, g, "11492:east|11696:west")      # a way into a place entered apart whose face laid no corridor (the client's kit door)
+        apart = ring.way_apart(sp, g, "11492:east|11696:west", False)
         self.assertEqual([round(p.u, 1) for p in ring_clear(mods, [apart], ground)], [3.3, 12.7])
 
 

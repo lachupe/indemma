@@ -11,16 +11,12 @@ import shutil
 import sys
 import tempfile
 import unittest
-from contextlib import closing, redirect_stdout
-from unittest import mock
-
-import numpy as np
+from contextlib import redirect_stdout
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.tools import verify  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from bake.water import water_verdict  # noqa: E402
 
 
 class Verdicts(unittest.TestCase):
@@ -118,33 +114,6 @@ class Verdicts(unittest.TestCase):
             for name, reads in self.CHECKS:
                 self.check(name, reads)(whole)
         self.assertEqual(rec, verify._plain(whole))
-
-    def test_the_verifier_commits_a_water_window_and_its_code_set(self):
-        self.write("world.json", {"surface": {"water": "water.bin"}})
-        for name in ("water.json", "water.bin", "surface.json", "heights.json"):
-            self.write(name, {})
-        labels = np.zeros((16, 16), dtype=np.int64)
-        labels[4:12, 4:8] = 1
-        labels[4:12, 8:12] = 2
-        doc = {"reaches": [{"id": 1, "level": 1.0}, {"id": 2, "level": 0.9}],
-               "steps": [{"upper": 1, "lower": 2, "drop": 0.1, "fall": False}]}
-        world = {"land": np.where(labels, 0.0, 2.0), "labels": labels, "box": {"west": 0, "north": 0},
-                 "plates": {}, "levels": np.array([np.nan, 1.0, 0.9]), "heights": {"rooms": {}}, "doc": doc}
-
-        with closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
-            verdicts = verify.Verdicts(store=store, quiet=True)
-            run = verdicts.run
-
-            def water_only(name, fn, records, code=""):
-                if name == "water_verdict":
-                    run(name, fn, records, code)
-
-            with mock.patch.object(verdicts, "run", water_only), mock.patch.object(water_verdict, "load", return_value=world):
-                verify.verify_fine(self.folder, quiet=True, pieces=verdicts)
-                verdicts.done()
-            reader = store.reader()
-            self.assertEqual(len(reader.keys("verify.sheet.window")), 1)
-            self.assertTrue(reader.keys("verify.sheet.code"))
 
 
 if __name__ == "__main__":

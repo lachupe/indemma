@@ -15,6 +15,7 @@ var _catalogue: MapCatalogue = null
 var _overlay: MapOverlay = null
 var _kit_warmed: bool = false
 var _kind_pieces: Dictionary[String, Array] = {}
+var space_files: Dictionary[StringName, PackedStringArray] = {}
 
 var requested: int = 0
 var scanned: int = 0
@@ -32,6 +33,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_catalogue = catalogue
 	_overlay = overlay
 	_room_paths.clear()
+	space_files.clear()
 	_kind_pieces.clear()
 	_scan_usec_of.clear()
 	_built.clear()
@@ -95,13 +97,18 @@ func poll() -> void:
 			requested += 1
 	poll_usec += Time.get_ticks_usec() - poll_at
 
-func scan(ids: Array[String], until: int) -> void:
+func scan(spaces: Array[StringName], ids: Array[String], until: int) -> void:
 	if not enabled or _catalogue == null or _overlay == null:
 		return
 	var behind: Array[String] = _rooms_queue
 	_rooms_queue = []
 	for path: String in behind:
 		_queued.erase(path)
+	for space: StringName in spaces:
+		if not space_files.has(space) and until >= 0 and Time.get_ticks_usec() >= until:
+			return
+		for path: String in files_of(space):
+			want(path, true)
 	for id: String in ids:
 		if _room_paths.has(id):
 			continue
@@ -140,6 +147,21 @@ func room_files(id: String) -> PackedStringArray:
 	scan_usec += Time.get_ticks_usec() - started
 	_scan_usec_of[id] = Time.get_ticks_usec() - started
 	return paths
+
+func files_of(space: StringName) -> PackedStringArray:
+	if not space_files.has(space):
+		space_files[space] = LocalSpaceRoot.model_files(_catalogue, space) if _catalogue != null else PackedStringArray()
+	return space_files[space]
+
+func space_read(space: StringName) -> bool:
+	if not enabled:
+		return true
+	var read: bool = true
+	for path: String in files_of(space):
+		if not KitLoad.has(path):
+			want(path, true)
+			read = false
+	return read
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:

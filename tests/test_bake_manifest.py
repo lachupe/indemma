@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 
 from bake import needs
-from bake.shared import code_ran, manifest  # noqa: E402
+from bake.shared import code_ran, manifest, step_rows  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
@@ -72,8 +72,9 @@ class NoBytes(unittest.TestCase):
     code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
     (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
+    # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
-                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "PIECE_KINDS", "piece_owner"},
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "gd_files"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
     def graphs(self):
@@ -89,7 +90,8 @@ class NoBytes(unittest.TestCase):
             self.assertFalse({"manifest.py", "bake_inputs.py", "verify.py", "needs.py"} & held, name)
 
     def test_the_keys_really_leave_them_out(self):
-        self.assertEqual(manifest.NO_BYTES, ("bake.shared.manifest", "bake.bake_inputs"))
+        self.assertEqual(manifest.NO_BYTES, step_rows.runner(step_rows.read(manifest.PROJECT)))
+        self.assertTrue({"bake.shared.manifest", "bake.bake_inputs"} <= set(manifest.NO_BYTES))
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
         self.assertIn("bake/shared/manifest.py", bake_inputs.trigger_paths())
@@ -100,11 +102,9 @@ class NoBytes(unittest.TestCase):
         used = set()
         for files in self.graphs().values():
             for path in files:
-                with open(path, encoding="utf-8") as handle:
-                    tree = ast.parse(handle.read())
-                for node in ast.walk(tree):
+                for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
                     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in self.ALLOWED:
-                        if node.attr != "get":
+                        if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
                             used.add((node.value.id, node.attr, os.path.basename(path)))
                     elif isinstance(node, ast.ImportFrom) and node.module in ("bake.shared.manifest", "bake.bake_inputs"):
                         used.update((node.module.rpartition(".")[2], a.name, os.path.basename(path)) for a in node.names)

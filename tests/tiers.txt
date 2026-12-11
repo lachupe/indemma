@@ -552,8 +552,7 @@ input_routing_smoke map
 instance_sea_smoke map
 inventory_smoke map
 lamp_spacing_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its made-up maps are never baked and it edits its overlay between checks; the game reads baked skies and looks only (56 checks red on any bake); run by name once the fixtures are baked per step
-lighting_smoke parked
+lighting_smoke map
 # parked 2026-11-05 (the user): the map report tool on a made-up map, run by name when the report changes (FEAT.181)
 map_report_smoke parked
 maze_mist_smoke map
@@ -574,7 +573,7 @@ profiles_smoke map
 props_placed_smoke map
 props_seeding_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): its five made-up maps are never baked and it edits its overlay between checks; the game reads baked looks only (17 checks red on any bake); run by name once the fixtures are baked per step
-props_smoke parked
+props_smoke map
 rectangles_smoke map
 redhorn_pass_smoke map
 region_smoke map
@@ -715,7 +714,6 @@ gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke map
-cave_shell_file_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
 complex_rule_smoke fast
@@ -868,7 +866,11 @@ overlay_land_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
 room_ladder_smoke map
+tile_store_smoke fast
 window_front_smoke fast
+dressing_rows_smoke fast
+room_tiles_smoke fast
+room_tiles_map_smoke map timeout=900
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
@@ -877,3 +879,5 @@ kit_warmer_smoke fast
 arrow_way_smoke fast
 held_floor_land_smoke fast
 riding_eye_smoke fast
+held_nodes_smoke fast own
+char_moments_smoke fast

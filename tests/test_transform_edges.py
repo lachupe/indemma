@@ -194,6 +194,20 @@ class TransformEdges(unittest.TestCase):
                     run(path, given, out)
                 self.untouched(path, out)
 
+    def test_the_kinds_it_put_before_are_removed(self):
+        folder, path = self.copied("retired")
+        store = Store(path)
+        try:
+            with store.tx() as tx:
+                for kind in transform_edges.RETIRED:
+                    tx.put(kind, "mume:101", {"old": True}, transform_edges.NAME)
+        finally:
+            store.close()
+        given = inputs(os.path.join(folder, "inputs"), renamed(9, "Retired kinds."))
+        run(path, given, os.path.join(folder, "out.json.gz"))
+        for kind in transform_edges.RETIRED:
+            self.assertEqual(held(path, kind), [], kind)
+
     def test_the_report_is_written(self):
         folder, path = self.copied("report")
         report = os.path.join(folder, "report.txt")

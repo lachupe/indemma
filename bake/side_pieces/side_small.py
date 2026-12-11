@@ -760,7 +760,7 @@ def room_units_side(P, world, e, g, rec, ground, near):
     gv = virtual(P, g, s)
     rv = in_units(P, g, gv, rec, s)
     land = Scaled(ground, g, gv, s)
-    mine = [w for w in [P.corridor_of(gv, rv) if "entrance" in rv else None] if w]
+    mine = [w for w in [P.corridor_of(gv, rv, leaf=P.leaf_way(world, e)) if "entrance" in rv else None] if w]
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
     own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]

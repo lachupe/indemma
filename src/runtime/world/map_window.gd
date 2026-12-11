@@ -181,6 +181,7 @@ func take_budget(handed: FrameBudget) -> void:
 func link_subsystems() -> void:
 	ladder.resting_pool = resting_pool
 	ladder.reach_preload = reach_preload
+	ladder.local_spaces = local_spaces
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -574,12 +575,6 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_lid_cost = cost_after(_lid_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(ROOFS, at, left)
-	if not stepped and not local_spaces.spaces_waiting.is_empty():
-		left = budget.take(SPACES, PRIORITY_FILL)
-		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true)
-		if pending.is_empty():
-			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
-		at = charge_split(SPACES, at, left)
 	if stand_in_renew.waiting() > 0:
 		at = lap()
 		left = budget.take(FILL, PRIORITY_FILL)
@@ -716,7 +711,7 @@ func warm_ahead(until: int) -> void:
 	var next: Array[String] = []
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
-	warmer.scan(next, until)
+	warmer.scan(local_spaces.spaces_waiting, next, until)
 
 var _stale: Dictionary[String, bool] = {}
 
@@ -773,7 +768,7 @@ func build_all_pending() -> void:
 	_filling = false
 	roofing.settle_stale_roofs()
 	follow_far()
-	local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
+	local_spaces.build_waiting_spaces()
 	roofing.build_waiting_ceilings(-1)
 	sync_boundaries()
 	roofing.sync_dirty_roofs(-1)
@@ -792,7 +787,7 @@ func settle_now() -> void:
 			update_boundaries_near(built)
 		follow_far()
 		roofing.sync_dirty_roofs(-1)
-		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
+		local_spaces.build_waiting_spaces()
 		free_retiring(-1)
 		cache.step(-1)
 		if catalogue != null and horizon.making_any():
@@ -814,6 +809,12 @@ func drawn_whole() -> bool:
 func settled() -> bool:
 	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
+
+func hooks_building() -> bool:
+	for hook: Node in get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
+	return false
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
@@ -1163,6 +1164,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 
 signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
+signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
@@ -1374,6 +1376,7 @@ func create_room(id: String) -> void:
 	views[id] = view
 	wall_fade.look_again(id)
 	created_count += 1
+	room_dressed.emit(id)
 
 func make_view(id: String, frame: StringName) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
@@ -1454,6 +1457,8 @@ func props_piece(view: MapRoomView, piece: int) -> void:
 			timer.lap(RoomPhases.KEEP)
 			timer.note(id)
 			view.phases = null
+		if views.get(id) == view:
+			room_dressed.emit(id)
 	FrameBudget.end(&"room.props")
 
 func renew_stand_ins(node: Node) -> void:

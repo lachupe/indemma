@@ -2,12 +2,11 @@
 with no exit, no wall running along a cell line."""
 from __future__ import annotations
 
-import json
 import struct
 
 import numpy as np
 
-from bake.cave_shell import packing
+from bake.tiles import pack
 from bake.cave_shell.field import segment
 from bake.cave_shell.rooms import CELL
 
@@ -65,35 +64,13 @@ def check(field, loops):
                  "loops": len(loops), "on_cell_line": round(100.0 * on_line / max(points, 1), 1)}
 
 
-# FIX.657: the file as the game reads it (CaveShellFile).
-
-FIELD_HEAD = 16       # a room map's u32 id, u16 columns, u16 rows, f32 west, f32 north (packing.pack_fields())
-FORMATION_HEAD = 18   # a formations section's room: u32 id, f32 x, z, floor, u16 pieces (packing.pack_formations())
+FIELD_HEAD = 16
+FORMATION_HEAD = 18
 PIECE = 10
 
 
-def tile_fault(raw: bytes, point_bytes: int = packing.POINT_BYTES) -> str:
-    """Why a tile's (or a secret patch's) bytes would not read whole as CaveShellFile.decode_tile() reads them, "" when they do."""
-    at = 0
-    while at < len(raw):
-        if at + 21 > len(raw):
-            return "a batch's head runs past its tile's end"
-        points, count = struct.unpack_from("<II", raw, at + 1)
-        if points <= 0 or points > 0xFFFF or count % 3:
-            return "a batch with no points, too many, or a broken triangle"
-        end = at + 21 + points * point_bytes + count * 2
-        if end > len(raw):
-            return "a batch's points or triangles run past its tile's end"
-        low = np.frombuffer(raw, np.uint8, count, at + 21 + points * point_bytes).astype(np.int64)
-        high = np.frombuffer(raw, np.uint8, count, at + 21 + points * point_bytes + count).astype(np.int64)
-        if count and int((np.cumsum(low | high << 8) & 0xFFFF).max()) >= points:
-            return "a batch's triangles name points it does not have"
-        at = end
-    return ""
-
-
 def fields_fault(raw: bytes) -> str:
-    """Why a frame's block of room maps would not read whole (CaveShellFile.read_fields()), "" when it does."""
+    """Why a frame's block of room maps would not read whole (CaveRoomField.read_fields()), "" when it does."""
     if len(raw) < 4:
         return "a fields block with no count"
     at = 4
@@ -129,51 +106,31 @@ def formations_fault(raw: bytes, kinds: int) -> str:
     return "" if at == len(raw) else "a formations section with bytes past its last room"
 
 
-def read_header(path):
-    """(header, where the sections start, the file's bytes) of a cave_shell.bin."""
-    with open(path, "rb") as handle:
-        data = handle.read()
-    if data[:4] not in packing.POINT_BYTES_OF:
-        raise ValueError("%s is not a shell file" % path)
-    length = struct.unpack_from("<I", data, 4)[0]
-    return json.loads(data[8:8 + length]), 8 + length, data
-
-
 def file_faults(path):
     """Every way the game would fail to read a cave_shell.bin whole, as "frame what: why": each section inside the file and unpacking to
     the size its header gives, each tile, secret patch, formations section and fields block reading to its end and no further, no
     room map smaller than 2 by 2 cells. [] for a sound file."""
-    from compression import zstd
-    header, start, data = read_header(path)
-    point_bytes = packing.POINT_BYTES_OF[data[:4]]
+    header, start, data = pack.read_store(path)
     kinds = len(header.get("formations", []))
     out = []
 
     def section(frame, what, row):
-        offset, packed, size = (int(v) for v in row)
-        if start + offset + packed > len(data):
-            out.append("%s %s: a section past the file's end" % (frame, what))
-            return None
         try:
-            raw = zstd.decompress(data[start + offset:start + offset + packed])
-        except Exception as error:     # noqa: BLE001 -- any failure to unpack is the fault
-            out.append("%s %s: does not unpack (%s)" % (frame, what, error))
+            return pack.section(data, start, row)
+        except Exception as error:     # noqa: BLE001
+            out.append("%s %s: %s" % (frame, what, error))
             return None
-        if len(raw) != size:
-            out.append("%s %s: unpacks to %d bytes, its header says %d" % (frame, what, len(raw), size))
-            return None
-        return raw
 
     for frame, row in header.get("frames", {}).items():
         for storey, cells in row.get("storeys", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "tile %s %s" % (storey, cell), at)
-                if raw is not None and tile_fault(raw, point_bytes):
-                    out.append("%s tile %s %s: %s" % (frame, storey, cell, tile_fault(raw, point_bytes)))
+                if raw is not None and pack.tile_fault(raw):
+                    out.append("%s tile %s %s: %s" % (frame, storey, cell, pack.tile_fault(raw)))
         for key, patch in row.get("secrets", {}).items():
             raw = section(frame, "secret " + key, patch["block"])
-            if raw is not None and tile_fault(raw, point_bytes):
-                out.append("%s secret %s: %s" % (frame, key, tile_fault(raw, point_bytes)))
+            if raw is not None and pack.tile_fault(raw):
+                out.append("%s secret %s: %s" % (frame, key, pack.tile_fault(raw)))
         for storey, cells in row.get("formations", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "formations %s %s" % (storey, cell), at)

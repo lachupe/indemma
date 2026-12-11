@@ -1,4 +1,4 @@
-"""Every tools/ script that reaches the package `bake` (itself or through a tools/ module it imports) finds it when run
+"""Every tools/ script (and the bake/ ones a shell runs) that reaches the package `bake` (itself or through a tools/ module it imports) finds it when run
 as a script from the project root: the script's own folder is the only sys.path entry it gets for free, and the package sits
 beside tools/. Import-only (runpy with a name other than __main__): no bake, no outside API runs."""
 import ast
@@ -10,7 +10,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
-SKIP = {"bpy", "bmesh", "mathutils"}
+BAKE_SCRIPTS = ("recipe",)
+SKIP = {"bpy", "bmesh", "mathutils"}  # Blender-only scripts
 
 
 def read(path):
@@ -40,7 +41,7 @@ def reaching_bake():
         known[path] = hit
         return hit
     found = []
-    every = glob.glob(os.path.join(TOOLS, "**", "*.py"), recursive=True)
+    every = glob.glob(os.path.join(TOOLS, "**", "*.py"), recursive=True) + [os.path.join(ROOT, "bake", n + ".py") for n in BAKE_SCRIPTS]
     for path in sorted(every):
         text = read(path)
         if "__main__" in text and not (imports_of(path) & SKIP) and reaches(path):
@@ -58,6 +59,7 @@ class ToolsReachBake(unittest.TestCase):
         self.assertGreater(len(scripts), 20)
         bad = []
         for path in scripts:
+            # what `python3 path` gives: the script's folder first on sys.path, no PYTHONPATH, cwd the project root
             code = ("import sys; sys.path[:] = [p for p in sys.path if p not in ('', %r)]; sys.path.insert(0, %r); "
                     % (ROOT, os.path.dirname(path))) + RUN
             env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}

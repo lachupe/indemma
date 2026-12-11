@@ -90,7 +90,7 @@ class SheetBedsOnAStepsPieces(unittest.TestCase):
     def beds(self, path, land, labels, doc):
         store = Store(path)
         try:
-            pieces = land_pieces.StepPieces("planes.land.join_sheet", store)
+            pieces = land_pieces.StepPieces("planes.test.join_sheet", store)
             out = land.copy()
             n = V.sheet_beds(out, labels, doc, pieces=pieces)
             pieces.done()
@@ -155,7 +155,7 @@ class WindowSheetsShared(unittest.TestCase):
             def grid(path, d):
                 store = Store(path)
                 try:
-                    sheets = V.WindowSheets(land_pieces.StepPieces("planes.land.join_window", store))
+                    sheets = V.WindowSheets(land_pieces.StepPieces("verify.sheet", store))
                     g = V.sheet_grid(labels, d, sheets)
                     sheets.done()
                     return g, sheets.counts

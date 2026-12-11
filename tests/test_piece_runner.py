@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import piece_runner, store as store_mod  # noqa: E402
@@ -32,11 +34,11 @@ def _journal(path, workers):
     state = _Unpicklable(64)
     store = store_mod.Store(path)
     try:
-        with codes({"people": "c"}):
-            d = Dirty("people", [], store=store)
-        fresh = piece_runner.compute("people", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
+        with codes({"step": "c"}):
+            d = Dirty("step", [], store=store)
+        fresh = piece_runner.compute("step", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
         for k in sorted(fresh):
-            d.put("people", k, fresh[k])
+            d.put("step:out", k, fresh[k])
         d.done()
         return (list(store.db.execute("SELECT seq, kind, key, by, old_hash, new_hash FROM journal ORDER BY rowid")),
                 list(store.db.execute("SELECT kind, key, hash, value, seq FROM piece ORDER BY kind, key")))
@@ -121,6 +123,71 @@ class Runner(unittest.TestCase):
         for _, made in got:
             merged.update(made)
         self.assertEqual(merged, {k: -k for k in range(50)})
+
+
+def _land(seed=5, rows=240, columns=200, objects=120, most=40):
+    rng = np.random.default_rng(seed)
+    land = rng.random((rows, columns)).astype(np.float32)
+    held = np.zeros((rows, columns), bool)
+    boxes = []
+    for _ in range(objects):
+        h, w = rng.integers(6, most, 2)
+        j0, i0 = int(rng.integers(0, rows - h)), int(rng.integers(0, columns - w))
+        boxes.append((j0, j0 + int(h), i0, i0 + int(w)))
+    return land, held, boxes
+
+
+def _pass(land, held, boxes, workers, read=lambda b: b, check=False):
+    """A pass of windowed objects in order: each reads the land and the held mask in its box, raises the free land to the box's mean and
+    holds what it raised; the next object over it sees that land."""
+    def compute(k):
+        j0, j1, i0, i1 = read(boxes[k])
+        sub = land[j0:j1, i0:i1]
+        free = ~held[j0:j1, i0:i1]
+        level = float(sub[free].mean()) if free.any() else 0.0
+        return level, np.where(free, np.maximum(sub, level), sub), int(free.sum())
+
+    rows = []
+
+    def commit(k, value):
+        level, new, count = value
+        j0, j1, i0, i1 = read(boxes[k])
+        land[j0:j1, i0:i1] = new
+        held[j0:j1, i0:i1] |= new > level + 0.25
+        rows.append((k, round(level, 6), count))
+    piece_runner.in_order("t", range(len(boxes)), lambda k: {"land": boxes[k], "held": boxes[k]}, compute, commit,
+                          {"land": land, "held": held}, workers=workers, check=check)
+    return rows
+
+
+class InOrder(unittest.TestCase):
+    """piece_runner.in_order(): objects that read and write the grids in their own boxes, in today's order, on the pool; an object starts
+    once every earlier object whose box meets its own is committed, so each sees the land the serial pass would show it."""
+
+    def run_pass(self, workers, **kw):
+        land, held, boxes = _land()
+        rows = _pass(land, held, boxes, workers, **kw)
+        return land.tobytes(), held.tobytes(), rows
+
+    def test_split_equals_whole(self):
+        whole = self.run_pass(1)
+        for n in (2, 4):
+            self.assertEqual(self.run_pass(n), whole)
+
+    def test_checked_run_equals_whole(self):
+        self.assertEqual(self.run_pass(4, check=True), self.run_pass(1))
+
+    def test_a_read_past_the_box_is_seen(self):
+        def wider(b):
+            return max(b[0] - 3, 0), b[1] + 3, max(b[2] - 3, 0), b[3] + 3
+        land, held, boxes = _land()
+        whole = _pass(land.copy(), held.copy(), boxes, 1, read=wider)
+        checked = _pass(land.copy(), held.copy(), boxes, 4, read=wider, check=True)
+        self.assertNotEqual(checked, whole)
+
+    def test_order_waits_only_for_boxes_that_meet(self):
+        boxes = [(0, 10, 0, 10), (0, 10, 20, 30), (5, 15, 5, 15), (40, 50, 40, 50), (8, 22, 25, 28)]
+        self.assertEqual(piece_runner.waits_for([{"land": b} for b in boxes]), [-1, -1, 0, -1, 1])
 
 
 class LaidAlone(unittest.TestCase):
