@@ -8464,6 +8464,24 @@
    "state": "settled"
   },
   {
+   "id": "profile.observed_character",
+   "sees": "the name, race, subrace, class and level known from MUME for a stored character. An account play supplies its row's race, class and level; live character status supplies its race, subrace and level. Missing values keep earlier observations for the same character.",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/profiles_controller.gd:record_observed",
+   "record": "<profile folder>/profile.json observed",
+   "readers": [
+    "src/runtime/hud/offline_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/offline_start_smoke.gd"
+   ],
+   "drawn_check": "tests/offline_start_smoke.gd (the Character column draws observed facts, skips the profile's own name and stays empty for an unobserved profile)",
+   "ticket": "FIX.1006",
+   "state": "settled"
+  },
+  {
    "id": "profile.name",
    "sees": "the one name of a profile: the MUME character's name (ADR 0307); a profile kept with the former `character` field has it moved into the name when it is loaded (ProfileStore.one_name(), the only place the old field is read)",
    "stage": "game runtime",
