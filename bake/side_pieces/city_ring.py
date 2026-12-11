@@ -637,11 +637,11 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
     return ps
 
 
-def way_apart(P, g, key, width=2.4):
+def way_apart(P, g, key, leaf, width=2.4):
     """A corridor (side_pieces.exit_way()'s record) across the middle of side `g` for a way into a place of the town entered apart whose face
     laid none (the client's kit door, a secret's leaf): the ring runs whole over the side but clear() keeps this way, as it keeps a corridor's
     (batch D4, decision 2: a ring never crosses a way; Tharbad 11492 east had the ring's modules over its door)."""
-    return dict(P.exit_way(g, g.L / 2.0, width), key=key, to="")
+    return dict(P.exit_way(g, g.L / 2.0, width, leaf=leaf), key=key, to="")
 
 
 def shared_ways(world, row, edges):
@@ -833,10 +833,10 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             g = P.Geo(key, p, q, pw.SIDES[e["dir_a"]], -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
         ways = P.corridors_near(index, *P.box_of(g))
         if row["gate"] and row.get("into") and not any(w.get("key") in (key, "%s:%s|" % (row["room"], row["side"])) for w in ways):
-            ways = ways + [way_apart(P, g, key)]
+            ways = ways + [way_apart(P, g, key, P.leaf_way(world, e))]
         for other in shared_ways(world, row, edges):
             if not any(w.get("key") in (other, "%s:%s|" % (other.split("|")[0].split(":")[0], row["side"])) for w in ways):
-                ways = ways + [way_apart(P, g, other)]
+                ways = ways + [way_apart(P, g, other, P.leaf_way(world, by_key.get(other) or {"key": other}))]
         model = gates.get(row["room"], ("", None))
         chain = [row["room"]]
         while row["gate"] and len(chain) < 4 and across.get((chain[-1], pw.OPPOSITE[row["side"]])):
