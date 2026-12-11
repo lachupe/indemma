@@ -3979,9 +3979,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/mob_look_week_smoke.gd"
+    "tests/collector_smoke.gd"
    ],
-   "drawn_check": "tests/mob_look_week_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
+   "drawn_check": "tests/collector_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
    "ticket": "FIX.1082",
    "state": "settled"
   },

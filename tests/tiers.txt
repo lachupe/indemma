@@ -876,4 +876,3 @@ dialog_transcript_smoke fast
 kit_warmer_smoke fast
 arrow_way_smoke fast
 held_floor_land_smoke fast
-mob_look_week_smoke fast

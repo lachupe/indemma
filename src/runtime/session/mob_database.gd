@@ -128,7 +128,7 @@ var _lines: Dictionary[String, String] = {}
 var _by_id: Dictionary[int, String] = {}
 var _chars: RoomChars
 ## The debounced save: when it is due, the quiet-moment rule, the close and the free (SavedStore).
-var unix_clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var clock := SessionClock.new()
 
 var saver: SavedStore = SavedStore.new(self, save_at_exit, SAVE_DELAY_MS)
 ## The reply capture looks at creatures go through; see use_capture().
@@ -836,7 +836,7 @@ func note_looked(key: String) -> void:
 	var filed: String = filed_under(key)
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
-	examined["looked_at"] = int(unix_clock.call())
+	examined["looked_at"] = int(clock.wall())
 	own["examined"] = examined
 	mobs[filed] = own
 	_index[filed] = filed
@@ -845,7 +845,7 @@ func note_looked(key: String) -> void:
 func looked_recently(key: String) -> bool:
 	var examined: Dictionary = (mobs.get(filed_under(key), {}) as Dictionary).get("examined", {})
 	var at: int = int(examined.get("looked_at", 0))
-	return at > 0 and int(unix_clock.call()) - at < LOOK_AGAIN_SECONDS
+	return at > 0 and int(clock.wall()) - at < LOOK_AGAIN_SECONDS
 
 func record_examined(key: String, command: String, word: String, text: String) -> void:
 	var filed: String = filed_under(key)
@@ -859,7 +859,7 @@ func record_examined(key: String, command: String, word: String, text: String) -
 		examined["description"] = text.left(DESCRIPTION_LIMIT)
 		examined["with"] = command
 		examined["at"] = JsonStore.today()
-	examined["looked_at"] = int(unix_clock.call())
+	examined["looked_at"] = int(clock.wall())
 	JsonStore.remember(examined, "keywords", word, 12)
 	own["examined"] = examined
 	mobs[filed] = own
