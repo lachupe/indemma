@@ -340,14 +340,17 @@ def past_box(box, X, Y):
     return np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
 
 
-# FIX.931: heights() blends the floors of a storey's rooms, inside a room too. A way at the side of a sloping cave's room stood on that blend:
-# 60833's way down, 0.05 inside its west side where 60837 (1.53 higher) and 60838 (3.07) meet it, had its ground 1.03 over its floor and
-# its arrow under it. Over a way's footprint and WAY_APRON round it the ground's base is its own room's floor, easing back over WAY_LEVEL.
+def floor_model_boxes(f):
+    return [(f.place.rooms[k], box) for k, box in getattr(f.place, "floor_models", []) if f.place.rooms[k].storey == f.storey]
+
+
+def level_boxes(f):
+    return way_boxes(f) + floor_model_boxes(f)
+
+
 def way_floors(f, X, Y):
-    """(share, floor) at plan points: share 1 over every way's footprint and WAY_APRON round it, falling to 0 WAY_LEVEL past; floor the
-    floor of the way's own room (the nearest way's where two reach)."""
     share, own = np.zeros(X.shape), np.zeros(X.shape)
-    for room, box in way_boxes(f):
+    for room, box in level_boxes(f):
         s = 1.0 - np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0)
         take = s > share
         own = np.where(take, room.floor, own)
@@ -356,16 +359,13 @@ def way_floors(f, X, Y):
 
 
 def stands_flat(f, X, Y):
-    """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
-    its arrow (ways.arrow_points(): where a foot leaves it, the arrow on the floor there), and over every door's threshold (thresholds()),
-    rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
     from bake.cave_shell import ways
     out = np.ones(X.shape)
-    for _room, box in way_boxes(f):
+    for _room, box in level_boxes(f):
         out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for ax, ay in ways.arrow_points(f.place, f.storey):
         out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
-    for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
+    for r, foot, head, span in getattr(f, "passages", []):
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):

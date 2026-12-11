@@ -1359,6 +1359,26 @@
    "state": "settled"
   },
   {
+   "id": "gem.floor_ground",
+   "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:level_boxes",
+   "record": "data/world/cave_shell.bin (the shell's floor)",
+   "readers": [
+    "bake/cave_shell/rooms.py:floor_models",
+    "bake/cave_shell/mesh.py:way_floors",
+    "bake/cave_shell/mesh.py:stands_flat"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_a_floor_model_stands_on_its_rooms_floor_nowhere_under_the_drawn_ground (the shell's drawn ground, mesh.floor_field(), over every floor model's footprint at most FLOOR_OVER over its room's floor)",
+   "ticket": "MAPEDIT.1434",
+   "state": "settled"
+  },
+  {
    "id": "door.state_key",
    "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
    "stage": "6 game",

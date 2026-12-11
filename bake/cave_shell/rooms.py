@@ -250,6 +250,7 @@ class Place:
     outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
+    floor_models: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -712,6 +713,22 @@ def place_voids(frame, rooms, names):
     return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
 
 
+def floor_models(rooms, names):
+    from bake.inputs import hand_layers
+    from bake.sockets import socket_bed
+    id_of = {"mume:%s" % row["server"]: k for k, row in names.items() if row.get("server")}
+    out = []
+    for row in socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), names):
+        k = next(iter(row["rooms"]), None)
+        if not row.get("drawn") or k not in rooms or not rooms[k].shell:
+            continue
+        grown = float(row["scale"])
+        _half, (hx, hy) = socket_bed.bed_half((float(row["size"][0]) * grown, float(row["size"][1]) * grown), row["turn"])
+        x, y = rooms[k].centre[0] + float(row["at"][0]), rooms[k].centre[1] + float(row["at"][1])
+        out.append((k, (x - hx, y - hy, x + hx, y + hy)))
+    return out
+
+
 def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
@@ -775,6 +792,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
     spot_ways(place, records, hidden, index)
+    place.floor_models = floor_models(rooms, names)
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:
