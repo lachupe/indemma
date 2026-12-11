@@ -1721,7 +1721,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "8038 Jeweller 4 cells west; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
 		"mume:11710299": {
-			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1175 (the user, 2026-11-25: \"the room desc suggests this is a dwarven stonework? hewn?\"): 5594 \"The walls and the floor of the passage are black granite ... reminiscent of dwarven stonework, but the shapes are lighter\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "tone": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
+			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1175 (the user, 2026-11-25: \"the room desc suggests this is a dwarven stonework? hewn?\"): 5594 \"The walls and the floor of the passage are black granite ... reminiscent of dwarven stonework, but the shapes are lighter\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:11712311": {
 			"local": {"at": [339.0, -202.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): the mine laid out on three levels by its ways; the top level is the entrance's. A Dusty Mine Entrance 13752 (from Base of the Misty Mountains 13688, west) at its south end. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [339.0, -201.0, 0.0]}
@@ -2427,7 +2427,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand"}
 		},
 		"mume:12691907": {
-			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "tone": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
+			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
@@ -3654,7 +3654,7 @@
 		},
 		"mume:14805821": {
 			"ceiling_rise": 0.5,
-			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "tone": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
+			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:14806673": {
 			"house_in_place": {"icon": "house", "with": "mume:8033898"}
