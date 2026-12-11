@@ -656,6 +656,7 @@
   "ways": {
    "modules": [
     "bake.ways.gate_pieces",
+    "bake.ways.kinds",
     "bake.ways.seat_pieces",
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",

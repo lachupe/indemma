@@ -1,0 +1,321 @@
+"""The kind of a room's way up or down (fact `way.kind`): what its words, its exit's door and flags, the terrains of its two ends
+and the overlay's hand entry say, with the way's material. Read over the rooms rules' World (bake/room_rules/room_facts/world.py):
+the catalogue, the overlay, the layout's spaces and the waterfront decks.
+
+    way_of(w, rid, direction) -> {"kind", "said", "origin", "evidence", "material", "door", ["sentence", "side", "side_room"]}
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+from bake.shared import code_ran, vocab, way_shape
+from bake.shared.common import PROJECT
+from bake.room_rules.room_facts import presentation, words
+
+RULES = "data/props/ways.json"
+OWN_KIND = {"ledge": "slope"}
+NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
+BUILT_TERRAINS = ("CITY", "INDOORS", "ROAD")
+OPPOSITE = {"up": "down", "down": "up"}
+SENTENCE_ENDS = ".!?;"
+LONGEST_SENTENCE = 160
+DIRECTION_REACH = 48
+DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
+CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
+EDGE_SPACE = "".join(chr(c) for c in range(33))
+
+
+@code_ran.memo()
+def rules(project=PROJECT):
+    with open(os.path.join(project, RULES), encoding="utf-8") as handle:
+        data = json.load(handle)
+    return {"data": data,
+            "kinds": [(str(row["kind"]), words.compile_pattern(str(row["words"]))) for row in data.get("kinds", [])],
+            "up": words.compile_pattern(str(data.get("up", r"\bup\b"))),
+            "down": words.compile_pattern(str(data.get("down", r"\bdown\b"))),
+            "doors": [(str(row["kind"]), words.compile_pattern(str(row["name"]))) for row in data.get("doors", [])],
+            "materials": {m: words.compile_pattern(str(p)) for m, p in data.get("materials", {}).items()}}
+
+
+def water_and_under():
+    return tuple(vocab.terrain("water_and_under"))
+
+
+def strip(text):
+    return text.strip(EDGE_SPACE)
+
+
+def terrain(w, rid, fallback="FIELD"):
+    return w.catalogue.field(rid, "terrain", fallback)
+
+
+def far_end(w, rid, direction):
+    return presentation.far_end(w, rid, direction)
+
+
+def way_of(w, rid, direction):
+    derived = derive(w, rid, direction)
+    result = dict(derived)
+    result["said"] = str(derived["kind"])
+    hand = hand_kind(w, rid, direction)
+    if hand:
+        result["kind"] = OWN_KIND.get(hand, hand)
+        result["origin"] = "hand"
+        result["evidence"] = "set by hand in the overlay"
+        result["material"] = material_for(result["kind"], str(derived["material"]), terrains_of(w, rid, direction))
+    if result["kind"] == "slope" and result["material"] != "stone" and worked(w, rid, direction):
+        result["material"] = "stone"
+    return result
+
+
+def worked(w, rid, direction):
+    worked_words = words.rx("room_ways.WORKED_WORDS")
+    ruin_words = words.rx("room_ways.RUIN_WORDS")
+    ends = [rid]
+    other = far_end(w, rid, direction)
+    if other:
+        ends.append(other)
+    if "ROAD" in w.catalogue.exits_of(rid).get(direction, {}).get("flags", ()):
+        return True
+    built = way_shape.built_spaces()
+    for room in ends:
+        if w.catalogue.field(room, "terrain", "") in BUILT_TERRAINS:
+            return True
+        if w.layout is not None and w.layout.family_of(w.layout.space_of(room)) in built:
+            return True
+        text = words.joined(w.catalogue, room)
+        if worked_words.search(text):
+            return True
+        if w.catalogue.field(room, "terrain", "") not in NATURAL_LAND and ruin_words.search(text):
+            return True
+    return False
+
+
+def hand_kind(w, rid, direction):
+    kinds = way_shape.names("kinds")
+    own = str((w.resolve(rid).get("ways") or {}).get(direction, ""))
+    if own in kinds:
+        return own
+    other = far_end(w, rid, direction)
+    if not other:
+        return ""
+    theirs = str((w.resolve(other).get("ways") or {}).get(OPPOSITE[direction], ""))
+    return theirs if theirs in kinds else ""
+
+
+def deck_over_water(w, rid, direction):
+    other = far_end(w, rid, direction)
+    if not other or w.overlay is None:
+        return ""
+    deck, water = (rid, other) if direction == "down" else (other, rid)
+    wet = water_and_under()
+    if terrain(w, water) not in wet or terrain(w, deck) in wet:
+        return ""
+    if presentation.waterfront_deck(w, deck).get("kind") or presentation.wharf(w, deck):
+        return deck
+    return ""
+
+
+def derive(w, rid, direction):
+    table = rules()
+    data = table["data"]
+    opposite = OPPOSITE[direction]
+    entry = w.catalogue.exits_of(rid).get(direction, {})
+    flags = list(entry.get("flags", ()))
+    ends = terrains_of(w, rid, direction)
+    wet = water_and_under()
+    if "UNDERWATER" in ends and all(t in wet for t in ends):
+        return {"kind": "water", "origin": "terrain", "evidence": "both ends are water, one the bottom of it", "material": "earth",
+                "door": "DOOR" in flags}
+    door_name = str(entry.get("door_name", ""))
+    candidates = []
+    deck = deck_over_water(w, rid, direction)
+    if deck in ("", rid):
+        gather(w, rid, direction, candidates)
+    other = far_end(w, rid, direction)
+    if other:
+        if deck in ("", other):
+            gather(w, other, opposite, candidates)
+        back = w.catalogue.exits_of(other).get(opposite, {})
+        if rid in back.get("outgoing", ()):
+            flags.extend(back.get("flags", ()))
+            if not door_name:
+                door_name = str(back.get("door_name", ""))
+    terrains = ends
+    door = "DOOR" in flags
+    result = {"door": door}
+    if candidates:
+        best = candidates[0]
+        for candidate in candidates:
+            if better(candidate, best):
+                best = candidate
+        sentence = best["sentence"]
+        shown = sentence[:LONGEST_SENTENCE - 3] + "..." if len(sentence) > LONGEST_SENTENCE else sentence
+        result["kind"] = best["kind"]
+        result["origin"] = "words"
+        result["sentence"] = sentence
+        where = "this room" if best["room"] == rid else "the room " + ("above" if direction == "up" else "below")
+        result["evidence"] = "“%s” in the %s of %s" % (shown, best["where"], where)
+        result["material"] = material_for(best["kind"], said_material(sentence), terrains)
+        lowered = sentence.lower()
+        found = table["kinds"][best["priority"]][1].search(lowered)
+        sides = directions_near(lowered, found) if found else []
+        result["side"] = sides[0] if len(sides) == 1 else ""
+        result["side_room"] = best["room"]
+        return result
+    kind = ""
+    if door:
+        if door_name:
+            for door_kind, pattern in table["doors"]:
+                if pattern.search(words.normalize(door_name)):
+                    kind = door_kind
+                    break
+            result["evidence"] = "the door's name: " + door_name
+        else:
+            unnamed = data.get("unnamed_door", {})
+            kind = str(unnamed.get("built", "trapdoor")) if "INDOORS" in terrains or "CITY" in terrains \
+                else str(unnamed.get("otherwise", "hole"))
+            result["evidence"] = "a door with no name"
+        result["origin"] = "door"
+    elif "CLIMB" in flags:
+        rule = data.get("climb_flag", {})
+        built = "TUNNEL" in terrains or "CAVERN" in terrains or "INDOORS" in terrains
+        kind = str(rule.get("FOREST", "tree")) if "FOREST" in terrains and not built else str(rule.get("otherwise", "climb"))
+        result["origin"] = "flag"
+        result["evidence"] = "the exit is flagged CLIMB"
+    elif deck:
+        kind = str(data.get("deck_over_water", "ladder"))
+        result["origin"] = "deck"
+        result["evidence"] = "a way between a deck and the water under it"
+    else:
+        kind = str(data.get("otherwise", "slope"))
+        for row in data.get("terrain", ()):
+            if str(row[0]) in terrains:
+                kind = str(row[1])
+                break
+        result["origin"] = "terrain"
+        result["evidence"] = "the words say nothing; the default for %s" % " and ".join(terrains)
+    result["kind"] = kind if kind in way_shape.names("kinds") else "stairs"
+    result["material"] = material_for(result["kind"], "", terrains)
+    return result
+
+
+def better(a, b):
+    if a["score"] != b["score"]:
+        return a["score"] > b["score"]
+    if a["priority"] != b["priority"]:
+        return a["priority"] < b["priority"]
+    if a["room"] != b["room"]:
+        return a["room"] < b["room"]
+    return a["sentence"] < b["sentence"]
+
+
+def gather(w, rid, direction, into):
+    table = rules()
+    room = w.catalogue.rooms[rid]
+    other_way = presentation.visible_exit(room["exits"].get(OPPOSITE[direction], {}))
+    for where in ("name", "description"):
+        text = str(room.get("name", "")) if where == "name" else w.catalogue.field(rid, "description", "")
+        for sentence in sentences(text):
+            said = words.normalize(sentence)
+            says_up = table["up"].search(said) is not None
+            says_down = table["down"].search(said) is not None
+            mine, theirs = (says_up, says_down) if direction == "up" else (says_down, says_up)
+            score = 2 if mine and not theirs else (1 if mine == theirs else 0)
+            if score == 0 and other_way:
+                continue
+            if where == "name" and score > 0:
+                score += 1
+            for priority, (kind, pattern) in enumerate(table["kinds"]):
+                found = pattern.search(said)
+                if found:
+                    into.append({"score": score, "priority": priority, "kind": kind, "room": rid, "where": where,
+                                 "match": found.group(0), "sentence": strip(sentence)})
+
+
+def sentences(text):
+    result = []
+    flat = text.replace("\n", " ")
+    start = 0
+    for i, ch in enumerate(flat):
+        if ch in SENTENCE_ENDS and (i + 1 >= len(flat) or flat[i + 1] == " "):
+            piece = strip(flat[start:i + 1])
+            if piece:
+                result.append(piece)
+            start = i + 1
+    rest = strip(flat[start:])
+    if rest:
+        result.append(rest)
+    return result
+
+
+def terrains_of(w, rid, direction):
+    result = [terrain(w, rid)]
+    other = far_end(w, rid, direction)
+    if other:
+        theirs = terrain(w, other)
+        if theirs not in result:
+            result.append(theirs)
+    return result
+
+
+def said_material(sentence):
+    for material in ("wood", "stone"):
+        pattern = rules()["materials"].get(material)
+        if pattern is not None and pattern.search(words.normalize(sentence)):
+            return material
+    return ""
+
+
+def material_for(kind, said, terrains):
+    underground = "TUNNEL" in terrains or "CAVERN" in terrains
+    built = "INDOORS" in terrains or "CITY" in terrains
+    if kind in ("ladder", "rope_ladder", "trapdoor"):
+        return "wood"
+    if kind == "rope":
+        return "rope"
+    if kind == "tree":
+        return "bark"
+    if kind in ("stairs", "winding"):
+        if said in ("wood", "stone"):
+            return said
+        return "wood" if "INDOORS" in terrains and not underground and "CITY" not in terrains else "stone"
+    if kind in ("climb", "hole") and not built:
+        return "rock"
+    if kind == "slope" and underground and built:
+        return "stone"
+    if said == "stone" or underground or "MOUNTAINS" in terrains or "HILLS" in terrains:
+        return "rock" if not built or underground else "stone"
+    return "stone" if built else "earth"
+
+
+def directions_near(text, found):
+    start, end = found.start(), found.end()
+    begin = max(0, start - DIRECTION_REACH)
+    stop_at = min(len(text), end + DIRECTION_REACH)
+    stop = text.rfind(".", 0, start + 1)
+    if stop >= begin:
+        begin = stop + 1
+    stop = text.find(".", end)
+    if 0 <= stop < stop_at:
+        stop_at = stop
+    clause_from, clause_to = begin, stop_at
+    for cut in CLAUSE_CUTS:
+        before = text.rfind(cut, 0, start + len(cut))
+        if before >= clause_from and before + len(cut) <= start:
+            clause_from = before + len(cut)
+        after = text.find(cut, end)
+        if 0 <= after < clause_to:
+            clause_to = after
+    result = directions_in(text[clause_from:clause_to])
+    return result or directions_in(text[begin:stop_at])
+
+
+def directions_in(text):
+    result = []
+    for seen in DIRECTION.finditer(text):
+        if seen.group(1) not in result:
+            result.append(seen.group(1))
+    return result
