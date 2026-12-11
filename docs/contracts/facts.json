@@ -1331,6 +1331,34 @@
    "state": "settled"
   },
   {
+   "id": "door.model",
+   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\")",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:door_model",
+   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`)",
+   "readers": [
+    "bake/edges/door_look.py:of",
+    "bake/edges/way_sides.py:leaf_details",
+    "src/runtime/rooms/way_looks/way_looks.gd:build"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/edge_ways.gd:_door_model",
+     "of": "bake/edges/doors.py:door_model",
+     "parity": "tools/edges_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py",
+    "tests/test_edges_door_look.py",
+    "tests/test_gems.py"
+   ],
+   "drawn_check": "tests/doors_smoke.gd check_door_model() (the statuary model over its slab from both rooms) and check_hanging_model() (a door named curtain hangs as its model, not a woven sheet)",
+   "ticket": "MAPEDIT.1429",
+   "state": "settled"
+  },
+  {
    "id": "door.state_key",
    "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
    "stage": "6 game",

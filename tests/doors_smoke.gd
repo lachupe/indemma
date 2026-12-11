@@ -661,7 +661,7 @@ func flagged(map: MapCatalogue, id: String, direction: String, target: String, n
 func add_flagged_doors(map: MapCatalogue) -> void:
 	for pair: Array in [["130", "131", 12, "HILLS"], ["132", "133", 13, "FOREST"], ["140", "141", 14, "INDOORS"],
 			["150", "151", 15, "INDOORS"], ["160", "161", 16, "INDOORS"], ["170", "171", 17, "INDOORS"],
-			["180", "181", 18, "INDOORS"], ["190", "191", 19, "INDOORS"]]:
+			["180", "181", 18, "INDOORS"], ["190", "191", 19, "INDOORS"], ["200", "201", 20, "INDOORS"]]:
 		add_room(map, pair[0], Vector3i(0, pair[2], 0), pair[3])
 		add_room(map, pair[1], Vector3i(1, pair[2], 0), pair[3])
 	flagged(map, "130", "east", "131", "", ["CLIMB"], [])
@@ -678,6 +678,8 @@ func add_flagged_doors(map: MapCatalogue) -> void:
 	flagged(map, "181", "west", "180", "", ["DOOR"], [])
 	flagged(map, "190", "east", "191", "", ["DOOR"], ["HIDDEN"])
 	flagged(map, "191", "west", "190", "", ["DOOR"], ["HIDDEN"])
+	flagged(map, "200", "east", "201", "curtain", ["DOOR", "NO_MATCH"], ["HIDDEN"])
+	flagged(map, "201", "west", "200", "curtain", ["DOOR"], [])
 
 func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var said: PackedStringArray = []
@@ -704,6 +706,7 @@ func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	said.append(await check_seamless())
 	said.append(await check_one_sided())
 	said.append(await check_door_model())
+	said.append(await check_hanging_model(map))
 	return "doors by flag: " + ", ".join(said)
 
 ## A climb across a side is a scramble of rock (or roots in a wood) where the way crosses it, the same from both
@@ -821,6 +824,29 @@ func check_door_model() -> String:
 			check(int(model.get_meta("carved_face")) == pair[2], "carved on the face of 180 (%s): %d" % [pair[0], int(model.get_meta("carved_face"))])
 			carved.append("%s:%d" % [pair[0], int(model.get_meta("carved_face"))])
 	return "door model carved " + "/".join(carved)
+
+func check_hanging_model(map: MapCatalogue) -> String:
+	app.navigator.confirm_room("200", true)
+	DiscoveryPolicy.of(map).learn("200", "east")
+	app.window.rebuild_rooms(["200", "201"] as Array[String])
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	for frame: int in range(8): await process_frame
+	var hung: PackedStringArray = []
+	for pair: Array in [["200", "east"], ["201", "west"]]:
+		var view: MapRoomView = app.window.views.get(pair[0])
+		if view == null:
+			continue
+		for way: WayObject in WayObject.of_view(view):
+			if way.direction() != pair[1]:
+				continue
+			for piece: MeshInstance3D in WayFixture.pieces(way, WayObject.COVER_NODE if way.shown == WayObject.COVER else WayObject.LEAF_NODE):
+				if str(piece.get_meta("made", "")) != "cloth":
+					continue
+				check(str(piece.get_meta("door_model", "")) == "curtain" and piece.mesh != null,
+					"The curtain is its door model hung in the opening from %s, not a woven sheet" % pair[0])
+				hung.append(pair[0])
+	check(not hung.is_empty(), "A door named curtain hangs as a cloth leaf from a room of its way")
+	return "hanging model " + "/".join(hung)
 
 ## TODO 3.3: a door opens away from the character, in both rooms' copies; a way MUME lists by a side the map walls
 ## is an open doorway in it while the body is there; a hatch's far side built again is given the door as it stands.

@@ -52,6 +52,12 @@ class TheLeafOfASideDoor(unittest.TestCase):
         look = door_look.of(facts({"family": "furniture", "named": "bookcase", "called": "bookcase"}, side_kind="stone", kit=KIT))
         self.assertEqual((look["leaf"], look["piece"]), ("furniture", "shelf"))
 
+    def test_a_hanging_carries_its_doors_model_in_a_kit_wall_and_out_of_one(self):
+        door = {"family": "cloth", "look": "cloth", "named": "curtain", "called": "curtain"}
+        for where in ({"side_kind": "stone", "kit": KIT}, {}):
+            look = door_look.of(facts(door, model="res://assets/x.glb", **where))
+            self.assertEqual((look["leaf"], look["model"]), ("cloth", "res://assets/x.glb"), where)
+
     def test_furniture_with_no_known_word_is_a_crate(self):
         self.assertEqual(door_look.furniture_of("thing")["piece"], "crate")
 
