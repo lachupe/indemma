@@ -183,6 +183,7 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "room_tiles": ("bake/room_tiles/produce.gd",),
 }
 
 STOP = ("bake.needs",) + NO_BYTES
@@ -224,6 +225,7 @@ STEP_CODE = {
         "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
         "data/model_doors.json")),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "room_tiles": StepCode(("bake.room_tiles.step",), godot=GODOT_CODE["room_tiles"]),
     "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
     "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd")),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
@@ -416,6 +418,7 @@ OUTPUTS = {
     "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
     "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
     "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_land.py, P1.8): their treads' stones go into side_pieces.bin
+    "room_tiles.bin": ("world", True),
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)

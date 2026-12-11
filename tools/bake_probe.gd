@@ -152,10 +152,6 @@ func view(name: String, dir: String) -> void:
 			out("%s  clock %-34s %7.2f ms  %7.1f calls a room" % [name, key, BuildClock.usec[key] / per,
 				BuildClock.calls[key] / float(maxi(1, timer.rooms))])
 	out("%s  build median %.2f mean %.2f ms" % [name, median(build), mean(build)])
-	var bake: RoomBake = window.plans.bake
-	if bake != null:
-		out("%s  room bake: hits %d, misses %d, checked %d, mismatched %d" % [name, bake.hits, bake.misses, bake.checked,
-			bake.mismatched])
 	window.set_process(true)
 	out("%s: %d rooms (of %d built)" % [name, build.size(), window.views.size()])
 	for row: Array in [["build (rebuild_rooms, whole, main thread)", build], ["pack", pack], ["save", save],

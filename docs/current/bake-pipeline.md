@@ -64,7 +64,8 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
 | `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |
 | `bake/steps/bake_facts.gd` (written by `tools/found.gd bake-input`), `bake/steps/ledge_input.gd` | Godot dumps the bake reads: settle finds and the layout census (one start), ledge courses |
-| `tools/bake_rooms.gd`, `src/runtime/rooms/room_bake.gd`, `tools/bake_probe.gd` | The room-plans bake (kept, off by default) |
+| `bake/room_tiles/` (`step.py`, `produce.gd`, `rooms.py`) | The room tiles step (8t, PERF.36): each drawn room's ground by the game's producer, stamped, packed into `room_tiles.bin` |
+| `tools/bake_probe.gd` | Measures room building (not a bake step) |
 | `data/world/bake.json` | The recipe: sources, box, named places, rivers, roads, coast, heights, facts, palette; input only, no bake writes it (BAKE.3) |
 | `data/world/*.bin`, `heights.json`, `surface.json`, `water.json`, `world.json` ... | The outputs (below) |
 
@@ -442,14 +443,17 @@ data/world. DIR is a complete bake as `world_bake.py --out` writes it; a file it
 `INDEMMA_HEIGHTS=off` is the story off (the Godot inputs of a bake); it names no other file. `tests/bake_folder_smoke.gd` holds
 the readers to the folder, `tests/architecture_smoke.gd` (`bake_read`) every bake file name to `BakeFolder`.
 
-### The room-plans bake
+### The room tiles step
 
-Kept as a tool, off by default.
-
-`INDEMMA_TIMEOUT=0 ./run.sh --headless --script tools/bake_rooms.gd -- --map=MAP --out=DIR [--from=K] [--limit=N]` writes
-each room's band bodies and floor arrays; the game reads them with `-- --bake=DIR` (`RoomBake`), and `--bake-check`
-counts the plans that differ. The bake is not keyed by overlay or code, so any change makes it stale. Measured
-within noise of building live; nothing ships it.
+`python3 -m bake.room_tiles.step WORLD --map=MAP [--shards=N]` (release step 8t, after the far levels): headless Godot shards
+(`bake/room_tiles/produce.gd`, at most three, by `GODOT_SLOTS`) read WORLD's baked map as the game does (MUME_WORLD_FINE,
+`src/shared/map/baked_world.gd`, the stages BakedMapLoad runs) and run the room
+producer (`src/shared/rooms`: RoomFloor gathers a room's ground inputs from the catalogue, GroundProducer makes its arrays) for
+every drawn room, with every way known (WayKnowledge, the Discovery-off answers). `bake/room_tiles/rooms.py` packs the dumps into
+`WORLD/room_tiles.bin` (TIL1 tiles of 8 x 8 cells, `bake/tiles/pack.py`). Each room carries a stamp (sha256 of the producer's
+input); the header carries the producer's code stamp (sha256 of each script it reaches). The game (RoomTiles.sink_of()) reads a
+stored room only while both match what it has now, so a changed overlay, a player's knowledge or a code edit falls back to the
+producer for that room, never draws a stale one.
 
 ## Steps start clean
 

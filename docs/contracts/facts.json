@@ -297,7 +297,7 @@
       "bake/story.py",
       "bake/surface_io.py",
       "bake/surface_plates.py",
-      "src/runtime/rooms/map_room_view.gd",
+      "src/shared/rooms/room_floor.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
@@ -8408,7 +8408,8 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/profile/known_exits.gd"
+      "src/runtime/profile/known_exits.gd",
+      "src/shared/map/known_ways.gd"
      ],
      "known": [],
      "removed_by": "C3 of the split (Discovery over baked rows, one reader)"
@@ -9102,10 +9103,12 @@
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",
    "owner": "src/shared/rooms/room_sink.gd:add",
-   "record": "room_tiles.bin (bake/room_tiles/rooms.py pack_rooms(); the bake step writing it is PERF.36 session 5): G batches per room, material keys in the header, each batch's record in the G section's room records",
+   "record": "room_tiles.bin, written by the room tiles step (bake/room_tiles/step.py, release step 8t: headless shards run the game's own RoomFloor and GroundProducer over the release's baked world read by BakedWorld, packed by rooms.py pack_rooms()): G batches per room with each room's input stamp, material keys and the producer's code stamp in the header; the game reads a room only while both stamps match (RoomTiles.sink_of)",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
     "src/runtime/rooms/room_tiles.gd:sink_of",
+    "src/shared/rooms/room_floor.gd:stamp",
+    "bake/room_tiles/produce.gd",
     "src/runtime/render/material_library.gd:of_shader",
     "bake/room_tiles/rooms.py"
    ],
@@ -9132,6 +9135,18 @@
      "allow": [],
      "known": [],
      "removed_by": "PERF.36 session 3 (the ground's geometry and material key are GroundProducer's)"
+    },
+    {
+     "pattern": "\\b(RoomBake|MapTerrain\\.lay_floor|KnownExits\\.(roads|side_facts))\\b|res://tools/bake_rooms\\.gd",
+     "paths": [
+      "src/*",
+      "bake/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 5 (the room tiles step is the one bake of the rooms' ground; the ground's inputs are RoomFloor's, its roads KnownWays')"
     },
     {
      "pattern": "TerrainSurface\"",

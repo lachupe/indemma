@@ -67,6 +67,7 @@ RELEASE_STEPS = {
     "8i": Code(rows=("land_inputs",)),
     "8x": Code(python=("bake.transform_layout",)),
     "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,)),
+    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,)),
     "9": Code(python=("world_bake",)),
     "10": Code(python=("bake.tools.verify",)),
     "11": Code(python=("bake.place",)),

@@ -17,6 +17,8 @@ DRAWING = re.compile(r"\b(ArrayMesh|ImmediateMesh|SurfaceTool|Mesh|MeshInstance3
 DRAWING_LEFT = {
     "src/shared/map/tile_store.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
     "src/shared/map/world_surface.gd": "the land's textures and their shader binding sit beside the sampler the bake reads",
+    "src/shared/rooms/ground_producer.gd": "the room producer's mesh arrays (Mesh.ARRAY_* slots) the bake stores and the game attaches; it makes no mesh",
+    "src/shared/rooms/room_sink.gd": "the room producer's batches by Mesh.ARRAY_* slot, their dump for the bake and their read from the store; no mesh",
     "src/shared/map/land_bind.gd": "the one binder of the land producer's inputs and its pass viewport and quad, for the game and the far harness",
 }
 
@@ -36,6 +38,7 @@ DECIDING_LEFT = {
     "room.house_floor": "MapLayout.house_floor: to become a baked room field",
     "room.on_ground": "MapLayout.on_its_ground: to become a baked room field",
     "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
+    "room.static_geometry": "the room producer: the bake's room_tiles step stores it, the game runs it for a room the store does not hold",
 }
 
 

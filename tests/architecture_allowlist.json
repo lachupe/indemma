@@ -259,7 +259,6 @@
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 1,
-			"res://src/runtime/rooms/room_bake.gd": 1,
 			"res://bake/layout/space_rules_load.gd": 2
 		},
 		"profile_write": {},
@@ -756,7 +755,6 @@
 			"res://src/runtime/core/quit_exit.gd": "mend_pipeline_caches() cuts the engine's pipeline cache files back to their header's size in place (a resize, not a rewrite): the engine's cache, not saved state.",
 			"res://src/runtime/hud/live_capture.gd": "The capture's lines appended to a file the player asked for (Capture mode); an append log, not a state file.",
 			"res://src/runtime/render/shader_warmup.gd": "The warm-up's record of the kinds this machine's play met: a regenerated cache in the user folder that the next start rebuilds if it is missing or short (ARCH.10).",
-			"res://src/runtime/rooms/room_bake.gd": "A room's built geometry, zstd-compressed binary in the cache; rebuilt when missing.",
 			"res://bake/layout/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
 		},
 		"json_read": {},

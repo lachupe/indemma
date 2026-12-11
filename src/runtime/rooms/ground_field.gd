@@ -194,7 +194,7 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 		kind = UNDER_DECK
 	return kind
 
-## The shader's inputs for a room's floor: the uniforms of the floor's material (MapTerrain.lay_floor()), {} where it
+## The shader's inputs for a room's floor: the uniforms of the floor's material (RoomFloor.lay()), {} where it
 ## has none built.
 static func inputs_of(room: Node) -> Dictionary:
 	var floor_view: MeshInstance3D = room.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D

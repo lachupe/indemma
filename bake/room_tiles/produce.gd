@@ -12,13 +12,13 @@ func run() -> void:
 		done(2)
 		return
 	var began: int = Time.get_ticks_msec()
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
-	if not laid.error.is_empty():
-		push_error(laid.error)
+	var world: BakedWorld = BakedWorld.open(map_path)
+	if not world.error.is_empty():
+		push_error(world.error)
 		done(1)
 		return
 	var loaded: int = Time.get_ticks_msec()
-	var catalogue: MapCatalogue = laid.catalogue
+	var catalogue: MapCatalogue = world.catalogue
 	var ids: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return catalogue.drawn(str(id)))
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
 	var file := FileAccess.open(out, FileAccess.WRITE)
@@ -29,7 +29,7 @@ func run() -> void:
 	var knowledge := WayKnowledge.new()
 	var count: int = 0
 	for k: int in range(int(shard[0]), ids.size(), int(shard[1])):
-		var ground: RoomFloor = RoomFloor.of(catalogue, laid.overlay, str(ids[k]), knowledge)
+		var ground: RoomFloor = RoomFloor.of(catalogue, world.overlay, str(ids[k]), knowledge)
 		if not ground.laid:
 			continue
 		var sink: RoomSink = ground.produce()
@@ -37,6 +37,6 @@ func run() -> void:
 		file.store_line(sink.dump_line())
 		count += 1
 	file.close()
-	print("room_tiles: %d rooms in %.1f s (the map laid out in %.1f s), shard %s" % [count,
+	print("room_tiles: %d rooms in %.1f s (the map read in %.1f s), shard %s" % [count,
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(shard)])
 	done(0)
