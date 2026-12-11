@@ -237,14 +237,14 @@ def rewind(work, start):
 
 def check(work, start, map_path, left_out):
     """(start tag, None) when a resume of `work` from `start` (default: its failed step) is safe, else (the step to start from, why): every step
-    before the start still holds (held()) and the folder can be made what it was at the start (rewound())."""
-    start, why = held(work, start, map_path, left_out)
+    before the start still holds (steps_hold()) and the folder can be made what it was at the start (rewound())."""
+    start, why = steps_hold(work, start, map_path, left_out)
     if why:
         return start, why
     return rewound(os.path.realpath(work), start).get("refused") or (start, None)
 
 
-def held(work, start, map_path, left_out):
+def steps_hold(work, start, map_path, left_out):
     """(start tag, None) when every step before `start` (default: the failed step of `work`) ran with today's code and inputs, else (the step to
     start from, why). A step whose record (bake/step_run.py) is the failed run's own is checked by that record's rule (step_run.still()); a step
     with none by its code sums and the bake's inputs as the failed run kept them."""
