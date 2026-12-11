@@ -165,8 +165,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	travel.walker = explorer.walker
 	travel.discovery = explorer.discovery
 	travel.camera_controller = explorer.camera_controller
-	explorer.window.building_place.connect(func(place: String, rooms: int) -> void:
-		explorer.flash("Building %s: %d rooms…" % [place, rooms]))
+	listen_to_window(explorer, explorer.window)
 	var session: Contexts.SessionContext = explorer.contexts.session
 	session.host_link = func() -> MumeLink: return explorer.link
 	session.host_auto_connect = func() -> bool: return explorer.auto_connect
@@ -231,6 +230,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 		explorer.window.queue_free()
 		explorer.window = fresh
 		explorer.add_child(fresh)
+		listen_to_window(explorer, fresh)
 	var ui: Contexts.UiContext = explorer.contexts.ui
 	ui.props_report = explorer.props_report
 	ui.host_set_profile_screen = func(screen: ProfileScreen) -> void: explorer.profile_screen = screen
@@ -330,3 +330,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	menu.navigator = explorer.navigator
 	menu.camera_controller = explorer.camera_controller
 	menu.search = explorer.search
+
+static func listen_to_window(explorer: MapExplorer, window: MapWindow) -> void:
+	window.room_dressed.connect(explorer.navigator.room_dressed)
+	window.building_place.connect(func(place: String, rooms: int) -> void:
+		explorer.flash("Building %s: %d rooms…" % [place, rooms]))

@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE: String = "land_inputs.bin"
 const FORMAT: String = "land_inputs"
-const VERSION: int = 1
+const VERSION: int = 2
 
 var west: int = 0
 var north: int = 0
@@ -11,17 +11,24 @@ var width: int = 0
 var height: int = 0
 var palette: Dictionary = {}
 var plate_cuts: Array[Rect2] = []
+var held_rooms: Dictionary[String, bool] = {}
 var _country := PackedByteArray()
 var _rock := PackedByteArray()
 var _owned := PackedByteArray()
 
 static func open(folder: String) -> LandInputsFile:
 	var made := LandInputsFile.new()
-	var why: String = made.read(folder.path_join(FILE))
+	var why: String = made.read_in(folder)
 	if not why.is_empty():
-		push_warning("LandInputsFile: %s: %s" % [folder.path_join(FILE), why])
+		push_warning(why)
 		return null
 	return made
+
+func read_in(folder: String) -> String:
+	var why: String = read(folder.path_join(FILE))
+	if why.is_empty():
+		return ""
+	return "%s %s: the world was baked for another client; bake it again" % [folder.path_join(FILE), why]
 
 func read(path: String) -> String:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
@@ -38,6 +45,9 @@ func read(path: String) -> String:
 	height = roundi(box.size.y)
 	palette = made["palette"]
 	plate_cuts.assign(made["plate_cuts"])
+	held_rooms.clear()
+	for id: Variant in made["held_rooms"] as Array:
+		held_rooms[str(id)] = true
 	_country = made["country"]
 	_rock = made["rock"]
 	_owned = made["owned"]

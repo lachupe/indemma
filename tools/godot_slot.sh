@@ -133,44 +133,16 @@ if (( $# && ! show_limit && ! package_status )) && [[ "${GODOT_SLOT_HELD:-}" =~ 
   fi
 fi
 
-# PACKAGES FIRST (the user, 2026-11-07: a landing package must not wait behind trials and light jobs). `--package=NAME
-# COMMAND` runs COMMAND (a package runner: merge, bake, gate, land) without a slot of its own and writes
-# `godot-slots/package` (pid, start time, NAME) while it runs; everything it starts carries GODOT_SLOT_PACKAGE=<its pid>.
-# While a package is live, a waiter without that mark takes no slot (it waits, saying why) and the package's own waiters
-# count only each other's tickets (`queue/p<time><pid>`); bake/release.sh refuses a --run outside the package (exit 75).
-# `--package-status` prints the live package and exits 0 when one runs that the caller is not part of, else 1.
-# `--package-wait[=S]` waits until no such package runs (S seconds at most, 7200 unless given; exit 75 then): what a tool does
-# BEFORE it takes a lock of its own (tools/preview_bake.sh, tools/props_bake.sh), so that it never holds one while it waits.
-# THE BAKE LOCK'S HOLDER GOES ON (2026-11-15): a job from outside the package that holds the bake lock (BAKE_LOCK_HELD=1,
-# bake/release.sh: a preview bake that began before the package) still gets its slots. The package's own bake waits for that
-# lock, so holding the bake back deadlocked the two: the preview held the lock and waited for a slot, the package held the
-# slots and waited for the lock.
-# LIGHT JOBS GO BESIDE THE PACKAGE (the user, 2026-11-17: "sessions should not wait like this, the bake should not be a stop
-# the world blocker"; a 50 s test had waited 51 min behind packages run back to back). A package spends most of its ~40 min in
-# its bake, which takes few slots. So an outside waiter that is not --exclusive may take a slot while a package is live, but
-# only (a) while none of the package's own waiters is in line (its `queue/p` tickets: the package's gates take free slots
-# first) and (b) up to the limit less GODOT_SLOT_PACKAGE_RESERVE slots (2 unless set; 0 lets it use all), which stay for the
-# package. On a limit of 2 or less nothing outside starts, as before. Bakes outside the package (bake/release.sh,
-# tools/preview_bake.sh, tools/props_bake.sh) and an outside --exclusive import still wait for its end.
-# THE LANDING QUEUE'S HOLDER GOES ON (2026-11-16): likewise a job of the landing that holds the landing queue
-# (LANDING_QUEUE_HELD=1, tools/land.sh). A package's land.sh waits in that queue, so holding the landing's import back
-# deadlocked them for 40 min (feat/landscape-view and m1115ba).
-package_file="$dir/package" pkg_pid="" pkg_name=""
-read_package() {
-  local at=""
-  pkg_pid="" pkg_name=""
-  [[ -f "$package_file" ]] || return 1
-  { read -r pkg_pid at pkg_name < "$package_file"; } 2>/dev/null
-  if [[ "$pkg_pid" =~ ^[0-9]+$ && -n "$at" && "$(proc_start "$pkg_pid")" == "$at" ]]; then return 0; fi
-  rm -f "$package_file"; pkg_pid="" pkg_name=""; return 1
-}
+package_file="$dir/package" package_mark="$dir/package.live" pkg_pid="" pkg_name=""
 package_live() {
-  local lock live=1
-  [[ -f "$package_file" ]] || return 1
-  exec {lock}>> "$dir/package.lock" || return 1
-  flock "$lock" && read_package && live=0
-  exec {lock}>&-
-  return "$live"
+  local probe at
+  pkg_pid="" pkg_name=""
+  [[ -f "$package_mark" ]] || return 1
+  exec {probe}< "$package_mark" || return 1
+  if flock -s -n "$probe"; then exec {probe}>&-; return 1; fi
+  exec {probe}>&-
+  { read -r pkg_pid at pkg_name < "$package_file"; } 2>/dev/null
+  return 0
 }
 member=0
 package_live && [[ "${GODOT_SLOT_PACKAGE:-}" == "$pkg_pid" ]] && member=1
@@ -188,21 +160,15 @@ if [[ -n "$package_wait" ]]; then
   (( $# )) || exit 0
 fi
 if [[ -n "$package" ]]; then
-  waited_for=""
-  exec {package_lock}>> "$dir/package.lock" || exit 1
-  while true; do
-    flock "$package_lock" || exit 1
-    if ! read_package; then
-      echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
-      break
-    fi
-    flock -u "$package_lock"
-    [[ "$waited_for" == "$pkg_pid" ]] || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid); $package waits for its end" >&2; waited_for="$pkg_pid"; }
-    sleep "${GODOT_SLOT_POLL:-2}"
-  done
-  exec {package_lock}>&-
+  exec {package_lock}>> "$package_mark" || exit 1
+  if ! flock -x -n "$package_lock"; then
+    { read -r pkg_pid _ pkg_name < "$package_file"; } 2>/dev/null
+    echo "godot_slot.sh: package ${pkg_name:-?} runs (pid ${pkg_pid:-?}); $package waits for its end" >&2
+    flock -x "$package_lock" || exit 1
+  fi
+  echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
   trap 'rm -f "$package_file"' EXIT
-  GODOT_SLOT_PACKAGE=$$ "$@"
+  GODOT_SLOT_PACKAGE=$$ "$@" {package_lock}>&-
   exit $?
 fi
 

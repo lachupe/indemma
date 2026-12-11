@@ -1,6 +1,7 @@
 """tools/package_status.py (FEAT.391): a package's attempts, failures and next command, read from fixture package folders in a
 temp dir. Reading changes nothing (names, bytes and mtimes are the same after); a running or interrupted run is never landed."""
 # guards: tools/package_status.py
+import fcntl
 import os
 import sys
 import tempfile
@@ -92,6 +93,9 @@ class PackageStatus(unittest.TestCase):
         slots = os.path.join(self.storage, 'slots')
         os.makedirs(os.path.join(slots, 'queue'))
         me = os.getpid()
+        live = open(os.path.join(slots, 'package.live'), 'a')
+        self.addCleanup(live.close)
+        fcntl.flock(live, fcntl.LOCK_EX)
         with open(os.path.join(slots, 'package'), 'w') as f:
             f.write('%d %s p\n' % (me, package_status.proc_start(me)))
         for joined, holder in ((1300, me), (1100, 999999999)):   # the older ticket's process is gone: not a wait
@@ -107,6 +111,19 @@ class PackageStatus(unittest.TestCase):
         self.package('p', {'land.log': queued + 'land.sh: first in the landing queue\n'})
         with open(os.path.join(slots, 'package'), 'w') as f:
             f.write('%d %s other\n' % (me, package_status.proc_start(me)))
+        self.assertEqual(package_status.status('p', self.storage, self.jobs, slots=slots, now=1600)['waits'], [])
+
+    def test_a_package_record_without_its_lock_held_is_no_package(self):
+        land = FAIL.split('== 10:02')[0]
+        self.package('p', {'steps.log': land})
+        self.running('p')
+        slots = os.path.join(self.storage, 'slots')
+        os.makedirs(os.path.join(slots, 'queue'))
+        me = os.getpid()
+        with open(os.path.join(slots, 'package'), 'w') as f:
+            f.write('%d %s p\n' % (me, package_status.proc_start(me)))
+        with open(os.path.join(slots, 'queue', 'p%016d%08d' % (1300 * 10 ** 6, 1)), 'w') as f:
+            f.write('%d %s\n' % (me, package_status.proc_start(me)))
         self.assertEqual(package_status.status('p', self.storage, self.jobs, slots=slots, now=1600)['waits'], [])
 
     def test_a_resume_before_its_land_step_shows_no_old_queue_wait(self):

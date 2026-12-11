@@ -16,7 +16,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (open, P0)
-- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (open, P0)
+- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1005](docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the ne… (needs-verification, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
@@ -42,8 +42,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
 - [MAPEDIT.1139](docs/tasks/backlog/mapedits/MAPEDIT.1139.md) this room may be place normally and scaled ok. as it is (open, P1)
 - [MAPEDIT.1140](docs/tasks/backlog/mapedits/MAPEDIT.1140.md) this whole block, like all rooms east, south etc including this one, may be placed further north. Ju (open, P1)
-- [MAPEDIT.1179](docs/tasks/backlog/mapedits/MAPEDIT.1179.md) there is a strange jump between lower room and this room. This is one place, one instance. The conne (open, P1)
-- [MAPEDIT.1185](docs/tasks/backlog/mapedits/MAPEDIT.1185.md) this specific hut needs a better model. It used to be a main entrance to the chapel. We might actual (open, P1)
 - [MAPEDIT.1196](docs/tasks/backlog/mapedits/MAPEDIT.1196.md) add this room to the western instance (open, P1)
 - [MAPEDIT.1205](docs/tasks/backlog/mapedits/MAPEDIT.1205.md) this cave ... there is for sure room for normal hill with proper entrance to the south? (open, P1)
 - [MAPEDIT.1216](docs/tasks/backlog/mapedits/MAPEDIT.1216.md) Hmm, huge black portal is missing. What is it actually? (open, P1)
@@ -73,8 +71,10 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
 - [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
-- … 75 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
+- [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
+- … 87 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3183 records; blocked=7; done=1509; needs-decision=8; needs-review=6; needs-verification=135; open=1327; parked=19; superseded=172.
+Accounting: 3220 records; blocked=7; done=1524; needs-decision=8; needs-review=8; needs-verification=158; open=1321; parked=19; superseded=175.

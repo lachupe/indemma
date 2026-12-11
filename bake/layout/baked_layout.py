@@ -16,7 +16,7 @@ PATHS = {
     "room_rows/rooms": ROOM, "room_rows/feet": SPACE,
     "catalogue/house_floors": ROOM, "catalogue/open_skies": ROOM, "catalogue/rock_floors": ROOM,
     "meta/water_flow/flows": ROOM, "meta/water_pace": ROOM,
-    "layout/buildings/clusters": ROOM, "layout/buildings/keys": ROOM,
+    "layout/buildings/clusters": ROOM, "layout/buildings/keys": ROOM, "layout/buildings/holes": SPACE,
     "layout/doors/door_only": ROOM, "layout/doors/portals_from": ROOM, "layout/doors/side_doors": ROOM, "layout/doors/way_doors": ROOM,
     "layout/falls": ROOM, "layout/found_moves/under": ROOM,
     "layout/frames/frame_of": ROOM, "layout/frames/fronts_from": ROOM, "layout/frames/group_of": ROOM, "layout/frames/incoming": ROOM,

@@ -104,3 +104,10 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
 - the branch field was: fix/town-gates
+
+## Handoff / resume (2026-12-10, fix/flying-doors)
+
+On main 2da5f9ba54 (11215-s.png): 11215:south|11543:north is a secret plank leaf 1.1 x 2.6 between the gatehouse's two wall blocks
+(course:building_back, flanks 2.69 both): held, not floating. The ask is which room is the gate (11543): Tharbad's city course and door
+reading, not a door piece's holder; no change in fix/flying-doors. Seen: a large dark slanted slab hanging east of the gatehouse (11215-s.png
+right, 11215-n.png top left), not a door row; unexamined.

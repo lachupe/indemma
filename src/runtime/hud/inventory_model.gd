@@ -55,6 +55,9 @@ var tabs: Array[Dictionary] = []
 var contents: Dictionary = {}
 ## Looks this window sent and is waiting for: tab id, where, and ms.
 var pending_looks: Array[Dictionary] = []
+var pending: Array[Dictionary] = []
+var _answered: Array[Dictionary] = []
+var _before: Dictionary = {}
 var room_tabs: Array[Dictionary] = []
 ## The room's containers opened here (a corpse, a chest on the floor; FIX.819), after the character's own tabs: each
 ## with id "room|<target>", keyword, where "here", source "room", index (its place in the room's objects), name and
@@ -66,6 +69,7 @@ func _init(sorter: ItemClassifier = null) -> void:
 # -- Listings -----------------------------------------------------------------------------------
 
 func set_equipment(items: Array) -> void:
+	drop_predictions()
 	invalidate_changed_containers(equipment, items, "equipment")
 	equipment = _copy(items)
 	equipment_known = true
@@ -73,6 +77,7 @@ func set_equipment(items: Array) -> void:
 	rebuild_tabs()
 
 func set_inventory(items: Array) -> void:
+	drop_predictions()
 	invalidate_changed_containers(inventory, items, "inventory")
 	inventory = _copy(items)
 	inventory_known = true
@@ -236,6 +241,7 @@ func forget() -> void:
 	room_tabs.clear()
 	contents.clear()
 	pending_looks.clear()
+	drop_predictions()
 
 # -- The paper doll -----------------------------------------------------------------------------
 
@@ -416,13 +422,11 @@ func lanterns() -> Array[Dictionary]:
 
 # -- MUME's replies, applied at once ------------------------------------------------------------
 
-## Applies one MMapper.Char.Item. True when something moved; a refusal moves nothing.
-func apply_event(event: Dictionary) -> bool:
+func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 	var action: String = str(event.get("action", ""))
 	var name: String = str(event.get("item", "")) if event.get("item") != null else ""
 	match action:
 		"wear", "wield", "hold", "light":
-			# One of a grouped line leaves it, here as in put, drop and give: MUME's reply is about one item.
 			var moved: Dictionary = _take(inventory, name)
 			if moved.is_empty():
 				moved = _guess(name)
@@ -438,7 +442,7 @@ func apply_event(event: Dictionary) -> bool:
 			if action == "wield" and str(event.get("place", "") if event.get("place") != null else "") == "two-handed":
 				moved["twoHanded"] = true
 				moved["label"] = "wielded two-handed"
-			moved["guessed"] = true
+			moved[mark] = true
 			equipment.append(moved)
 		"remove":
 			var index: int = find_in(equipment, name)
@@ -449,7 +453,7 @@ func apply_event(event: Dictionary) -> bool:
 			moved.erase("slot")
 			moved.erase("label")
 			moved.erase("twoHanded")
-			moved["guessed"] = true
+			moved[mark] = true
 			inventory.append(moved)
 		"get":
 			var from_tab: String = _tab_named(str(event.get("container", "")) if event.get("container") != null else "")
@@ -460,11 +464,9 @@ func apply_event(event: Dictionary) -> bool:
 				taken = _guess(name)
 			if taken.is_empty():
 				return false
-			# One of a grouped line is called as MUME called it in the reply: "a flask of orkish
-			# draught", not "flasks of orkish draught".
 			taken["name"] = name
 			taken["text"] = name
-			taken["guessed"] = true
+			taken[mark] = true
 			inventory.append(taken)
 		"put":
 			var moved: Dictionary = _take(inventory, name)
@@ -472,7 +474,7 @@ func apply_event(event: Dictionary) -> bool:
 				return false
 			var into_tab: String = _tab_named(str(event.get("container", "")) if event.get("container") != null else "")
 			if not into_tab.is_empty() and contents.has(into_tab):
-				moved["guessed"] = true
+				moved[mark] = true
 				_add(contents[into_tab].items, moved)
 		"drop", "give":
 			if _take(inventory, name).is_empty():
@@ -481,12 +483,148 @@ func apply_event(event: Dictionary) -> bool:
 			var given: Dictionary = _guess(name)
 			if given.is_empty():
 				return false
-			given["guessed"] = true
+			given[mark] = true
 			inventory.append(given)
 		_:
 			return false
 	rebuild_tabs()
 	return true
+
+func predict(source: Dictionary, target: Dictionary, copies: int) -> bool:
+	var item: Dictionary = item_at(source)
+	if item.is_empty():
+		return false
+	var events: Array[Dictionary] = move_events(source, target, str(item.get("name", "")))
+	if events.is_empty():
+		return false
+	if _before.is_empty():
+		_before = {"equipment": _copy(equipment), "inventory": _copy(inventory), "contents": contents.duplicate(true)}
+	var moved: bool = false
+	for i: int in range(maxi(1, copies)):
+		for event: Dictionary in events:
+			if apply_event(event, "pending"):
+				pending.append(event)
+				moved = true
+	return moved
+
+func move_events(source: Dictionary, target: Dictionary, name: String) -> Array[Dictionary]:
+	var from: String = str(source.get("role", ""))
+	var to: String = str(target.get("role", ""))
+	var into: String = ""
+	if to == "container":
+		into = str(tab_of(str(target.get("tab", ""))).get("name", ""))
+	elif to == "inventory" and from == "inventory":
+		into = str(tab_of(tab_for("inventory", int(target.get("index", -1)))).get("name", ""))
+	var events: Array[Dictionary] = []
+	match from:
+		"equipment":
+			events.append({"action": "remove", "item": name})
+		"container":
+			events.append({"action": "get", "item": name, "container": str(tab_of(str(source.get("tab", ""))).get("name", ""))})
+		"inventory":
+			pass
+		_:
+			return []
+	match to:
+		"equipment":
+			events.append(worn_event(name, str(target.get("slot", ""))))
+		"container":
+			events.append({"action": "put", "item": name, "container": into})
+		"inventory":
+			if not into.is_empty():
+				events.append({"action": "put", "item": name, "container": into})
+			elif from == "inventory":
+				return []
+		"drop":
+			events.append({"action": "drop", "item": name})
+		"give":
+			events.append({"action": "give", "item": name})
+		_:
+			return []
+	return events
+
+func worn_event(name: String, slot: String) -> Dictionary:
+	var resolved: String = hand_slot(name) if slot == "hand" else slot
+	match resolved:
+		"wielded":
+			return {"action": "wield", "item": name, "slot": "wielded"}
+		"two_handed":
+			return {"action": "wield", "item": name, "slot": "wielded", "place": "two-handed"}
+		"held", "light":
+			return {"action": "hold", "item": name, "slot": resolved}
+		"buckler":
+			return {"action": "wear", "item": name, "slot": "shield"}
+		"auto":
+			return {"action": "wear", "item": name}
+	return {"action": "wear", "item": name, "slot": resolved}
+
+func confirm(event: Dictionary) -> bool:
+	var family: String = reply_family(str(event.get("action", "")))
+	var name: String = str(event.get("item", "")) if event.get("item") != null else ""
+	var at: int = -1
+	for i: int in range(pending.size()):
+		if reply_family(str(pending[i].action)) == family and (at < 0 or _names_match(str(pending[i].item), name)):
+			at = i
+			if _names_match(str(pending[i].item), name):
+				break
+	if family.is_empty() or at < 0:
+		return apply_event(event)
+	var answered: Dictionary = pending[at]
+	pending.remove_at(at)
+	_answered.append(answered)
+	_mark_one(str(answered.item))
+	return true
+
+static func reply_family(action: String) -> String:
+	match action:
+		"wear", "wield", "hold", "light":
+			return "on"
+		"remove", "get", "put", "drop", "give":
+			return action
+	return ""
+
+func _names_match(predicted: String, replied: String) -> bool:
+	return not replied.is_empty() and (predicted.to_lower() == replied.strip_edges().to_lower() or classifier.answers(predicted, classifier.keyword(replied)))
+
+func _mark_one(name: String) -> void:
+	for list: Array in _shown_lists():
+		for item: Dictionary in list:
+			if bool(item.get("pending", false)) and str(item.get("name", "")) == name:
+				item.erase("pending")
+				item["guessed"] = true
+				return
+
+func _shown_lists() -> Array:
+	var lists: Array = [equipment, inventory]
+	for key: Variant in contents:
+		lists.append(contents[key].get("items", []))
+	return lists
+
+func settle() -> void:
+	for list: Array in _shown_lists():
+		for item: Dictionary in list:
+			if item.erase("pending"):
+				item["guessed"] = true
+	drop_predictions()
+
+func revert() -> bool:
+	if _before.is_empty():
+		drop_predictions()
+		return false
+	equipment = _copy(_before.equipment)
+	inventory = _copy(_before.inventory)
+	contents = _before.contents
+	var answered: Array[Dictionary] = _answered.duplicate()
+	drop_predictions()
+	for event: Dictionary in answered:
+		apply_event(event)
+	rebuild_tabs()
+	return true
+
+func drop_predictions() -> void:
+	pending.clear()
+	_answered.clear()
+	_before = {}
 
 ## The index in `list` of the item MUME named: the same name first, then the first that answers
 ## to its keyword ("You drop the key." names it by the word it matched). -1 when none.

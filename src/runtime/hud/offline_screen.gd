@@ -1,32 +1,18 @@
 class_name OfflineScreen
 extends PanelContainer
 
-# Play offline (TODO 11.10, docs/current/hud-and-input.md, "Start screen, login and characters"): the stored profiles, shown as the account
-# menu's characters are (the user: "you may list it as account menu and its characters, but this should literally
-# be profiles we have stored"). One row a profile: its name, the MUME character it plays, race, class, the level
-# last seen, the map mode and when it was last played. A click selects, Play or a double click plays it offline
-# (free travel; nothing goes to MMapper or MUME); New profile… makes one; Back returns to the start window.
-#
-# FEAT.436 (the dialogs review page 3: "a shorter list with name, role and discovery mode, plus selection details when
-# relevant. Keep Back and Play together and show Create profile in the list header or empty state"): the rows hold the
-# profile's name, its role (the MUME character it plays, or an explorer of the map) and Discovery; race, class, the level
-# last seen and when it was last played stand on a line for the selection; Create profile… at the list's head; the foot
-# is [Back] [Play name].
-#
-# The Fable review of 2026-12-03 (A7): a List window (WindowPlace.fit()), its rows the one ListRow under one list head,
-# the picked one with the bronze bar, the rule under the head the window's own.
-#
-# It only shows and asks; StartController plays what is chosen. Enter plays the selection, Escape is Back.
-
 signal play_profile(slug: String)
 signal new_profile_pressed
 signal back_pressed
 
-const COLUMNS: Array[Dictionary] = [{"title": "Character", "width": 0.0}, {"title": "Discovery", "width": 72.0}]
+const COLUMNS: Array[Dictionary] = [
+	{"title": "Name", "width": 0.0},
+	{"title": "Character", "width": 0.0},
+	{"title": "Discovery", "width": 72.0},
+]
 
 var store: ProfileStore
 var races: ProfileRaces
-## The profile rows, by slug, and the one a click selected.
 var row_panels: Dictionary[String, ListRow] = {}
 var selected: String = ""
 
@@ -34,10 +20,8 @@ var title := HudStyle.text("Play offline", HudStyle.WINDOW_SIZE, &"title")
 var subtitle := HudStyle.text("Offline, the map is travelled freely; MUME is not asked.", HudStyle.TINY_SIZE, &"text_dim")
 var rows := VBoxContainer.new()
 var rows_scroll: ScrollContainer
-## The columns' head with its rule, hidden over an empty list (FIX.776 O1).
 var header_margin := VBoxContainer.new()
 var empty_label := HudStyle.text("No profiles yet · Create profile…", HudStyle.SMALL_SIZE, &"text_dim")
-## The selected profile's other facts: race, class, the level last seen, when it was last played.
 var details := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var play_button := Button.new()
 var new_button := Button.new()
@@ -51,9 +35,7 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
-	# A step screen: "Back" is navigation, in the foot's dismiss place, no "×" (decided by Fable, 2026-11-12).
 	column.add_child(HudStyle.window_head(title, Callable()))
-	# Over the list: what it is, and Create profile… at its right (FEAT.436; guide 9.6).
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", HudStyle.GAP)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -66,6 +48,7 @@ func _init() -> void:
 	column.add_child(tools)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(list)
 	header_margin.name = "Header"
 	header_margin.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -79,7 +62,6 @@ func _init() -> void:
 	details.name = "Details"
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(details)
-	# [Back] [Play name] together: dismiss left of the primary (FEAT.239, FEAT.436).
 	play_button.name = "PlaySelected"
 	HudStyle.window_button(play_button, "Play", &"primary", play_selection)
 	HudStyle.window_button(back_button, "Back", &"", func() -> void: back_pressed.emit())
@@ -89,7 +71,6 @@ func bind(profiles: ProfileStore, table: ProfileRaces) -> void:
 	store = profiles
 	races = table
 
-## The list, the profile played last selected.
 func open() -> void:
 	build_rows()
 	if selected.is_empty() and store != null:
@@ -115,20 +96,18 @@ func build_rows() -> void:
 		selected = ""
 	empty_label.visible = row_panels.is_empty()
 	header_margin.visible = not row_panels.is_empty()
-	# As tall as the rows; WindowPlace.fit_bodies() shortens it to the room (guide 8.3).
-	rows_scroll.custom_minimum_size.y = row_panels.size() * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
 	show_selection()
 
 func build_row(slug: String, profile: Dictionary) -> ListRow:
 	var name_cell := HudStyle.text(str(profile.get("name", slug)), HudStyle.SMALL_SIZE, &"title")
 	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var row := ListRow.new([name_cell, "On" if str(profile.get("mode", "")) == "explorer" else "Off"], COLUMNS)
+	var discovery: String = "On" if str(profile.get("mode", "")) == "explorer" else "Off"
+	var row := ListRow.new([name_cell, character_of(profile, name_cell.text), discovery], COLUMNS)
 	row.name = "Row_" + slug
 	row.index = row_panels.size()
-	# Clicks are the row's; the wheel passes on to the rows' scroll.
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	HudStyle.tint(row.cells()[1], &"text_dim")
+	HudStyle.tint(row.cells()[2], &"text_dim")
 	row.picked.connect(func(_row: ListRow) -> void: select(slug))
 	row.activated.connect(func(_row: ListRow) -> void:
 		select(slug)
@@ -137,13 +116,29 @@ func build_row(slug: String, profile: Dictionary) -> ListRow:
 	row.paint()
 	return row
 
-## The selection's line: race, class, the level last seen and when it was last played.
+func character_of(profile: Dictionary, profile_name: String) -> String:
+	var observed: Dictionary = TypedRead.dict_of(ProfileStore.get_field(profile, "observed"))
+	var race: String = TypedRead.text(observed, "race")
+	var klass: String = class_name_of(TypedRead.text(observed, "class")).to_lower()
+	var kind: String = ("%s %s" % [race, klass]).strip_edges()
+	var facts: PackedStringArray = []
+	if not kind.is_empty():
+		facts.append(kind)
+	var level: int = TypedRead.int_of(observed, "level")
+	if level > 0:
+		facts.append("level %d" % level)
+	var description: String = ", ".join(facts)
+	var character: String = TypedRead.text(observed, "name").strip_edges()
+	if character.is_empty() or character.nocasecmp_to(profile_name.strip_edges()) == 0:
+		return description
+	return character if description.is_empty() else "%s · %s" % [character, description]
+
 func details_of(profile: Dictionary) -> String:
-	var observed: Dictionary = profile.get("observed", {}) if profile.get("observed") is Dictionary else {}
-	var level: int = int(observed.get("level", 0)) if observed.get("level") is int or observed.get("level") is float else 0
+	var observed: Dictionary = TypedRead.dict_of(ProfileStore.get_field(profile, "observed"))
+	var level: int = TypedRead.int_of(observed, "level")
 	var last: int = int(profile.get("last_used", 0))
 	var parts: PackedStringArray = []
-	for part: String in [race_name(profile), class_name_of(profile)]:
+	for part: String in [race_name(profile), class_name_of(TypedRead.text(profile, "class"))]:
 		if not part.is_empty():
 			parts.append(part)
 	if level > 0:
@@ -155,8 +150,7 @@ func race_name(profile: Dictionary) -> String:
 	var id: String = str(profile.get("race", ""))
 	return str(races.race(id).get("name", id)) if races != null else id
 
-func class_name_of(profile: Dictionary) -> String:
-	var id: String = str(profile.get("class", ""))
+func class_name_of(id: String) -> String:
 	return str(races.klass(id).get("name", id)) if races != null else id
 
 func select(slug: String) -> void:
@@ -185,4 +179,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			play_selection()
 			get_viewport().set_input_as_handled()
-		# Escape is Close dialog (TODO 9.7): back_pressed, through DialogStack.

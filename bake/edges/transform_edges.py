@@ -31,6 +31,7 @@ from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout, SPACE
 from bake.room_rules.room_facts.overlay import Overlay
 from bake.room_rules.room_facts.people import People
+from bake.shared.gzip_io import gzip_writer
 
 NAME = "edges"
 REACH = transform.WHOLE_MAP
@@ -152,7 +153,7 @@ def write(data, out):
     if os.path.islink(out):
         os.unlink(out)
     temporary = out + ".part"
-    with open(temporary, "wb") as handle:
+    with gzip_writer(temporary, compresslevel=-1) as handle:
         handle.write(data)
     os.replace(temporary, out)
     game_rows.write(out)
@@ -165,7 +166,7 @@ def table_pieces(tx):
 def export(tx, got, out, say=print):
     pieces = table_pieces(tx)
     keys = {str(i): k for i, k in got.keys.items()}
-    write(edge_pieces.gz(edge_pieces.join(pieces, keys)), out)
+    write(edge_pieces.join(pieces, keys), out)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")

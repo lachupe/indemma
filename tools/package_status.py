@@ -15,7 +15,7 @@ WHAT A RUNNING PACKAGE WAITS FOR (R7 of Fable's exits3 review, 2026-12-04: "runn
 by hand). Two waits, each from its one owner: its land.sh waiting for the landing queue (the last "waiting in the landing
 queue behind: X (since EPOCH)" of land.log with no "first in the landing queue" or "not free within" after it, and only
 when the newest attempt wrote land.log), and its own jobs waiting for Godot
-slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while `godot-slots/package` names this package; the ticket's
+slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while the package lock `godot-slots/package.live` is held and `godot-slots/package` names this package; the ticket's
 name holds the time it joined the line). Printed as "waiting in the landing queue behind X for N min" and "waiting for slots
 N min"; `--waits` prints them as `KIND SINCE MINUTES TEXT` lines for tools/wait_for.sh, which wakes the coordinator when one
 passes 5 minutes. GODOT_SLOT_DIR names another slots directory, as for godot_slot.sh.
@@ -88,12 +88,22 @@ def queue_wait(land_log):
     return since
 
 
+def live_package(slots):
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'godot_slot.sh')
+    env = {k: v for k, v in os.environ.items() if k != 'GODOT_SLOT_PACKAGE'}
+    env['GODOT_SLOT_DIR'] = slots
+    try:
+        said = subprocess.run([tool, '--package-status'], env=env, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.match(r'package (\S+) runs', said.stdout) if said.returncode == 0 else None
+    return found.group(1) if found else None
+
+
 def slot_wait(name, slots):
-    """Since when the package's own oldest live waiter waits for a Godot slot (epoch seconds), else None."""
     if not slots:
         return None
-    mark = (read(os.path.join(slots, 'package')) or '').split()
-    if len(mark) < 3 or mark[2] != name or proc_start(mark[0]) != mark[1]:
+    if live_package(slots) != name:
         return None
     oldest = None
     try:
