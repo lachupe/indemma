@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A finished release folder into its place: `python3 -m bake.place RELEASE TARGET`.
 
-Every output bake/manifest.py OUTPUTS names (twins included) that RELEASE holds is copied into TARGET/.next/ (emptied first: a
+Every output bake/shared/manifest.py OUTPUTS names (twins included) that RELEASE holds is copied into TARGET/.next/ (emptied first: a
 killed place's leftovers go), then renamed into TARGET one by one, manifest.json and verified.json last; TARGET's verified.json goes
 first. A crash leaves a world without its stamp, which tools/store_check.py world-pending refuses, until a release is placed whole.
 TARGET's files that OUTPUTS does not name stay.
@@ -12,7 +12,7 @@ import os
 import shutil
 import sys
 
-from bake import manifest
+from bake.shared import manifest
 
 STAMP = "verified.json"
 LAST = ("manifest.json", STAMP)

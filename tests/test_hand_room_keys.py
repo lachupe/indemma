@@ -3,7 +3,7 @@
 A hand line keyed by a room the map has not is read by nobody: the stage that would apply it finds no room and goes on, and no
 receipt says so (25 `elevation` lines of data/overlays/layout_hand.json were keyed by `fp:` fingerprints no room has, stale copies of
 tools/place_by_hand/bree_hill_1129.json's first write; deleted 2026-12-03, the spec's 178 rows held in the rooms' live lines). A rule,
-not map state: whatever the layers hold, each overlay key (`mume:`, `mm:<MMapper id>`, bake/keys.py overlay_keys(), resolved by
+not map state: whatever the layers hold, each overlay key (`mume:`, `mm:<MMapper id>`, bake/shared/keys.py overlay_keys(), resolved by
 keys.resolver(); an old form by content or by the map file's hash names nothing) and each bare MMapper id in a room field names a
 room of the current map. The overlay check of
 FIX.915: a key that names no room fails here (and is a warning in the game's load, MapCatalogue.room_of_key()).
@@ -13,19 +13,21 @@ import os
 import re
 import unittest
 
-from bake import hand_layers, keys, paths
-from bake import room_reading as rr
+from bake.inputs import hand_layers
+from bake.shared import hand_layer_files
+from bake.shared import keys, paths
+from bake.inputs import room_reading as rr
 
 KEY = re.compile(r"^(mume:\d+|fp:[0-9a-f]{12}|mm:\d+|local:[0-9a-f]{64}:\d+)$")
 DIGITS = re.compile(r"^\d+$")
 ROOM_FIELDS = ("room", "rooms", "upper", "lower", "from", "to", "across", "other")
-EXTRA = ("sides_hand.json", "rock_hand.json")        # hand layers outside bake/hand_layers.py LAYERS
+EXTRA = ("sides_hand.json", "rock_hand.json")        # hand layers outside bake/inputs/hand_layers.py LAYERS
 
 
 def layer_paths():
-    """Every hand layer file: bake/hand_layers.py's LAYERS (by their folders) and the side and rock layers."""
-    out = [hand_layers.path_of(name) for name in hand_layers.LAYERS]
-    out += [os.path.join(hand_layers.OVERLAYS, name) for name in EXTRA]
+    """Every hand layer file: bake/inputs/hand_layers.py's LAYERS (by their folders) and the side and rock layers."""
+    out = [hand_layer_files.path_of(name) for name in hand_layer_files.LAYERS]
+    out += [os.path.join(hand_layer_files.OVERLAYS, name) for name in EXTRA]
     return [p for p in out if os.path.exists(p)]
 
 

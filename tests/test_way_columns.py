@@ -8,7 +8,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 UNITS = 16.0
 NEAR = 0.1
 

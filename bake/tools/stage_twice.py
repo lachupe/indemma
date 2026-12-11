@@ -12,11 +12,12 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake import touched  # noqa: E402
-from bake.grid import CELL_UNITS, FINE  # noqa: E402
-from bake.planes_keep import MARGIN_CELLS  # noqa: E402
-from bake.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
-from bake.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
+from bake.shared import touched  # noqa: E402
+from bake.shared.store import Tx  # noqa: E402
+from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
+from bake.planes.planes_keep import MARGIN_CELLS  # noqa: E402
+from bake.surface.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
+from bake.shared.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
 
 STAGES = ("land", "world")
 
@@ -102,9 +103,9 @@ def ledge_report(world):
     return lines
 
 
-def stage_kinds(db):
+def stage_kinds(tx):
     pairs = collections.defaultdict(dict)
-    for (kind,) in db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"):
+    for kind in tx.live_kinds():
         parts = kind.split(".")
         for at, part in enumerate(parts):
             if part in STAGES:
@@ -115,11 +116,12 @@ def stage_kinds(db):
 
 def store_report(path):
     db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    tx = Tx(db, 0)
     try:
         lines = []
-        codes = dict(db.execute("SELECT name, code FROM step"))
-        for name, kinds in sorted(stage_kinds(db).items()):
-            held = {stage: dict(db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))) for stage, kind in kinds.items()}
+        codes = tx.step_codes()
+        for name, kinds in sorted(stage_kinds(tx).items()):
+            held = {stage: tx.live_hashes(kind) for stage, kind in kinds.items()}
             land, world = held["land"], held["world"]
             both = set(land) & set(world)
             same = sum(1 for key in both if land[key] == world[key])
@@ -141,10 +143,10 @@ def main(argv=None):
     parser.add_argument("path", nargs="?", default=None)
     args = parser.parse_args(argv)
     if args.what == "ledges":
-        from bake.common import PROJECT
+        from bake.shared.common import PROJECT
         lines = ledge_report(args.path or os.path.join(PROJECT, "data", "world"))
     else:
-        from bake.store import store_path
+        from bake.shared.store import store_path
         lines = store_report(args.path or store_path())
     print("\n".join(lines))
     return 0

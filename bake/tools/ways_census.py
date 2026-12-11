@@ -32,7 +32,7 @@ Columns (FEAT.272's list), per vertical edge of edges.json.gz:
   footprint                     the B10 classes (bake/tools/vertical_ways_census.py) of either end: opening_off_plate, arrow_buried,
                                 piece_into_neighbour; Caves owns their fixes (B10a FIX.606, B10b)
 
-Who reads the ways today (bake/side_facts.py, bake/trail_rooms.py, bake/surface_paint.py) is a code fact; summary.txt lists it by grep.
+Who reads the ways today (bake/side_plan/side_facts.py, bake/rooms/trail_rooms.py, bake/paint/surface_paint.py) is a code fact; summary.txt lists it by grep.
 
     python3 -m bake.tools.ways_census [--world=DIR] [--out=DIR] [--no-footprint]
 
@@ -51,17 +51,17 @@ import subprocess
 import sys
 import time
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
 AGE = re.compile(r"\b(ancient|age-old|very old|old|older|ruin(?:ed|s)?|crumbl\w+|decay\w*|derelict|abandoned|weathered|worn|"
                  r"new|newly|fresh(?:ly)?|recent(?:ly)?)\b", re.I)
-from bake.grid import LEVEL_HEIGHT as STOREY
+from bake.shared.grid import LEVEL_HEIGHT as STOREY
 BRIDGE = re.compile(r"\bbridge\b", re.I)
 # the kind's installed pieces, by words in their names (S6 starts from these: reuse first)
 MODEL_WORDS = {"ladder": ("ladder",), "rope_ladder": ("ladder",), "trapdoor": ("trapdoor", "hatch"), "rope": ("rope_ladder",),
                "stairs": ("stair",), "winding": ("spiral",), "hole": ("well",), "slope": ("ramp",), "climb": ("climb",), "tree": ("tree_stair",)}
-READERS = ("bake/side_facts.py", "bake/trail_rooms.py", "bake/surface_paint.py")
+READERS = ("bake/side_plan/side_facts.py", "bake/rooms/trail_rooms.py", "bake/paint/surface_paint.py")
 COLUMNS = ("key", "a", "b", "dir_a", "dir_b", "kind", "material", "kind_source", "disagree", "door", "hidden", "one_way", "stacked", "rise",
            "terrain_a", "terrain_b", "in_a", "in_b", "place_a", "place_b", "culture", "age_a", "age_b", "ways_a", "ways_b", "drawn", "model",
            "bridge", "footprint")
@@ -69,7 +69,7 @@ COLUMNS = ("key", "a", "b", "dir_a", "dir_b", "kind", "material", "kind_source",
 
 def area_cultures(path):
     """{map area: its prevailing culture} from place_culture.json's rooms, through the map's room keys (mume:SERVER)."""
-    from bake import mapxml
+    from bake.shared import mapxml
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms", {})
     votes = collections.defaultdict(collections.Counter)
@@ -98,7 +98,7 @@ def age_of(text):
 
 
 def census(world_dir, footprint=True, say=None):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt") as handle:
         table = json.load(handle)
     names = mapxml.read_map(mapxml.default_map())

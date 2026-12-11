@@ -72,5 +72,12 @@
 		"SHALLOW",
 		"UNDERWATER",
 		"RAPIDS"
+	],
+	"built_or_dug": [
+		"CITY",
+		"INDOORS",
+		"TUNNEL",
+		"CAVERN",
+		"UNDERWATER"
 	]
 }

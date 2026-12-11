@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 
-from bake import wall_kits
+from bake.room_rules import wall_kits
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = os.path.join(ROOT, "data", "render", "model_stand_ins.json")

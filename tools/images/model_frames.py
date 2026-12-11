@@ -25,7 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tools/, where store_paths is
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 MOBS = os.path.join(ROOT, "data", "mobs", "mobs.json")
 MUMEDB = os.path.join(ROOT, "data", "imports", "mumedb", "mobs.jsonl.gz")
 

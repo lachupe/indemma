@@ -1,4 +1,4 @@
-"""A hand row's receipt (FIX.832, bake/hand_receipts.py): one answer a row and field, never absent, each with its why.
+"""A hand row's receipt (FIX.832, bake/inputs/hand_receipts.py): one answer a row and field, never absent, each with its why.
 
 Rules, not map state: note() refuses an unknown verdict and a why-less one, a later note replaces an earlier; story_clues() gives every
 `elevation` line an outcome; elevation_receipts() takes a line its pairs hold and moves one they do not; set_in_receipts() answers every
@@ -9,8 +9,9 @@ import os
 import tempfile
 import unittest
 
-from bake import hand_receipts as hr
-from bake.story import story_clues
+from bake.side_plan import side_hand
+from bake.inputs import hand_receipts as hr
+from bake.land.story import story_clues
 
 
 class Note(unittest.TestCase):
@@ -100,13 +101,13 @@ class FaceLine(unittest.TestCase):
     def test_every_side_is_answered(self):
         lines = [("1", "north", "up", 6.0, "wall"), ("1", "south", "up", 6.0, "wall")]
         book = hr.new_book()
-        hr.face_line_receipts(book, "sides_hand.json", lines, [("bad", "no way (up or down)")], self.ROOMS, {"1": 0.0, "2": 6.0})
+        side_hand.face_line_receipts(book, "sides_hand.json", lines, [("bad", "no way (up or down)")], self.ROOMS, {"1": 0.0, "2": 6.0})
         got = {r["row"]: r for r in hr.receipts(book)}
         self.assertEqual(got["wall 1 north"]["verdict"], "taken")
         self.assertEqual(got["wall 1 south"]["verdict"], "waiting", "no room across: the land beyond")
         self.assertEqual((got["bad"]["verdict"], got["bad"]["why"]), ("waiting", "refused: no way (up or down)"))
         book = hr.new_book()
-        hr.face_line_receipts(book, "sides_hand.json", lines[:1], [], self.ROOMS, {"1": 0.0, "2": 4.0})
+        side_hand.face_line_receipts(book, "sides_hand.json", lines[:1], [], self.ROOMS, {"1": 0.0, "2": 4.0})
         receipt = hr.receipts(book)[0]
         self.assertEqual(receipt["verdict"], "moved")
         self.assertIn("asks 6.00", receipt["why"])

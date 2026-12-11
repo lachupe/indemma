@@ -1,10 +1,10 @@
-"""Transformer `edges` on the piece store (bake/transform_edges.py, FEAT.516, ADR 0257; per change FEAT.517 C): the Python per-room run
-(bake/edges/per_room.py) driven by bake/transform.py, on a made-up map (tests/test_room_facts.py's) with the layout step's pieces put
+"""Transformer `edges` on the piece store (bake/edges/transform_edges.py, FEAT.516, ADR 0257; per change FEAT.517 C): the Python per-room run
+(bake/edges/per_room.py) driven by bake/inputs/transform.py, on a made-up map (tests/test_room_facts.py's) with the layout step's pieces put
 beside it. A cold run puts the table and exports it, equal to the run of the same inputs outside the store; an edit of one room decides
 again only the records that read it, and the incremental export equals the cold one; a new code key runs the whole map; a failed
 check puts nothing, moves no cursor and writes no file; an unchanged input runs nothing. The step's code key holds the Python graph
 and the data files it reads, no Godot. And principle 1 (ratchet 0): edges.json.gz is written by the step's export and the coarse
-marks' writer (bake/coarse_bodies.py) only; the old rooms mode, tools/edges_merge.py, the door re-bake and the Godot producer stay
+marks' writer (bake/coarse_plan/coarse_bodies.py) only; the old rooms mode, tools/edges_merge.py, the door re-bake and the Godot producer stay
 deleted.
 
     python3 -m unittest tests.test_transform_edges
@@ -23,13 +23,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_room_facts as fixture  # noqa: E402
-from bake import edge_pieces, edges, manifest, transform, transform_edges  # noqa: E402
+from bake.edges import step as edges
+from bake.edges import transform_edges
+from bake.edges import edge_pieces
+from bake.inputs import transform
+from bake.shared import manifest  # noqa: E402
 from bake.edges import checks, per_room  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
-from bake.room_facts.overlay import Overlay  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
-from bake.store import Store, Tx  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.shared.store import Store, Tx  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
 MORIA = {"mume:%d" % n for n in range(101, 107)}
@@ -163,7 +167,7 @@ class TransformEdges(unittest.TestCase):
     def test_a_new_code_key_runs_the_whole_map(self):
         folder, path = self.copied("code")
         watched = Watched()
-        with mock.patch.object(per_room, "run", watched), mock.patch.object(manifest, "step_code", lambda name, *a, **k: "another"):
+        with mock.patch.object(per_room, "run", watched), mock.patch.object(manifest, "static_code", lambda name, *a, **k: "another"):
             run(path, self.given, os.path.join(folder, "out.json.gz"))
         (whole, made), = watched.runs
         self.assertTrue(whole)
@@ -216,8 +220,8 @@ class TransformEdges(unittest.TestCase):
 
 
 class StepKey(unittest.TestCase):
-    HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/wall_kits.py")
-    FOLDERS = ("bake/sides/", "bake/room_facts/")
+    HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/room_rules/wall_kits.py")
+    FOLDERS = ("bake/room_rules/side_records/", "bake/room_rules/room_facts/")
     DATA = ("data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
             "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json")
 
@@ -239,7 +243,7 @@ class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
     edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
-    WRITERS = {os.path.join("bake", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
+    WRITERS = {os.path.join("bake", "edges", "transform_edges.py"), os.path.join("bake", "coarse_plan", "coarse_bodies.py")}
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")

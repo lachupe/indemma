@@ -1,6 +1,6 @@
 """Hand side lines (data/overlays/sides_hand.json) are laid or reported, never dropped (the coordinator's night plan, 2026-12-03: "wherever a hand
 line about sides or walls is silently ignored, make it either applied or reported"): side_hand.hand_sides() stops on a line it cannot read;
-side_hand.note_fates() answers every side of every line in the bake's receipt book (bake/hand_receipts.py, FIX.832), exactly once; side_compose lets the hand's kind decide over a town's edge, a yard's course, a field
+side_hand.note_fates() answers every side of every line in the bake's receipt book (bake/inputs/hand_receipts.py, FIX.832), exactly once; side_compose lets the hand's kind decide over a town's edge, a yard's course, a field
 wall and a place. Rules over synthetic records.
 
     python3 -m unittest tests.test_side_hand
@@ -11,8 +11,8 @@ import tempfile
 import unittest
 import unittest.mock
 
-from bake import side_hand as sh
-from bake import side_compose as sc
+from bake.side_plan import side_hand as sh
+from bake.side_pieces import side_compose as sc
 
 
 def overlay(lines):
@@ -48,7 +48,7 @@ class Fates(unittest.TestCase):
             ("9", "north"): ("fence", "e"), ("10", "west"): ("boulder_field", "f")}
 
     def test_every_side_gets_exactly_one_receipt_taken_moved_or_waiting_with_why(self):
-        from bake import hand_receipts as hr
+        from bake.inputs import hand_receipts as hr
         sides = {"5:north|": {"blocker": "fence", "by": "hand"}, "6:east|60:west": {"blocker": "scree", "by": "hand", "moved": sc.NO_STEP},
                  "7:west|": {"blocker": "scree", "by": "hand", "moved": sc.UNFIT}, "8:south|80:north": {"blocker": "fence", "by": "hand"},
                  "10:west|": {"reason": sc.HAND_UNLAID}}
@@ -65,7 +65,7 @@ class Fates(unittest.TestCase):
         self.assertFalse(sh.refused(book, "5:north|"))
 
     def test_a_second_pass_replaces_not_adds(self):
-        from bake import hand_receipts as hr
+        from bake.inputs import hand_receipts as hr
         book = hr.new_book()
         for _ in range(2):
             sh.note_fates(book, {("5", "north"): ("fence", "a")}, {"5:north|": {"blocker": "fence", "by": "hand"}}, {"5:north|": [1]}, {})

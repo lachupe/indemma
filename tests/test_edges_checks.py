@@ -8,7 +8,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_parity  # noqa: E402
-from bake import edges  # noqa: E402
+from bake.edges import step as edges  # noqa: E402
 from bake.edges import checks, kinds, records as records_mod  # noqa: E402
 from tests.test_edges_land_if import MAPS, NOWHERE, ONE_WAY, ROAD, made_up  # noqa: E402
 

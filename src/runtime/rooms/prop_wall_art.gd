@@ -132,7 +132,7 @@ static func wall_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
 	return result
 
 ## The stretches of a side the bake draws (FEAT.67 S3.4 D1: the room's group holds no wall there, only a door's leaf), from the bake's record on the
-## edge: none where it laid no wall (RoomBuild.walled_by_bake(): a course); else the kit's modules as bake/side_kits.py lays them, a SEGMENT
+## edge: none where it laid no wall (RoomBuild.walled_by_bake(): a course); else the kit's modules as bake/side_pieces/side_kits.py lays them, a SEGMENT
 ## each from corner to corner, or with a way through (an entrance row) the walls and half walls round a gap of WAY_GAP at its middle, the
 ## way's piece ("gate") or a bare gap in it; a plank door's plain wall round its own gap (the row's width).
 static func baked_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
@@ -158,7 +158,7 @@ static func baked_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
 		result.append({"kind": span[2], "kit": kit, "face": face, "from": float(span[0]), "to": float(span[1]), "top": BAKED_TOP})
 	return result
 
-## bake/side_kits.py WAY_GAP: the gap the kit's half walls leave about a way's middle; and a kit wall's height over the floor (its modules').
+## bake/side_pieces/side_kits.py WAY_GAP: the gap the kit's half walls leave about a way's middle; and a kit wall's height over the floor (its modules').
 const BAKED_WAY_GAP: float = 4.0
 const BAKED_TOP: float = 4.15
 

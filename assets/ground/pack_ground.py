@@ -6,11 +6,11 @@ Usage: python3 -I assets/ground/pack_ground.py <out folder> <downloads folder> [
   ../assets/downloads/ambientcg-ground2-2026-10-22/, ambientcg-mountain-2026-10-21/, ambientcg-cover-2026-11-15/); each id is looked
   for in each in turn. Run from the repository root (the two repo-held pictures below are read from it).
 Writes ground_albedo_height.webp (rgb colour as authored, a height) and ground_normals.webp (rg the NormalGL x, y; b the
-ambient occlusion; a 255), lossy WebP at quality 92, the layers in LAYERS' order -- the order bake/cover_codecs.py LAYERS and
+ambient occlusion; a 255), lossy WebP at quality 92, the layers in LAYERS' order -- the order bake/shared/cover_codecs.py LAYERS and
 ground_surface.gdshaderinc's GS_* constants name -- stacked in COLUMNS columns, row by row (a WebP is at most 16383 px a side;
 the importer's slices/horizontal=COLUMNS, slices/vertical=LAYERS/COLUMNS cuts them back in the same order), SIZE x SIZE each.
 A set without a Displacement or AmbientOcclusion picture gets a flat one. The last layer is the mountains' snow.
-Prints each layer's mean colour (bake/cover_codecs.py LAYER_MEAN, generated into the shaders).
+Prints each layer's mean colour (bake/shared/cover_codecs.py LAYER_MEAN, generated into the shaders).
 """
 import os
 import sys

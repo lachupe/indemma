@@ -1,16 +1,17 @@
 """Block B5: a side another drawer holds (side_pieces.bin's header `held`: "model", "twin") is held only by a closer a body in the room sees,
-standing at the room's floor (bake/side_checks.py holder_stands(), read by side_pieces.run(), side_frames.lay_storey(), T0 and
+standing at the room's floor (bake/side_pieces/hold_proofs.py holder_stands(), read by side_pieces.run(), side_frames.lay_storey(), T0 and
 tools/side_closers_census.py). Rules on made-up rooms, never the map's numbers.
 
     python3 -m unittest tests.test_side_holds
 """
 import unittest
 
-from bake import side_checks as chk
-from bake import side_kits as sk
-from bake import side_miniature as smi
-from bake import side_pieces as sp
-from bake import side_small as sm
+from bake.side_pieces import closer_band
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_miniature as smi
+from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_small as sm
 from tests import test_side_kits as tk
 
 
@@ -18,37 +19,37 @@ class HoldProofs(unittest.TestCase):
     """FIX.799 E4 (night plan 2026-12-03): every held reason has its proof, or it is no hold."""
 
     def test_a_reason_with_no_proof_holds_nothing(self):
-        self.assertFalse(chk.holder_stands("anything_new", "r"))
-        self.assertFalse(chk.header_proof("anything_new", {"key": "1:north|2:south", "exit_a": True}))
+        self.assertFalse(hold_proofs.holder_stands("anything_new", "r"))
+        self.assertFalse(hold_proofs.header_proof("anything_new", {"key": "1:north|2:south", "exit_a": True}))
 
     def test_a_way_reason_holds_only_a_ways_face(self):
         way = {"key": "1:north|2:south", "kind": "opening", "exit_a": True}
-        self.assertTrue(chk.header_proof("open", way))
-        self.assertFalse(chk.header_proof("open", {"key": "1:north|2:south", "kind": "closed"}))
+        self.assertTrue(hold_proofs.header_proof("open", way))
+        self.assertFalse(hold_proofs.header_proof("open", {"key": "1:north|2:south", "kind": "closed"}))
 
     def test_an_open_by_reason_holds_only_a_stated_opening(self):
-        self.assertTrue(chk.header_proof("unstated", {"kind": "closed", "closure_a": {"open_by": "waterfront"}}))
-        self.assertFalse(chk.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
+        self.assertTrue(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {"open_by": "waterfront"}}))
+        self.assertFalse(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
 
     def test_the_stages_and_the_census_proofs_are_theirs(self):
         for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature"):
-            self.assertIsNone(chk.header_proof(reason, {"kind": "closed"}), reason)
+            self.assertIsNone(hold_proofs.header_proof(reason, {"kind": "closed"}), reason)
 
     def test_no_hold_says_the_rooms_own_builders_keep_it_but_the_room_drawn_list(self):
         """FIX.799 E4: a side nobody lays is no hold the client stands down for: the "room keeps it" reasons are gone; the reasons the room's own
-        builder draws are side_checks.ROOM_DRAWN alone (the header's `room_drawn`, the client's one list)."""
+        builder draws are hold_proofs.ROOM_DRAWN alone (the header's `room_drawn`, the client's one list)."""
         for reason in ("frame_left", "kit_client", "kit_in_way"):
-            self.assertNotIn(reason, chk.HOLD_PROOFS)
-            self.assertFalse(chk.header_proof(reason, {"kind": "closed"}), reason)
-        self.assertEqual([r for r, kind in chk.HOLD_PROOFS.items() if kind == chk.DRAWER], ["miniature"])
-        self.assertTrue(set(chk.ROOM_DRAWN) <= set(chk.HOLD_PROOFS))
+            self.assertNotIn(reason, hold_proofs.HOLD_PROOFS)
+            self.assertFalse(hold_proofs.header_proof(reason, {"kind": "closed"}), reason)
+        self.assertEqual([r for r, kind in hold_proofs.HOLD_PROOFS.items() if kind == hold_proofs.DRAWER], ["miniature"])
+        self.assertTrue(set(hold_proofs.ROOM_DRAWN) <= set(hold_proofs.HOLD_PROOFS))
 
     def test_a_bridge_holds_its_side_by_its_decks_spans(self):
         g = sp.Geo("1:north|", (0.0, 8.0), (16.0, 8.0), (0.0, 1.0), -1.0, 1.0, {"wave": 10.0, "swell": 30.0, "phase": 0.0, "amp": 0.0})
         deck = {"key": "bridge:1", "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 16.0}
         e = {"key": "1:north|", "a": "1", "dir_a": "north"}
-        self.assertTrue(chk.holds_cover(sm.deck_spans([deck], e, g), g.L))
-        self.assertFalse(chk.holds_cover(sm.deck_spans([dict(deck, hl=2.0)], e, g), g.L))      # a deck short of the line
+        self.assertTrue(hold_proofs.holds_cover(sm.deck_spans([deck], e, g), g.L))
+        self.assertFalse(hold_proofs.holds_cover(sm.deck_spans([dict(deck, hl=2.0)], e, g), g.L))      # a deck short of the line
         self.assertEqual(sm.deck_spans([dict(deck, ax=0.0, ay=1.0)], e, g), [])                 # a deck across the line: not this side's parapet
         self.assertEqual(sm.deck_spans([dict(deck, approach="north")], e, g), [])
 
@@ -60,57 +61,58 @@ class HandUnlaid(unittest.TestCase):
 
     @staticmethod
     def book(verdict, why=""):
-        from bake import hand_receipts, side_hand
+        from bake.side_plan import side_hand
+        from bake.inputs import hand_receipts
         book = hand_receipts.new_book()
         hand_receipts.note(book, side_hand.FILE, "mapedit-test 1619 east", side_hand.FIELD, verdict, why)
         return book
 
     def unproven(self, fate):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         key = "1618:west|1619:east"
         result = {"held": {key: "hand_unlaid"}, "receipts": self.book(*fate)}
         return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
 
     def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
-        from bake import side_hand
-        self.assertIn("hand_unlaid", chk.HOLD_PROOFS)
-        self.assertEqual(chk.HOLD_TICKETS["hand_unlaid"], "FIX.843")
+        from bake.side_plan import side_hand
+        self.assertIn("hand_unlaid", hold_proofs.HOLD_PROOFS)
+        self.assertEqual(hold_proofs.HOLD_TICKETS["hand_unlaid"], "FIX.843")
         self.assertEqual(self.unproven(("waiting", side_hand.UNLAID)), {})
         self.assertTrue(side_hand.refused(self.book("waiting", side_hand.UNLAID), "1618:west|1619:east"))
 
     def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         self.assertEqual(self.unproven(("taken",)), {"1618:west|1619:east": "hand_unlaid"})
         self.assertFalse(side_hand.refused(self.book("taken"), "1618:west|1619:east"))
 
 
 class Holds(unittest.TestCase):
     def test_a_model_holds_only_where_a_body_sees_it(self):
-        for kind in chk.TAKEN_OFF:      # the model is taken off with the body inside its building, its way-in room, its storey
-            self.assertFalse(chk.holder_stands("model", "r", kind), kind)
-            self.assertTrue(chk.holder_stands("model", "r", kind, air=True), kind)      # a battlement, a ledge: the land's
-        self.assertTrue(chk.holder_stands("model", "r", "inside"))          # the model is the room's inside (ADR 0093)
-        self.assertTrue(chk.holder_stands("model", "r", None, beside=True))     # the street before the house sees the house
-        self.assertFalse(chk.holder_stands("model", "r", None))             # no model on this side at all
+        for kind in hold_proofs.TAKEN_OFF:      # the model is taken off with the body inside its building, its way-in room, its storey
+            self.assertFalse(hold_proofs.holder_stands("model", "r", kind), kind)
+            self.assertTrue(hold_proofs.holder_stands("model", "r", kind, air=True), kind)      # a battlement, a ledge: the land's
+        self.assertTrue(hold_proofs.holder_stands("model", "r", "inside"))          # the model is the room's inside (ADR 0093)
+        self.assertTrue(hold_proofs.holder_stands("model", "r", None, beside=True))     # the street before the house sees the house
+        self.assertFalse(hold_proofs.holder_stands("model", "r", None))             # no model on this side at all
 
     def test_a_twin_holds_only_where_its_walls_stand_and_show(self):
-        self.assertTrue(chk.holder_stands("twin", "r", twin_laid=True))
-        self.assertFalse(chk.holder_stands("twin", "r", twin_laid=False))
-        self.assertFalse(chk.holder_stands("twin", "r", twin_laid=True, shown_to=["house"]))      # a building model's wall shown in other rooms
-        self.assertTrue(chk.holder_stands("twin", "r", twin_laid=True, shown_to=["house", "r"]))
-        self.assertFalse(chk.holder_stands("twin", "r", twin_laid=True, share=0.3))
-        self.assertTrue(chk.holder_stands("twin", "r", twin_laid=False, air=True))
+        self.assertTrue(hold_proofs.holder_stands("twin", "r", twin_laid=True))
+        self.assertFalse(hold_proofs.holder_stands("twin", "r", twin_laid=False))
+        self.assertFalse(hold_proofs.holder_stands("twin", "r", twin_laid=True, shown_to=["house"]))      # a building model's wall shown in other rooms
+        self.assertTrue(hold_proofs.holder_stands("twin", "r", twin_laid=True, shown_to=["house", "r"]))
+        self.assertFalse(hold_proofs.holder_stands("twin", "r", twin_laid=True, share=0.3))
+        self.assertTrue(hold_proofs.holder_stands("twin", "r", twin_laid=False, air=True))
 
     def test_a_twin_on_another_storey_of_its_miniature_holds_nothing(self):
-        self.assertFalse(chk.holder_stands("twin", "r", twin_laid=True, drawn=False))
+        self.assertFalse(hold_proofs.holder_stands("twin", "r", twin_laid=True, drawn=False))
         # Storeys.shown_storeys(): from the entrance's storey up to the body's; a cellar alone
-        self.assertTrue(chk.storey_drawn(0, 0))
-        self.assertTrue(chk.storey_drawn(2, 1))
-        self.assertFalse(chk.storey_drawn(0, 1))
-        self.assertFalse(chk.storey_drawn(0, -1))
-        self.assertFalse(chk.storey_drawn(-1, 0))
-        self.assertTrue(chk.storey_drawn(-1, -1))
-        self.assertTrue(chk.storey_drawn(None, 3))
+        self.assertTrue(hold_proofs.storey_drawn(0, 0))
+        self.assertTrue(hold_proofs.storey_drawn(2, 1))
+        self.assertFalse(hold_proofs.storey_drawn(0, 1))
+        self.assertFalse(hold_proofs.storey_drawn(0, -1))
+        self.assertFalse(hold_proofs.storey_drawn(-1, 0))
+        self.assertTrue(hold_proofs.storey_drawn(-1, -1))
+        self.assertTrue(hold_proofs.storey_drawn(None, 3))
 
     def test_the_storeys_are_the_games_record_never_worked_out_again(self):
         # found.json's bake.levels carry each realised room's storey (bake_answer.gd: MapLayout.storey_in_space(), lifted.subs): read as written
@@ -127,13 +129,13 @@ class Holds(unittest.TestCase):
 
     def test_other_reasons_name_no_drawer(self):
         for why in ("fall_air", "drop", "open", "bridge"):
-            self.assertTrue(chk.holder_stands(why, "r"))
+            self.assertTrue(hold_proofs.holder_stands(why, "r"))
 
     def test_open_air(self):
-        self.assertTrue(chk.open_air("FIELD"))
-        self.assertFalse(chk.open_air("INDOORS"))
-        self.assertFalse(chk.open_air("FOREST", "roofed"))
-        self.assertFalse(chk.open_air("CITY", "open"))
+        self.assertTrue(hold_proofs.open_air("FIELD"))
+        self.assertFalse(hold_proofs.open_air("INDOORS"))
+        self.assertFalse(hold_proofs.open_air("FOREST", "roofed"))
+        self.assertFalse(hold_proofs.open_air("CITY", "open"))
 
 
 class Stage(unittest.TestCase):
@@ -203,7 +205,7 @@ class Stage(unittest.TestCase):
 
     def test_a_twins_course_at_the_rooms_floor_holds_it(self):
         """A wall shared by two floors lays a course at each (side_stand.courses()); a room over the twin's rooms whose floor one of those courses
-        reaches (side_checks.stands_at(): the census's band) is held by it: the tower's top 96169 at 11.75 over its west twin, laid at 9.45 and 11.38."""
+        reaches (closer_band.stands_at(): the census's band) is held by it: the tower's top 96169 at 11.75 over its west twin, laid at 9.45 and 11.38."""
         world = self.world({})
         world["rooms"]["top"]["floor"] = 11.75
         world["rooms"]["low"]["floor"] = 9.45
@@ -217,8 +219,8 @@ class Stage(unittest.TestCase):
         self.assertEqual([k for k, _ in sp.unproven_holds(result, world, edges)], ["top:west|"])      # only the lower course: no wall at the top's floor
         result["pieces"]["low:west|"].append(P(11.38, 2.3))
         self.assertEqual(sp.unproven_holds(result, world, edges), [])
-        self.assertTrue(chk.stands_at(11.38, 2.3, 11.75))
-        self.assertFalse(chk.stands_at(9.45, 2.3, 11.75))
+        self.assertTrue(closer_band.stands_at(11.38, 2.3, 11.75))
+        self.assertFalse(closer_band.stands_at(9.45, 2.3, 11.75))
 
     def test_t0_names_a_hold_no_body_sees(self):
         world = self.world({"hut": "building"})

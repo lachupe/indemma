@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake.warp import KERNEL_SCALE, CoastWarp, ThinPlate, WarpGrid, kernel, solve_dense  # noqa: E402
+from bake.land.warp import KERNEL_SCALE, CoastWarp, ThinPlate, WarpGrid, kernel, solve_dense  # noqa: E402
 
 # Largest difference allowed, in kilometres of Arda (the warp's unit; a room's floor moves by less than a millimetre of it).
 WARP_TOLERANCE_KM = 1e-8

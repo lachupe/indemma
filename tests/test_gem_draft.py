@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import gem_draft  # noqa: E402
-from bake import hand_layers  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
 
 
 def way(direction, to, doorname=None, doorflags=(), flags=("EXIT",)):

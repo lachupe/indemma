@@ -1,4 +1,4 @@
-"""bake/coarse_bodies.py rooms_near(): clear_of()'s candidates from the storey/cell index are the rooms a scan of every room finds within
+"""bake/coarse_plan/coarse_bodies.py rooms_near(): clear_of()'s candidates from the storey/cell index are the rooms a scan of every room finds within
 the reach, in the rooms' own order (the avoid list's order is part of the bake's bytes)."""
 import os
 import random
@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import coarse_bodies as cb  # noqa: E402
+from bake.coarse_plan import coarse_bodies as cb  # noqa: E402
 
 
 class RoomsNear(unittest.TestCase):

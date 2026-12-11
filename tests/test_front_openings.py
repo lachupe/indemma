@@ -1,4 +1,4 @@
-"""A building's front stands on a pad at its way's floor (bake/planes_faces.py opening_sides(), door_openings()): the coordinator and Blue
+"""A building's front stands on a pad at its way's floor (bake/planes/planes_faces.py opening_sides(), door_openings()): the coordinator and Blue
 Mountains, 2026-12-03, "a side that carries a way, including a way into a front, is walkable ground at the way's floor for a pad's depth past
 the line, never a face" (7816 E's hut stood in a hill face, 5284 N's tower over a 6-unit drop). Rules over synthetic records: which ways get
 an opening, and the pad's size and height.
@@ -13,8 +13,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import building_fronts as bf  # noqa: E402
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import building_fronts as bf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 
 FLOOR = 10.0
 

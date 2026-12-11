@@ -1,7 +1,7 @@
 """tools/rename_repos.py on a scratch tree: what it rewrites (URLs, slugs, the sibling folders' names in current files),
 what it leaves (history, closed records, dated lines, provenance's bare names, the internal name, the submodule path,
 commit links), the skills' rename (--skills, FEAT.452), that a dry run writes nothing, that a second run finds nothing,
-that a code patch that no longer fits stops --apply, that bake/paths.py falls back to the old folder name, and the names
+that a code patch that no longer fits stops --apply, that bake/shared/paths.py falls back to the old folder name, and the names
 pass (--names, FEAT.441): every spelling, the moves (a submodule's too) and what it keeps."""
 import contextlib
 import importlib.util
@@ -60,8 +60,8 @@ class RenameRepos(unittest.TestCase):
         self.repo = os.path.join(self.tmp, 'mume3d')
         for path, text in FILES.items():
             self.write(path, text)
-        os.makedirs(os.path.join(self.repo, 'bake'))
-        shutil.copy(os.path.join(ROOT, 'bake', 'paths.py'), os.path.join(self.repo, 'bake', 'paths.py'))
+        os.makedirs(os.path.join(self.repo, 'bake', 'shared'))
+        shutil.copy(os.path.join(ROOT, 'bake', 'shared', 'paths.py'), os.path.join(self.repo, 'bake', 'shared', 'paths.py'))
         subprocess.run(['git', 'init', '-q', self.repo], check=True)
         subprocess.run(['git', '-C', self.repo, 'add', '-A'], check=True)
 
@@ -145,7 +145,7 @@ class RenameRepos(unittest.TestCase):
 
     def test_patched_paths_fall_back_to_the_old_folder(self):
         run('--repo', self.repo, '--apply')
-        spec = importlib.util.spec_from_file_location('patched_paths', os.path.join(self.repo, 'bake', 'paths.py'))
+        spec = importlib.util.spec_from_file_location('patched_paths', os.path.join(self.repo, 'bake', 'shared', 'paths.py'))
         paths = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(paths)
         beside = os.path.join(self.tmp, 'beside')
@@ -154,7 +154,7 @@ class RenameRepos(unittest.TestCase):
         os.makedirs(os.path.join(beside, 'indemma-store'))
         self.assertEqual(paths.sibling_checkout('indemma-store', beside), os.path.join(beside, 'indemma-store'))
         self.assertEqual(paths.sibling_checkout('indemma-libs', beside), os.path.join(beside, 'indemma-libs'))
-        self.assertIn("sibling_checkout('indemma-store')", self.read('bake/paths.py'))
+        self.assertIn("sibling_checkout('indemma-store')", self.read('bake/shared/paths.py'))
 
     def test_skills_move_with_their_links_names_and_mentions(self):
         self.write('.claude/skills/mume3d-goals/SKILL.md', '---\nname: mume3d-goals\ndescription: x\n---\n'

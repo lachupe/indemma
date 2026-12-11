@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 ROOT = store_paths.ROOT
 ARCHED_FRAMES = ("arch", "arch_open", "kit_doorway")
 SQUARE_FRAMES = ("posts", "posts_lintel", "flush", "recess")

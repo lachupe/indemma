@@ -1,4 +1,4 @@
-"""BAKE.11: the one solver primitive (bake/solver.py) gives, bit for bit, the heights of the loops it replaced, on made-up rooms.
+"""BAKE.11: the one solver primitive (bake/shared/solver.py) gives, bit for bit, the heights of the loops it replaced, on made-up rooms.
 The old loops are written out here as the reference."""
 import os
 import random
@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import solver  # noqa: E402
+from bake.shared import solver  # noqa: E402
 
 
 def made_up(count=30, seed=7):
@@ -143,8 +143,8 @@ class Settle(unittest.TestCase):
     def test_the_storys_dips(self):
         """story_dips() through settle() raises the rooms the old rounds raised, to the same floors."""
         import collections
-        from bake import story
-        from bake.common import WATERY
+        from bake.land import story
+        from bake.shared.common import WATERY
         rng = random.Random(9)
         ids = [str(i) for i in range(60)]
         rooms = {i: {"terrain": rng.choice(["field", "forest", "hills", "field", "road"]), "name": rng.choice(["A Path", "A Hollow"]),

@@ -18,21 +18,24 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import numpy as np
 
-from bake.area_solve import area_land, texel_runs
-from bake.common import WATERY
-from bake.fine import derived_coarse, fine_field
-from bake.fineio import read_fine, write_fine
-from bake.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
-from bake.hand import course_texels, keep_statements, level_hand_rivers, planned_ledges, read_ledges, stamp_hand_summits
-from bake.knowledge import LAYER_DEFAULTS, SOURCE_RANK
-from bake.readings import readings_settings
-from bake.relief_land import exit_verdict
-from bake.room_heights import COMPASS_STEP, room_heights
-from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
-from bake.rect_points import rect_of
-from bake.spaces import placed_cell
-from bake.story import (STORY_CAP, STORY_STEP_DEFAULT, STORY_TOLERANCE, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles,
-                        story_links, story_reaches, story_solve, story_step, unstacked_pairs)
+from bake.land.area_solve import area_land, texel_runs
+from bake.paint import surface_paint
+from bake.shared.common import WATERY
+from bake.land.fine import fine_field
+from bake.shared.world_io import derived_coarse
+from bake.shared.fineio import read_fine, write_fine
+from bake.shared.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
+from bake.land.hand import course_texels, keep_statements, level_hand_rivers, stamp_hand_summits
+from bake.inputs.hand_readers import planned_ledges, read_ledges
+from bake.land.knowledge import LAYER_DEFAULTS, SOURCE_RANK
+from bake.land.readings import readings_settings
+from bake.land.relief_land import exit_verdict
+from bake.land.room_heights import COMPASS_STEP, room_heights
+from bake.land.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
+from bake.inputs.rect_points import rect_of
+from bake.inputs.spaces import placed_cell
+from bake.land.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
+from bake.shared.story_levels import STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.tools.verify import ledge_faults
 
 
@@ -343,11 +346,11 @@ def check_rects(expect):
 
 
 def check_mountain(expect):
-    """The mountains' clearance (bake/mountain.py walked_clearance(), round 2) on a made-up box: 0 inside a room's rect, the distance off
+    """The mountains' clearance (bake/mountain/field.py walked_clearance(), round 2) on a made-up box: 0 inside a room's rect, the distance off
     it beside, a corridor's tube along an exit between two rooms a cell apart; the cliffs' fall beside a mountain room standing over the
     land only, never on the corridor nor on the uphill side; a whole field faded to nothing on the rects."""
-    from bake.doors import clearance
-    from bake.mountain import CORRIDOR_HALF, MID, MountainField, stand_radius, walked_clearance
+    from bake.edges.door_sites import clearance
+    from bake.mountain.field import CORRIDOR_HALF, MID, MountainField, stand_radius, walked_clearance
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     rows = cols = 10 * MID
     # two mountain rooms a cell apart (a gap cell between them) joined by an exit, a hill room alone
@@ -386,7 +389,7 @@ def check_mountain(expect):
            % (float(np.abs(field.relief).max()), report.get("fall_points"), on_walks))
     # the skirt (fix round, 2026-10-22): inside every rect the relief never lowers the land (a room's sides stand on it), and it comes in
     # off the rect over SKIRT, never as a cliff along the side's line
-    from bake.mountain import SKIRT
+    from bake.mountain.field import SKIRT
     inside, beside = 0.0, 0.0
     for (w, s_, ww, hh), _t, _f in rooms:
         for x in np.arange(w + 0.125, w + ww, 0.25):
@@ -400,10 +403,10 @@ def check_mountain(expect):
 
 
 def check_doors(expect):
-    """bake/doors.py on a made-up box: a portal's door on a room's north side, the land rising 10 over its floor beyond the side and the
+    """bake/edges/door_sites.py on a made-up box: a portal's door on a room's north side, the land rising 10 over its floor beyond the side and the
     room's core tilting up to it: faults() names it, hold() lays the threshold at the floor (faults() then none), lets the room's own core
     down only, never touches the room beside it nor the land away from the door, never raises water."""
-    from bake import doors
+    from bake.edges import door_sites
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     rows = cols = 10 * FINE
     ys = 9.5 - (np.arange(rows) + 0.5) / FINE
@@ -415,16 +418,16 @@ def check_doors(expect):
     wet = np.zeros(land.shape, bool)
     wet[30:34, 14:17] = True
     land[wet] = 12.0
-    door = doors.doors_of([{"space": "s", "room": "r", "side": "north", "display": "portal", "icon": "cave", "cells": [[2, 6]]},
+    door = door_sites.doors_of([{"space": "s", "room": "r", "side": "north", "display": "portal", "icon": "cave", "cells": [[2, 6]]},
                            {"space": "t", "room": "r", "side": "up", "display": "portal", "icon": "cave", "cells": []},
                            {"space": "u", "room": "x", "side": "north", "display": "portal", "icon": "cave", "cells": []}],
                           {"r": (1.5, 4.5, 1.0, 1.0), "q": (2.5, 4.5, 1.0, 1.0)})
     expect(len(door) == 1 and (door[0]["x"], door[0]["y"], door[0]["cx"], door[0]["cy"]) == (2.0, 5.5, 2.0, 5.0),
            "doors: only a portal's way across a compass side of a stamped room, on the side's line at its footprint's middle: %s" % door)
     before = land.copy()
-    found = doors.faults(land, box, door, rooms_doc, wet)
-    report = doors.hold(land, box, door, rooms_doc, wet)
-    after = doors.faults(land, box, door, rooms_doc, wet)
+    found = door_sites.faults(land, box, door, rooms_doc, wet)
+    report = door_sites.hold(land, box, door, rooms_doc, wet)
+    after = door_sites.faults(land, box, door, rooms_doc, wet)
     expect(found and not after and report["held"] == 1,
            "doors: the threshold under the land is found (%s), held at the floor (%s), then none (%s)" % (found, report, after))
     expect(np.array_equal(land[33:40, 25:32], before[33:40, 25:32]) and np.array_equal(land[:, 50:], before[:, 50:])
@@ -489,7 +492,7 @@ def check_surface(expect):
     """tools/surface_bake.py on made-up maps (--check): a plate under a 15 drop keeps its floor and a smaller blob, a cliff cut stands off the cell
     line, a corridor keeps its grade or is listed as a steep walk, a hand river never rises, quick and release agree on the plates and the corridors,
     and the tiles meet (the same map solved with two tile sizes)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     box = {"west": 0, "east": 39, "south": 0, "north": 11}
 
     def room(i, x, y, terrain, f, exits=(), sides="FFFF", **kw):
@@ -508,7 +511,7 @@ def check_surface(expect):
     for mode in ("quick", "release"):
         results[mode] = sb.build(inputs, mode, 2, lambda m: None)
         # (the paint's points and ways are made after the planes stage, on the final plates: the surface makes the classes alone; here the plates are the surface's)
-        results[mode]["paint"] = sb.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+        results[mode]["paint"] = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
     fine = results["release"]["fine"].astype(np.float32)
     doc = results["release"]["document"]
 
@@ -532,7 +535,7 @@ def check_surface(expect):
     lo, hi = 50.0, 52.0
     mid = [at(results["release"], 20.5 + 0.1 * k, 5.0) for k in range(1, 9)]
     expect(min(mid) >= lo - 0.5 and max(mid) <= hi + 0.5, "the corridor between two hill rooms stays between their floors: %s" % [round(v, 2) for v in mid])
-    # The water over a hand course (bake/water_bake.py) is flat stretches stepping down; its bed rises to each stretch's lip (a
+    # The water over a hand course (bake/water/water_bake.py) is flat stretches stepping down; its bed rises to each stretch's lip (a
     # sill), so what never rises downstream is the water's level, and the bed stays under it.
     water = results["release"]["water"]
     label = np.zeros(results["release"]["fine"].shape, np.int32)
@@ -563,7 +566,7 @@ def check_surface(expect):
     expect(np.array_equal(paint["paint"], results["quick"]["paint"]["paint"]) and np.array_equal(paint["classes"], results["quick"]["paint"]["classes"]),
            "the paint is the same in quick and release (it reads the constraints, not the solve)")
     sb.build(inputs, "release", 2, lambda m: None)
-    again = sb.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+    again = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
     expect(np.array_equal(again["paint"], paint["paint"]) and np.array_equal(again["classes"], paint["classes"]), "the paint is the same bytes again")
     west_p, south_p, east_p, north_p = paint["cells"]
 
@@ -591,12 +594,12 @@ def check_surface(expect):
         xi, yi = int(math.floor(x)), int(math.floor(y))
         fx, fy = x - xi, y - yi
         w = sum(ways[yi + dy, xi + dx] * (fx if dx else 1 - fx) * (fy if dy else 1 - fy) for dy in (0, 1) for dx in (0, 1))
-        return math.hypot((w[0] - 128.0) / sb.WAY_SCALE, (w[1] - 128.0) / sb.WAY_SCALE) if w[3] > 127 else float("inf")
-    routes = sb.paint_paths(sb.ctx.fork_context())
+        return math.hypot((w[0] - 128.0) / surface_paint.WAY_SCALE, (w[1] - 128.0) / surface_paint.WAY_SCALE) if w[3] > 127 else float("inf")
+    routes = surface_paint.paint_paths(sb.ctx.fork_context())
     # (a free end's last unit is round, its offsets radial: up to half a unit at the tip)
     off_line = max((way_distance(float(x), float(y)) for r in routes for x, y in r["line"][2:-2]), default=0.0)
     expect(routes and off_line < 0.3, "paint: every walked route's centre line reads as its centre from the ways (%.2f units at most, %d routes)" % (off_line, len(routes)))
-    saved = (sb.ctx.CORE, sb.ctx.OVERLAP)  # the tile size every module reads (bake/ctx.py)
+    saved = (sb.ctx.CORE, sb.ctx.OVERLAP)  # the tile size every module reads (bake/shared/ctx.py)
     try:
         sb.ctx.CORE, sb.ctx.OVERLAP = 96, 24
         other = sb.build(sb.synthetic(box, rooms, land=51.0, rivers=[river]), "release", 2, lambda m: None)
@@ -810,13 +813,13 @@ def check_layer(expect):
 
 
 def check_pits(expect):
-    """Pits (bake/pits.py, bake/mountain.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
+    """Pits (bake/land/pits.py, bake/mountain/field.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
     where four room cells meet is a closed hollow, a gully running out and a pond are not; a stand ringed by land rising all round it sits
     in a hollow, one on a slope or below a higher neighbour does not; a wall the words raise toward a hollow justifies it; unpit() fills a pocket the relief dug among the rooms to its spill level and keeps a
     gully that drains; the mountains' field over a ring of mountain rooms round a gap cell leaves no closed hollow among them, and digs no
     slot in a cell row between two rows of rooms."""
-    from bake import pits
-    from bake.mountain import MID, PIT_KEEP, MountainField, unpit
+    from bake.land import pits
+    from bake.mountain.field import MID, PIT_KEEP, MountainField, unpit
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     n = 10 * FINE
     xs = (np.arange(n) + 0.5) / FINE - 0.5
@@ -867,7 +870,7 @@ def check_pits(expect):
            "pits: unpit() fills a pocket to its spill (%.2f), keeps a draining gully, never rises over the land (%d lifted)" % (out[9, 9], lifted))
     # the water: a lake with a wandering shore in a closed hollow among rooms is no pit; unpit() and fill() leave its bed and its bank as
     # they are (its shore keeps its wander: no lake shows its rooms' cells)
-    from bake.noise import value_noise
+    from bake.shared.noise import value_noise
     yy, xx = np.mgrid[0:40, 0:40].astype(np.float64)
     shore = 9.0 + 3.0 * (value_noise(xx / 6.0 + 1.3, yy / 6.0 + 4.1) - 0.5) * 2.0
     lake = np.hypot(xx - 20.0, yy - 20.0) < shore
@@ -890,7 +893,7 @@ def check_pits(expect):
            "pits: a lake in a closed hollow is no pit: unpit() keeps its bed and bank (%.1f; filled %.1f were it dry), fill() moves no "
            "point of a pond (dry, it fills it: %s)" % (float(kept_m[20, 20]), float(filled_m[20, 20]), dry_report))
     # lake_reach(): the land beside a room of water that lies under its level is the lake's (never filled), the land over it is not
-    from bake.mountain import lake_reach
+    from bake.mountain.field import lake_reach
     low_l = np.full((10 * MID, 10 * MID), 45.0, np.float32)
     low_l[4 * MID:6 * MID, 6 * MID:7 * MID] = 35.0                 # dug beside the room of water (cells 5, 4..5), under its level 40
     reach_l = lake_reach(box, 0, 0, low_l, [((4.5, 4.5, 1.0, 1.0), 40.0)])
@@ -898,7 +901,7 @@ def check_pits(expect):
            and not reach_l[int((9.5 - 4.6) * MID), int(7.6 * MID)] and not reach_l[int((9.5 - 7.0) * MID), int(5.0 * MID)],
            "pits: a hollow beside a lake under its level is the lake's (kept), the land over the level is not")
     # gap_open(): a cell row between two rows of rooms takes no lowering (no straight slot along its middle), the land beyond them does
-    from bake.mountain import gap_open, walked_clearance
+    from bake.mountain.field import gap_open, walked_clearance
     rows_ = [((x - 0.5, y - 0.5, 1.0, 1.0), "MOUNTAINS", 40.0) for x in range(1, 9) for y in (3, 5)]
     flat_m = np.full((10 * MID, 10 * MID), 40.0, np.float32)
     _ds, _dw, d_room_, _fall = walked_clearance(box, 0, 0, 10 * MID, 10 * MID, rows_, [], flat_m)
@@ -918,7 +921,7 @@ def check_pits(expect):
     walks = [((x, y), (x + 1, y)) for x, y in ring_cells if (x + 1, y) in ring_cells] + [((x, y), (x, y + 1)) for x, y in ring_cells
                                                                                       if (x, y + 1) in ring_cells]
     field, report = MountainField.build(box, coarse, None, rooms, T, say=lambda *_: None, walks=walks)
-    from bake.mountain import _resample
+    from bake.mountain.field import _resample
     mid_land = _resample(coarse, MID // T) + field.relief
     holes = pits.hollows(mid_land, box, set(ring_cells) | {(5, 5)}, per_cell=MID)
     expect(not holes and float(field.relief.min()) < -3.0,

@@ -37,7 +37,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bake.paths import ROOT as REPO_ROOT  # noqa: E402
+from bake.shared.paths import ROOT as REPO_ROOT  # noqa: E402
 
 import gate_results  # noqa: E402
 import status_store  # noqa: E402

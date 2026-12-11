@@ -21,7 +21,7 @@ import json
 import os
 
 import readings_dryrun_common as c
-from bake import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
+from bake.shared import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
 
 SIDES = {'north': 'n', 'east': 'e', 'south': 's', 'west': 'w'}
 # by -> (kind today's override can take, the new kind it would want or '')

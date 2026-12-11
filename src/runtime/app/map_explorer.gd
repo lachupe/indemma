@@ -779,6 +779,7 @@ func setup_ui() -> void:
 	loading_panel.bind(startup)
 	hud.add_left_panel(editor.panel)
 	hud.windows_resized.connect(remember_settings)
+	hud.view_kept.connect(remember_settings)
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())

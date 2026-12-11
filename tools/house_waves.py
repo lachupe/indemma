@@ -30,11 +30,12 @@ sys.path[:0] = [ROOT, HERE]
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
-from bake import folk, town_houses  # noqa: E402
-from bake.sides import door_models  # noqa: E402
+from bake.side_pieces import town_houses
+from bake.inputs import folk  # noqa: E402
+from bake.room_rules.side_records import door_models  # noqa: E402
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+FILL_MOST = 3.1                 # bake/planes/building_fronts.py: the most a footprint's land is filled
 PAD = 2.0                       # building_fronts SIDE_PAD, BACK_PAD: the land laid reaches this far round the model
 SLIDES = (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0)      # units along the side
 SMALLER = (0.875, 0.75)         # building_fronts SHRINK, down to the least a kind keeps
@@ -70,7 +71,7 @@ EXCEPTIONS = ("no name on the map",)     # why a building has no model here: too
 EXCEPTION_FILE = os.path.join(HERE, "place_by_hand", "house_exceptions.json")     # {room: why}: a building there keeps its look, whatever the rule finds
 # Every building of the open land stands as a model on a level pad at its main way's floor, its inside an instance (the user, 2026-11-25: "if a house sits
 # on a socket, the walls should not drift around and down the hill"). Besides the measured house types (tools/house_models.py) a building may stand as:
-TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
+TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/planes/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
 # an installed piece with no cut leaf, its way in an opening of its own (a trunk's hollow, a temple's doorless entrance): {type: (piece key, longest side in
 # units, None for the piece's own size)}. The temple is the stand-in until building:temple-elven exists (docs/model-requests.md; the user, 2026-11-25).
 PIECE_TYPES = {"Temple_Ancient_Stone": ("mapedits_temple_ancient_stone", house_spaces.SHARE["temple"] * CELL),
@@ -293,7 +294,7 @@ def seat(land, rect, direction, level, width, depth, door, cut_most=BANK_MOST):
     steps = [("slid along the side", a, 1.0) for a in SLIDES[1:] if abs(a) + width / 2.0 <= run]
     steps += [("smaller", a, k) for k in SMALLER if door * k >= DOOR_MIN for a in SLIDES if abs(a) + width * k / 2.0 <= run]
     # no seat inside the doorstep room: every house stands outside its doorway (the user, 2026-11-28, ADR 0163: "Same rule as the rest"); where none
-    # holds outside, the bake's own last resort stands it against the wall (bake/building_fronts.py rim_seat()), never a hand line
+    # holds outside, the bake's own last resort stands it against the wall (bake/planes/building_fronts.py rim_seat()), never a hand line
     for how, along, scale in steps:
         s = tried(along, scale)
         if max(s["fill"], s["cut"]) < max(best["fill"], best["cut"]):
@@ -316,7 +317,7 @@ def type_size(name, kind=""):
     """(longest side in units, x, y) of an installed type, as drawn: its own proportions at its `long` (KIND_LONG of its kind first; a piece
     its own size, or PIECE_TYPES's; a tower the bake's tower front)."""
     if name == TOWER:
-        from bake import building_fronts
+        from bake.planes import building_fronts
         across, deep = building_fronts.SIZES["tower"]
         return max(across, deep), across, deep
     if name in PIECE_TYPES:
@@ -398,7 +399,7 @@ def moved_under(found_rooms, room):
 
 def stacked_on_land(members, rooms, positions):
     """Why a building whose room the layout stands on another storey, over or under a room of the land, stays where it stands, "" if none does.
-    `positions`: found.json bake `positions` (the layout's cell of each room it moved). bake/house_solve.py held() keeps a house's rooms in the
+    `positions`: found.json bake `positions` (the layout's cell of each room it moved). bake/land/house_solve.py held() keeps a house's rooms in the
     land solve at their MMapper cells and stands a room over or under only another room of the house (stand_over(), stand_under()): a cellar
     the layout stood under its way up from a field (11145 Dusty Cellar under 11110) would come down onto storey 0 on the cell beside it, a
     land node with a way up to its neighbour, and the story would lift the land a storey there (the trial of 2026-11-24)."""
@@ -446,7 +447,9 @@ def shire_listed():
 
 
 def run(world, shire=False):
-    from bake import mapxml, mouth_land, paths, story
+    from bake.planes import mouth_land
+    from bake.land import story
+    from bake.shared import mapxml, paths
     census = load_census()
     map_path = mapxml.default_map()
     found_path = os.path.join(paths.ROOT, "data", "overlays", "found.json")
@@ -503,7 +506,7 @@ def run(world, shire=False):
         members = r["rooms"] if shire or r["drawn"].startswith("door only") else cellars(r["rooms"], rooms, space_rooms)
         site = (sites[r["space"]][0] if r.get("space") in sites else next((by_way[m] for m in members if m in by_way), None)) or {}
         state = str(site.get("state") or "").lower()
-        culture = folk.people_of_id(members[0])      # the building's people: the one owner's (bake/folk.py, O1), never a site's word here
+        culture = folk.people_of_id(members[0])      # the building's people: the one owner's (bake/inputs/folk.py, O1), never a site's word here
         row = {"rooms": members, "name": r["name"], "kind": r["kind"], "where": r["where"], "wave": "shire" if shire else wave_of(r, modelled), "culture": culture, "state": state,
                "pad_move": r["worst"].get("pad_move"), "drawn": r["drawn"], "town": bool(r["town"])}
         out.append(row)
@@ -530,7 +533,7 @@ def run(world, shire=False):
                 row.update(status="refused", why="; ".join(part for part in (reason, stood["by"]) if part))
         city = next((in_city[m] for m in members if m in in_city), None)
         if city and not shire:      # FEAT.116, ADR 0128: no cottage model in a city; its building stays its own roofed rooms
-            row.update(status="refused", why="a building of the city of %s: no cottage in a city (bake/town_houses.py); its town house is %s" % (
+            row.update(status="refused", why="a building of the city of %s: no cottage in a city (bake/side_pieces/town_houses.py); its town house is %s" % (
                 city[0], "installed: " + town_houses.town_house(city[1])["piece"] if town_houses.town_house(city[1]) else
                 "a model request (%s)" % town_houses.MODEL_GAPS.get(city[1], city[1])))
             continue
@@ -603,9 +606,9 @@ def run(world, shire=False):
 def unlevel(row):
     """A building drawn where it stands has no pad of its own (MapRoof stands its model over its rooms on the land as the solve left it): one whose land
     under the room lies off its door's floor by more than the walk limit says so in its reason (the user, 2026-11-25: no walls drifting down the hill)."""
-    from bake import side_checks
-    if row.get("status") == "in place" and (row.get("pad_move") or 0.0) > side_checks.WALK_STEP and "not level" not in row.get("why", ""):
-        row["why"] += "; the land under it is not level (%.2f off its door's floor, walk limit %.1f): it waits for a pad where it stands" % (row["pad_move"], side_checks.WALK_STEP)
+    from bake.side_pieces import walk_step
+    if row.get("status") == "in place" and (row.get("pad_move") or 0.0) > walk_step.WALK_STEP and "not level" not in row.get("why", ""):
+        row["why"] += "; the land under it is not level (%.2f off its door's floor, walk limit %.1f): it waits for a pad where it stands" % (row["pad_move"], walk_step.WALK_STEP)
 
 
 def legend_home(row, r, spaces, rooms, model):
@@ -730,7 +733,7 @@ ANSWERED = ("in place", "apart", "pilot", "proposed")
 def retyped(rows):
     """`rows` with each kept building drawn where it stands given the model today's rules pick (in_place_model()): an answer keeps its place, never an
     old rule's model (the Grey Havens' cottages kept the Mannish houses after the elven house came, 2026-11-30). A model a data row chose stays."""
-    from bake import mapxml, paths
+    from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
     chosen = next_choices()
     for row in rows:
@@ -788,7 +791,7 @@ STEP2 = "FIX.797 step 2: "
 
 def read_census(path=None):
     """The census layer ({} sections when the file is missing)."""
-    from bake import overlay_layer
+    from bake.inputs import overlay_layer
     path = path or CENSUS
     if not os.path.exists(path):
         return overlay_layer.layer(CENSUS_COMMENT)
@@ -798,7 +801,7 @@ def read_census(path=None):
 
 def write_census(census, path=None):
     """The one writer of the census layer: laid out as the hand layer is (one field a line), atomically."""
-    from bake import overlay_layer
+    from bake.inputs import overlay_layer
     path = path or CENSUS
     census["_comment"] = CENSUS_COMMENT
     temporary = path + ".tmp"

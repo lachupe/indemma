@@ -66,22 +66,22 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
-from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_light.json')
 REGIONS = os.path.join(rr.ROOT, 'data', 'overlays', 'regions.json')
 # What the layer is made from (FIX.755): its header's `inputs` digest, compared with the tree by tests/test_readings_light_fresh.py. The
 # tints are nudges of the regions' palettes: on 2026-12-01 126 rooms' tints, made against older region colours, came out darker than
 # their region, unseen until the lamps' smoke.
-INPUT_FILES = ('tools/readings_light.py', 'bake/room_reading.py', 'bake/sky.py', 'data/overlays/regions.json')
+INPUT_FILES = ('tools/readings_light.py', 'bake/inputs/room_reading.py', 'bake/inputs/sky.py', 'data/overlays/regions.json')
 
 # What a filter quality writes: (gloom, saturation or None).
 FILTERS = {'dim': (0.20, 0.95), 'gloomy': (0.30, 0.92), 'dappled': (0.15, None)}
 QUOTED = ('stated', 'implied')
-# A room under a roof or rock (its sky, bake/sky.py, stamped on the map in main()): gloom does nothing there (MapLighting reads it under the open sky).
+# A room under a roof or rock (its sky, bake/inputs/sky.py, stamped on the map in main()): gloom does nothing there (MapLighting reads it under the open sky).
 # The reading's skies under which the daylight still falls.
 OPEN_SKIES = {'open', 'canopy', 'mixed', 'shaded'}
 RIM = 0.5

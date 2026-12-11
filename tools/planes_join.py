@@ -1,18 +1,20 @@
 """The planes stage's join (moved from tools/planes_faces_stage.py): the tiles' water joined and the land's last passes, one lap per step
-(FEAT.223 J0, bake/common.py Clock, one "clock join" line)."""
+(FEAT.223 J0, bake/shared/common.py Clock, one "clock join" line)."""
 import collections
 
-from bake import side_land, water_model
-from bake.common import is_deck
-from bake.world_io import as_folder, read_raster, read_runs, runs_labels
+from bake.side_pieces import side_land
+from bake.water import water_model
+from bake.shared.common import is_deck
+from bake.shared.world_io import as_folder, read_raster, read_runs, runs_labels
 
 
 def canyon_beds_to_raise(faces, final):
     """Bool mask: the held canyon BED points that are dry and within water_verdict.BANK_REACH of water. The tiles held them at the riverbed's
     height (cut under the water), so after the join they stood under it: the bank pass raises them to the water's edge once let go."""
     import numpy as np
-    from bake import abrupt_face, water_verdict
-    from bake import surface_math
+    from bake.planes import abrupt_face
+    from bake.water import water_verdict
+    from bake.shared import surface_math
     bed = faces.mask & (faces.part == abrupt_face.BED)
     if not bed.any():
         return bed
@@ -33,14 +35,15 @@ def canyon_beds_to_raise(faces, final):
 
 
 def no_lone_tops(fine, box, inputs, rows, massif_rooms, held, relief=2.0):
-    """After the drops are cut again (bake/fall_cliff.py cut_again()), no piece of land stands as a top of its own in front of a cliff: a cut across a
+    """After the drops are cut again (bake/water/fall_cliff.py cut_again()), no piece of land stands as a top of its own in front of a cliff: a cut across a
     ridge leaves its far piece alone (LH.H2 at 38005: a second top 6.2 over its col, 2.7 cells west of the platform; the horn's one_summit). In the band
     where a drop's limit works, each point comes down to `relief` over its highest way out of the band (the best path to any point outside, by that
     path's lowest point), so the land falls away from the line and a mountain beyond the band keeps its slope. It only lowers, never `held` (walks,
     water, rooms). Returns the points lowered."""
     import numpy as np
-    from bake import face_line, fall_cliff as fc
-    from bake.grid import FINE, east_cells, north_cells
+    from bake.water import fall_cliff as fc
+    from bake.land import face_line
+    from bake.shared.grid import FINE, east_cells, north_cells
     out = np.zeros(fine.shape, bool)
     falls, mp = fc.falls_of(inputs or {}), (inputs or {}).get("map") or {}
     rects = {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}
@@ -95,23 +98,24 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                store=None, store_base=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
-    at their rooms' floors (bake/doors.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
-    stage's, held) or its path. `held_faces`: the tiles' held points of the sharp faces (bake/canyon_planes.py result(): the canyons'
+    at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
+    stage's, held) or its path. `held_faces`: the tiles' held points of the sharp faces (bake/planes/canyon_planes.py result(): the canyons'
     beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go.
 
     `store`: the stage's step in the piece store (planes_faces_stage keep["store"]: planes.land, planes.world), None for none. With it the
-    passes' objects are pieces (bake/join_pieces.py, kinds `<store>.join.<pass>`; objects in, patches out): an object whose input is
+    passes' objects are pieces (bake/planes/join_pieces.py, kinds `<store>.join.<pass>`; objects in, patches out): an object whose input is
     byte-equal lays its stored patch, else it is computed. `store_base`: the step read where this one has no equal piece (stage 2: stage 1's,
     the same land wherever no notch lies)."""
     import json
     import numpy as np
-    from bake import abrupt_face
-    from bake import water_bake as wbk
-    from bake.common import Clock
-    from bake.water_model import step_kind
-    from bake import house_solve, mouth_land
+    from bake.planes import abrupt_face
+    from bake.water import water_bake as wbk
+    from bake.shared.common import Clock
+    from bake.water.water_model import step_kind
+    from bake.planes import mouth_land
+    from bake.land import house_solve
     clock = Clock()                 # one lap per step of the join (FEAT.223 J0), one summary line at the end
-    from bake import join_pieces
+    from bake.planes import join_pieces
     opened = []
 
     def pieces(name):
@@ -214,8 +218,10 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             world.put_raster(cspec["file"], classes, 6)
     lap("closed_side_banks")
 
-    from bake import deck_ends, miniature_levels, water_verdict
-    from bake import land_pieces
+    from bake.planes import deck_ends
+    from bake.water import water_verdict
+    from bake.inputs import miniature_levels
+    from bake.land import land_pieces
     sheet_tiles = land_pieces.StepPieces(store + ".join_sheet") if store else None
     lowered = int(water_verdict.sheet_beds(fine, final, doc, pieces=sheet_tiles))
     if sheet_tiles is not None:
@@ -224,11 +230,11 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the rooms of water waded, not swum (PlanesContext.waded, carved WADE_DEPTH deep): the client stands their figures on the bed
     # (GroundHeight.swum_level()), tests/water_depth_smoke.gd holds the list to MapTerrain.waded()
     doc["waded"] = sorted((r for r in waded if r in doc["rooms"]), key=int)
-    from bake import doors as doors_
+    from bake.edges import door_sites as doors_
     meta = world.load("world.json")
-    # no pit the rooms did not ask for (bake/pits.py fill(); the user, 2026-10-22: "rooms are pressed in"): a closed hollow among the
+    # no pit the rooms did not ask for (bake/land/pits.py fill(); the user, 2026-10-22: "rooms are pressed in"): a closed hollow among the
     # rooms that the passes before left (a gully the field dug, dammed by a corridor or a plate laid over its way out) filled to its spill
-    from bake import pits as pits_
+    from bake.land import pits as pits_
     # one level per room of water (water track S4): a room's floor, in heights.json and on its plate, is its reach's level (the fine stage's
     # stamp left the Lhun mouth's rooms at -1.5..-2.6 under the sea drawn at 0; heights.json has no second `water` level any more). Before
     # the pits and the doors read the floors.
@@ -245,7 +251,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     surface_doc = world.load("surface.json")
     pit_plates = {k: p for k, p in surface_doc["plates"].items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
     pit_facts = world.load("side_probes.json").get("facts", []) if world.exists("side_probes.json") else []
-    from bake import snapshots
+    from bake.shared import snapshots
     snapshots.probe("planes.beds", fine, "the join's steps and sheet beds, before the pits are filled")
     sheets = water_verdict.WindowSheets(land_pieces.StepPieces(store + ".join_window") if store else None)
     sheet = water_verdict.sheet_grid(final, doc, sheets)
@@ -254,18 +260,19 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     faces.settle(fine)                          # (a crest's flank held where the fill left it)
     lap("pits.fill")
     snapshots.probe("planes.pits", fine, "the pits filled, before the doors are held")
-    # the hand summits' tops held at their heights, then the doors (a summit over a door, LH.16 at 15279, raised it 49.7; bake/hand.py hold_summits(); MAPEDIT.126: the planes and the land's
+    # the hand summits' tops held at their heights, then the doors (a summit over a door, LH.16 at 15279, raised it 49.7; bake/land/hand.py hold_summits(); MAPEDIT.126: the planes and the land's
     # detail shaved Caradhras' horn)
-    from bake.hand import hold_summits, read_hand_summits
-    from bake import horns as horns_
+    from bake.land.hand import hold_summits
+    from bake.inputs.hand_readers import read_hand_summits
+    from bake.land import horns as horns_
     # (the plates are final, water track 4b: no point a plate stands on is raised, so a plate's floor reads at its centre on the shipped land)
     plate_keep = pits_.held_mask(fine.shape, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], None, pf.FINE)
-    from bake import fall_cliff
+    from bake.water import fall_cliff
     plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs)     # a fall is air: no summit or horn raises land in its cell
     hand_horns = horns_.read_hand_horns()
     held_tops = hold_summits(fine, meta["box"], read_hand_summits(), pf.FINE, keep=plate_keep)
     print("planes and faces: hand summits' tops held: %d points" % held_tops, flush=True)
-    # the hand's horns (FEAT.227 Ridges B, bake/horns.py): laid on the joined land off the rooms' cells (the tiles own a room's land and
+    # the hand's horns (FEAT.227 Ridges B, bake/land/horns.py): laid on the joined land off the rooms' cells (the tiles own a room's land and
     # its walks), never on a plate, and held from here on with the sharp faces (a canyon's held point lower than the horn keeps its own)
     horn_rooms = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in surface_doc["plates"].values() if "c" in p}
     # (the ring past a room's cell is the tiles' only along its walks: a closed side, or a door into the rock, is the horn's face)
@@ -311,9 +318,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         core = r.get("core")
         if core and not r.get("storey") and (rid in massif_rooms or rid not in falls_of_rooms):
             platforms[core[2]:core[3], core[0]:core[1]] = True
-    # ... and every doorway between two joined rooms (bake/doorways.py, B7): the walk the tiles held at its grade (5730 E: a face on the cell
+    # ... and every doorway between two joined rooms (bake/edges/doorways.py, B7): the walk the tiles held at its grade (5730 E: a face on the cell
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
-    from bake import doorways as doorways_
+    from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
     platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
                                     {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
@@ -321,16 +328,19 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list), hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")
-    # the bank rule (water track S5, bake/banks.py): the land within the reach of water raised to the sheet beside it, the last change to the land but the decks'; off the water, the plates' stands and flat cores (the plates are final), the decks' footprints and the doors' thresholds
-    from bake import banks as bank_rule, outlines as outlines_, valleys
+    # the bank rule (water track S5, bake/water/banks.py): the land within the reach of water raised to the sheet beside it, the last change to the land but the decks'; off the water, the plates' stands and flat cores (the plates are final), the decks' footprints and the doors' thresholds
+    from bake.water import outlines as outlines_
+    from bake.water import banks as bank_rule
+    from bake.land import valleys
     plate_cores = [r["core"] for rid, r in world.load("heights.json")["rooms"].items() if r.get("core") and rid not in doc["rooms"]]
     land_plates = {k: p for k, p in pit_plates.items() if "water" not in p}
     # a room of water's plate is no stand of land, but its middle reads its floor (the level) on the land at its middle: the points about it stay
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in pit_plates.items() if "water" in p}
     firm = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape) | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
             | bank_rule.door_mask(fine.shape, meta["box"], door_list, world.load("heights.json")["rooms"]))       # (the decks, open sides and doors: no notch of side_land lets them go)
-    # the AWAY gems' beds (bake/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
-    from bake import open_sides, socket_fit
+    # the AWAY gems' beds (bake/sockets/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
+    from bake.sockets import socket_fit
+    from bake.side_plan import open_sides
     # the open-water sides' strips as the verify reads them: never a bed's (socket_fit.hold_beds(); s1129o, the Rapids 6969 east)
     open_strips = open_sides.checked_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [],
                                           pf.FINE, vacated=world.load("heights.json").get("vacated") or ())
@@ -355,7 +365,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     bank_report["rooms"] = {k: [v[0], round(v[1], 2)] for k, v in sorted(by_room.items(), key=lambda kv: -kv[1][1])}
     snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True), pieces=pieces("ways"))
     lap("side_land.apply")
-    # the cave mouths' land (FEAT.224, bake/mouth_land.py): the rock face, outcrop or knoll a mouth is set into, laid once the terrain and
+    # the cave mouths' land (FEAT.224, bake/planes/mouth_land.py): the rock face, outcrop or knoll a mouth is set into, laid once the terrain and
     # the water are done (the rooms of water at their reach's level, the closed sides' banks, the beds, the doors, the banks and the side
     # land), on the floors the rooms ship at; held from here on: the late pits and the decks put its footprint back (lap(), mouth_land.Held)
     level_of = np.zeros(len(doc["reaches"]) + 1, np.float32)
@@ -394,22 +404,22 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # ... and after it the land under every deck let down off its plane, the last change of all (FIX.293, bridges_under.clear_under_decks():
     # "Bridges like 13847 flaking, because they touch the ground texture"; in planes_faces.write_world() it ran before the pits' fill, the
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)
-    from bake import dock_wet
+    from bake.water import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down
     under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path,
                                     pieces=pieces("decks_banks"), sheets=sheets)
     guard.roof(mouth_land.deck_roof(surface_doc["plates"], meta["box"], fine.shape))     # the mouths' land under a deck at its clearance
     lap("decks_stage")
     # the rooms whose figures stand on the bed (SHALLOW, the waded): their walk areas wading deep at most under the drawn sheet, the last
-    # change to the land (bake/wade.py walked_beds(), FIX.509: the pools under the falls, sheet_beds() above, dug 18 streambeds 0.9 to 1.6)
-    from bake import wade
+    # change to the land (bake/water/wade.py walked_beds(), FIX.509: the pools under the falls, sheet_beds() above, dug 18 streambeds 0.9 to 1.6)
+    from bake.water import wade
     walked_rooms = wade.walked(world.load("heights.json")["rooms"], {k: (r or {}).get("terrain") for k, r in rooms_seen.items()}, doc.get("waded") or ())
     walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc, sheets), walked_rooms, pf.CHANNEL["SHALLOW"][1])
     print("planes and faces: walked beds raised to wading depth: %d points in %d rooms' walk areas" % (walked_raised, len(walked_rooms)), flush=True)
     clock.lap("wade.walked_beds")
-    # FEAT.287 R6 on the final land (bake/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
+    # FEAT.287 R6 on the final land (bake/sockets/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
     # not drawn and the bake says why (surface.json `sockets`)
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     socket_doc = world.load("surface.json")
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
@@ -431,7 +441,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))
     lap("water_verdict.write")
-    meta["doors"] = {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
+    meta["doors"] = {"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
                              "bake/tools/verify.py reads back (doors.faults())", "list": list(door_list), "held": door_report}
     meta["surface"]["water"]["steps"] = len(doc["steps"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)

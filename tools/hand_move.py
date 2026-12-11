@@ -42,8 +42,9 @@ import sys
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for bake/
-from bake import hand_layers  # noqa: E402  (the one reader of the hand layers, BAKE.8)
-from bake import paths as store_paths  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402  (the one reader of the hand layers, BAKE.8)
+from bake.shared import hand_layer_files  # noqa: E402  (the one reader of the hand layers, BAKE.8)
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 OVERLAYS = ("data", "overlays")
@@ -108,13 +109,13 @@ def load(root: str, *parts: str):
 
 
 def hand(root: str, name: str) -> dict:
-    """A hand layer (bake/hand_layers.py LAYERS name) of the checkout at `root`, read by its one reader; a copy, as
+    """A hand layer (bake/inputs/hand_layers.py LAYERS name) of the checkout at `root`, read by its one reader; a copy, as
     the reader caches what it returns."""
     return copy.deepcopy(hand_layers.read(layer_path(root, name)))
 
 
 def layer_path(root: str, name: str) -> str:
-    return os.path.join(root, *OVERLAYS, hand_layers.LAYERS[name][0])
+    return os.path.join(root, *OVERLAYS, hand_layer_files.LAYERS[name][0])
 
 
 def spec_files(root: str) -> list[str]:

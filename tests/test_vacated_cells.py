@@ -1,8 +1,8 @@
 """FIX.442: a room moved into a local space (an instance) leaves ordinary land behind, never a hollow nor a side with no pieces.
 
-The one rule (bake/spaces.py vacated_cells()) on a made-up map, and what each pass reads of it: the land lays a vacated cell at its
+The one rule (bake/inputs/spaces.py vacated_cells()) on a made-up map, and what each pass reads of it: the land lays a vacated cell at its
 neighbours' level (vacated_levels(), world_bake laid()), the planes stage holds it so no neighbour's drop digs into it (cells_mask(),
-bake/planes_region.py), and the side pass lays a course facing it on that land rather than leaving the side `emptied` (bake/side_pieces.py).
+bake/planes/planes_region.py), and the side pass lays a course facing it on that land rather than leaving the side `emptied` (bake/side_pieces/side_pieces.py).
 
     python3 -m unittest tests.test_vacated_cells
 """
@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.spaces import vacated_cells, vacated_levels, cells_mask  # noqa: E402
+from bake.inputs.spaces import vacated_cells, vacated_levels, cells_mask  # noqa: E402
 
 
 def room(x, y, z=0):
@@ -76,10 +76,10 @@ class Rule(unittest.TestCase):
 
 class Pits(unittest.TestCase):
     """A neighbour's drop dug beside a held vacated cell, its way out closed by a later pass (the banks, the side land), leaves no unsaid
-    hollow: the planes join fills pits again after those passes (bake/pits.py fill() with the passes' held points, tools/planes_join.py)."""
+    hollow: the planes join fills pits again after those passes (bake/land/pits.py fill() with the passes' held points, tools/planes_join.py)."""
 
     def test_a_drop_beside_a_held_cell_leaves_no_unsaid_hollow(self):
-        from bake import pits
+        from bake.land import pits
         per, box = 8, {"west": 0, "east": 6, "south": 0, "north": 6}
         n = 7 * per
         xs = (np.arange(n) + 0.5) / per - 0.5
@@ -105,10 +105,10 @@ class Sides(unittest.TestCase):
     """A room's closed side facing a vacated cell whose pieces all fell on its own half (water, footing) is laid on the cell's land."""
 
     def lay(self, vacated):
-        from test_side_pieces import ditched, cb, closed, flat_ground, room as side_room, sc, sp
+        from test_side_pieces import ditched, pw, closed, flat_ground, room as side_room, sc, sp
         rooms = {"h": side_room(0, 0)}
         edges = [closed("h", "north")]
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world["plates"], world["vacated"] = {}, vacated
         with ditched():
             composed = sc.compose(world, edges)

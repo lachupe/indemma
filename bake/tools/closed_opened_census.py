@@ -26,7 +26,7 @@ import json
 import os
 import sys
 
-from bake import side_miniature as smi
+from bake.side_pieces import side_miniature as smi
 from bake.tools import place_walls_census as pw
 
 GAP = pw.GAP                    # units at full size: a stretch this wide with nothing on it reads as a way through
@@ -135,7 +135,7 @@ def counts(rows):
 
 
 def run(world, map_path, found_path):
-    from bake import mapxml
+    from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
     with open(found_path, encoding="utf-8") as handle:
@@ -146,7 +146,7 @@ def run(world, map_path, found_path):
 
 
 def main(argv=None):
-    from bake import mapxml, paths as store_paths
+    from bake.shared import mapxml, paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--world", default="")
     ap.add_argument("--map", default="")

@@ -1,4 +1,4 @@
-"""The constraint objects as pieces (bake/constraint_pieces.py, ADR 0261): each builder reads only within its STATED REACH, and the pieces
+"""The constraint objects as pieces (bake/surface/constraint_pieces.py, ADR 0261): each builder reads only within its STATED REACH, and the pieces
 give the objects a build gives.
 
 - the recording index: plate_rule(), room_cuts(), corridor() and line_cuts() run on a made-up map with every room table, index, plate
@@ -11,6 +11,7 @@ give the objects a build gives.
 """
 import os
 import pickle
+import re
 import sys
 import tempfile
 import unittest
@@ -19,15 +20,15 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import constraint_pieces as cp  # noqa: E402
-from bake import ctx  # noqa: E402
-from bake import surface_bake as sb  # noqa: E402
-from bake import surface_pieces as sp  # noqa: E402
-from bake.ridge_lips import line_cuts, lip_lines  # noqa: E402
-from bake.store import Store  # noqa: E402
-from bake.surface_corridors import corridor  # noqa: E402
-from bake.surface_cuts import room_cuts  # noqa: E402
-from bake.surface_plates import plate_rule  # noqa: E402
+from bake.surface import constraint_pieces as cp  # noqa: E402
+from bake.shared import ctx  # noqa: E402
+from bake.surface import surface_bake as sb  # noqa: E402
+from bake.shared import surface_pieces as sp  # noqa: E402
+from bake.surface.ridge_lips import line_cuts, lip_lines  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
+from bake.surface.surface_corridors import corridor  # noqa: E402
+from bake.surface.surface_cuts import room_cuts  # noqa: E402
+from bake.surface.surface_plates import plate_rule  # noqa: E402
 
 BOX = {"west": 0, "east": 23, "south": 0, "north": 11}
 
@@ -155,7 +156,7 @@ class StatedReach(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.C = sb.build_constraints(made_up(), 1, lambda m: None)
-        cls.reach = cp.Reach(cls.C, "test")
+        cls.reach = cp.Reach(cls.C)
 
     def test_plates_read_within_their_reach(self):
         C, reach = self.C, self.reach
@@ -236,7 +237,7 @@ class Pieces(unittest.TestCase):
             fresh, _ = self.build(b, made_up(raise_one))
             self.assertEqual(inc, fresh, "incremental == cold")
             C = ctx.fork_context()
-            reach = cp.Reach(C, "test")
+            reach = cp.Reach(C)
             holds = {i for i, r in C.rooms.items() if "1510" in reach.ids_in(r["rect"], cp.PLATE_REACH)}
             self.assertLessEqual(built[cp.PLATE], len(holds), "a one-room edit rebuilds only the plates whose reach holds the room")
             # a room's cuts read its neighbours' plates: the rooms whose reach holds a plate that may have changed
@@ -327,6 +328,20 @@ class FillReach(unittest.TestCase):
             p.done()
             self.assertTrue(np.array_equal(cold, warm))
             self.assertTrue(np.array_equal(cold, sb.fill_coarse(C, inputs, C.covers)[0]))
+
+
+class OnePath(unittest.TestCase):
+    def test_no_stage_calls_build_constraints_for_the_whole_map(self):
+        found = []
+        for sub in ("bake", "tools"):
+            for folder, dirs, files in os.walk(os.path.join(ROOT, sub)):
+                dirs[:] = [d for d in dirs if d != "__pycache__"]
+                for name in sorted(files):
+                    if name.endswith(".py") and name != "constraint_pieces.py":
+                        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                            found += ["%s/%s" % (os.path.relpath(folder, ROOT), name) for line in handle
+                                      if re.search(r"(?<!def )\bbuild_constraints\(.*caller=", line) and "\"\"\"" not in line]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

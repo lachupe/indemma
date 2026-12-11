@@ -12,13 +12,13 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
   a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
-  bake writes (bake/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS, props.json.gz) and runs none of the gate or
+  bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS, props.json.gz) and runs none of the gate or
   landing scripts (those test the machinery that is running, and the branch's own gate ran them). A module with a check of the baked world
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
-  stamped with the map's sha1: data/world/pandora_match.json, data/world/terrain_facts.json (the bake's own refusals, bake/knowledge.py
-  and bake/readings.py, read the same field), data/world/relief.json (bake/knowledge.load_relief() itself: the map, bake.json's
+  stamped with the map's sha1: data/world/pandora_match.json, data/world/terrain_facts.json (the bake's own refusals, bake/land/knowledge.py
+  and bake/land/readings.py, read the same field), data/world/relief.json (bake/knowledge.load_relief() itself: the map, bake.json's
   relief_with, every room a room of this map);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
   checked by a test of the tier: the place readings' restamp (test_place_reading), the props registry (test_props_registry), barrier
@@ -37,8 +37,8 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths  # noqa: E402  (the repo root and the store's map)
-from bake import map_seed  # noqa: E402
+from bake.shared import paths  # noqa: E402  (the repo root and the store's map)
+from bake.shared import map_seed  # noqa: E402
 
 ROOT = paths.ROOT
 TESTS = os.path.join(ROOT, "tests")
@@ -49,7 +49,7 @@ DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']"
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
 STAMPED = (("data/world/pandora_match.json", ("map", "sha1"), "tools/pandora_match.py"),
-           ("data/world/terrain_facts.json", ("map", "sha1"), "tools/terrain_facts.py --all"))
+           ("data/world/terrain_facts.json", ("map", "sha1"), "python3 -m bake.facts.terrain_facts --all"))
 RELIEF = "data/world/relief.json"
 KEYED = (("data/door_reads.json", "tools/readings_exits.py"),
          ("data/sides/barrier_words.json", "tools/barrier_words.py"),
@@ -60,7 +60,7 @@ COVERED = (("the place readings' restamp", "test_place_reading.py"), ("the props
 
 def baked_names():
     """The base names of every file the bake (or a release) writes: what a preflight module may not name."""
-    from bake import manifest
+    from bake.shared import manifest
     names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if "found.json" not in p}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
     names.add("props.json.gz")
@@ -101,13 +101,14 @@ def field(data, path):
 
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
-    from bake import keys as room_keys
+    from bake.shared import keys as room_keys
     try:
         room_keys.require_map_lineage(map_path, os.path.join(root, room_keys.LINEAGE_PATH))
     except SystemExit as refusal:
         return [(room_keys.LINEAGE_PATH, str(refusal.code))]
-    from bake import knowledge, pandora_match
-    from bake.common import sha1_of
+    from bake.land import knowledge
+    from bake.inputs import pandora_match
+    from bake.shared.common import sha1_of
     problems = []
     sha1 = sha1_of(map_path)
 
@@ -163,14 +164,14 @@ SIDES_KEYS = 2   # the bake keys whose bake-only files the probe keeps (<storage
 def sides_store():
     """The probe's own copies of the bake-only files, by manifest key: <storage>/preflight-sides/ (release.sh writes the newest after its
     verify, `preflight.py sides-save`; a release keep is a folder the next bake rewrites, so the probe cannot rely on it)."""
-    from bake import paths as store_paths
+    from bake.shared import paths as store_paths
     return os.path.join(store_paths.storage(), "preflight-sides")
 
 
 def bake_only(record):
     """The outputs of manifest `record` that are in neither the store's world pack nor git (manifest.OUTPUTS "bake"), but the check-only
     ones (rock.bin, corridors.bin, far_rivers.bin: no input of the side stage): sides.json, side_land.json, side_kinds.json, masses.json, ..."""
-    from bake import manifest
+    from bake.shared import manifest
     return sorted(n for n in (record.get("outputs") or {}) if manifest.OUTPUTS.get(n, ("", False))[0] == "bake"
                   and n not in manifest.CHECK_ONLY)
 
@@ -230,7 +231,7 @@ def kept_world(world, out, store=None):
 def world_named(folder, record):
     """What the probe ran on: "the release KEY" when `folder` holds every output the side stage reads as the manifest records it, else
     "data/world as the failed bake left it (N files not the manifest's)" (a resume after a late failure: no bake's world)."""
-    from bake import manifest
+    from bake.shared import manifest
     outputs = {n: e for n, e in (record.get("outputs") or {}).items() if n not in manifest.CHECK_ONLY}
     off = manifest.outputs_off(folder, outputs)
     if not off:
@@ -241,7 +242,8 @@ def world_named(folder, record):
 def side_rules(map_path, folder, overlays=None):
     """(rule failures {rule: count}, frame failures, the stage's report) of bake/side_pieces.stage() over the world folder `folder` (a
     kept_world() copy: the stage writes the frames' land into it)."""
-    from bake import side_frames, side_pieces
+    from bake.side_pieces import side_frames
+    from bake.side_pieces import side_pieces
     result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"))
     failures = {rule: len(rows) for rule, rows in result["failures"].items() if rows}
     return failures, len(side_frames.failures(framed)), text
@@ -258,13 +260,14 @@ def sides_probe(map_path, world, scratch):
     began = time.time()
     copy = os.path.join(scratch, "world")
     left = kept_world(world, copy)
-    from bake import manifest, needs
+    from bake import needs
+    from bake.shared import manifest
     needed = sorted(set(left) - manifest.CHECK_ONLY)      # the check-only files (rock.bin, corridors.bin) are no input of the side stage
     if needed:
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
         return NOT_RUN
     kept_schema = edge_schema(copy)
-    from bake import edge_pieces
+    from bake.edges import edge_pieces
     if kept_schema != edge_pieces.SCHEMA:
         print("sides: NOT RUN: the kept release's edge table is schema %r, this code's edge stage writes %d: the side rules wait for the bake" % (
             kept_schema, edge_pieces.SCHEMA))
@@ -325,7 +328,7 @@ def main(argv=None):
         print("%s: no map at %s" % (args.command, map_path))
         return 1
     if args.command == "map-lineage":
-        from bake import keys
+        from bake.shared import keys
         keys.require_map_lineage(map_path)
         return 0
     if args.command == "sides":

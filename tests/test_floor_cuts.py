@@ -1,4 +1,4 @@
-"""B7 (bake/floor_cuts.py): no cut of the land stays between two points of one room's floor; a cut on a floor's rim, between two rooms'
+"""B7 (bake/planes/floor_cuts.py): no cut of the land stays between two points of one room's floor; a cut on a floor's rim, between two rooms'
 floors, under an upper storey or in a fall room is left as it is."""
 import os
 import sys
@@ -7,8 +7,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import floor_cuts as fc  # noqa: E402
-from bake.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, SOUTH_Q_SHIFT  # noqa: E402
+from bake.planes import floor_cuts as fc  # noqa: E402
+from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, SOUTH_Q_SHIFT  # noqa: E402
 
 
 class Clear(unittest.TestCase):

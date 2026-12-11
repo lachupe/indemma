@@ -1,0 +1,443 @@
+"""The one code rule (bake/shared/code_ran.py, PERF.91 B1): which code a result ran, recorded at run time, and the contract that no
+memo hides code from a record."""
+import ast
+import json
+import os
+import sys
+import tempfile
+import textwrap
+import unittest
+import unittest.mock
+import uuid
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake.shared import code_ran, store  # noqa: E402
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as handle:
+        handle.write(textwrap.dedent(text))
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.realpath(self.tmp.name)
+        scratch = unittest.mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.root, "scratch")})
+        scratch.start()
+        self.addCleanup(scratch.stop)
+        self.pkg = "crfix_" + uuid.uuid4().hex[:8]
+        base = os.path.join(self.root, self.pkg)
+        write(os.path.join(base, "__init__.py"), "")
+        write(os.path.join(base, "tables.py"), "TABLE = {'up': 2.0}\n")
+        write(os.path.join(base, "steps.py"), "def step(x):\n    return x + 1\n")
+        write(os.path.join(base, "surface.py"), "def solve(x):\n    return x * 2\n")
+        write(os.path.join(base, "deep.py"), "def deep(x):\n    return x - 1\n")
+        write(os.path.join(base, "late.py"), "from . import deep\n\nVALUE = 3\n\n\nclass Late:\n    attr = deep.deep(4)\n")
+        write(os.path.join(base, "memo.py"), """\
+            from bake.shared import code_ran
+            from . import steps
+
+
+            @code_ran.memo()
+            def filled(x):
+                return steps.step(x)
+            """)
+        write(os.path.join(base, "story.py"), """\
+            from . import surface
+            from .steps import step
+            from .tables import TABLE
+
+
+            def run(x):
+                if x < 0:
+                    return surface.solve(x)
+                return step(x) * TABLE['up']
+            """)
+        sys.path.insert(0, self.root)
+        self.addCleanup(self.drop)
+        self.story = __import__(self.pkg + ".story", fromlist=["run"])
+
+    def drop(self):
+        sys.path.remove(self.root)
+        for name in [n for n in sys.modules if n.startswith(self.pkg)]:
+            del sys.modules[name]
+        self.tmp.cleanup()
+
+    def path(self, name):
+        return os.path.join(self.root, self.pkg, name + ".py")
+
+    def step(self):
+        return code_ran.step("fixture", self.root)
+
+    def names(self, record):
+        return sorted(os.path.basename(p) for p in record.files)
+
+    def rewrite(self, name, old, new):
+        with open(self.path(name)) as handle:
+            text = handle.read()
+        with open(self.path(name), "w") as handle:
+            handle.write(text.replace(old, new))
+
+
+class Record(Fixture):
+    def test_a_function_run_inside_the_record_is_held_and_a_module_only_imported_is_not(self):
+        with self.step() as record:
+            self.story.run(1)
+        self.assertEqual(self.names(record), ["steps.py", "story.py"])
+        self.assertNotIn("surface.py", self.names(record))
+
+    def test_module_bodies_and_class_bodies_are_skipped(self):
+        with self.step() as record:
+            late = __import__(self.pkg + ".late", fromlist=["VALUE"])
+        self.assertEqual(self.names(record), ["deep.py"])
+        self.assertEqual(late.VALUE, 3)
+        self.assertNotIn("late.py", self.names(record))
+
+    def test_restart_events_lets_a_second_record_see_code_the_first_ran(self):
+        with self.step() as first:
+            self.story.run(1)
+        with self.step() as second:
+            self.story.run(1)
+        self.assertEqual(self.names(first), self.names(second))
+        self.assertEqual(len(second.files), 2)
+
+    def test_a_span_inside_a_record_joins_every_outer_one(self):
+        with self.step() as outer:
+            with code_ran.span("pass", self.root) as inner:
+                self.story.run(1)
+        self.assertEqual(self.names(inner), ["steps.py", "story.py"])
+        self.assertEqual(self.names(outer), self.names(inner))
+
+    def test_an_inner_steps_files_stay_out_of_the_outer_steps_set(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            self.story.run(1)
+            with self.step() as inner:
+                surface.solve(1)
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), ["steps.py", "story.py"])
+
+    def test_a_non_step_record_outside_a_step_still_takes_the_inner_steps_files(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with code_ran.span("process", self.root) as process:
+            with self.step() as outer:
+                with self.step() as inner:
+                    surface.solve(1)
+        self.assertEqual(self.names(process), ["surface.py"])
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), [])
+
+    def test_a_cache_hit_inside_an_inner_step_stays_out_of_the_outer_step(self):
+        with self.step() as outer:
+            with self.step() as inner:
+                code_ran.saw([self.path("steps")])
+        self.assertEqual(self.names(inner), ["steps.py"])
+        self.assertEqual(self.names(outer), [])
+
+    def test_a_forked_worker_in_an_inner_step_hands_nothing_to_the_outer_step(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            with self.step() as inner:
+                child = os.fork()
+                if child == 0:
+                    try:
+                        surface.solve(1)
+                    finally:
+                        os._exit(0)
+                os.waitpid(child, 0)
+                code_ran.code()
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), [])
+
+    def test_a_forked_workers_code_reaches_its_parents_record(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as record:
+            self.story.run(1)
+            child = os.fork()
+            if child == 0:
+                try:
+                    surface.solve(1)
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+            held = code_ran.code()
+        self.assertEqual(self.names(record), ["steps.py", "story.py", "surface.py"])
+        self.assertEqual(sorted(held), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/surface.py", self.pkg + "/tables.py"])
+
+    def test_a_workers_own_set_is_closed_in_the_worker(self):
+        with self.step() as record:
+            child = os.fork()
+            if child == 0:
+                try:
+                    late = __import__(self.pkg + ".late", fromlist=["VALUE"])
+                    late.VALUE
+                    self.story.run(1)
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+            code_ran.code()
+        self.assertIn(self.path("steps"), record.files)
+        self.assertIn(self.path("deep"), record.files)
+
+    def test_a_memo_hit_hands_over_its_fills_code(self):
+        memo = __import__(self.pkg + ".memo", fromlist=["filled"])
+        with self.step() as first:
+            self.assertEqual(memo.filled(1), 2)
+        self.assertIn("steps.py", self.names(first))
+        with self.step() as second:
+            self.assertEqual(memo.filled(1), 2)
+        self.assertEqual(self.names(second), self.names(first))
+
+    def test_a_memo_hit_in_a_forked_worker_reaches_the_parent(self):
+        memo = __import__(self.pkg + ".memo", fromlist=["filled"])
+        with self.step():
+            memo.filled(1)
+        with self.step() as record:
+            child = os.fork()
+            if child == 0:
+                try:
+                    memo.filled(1)
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+            code_ran.code()
+        self.assertIn("steps.py", self.names(record))
+
+    def test_a_module_level_constant_used_counts(self):
+        write(os.path.join(self.root, self.pkg, "uses.py"), "from .tables import TABLE\n\n\ndef rate():\n    return TABLE['up']\n")
+        uses = __import__(self.pkg + ".uses", fromlist=["rate"])
+        with self.step() as record:
+            uses.rate()
+            held = code_ran.code()
+        self.assertEqual(self.names(record), ["uses.py"])
+        self.assertIn(self.pkg + "/tables.py", held)
+
+    def test_a_kernel_is_code_by_its_source(self):
+        source = os.path.join(self.root, "kernel.c")
+        write(source, "int one(void) { return 1; }\n")
+        with self.step() as record:
+            code_ran.kernel(source)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), ["kernel.c"])
+
+    def test_a_result_read_back_hands_its_files(self):
+        with self.step() as record:
+            code_ran.saw([self.path("surface")])
+        self.assertEqual(self.names(record), ["surface.py"])
+        self.assertIsNone(code_ran.files_now())
+
+    def test_the_outer_step_sees_code_an_inner_step_ran_first(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            with self.step() as inner:
+                surface.solve(1)
+            surface.solve(2)
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), ["surface.py"])
+
+    def test_the_functions_on_the_stack_when_a_record_begins_are_held(self):
+        write(self.path("inline"), """\
+            from bake.shared import code_ran
+
+
+            def inline(root):
+                with code_ran.step("inline", root) as run:
+                    x = 1
+                return run
+            """)
+        inline = __import__(self.pkg + ".inline", fromlist=["inline"])
+        self.assertEqual(self.names(inline.inline(self.root)), ["inline.py"])
+
+    def test_a_generator_begun_before_the_record_and_resumed_inside_it_is_held(self):
+        write(self.path("gen"), "def numbers():\n    yield 1\n    yield 2\n")
+        gen = __import__(self.pkg + ".gen", fromlist=["numbers"])
+        numbers = gen.numbers()
+        next(numbers)
+        with self.step() as record:
+            next(numbers)
+        self.assertEqual(self.names(record), ["gen.py"])
+
+
+class Sums(Fixture):
+    def held(self):
+        with self.step():
+            self.story.run(1)
+            return code_ran.code()
+
+    def test_a_comment_edit_keeps_the_sum_and_a_body_edit_changes_it(self):
+        held = self.held()
+        self.rewrite("steps", "def step(x):\n", "def step(x):\n    # said otherwise\n")
+        self.assertTrue(code_ran.unchanged(held, self.root))
+        self.rewrite("steps", "return x + 1", "return x + 2")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_docstring_edit_keeps_the_sum(self):
+        held = self.held()
+        self.rewrite("steps", "def step(x):\n", 'def step(x):\n    """Said."""\n')
+        self.assertTrue(code_ran.unchanged(held, self.root))
+
+    def test_a_gone_file_counts_as_changed(self):
+        held = self.held()
+        os.remove(self.path("steps"))
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_file_edited_while_the_record_runs_keeps_no_sum_of_the_new_text(self):
+        with self.step() as record:
+            self.story.run(1)
+            self.rewrite("steps", "return x + 1", "return x + 3")
+            held = code_ran.code()
+        self.assertTrue(record.files)
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+
+class Sets(Fixture):
+    def test_a_code_set_is_kept_once_by_its_hash_and_read_back(self):
+        with self.step():
+            self.story.run(1)
+            held = code_ran.code()
+        with tempfile.TemporaryDirectory() as folder:
+            db = store.Store(os.path.join(folder, "store.db"))
+            with db.tx() as tx:
+                key = code_ran.keep(tx, "paint", held)
+                again = code_ran.keep(tx, "paint", held)
+            self.assertEqual(key, again)
+            self.assertEqual(code_ran.set_key(held), key)
+            with db.tx() as tx:
+                self.assertEqual(code_ran.load(tx, "paint", key), held)
+                self.assertEqual(tx.keys("paint.code"), [key])
+            db.close()
+
+
+BARE = {"lru_cache", "cache"}
+CONTAINERS = ("Dict", "List", "Set")
+MUTATORS = {"setdefault", "append", "update", "add", "extend", "clear", "pop", "popitem", "insert", "remove", "discard"}
+STATE_NOT_MEMOS = {
+    ("bake/land/arda_cache.py", "_MEMORY"): "the Arda cache's pickled entries, each with the code set of its making, checked on a hit (arda_cache._fetch)",
+    ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
+    ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
+    ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
+    ("bake/planes/building_size.py", "BOUNDS"): "the model sizes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: model_size() starts on every call",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the model boxes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: box() starts on every call",
+    ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
+    ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
+}
+
+
+def folder_modules():
+    with open(os.path.join(ROOT, "bake", "folders.json"), encoding="utf-8") as handle:
+        doc = json.load(handle)
+    held = {m for step in doc["steps"].values() for m in step["modules"]}
+    held.update(m for library in doc["libraries"] if library["name"] != "shared" for m in library["modules"])
+    return held
+
+
+def module_of(path):
+    rel = os.path.relpath(path, ROOT)[:-3].replace(os.sep, ".")
+    return rel[:-len(".__init__")] if rel.endswith(".__init__") else rel
+
+
+def bake_files():
+    for folder, dirs, files in os.walk(os.path.join(ROOT, "bake")):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for name in sorted(files):
+            if name.endswith(".py"):
+                yield os.path.join(folder, name)
+
+
+def memo_sites(path):
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read(), path)
+    found = []
+    named = {}
+    for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+            value = node.value
+            empty = isinstance(value, (ast.Dict, ast.List, ast.Set)) and not (getattr(value, "keys", None) or getattr(value, "elts", None))
+            empty = empty or (isinstance(value, ast.Call) and getattr(value.func, "id", "") in ("dict", "list", "set") and not value.args)
+            if isinstance(target, ast.Name) and empty:
+                named[target.id] = node.lineno
+    for function in ast.walk(tree):
+        if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for decorator in function.decorator_list:
+                call = decorator.func if isinstance(decorator, ast.Call) else decorator
+                name = call.attr if isinstance(call, ast.Attribute) else getattr(call, "id", "")
+                if name in BARE:
+                    found.append((function.lineno, function.name + " is decorated by " + name))
+            for node in ast.walk(function):
+                held = None
+                if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store) and isinstance(node.value, ast.Name):
+                    held = node.value.id
+                elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in MUTATORS \
+                        and isinstance(node.func.value, ast.Name):
+                    held = node.func.value.id
+                elif isinstance(node, ast.Global):
+                    for global_name in node.names:
+                        if global_name in named:
+                            found.append((named[global_name], global_name))
+                if held in named:
+                    found.append((named[held], held))
+    return sorted(set(found))
+
+
+class Memos(unittest.TestCase):
+    def test_no_bare_lru_cache_and_no_module_level_memo_in_the_bake(self):
+        rule = []
+        folders = folder_modules()
+        for path in bake_files():
+            rel = os.path.relpath(path, ROOT)
+            if rel == os.path.join("bake", "shared", "code_ran.py"):
+                continue
+            in_folder = module_of(path) in folders
+            for line, what in memo_sites(path):
+                name = what.split()[0]
+                if " is decorated by " not in what and not in_folder:
+                    continue
+                if (rel, name) in STATE_NOT_MEMOS:
+                    continue
+                rule.append("%s:%d %s" % (rel, line, what))
+        self.assertEqual(rule, [], "a memo outside code_ran.memo hides the code its fill ran from the record of a later piece")
+
+    def test_the_state_list_only_holds_names_that_still_are_state(self):
+        seen = set()
+        folders = folder_modules()
+        for path in bake_files():
+            rel = os.path.relpath(path, ROOT)
+            if module_of(path) not in folders:
+                continue
+            seen.update((rel, what.split()[0]) for _, what in memo_sites(path))
+        self.assertEqual(sorted(set(STATE_NOT_MEMOS) - seen), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class Pools(unittest.TestCase):
+    """A forked worker's code reaches its step's record only when the worker settles it (code_ran.settle()): bake/shared/piece_runner.py does for
+    every part, and the cave shell's own pool through call_cache.recorded(). No other pool in the bake."""
+
+    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py"}
+
+    def test_no_fork_pool_outside_the_piece_runner(self):
+        found = []
+        for base in (os.path.join(ROOT, "bake"), os.path.join(ROOT, "tools")):
+            for folder, dirs, files in os.walk(base):
+                dirs[:] = [d for d in dirs if d != "__pycache__"]
+                for name in files:
+                    path = os.path.join(folder, name)
+                    rel = os.path.relpath(path, ROOT)
+                    if not name.endswith(".py") or rel in self.OWN or not (rel.startswith("bake/") or rel == "tools/world_bake.py"):
+                        continue
+                    with open(path, encoding="utf-8") as handle:
+                        tree = ast.parse(handle.read())
+                    for node in ast.walk(tree):
+                        if isinstance(node, ast.Call):
+                            called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+                            if called in ("Pool", "ProcessPoolExecutor"):
+                                found.append("%s:%d" % (rel, node.lineno))
+        self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")

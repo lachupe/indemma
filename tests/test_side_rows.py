@@ -71,12 +71,12 @@ class Rule(unittest.TestCase):
 
 
 class BakeRules(unittest.TestCase):
-    """The bake's rules behind the rows (bake/side_frames.py held_rows())."""
+    """The bake's rules behind the rows (bake/side_pieces/side_frames.py held_rows())."""
 
     def test_a_decision_with_nothing_laid_is_a_named_held_reason(self):
         import sys
         sys.path.insert(0, ROOT)
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         edges = [{"key": "y:south|", "a": "y", "dir_a": "south", "kind": "drawn", "exit_a": True},          # a yard's face, dropped by split()
                  {"key": "s:north|t:south", "a": "s", "b": "t", "dir_a": "north", "kind": "opening", "eased": True},
                  {"key": "w:east|v:west", "a": "w", "b": "v", "dir_a": "east", "kind": "opening", "exit_a": True},   # nothing composed

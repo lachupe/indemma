@@ -1,5 +1,5 @@
 """room.floor's read-back (docs/contracts/facts.json, Fable's review 2026-12-03): every bound the heights' story gives a floor is read back
-from the floors the bake writes last (bake/tools/verify.py guarantee_faults(), heights.json story.guarantees from bake/story.py story_enforce()).
+from the floors the bake writes last (bake/tools/verify.py guarantee_faults(), heights.json story.guarantees from bake/land/story.py story_enforce()).
 
 Several passes write a room's floor after the story (keep_statements, the water's levels, the frames' land, the planes); a later one
 undoing an earlier one's guarantee (HS.706: the water's bank took a hand's floor down, FIX.533's ledge notch, FIX.607, FIX.618, FIX.366)

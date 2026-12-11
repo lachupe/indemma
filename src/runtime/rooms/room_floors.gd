@@ -1,7 +1,7 @@
 class_name RoomFloors
 extends RefCounted
 
-## The floor each room's words state, as the bake decided it (bake/room_floors.py, room_floors.json in the bake's folder; block B9,
+## The floor each room's words state, as the bake decided it (bake/rooms/room_floors.py, room_floors.json in the bake's folder; block B9,
 ## FIX.444): a floor the room's own words state wins over the terrain's paint on every terrain, where a texture for it exists. The
 ## game only reads the record and lays what it says (RoomMaterials.dress_floor()); it decides no floor of its own. A room with no
 ## record keeps its terrain's ground (and a street its area's, MaterialRule.street_floor()).
