@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.450"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/older-448-480 gone (2026-12
 ### Remaining task
 
 Confirm in a fresh capture from 15264 looking north that the Redhorn peak reads close (2.5 rooms); if not, raise LH.H1 or its visibility; then close.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

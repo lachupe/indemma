@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.573"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -106,3 +106,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 Room 12855, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.573/12855-play-east.png (one orbit view, laptop).
 
 Verdict: pass. Dunlending look: thatched round huts, palisade fences, cobbled yards and timber-walled corral; no stone walls.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: pass (Dunlending look: thatched round huts, palisade fences, cobbled yards and timber-walled corral; no stone walls.)

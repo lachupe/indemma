@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.767"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,9 @@ Room 12335, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.76
 Verdict: retake. Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.
 
 Missing view: Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.)

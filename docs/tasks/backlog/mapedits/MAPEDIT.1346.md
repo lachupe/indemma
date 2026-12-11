@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1346"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -140,3 +140,9 @@ Room 14677, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.13
 Verdict: retake. Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.
 
 Missing view: Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.)
