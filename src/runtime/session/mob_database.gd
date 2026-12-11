@@ -83,6 +83,7 @@ const SIDE_FIELDS: PackedStringArray = ["side", "race", "aggro_group", "do_not_a
 const SIDES: PackedStringArray = ["free", "shadow", "neutral"]
 ## A save is due this long after the first change not yet written: at most once a minute (IoQueue).
 const SAVE_DELAY_MS: int = IoQueue.DB_SAVE_INTERVAL_MS
+const LOOK_AGAIN_SECONDS: int = 7 * 24 * 3600
 const ROOM_LIMIT: int = 16
 const LINE_LIMIT: int = 8
 const NAME_LIMIT: int = 12
@@ -127,6 +128,8 @@ var _lines: Dictionary[String, String] = {}
 var _by_id: Dictionary[int, String] = {}
 var _chars: RoomChars
 ## The debounced save: when it is due, the quiet-moment rule, the close and the free (SavedStore).
+var clock := SessionClock.new()
+
 var saver: SavedStore = SavedStore.new(self, save_at_exit, SAVE_DELAY_MS)
 ## The reply capture looks at creatures go through; see use_capture().
 var capture: ExamineCapture = null
@@ -829,6 +832,21 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 		return
 	record_examined(str(target["key"]), command, str(target.get("word", "")), text)
 
+func note_looked(key: String) -> void:
+	var filed: String = filed_under(key)
+	var own: Dictionary = mobs.get(filed, {})
+	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
+	examined["looked_at"] = int(clock.wall())
+	own["examined"] = examined
+	mobs[filed] = own
+	_index[filed] = filed
+	touch(filed)
+
+func looked_recently(key: String) -> bool:
+	var examined: Dictionary = (mobs.get(filed_under(key), {}) as Dictionary).get("examined", {})
+	var at: int = int(examined.get("looked_at", 0))
+	return at > 0 and int(clock.wall()) - at < LOOK_AGAIN_SECONDS
+
 func record_examined(key: String, command: String, word: String, text: String) -> void:
 	var filed: String = filed_under(key)
 	var own: Dictionary = mobs.get(filed, {})
@@ -841,6 +859,7 @@ func record_examined(key: String, command: String, word: String, text: String) -
 		examined["description"] = text.left(DESCRIPTION_LIMIT)
 		examined["with"] = command
 		examined["at"] = JsonStore.today()
+	examined["looked_at"] = int(clock.wall())
 	JsonStore.remember(examined, "keywords", word, 12)
 	own["examined"] = examined
 	mobs[filed] = own

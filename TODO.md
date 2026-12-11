@@ -16,7 +16,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (open, P0)
-- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (open, P0)
+- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1005](docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the ne… (needs-verification, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
@@ -73,8 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- … 74 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 87 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3205 records; blocked=7; done=1524; needs-decision=8; needs-review=8; needs-verification=157; open=1307; parked=19; superseded=175.
+Accounting: 3220 records; blocked=7; done=1524; needs-decision=8; needs-review=8; needs-verification=158; open=1321; parked=19; superseded=175.
