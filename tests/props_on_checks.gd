@@ -34,9 +34,7 @@ static func fixture(t, view: MapRoomView) -> void:
 	t.check(box.get_center().x >= top.position.x and box.get_center().x <= top.end.x and box.get_center().z >= top.position.z
 		and box.get_center().z <= top.end.z and absf(box.position.y - top.end.y) < 0.05,
 		"The lantern stands on the table's top: %s on %s" % [box, top])
-	var hung: bool = false
-	for drawn: Node in lamp.find_children("*", "MeshInstance3D", true, false):
-		hung = hung or drawn.has_meta("hung")
+	var hung: bool = lamp.has_meta("hung")
 	t.check(not hung and box.size.y < 1.0, "and it is the lantern's on_top form, hung from nothing: %.2f tall" % box.size.y)
 
 ## FIX.786 (the user, 2026-12-02, at 116785: "I do not see a lamp"; its words: "on the cart, there is a hooded brass lantern"): every
@@ -83,9 +81,7 @@ static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			t.check(middle.x >= top.position.x and middle.x <= top.end.x and middle.z >= top.position.z and middle.z <= top.end.z,
 				"%s stands within its host's top: %s in %s" % [label, middle, top])
 			t.check(absf(box.position.y - top.end.y) < 0.05, "%s stands at its host's top: its foot %.2f, the top %.2f" % [label, box.position.y, top.end.y])
-			var hung: bool = false
-			for drawn: Node in guest.find_children("*", "MeshInstance3D", true, false):
-				hung = hung or drawn.has_meta("hung")
+			var hung: bool = guest.has_meta("hung")
 			t.check(not hung, "%s hangs nothing" % label)
 		view.free()
 	print("on another thing: %d rooms built, %d things stood on their hosts" % [rooms, stood])

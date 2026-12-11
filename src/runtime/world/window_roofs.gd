@@ -350,7 +350,6 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 var hidden_shells: Array[Node3D] = []
 ## How tall over the floor a prop must enclose the room's middle to be a shell: well over a body's head.
 const SHELL_HEAD: float = 2.0
-const SHELL_TALL: float = 8.0
 
 ## A prop that encloses its own room (a mountain carved over a guild's hall, FEAT.285: Zirakzigil, Barazinbar,
 ## Bundushathur) is opened while the character is in that room, and while the camera is inside it from a room beside:
@@ -408,8 +407,6 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
 		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
 
-## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
-## room is inside them. Found once a view (its meta "shells").
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
 	if view.has_meta("shells") and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
@@ -426,7 +423,7 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 				var each: AABB = (mesh as MeshInstance3D).global_transform * (mesh as MeshInstance3D).get_aabb()
 				box = each if first else box.merge(each)
 				first = false
-			if not first and box.size.y >= SHELL_TALL and box.has_point(middle + Vector3.UP * SHELL_HEAD) \
+			if not first and box.size.y >= PropHolder.SHELL_TALL and box.has_point(middle + Vector3.UP * SHELL_HEAD) \
 					and box.has_point(middle + Vector3.UP * 0.5):
 				holder.set_meta("shell_box", box)
 				found.append(holder as Node3D)
