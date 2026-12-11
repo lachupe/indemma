@@ -1,14 +1,13 @@
 ---
 id: "FIX.1028"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/1028-codex"
-stage_note: "Lighting smoke and quick gate pending in the user session"
+landed: "a8ce4f41ef7b 2026-12-11"
+proven: "5d1811bed312 2026-12-11 lighting_smoke"
 ---
 
 # FIX.1028 — The light, sky and lamp rules are unguarded: their test's made-up maps are never baked (56 checks)
