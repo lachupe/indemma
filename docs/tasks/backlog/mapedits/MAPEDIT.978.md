@@ -88,3 +88,11 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): block B10 (ways up a
 ## Root cause (2026-12-02)
 
 Covered by FIX.795, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Picture check 2026-12-11
+
+Room 14532, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.978/14532-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Ladder is not readable in one still; flicker needs a close view or a frame sequence at the ladder.
+
+Missing view: Ladder is not readable in one still; flicker needs a close view or a frame sequence at the ladder.

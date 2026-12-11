@@ -82,3 +82,11 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): he
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Picture check 2026-12-11
+
+Room 95762, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.466/95762-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Marker sits under the bridge edge from above, but the bridge deck hides it. Need a view from below/side showing the room under the span.
+
+Missing view: Marker sits under the bridge edge from above, but the bridge deck hides it. Need a view from below/side showing the room under the span.

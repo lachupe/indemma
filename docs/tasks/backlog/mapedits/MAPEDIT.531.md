@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.531"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,9 @@ Capture rooms: 12340
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit dae1a5422; hand spec on main: hand_20261110_eregion_village.jso
+
+## Picture check 2026-12-11
+
+Room 12340, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.531/12340-play-north.png (one orbit view, laptop).
+
+Verdict: pass. Walled sluice room stands isolated in empty space with exit icons: reads as an instance (dark but clear).

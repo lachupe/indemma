@@ -88,3 +88,9 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 > I think we still need a much better, higher, solid fence. Sometimes to be used. Request a new model?
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01); back to the open pool.
+
+## Picture check 2026-12-11
+
+Room 12972, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.901/12972-play-north.png (one orbit view, laptop).
+
+Verdict: fail. North boundary is still a low rail fence with a small wooden gate; no tall (2m) iron gate and the fence is not 1m high or thicker.

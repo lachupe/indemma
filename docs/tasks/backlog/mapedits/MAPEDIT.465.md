@@ -84,3 +84,9 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Root cause (2026-12-02)
 
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Picture check 2026-12-11
+
+Room 12353, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.465/12353-play-north.png (one orbit view, laptop).
+
+Verdict: fail. Falls entrance is a huge tilted slab, far too big (user: ~4x). No visible link between the up and down exits; the exits are not close to each other.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.762"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -85,3 +85,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Off-screen picture (`storage/tmp/brokenground/a5/f109573.png`): the Deformed Tunnel Junction has its grey cave floor
 (FIX.480). Looks fixed; waits for the user's look.
+
+## Picture check 2026-12-11
+
+Room 109573, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.762/109573-play-north.png (one orbit view, laptop).
+
+Verdict: pass. Rock floor is present under the marker across the whole room; nothing missing.

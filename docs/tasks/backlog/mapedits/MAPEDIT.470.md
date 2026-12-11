@@ -89,3 +89,11 @@ Capture rooms: 12379
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main per sides_hand mapedit470-forglanduin-north; pictures to confirm
+
+## Picture check 2026-12-11
+
+Room 12379, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.470/12379-play-north.png (one orbit view, laptop).
+
+Verdict: retake. A bridge spans the river just north of the room; from above it cannot be told whether the room has an open way north. Need a view from the river looking north under the bridge.
+
+Missing view: A bridge spans the river just north of the room; from above it cannot be told whether the room has an open way north. Need a view from the river looking north under the bridge.

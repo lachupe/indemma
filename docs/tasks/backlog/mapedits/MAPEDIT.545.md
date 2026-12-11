@@ -90,3 +90,11 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main, evidence in the record (map-edit worker 2026-12-01)
+
+## Picture check 2026-12-11
+
+Room 13144, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.545/13144-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Top-down only; deck and fence seen, but not confirmed against the complaint. Need a close side view of the bank.
+
+Missing view: Top-down only; deck and fence seen, but not confirmed against the complaint. Need a close side view of the bank.
