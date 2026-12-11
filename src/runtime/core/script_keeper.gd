@@ -27,4 +27,5 @@ static func _hold_script(script: Script, scripts: Dictionary[Script, bool]) -> v
 	_hold_script(script.get_base_script(), scripts)
 	for value: Variant in script.get_script_constant_map().values():
 		if value is Script:
-			_hold_script(value as Script, scripts)
+			var held: Script = value
+			_hold_script(held, scripts)

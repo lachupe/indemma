@@ -6,9 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "work"
 branch: "fix/986-codex"
-stage_note: "Standalone Godot smokes and gate pending on the test machine."
+stage_note: "Codex keeper change fails alone (command_engine 103, equipment_doll 833); needs a Godot-running worker."
 ---
 
 # FIX.986 — Four fast smokes fail alone on LEAK: the exit walk stops before the script keeper again (FIX.165 returns); prove reds FIX.818/862/864, FEAT.475, PERF.49
@@ -84,3 +84,10 @@ four affected smokes. The test machine runs the quick gate and the five ticket p
 - Passed the Python tier, shared-static and UID test modules individually.
 - Pending on the test machine are the regression smoke, the four standalone leak counts, the quick gate, and the
   proofs for FIX.818, FIX.862, FIX.864, FEAT.475 and PERF.49. This session was limited to Python and source inspection.
+
+Slice 2026-12-11 (bug fixes session): the Codex keeper change (scripts held in ThemeDB meta, bases and constants walked)
+does NOT meet acceptance. Run alone (`tests/run_all.sh --no-cache --no-shared`), command_engine_smoke LEAK 103>50 (29
+resources still in use at exit) and equipment_doll_smoke LEAK 833>50, worse than the 88 and 724 measured above; an
+earlier pass was the shared runner, whose leaks never fail. script_exit_smoke now runs the bare SceneTree fixture
+`tests/fixtures/script_exit/exit_walk.gd` in a child Godot (test_smokes_end_test forbids quit() in smokes) and passes,
+so it does not reproduce this leak. Next: a worker that can run Godot, from the inner-class lead above.
