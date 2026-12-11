@@ -479,21 +479,7 @@ const WORLD_PACE: float = 9.5
 const GAIT_SCALE: Vector2 = Vector2(0.6, 1.8)
 ## How long turning to face the way it is going takes.
 const TURN_SECONDS: float = 0.12
-## How far the body is lowered into water deep enough to swim in, or lifted off the bottom of it, as
-## shares of its height, by what it does there. The library's swim clips already float the drawn body at its origin's
-## height, which is the surface: RetargetedBody's HipMotion carries the clip's dropped hips over, so that unlowered,
-## treading water (Swim_Idle), the head's bone stands 0.22 to 0.24 of a metre over the water and the chest at it, and
-## swimming along (Swim_Fwd) the body lies flat on it, back and neck 0.2 to 0.3 over it (FIX.228, read after the
-## modifiers, tools/water_depth_probe.gd's drawn_bones(), on the default 1.70 body and a Meshy 1.85 one). Treading
-## water it is lifted by 0.10 of its height, the water at its waist, so that the chest, the shoulders and the arms
-## treading the water stay out (head 0.4 over, shoulders 0.3); swimming along it is lowered by 0.08, its back at the
-## surface and its head out. These were -0.36 and -0.21, measured on the bones as read outside the modifier pass (the
-## hips at rest, the body upright), which sank every swimmer's drawn body under the water ("drowning ... not visible
-## at all", the user at the Gulf of Lhun, 2026-10-16; tests/water_depth_smoke.gd keeps the head and shoulders over the
-## surface). At the bottom of the water it is lifted into the middle of it instead, over the silt, under the surface
-## MapTerrain draws overhead. In the river run under a bridge ("float", MapExplorer.room_water()) it is lifted the
-## same and lowered half as far: there the deck is over it as well as the water round it.
-const SWIM_DEPTH: Dictionary = {"swim_idle": 0.10, "swim": -0.08, "float_idle": 0.10, "float": -0.04,
+const SWIM_DEPTH: Dictionary = {"swim_idle": 0.15, "swim": -0.08, "float_idle": 0.15, "float": -0.04,
 	"dive_idle": 0.62, "dive": 0.8}
 ## How long the body takes to settle to a new depth.
 const FLOAT_SECONDS: float = 0.35

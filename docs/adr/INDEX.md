@@ -279,6 +279,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
 - [0232 — A rule's model lives in the census layer, under the hand](0232-a-rule-s-model-lives-in-the-census-layer-under-the-hand.md) · accepted · houses, models, hand, overlays
 - [0254 — A model made for a mob is bound to it exactly; nothing unused ships](0254-a-model-made-for-a-mob-is-bound-to-it-exactly-nothing-unused-ships.md) · accepted · models, assets, release, store
+- [0318 — Any prop may stand anywhere: a piece with a gem block is no gem-only piece](0318-any-prop-may-stand-anywhere.md) · accepted · props, gems
 
 ## Look, view and interface
 
@@ -382,6 +383,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **figures**: 0090, 0112, 0113
 - **floors**: 0074, 0186, 0190
 - **folk**: 0215
+- **gems**: 0318
 - **ground**: 0066, 0067
 - **growth**: 0211
 - **guide**: 0301
@@ -427,7 +429,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
 - **profile**: 0307, 0309
 - **project**: 0192
-- **props**: 0055, 0072, 0091, 0107, 0133, 0210
+- **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211

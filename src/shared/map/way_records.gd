@@ -180,7 +180,7 @@ static func kept_of(ends: Dictionary) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	for direction: String in ends:
 		var place: Dictionary = ends[direction]
-		if not place.has("way") or place.has("ground_way") or WayShape.arrow_only(place):
+		if not WayShape.drawn_room_end(place):
 			continue
 		kept.append(WayShape.stairwell_rect(direction, place).grow(ARRIVE_CLEAR))
 		if direction == "down":
@@ -243,7 +243,7 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = WayShape.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
-	if place.has("way") and not row["ground"] and not row["arrow"]:
+	if WayShape.drawn_room_end(place):
 		var here := Vector2(float(at[0]), float(at[1]))
 		var footprint: Rect2 = WayShape.stairwell_rect(direction, place)
 		row["footprint_off"] = offsets(footprint, here)

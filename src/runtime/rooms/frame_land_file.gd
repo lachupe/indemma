@@ -119,11 +119,6 @@ func storey_at_index(frame: StringName, index: int) -> int:
 	var e: Dictionary = entry(frame)
 	return body.decode_s8(int(e["offset"]) + 2 * int(e["count"]) + (STOREY_PLANE - 1) * int(e["count"]) + index)
 
-## The ceiling the surround's rock keeps under in a frame with a land (FIX.449): at every point holding a room or a body's water
-## (kind ROOM or WATER) the land's height there, the lowest room's floor or the bed, widened by CAP_REACH points to each side, so
-## that the rock round one storey's rooms under rock never stands over a room of another storey. {"west", "north", "per", "wide",
-## "deep" (points), "level_height", "cap": PackedFloat32Array in the frame's units, INF where nothing holds it, "box": Rect2i of the
-## points that hold one}; {} where the frame has no land. Worked out once a frame.
 func cap_of(frame: StringName) -> Dictionary:
 	var key: String = "%s|%d" % [frame, get_instance_id()]
 	if _caps.has(key):
@@ -139,13 +134,15 @@ func cap_of(frame: StringName) -> Dictionary:
 	var own := PackedFloat32Array()
 	own.resize(count)
 	own.fill(INF)
+	var rock := PackedByteArray()
+	rock.resize(count)
 	var lo := Vector2i(wide, deep)
 	var hi := Vector2i(-1, -1)
 	for k: int in range(count):
 		var kind: int = body[at + 2 * count + k]
 		if kind == ROOM or kind == WATER:
 			own[k] = float(body.decode_s16(at + 2 * k)) / 100.0
-	# Widened: along the rows, then down the columns, from the points that hold one.
+		rock[k] = 1 if kind == ROCK or kind == SHELL else 0
 	var across: PackedFloat32Array = own.duplicate()
 	for k: int in range(count):
 		if own[k] == INF:
@@ -165,7 +162,7 @@ func cap_of(frame: StringName) -> Dictionary:
 		lo = Vector2i(mini(lo.x, i), mini(lo.y, maxi(j - CAP_REACH, 0)))
 		hi = Vector2i(maxi(hi.x, i), maxi(hi.y, mini(j + CAP_REACH, deep - 1)))
 	var said: Dictionary = {"west": float(e["west"]), "north": float(e["north"]), "per": per, "wide": wide, "deep": deep,
-		"level_height": float(header.get("level_height", Grid.LEVEL_HEIGHT)), "cap": cap,
+		"level_height": float(header.get("level_height", Grid.LEVEL_HEIGHT)), "cap": cap, "rock": rock,
 		"box": Rect2i(lo, hi - lo + Vector2i.ONE) if hi.x >= 0 else Rect2i()}
 	_caps[key] = said
 	while _caps.size() > CAPS_MOST:

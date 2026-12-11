@@ -43,6 +43,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
@@ -340,7 +341,7 @@ def save(data, folder):
     os.makedirs(folder, exist_ok=True)
     name = "asset-list-%s.json.gz" % (data.get("release") or data.get("made") or "now")
     path = os.path.join(folder, name)
-    with gzip.open(path, "wt", encoding="utf-8") as handle:
+    with gzip_writer(path, "wt") as handle:
         json.dump(data, handle, indent=0, sort_keys=True)
     shutil.copyfile(path, os.path.join(folder, "latest.json.gz"))
     return path

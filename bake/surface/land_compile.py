@@ -10,7 +10,6 @@ compiles its own copy at the start of every run (compile_into(), world_bake.py):
 data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/shared/manifest.py's, so bake/needs.py sees them.
 """
 import argparse
-import gzip
 import json
 import os
 import sys
@@ -29,6 +28,7 @@ import land_report  # noqa: E402
 import land_sides  # noqa: E402
 import land_trench  # noqa: E402
 import land_world  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 OUT = os.path.join(land_world.ROOT, 'data', 'world', 'landform_groups.json')
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
@@ -103,7 +103,8 @@ def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow
 
 
 def dump(path, doc):
-    with (gzip.open if path.endswith('.gz') else open)(path, 'wt', encoding='utf-8') as handle:
+    stream = gzip_writer(path, 'wt') if path.endswith('.gz') else open(path, 'wt', encoding='utf-8')
+    with stream as handle:
         json.dump(doc, handle, sort_keys=True, separators=(',', ':'))
 
 

@@ -23,6 +23,7 @@ place_particles.gd read `family` and nothing else of the words.
 import argparse
 import collections
 import json
+import re
 import os
 import sys
 
@@ -34,6 +35,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_ground.json')
 FAMILIES = os.path.join(rr.ROOT, 'data', 'vocab', 'ground_families.json')
 QUOTED = ('stated', 'implied')
+ON_THE_GROUND = ('moss', 'mud', 'puddle', 'snow', 'frost', 'ash')
 ROWS = {('ambience', 'particles'): 'particles', ('ground', 'cover'): 'ground_cover'}
 
 
@@ -76,6 +78,37 @@ def entry_of(value, basis, quote):
     return out
 
 
+DRIPPING = re.compile(r"[^.]*\b(?:water|rain(?:water)?|moisture)\b[^.]*\b(?:drip\w*|trickl\w*|seep\w*|leak\w*)[^.]*"
+                      r"|[^.]*\b(?:drip\w*|trickl\w*)\b[^.]*\b(?:water|roof|ceiling)\b[^.]*", re.I)
+
+
+def dripping(desc):
+    """The sentence of a room's description that has water dripping or trickling in, '' for none."""
+    found = DRIPPING.search(' '.join(desc.split()))
+    return found.group(0).strip() if found else ''
+
+
+def stated_ground(r, table):
+    """A room's ground cover where no cover row names one: its stated `ground` verdict when that lies on the ground
+    (ON_THE_GROUND; grass, stones and earth are the ground itself, the land's), else the still water a `water` `kind` row names in the room (a puddle, a pool); None for neither."""
+    verdict = (r.get('verdicts') or {}).get('ground')
+    found = []
+    if isinstance(verdict, list) and len(verdict) >= 2 and verdict[1] == 'stated':
+        found.append((verdict[0], 'ground verdict ' + verdict[1], str(verdict[2]) if len(verdict) > 2 else ''))
+    for row in r.get('features') or []:
+        if isinstance(row, list) and len(row) >= 4 and row[0] == 'water' and row[1] == 'kind' and row[3] in QUOTED:
+            found.append((row[2], 'water ' + row[3], str(row[4]) if len(row) > 4 else ''))
+    for value, basis, quote in found:
+        entry = entry_of(value, basis, quote)
+        if entry is None:
+            continue
+        family = family_in(entry['kind'], *table)
+        if family in ON_THE_GROUND:
+            entry['family'] = family
+            return entry
+    return None
+
+
 def plan(mm, index, readings, table=None):
     table = table or families()
     count = collections.Counter()
@@ -111,6 +144,19 @@ def plan(mm, index, readings, table=None):
                 count['%s: no family (not drawn)' % field] += 1
             room[field] = entry
             count['%s written' % field] += 1
+        room = rooms.get(key, {})
+        if 'particles' not in room and r.get('text_hash') == rr.text_hash(mm, i):
+            quote = dripping(mm[i].get('desc') or '')
+            if quote:
+                rooms.setdefault(key, {})['particles'] = {'kind': 'drips', 'family': 'drips', 'origin': 'reading',
+                                                          'evidence': 'reading (tools/readings_ground.py, Y.12): the words "%s"' % quote}
+                count['particles written from the words: water dripping'] += 1
+                room = rooms[key]
+        if 'ground_cover' not in room and r.get('text_hash') == rr.text_hash(mm, i):
+            entry = stated_ground(r, table['ground_cover'])
+            if entry is not None:
+                rooms.setdefault(key, {})['ground_cover'] = entry
+                count['ground_cover written from the ground verdict or still water'] += 1
     report = collections.OrderedDict()
     report['counts'] = dict(sorted(count.items()))
     report['rooms written'] = len(rooms)
