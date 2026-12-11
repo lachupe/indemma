@@ -107,7 +107,6 @@
 			"res://src/runtime/rooms/ground_field.gd": 1,
 			"res://src/runtime/rooms/map_props.gd": 9,
 			"res://src/runtime/rooms/map_roof.gd": 2,
-			"res://src/runtime/rooms/map_terrain.gd": 3,
 			"res://src/runtime/rooms/portal_icon.gd": 2,
 			"res://src/runtime/rooms/prop_land.gd": 1,
 			"res://src/runtime/rooms/prop_slots.gd": 5,
@@ -205,7 +204,6 @@
 			"res://src/runtime/world/local_space_root.gd": 4,
 			"res://src/runtime/rooms/map_props.gd": 3,
 			"res://src/runtime/rooms/map_roof.gd": 2,
-			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/place_envelope.gd": 1,
 			"res://src/runtime/bodies/retargeted_body.gd": 1,
 			"res://src/runtime/world/room_occupants_floor.gd": 1,
@@ -308,7 +306,7 @@
 			"res://src/runtime/world/ground_discovery.gd": 87,
 			"res://src/runtime/world/ground_textures.gd": 17,
 			"res://src/runtime/rooms/map_props.gd": 8,
-			"res://src/runtime/rooms/map_terrain.gd": 4,
+			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/room_occupants_bodies.gd": 13,
 			"res://src/runtime/world/room_occupants_crowd.gd": 55,
 			"res://src/runtime/world/room_occupants_departure.gd": 21,
@@ -400,7 +398,6 @@
 			"res://tests/room_moves_smoke.gd": 44,
 			"res://tests/rooster_death_smoke.gd": 3,
 			"res://tests/save_thread_smoke.gd": 15,
-			"res://tests/sea_colour_smoke.gd": 1,
 			"res://tests/session_live_smoke.gd": 4,
 			"res://tests/session_smoke.gd": 15,
 			"res://tests/settings_window_smoke.gd": 2,
@@ -447,8 +444,7 @@
 			"res://src/runtime/launcher/launcher_graphics.gd": 4,
 			"res://src/runtime/rooms/side_dressing.gd": 1,
 			"res://src/runtime/render/warm_materials.gd": 1,
-			"res://src/runtime/profile/profile_races.gd": 1,
-			"res://src/runtime/rooms/map_terrain.gd": 1
+			"res://src/runtime/profile/profile_races.gd": 1
 		},
 		"mume_text": {
 			"res://src/runtime/hud/group_calls.gd": 2,
@@ -776,7 +772,6 @@
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",
 			"res://src/runtime/profile/profile_races.gd": "EntityView.HEIGHT (bodies), the default height of a race. Cut by moving the figure height down (core or data) with EntityView aliasing it; src/runtime/bodies/entity_view.gd is claimed by RC: Combat looks (2026-10-02).",
-			"res://src/runtime/rooms/map_terrain.gd": "LocalSpaceRoot (world): GROUND_TUCK for a miniature's ground (less() moved to RectCut). Cut by moving it down (rooms or ground) with LocalSpaceRoot aliasing them; src/runtime/rooms/map_terrain.gd is claimed by RC: Indemma code review (2026-10-02).",
 			"res://src/runtime/rooms/room_ceiling.gd": "MapWindow (world): plan_for() reads the neighbour's built view from the window's views. Cut by a hook through MapRoomView.build() -> RoomCeiling.build() (src/runtime/rooms/map_room_view.gd is claimed by two RC: Indemma code review agents) or by a lower base class for MapWindow (claimed by reach stage 2) (2026-10-02)."
 		},
 		"relief_height": {
@@ -825,7 +820,6 @@
 			"res://src/runtime/world/local_space_root.gd": "A ship at the sea's level (the water code's), a lid laid on its anchor's floor in a realised miniature, the footprint ground of a space in an instance, and seat_of() for a model ModelFooting does not seat (not on the land).",
 			"res://src/runtime/rooms/map_props.gd": "Model-local: a prop's pieces over the prop's own origin (base_of(), a hung piece's top); the prop is placed by Placement.",
 			"res://src/runtime/rooms/map_roof.gd": "Model-local: a roof's pieces over the lid's one base (Placement.building_base()).",
-			"res://src/runtime/rooms/map_terrain.gd": "A water room's floor piece let down to its bed (the water code's).",
 			"res://src/runtime/world/place_envelope.gd": "Cave envelope pieces at their group's floor in an instance (no land).",
 			"res://src/runtime/bodies/retargeted_body.gd": "Animation: a pose's hips raised.",
 			"res://src/runtime/world/room_occupants_floor.gd": "A Rect2's middle, not a placement.",
@@ -908,7 +902,6 @@
 			"res://src/runtime/rooms/ground_field.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/map_props.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/map_roof.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
-			"res://src/runtime/rooms/map_terrain.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/portal_icon.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/prop_land.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/prop_slots.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
