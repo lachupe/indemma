@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — The instance cache test counts nodes once the sides are built; dropped piles no longer read a freed room
+
+## 2026-12-11 — Door leaves now fit their openings everywhere; the check allows none.
+
+## 2026-12-11 — The 0.2.0 release notes name what landed since 12-08: faster loading, smoother walking, fight and step sounds, the Fornost freeze.
+
 ## 2026-12-11 — The auto-examine no longer repeats a mob it or you looked at in the last week, even when MUME did not answer or renamed it.
 
 ## 2026-12-11 — In first person on a horse the view rides in the saddle; the horse no longer runs ahead of you.
@@ -291,9 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The rule that no shader declares more than 16 texture inputs is now decided (ADR 0293).
 
 ## 2026-12-08 — test_quick_gate is split into three Python modules that run in parallel in the gate (the slowest 116 s, was 225-280 s), so it stops timing out at 300 s under load.
-
-## 2026-12-08 — The game now logs, once at start, which graphics adapter the engine opened, its driver and limits, and which adapter the renderer choice judged.
-
-## 2026-12-08 — A gate test counts every shader's texture inputs and keeps each under 16 on both renderer families, except the land's, whose counts may only fall.
-
-## 2026-12-08 — Two decisions recorded: the lowest supported machine is the Intel MacBook Pro with a Radeon Pro 5300M (ADR 0292), and no shader declares more than 16 texture inputs on any renderer (ADR 0293).

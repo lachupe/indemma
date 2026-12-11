@@ -815,6 +815,12 @@ func settled() -> bool:
 	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
+func hooks_building() -> bool:
+	for hook: Node in get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
+	return false
+
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
 	cache.hold(frame, storey)
