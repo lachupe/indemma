@@ -1,14 +1,15 @@
 ---
 id: "FIX.1006"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "a4e9eec18c4f 2026-12-11"
+stage: "shots"
 branch: "fix/1006-codex"
-stage_note: "Headless smoke and gate pending the user's run"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1006 — Profile selector: the Role column says only "plays Idwar", repeating the profile's name
