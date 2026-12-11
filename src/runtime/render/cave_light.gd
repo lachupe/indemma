@@ -26,7 +26,6 @@ const BACKDROP_SHARE: float = 0.5
 ## The void down a shaft (MapLighting.over_void), against the backdrop: darker, so each level down is darker than the one over it
 ## (it was 0.03 against the old 0.14; now about 0.03 against 0.043).
 const VOID_SHARE: float = 0.7
-## A ceiling lost in darkness (the cave shell's dark sheet, CaveShellDraw.dark_material()), against the backdrop (it was 0.012).
 const UNSEEN_SHARE: float = 0.28
 ## The carried light under rock: its strength (MapLighting.SKIES' UNDERGROUND `lantern`) and how far its pool reaches (the omni's
 ## attenuation there: lower is a flatter, wider pool). MAPEDIT.1257 ("the light of the lantern should be stronger", 101448) is a
@@ -39,8 +38,22 @@ const LANTERN_FALLOFF: float = 0.55
 const BACKDROP: Color = Color(0.0433, 0.0407, 0.0432)
 ## The void down a shaft seen from over it: derived(BACKDROP_SHARE * VOID_SHARE).
 const VOID: Color = Color(0.0303, 0.0285, 0.0303)
-## A ceiling lost in darkness: derived(BACKDROP_SHARE * UNSEEN_SHARE).
 const UNSEEN: Color = Color(0.0121, 0.0114, 0.0121)
+const FADE: Color = Color(0.03, 0.028, 0.026)
+
+static func lost_ceiling() -> StandardMaterial3D:
+	return MaterialLibrary.standard(UNSEEN, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG)
+
+static func lost_toned() -> StandardMaterial3D:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG
+		| MaterialLibrary.VERTEX_COLOURS)
+
+static func lost_tone(lift: float) -> Color:
+	return UNSEEN.lerp(BACKDROP, clampf(lift, 0.0, 1.0))
+
+static func lost_veil() -> StandardMaterial3D:
+	return MaterialLibrary.standard(UNSEEN, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG
+		| MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS)
 
 ## The deep of a way in (OpeningDark, opening_dark.gdshaderinc's `deep`): the albedo (sRGB) the far inside of every opening's dark is
 ## mottled from, a near black umber, never blue (the user, 2026-11-30: "a little bit more mixed colour, like shades in the darkness").

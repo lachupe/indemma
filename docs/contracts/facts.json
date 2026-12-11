@@ -6723,10 +6723,22 @@
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/opening_dark.gd",
-    "src/runtime/world/cave_shell_draw.gd"
+    "src/runtime/world/cave_shell_draw.gd:dark_material",
+    "src/runtime/rooms/room_ceiling.gd:material_for",
+    "src/runtime/world/place_envelope.gd:canopy_material",
+    "src/runtime/world/surround_field.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "\\bUNSEEN_(DARK|FAINT|SHEET)\\b|CaveLight\\.UNSEEN\\b",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1431 (a ceiling lost in darkness drawn in RoomCeiling's own grey sheet and ribs; every lost ceiling reads CaveLight.lost_ceiling() and lost_veil())"
+    },
     {
      "pattern": "\\b(ROCK_BACKDROP|ROOFED_BACKDROP|VOID_BACKDROP)\\b",
      "paths": [
@@ -6740,9 +6752,10 @@
     }
    ],
    "guards": [
-    "tests/lighting_smoke.gd"
+    "tests/lighting_smoke.gd",
+    "tests/lost_ceiling_smoke.gd"
    ],
-   "drawn_check": "tests/lighting_smoke.gd (dark: the environment's background and haze under rock and under a roof, in and out of an instance and over a void, against the darkest rock under the fill; the sky's lights on OUTSIDE_LAYER under rock; an opening's material colours)",
+   "drawn_check": "tests/lost_ceiling_smoke.gd (a room's lost ceiling, its veil and the cave shell's dark sheet and a vast place's canopy are the one unshaded, unfogged dark no lighter than CaveLight.UNSEEN; what lit rock fades into is no lighter under the fill) and tests/lighting_smoke.gd (dark: the environment's background and haze under rock and under a roof, in and out of an instance and over a void, against the darkest rock under the fill; the sky's lights on OUTSIDE_LAYER under rock; an opening's material colours)",
    "ticket": "FIX.796",
    "state": "settled"
   },
