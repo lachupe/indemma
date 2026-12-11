@@ -5520,7 +5520,7 @@
   },
   {
    "id": "room.card",
-   "sees": "the room card's title and its line: the room the body stands in, the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
+   "sees": "the room card's title and its line: the room the body stands in; where no map room stands for MUME's (no position, or a room the map lacks: FIX.1081) everything MUME's Room.Info, Room.Chars and MMapper.Room.Contents told of it (name, description, terrain, area, exits, people, things); the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
    "stage": "6 game",
    "owner": "src/runtime/app/map_explorer.gd:update_room_details",
    "record": "",
@@ -5543,9 +5543,10 @@
    ],
    "guards": [
     "tests/startup_in_game_smoke.gd",
-    "tests/input_routing_smoke.gd"
+    "tests/input_routing_smoke.gd",
+    "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/startup_in_game_smoke.gd (the card's title and text as drawn: logged in with no map yet, the card leaves At the menu once the character is in; the away line shows once across the card)",
+   "drawn_check": "tests/startup_in_game_smoke.gd (the card's title and text as drawn: logged in with no map yet, the card leaves At the menu once the character is in; the away line shows once across the card); tests/profiles_smoke.gd (a room MMapper cannot place: the card shows MUME's name, description, exits, people and things)",
    "ticket": "FIX.862",
    "state": "settled"
   },
