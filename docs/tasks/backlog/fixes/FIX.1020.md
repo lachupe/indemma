@@ -57,9 +57,17 @@ Updated: 2026-12-09 Europe/Riga
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: one look at the named rooms, then fix the cause or the check
+Next action: look at 18534 south in the package's shots
 Blockers / unverified: the suspected cause is the triage's reading, not proven
 
 Update 2026-12-10 (fix/flying-doors): on main 2da5f9ba54 the row 18525:north|18534:south is a 2.75 x 1.4 field gate in drystone (way_records.
 yard_gate(), landed): window 1.4 high, so neither leaf nor cover reaches the lid; 18534-s/n.png show nothing in the air. Likely the 4.05 was the
 pre-yard-gate leaf. Next: run buildings_smoke by name on the current bake and un-park it (not run here).
+
+## Fixed by FIX.1095 (2026-12-11)
+
+A fault of the game, not a stale check. 18534 south is 18525 north's secret field gate (doorway 2.75 x 1.4, found_leaf "rock"),
+drawn found while discovery is off as WayInlayLook's rock door face, which took the West-gate's opening (4.4 x 5.9) and rim whatever
+the doorway: the slab rose 8.7 over a 1.4 high gate. FIX.1095 sizes a rock door's face from its own doorway (the row's leaf.size).
+Same bake (data/world as of 0c0203985d): buildings_smoke red on main (InlaySlab 4.05, InlayRecess 1.65, LeafPiece/LeafPieceB into
+the lid of 18534), green on fix/falls-rockdoor-size (7077 checks, none removed); unparked back to `map own`.
