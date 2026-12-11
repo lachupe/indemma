@@ -141,7 +141,7 @@ func _input(event: InputEvent) -> void:
 ## One frame's work, `delta` seconds after the last: puts the card away, counts the rest, or brings the card up.
 func step(delta: float) -> void:
 	var viewport: Viewport = get_viewport() if is_inside_tree() else null
-	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
+	var camera: Camera3D = viewport.get_camera_3d() if viewport != null and not viewport.disable_3d else null
 	if occupants == null or not is_instance_valid(occupants):
 		occupants = null
 		_adopt_wait -= delta

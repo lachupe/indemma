@@ -391,8 +391,12 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				LabelKinds.set_size(kind, size)
 				ports.ui.remember_settings(),
 				func() -> bool: return LabelKinds.size_name(kind) == size, 52)
-	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void: ports.ui.console.set_expanded(not ports.ui.console.expanded),
-		func() -> bool: return ports.ui.console.expanded, 25, "#cycle view")
+	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
+		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
+	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
+		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
 	entries.add_check(&"view.walls", interface, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 33)
 	# Exit lines (src/runtime/world/exit_lines.gd): shown until unticked, and no key, which is kept for play.
 	entries.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
