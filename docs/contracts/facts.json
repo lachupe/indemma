@@ -8885,7 +8885,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "PERF.36 session 3 (the ground's geometry and material key are RoomGround's)"
+     "removed_by": "PERF.36 session 3 (the ground's geometry and material key are GroundProducer's)"
     },
     {
      "pattern": "TerrainSurface\"",

@@ -1,4 +1,4 @@
-class_name RoomGround
+class_name GroundProducer
 extends RefCounted
 
 const LAND: String = "ground|land"

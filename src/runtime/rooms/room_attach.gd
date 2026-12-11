@@ -19,9 +19,9 @@ static func ground_mesh(view: MapRoomView, batch: Dictionary, plans: RoomPlans) 
 	var relief: bool = bool((batch["record"] as Dictionary).get("relief", false))
 	var mesh: ArrayMesh
 	if not RoomSink.whole(batch) and plans != null:
-		mesh = plans.defer_floor(batch[RoomGround.INPUTS])
+		mesh = plans.defer_floor(batch[GroundProducer.INPUTS])
 	else:
-		RoomGround.complete(batch)
+		GroundProducer.complete(batch)
 		mesh = ArrayMesh.new()
 		var arrays: Array = batch["arrays"]
 		if not (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():

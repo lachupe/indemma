@@ -262,9 +262,9 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	return made
 
 const KEYED_SHADERS: Dictionary[String, Shader] = {
-	RoomGround.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
-	RoomGround.CLIFF: preload("res://src/runtime/world/shaders/terrain_cliff.gdshader"),
-	RoomGround.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
+	GroundProducer.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
+	GroundProducer.CLIFF: preload("res://src/runtime/world/shaders/terrain_cliff.gdshader"),
+	GroundProducer.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
 }
 
 static func of_key(key: String, params: Dictionary) -> Material:

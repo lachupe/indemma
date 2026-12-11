@@ -13,7 +13,7 @@ func _init(floor_inputs: Array = [], floor_mesh: ArrayMesh = null) -> void:
 		mesh.set_meta(RoomRelief.FLOOR_INPUTS, inputs)
 
 func compute(_frozen: bool) -> void:
-	arrays = RoomGround.relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])
+	arrays = GroundProducer.relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])
 
 func usable() -> bool:
 	return not arrays.is_empty()

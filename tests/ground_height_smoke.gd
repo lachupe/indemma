@@ -22,7 +22,7 @@ extends "res://tests/test_support.gd"
 #      points, as the vertex shader raises them, is the very surface at() answers: at() equals the mesh's own triangle at
 #      fixed points on both diagonals, the vertices stand on the grid's points, and the parity of a quad is the grid's;
 #   e  the real map with a grid made of today's heights, four times finer: floor_of() of a room is at() at its middle and
-#      heights.json's floor off storey 0 (a made-up entry); 50 rooms' floor meshes (RoomGround.relief_arrays() over
+#      heights.json's floor off storey 0 (a made-up entry); 50 rooms' floor meshes (GroundProducer.relief_arrays() over
 #      TerrainFacts.relief_of() and land_edge()) have each vertex at at(); the ways up and down of the block stand
 #      within 0.3 of the ground under them (their recorded foot, WayShape.foot_of(), against GroundHeight.drawn_floor()).
 
@@ -689,7 +689,7 @@ func part_e(map_path: String) -> void:
 			continue
 		if relief.is_empty():
 			relief = TerrainFacts.flat_relief(catalogue, id)
-		var arrays: Array = RoomGround.relief_arrays(relief, [] as Array[Rect2], 0.0, PackedFloat32Array(), edge)
+		var arrays: Array = GroundProducer.relief_arrays(relief, [] as Array[Rect2], 0.0, PackedFloat32Array(), edge)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var cell: Vector3i = layout.cell_of(id)
 		var floor_y: float = layout.ground.room_floor(id)
@@ -701,7 +701,7 @@ func part_e(map_path: String) -> void:
 	# Cut by an opening, the vertices on the opening's lines are the bilinear of the lattice: within a hundredth.
 	var any: String = sample[0]
 	var cut: Array[Rect2] = [Rect2(-2.5, -1.5, 3.0, 2.0)]
-	var arrays: Array = RoomGround.relief_arrays(TerrainFacts.flat_relief(catalogue, any), cut, 0.0, PackedFloat32Array(), TerrainFacts.land_edge(catalogue, any))
+	var arrays: Array = GroundProducer.relief_arrays(TerrainFacts.flat_relief(catalogue, any), cut, 0.0, PackedFloat32Array(), TerrainFacts.land_edge(catalogue, any))
 	var cell: Vector3i = layout.cell_of(any)
 	var cut_worst: float = 0.0
 	for point: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):

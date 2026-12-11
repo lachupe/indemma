@@ -362,7 +362,7 @@ func check_river_banks() -> void:
 					channel_wrong.append("%s/%s %s" % [id, Grid.SIDES[side], other])
 			if not meshes.has(other):
 				var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, other)
-				meshes[other] = [relief, RoomGround.relief_arrays(relief, [] as Array[Rect2], 0.0, MapTerrain.raise_controls(catalogue, other),
+				meshes[other] = [relief, GroundProducer.relief_arrays(relief, [] as Array[Rect2], 0.0, MapTerrain.raise_controls(catalogue, other),
 					PackedFloat32Array()) if not relief.is_empty() else null]
 			var relief: PackedFloat32Array = meshes[other][0]
 			var mesh: Variant = meshes[other][1]
@@ -571,8 +571,8 @@ func check_rivers_package() -> void:
 		var mine: PackedFloat32Array = MapTerrain.raise_controls(catalogue, id)
 		var theirs: PackedFloat32Array = MapTerrain.raise_controls(catalogue, str(east[0]))
 		for along: float in [-8.0, -3.0, 0.0, 5.0, 8.0]:
-			var a: float = RoomGround.raise_shade(catalogue.layout.ground.raise_of(id), mine, Vector2(8.0, along))
-			var b: float = RoomGround.raise_shade(catalogue.layout.ground.raise_of(str(east[0])), theirs, Vector2(-8.0, along))
+			var a: float = GroundProducer.raise_shade(catalogue.layout.ground.raise_of(id), mine, Vector2(8.0, along))
+			var b: float = GroundProducer.raise_shade(catalogue.layout.ground.raise_of(str(east[0])), theirs, Vector2(-8.0, along))
 			worst_shade = maxf(worst_shade, absf(a - b))
 		raised += 1
 	check(raised > 100 and worst_shade < 0.001, "The shade for how high rooms are raised meets across %d sides: worst %.4f" % [raised, worst_shade])

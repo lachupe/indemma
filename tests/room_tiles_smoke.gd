@@ -25,8 +25,8 @@ func run() -> void:
 	var chosen: Dictionary = {}
 	for id: String in ROOMS:
 		chosen[id] = kind_of(ground_of(id))
-	check(chosen.values().any(func(k: String) -> bool: return k.begins_with(RoomGround.LAND))
-		and chosen.values().any(func(k: String) -> bool: return k.begins_with(RoomGround.WATER)), "land and water grounds are made: %s" % [chosen])
+	check(chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.LAND))
+		and chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.WATER)), "land and water grounds are made: %s" % [chosen])
 	round_trip(chosen, "room_tiles")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
@@ -87,7 +87,7 @@ static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 		var node := child as MeshInstance3D
 		var material := node.material_override as ShaderMaterial
 		found.append({"transform": node.transform, "visible": node.visible, "box": node.mesh.get_aabb(),
-			"shader": material.shader if material != null else null, "material": material, "floor": view.get_meta("floor_mesh", null) == node.mesh})
+			"shader": material.shader if material != null else null, "material": material, "floor": view.has_meta("floor_mesh") and view.get_meta("floor_mesh") == node.mesh})
 	return found
 
 func same_ground(id: String, kind: String, made: Dictionary, stored: Dictionary) -> void:

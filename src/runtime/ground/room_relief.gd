@@ -54,7 +54,7 @@ static func deferred_height(inputs: Array, at: Vector2) -> float:
 	var listed: Array = inputs[1]
 	holes.assign(listed)
 	var land_edge: PackedFloat32Array = inputs[4]
-	var lines: Array = RoomGround.relief_lines(holes)
+	var lines: Array = GroundProducer.relief_lines(holes)
 	var xs: PackedFloat32Array = lines[0]
 	var zs: PackedFloat32Array = lines[1]
 	var column: int = clampi(xs.bsearch(at.x, true) - 1, 0, xs.size() - 2)

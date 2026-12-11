@@ -341,8 +341,8 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	var params: Dictionary = {}
 	var cliff: Array = RoomFaces.cliff_facts(room, catalogue) if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] else [Vector4.ZERO, [], Vector4.ZERO]
 	var cliff_sides: Vector4 = cliff[0]
-	var key: String = RoomGround.CLIFF if cliff_sides != Vector4.ZERO \
-		else RoomGround.LAND if terrain_type < GroundKinds.TYPES["WATER"] else RoomGround.WATER
+	var key: String = GroundProducer.CLIFF if cliff_sides != Vector4.ZERO \
+		else GroundProducer.LAND if terrain_type < GroundKinds.TYPES["WATER"] else GroundProducer.WATER
 	params["ground_color"] = tint
 	var coordinate: Vector3i = catalogue.layout.cell_of(room.id)
 	params["map_origin"] = Vector2(coordinate.x, -coordinate.y) * Grid.SIZE
@@ -474,7 +474,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		sink.frame = String(layout.frame_of(room.id))
 		sink.storey = layout.storey_of(room.id)
 		sink.cell = Vector2i(coordinate.x, coordinate.y)
-		RoomGround.produce(sink, key, input)
+		GroundProducer.produce(sink, key, input)
 	room.room_sink = sink
 	FrameBudget.begin(&"room.attach", room.id)
 	RoomAttach.ground(room, sink, plans)
@@ -550,7 +550,7 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 			slopes[k][side] = (inside - beyond) / (2.0 * ReliefMaths.RELIEF_STEP)
 			var height: float = GroundHeight.room_relief_at(relief, at)
 			if lifted:
-				height = height - GroundHeight.room_lift_at(relief, at) + raise_shade(standing, raises, at)
+				height = height - GroundHeight.room_lift_at(relief, at) + GroundProducer.raise_shade(standing, raises, at)
 			shades[k][side] = height
 	return result
 

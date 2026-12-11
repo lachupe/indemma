@@ -32,7 +32,7 @@ static func whole(batch: Dictionary) -> bool:
 func to_dump() -> Dictionary:
 	var rows: Array = []
 	for batch: Dictionary in batches:
-		RoomGround.complete(batch)
+		GroundProducer.complete(batch)
 		var arrays: Array = batch["arrays"]
 		var row: Dictionary = {"part": str(batch["part"]), "key": batch["key"], "record": JSON.from_native(batch["record"])}
 		for k: int in range(ARRAYS.size()):
