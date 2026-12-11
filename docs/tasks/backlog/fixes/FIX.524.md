@@ -102,3 +102,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/way-squares-524
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Handoff / resume (2026-12-10, fix/flying-doors)
+
+Looked at on main 2da5f9ba54 (518-a/b.png): no black upright square now. Two free timber frames (posts and lintel) stand on the open grass:
+the reading's mineworks props, not door rows (518's three side rows are open, no leaf); the way down is space:escape-route's portal (icon shaft).
+Not the flying-door class (no change in fix/flying-doors). Next: decide the mineworks props' place (in a slope or none) and picture the shaft.

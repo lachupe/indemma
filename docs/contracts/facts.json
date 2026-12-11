@@ -1937,12 +1937,22 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.907 slice 2 (Caves): WayObject reads the seat (leaf.hinge) and the depth; its hinge \"a\" fallback and its depth-0 board (THIN) are gone: a row without them is refused (refusal())"
+    },
+    {
+     "pattern": "\"recess\"",
+     "paths": [
+      "src/runtime/world/side_draw.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1346 (the user: \"The door is a flying black square piece of unknown material\"): side_frame.frame_pieces() laid a dark recess sheet in a rock face's course, which has no face to cut it into; a way's frame is pieces that stand on the ground or on its own posts; \"recess\" is out of side_pieces.MESHES (the writer's table, tests/test_side_frame.py NothingUnheld) and of SideDraw, and the baked file may not carry it (tests/test_leaf_seat.py FramePieces, tests/frame_pieces_ratchet.json)"
     }
    ],
    "guards": [
     "tests/test_leaf_seat.py",
     "tests/test_way_sides_carried.py",
-    "tests/way_object_smoke.gd"
+    "tests/way_object_smoke.gd",
+    "tests/test_side_frame.py"
    ],
    "drawn_check": "bake/side_pieces/side_pieces.py stage(): face_walls() on the laid pieces counts the leaf ways whose seat stands no wall; extras() stops the bake over tests/leaf_seat_ratchet.json most.unseated (only falls), and a seat whose own record closes its side and laid nothing is T8; tests/test_leaf_seat.py Ratchet reads the stamped rows",
    "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers)",
