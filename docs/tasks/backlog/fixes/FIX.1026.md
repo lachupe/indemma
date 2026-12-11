@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1026-codex"
+stage_note: "Awaiting the named smoke on the current bake and the quick gate."
 ---
 
 # FIX.1026 — The room dossier shows no Props in its Developer section
@@ -21,13 +24,11 @@ Failing checks (verbatim from the sources):
 
 red on the new bake with main's code (m3-map); green in the solo run of hunt/integ.
 
-Real fault or stale test: A stale test after the edges port, by the triage (class a: its made-up map was never baked; "FIXED: made-up map baked" on hunt/integ). No fault of the game is shown; confirm on a real room's dossier once.
-
-Suspected cause (from the sources, not proven): the test's made-up map is built in code and not baked, so the baked looks the dossier reads hold no props.
+Cause: the parked fixture had a raw `hand` entry and no baked room looks. `RoomDossier.props()` gets its items from `MapOverlay.room_items()`, which reads the resolved look. With no look, the anvil yielded no row and the empty Props section was omitted. The shared `bake_made_up()` call from `77e0216b60` is already on this branch and supplies those rows through `BakedFixture`. The real-map part still called the bake-time `LayoutPipeline` and resolved layers afresh. It now uses `open_baked_map()` to exercise the client reader.
 
 Related: none found.
 
-Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+Fact and owner: `overlay.merged` is owned by `bake/layout/overlay_merge.gd:merge_layer` and `layout.placement` by `bake/steps/found_tool.gd:hand_layout` (`tools/facts.py who`). `BakedMapLoad.open_map()` reads those outputs and connects `MapOverlay` to `BakedRooms.looks()`. The Python room step emits the look through `bake/room_facts/look.py:resolve`. The dossier displays the prop name and origin returned by `MapOverlay.room_items()`. This repair uses those owners and adds no writer.
 
 ## Acceptance
 
@@ -41,12 +42,13 @@ Run room_dossier_smoke by name on the current bake (map tier); the quick gate of
 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+- The parking commit `b6893dfca5` changed the tier from `map` to `parked`. All original assertions remain. With `--map`, the smoke also selects a room with props from the loaded bake and checks that its Developer section reports each prop and its origin, independent of room IDs or counts.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-11 Europe/Berlin
+Commit: Uncommitted in `fix/1026-codex`. Git could not create the index lock on the read-only filesystem. Changed paths are `tests/room_dossier_smoke.gd`, `tests/tiers.txt` and this ticket.
+Implemented: Restored the map tier. The synthetic fixture still checks the hand-placed anvil through the shared bake fixture. The real-map check now uses the client reader and covers the Props section as well as Height.
+Validation: `python3 tools/tiers.py --write` and `python3 tools/task_index.py check` succeeded. `python3 tests/test_tiers_declared.py` passed all 9 tests.
+Next action: Run `room_dossier_smoke` by name with `--map` on the current bake, then run the quick gate.
+Blockers / unverified: Godot compilation, the fixture and real-map smoke results, and the gate await the user's run.
