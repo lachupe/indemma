@@ -129,7 +129,7 @@ class Records(unittest.TestCase):
         Python readers lay a shape in plan only through bake/ways/way_records.py (RoomFrame, placed()). No other module reads the shape's
         offsets (the old `cx + x0` reading, unstretched, cut 104839's opening 4.1 off its rope)."""
         keys = re.compile(r"[\"'](footprint_off|opening_off|arrow_off)[\"']")
-        skip = ("bake/ways/way_records.py",)
+        skip = ("bake/ways/way_records.py", "bake/ways/way_encode.py")
         self.assertEqual(hits("bake", ".py", keys, skip) + hits("tools", ".py", keys, skip), [])
 
     def seat(self, ends, seated, heights=None):

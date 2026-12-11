@@ -525,6 +525,10 @@ def report(doc, say=print):
     return len(ends(doc))
 
 
+class Packed(list):
+    pass
+
+
 def native(value):
     """A value of Godot's JSON.from_native() (WayRecords.encode()'s `place`) as plain Python: Vector3 a tuple, PackedVector3Array a list of
     tuples, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
@@ -535,7 +539,7 @@ def native(value):
         if kind in ("PackedVector3Array", "PackedVector2Array"):
             step = 3 if kind == "PackedVector3Array" else 2
             flat = [float(native(a)) for a in args]
-            return [tuple(flat[i:i + step]) for i in range(0, len(flat), step)]
+            return Packed(tuple(flat[i:i + step]) for i in range(0, len(flat), step))
         if kind == "Dictionary":
             return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
         return [native(a) for a in args]

@@ -662,6 +662,7 @@
     "bake.ways.seat_pieces",
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",
+    "bake.ways.way_encode",
     "bake.ways.way_export",
     "bake.ways.way_records"
    ],
