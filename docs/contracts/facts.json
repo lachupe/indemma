@@ -9290,6 +9290,46 @@
    "drawn_check": "tests/inventory_actions_smoke.gd check_sync (the doll's Hand cells and the carried list's cells after each wield, hold, remove, refusal and gift)",
    "ticket": "FIX.1076",
    "state": "settled"
+  },
+  {
+   "id": "figure.saddle_seat",
+   "sees": "a rider sitting its mount's saddle and going with it, step by step and turn by turn: one motion, the mount's, moves both",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_saddle.gd:follow_mount",
+   "record": "the rider's EntityView.position, set from BodySaddle.saddle_point() at each of the mount's steps (EntityView._carry()) and each frame",
+   "readers": [
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/world/room_occupants.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_eye_smoke.gd",
+    "tests/spammed_moves_gait_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_eye_smoke.gd (two riders walked and turned on horses: every frame each sits its saddle)",
+   "ticket": "FIX.1079",
+   "state": "settled"
+  },
+  {
+   "id": "view.first_person_eye",
+   "sees": "where the first-person camera looks out from: the eyes of the figure it rides in, set whenever that figure is placed (a rider by its mount's step) and each frame, never eased behind it",
+   "stage": "6 game",
+   "owner": "src/runtime/world/first_person_view.gd:follow",
+   "record": "FirstPersonView.global_position = FirstPersonView.eye_of(target), on EntityView.placed and in _process",
+   "readers": [
+    "src/runtime/app/camera_controller.gd",
+    "tools/lib/capture_console.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_eye_smoke.gd",
+    "tests/eye_height_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_eye_smoke.gd (the first-person camera's place every frame of a ride: at the rider's eyes, the horse's saddle never ahead of it)",
+   "ticket": "FIX.1079",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
@@ -9304,11 +9344,11 @@
    "bake/cave_shell/checks.py",
    "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
-   "bake/land/hand.py",
    "bake/held_over_drops.py",
+   "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/planes/mouth_setin.py",
    "bake/land/story.py",
+   "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",
