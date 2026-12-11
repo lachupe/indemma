@@ -99,3 +99,8 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Retake 2026-12-11
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unsure: camp ground is open with felled logs at right, but about a dozen dark conifers still stand along the path and roofs dither over the view; cannot tell cut-down from original
+Missing view: room 115499, wide overview from above-south, over the whole camp
