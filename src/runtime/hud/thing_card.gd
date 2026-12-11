@@ -282,18 +282,10 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 				return false
 			if verb.has("offer"):
 				return hud().group.do_offer(verb["offer"])
-			# The player's own Examine: its reply brings up the examine card (FEAT.33).
-			if verb["id"] == &"examine" and examine_popup != null:
-				return examine_popup.send_examine(str(verb["command"]), id, func(command: String) -> bool:
-					return ctx.commands.send_to_mume(command))
+			if verb["id"] == &"examine":
+				return examine_popup != null and examine_popup.request_examine(str(verb["command"]), id)
 			return ctx.commands.send_to_mume(str(verb["command"]))
 
-## The right-click on the figure `id` (FEAT.58): sends the player's own examine, as Examine on the card does, and opens the
-## details dialog at once; where the model refuses the examine (observing, a fight rule) the dialog opens all the same,
-## with its buttons off as the card's are. Says whether the figure is known.
-## FEAT.125 (the user, 2026-10-27, undoing FIX.237): this examine is the player's own, as one typed -- echoed, its reply
-## in the Log -- and filed through the one ExamineCapture, so a right click is how a player examines what has no
-## description yet.
 func examine_dialog(id: int) -> bool:
 	if examine_popup == null or not chars().occupants.has(id):
 		return false

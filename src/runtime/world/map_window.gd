@@ -366,6 +366,9 @@ func refresh(id: String) -> void:
 	if pending.has(id):
 		pending.erase(id)
 		pending.push_front(id)
+	if not walking and overlay != null:
+		warmer.follow(catalogue, overlay)
+		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -513,7 +516,7 @@ func stream(delta: float) -> void:
 		follow_budget()
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
-	budget.begin_frame(frame_mode(stepped))
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
@@ -704,6 +707,7 @@ func distant_made() -> void:
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
 
 const WARM_SCAN_PENDING: int = 16
+const ARRIVAL_ROOMS: int = 9
 
 func warm_ahead(until: int) -> void:
 	warmer.follow(catalogue, overlay)
@@ -810,6 +814,12 @@ func drawn_whole() -> bool:
 func settled() -> bool:
 	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
+
+func hooks_building() -> bool:
+	for hook: Node in get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
+	return false
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
@@ -1159,6 +1169,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 
 signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
+signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
@@ -1370,6 +1381,7 @@ func create_room(id: String) -> void:
 	views[id] = view
 	wall_fade.look_again(id)
 	created_count += 1
+	room_dressed.emit(id)
 
 func make_view(id: String, frame: StringName) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
@@ -1450,6 +1462,8 @@ func props_piece(view: MapRoomView, piece: int) -> void:
 			timer.lap(RoomPhases.KEEP)
 			timer.note(id)
 			view.phases = null
+		if views.get(id) == view:
+			room_dressed.emit(id)
 	FrameBudget.end(&"room.props")
 
 func renew_stand_ins(node: Node) -> void:

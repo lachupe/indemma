@@ -48,6 +48,7 @@ func _init() -> void:
 	column.add_child(tools)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(list)
 	header_margin.name = "Header"
 	header_margin.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -95,7 +96,6 @@ func build_rows() -> void:
 		selected = ""
 	empty_label.visible = row_panels.is_empty()
 	header_margin.visible = not row_panels.is_empty()
-	rows_scroll.custom_minimum_size.y = row_panels.size() * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
 	show_selection()
 
 func build_row(slug: String, profile: Dictionary) -> ListRow:

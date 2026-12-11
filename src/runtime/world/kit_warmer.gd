@@ -7,6 +7,7 @@ const IN_FLIGHT_MOST: int = 6
 const LOOK_AHEAD: int = 32
 const ROOMS_MOST: int = 6000
 
+var _rooms_queue: Array[String] = []
 var _queue: Array[String] = []
 var _queued: Dictionary[String, bool] = {}
 var _room_paths: Dictionary[String, PackedStringArray] = {}
@@ -45,27 +46,50 @@ func warm_kit() -> void:
 		for piece: String in TownKit.PIECES:
 			want(TownKit.path_of(piece))
 
-func want_piece(piece: String) -> String:
+func want_piece(piece: String, of_room: bool = false) -> String:
 	if piece.is_empty() or NatureMeshes.cached(piece):
 		return ""
 	var path: String = NatureKit.path_of(piece)
 	if path.is_empty():
 		return ""
-	want(path)
+	want(path, of_room)
 	return path
 
-func want(path: String) -> void:
-	if path.is_empty() or _queued.has(path) or KitLoad.has(path):
+func want(path: String, of_room: bool = false) -> void:
+	if path.is_empty() or KitLoad.has(path):
 		return
-	_queue.append(path)
-	_queued[path] = true
+	if _queued.has(path):
+		if of_room and not _queued[path]:
+			_queue.erase(path)
+			_rooms_queue.append(path)
+			_queued[path] = true
+		return
+	(_rooms_queue if of_room else _queue).append(path)
+	_queued[path] = of_room
+
+func arrive(ids: Array[String]) -> void:
+	if not enabled or _catalogue == null or _overlay == null:
+		return
+	var behind: Array[String] = _rooms_queue
+	_rooms_queue = []
+	for path: String in behind:
+		_queued.erase(path)
+	for id: String in ids:
+		if _room_paths.has(id):
+			for path: String in _room_paths[id]:
+				want(path, true)
+		else:
+			_room_paths[id] = room_files(id)
+	for path: String in behind:
+		want(path, true)
+	poll()
 
 func poll() -> void:
 	if not enabled:
 		return
 	var poll_at: int = Time.get_ticks_usec()
-	while KitLoad.in_flight() < IN_FLIGHT_MOST and not _queue.is_empty():
-		var path: String = _queue.pop_front()
+	while KitLoad.in_flight() < IN_FLIGHT_MOST and not (_rooms_queue.is_empty() and _queue.is_empty()):
+		var path: String = _rooms_queue.pop_front() if not _rooms_queue.is_empty() else _queue.pop_front()
 		_queued.erase(path)
 		if KitLoad.ask(path):
 			requested += 1
@@ -74,6 +98,10 @@ func poll() -> void:
 func scan(ids: Array[String], until: int) -> void:
 	if not enabled or _catalogue == null or _overlay == null:
 		return
+	var behind: Array[String] = _rooms_queue
+	_rooms_queue = []
+	for path: String in behind:
+		_queued.erase(path)
 	for id: String in ids:
 		if _room_paths.has(id):
 			continue
@@ -106,7 +134,7 @@ func room_files(id: String) -> PackedStringArray:
 	for piece: String in pieces:
 		if not NatureKit.has(piece):
 			continue
-		var path: String = want_piece(piece)
+		var path: String = want_piece(piece, true)
 		if not path.is_empty():
 			paths.append(path)
 	scan_usec += Time.get_ticks_usec() - started
@@ -131,11 +159,11 @@ func note_built(id: String) -> void:
 		_built[id] = true
 
 func busy() -> int:
-	return KitLoad.in_flight() + _queue.size()
+	return KitLoad.in_flight() + _rooms_queue.size() + _queue.size()
 
 func counters() -> Dictionary:
 	var load_counts: Dictionary = KitLoad.counts()
-	return {"requested": requested, "flight": KitLoad.in_flight(), "queued": _queue.size(),
+	return {"requested": requested, "flight": KitLoad.in_flight(), "queued": _rooms_queue.size() + _queue.size(),
 		"failed": int(load_counts["failed"]), "stand_ins": int(load_counts["stand_ins"]), "pending": int(load_counts["pending"]),
 		"scanned": scanned, "scan_ms": scan_usec / 1000, "items_ms": items_usec / 1000, "built": _built.size(),
 		"scanned_built": scanned_built(), "unbuilt_ms": unbuilt_usec() / 1000, "poll_ms": poll_usec / 1000}

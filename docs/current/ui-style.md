@@ -288,9 +288,10 @@ least.
 | Workspace | 720 - 920 - 1080 | 0.8 of the region | character select, inventory and sheet, shop, settings, keys, room details |
 
 8.3 **Content-sized within the class:** a window is as wide as its content's preferred width and as tall as its
-content, between the class's least and most; then clamped to its region. A body taller than its room scrolls
-(`HudStyle.scroll_body()`), head and foot staying; a window never scrolls sideways. A list shows at least 6 rows and
-at most what fits; it does not reserve height for rows it does not have.
+content, between the class's least and most. `WindowPlace.fit_content()` measures the window against its region.
+Start and service window sections and actions stay visible down to the minimum logical layout size (ADR 0319).
+Variable-length lists scroll inside their own panes (`HudStyle.scroll_body()`). A list uses the space its rows need
+up to the room left by the other controls, and a window never scrolls sideways.
 
 8.4 **A window never covers what the player needs:** in play, the player's frame with its HP bars, the action bar,
 the lower right, the minimap and the loading line; before a character is in, another window's rows or its primary
