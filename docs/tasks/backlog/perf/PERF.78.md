@@ -39,9 +39,30 @@ Evidence: the release bake of package huntbake, 2026-12-09 on the test machine (
 
 ## Handoff / resume
 
-Updated: 2026-12-09
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: key the tasks by their inputs
+Updated: 2026-12-11
+Commit: perf/78-cave-shell
+Implemented: Slice 1 below (cause found, rooms and openings split, BAKE_WORKERS)
+Validation: scratch replay cold and warm, byte-identical; cave shell store and split tests
+Next action: the cold and the warm release bake at landing
 Blockers / unverified: none
+
+Slice 1 (perf/78-cave-shell, 2026-12-11, PERF.78 worker):
+- Why 0 of 3,113 were read back: main's task store keyed every task by the whole import graph of `bake.cave_shell.step`, so any
+  landing or resume that touched one file of it re-keyed all of them (the PERF.79 class). PERF.91 (this branch's base) keys a task by
+  the code it ran; the task keys are otherwise stable (same bytes across hash seeds). Evidence: `<storage>/bake-model/switch/speed/PERF78.md`.
+- Before, the base code on a scratch copy of keep-bake-pkg23 at 4 workers: warm 3,113 read back, 0 baked, 18 s. A partial rebake of
+  2,020 tasks took 560 s, the slowest 149 s (`rooms`, goblin-town, 0); the release of 2026-12-09 logged 6 workers, 308 s, the slowest
+  136 s.
+- Change: a storey's rooms are baked 12 rooms a task (`rooms_part()`) and its formations apart (`grown_task()`), joined in the
+  rooms' order. A storey's openings (halls, doors' clearance, plain windows) are a task of their own. The pool takes BAKE_WORKERS,
+  lowered by free memory. The summary line counts the tasks over 30 s.
+- After, same replay at 4 workers: cold 558 s with 4,883 tasks, the slowest 130 s (`tiles`, goblin-town, 0). Warm: 4,883 read back,
+  0 baked, 27 s. cave_shell.bin is byte-identical to the base code's (sha 13aed4a6), cold and warm.
+- Over 30 s, with the reason: a storey's `tiles` task (mesh.build(), one storey's mesh; goblin-town 0 at 130 s) stays whole. Its cost
+  is the distance field at every grid point, and each point reads every room and way of the storey. Splitting it by tile means either
+  handing a whole-storey outline between tasks or limiting the field to the rooms near a tile. A limited field changes the bytes
+  (`smin()` of a far shape is not exactly the near value in floating point), so it was not done ("with the result unchanged").
+  Goblin-town's hidden-way tasks (`secret`) take 20-36 s each under load: one patch each, so they cannot be split further.
+- Found on the way: a rerun of the step on its own folder reads the way records it rewrote, misses 2,020 tasks and writes another
+  file: FIX.p-the-cave-shell-reads-the-way-records-it.
+- Left for the landing: the cold and the warm release bake (the step's line gives read back, baked and the tasks over 30 s).
