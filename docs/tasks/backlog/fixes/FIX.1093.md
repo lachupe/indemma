@@ -1,0 +1,52 @@
+---
+id: "FIX.1093"
+kind: "fix"
+status: "open"
+priority: "P0"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "gate"
+branch: "fix/release-map-shape-2"
+---
+
+# FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)
+## Goal and scope
+
+placement_contract_smoke (map tier), red on fc4dbcdaed and 470966baa1: `space:a-deep-valley icon INTO_FACE: -0.81 over the lowest ground -8.07 and no foot down to it (foot inf)`. The space is a hand-made instance since 105785e430 (2026-12-09, MAPEDIT.1353/1377), entered north from Perilous Path 8466.
+
+Fact and owner: wayin.drawn (the bake's mouth word, bake/planes/mouth_choice.py:mouth_word, record data/world/mouth_seats.json `drawn`); the knob's footing src/runtime/world/model_footing.gd:knob_on_land.
+
+## Acceptance
+
+- A cave mouth stands on the land or the water before its side, never in the air, and no model floats over a foot's worth of air with no foot (placement_contract_smoke at 0 off).
+
+## Validation
+
+placement_contract_smoke by name (about 8 min).
+
+## Decisions and evidence
+
+- Probe (scratch tests/zz_probe_relshape.gd, <storage>/jobs/rs-probe.log): the icon's seat() footing is SINK (drop 7.47), then knob_on_land() places it again INTO_FACE with level -0.81 and foot 7.26, and adds no foot because the icon carries CaveMouth.WATER.
+- The bake chose `water_rock` for 8466:north (mouth_seats.json unlaid `water before the side`): water lies in the valley before the side, 8 below the path. BankMouth.build() marks a water_rock WATER, and knob_on_land()'s water branch stands it at the room's floor, "which is its water's surface": true for a room of water, not for a land room with water before its side. The rock hangs at the path's floor over the valley.
+- Which owner fixes it is open: the bake gives the water's level for a water_rock before a land room's side (its seat), or the client reads the water before the side (GroundHeight.water_near()) instead of the room's floor. The bake owns the land and the choice, so its seat is the likelier owner (needs a bake).
+- Probe 2026-12-11 (scratch, <storage>/jobs/rs2-probe.log): 8466's floor 79.94; the baked water under the rock's middle 75.00, the
+  land there 75.29, at its front (the side line) 80.02. The rock's front stands on the path, its body over the valley.
+- Owner decided: the bake (wayin.seat / wayin.drawn). Of the six "water before the side" ways only 928 W and 8466 N are dry rooms; the
+  rock at the water (tools/entrance_report.py: "a dry room ... the rock with its hole at the bank, at the water") stands at its room's
+  floor as its waterline, which holds only where the shore meets the floor. A game reading of the water level would stand 8466's rock
+  5 under the path facing the cliff, and still over the river bed with no foot.
+- Fix: bake/planes/mouth_land.py: a dry room whose pocket is blocked only by water and whose shore under the first seat lies wholly
+  more than OPEN_LOW under the floor (shore_under_floor()) is unlaid "the threshold lies below the floor" (dip), not "water before
+  the side"; mouth_choice.mouth_word() then draws the land knob, which ModelFooting.knob_on_land() stands at the floor with a foot of
+  rock down to the lowest land. tests/test_mouth_land.py holds it on a made-up valley.
+
+## Handoff / resume
+
+Updated: 2026-12-11 Europe/Riga
+Commit: branch fix/release-map-shape-2
+Implemented: mouth_land.shore_under_floor() and the dip reason; unit test.
+Validation: Python tests (test_mouth_land, test_wayin_drawn, test_entrance_report, test_mouth_relief) pass. NEEDS BAKE:
+placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads `knob`).
+Next action: the package's bake; then placement_contract_smoke by name.
+Blockers / unverified: the rebaked word for 8466:north and 928:west not seen (928 expected to stay water_rock: its shore at the floor).

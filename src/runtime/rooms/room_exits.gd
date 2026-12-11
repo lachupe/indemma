@@ -349,15 +349,15 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
-	if WayModel.is_way(view, direction):
-		var lid: Vector3 = place["center"]
-		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
+	var on_land: bool = WayModel.is_way(view, direction)
 	var secret: bool = DiscoveryPolicy.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
 	if hidden:
 		cover_until_found(view, catalogue, hatch, entry, direction, center, opening)
+		if on_land:
+			lay_lid(view, hatch)
 		return
 	var seamless: bool = BakedEdges.seamless(catalogue, view.id, direction)
 	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
@@ -370,11 +370,33 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
+	if on_land:
+		lay_lid(view, hatch)
 	if BakedEdges.delayed(catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
 		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+
+static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
+	var box := AABB()
+	var found: bool = false
+	for piece: Node in hatch.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = piece as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var to_hatch: Transform3D = mesh.transform
+		var up: Node = mesh.get_parent()
+		while up != hatch and up is Node3D:
+			to_hatch = (up as Node3D).transform * to_hatch
+			up = up.get_parent()
+		var piece_box: AABB = to_hatch * mesh.mesh.get_aabb()
+		box = piece_box if not found else box.merge(piece_box)
+		found = true
+	if not found:
+		return
+	Placement.lay_on_land(hatch, AABB(Vector3(box.position.x, 0.0, box.position.z), Vector3(box.size.x, 0.0, box.size.z)),
+		func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
 
 const COVER_NODE: String = "WayCover"
 

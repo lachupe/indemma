@@ -1520,7 +1520,7 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
    "stage": "6 game",
    "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -1544,7 +1544,7 @@
    "guards": [
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found); tests/catacomb_entrance_smoke.gd way_marks() (the lid of a way down on the land)",
    "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one)",
    "state": "settled"
   },
@@ -5899,7 +5899,7 @@
     "tests/test_props_bake.py",
     "tests/place_people_smoke.gd"
    ],
-   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
+   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: resolve()'s culture and every baked face's culture are the record's people; the kit a face wears is wall.wears', the building's or space's one wear)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
   },

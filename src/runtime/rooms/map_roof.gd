@@ -443,7 +443,7 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 			top = maxf(top, lid_height(view, maxf(own, float(RoomBuild.side(view, side).get("top", 0.0)))))
 		var ascent: Node3D = view.get_node_or_null("Ground/Ascent") as Node3D
 		if ascent != null and is_inside_tree() and view.is_inside_tree():
-			top = maxf(top, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view), 0.0)).y)
+			top = maxf(top, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view) * view.wall_scale, 0.0)).y)
 		tops[room] = top
 	var needed: float = base
 	for top: float in tops.values():

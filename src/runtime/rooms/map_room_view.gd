@@ -666,8 +666,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	var anchor: Dictionary = anchors["exit:" + direction]
-	well.position = WayShape.point(anchor) + Vector3.UP * float(anchor.get(WayShape.FLOOR_RISE, 0.0))
-	well.rotation.y = WayShape.exit_turn(direction, anchor)
+	well.transform = WayShape.frame(direction, anchor)
 	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
