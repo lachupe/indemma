@@ -716,13 +716,22 @@ def crosses(g, way):
     return abs(v) < ON_LINE and -way["hw"] < u < g.L + way["hw"]
 
 
+def through(gv, w, m):
+    """Whether way `w` (in room units) crosses room-unit side `gv` within the doorway of the side's own corridor `m`."""
+    return crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"]
+
+
 def on_own(gv, w, mine):
     """Whether way `w` (in room units) crosses room-unit side `gv` within the side's own entrance (`mine`, its corridor): a twin's way through
-    the same doorway (two rooms drawn on one rectangle, each with its way there), which the side's own gap and doorway already keep. Only as
-    clear as the side's own way keeps it: a lower way (a smaller room's, side_pieces.exit_way()) through that doorway stays in the ways, or a tuft the
-    own way lets stand would stand in it (T3)."""
+    the same doorway (two rooms drawn on one rectangle, each with its way there), which the side's own gap and doorway keep (doorway_clear())."""
+    return any(through(gv, w, m) for m in mine)
+
+
+def doorway_clear(gv, mine, ways):
+    """The side's own corridors `mine` each as clear as the clearest way of `ways` through its doorway (FIX.949: one doorway, one opening; a
+    twin's leaf hangs in it, so the own way clears to the twin's LEAF_CLEAR_H and the twin's way is the own one, on_own())."""
     from bake.side_pieces import way_clear
-    return any(crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"] and w.get("h", way_clear.CLEAR_H) >= m.get("h", way_clear.CLEAR_H) for m in mine)
+    return [dict(m, h=min([m.get("h", way_clear.CLEAR_H)] + [w.get("h", way_clear.CLEAR_H) for w in ways if through(gv, w, m)])) for m in mine]
 
 
 def rooms_of(e):
@@ -763,7 +772,9 @@ def room_units_side(P, world, e, g, rec, ground, near):
     mine = [w for w in [P.corridor_of(gv, rv, leaf=P.leaf_way(world, e)) if "entrance" in rv else None] if w]
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
-    own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]
+    others = [grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)]
+    mine = doorway_clear(gv, mine, others)
+    own = mine + [w for w in others if not on_own(gv, w, mine)]
     return gv, rv, land, own
 
 
