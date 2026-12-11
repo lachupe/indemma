@@ -584,8 +584,7 @@ riding_smoke map
 road_facts_smoke map
 road_up_mountain_cliff_smoke map
 roads_smoke map
-# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; the Developer section Props is missing from the dossier
-room_dossier_smoke parked
+room_dossier_smoke map
 room_facts_smoke map
 room_lamps_smoke map
 room_mobs_smoke map
