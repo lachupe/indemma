@@ -235,6 +235,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0145 — A secret gate its room's words describe openly is drawn before it is found; the way opens only after](0145-an-openly-described-secret-gate-shows-before-it-is-found.md) · accepted · doors, secrets, discovery
 - [0297 — With Discovery off a door is drawn as it is, a secret one too; the cover is Discovery's](0297-with-discovery-off-a-door-is-drawn-as-it-is-a-secret-one-too-the-cover.md) · accepted · doors, secrets, discovery
+- [0327 — An unfound secret way down shows nothing in Discovery mode](0327-an-unfound-secret-way-down-shows-nothing-in-discovery-mode.md) · accepted · doors, secrets, discovery, ways
 - [0146 — A house's socket is the land levelled under the model, in the land's own surface](0146-a-house-socket-is-the-land-levelled-under-the-model.md) · accepted · houses, models
 - [0147 — The ruins west of Fornost are an instance with the Old Castle inside; ruined Numenorean walls everywhere](0147-western-fornost-ruins-are-an-instance-of-ruined-numenorean-walls.md) · accepted · instances, miniatures, spaces, walls, culture, entrances
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
@@ -369,11 +370,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **deathtraps**: 0013, 0081, 0142
 - **dial**: 0068, 0069
 - **directions**: 0014, 0098
-- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297
+- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297, 0327
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -444,7 +445,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **roofs**: 0174, 0259
 - **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325
 - **scale**: 0069, 0089, 0091, 0157
-- **secrets**: 0039, 0145, 0297
+- **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
 - **sessions**: 0306
 - **settings**: 0301
@@ -473,4 +474,4 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247, 0287
+- **ways**: 0185, 0228, 0247, 0287, 0327
