@@ -922,7 +922,7 @@ func build_ground() -> void:
 	cells = FootRead.ground_cells(layout, space, cells)
 	var roads: Dictionary = {} if display == "miniature" \
 		else GroundTable.foot_roads(cells, FootRead.beside_rooms(layout, cells, parent), GroundTable.data_roads(catalogue))
-	var level: float = float(record.get("land", 0.0)) + GROUND_DROP
+	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
 	for cell: Vector3i in cells:
@@ -1013,10 +1013,10 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 		for i: int in range(5):
 			var local := Vector3(lerpf(low.x - FOOT_REACH, high.x + FOOT_REACH, i / 4.0), 0.0, lerpf(low.y, high.y + FOOT_REACH, j / 4.0))
 			var at: Vector3 = placed * local
-			lowest = minf(lowest, GroundHeight.land_between(layout, Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)) - LAND_UNDER - float(record.get("land", 0.0)))
+			lowest = minf(lowest, GroundHeight.land_between(layout, Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)) - SurfaceRank.LAND_UNDER - float(record.get("land", 0.0)))
 	var depth: float = -lowest + FOOT_SINK
 	var lean: float = minf(depth * FOOT_BATTER, FOOT_REACH)
-	var top: float = box.position.y + GROUND_DROP
+	var top: float = box.position.y + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var upper: Array[Vector3] = [Vector3(low.x, top, low.y), Vector3(high.x, top, low.y), Vector3(high.x, top, high.y), Vector3(low.x, top, high.y)]
 	var under: Array[Vector3] = [Vector3(low.x - lean, top - depth, low.y), Vector3(high.x + lean, top - depth, low.y),
 		Vector3(high.x + lean, top - depth, high.y + lean), Vector3(low.x - lean, top - depth, high.y + lean)]
@@ -1052,7 +1052,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 	var record: Dictionary = layout.space(space)
 	var seated: bool = false
 	if FootRead.blends_with_land(layout, space):
-		var level: float = float(record.get("land", 0.0)) + GROUND_DROP
+		var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 		var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 		for cell: Variant in claimed:
 			if seated or StringName(str(claimed[cell])) != space:
@@ -1060,7 +1060,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 			for j: int in range(5):
 				for i: int in range(5):
 					var land: float = GroundHeight.land_between(layout, Vector2((cell as Vector3i).x - 0.5 + i * 0.25, (cell as Vector3i).y - 0.5 + j * 0.25))
-					seated = seated or absf(land - LAND_UNDER - level) > SEAT_LIMIT
+					seated = seated or absf(land - SurfaceRank.LAND_UNDER - level) > SEAT_LIMIT
 	memo[key] = seated
 	return seated
 
@@ -1069,15 +1069,13 @@ static func foot_level(layout: MapLayout, other: StringName, cell: Vector3i, sid
 		var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 		var point: Vector2 = Vector2(cell.x, cell.y) + normal * 0.5 \
 			+ (Vector2(along / Grid.SIZE, 0.0) if side % 2 == 1 else Vector2(0.0, -along / Grid.SIZE))
-		return GroundHeight.land_between(layout, point) - LAND_UNDER
-	return float(layout.space(other).get("land", 0.0)) + GROUND_DROP
+		return GroundHeight.land_between(layout, point) - SurfaceRank.LAND_UNDER
+	return float(layout.space(other).get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 
 static func seat_of(layout: MapLayout, placed: Transform3D, level: float) -> float:
 	var middle := Vector2(placed.origin.x / Grid.SIZE, -placed.origin.z / Grid.SIZE)
-	return GroundHeight.land_between(layout, middle) - LAND_UNDER - level
+	return GroundHeight.land_between(layout, middle) - SurfaceRank.LAND_UNDER - level
 
-const GROUND_DROP: float = -0.03
-const LAND_UNDER: float = ReliefMaths.LAND_UNDER
 const RIM_REACH: float = 7.6
 const RIM_EASE: float = 6.0
 const GROUND_EASE: float = 5.0
@@ -1091,7 +1089,7 @@ static func rim_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, level
 			var local := Vector2(-8.0 + 16.0 * i / RIM_STEPS, -8.0 + 16.0 * j / RIM_STEPS)
 			var share: float = 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
 			var land: float = GroundHeight.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
-			heights[j * (RIM_STEPS + 1) + i] = share * (land - LAND_UNDER - level)
+			heights[j * (RIM_STEPS + 1) + i] = share * (land - SurfaceRank.LAND_UNDER - level)
 	return heights
 
 static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targets: Array[PackedFloat32Array], level: float,
@@ -1107,7 +1105,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 				var share: float = 1.0 if seated else 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
 				if share > 0.0:
 					var land: float = GroundHeight.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
-					height += share * (land - LAND_UNDER - level)
+					height += share * (land - SurfaceRank.LAND_UNDER - level)
 			var own: float = height
 			var pull: float = 0.0
 			var pulled: float = 0.0
@@ -1186,7 +1184,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	SightLand.mark(view)
 	view.material_override = material
 	DrawReach.none(view)
-	view.position = RectIndex.units(cell) + Vector3(0.0, GROUND_DROP, 0.0)
+	view.position = RectIndex.units(cell) + Vector3(0.0, SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND), 0.0)
 	return view
 
 func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "") -> void:

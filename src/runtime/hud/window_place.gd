@@ -71,6 +71,7 @@ func take(panel: Control, blocking: bool) -> void:
 	panel.visibility_changed.connect(func() -> void:
 		host.visible = panel.visible
 		if panel.visible:
+			DialogStack.front(panel)
 			place(panel))
 	# Once per frame however often its minimum moves, with a lap cap (LayoutOnce, FIX.818).
 	var placing := LayoutOnce.new(func() -> void:
@@ -82,6 +83,7 @@ func take(panel: Control, blocking: bool) -> void:
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:
+		DialogStack.front(panel)
 		place(panel)
 
 ## Names `panel`'s size class (&"compact", &"list", &"workspace"; guide 8.2): its width runs between the class's least

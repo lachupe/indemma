@@ -502,7 +502,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 	check(FootRead.blends_with_land(layout, space), "The barrow's footprint blends with the land")
 	check(is_equal_approx(GroundKinds.LAND_ROUND, 16.0 / WorldTerrainScript.MASK_TEXELS),
 		"The ground's corner is rounded by a texel of the land's mask, as the land's is: %.1f" % GroundKinds.LAND_ROUND)
-	var level: float = float(record.get("land", 0.0)) + LocalSpaceRoot.GROUND_DROP
+	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var land_sides: int = 0
 	var worst_rim: float = 0.0
 	var worst_middle: float = 0.0
@@ -561,7 +561,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			var in_from: float = GroundKinds.from_land(sides, Vector2(vertex.x, vertex.z))
 			var at: Vector3 = view.global_transform * vertex
 			var there := Vector2(cell.x + vertex.x / Grid.SIZE, cell.y - vertex.z / Grid.SIZE)
-			var land: float = GroundHeight.land_between(layout, there) - LocalSpaceRoot.LAND_UNDER
+			var land: float = GroundHeight.land_between(layout, there) - SurfaceRank.LAND_UNDER
 			var y: float = at.y - barrow.ground.global_position.y
 			var near_room: bool = joined.any(func(side: int) -> bool:
 				return Vector4(vertex.x + 8.0, vertex.z + 8.0, 8.0 - vertex.x, 8.0 - vertex.z)[side] < ease)

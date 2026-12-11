@@ -14,17 +14,15 @@ by the map file's hash (any edit of any room turned them off); those forms name 
 stay"). fingerprint_text() stays: it is MMapper's room fingerprint, which the profile and MMapper's protocol use.
 """
 import hashlib
-import json
 import os
 
-from bake.shared import exit_rule
-from bake.shared import vocab
+from bake.shared import exit_rule, paths, vocab
 
 LETTER = {letter: letter.upper() for letter in vocab.names()}
 SERVER_PREFIX = 'mume:'
 LINEAGE_PREFIX = 'mm:'
-# The map lineage the `mm:` keys of data/ are of (MapCatalogue.LINEAGE_FILE): anchors {map id: server id}.
-LINEAGE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'data', 'world', 'map_lineage.json')
+LINEAGE_PATH = os.path.join('data', 'world', 'map_lineage.json')
+LINEAGE_FILE = os.path.join(paths.ROOT, LINEAGE_PATH)
 # lineage(): fewer anchors than this in a map is a map too small to judge ("unchecked": a test's map); of those it has,
 # at least this share must carry the anchor's server id, or the map is of another lineage (MapCatalogue.check_lineage()).
 LINEAGE_MIN_ANCHORS = 8
@@ -66,12 +64,9 @@ def unserved_key(i):
     return LINEAGE_PREFIX + str(i)
 
 
-def read_lineage(path=LINEAGE_FILE):
+def read_lineage(path=None):
     """{"lineage", "anchors": {map id: server id}} of data/world/map_lineage.json; {} where there is none."""
-    if not os.path.exists(path):
-        return {}
-    with open(path, encoding='utf-8') as handle:
-        return json.load(handle)
+    return paths.read_json(path or LINEAGE_FILE, missing_ok=True, default={})
 
 
 def lineage(mm, record=None):
@@ -90,6 +85,15 @@ def lineage(mm, record=None):
         return 'other', ('only %d of %d anchors carry their server id: the map is not of lineage %s, so its `mm:` keys '
                          'name nothing' % (same, len(present), record.get('lineage', '?')))
     return 'same', '%d of %d anchors' % (same, len(present))
+
+
+def require_map_lineage(map_path, record_path=None):
+    from bake.shared import map_seed
+    rooms = {room.id: {'server': room.server} for room in map_seed.read_cached(map_path).rooms}
+    verdict, why = lineage(rooms, read_lineage(record_path))
+    if verdict == 'other':
+        raise SystemExit(f'the map is of another lineage: {why}; rekey the layers for it '
+                         '(tools/map_rekey.py) or bring the map of this lineage')
 
 
 def resolver(mm, record=None, own=False):

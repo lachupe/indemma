@@ -42,6 +42,13 @@ Walking outrunning the building is left to PERF.36 (baked tiles). Logs of the pl
 (<storage>/perf/play-1210/ there).
 
 ## Handoff / resume
+### Slice 1 (2026-12-10, perf/95-own-room-first)
+The user, 2026-12-10 (verbatim): "But, what wonders me - even when i am about fully zoomed in, the room I am in take like 30 seconds to be fully rendered. May it be that the queueing is not quite right? We should give first priority to my room, then to the rooms right next to it. SO, prio 0 to all properties of the room I stand in, then the rest".
+Done: the ladder's queue is ordered by distance first, rung second (ADR 0317, supersedes ADR 0313's queue order); the
+distant map's making runs before the ladder while it builds the body's level (PERF.88 had dropped its share: the land
+stayed hidden at start; horizon_smoke's FIX.22 checks were red on main). room_ladder_smoke checks nearest first.
+Left: house models and land detail at start, read from the laptop's play logs; then the bounded arrival.
+
 
 Updated: 2026-12-10
 Commit: ticket only

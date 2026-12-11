@@ -8,7 +8,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import numpy as np  # noqa: E402
 import far_levels_sample  # noqa: E402
-from bake.far import far_levels_file as flf
+from bake.far import far_levels_file as flf, far_packed
 from bake.shared import bc3  # noqa: E402
 
 
@@ -39,6 +39,37 @@ class Bc3(unittest.TestCase):
 
 
 class FarLevelsFile(unittest.TestCase):
+    def test_the_chain_stops_at_the_last_mip_where_the_apron_holds_a_whole_texel(self):
+        for apron, tile, mips in ((4, 256, 3), (2, 8, 2), (8, 16, 4), (4, 4, 3), (0, 256, 1)):
+            shape = {"texel": 2.0, "tile": tile, "passes": 1, "apron": apron}
+            self.assertEqual(flf.mips_of(shape), mips, (apron, tile))
+            last = (apron >> (mips - 1), tile >> (mips - 1))
+            self.assertTrue(apron == 0 or (last[0] >= 1 and last[0] << (mips - 1) == apron and last[1] << (mips - 1) == tile))
+            self.assertFalse(apron % (1 << mips) == 0 and apron >= (1 << mips) and tile % (1 << mips) == 0)
+
+    def test_each_mip_is_the_box_of_the_one_above_and_decodes_within_the_encoder_tolerance(self):
+        shape = flf.level(2, 16, 1, 4)
+        side = flf.side_of(shape)
+        drawn = np.random.default_rng(7).integers(0, 256, (side, side, 4), dtype=np.uint8)
+        chain = far_packed.mip_chain(shape, drawn)
+        self.assertEqual([len(m) for m in chain], flf.mip_sides(shape))
+        for above, below in zip(chain, chain[1:]):
+            sums = above.astype(int).reshape(len(below), 2, len(below), 2, 4).sum((1, 3))
+            self.assertTrue((below.astype(int) == (sums + 2) // 4).all())
+        y, x = np.mgrid[0:side, 0:side]
+        drawn = np.stack([x * 9, x * 4 + 40, 255 - x * 6, y * 9], -1).astype(np.uint8)
+        chain = far_packed.mip_chain(shape, drawn)
+        data = far_packed.encode_pass(shape, drawn)
+        self.assertEqual(len(data), flf.pass_bytes(shape))
+        for made, back in zip(chain, flf.mips_in(shape, data)):
+            self.assertEqual(back.shape, made.shape)
+            self.assertLessEqual(int(np.abs(back.astype(int) - made.astype(int)).max()), 8)
+
+    def test_a_mip_of_a_side_off_the_blocks_takes_whole_blocks(self):
+        shape = flf.level(2, 8, 1, 2)
+        self.assertEqual(flf.mip_sides(shape), [12, 6])
+        self.assertEqual(flf.pass_bytes(shape), (9 + 4) * bc3.BLOCK_BYTES)
+
     def test_tiles_are_keyed_in_absolute_world_units(self):
         shape = flf.level(2, 256, 3, 4)
         self.assertEqual(flf.tile_of(shape, 0.0, 511.9), (0, 0))
@@ -59,7 +90,7 @@ class FarLevelsFile(unittest.TestCase):
 
     def test_every_part_stays_under_its_limit_and_the_split_keeps_every_tile(self):
         with tempfile.TemporaryDirectory() as folder:
-            limit = 1400
+            limit = far_levels_sample.SPLIT
             parts = far_levels_sample.sample(folder, limit)["parts"]
             sizes = [os.path.getsize(os.path.join(folder, part["file"])) for part in parts]
             self.assertTrue(all(size < limit for size in sizes), sizes)
@@ -85,7 +116,7 @@ class FarLevelsFile(unittest.TestCase):
 
     def test_a_part_out_of_place_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
-            far_levels_sample.sample(folder, 1400)
+            far_levels_sample.sample(folder, far_levels_sample.SPLIT)
             first, second = (os.path.join(folder, flf.PART_NAME % n) for n in (0, 1))
             os.rename(first, first + ".x")
             os.rename(second, first)

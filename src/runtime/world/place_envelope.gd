@@ -39,9 +39,6 @@ const DarkShader: Shader = preload("res://src/runtime/world/shaders/envelope_dar
 
 ## The apron's lattice step: the rooms' rectangles lie on its lines, so a hole is cut exactly.
 const STEP: float = 2.0
-## How far over the floor the apron lies, and the track over it.
-const LIFT: float = 0.02
-const TRACK_LIFT: float = 0.06
 ## How far a far side's reach wanders, as a share of it.
 const WANDER: float = 0.2
 ## A near wall's reach: less than 0, so the rock's face (InstanceSurround.FACE) already stands at the room's edge; how
@@ -583,7 +580,7 @@ static func make(plan: Dictionary) -> Dictionary:
 			if where.y > 0.0:
 				share = clampf(maxf(out - rim, 0.0) / maxf(where.y - rim, 0.5), 0.0, 1.0)
 			var floor_colour: Color = member["colour"]
-			var height: float = float(member["floor"]) + LIFT
+			var height: float = float(member["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.APRON)
 			if rim > 0.0 and out > rim:
 				# Broken ground past the rim: heaves and a rougher, darker tone.
 				var heave: float = smoothstep(rim, rim + 2.5, out)
@@ -807,7 +804,7 @@ static func track_of(group: Array[Dictionary], noise: FastNoiseLite) -> Dictiona
 	for member: Dictionary in group:
 		var rect: Rect2 = member["rect"]
 		var middle: Vector2 = rect.get_center()
-		var y: float = float(member["floor"]) + TRACK_LIFT
+		var y: float = float(member["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.TRACK)
 		var dark: Color = (member["colour"] as Color) * TRACK_SHADE
 		for side: int in member["ways"]:
 			var normal: Vector2 = SIDE_NORMALS[side]

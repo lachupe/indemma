@@ -83,6 +83,7 @@ from bake.shared import common
 from bake.planes import face_kinds as fk
 from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
+from bake.shared import surface_rank
 from bake.side_pieces import frame_land_file
 from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
@@ -95,7 +96,6 @@ PER = grid.FINE
 SPREAD = 2 * PER
 TERRACE = PER // 2
 FACE_DROP = grid.STEP_MAX
-UNDER_ROOM = 0.03
 BED = 1.5
 SEA_DROP = 1.2
 SEA_LOOK = 3
@@ -460,7 +460,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         under_sky = (source >= 0) & sky_open[np.clip(source, 0, None)] & (ring <= reach)
         kind[~held & (kind == OPEN) & ~under_sky & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
-    height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)
+    height = np.where(open_, np.where(ring <= reach, seed, past) + surface_rank.offset("frame_land"), height)
     for body in described:
         if body["kind"] != "sea":
             laid = (water == body["id"]) & (kind == WATER) & (owner < 0)
@@ -768,7 +768,7 @@ def lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, 
     done = []
     for rid, below in decks_over_dikes(footing, body_of, rects, facts, tops).items():
         here = (owner == order.index(rid)) & (water == 0)
-        height[here] = min(tops[u] for u in below) - UNDER_ROOM
+        height[here] = min(tops[u] for u in below) + surface_rank.offset("frame_land")
         done.append(rid)
     return done
 

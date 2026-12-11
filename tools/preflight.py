@@ -5,6 +5,7 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
     python3 tools/preflight.py modules [--why]      the preflight tier: the Python test modules it runs, one a line (--why: every module and its class)
     python3 tools/preflight.py map-bound [--map=PATH]   every map-bound file made from this map (exit 1 when one is not)
+    python3 tools/preflight.py map-lineage [--map=PATH]   refuse a map of another lineage before a bake
     python3 tools/preflight.py sides [--map=PATH] [--world=DIR] [--scratch=DIR]   the side rules with this tree's code on the shipped world
                                                        (exit 0 hold, 1 red, 2 not run)
     python3 tools/preflight.py sides-save [DIR]          keep DIR's bake-only files for the probe (release.sh, after its verify)
@@ -101,6 +102,10 @@ def field(data, path):
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
     from bake.shared import keys as room_keys
+    try:
+        room_keys.require_map_lineage(map_path, os.path.join(root, room_keys.LINEAGE_PATH))
+    except SystemExit as refusal:
+        return [(room_keys.LINEAGE_PATH, str(refusal.code))]
     from bake.land import knowledge
     from bake.inputs import pandora_match
     from bake.shared.common import sha1_of
@@ -120,12 +125,6 @@ def map_bound(map_path, root=ROOT, tier=None):
         if data is not None and field(data, path) != sha1:
             problems.append((rel, "made from map sha1 %s, not this map's %s: run %s again" % (str(field(data, path))[:12], sha1[:12], tool)))
     mm = pandora_match.load_mmapper(map_path)
-    # FIX.915: an `mm:<MMapper id>` key holds only on a map of the keys' lineage; on another (another player's map, MMapper's
-    # `map compact-ids`) every such hand line would name whatever room has that id there: the bake stops.
-    verdict, why = room_keys.lineage(mm)
-    if verdict == "other":
-        problems.append((os.path.relpath(room_keys.LINEAGE_FILE, root), "the map is of another lineage: %s; rekey the layers "
-                         "for it (tools/map_rekey.py) or bring the map of this lineage" % why))
     keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
     relief, recipe = load(RELIEF), load("data/world/bake.json")
@@ -305,6 +304,8 @@ def main(argv=None):
     listing.add_argument("--why", action="store_true")
     bound = sub.add_parser("map-bound")
     bound.add_argument("--map", default="")
+    lineage = sub.add_parser("map-lineage")
+    lineage.add_argument("--map", default="")
     sides = sub.add_parser("sides")
     sides.add_argument("--map", default="")
     sides.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
@@ -326,6 +327,10 @@ def main(argv=None):
     if not map_seed.is_seed(map_path):
         print("%s: no map at %s" % (args.command, map_path))
         return 1
+    if args.command == "map-lineage":
+        from bake.shared import keys
+        keys.require_map_lineage(map_path)
+        return 0
     if args.command == "sides":
         if not os.path.isfile(os.path.join(args.world, "side_pieces.bin")):
             print("sides: NOT RUN: %s holds no baked world (no side_pieces.bin): run tools/sync_checkout.sh" % args.world)

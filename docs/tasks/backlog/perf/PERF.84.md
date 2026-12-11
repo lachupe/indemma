@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/81-layout-by-key"
 ---
 
 # PERF.84 — MapLayout reads rooms and spaces by key, lazily
@@ -53,6 +55,11 @@ The map tier, and one measured start. Timings warn, never fail.
 
 ## Decisions and evidence
 
+- The user, 2026-12-10, on the coordinator's proposal "Proposal: one memory track, PERF.81 + PERF.84 + PERF.2 together, on one Opus
+  worker, about 1–1.5 days. 1. Measure where the 5.9 GB sits. 2. Read the layout by key. 3. Give the laptop preset its own cache limit,
+  sized from the RAM left over. 4. Prove "no swap" with a laptop tour.": "Mmmm, ok, do it". Earlier: "what about a perf ticket to
+  peoperly size the room cache and avoid swapping out? This helped a lot back when i manually turned it on."
+
 - `<storage>/bake-model/switch/LAYOUT-PIECES.md` (the counts), `<storage>/bake-model/switch/GAME-BINARY-FORMAT.md` (the file).
 - HeightStory.data inside the layout is the content of heights.json a second time (617,591 Variants): worth removing first.
 
@@ -64,3 +71,17 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.586 slice 1b's reader has landed, measure `load.layout` and take the largest eager table first
 Blockers / unverified: waits for FEAT.586 slice 1b (the row file and its reader)
+
+### Slice 1 (memory track, branch perf/81-layout-by-key, 2026-12-10): the story out of the layout file
+
+Measured per field first (`<storage>/perf/memory-1210/NOTES.md`): row file open +82 MB static, frames +66, story +52, places +23,
+doors +16, derived 10, buildings 6, the rest under 5 each. Largest first, the cheapest honest cut: `story` was HeightStory.data, the
+whole heights.json again. Deleted from the layout: BakedLayout.FIELDS and CLASSES lose it, fill() sets `layout.story =
+HeightStory.read()`, the cached parse (WorldPack.cached) WorldSurface.load_fine already holds; bake/baked_layout.py PATHS loses
+`layout/story/data/rooms`; bake/layout_rows.py refuses a layout holding the story (NotNative, tests/test_baked_layout_pieces.py).
+After: load.layout 2544 rss / 1983 static (was 2615 / 2034), -71 MB rss, -51 static. No bake needed for the game (an old layout.var
+keeps a `layout/story` row fill() no longer reads); the next bake writes the file without it.
+Not done: frames, places, doors and the rest (~135 MB static) by key: ~250 call sites (frames.spaces 117, rects.centres 36,
+places.local 26) and the bake's layout pipeline writes the same objects; next to the laptop's ~7 GB of freed-but-kept heap
+(PERF.2) it is the smaller cut.
+Next action: the rest of the per-key reader only if a measured start still shows the layout; malloc_trim (PERF.2) first.

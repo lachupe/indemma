@@ -10,33 +10,29 @@ It refuses a pair of exports whose rooms differ (a room gone, or another name or
 (more server ids or areas, rooms added, blank rooms filled, as a merge of another player's map does) is rekeyed by id
 here; anything else needs a matching of its own.
 
-    python3 tools/map_rekey.py --old OLD.xml --new NEW.xml            # the report: keys that change, and where
-    python3 tools/map_rekey.py --old OLD.xml --new NEW.xml --write    # rewrite the files
+    python3 tools/map_rekey.py --old OLD_MAP --new NEW_MAP
+    python3 tools/map_rekey.py --old OLD_MAP --new NEW_MAP --write
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import gzip
-import json
 import os
 import re
 import subprocess
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.shared import keys  # noqa: E402
+from bake.shared import keys, paths  # noqa: E402
 
-# A stored key: a server id or an MMapper id within the lineage (`mm:`), not part of a
-# longer token. Only keys in the table change, so a `mume:` key is rewritten only where the new export moved that id
-# to another room (a server id fixed from the official map): the line follows its room, in one pass, so swaps hold.
+ROOT = paths.ROOT
 KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|mm:\d+)(?![0-9a-zA-Z])')
 FOLDERS = ('data/', 'src/', 'tests/', 'tools/')
-SUFFIXES = ('.json', '.jsonl', '.tsv', '.gd', '.py', '.txt', '.cfg', '.tres', '.tscn')   # (.tsv, .jsonl: the place-apply tables and the cloud
-# readings, missed by the rekey of 2026-11-25: their keys no longer met the accept list's)
+SUFFIXES = ('.json', '.jsonl', '.tsv', '.gd', '.py', '.txt', '.cfg', '.tres', '.tscn')
+GZ_SUFFIXES = ('.json.gz', '.jsonl.gz')
+STATE = 'data/world/rekey_state.json'
 
 
 def same_rooms(old_mm, new_mm):
@@ -49,7 +45,7 @@ def same_rooms(old_mm, new_mm):
     return differ
 
 
-def key_changes(old_mm, old_hash, new_mm, new_hash):
+def key_changes(old_mm, new_mm):
     """{old key: new key} for every room whose portable key changes between the exports."""
     old_keys, new_keys = keys.overlay_keys(old_mm), keys.overlay_keys(new_mm)
     return {old_keys[i]: new_keys[i] for i in old_keys if old_keys[i] != new_keys[i]}
@@ -74,11 +70,6 @@ def tracked_files(root):
     return [n for n in names if n.startswith(FOLDERS) and (n.endswith(SUFFIXES) or n.endswith(GZ_SUFFIXES))]
 
 
-# Gzipped text stores keyed by room (the room readings data/world/readings/<area>.jsonl.gz, their sides, readings_land.json.gz):
-# read and written through gzip, written back with no name and mtime 0 so a rewrite is byte-stable.
-GZ_SUFFIXES = ('.json.gz', '.jsonl.gz')
-
-
 def read_text(path):
     if path.endswith(GZ_SUFFIXES):
         with gzip.open(path, 'rt', encoding='utf-8') as handle:
@@ -97,23 +88,23 @@ def write_text(path, text):
         handle.write(text)
 
 
-# The record of a finished rekey: the new export's sha256. A table can map a key onto another key of the table (a server id that
-# moved to another room: a swap), so a second pass over rekeyed files would swap them back; the record makes a second run with the
-# same export write nothing. A merge that brings lines under the old keys is rekeyed again with --again (FEAT, 2026-11-26: the
-# 2026-11-25 intake rewrote 22 files twice).
-STATE = 'data/world/rekey_state.json'
-
-
-def rekey_tree(root, table, new_hash, write, again=False, report=None):
+def rekey_tree(root, table, write, again=False, report=None):
     """Rewrite (or, without `write`, count) the keys of `table` in the tracked files under `root`: (counts, files written).
-    (None, []) when the record says this export is done and `again` is not given: nothing is read or written."""
+    Return (None, []) when the same transition was already applied and `again` is false."""
+    if not table:
+        return collections.Counter(), []
     state = os.path.join(root, STATE)
     if write and not again and os.path.exists(state):
-        with open(state, encoding='utf-8') as handle:
-            if json.load(handle).get('new_sha256') == new_hash:
-                return None, []
+        record = paths.read_json(state)
+        if not isinstance(record.get('changes'), dict):
+            raise SystemExit(f'map_rekey: {STATE} does not record the last key changes. '
+                             'Verify that the files still use the old keys before using --again.')
+        if record['changes'] == table:
+            return None, []
     total, written = collections.Counter(), []
     for name in tracked_files(root):
+        if name == STATE:
+            continue
         path = os.path.join(root, name)
         try:
             text = read_text(path)
@@ -130,9 +121,7 @@ def rekey_tree(root, table, new_hash, write, again=False, report=None):
             written.append(name)
     if write:
         os.makedirs(os.path.dirname(state), exist_ok=True)
-        with open(state, 'w', encoding='utf-8', newline='') as handle:
-            json.dump({'new_sha256': new_hash}, handle)
-            handle.write('\n')
+        paths.write_json(state, {'changes': table}, sort_keys=True)
     return total, written
 
 
@@ -141,7 +130,7 @@ def main(argv=None):
     ap.add_argument('--old', required=True, help='the export the files are keyed for (the current map)')
     ap.add_argument('--new', required=True, help='the new export of the same map')
     ap.add_argument('--write', action='store_true', help='rewrite the files (default: report only)')
-    ap.add_argument('--again', action='store_true', help='rewrite even where this export is already recorded as done')
+    ap.add_argument('--again', action='store_true', help='rewrite even where these key changes are already recorded as done')
     ap.add_argument('--root', default=ROOT)
     a = ap.parse_args(argv)
     from bake.inputs.pandora_survey import load_mmapper
@@ -150,13 +139,12 @@ def main(argv=None):
     if differ:
         print(f'map_rekey: the exports differ in {len(differ)} rooms (first ids {differ[:10]}); refused', file=sys.stderr)
         return 1
-    table = key_changes(old_mm, keys.file_hash(a.old, 'sha256'), new_mm, keys.file_hash(a.new, 'sha256'))
+    table = key_changes(old_mm, new_mm)
     kinds = collections.Counter((o.split(':')[0], n.split(':')[0]) for o, n in table.items())
     print(f'rooms whose key changes: {len(table)} ' + ', '.join(f'{o}->{n} {c}' for (o, n), c in sorted(kinds.items())))
-    new_hash = keys.file_hash(a.new, 'sha256')
-    total, written = rekey_tree(a.root, table, new_hash, a.write, a.again, report=lambda line: print(line))
+    total, _ = rekey_tree(a.root, table, a.write, a.again, report=print)
     if total is None:
-        print(f'map_rekey: already rekeyed for this export ({new_hash[:12]}, {STATE}); 0 files written '
+        print(f'map_rekey: these key changes are already recorded in {STATE}; 0 files written '
               '(--again rewrites anyway, for lines a merge brought in under the old keys)')
         return 0
     verb = 'rewritten' if a.write else 'to rewrite (--write)'

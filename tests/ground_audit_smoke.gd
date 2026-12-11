@@ -231,7 +231,7 @@ func run() -> void:
 		Audit.land_curtain(app, audit)
 	if "d" in checks: # only with --all, --strict or --checks
 		audit.note("d", "The land's `base` and `detail` uniforms are never set from code: world_terrain.gdshader's defaults " +
-			"(-0.3, 1.0) stand, and LandHeight's own defaults (-ReliefMaths.LAND_UNDER, 1.0) agree by number only; " +
+			"(-0.3, 1.0) stand, and LandHeight's own defaults (-SurfaceRank.LAND_UNDER, 1.0) agree by number only; " +
 			"Walker.land_height() reads the material's value and falls back to LandHeight's when the material has none.")
 	if "g" in checks:
 		var g_started: int = Time.get_ticks_msec()

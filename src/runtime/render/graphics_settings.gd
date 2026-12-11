@@ -33,6 +33,7 @@ const TREE_SHADOWS_KEY: String = "tree_shadows"
 ## primitives on Full). The user, 2026-12-05: "In game make it a setting? For tests - sure": Laptop and Balanced 2, Full 4
 ## (its look as before), and the perf tours run with 2. MapLighting.lay_cascades() is the one writer of the sun's split.
 const CASCADES_KEY: String = "shadow_cascades"
+const CACHE_MAX_KEY: String = "memory/cache_max_mb"
 const CASCADE_CHOICES: Array[int] = [2, 4]
 const CASCADES_DEFAULT: int = 4
 const DIM_KEY: String = "dim_unused"
@@ -174,22 +175,17 @@ const SIZES: Array[Vector2i] = [Vector2i(3840, 2160), Vector2i(2560, 1600), Vect
 ## The project's own window (project.godot), where the screen is unknown (headless).
 const PROJECT_SIZE := Vector2i(1280, 800)
 
-# --- The presets -----------------------------------------------------------------------------------------------------
-
-## Each sets its rows (water reflections among them): render scale (one of RendererChoice.SCALE_CHOICES, the picker's
-## rows: FIX.591), frame cap (0 none), the sun's shadow, small-prop detail, trees (the models' level: light or full) and
-## tree shadows.
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "warm_up": "off",
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
-		"barrier": "light"},
+		"barrier": "light", "cache_max": 2048},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
+		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "cache_max": 3072},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2},
+		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
+		"fine": true, "water": "high", "clouds": "volumetric", "cascades": 4, "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]
@@ -215,7 +211,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
 	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
-	FULL_TEXTURES_KEY]
+	FULL_TEXTURES_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
 	RendererChoice._forget_keys(path, [[SECTION, key]])
@@ -652,12 +648,12 @@ static func apply_window(window: Window, word: String, size: Vector2i = Vector2i
 		window.size = size
 		window.move_to_center()
 
-# --- The presets -----------------------------------------------------------------------------------------------------
+static func cache_max_in(path: String = CFG) -> Variant:
+	return stored(CACHE_MAX_KEY, "", path)
 
-## The rows a preset sets, as they stand in the file at `path` (sky clouds "" where none was chosen, as land detail): the
-## render scale (1.0 where none is stored), the frame cap (0 where none), the sun's shadow, small-prop detail, trees ("full"
-## where none), tree shadows, land detail, water reflections, shadow cascades
-## ("" where none was chosen: a file of before 2026-10-23, which still reads as its preset).
+static func write_cache_max(megabytes: int, path: String = CFG) -> bool:
+	return megabytes >= 0 and store(CACHE_MAX_KEY, megabytes, path)
+
 static func preset_rows(path: String = CFG) -> Dictionary:
 	var scale: float = RendererChoice.scale_in(path)
 	var trees: String = tree_kit_in(path)
@@ -669,9 +665,8 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
 		"warm_up": warm_up_in(path), "model_textures": model_textures_in(path),
 		"character_textures": character_textures_in(path), "full_textures": full_textures_in(path),
-		"land_light": land_light_in(path), "barrier": barrier_detail_in(path)}
+		"land_light": land_light_in(path), "barrier": barrier_detail_in(path), "cache_max": cache_max_in(path)}
 
-## The preset `rows` (preset_rows()) match, "custom" where none.
 static func preset_of(rows: Dictionary) -> String:
 	for name: String in PRESETS:
 		var preset: Dictionary = PRESETS[name]
@@ -683,13 +678,11 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("water", "")) in ["", preset["water"]] \
 				and str(rows.get("clouds", "")) in ["", preset["clouds"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
+				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
 				and PRESET_START_ROWS.all(func(row: String) -> bool: return not preset.has(row) or rows.get(row) == preset[row]):
 			return name
 	return "custom"
 
-## Writes the preset `name`'s rows (water and sky clouds among them) to the file at `path`. Whether all hold. Applying what
-## applies at once
-## (the viewport's scale, the cap, the sun) is the caller's.
 static func store_preset(name: String, path: String = CFG) -> bool:
 	if not PRESETS.has(name):
 		return false
@@ -704,6 +697,7 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_sky_clouds(str(preset["clouds"]), path) and held
 	held = write_water(str(preset["water"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
+	held = write_cache_max(int(preset["cache_max"]), path) and held
 	if preset.has("warm_up"):
 		held = write_warm_up(str(preset["warm_up"]), path) and held
 		held = write_model_textures(str(preset["model_textures"]), path) and held

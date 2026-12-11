@@ -45,6 +45,12 @@ class CoverBinReaders(unittest.TestCase):
                  if path.startswith("src/runtime/world/") and path.endswith(".gd") and re.search(ported, text)]
         self.assertEqual(found, [])
 
+    def test_no_gdscript_wanders_or_grains_the_edge_as_the_shader_does(self):
+        shaders = r"\b(WARP_TABLE|EDGE_GRAIN_AMP|EDGE_GRAIN_SCALE)\b"
+        found = [path for path, text in sources()
+                 if path.endswith(".gd") and path not in TEXEL_LAYOUT and re.search(shaders, text)]
+        self.assertEqual(found, [])
+
     def test_the_named_readers_exist(self):
         for path in COVER_BIN_READERS | TEXEL_LAYOUT:
             self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path)
