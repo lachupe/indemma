@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — Houses, towers, gates and cave entrances around you load and appear first when the map draws, in their real models instead of boxes
+
+## 2026-12-11 — Selecting a character now brings up its info at once, and the info dialog is wider with the creature's facts as a table and ratings as tiles.
+
 ## 2026-12-11 — Seven map tests check the baked world the game draws instead of an unbaked copy.
 
 ## 2026-12-11 — A death, a lost or gained level and lost experience now show in the notices at the lower right, with the time in their tooltip.
@@ -293,7 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — After a start that crashed, the game now comes up on safer graphics settings the next time, one step at a time, and says so.
 
 ## 2026-12-08 — The game starts on the lowest settings on an AMD Radeon Pro 5300M Mac, and a Minimum preset joins Game > Graphics.
-
-## 2026-12-08 — An edit to a room's hand readings that does not change any height, such as a floor material, no longer makes the bake solve every region's room heights again.
-
-## 2026-12-08 — FIX.987: the dry run on main's world (10 ledges drawn again, every ground ladder on the land) recorded

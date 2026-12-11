@@ -62,6 +62,21 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
 
+static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
+	var files := PackedStringArray()
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty() or str(record.get("display", "portal")) == "miniature":
+		return files
+	var way: Dictionary = map.layout.front_way(id)
+	var front: Dictionary = BuildingFront.of(map, way)
+	var wanted: Array[String] = [PortalIcon.named_model(record), str(record.get("stairwell_model", "")),
+		NatureKit.path_of(str(front.get("model", ""))), NatureKit.path_of(str(front.get("gate", ""))),
+		NatureKit.path_of(BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, way)))]
+	for path: String in wanted:
+		if path.begins_with("res://") and not path in files and ResourceLoader.exists(path):
+			files.append(path)
+	return files
+
 func outside_room() -> String:
 	return str(entry.get("room", ""))
 
