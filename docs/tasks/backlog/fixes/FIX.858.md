@@ -1,7 +1,7 @@
 ---
 id: "FIX.858"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -66,3 +66,7 @@ Validation: none
 Next action: after the doors package lands, design how an opening's slope stops at a plateless room's core (a held edge or a fade
 off the core) and prove it by the replay above.
 Blockers / unverified: the 5 plateless rooms past the 20 listed.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

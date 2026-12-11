@@ -1,7 +1,7 @@
 ---
 id: "FIX.727"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -39,3 +39,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: an eye-level, lit view of 17396 east and 9083 north: does each door stand in a wall course or a doorway piece; and tools/entrance_report.py no longer listing them
 
 Pictures:
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 17396, 9083.

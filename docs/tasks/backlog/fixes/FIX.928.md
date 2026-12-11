@@ -1,7 +1,7 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: after FIX.925 (one exit predicate), the door rule beside it; starts after Cities' doorfit lands (same edge files)
 Blockers / unverified: none
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 6919.

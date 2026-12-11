@@ -1,7 +1,7 @@
 ---
 id: "FIX.929"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,7 @@ Implemented: the fronts on the frames rows, the word `none` for the way-out ones
 Validation: tests/test_wayin_drawn.py 9 passed; gate pending.
 Next action: gate wide6/caves, hand over; acceptance after the bake: 7268 N and two others from the list.
 Blockers / unverified: the game side is unchanged (CaveMouth already draws NONE for the word); not seen in a picture yet.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 7268.

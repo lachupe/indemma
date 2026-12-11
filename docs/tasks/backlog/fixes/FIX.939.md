@@ -1,7 +1,7 @@
 ---
 id: "FIX.939"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: nothing yet (filed).
 Validation: none.
 Next action: read why 107350's plate does not hold the opening at its spot (the plate's rectangle against the opening's outline).
 Blockers / unverified: none.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 107350.

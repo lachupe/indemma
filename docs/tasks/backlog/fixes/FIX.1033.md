@@ -1,7 +1,7 @@
 ---
 id: "FIX.1033"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ Implemented: all three faults, unbaked
 Validation: tests.test_leaf_seat made rows green; its world line and tests.test_door_fit red until the bake
 Next action: the bake; then tests.test_door_fit (at or under 6), tests.test_leaf_seat, tests.test_way_sides_carried
 Blockers / unverified: no bake; that an opening "open" to the top draws well under a field gate was not looked at; two of the seven kept gates were the kit's arched leaf before 12-09 (112791 east, 17709 south) and are timber gates by another change of that day, not followed
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

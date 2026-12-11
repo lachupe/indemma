@@ -1,11 +1,11 @@
 ---
 id: "FIX.654"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Cave systems research (FEAT.212 cave shell)"
+owner: "unassigned"
 ---
 
 # FIX.654 — The cave shell's rock runs through built rooms of the same place
@@ -31,3 +31,7 @@ Fixed by Cave on fix/shell-built-overlap 0762c2c92 (gate passed): three causes i
 ## Handoff / resume
 
 Coordinator lands s1125u after s1125t, then pictures and the verdict.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

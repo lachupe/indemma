@@ -1,7 +1,7 @@
 ---
 id: "FIX.668"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -78,3 +78,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/houses-a3 gone (2026-12-01); ba
 Note 2026-12-10 (fix/terrain-under-models, FIX.998): under a house model whose rooms are plates (a miniature with a cellar, not
 on the land), the land is now drawn while the body is outside (it was cut and nothing drew); the pad rule here (house_floor) is
 unchanged.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.

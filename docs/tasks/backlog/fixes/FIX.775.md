@@ -1,7 +1,7 @@
 ---
 id: "FIX.775"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,7 @@ Blockers / unverified: how many one-sided secrets stand in kit walls on the ship
   (GEM_HELD), which the client counts as the bake's (held, not CLIENT_HELD). tests/test_socket_bed.py
   test_a_gems_closed_side_is_held_by_the_gem (fails without the change). After the package bake: side_one_drawer
   green, and doors_census and the closers census unchanged or explained.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, /home/db/mume/storage/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
