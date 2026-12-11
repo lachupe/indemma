@@ -144,7 +144,7 @@ touches). Rules for a bake package: hand over "PLEASE LAND branch @ SHA" after q
 say NEEDS BAKE and which steps; one package, one bake; a map change carries its readings refresh and facts rows; new modules are listed
 in `bake/folders.json`; on a first failure the coordinator lands by hand and the tool is fixed after. Open tool faults (Bake
 reshaping): sync_checkout fails on a map-changing branch before its bake; land.sh under package_locks.sh deadlocks without
-GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered.
+GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered; land.sh gates before it checks that a resume of the kept bake is acceptable, so a refused resume wastes a gate (check the resume first).
 
 ## 9. Open tickets of the track (sorted 2026-12-10)
 
