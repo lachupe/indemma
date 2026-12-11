@@ -6,9 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "fix/1042-codex"
-stage_note: "Smoke changes in the worktree. Waiting for the map smoke and gate."
 ---
 
 # FIX.1042 — way_placement_smoke red on main: a stale stacked-pair check and default ways in the south half
@@ -81,10 +80,9 @@ plate exercises the preference for a clear south opening, and a wider plate prov
 
 The baked-data audit reproduced the original two failures and found no north candidate meeting the clearance requirement
 for any of the 29 default down ends in the south half. The Python way-record, column, support, cave-shell, census and
-ownership tests passed, as did GDScript lint against its baseline. Godot verification remains pending. With the same
-map seed and baked world as the failing run, run the parked smoke by name. It should pass both the synthetic plate
-checks and the map's north-slot assertion.
+ownership tests passed, as did GDScript lint against its baseline.
 
-```sh
-MUME_WORLD_FINE="$BAKE_DIR" ./run.sh --headless --script tests/way_placement_smoke.gd -- --map="$MAP_SEED"
-```
+Round two is committed (318e30c4a8) and merged with main. On the test machine the named smoke passed with the stored
+world: the north-slot assertion is empty, and 29 plate-fitted south downs (111350 and 6056 among them) print as the
+warning, each with no clear north opening on its plate. No bake: the change is the smoke's measure and an extracted
+`WayRules.opening_search_radius()` with the same arithmetic.
