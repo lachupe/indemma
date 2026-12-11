@@ -205,6 +205,12 @@ class BodyContext extends RefCounted:
 	var host_set_came_from: Callable
 	var host_set_underfoot_rock: Callable
 
+	func bind_ports(room_port: Callable, facing_port: Callable, came_from_port: Callable = Callable(), player_spot_port: Callable = Callable()) -> void:
+		_room = room_port
+		_facing = facing_port
+		_came_from = came_from_port
+		_player_spot = player_spot_port
+
 	func room() -> String:
 		return _room.call()
 
