@@ -86,7 +86,14 @@ class OnePlacer(unittest.TestCase):
                   "clear_of_rooms": "bake/ways/room_clear.py", "shell_placed": "bake/ways/shell_ways.py", "moved_against": "bake/ways/way_lean.py",
                   "stand_free": "bake/ways/way_lean.py", "wall_depths": "bake/ways/wall_depths.py", "placed_own": "bake/ways/placed_ways.py",
                   "one_drawer": "bake/ways/placed_ways.py", "drawer_rank": "bake/ways/placed_ways.py", "column_under": "bake/ways/way_columns.py",
-                  "lean": "bake/ways/way_lean.py"}
+                  "lean": "bake/ways/way_lean.py", "ledge_course": "bake/ways/ledge_course.py",
+                  "zigzag": "bake/ways/ledge_course.py", "land_stages": "bake/ways/ground_between.py",
+                  "model_ends": "bake/ways/ground_ends.py", "deck_ladder": "bake/ways/deck_ends.py",
+                  "beside_ends": "bake/ways/deck_ends.py", "bank_side": "bake/ways/deck_ends.py", "deck_mode": "bake/ways/deck_ends.py",
+                  "passage_open": "bake/ways/ground_passage.py", "passage_landing": "bake/ways/ground_passage.py",
+                  "anchor_for": "bake/ways/ground_anchor.py", "ground_support": "bake/ways/ground_anchor.py",
+                  "ground_route": "bake/ways/ground_anchor.py", "climb_at_side": "bake/ways/ground_placed.py",
+                  "pair_words": "bake/ways/ground_placed.py", "fall_aside": "bake/ways/ground_placed.py"}
         for name, owner in owners.items():
             defined = hits("bake", ".py", re.compile(r"\bdef %s\b" % name))
             self.assertEqual([hit.split(":")[0] for hit in defined], [owner], name)

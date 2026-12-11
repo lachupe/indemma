@@ -4,6 +4,7 @@ import math
 import os
 
 from bake.layout import baked_layout
+from bake.layout.layout_rows import f32
 from bake.shared import grid, plate_rim
 
 WORLD = ""
@@ -70,6 +71,22 @@ class Land:
                 held["|".join(rooms)] = [tuple(float(n) for n in point) for point in entry.get("course") or []]
             return held
         return self._once("ledges", courses)
+
+    @property
+    def ledges_shipped(self):
+        return os.path.exists(os.path.join(self.folder, "ledges.json"))
+
+    @property
+    def water_levels(self):
+        def levels():
+            reaches = self._json("water.json", {}).get("reaches") or []
+            held = [NAN] * (len(reaches) + 1)
+            for reach in reaches:
+                index = int(reach.get("id", 0))
+                if 0 <= index < len(held):
+                    held[index] = f32(float(reach.get("level", 0.0)))
+            return held
+        return self._once("levels", levels)
 
     def at(self, x, z):
         from bake.shared import land_samples
@@ -175,6 +192,9 @@ class LandLayout:
     def parent_of(self, frame):
         return str(self.space(frame).get("parent", WORLD))
 
+    def portals_from(self, rid):
+        return self._part("doors", "portals_from").get(rid) or []
+
     def front_way(self, space):
         return self._part("doors", "front_ways").get(space) or {}
 
@@ -245,6 +265,13 @@ class LandLayout:
 
     def reach_of(self, rid):
         return self.land.water_rooms.get(rid, 0)
+
+    def reach_level(self, rid):
+        reach, levels = self.reach_of(rid), self.land.water_levels
+        return levels[reach] if 0 < reach < len(levels) else NAN
+
+    def has_land(self):
+        return self.land is not None
 
     def plate(self, rid):
         return self.land.plates.get(rid)

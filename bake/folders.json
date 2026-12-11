@@ -677,7 +677,19 @@
     "bake.ways.way_encode",
     "bake.ways.way_export",
     "bake.ways.way_records",
-    "bake.ways.well_ways"
+    "bake.ways.well_ways",
+    "bake.ways.deck_ends",
+    "bake.ways.ground_anchor",
+    "bake.ways.ground_between",
+    "bake.ways.ground_ends",
+    "bake.ways.ground_faces",
+    "bake.ways.ground_look",
+    "bake.ways.ground_passage",
+    "bake.ways.ground_piece",
+    "bake.ways.ground_placed",
+    "bake.ways.ground_plan",
+    "bake.ways.ledge_course",
+    "bake.ways.vec32"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
