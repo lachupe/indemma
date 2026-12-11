@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.572"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -108,3 +108,9 @@ Room 12856, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.57
 Verdict: retake. Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.
 
 Missing view: Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.)

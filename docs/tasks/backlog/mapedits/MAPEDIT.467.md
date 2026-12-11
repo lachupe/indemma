@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.467"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,9 @@ Room 95760, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.46
 Verdict: retake. Player marker not visible; bridge is opaque from above. Need a low side or under-bridge view to show the room is below the deck.
 
 Missing view: Player marker not visible; bridge is opaque from above. Need a low side or under-bridge view to show the room is below the deck.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Player marker not visible; bridge is opaque from above. Need a low side or under-bridge view to show the room is below the deck.)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.469"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,9 @@ Room 99350, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.46
 Verdict: retake. Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.
 
 Missing view: Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.)

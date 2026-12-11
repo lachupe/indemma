@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.901"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01)
 Room 12972, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.901/12972-play-north.png (one orbit view, laptop).
 
 Verdict: fail. North boundary is still a low rail fence with a small wooden gate; no tall (2m) iron gate and the fence is not 1m high or thicker.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: fail (North boundary is still a low rail fence with a small wooden gate; no tall (2m) iron gate and the fence is not 1m high or thicker.)

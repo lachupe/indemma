@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.468"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,9 @@ Room 12365, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.46
 Verdict: retake. River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.
 
 Missing view: River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.)

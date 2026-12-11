@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.535"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,9 @@ Room 12892, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.53
 Verdict: retake. Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.
 
 Missing view: Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.)

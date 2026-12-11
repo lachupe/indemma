@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.531"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -106,3 +106,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 Room 12340, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.531/12340-play-north.png (one orbit view, laptop).
 
 Verdict: pass. Walled sluice room stands isolated in empty space with exit icons: reads as an instance (dark but clear).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: pass (Walled sluice room stands isolated in empty space with exit icons: reads as an instance (dark but clear).)

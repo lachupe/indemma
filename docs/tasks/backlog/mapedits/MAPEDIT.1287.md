@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1287"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -110,3 +110,9 @@ Room 13414, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.12
 Verdict: retake. Dark; one instance and placement beside room 1 and the 1d block cannot be judged. Need an overview of the block.
 
 Missing view: Dark; one instance and placement beside room 1 and the 1d block cannot be judged. Need an overview of the block.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Dark; one instance and placement beside room 1 and the 1d block cannot be judged. Need an overview of the block.)

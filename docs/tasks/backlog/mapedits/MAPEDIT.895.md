@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.895"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -111,3 +111,9 @@ Room 12495, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.89
 Verdict: retake. Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.
 
 Missing view: Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.)

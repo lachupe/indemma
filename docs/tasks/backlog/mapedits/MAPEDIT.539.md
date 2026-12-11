@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.539"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -107,3 +107,9 @@ Room 12640, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.53
 Verdict: retake. Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.
 
 Missing view: Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.)

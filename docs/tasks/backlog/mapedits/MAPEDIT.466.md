@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.466"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,9 @@ Room 95762, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.46
 Verdict: retake. Marker sits under the bridge edge from above, but the bridge deck hides it. Need a view from below/side showing the room under the span.
 
 Missing view: Marker sits under the bridge edge from above, but the bridge deck hides it. Need a view from below/side showing the room under the span.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Marker sits under the bridge edge from above, but the bridge deck hides it. Need a view from below/side showing the room under the span.)
