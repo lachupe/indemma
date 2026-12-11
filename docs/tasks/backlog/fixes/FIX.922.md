@@ -1,14 +1,16 @@
 ---
 id: "FIX.922"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "geometry/presentation"
 renamed_from: []
-owner: "bug-fixes"
-stage: "gate"
+owner: "unassigned"
+landed: "28abd2da31b8 2026-12-11"
+stage: "shots"
 branch: "fix/922-door-fit-zero"
-stage_note: "ceiling to 0; the Cloak Room after the bake"
+stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)"
+prove_by: "doors_smoke,doorway_openings_smoke,edge_kinds_smoke,scripts_compile_smoke,test_city_ring.py,test_door_fit.py,test_fact_owners.py,test_side_kits.py,way_kit_smoke,way_sides_smoke"
 ---
 
 # FIX.922 — A door leaf and its opening come from two deciders and do not fit
