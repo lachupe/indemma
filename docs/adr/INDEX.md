@@ -237,6 +237,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0145 — A secret gate its room's words describe openly is drawn before it is found; the way opens only after](0145-an-openly-described-secret-gate-shows-before-it-is-found.md) · accepted · doors, secrets, discovery
 - [0297 — With Discovery off a door is drawn as it is, a secret one too; the cover is Discovery's](0297-with-discovery-off-a-door-is-drawn-as-it-is-a-secret-one-too-the-cover.md) · accepted · doors, secrets, discovery
+- [0331 — A side piece's model variant is a column the bake decides; the game only draws it](0331-a-side-piece-s-model-variant-is-a-column-the-bake-decides.md) · accepted · sides, bake, props, variety
+- [0327 — An unfound secret way down shows nothing in Discovery mode](0327-an-unfound-secret-way-down-shows-nothing-in-discovery-mode.md) · accepted · doors, secrets, discovery, ways
 - [0146 — A house's socket is the land levelled under the model, in the land's own surface](0146-a-house-socket-is-the-land-levelled-under-the-model.md) · accepted · houses, models
 - [0147 — The ruins west of Fornost are an instance with the Old Castle inside; ruined Numenorean walls everywhere](0147-western-fornost-ruins-are-an-instance-of-ruined-numenorean-walls.md) · accepted · instances, miniatures, spaces, walls, culture, entrances
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
@@ -352,7 +354,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328, 0331
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -371,11 +373,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **deathtraps**: 0013, 0081, 0142
 - **dial**: 0068, 0069
 - **directions**: 0014, 0098
-- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297
+- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297, 0327
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -433,7 +435,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
 - **profile**: 0307, 0309, 0319
 - **project**: 0192
-- **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318
+- **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
@@ -446,12 +448,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **roofs**: 0174, 0259
 - **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329
 - **scale**: 0069, 0089, 0091, 0157
-- **secrets**: 0039, 0145, 0297
+- **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
 - **sessions**: 0306
 - **settings**: 0301
 - **shaders**: 0293, 0312
-- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311
+- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
@@ -471,8 +473,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tools**: 0220
 - **tripo**: 0112
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319
+- **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247, 0287
+- **ways**: 0185, 0228, 0247, 0287, 0327

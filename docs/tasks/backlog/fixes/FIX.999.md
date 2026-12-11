@@ -1,7 +1,7 @@
 ---
 id: "FIX.999"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -41,3 +41,7 @@ The question: An unfound secret way down: show nothing, or a readable hint at it
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > It is very mixed. I'd go for not showing anything. In this case, btw, I do not see the exit down at all. Seems like a bug
+
+## Decision 2026-12-11: closed, recorded as ADR 0327
+
+The user's later answer of 2026-12-08 (2309) decides, not the first ("patch"): an unfound secret way down shows nothing in Discovery mode. ADR 0327 records it; no cover is built to be seen. The "no exit down at all" part is a bug of the found / Discovery-off state: FIX.969 and FIX.980 own it. Closed without a new question (trackc-decide-1211).
