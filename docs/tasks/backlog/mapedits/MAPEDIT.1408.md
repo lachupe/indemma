@@ -121,3 +121,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1408.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `none (a doorway rule: a model stands only where it offers a doorway on every exit, ba8abb325c)`
+- Classification: NOT-A-MODEL
+- Place: map room 11898 Wet Path (the Swanfleet), the hut to the north
+- Culture: Men of the marsh (Swanfleet fisher hut, thatch)
+- Tone: wet, worn, humble
+- Existing models checked: ticket evidence: the rule that a house model stands only where it offers a doorway on every exit landed 2026-12-09; 36 houses short before, 1 after
+- Verdict: NOT-A-MODEL: a rule that is landed; confirm in a capture that the hut now has a south door, then close. For the coordinator.
+- Not a model request: no row; the ticket stays as it is.

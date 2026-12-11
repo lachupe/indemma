@@ -84,3 +84,14 @@ Open: the fort has its hand site (instances_hand: ruined Dunedain walled fort, g
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:numenorean-fort-ruined (installed)`
+- Classification: READY
+- Place: map room 5567 Before the Gate (the Old East Road, the Last Bridge fort, ruined to the north)
+- Culture: Dunedain / Numenorean (the Last Bridge fort)
+- Tone: ancient, ruined, river-eroded, grey
+- Existing models checked: request list row building:numenorean-fort-ruined (installed, MAPEDIT.706 named in it)
+- Verdict: READY/FIT: place the installed ruined fort at the hand site; same model as 672 and 683.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

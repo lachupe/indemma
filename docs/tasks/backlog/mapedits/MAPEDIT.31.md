@@ -60,3 +60,16 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 **2026-10-24 audit:** notable-place model ticket (special model, generated door leaves later).
 
 Triage 2026-11-07 (map-edit coordinator): another track's: models FEAT.178.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:statue-prominent-remaining (the pool statue of 37254); columns FIT prop:bm-obsidian-pillar (installed)`
+- Classification: ALREADY-WANTED
+- Place: map rooms 37246-37253 Hall of Lore and 37254 Pool of Kheled-zaram (Moria): black marble columns and the fountain with a statue
+- Culture: dwarven (Khazad-dum, Durin's Mansion)
+- Tone: grand, ancient, polished black marble, sacred
+- Existing models checked: request list rows prop:statue-prominent-remaining (37254 pool statue named), prop:bm-obsidian-pillar (installed, a dwarven obsidian column), prop:fountain-grey-stone-town and -white-carved (installed, town fountains)
+- Verdict: Fountain statue: the statue row has it (MAPEDIT.31 added; split to one thing per statue when picked). Columns: the installed dark dwarven pillar may fit, judge by look; no row.
+- Importance: P3
+
+Waits on model: prop:statue-prominent-remaining

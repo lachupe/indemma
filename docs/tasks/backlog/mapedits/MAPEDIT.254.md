@@ -92,3 +92,16 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:village-entrance-icon`
+- Classification: ALREADY-WANTED
+- Place: map room 110537 Flattened Grasses (the Grey Havens), a village to its south
+- Culture: Men of Eriador (the Grey Havens hinterland village, Mannish)
+- Tone: quiet, rural, muted
+- Existing models checked: request list row building:village-entrance-icon (requested, P2); icon:stoor-village-valley and the houses-1123 hamlets are other cultures; not checked in keep/
+- Verdict: Row exists with MAPEDIT.254 in its ticket cell. Group with 719.
+- Importance: P2
+
+Waits on model: building:village-entrance-icon

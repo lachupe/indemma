@@ -92,3 +92,16 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/batch-mreq-1114
+
+## Model plan (2026-12-11)
+
+- Thing: `building:village-entrance-icon`
+- Classification: ALREADY-WANTED
+- Place: map room 117818 Steep-walled Gully (the Road to Fornost), its west way to the Camp in the Rolling Hills
+- Culture: Men of the North (a village or camp in rolling hills, Mannish)
+- Tone: quiet, rural, muted
+- Existing models checked: request list row building:village-entrance-icon (requested P2, MAPEDIT.719 named in it)
+- Verdict: Row exists. Also needs a code rule so a way from open land is drawn as the site's own icon, not the waymark.
+- Importance: P2
+
+Waits on model: building:village-entrance-icon

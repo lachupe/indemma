@@ -141,3 +141,14 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261117_castle.json; BUT stage_note: verification 2026-11-22: failed, see the record
 - the branch field was: feat/gems-global@02d8a0112
+
+## Model plan (2026-12-11)
+
+- Thing: `building:castle-ruined-broken-road (placed at 15759 north, 13,885 triangles, space:savage-garden)`
+- Classification: READY
+- Place: map room 15759 Before the Gates (the Ancient Broken Road), north
+- Culture: Dunedain / old Arnor-Cardolan castle (ruined, overgrown)
+- Tone: ancient, overgrown, shut, ivy and bushes
+- Existing models checked: request list row building:castle-ruined-broken-road (placed 2026-11-17) and FIX.522 (the two white towers deleted, a gate in a wall now); building:castle-gate-overgrown-plain superseded for this room
+- Verdict: READY/placed: the "nice tower" of this ticket is the whole-castle model already placed; judge the placed look (FIX.797 verification). No new model.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

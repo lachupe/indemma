@@ -96,3 +96,14 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `icon:stoor-village-valley (installed 2026-11-15, 10,909 triangles, piece mapedit_models_stoor_village_valley, unplaced)`
+- Classification: READY
+- Place: map room 5409 Ledge Overlooking a Settlement (the Old East Road), the Stoor village below
+- Culture: hobbit (Stoor hobbits of the Gladden/Anduin river valley, not the Shire)
+- Tone: green, quiet, riverside, homely
+- Existing models checked: request list row icon:stoor-village-valley; assets.py find hobbit: houses_hobbit_* installed; the user on 2026-11-20: "I know we even generated an icon!"
+- Verdict: READY: place the generated icon below 5409; no new model.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
