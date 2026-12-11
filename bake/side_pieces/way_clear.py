@@ -4,6 +4,7 @@ from bake.side_pieces.walk_step import WALK_STEP
 
 WALL_H = 0.5
 CLEAR_H = 0.4
+LEAF_CLEAR_H = 0.0
 CLEAR_WAY = 2.6
 BRIDGE_CLEAR_H = 0.05
 BRIDGE_HALF_W = 6.0
