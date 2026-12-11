@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.713"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/batch-mreq-1114
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+Closed without a question (2026-12-11): ADR 0297 (2026-12-09) already decides it. With Discovery off a door is drawn as it is, a secret one too; the concealment is Discovery's only (ADR 0327 for unfound secret ways down). The north door of 3872 shows by that rule.
