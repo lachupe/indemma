@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.810"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "24b62d8704ad184303d02ad1efcbe15e"
 requested_at: "2026-11-15T00:44:16Z"
+superseded_by: "MAPEDIT.770"
 ---
 
 # MAPEDIT.810 — exit south must be blocked
@@ -94,3 +95,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/place-walls@53d9ad92f
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Superseded 2026-12-11 by MAPEDIT.770
+
+Same room (Hills before a Gate 120584) and same ask as MAPEDIT.770, which the user closed on 2026-12-08 ('it is, so close the ticket'). Closed 2026-12-11 in the MAPEDIT close pass.
