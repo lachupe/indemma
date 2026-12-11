@@ -83,7 +83,7 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 					view.cylinder(Vector3(x, 0.5, z), 0.02, 1.0, hemp)
 		"log", "fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
-			var logs: int = maxi(2, int(round(WayShape.deck_width() / 0.8)))
+			var logs: int = maxi(2, roundi(WayShape.deck_width() / 0.8))
 			var pitch: float = WayShape.deck_width() / logs
 			for i: int in range(logs):
 				var log: MeshInstance3D = view.cylinder(Vector3(0, -0.45, -WayShape.deck_width() / 2 + pitch * (i + 0.5)), 0.45, DECK_LENGTH, shades[i % 2])
