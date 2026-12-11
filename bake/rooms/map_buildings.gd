@@ -227,17 +227,23 @@ func key_of(id: String) -> String:
 
 func joined(room: String) -> Array[String]:
 	var found: Array[String] = []
+	var inside: bool = catalogue.layout.inside_instance(room)
 	for direction: String in catalogue.exits_of(room):
 		for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
-			if not target in found:
+			if not target in found and (not inside or stacked(room, target)):
 				found.append(target)
-	if not catalogue.layout.inside_instance(room):
+	if not inside:
 		return found
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(room, side):
 			if catalogue.rooms.has(str(other)) and not str(other) in found:
 				found.append(str(other))
 	return found
+
+func stacked(room: String, other: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	return layout.rooms.has(other) and layout.space_of(other) == layout.space_of(room) \
+			and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(other))
 
 func housed(id: String) -> bool:
 	if encloses(catalogue, overlay, id):
@@ -294,12 +300,68 @@ func by_height(group: Array[String]) -> Array[Array]:
 	return parts
 
 func register(group: Array[String]) -> void:
-	for part: Array[String] in by_height(group):
-		part.sort_custom(by_id)
-		var own: String = part[0]
-		_buildings[own] = describe(own, part)
-		for room: String in part:
-			_keys[room] = own
+	for whole: Array[String] in by_height(group):
+		for part: Array[String] in one_footprint_per_storey(whole):
+			part.sort_custom(by_id)
+			var own: String = part[0]
+			_buildings[own] = describe(own, part)
+			for room: String in part:
+				_keys[room] = own
+
+func one_footprint_per_storey(part: Array[String]) -> Array[Array]:
+	var layout: MapLayout = catalogue.layout
+	var pieces: Array[Array] = []
+	if not layout.inside_instance(part[0]):
+		pieces.append(part)
+		return pieces
+	var footprints: Array[Array] = storey_footprints(part)
+	var footprint_of: Dictionary[String, int] = {}
+	for i: int in range(footprints.size()):
+		for room: String in footprints[i]:
+			footprint_of[room] = i
+	var taken: Dictionary[int, bool] = {}
+	for first: int in range(footprints.size()):
+		if taken.has(first):
+			continue
+		taken[first] = true
+		var piece: Array[String] = []
+		var storeys: Dictionary[int, bool] = {layout.storey_of(str(footprints[first][0])): true}
+		var queue: Array[int] = [first]
+		while not queue.is_empty():
+			var index: int = queue.pop_front()
+			piece.append_array(footprints[index])
+			for room: String in footprints[index]:
+				for target: String in joined(room):
+					if not footprint_of.has(target) or taken.has(footprint_of[target]) or storeys.has(layout.storey_of(target)):
+						continue
+					taken[footprint_of[target]] = true
+					storeys[layout.storey_of(target)] = true
+					queue.append(footprint_of[target])
+		pieces.append(piece)
+	return pieces
+
+func storey_footprints(part: Array[String]) -> Array[Array]:
+	var layout: MapLayout = catalogue.layout
+	var rooms: Array[String] = part.duplicate()
+	rooms.sort_custom(by_id)
+	var footprints: Array[Array] = []
+	var seen: Dictionary[String, bool] = {}
+	for first: String in rooms:
+		if seen.has(first):
+			continue
+		seen[first] = true
+		var footprint: Array[String] = [first]
+		var queue: Array[String] = [first]
+		while not queue.is_empty():
+			var room: String = queue.pop_back()
+			var rect: Rect2 = layout.rect_of(room).grow(MapLayout.RECT_EPSILON)
+			for other: String in rooms:
+				if not seen.has(other) and layout.storey_of(other) == layout.storey_of(room) and rect.intersects(layout.rect_of(other)):
+					seen[other] = true
+					footprint.append(other)
+					queue.append(other)
+		footprints.append(footprint)
+	return footprints
 
 const RUIN_NAMES: Array[String] = ["ruin", "ruins", "ruined", "roofless"]
 
@@ -409,11 +471,10 @@ func off_streets(group: Array[String]) -> Array:
 		while not queue.is_empty():
 			var room: String = queue.pop_front()
 			building.append(room)
-			for direction: String in catalogue.exits_of(room):
-				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
-					if rooms.has(target) and not seen.has(target):
-						seen[target] = true
-						queue.append(target)
+			for target: String in joined(room):
+				if rooms.has(target) and not seen.has(target):
+					seen[target] = true
+					queue.append(target)
 		result.append(building)
 	return result
 
