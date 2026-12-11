@@ -476,9 +476,8 @@ func clear() -> void:
 func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
-## Whether tiles are still out with a worker (asked, or rebuilt and not yet taken up): the world is not settled (HeadlessWorld.busy()).
 func building() -> bool:
-	return not _asked.is_empty() or not _rebuild.is_empty()
+	return not _asked.is_empty() or not _rebuild.is_empty() or (visible and not waiting().is_empty())
 
 ## Drops the workers' tiles not taken up yet: their results, made from what was shown before, are let go (JobQueue.bump()).
 func forget_asked() -> void:

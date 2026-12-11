@@ -76,6 +76,11 @@
 			"about": "the game's reply to a command (stat, score, eat, inventory): not an effect",
 			"state": "none",
 			"side": "neutral"
+		},
+		"event": {
+			"about": "a moment of the character's own, not an effect: a death, a level gained or lost, experience lost (CharMoments, from MMapper's death event and the level and experience MUME states)",
+			"state": "none",
+			"side": "neutral"
 		}
 	},
 	"rows": [
@@ -228,7 +233,9 @@
 			"class": "need",
 			"phase": "got",
 			"severity": "any",
-			"place": "none", "note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"},
+			"place": "none",
+			"note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"
+		},
 		{
 			"class": "need",
 			"phase": "continuing",
@@ -240,7 +247,9 @@
 			"class": "need",
 			"phase": "lost",
 			"severity": "any",
-			"place": "none", "note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"},
+			"place": "none",
+			"note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"
+		},
 		{
 			"class": "lock",
 			"phase": "got",
@@ -295,6 +304,18 @@
 			"severity": "any",
 			"place": "terminal",
 			"note": "a reply to what the player typed stays in the game text only"
+		},
+		{
+			"class": "event",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "event",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
 		}
 	],
 	"effects": {
@@ -551,6 +572,21 @@
 		},
 		"follower": {
 			"class": "other"
+		},
+		"death": {
+			"class": "event",
+			"critical": [
+				"got"
+			]
+		},
+		"level": {
+			"class": "event",
+			"critical": [
+				"lost"
+			]
+		},
+		"experience": {
+			"class": "event"
 		}
 	}
 }

@@ -353,7 +353,8 @@ func run() -> void:
 			var proposed: Variant = (read.data["rooms"][id] as Dictionary).get("ceiling_rise")
 			if not world.rooms.has(id) or proposed == null:
 				continue
-			var hand: Variant = (by_hand.data["rooms"].get(id, {}) as Dictionary).get("ceiling_rise")
+			var resolved: Variant = visuals.resolve(world, id).get("ceiling_rise")
+			var hand: Variant = resolved if (resolved is float or resolved is int) and not is_equal_approx(float(resolved), float(proposed)) else null
 			var wanted: float = float(hand) if hand != null else float(proposed)
 			# One rise a hall, the highest its rooms say (RoomCeiling.hall_of()).
 			wanted = maxf(wanted, float(RoomCeiling.hall_of(world, visuals, id).get("rise", 0.0)))
@@ -381,7 +382,7 @@ func run() -> void:
 		var unseen_wrong: Array[String] = []
 		for id: String in read.data["rooms"]:
 			if not world.rooms.has(id) or (read.data["rooms"][id] as Dictionary).get("ceiling_unseen") != true \
-					or (by_hand.data["rooms"].get(id, {}) as Dictionary).get("ceiling_rise") != null \
+					or visuals.resolve(world, id).get("ceiling_rise") != null \
 					or RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
 				continue
 			var dark: Dictionary = RoomCeiling.outline_of(world, visuals, id)

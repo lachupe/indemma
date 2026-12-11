@@ -1,3 +1,4 @@
+@abstract
 extends PanelContainer
 
 # What the shop, guild, inn and trophies windows share (docs/current/session-and-protocol.md, "The protocol"):
@@ -47,6 +48,7 @@ var _asking: bool = false
 var foot: HBoxContainer = null
 
 func _init() -> void:
+	HeldNodes.own(self)
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	column.add_theme_constant_override("separation", HudStyle.GAP)

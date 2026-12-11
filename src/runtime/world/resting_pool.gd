@@ -76,6 +76,8 @@ func wake(id: String) -> void:
 	elif roofing.ceilings and view.sky != BakedRooms.OPEN:
 		roofing.ceilings_pending.append(id)
 	woken_count += 1
+	if view.rung == RoomRung.PROPS:
+		window.room_dressed.emit(id)
 
 var woken_count: int = 0
 var waking: Array[String] = []

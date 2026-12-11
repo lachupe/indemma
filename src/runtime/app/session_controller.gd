@@ -61,6 +61,7 @@ var camera_controller: CameraController
 var profiles_controller: ProfilesController
 
 func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
@@ -91,6 +92,8 @@ func release() -> void:
 	profiles_controller = null
 	step_cautions = null
 	ports = null
+	readers = null
+	HeldNodes.release(self)
 
 ## How many have arrived of what MMapper relays and nothing reads yet -- Comm.Channel.Text, by
 ## channel, and Room.Known.* -- as XmlStream.seen counts the markup. See on_channel_text.
@@ -237,6 +240,7 @@ func setup_link() -> void:
 	ports.ui.add_node(avatar_state)
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
+	hud.notices.follow_moments(readers.char_moments)
 	# The client's own reads go through one helper (QuietRead): only while this client drives and no trade runs, as
 	# MMapper's quiet command where it has one (the reply hidden, its pager answered), else typed and never echoed.
 	# It hears the session's state ahead of those who ask through it.

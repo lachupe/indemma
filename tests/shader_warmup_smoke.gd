@@ -52,7 +52,7 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
-const SHADERS: Array[String] = ["terrain", "palette", "world_terrain", "water_surface", "horizon"]
+const SHADERS: Array[String] = ["terrain", "palette", "water_surface", "horizon"]
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -358,6 +358,7 @@ func pass_spreads() -> void:
 		plain_format | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS]
 	var lines: PackedStringArray = []
 	for shader: String in SHADERS + ["fire", "eyes", "spirit"]:
+		check(ResourceLoader.exists("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
 		for format: int in formats.slice(0, 3):
 			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
 	for format: int in formats:

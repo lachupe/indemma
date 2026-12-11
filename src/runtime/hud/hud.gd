@@ -297,6 +297,7 @@ var windows := WindowPlace.new(self)
 var sheet: SheetHost = null
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "Hud"
 	add_child(windows)
 	base.name = "HudLayer"

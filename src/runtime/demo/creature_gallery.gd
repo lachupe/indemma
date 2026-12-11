@@ -41,6 +41,9 @@ var _label_scale: float = 0.0035
 ## better for judging one on its own.
 var orthographic: bool = false
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func _ready() -> void:
 	lighting.name = "Lighting"
 	add_child(lighting)

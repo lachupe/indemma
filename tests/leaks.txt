@@ -34,10 +34,9 @@ key_hints_smoke 10
 # the game left 9 objects and 4 resources in every run until then, a ring of counted references in SessionController,
 # and a mesh instance for every face with nothing to draw).
 console_lines_smoke 0
-# window_region_smoke makes every window script bare (18 of them, found by their ground) and shows each in two Huds
-# (FIX.451, 2026-11-12): 163 objects stay, TextLines, Images and ImageTextures of the windows' own text and pictures and
-# 21 of their kept parts (measured: making the scripts alone leaves 21, the HUD path nothing); no node of the Hud.
-window_region_smoke 180
+# window_region_smoke makes every window script bare and shows each in two Huds (FIX.451). It left 163 objects until
+# FIX.986: the bare trade_window.gd base, never a window, whose footer nodes were never parented. 0 since.
+window_region_smoke 10
 # window_fit_smoke makes the same bare windows afresh for each of its four Huds (two screens, two room shares; FIX.739,
 # 2026-11-30): 183 objects stay, the same kinds as window_region_smoke, no node of the Hud.
 window_fit_smoke 200
