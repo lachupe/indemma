@@ -1,7 +1,7 @@
 ---
 id: "FIX.1001"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -164,3 +164,7 @@ Blockers / unverified: no map was loaded by any run here; the room-build smoke's
 cottage, a tower, a cave, a hamlet), so kits it does not reach (ships, bridges, smials, waterfalls, the far ground) are
 covered only by the compile check and the static rule. Whether the room-build smoke was red before this branch was not
 measured. Left in the ratchet: the three `known` files above. Part of the goal row "Old GPUs".
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (6b36b691cf 2026-12-09 Merge origin/wide14/client into fix/1001-no-readbacks); not re-verified by picture.

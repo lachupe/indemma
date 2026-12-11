@@ -1,7 +1,7 @@
 ---
 id: "FIX.1049"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: `tools/worktree_remove.py` removes the registered worktree with Git
 Validation: `tests/test_worktree_remove.py` passed (13 tests using temporary repositories and storage). `tests/test_store_paths.py` passed (28 tests).
 Next action: Commit the implementation once the branch's Git index is writable. Run the normal gate after the active bake ends.
 Blockers / unverified: The landing and iGPU flows and the full gate remain unverified.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (d393cfbd14 2026-12-10 One tool removes a worktree and its bake store); not re-verified by picture.

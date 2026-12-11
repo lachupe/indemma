@@ -1,7 +1,7 @@
 ---
 id: "FIX.314"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.314"
@@ -72,3 +72,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Room 97453 Valley Side from a low play camera south of the room looking north: is a closed south line (barrier, bank or edge) clearly drawn near the camera, not faded or dithered?
 
 Pictures:
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (141aade6be 2026-12-10 Records: FIX.314 and MAPEDIT.877 finished by fix/closer-fade); not re-verified by picture.

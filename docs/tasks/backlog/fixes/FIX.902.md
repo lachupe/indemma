@@ -1,7 +1,7 @@
 ---
 id: "FIX.902"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -58,3 +58,7 @@ Pictures:
 - <storage>/verify/shots-1207-arch/FIX.902/17328-play-south.png
 - <storage>/verify/shots-1207-arch/FIX.902/17328-overview.png
 - <storage>/verify/shots-1207-arch/FIX.902/17328-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (5d978f221a 2026-12-04 FIX.902: random exits' fog is MazeMist's, one owner (fact way.random_f); not re-verified by picture.

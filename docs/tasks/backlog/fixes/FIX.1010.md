@@ -1,7 +1,7 @@
 ---
 id: "FIX.1010"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -26,3 +26,7 @@ on the game's frames.
 ## Acceptance
 
 - Music plays without dropouts while shaders compile and while rooms are built in play.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (0aa777e74a 2026-12-09 A worker's pause goes through Threads.pause_usec, which refuses the ma); not re-verified by picture.

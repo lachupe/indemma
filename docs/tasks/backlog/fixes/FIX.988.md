@@ -1,7 +1,7 @@
 ---
 id: "FIX.988"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,7 @@ Updated 2026-12-11 CET by Codex on `fix/988-codex`.
   for all three ticket files. The release publish suite hit a forkserver socket permission error during setup. A direct
   Linux launcher archive check passed for byte equality, the fixed header timestamp, and the extracted payload.
 - The next no-change package still needs the world-pack comparison.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (c40ec2979d 2026-12-11 World files written as gzip carry no time: one writer, bake/shared/gzi); not re-verified by picture.

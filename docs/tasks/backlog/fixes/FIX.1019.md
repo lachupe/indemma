@@ -1,7 +1,7 @@
 ---
 id: "FIX.1019"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -89,3 +89,7 @@ Implemented: mouth faces on the flat dark and clipped at a way's opening (room_c
 Validation: ceilings_smoke solo on the current bake green (4427 checks); upper_storey_town_smoke and place_envelope_smoke green; town_sides_smoke red as on main plus 114395 (FIX.710's class, see Fix)
 Next action: the Coordinator's gate and landing; no bake needed
 Blockers / unverified: the capture rooms not looked at in the game
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (103cc03a87 2026-12-11 Ceilings face every mouth and walls read their storey: ceilings_smoke ); not re-verified by picture.

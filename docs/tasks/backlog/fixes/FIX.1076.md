@@ -1,7 +1,7 @@
 ---
 id: "FIX.1076"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -81,3 +81,7 @@ next quiet moment: no command of another in flight, no fight, ASK_GAP_MS after t
 Next action: land; the user's live look at a drag to the Hand.
 Blockers / unverified: no log of the user's play (the test machine's logs are frame budgets only), so the cause is from
 the code; not tried live. 
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (d290aa14d9 2026-12-11 Inventory: show a move at once, settle it on MUME's reply, put it back); not re-verified by picture.

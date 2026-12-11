@@ -1,7 +1,7 @@
 ---
 id: "FIX.921"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,7 @@ Next action: close as a duplicate of FIX.818 (the user's look online, loot then 
 Blockers / unverified: no live look with a naked character; the picture shows only the room
 
 Evidence: the request was created 2026-12-02T23:50:03Z (00:50 CET), the FIX.818 crash log is 00:53 CET the same night, and FIX.818 landed at 01:29 CET. The freeze (a layout loop that filled the message queue) does not depend on what is worn; "no equ" was the user's guess. MMapper publishes an empty Char.Equipment for "You are using: Nothing." and counts it as the answer to the command, so the refresh equipment, then inventory, does not stall; no empty-list path was found in CharItems, InventoryModel, Inventory or EquipmentDoll.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (ea40ecb9e6 2026-12-10 FIX.921: the report is the FIX.818 freeze; the ticket records the evid); not re-verified by picture.
