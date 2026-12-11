@@ -1456,21 +1456,25 @@ func props_piece(view: MapRoomView, piece: int) -> void:
 			view.phases = null
 	FrameBudget.end(&"room.props")
 
-func renew_stand_ins(node: Node) -> void:
+func renew_stand_ins(node: Node) -> bool:
 	if node is MapRoof:
-		roofing.renew_roof(node as MapRoof)
-	elif node is LocalSpaceRoot:
-		local_spaces.renew_root(node as LocalSpaceRoot)
-	elif node is MapRoomView:
-		var view: MapRoomView = node as MapRoomView
-		if views.get(view.id) == view:
-			_stale[view.id] = true
-			if not view.id in pending:
-				pending.append(view.id)
-		elif resting_pool.resting.get(view.id) == view:
-			retire(view)
-			resting_pool.resting.erase(view.id)
-			reach_preload.replan_ahead()
+		return roofing.renew_roof(node as MapRoof)
+	if node is LocalSpaceRoot:
+		return local_spaces.renew_root(node as LocalSpaceRoot)
+	if not node is MapRoomView:
+		return true
+	var view: MapRoomView = node as MapRoomView
+	if views.get(view.id) == view:
+		_stale[view.id] = true
+		if not view.id in pending:
+			pending.append(view.id)
+		return true
+	if resting_pool.resting.get(view.id) == view:
+		retire(view)
+		resting_pool.resting.erase(view.id)
+		reach_preload.replan_ahead()
+		return true
+	return false
 
 func rebuild_rooms(ids: Array[String]) -> void:
 	resting_pool.soil_near = {}
