@@ -80,6 +80,7 @@
     "res://assets/murals/dwarven-host.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"810c9d85820f5223"],
     "res://assets/murals/early-men-frieze.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"46dc9a26d559d16c"],
     "res://assets/murals/east-temple-alloy-band.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"c89ffb1c03227d2f"],
+    "res://assets/murals/east-temple-bell-window.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"53c8a6e8cdb7215a"],
     "res://assets/murals/east-temple-blue-veins.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"03228492051914b9"],
     "res://assets/murals/east-temple-burial-relief.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"5a86686da5ae8696"],
     "res://assets/murals/forge-relief.tscn": ["panel",[-1.3,0.45,0.04],[2.6,2.6,0.0],"19e65859ba51d054"],
