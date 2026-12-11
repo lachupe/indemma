@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): needs the user: 14720 (Crevice in the Rock) is an instance walled by its own rock on all sides (the crevice is three feet wide, an overhang); the east side reads as that rock wall. Should the east be open rock, a cliff or something else?
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: keep open as is; no direction beyond the request itself yet.
