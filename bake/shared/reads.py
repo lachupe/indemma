@@ -5,8 +5,13 @@ listings of this process and of the processes it forks while recording; touch() 
 gives the reads with their digests, each by the name of the handed path it is, lies under or lies above, unchanged() says whether every
 one still holds the same. A file rewritten after it was read
 fingerprints as REWRITTEN, which nothing equals: a result made from a file this run replaced is never taken as current. A file the run made
-is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, and one absent at the recording's first look and
-there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN.
+is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, one absent at the recording's first look and
+there at a later look or at the end (a child process wrote it), and a folder the run makes (os.mkdir of a path that was absent) with every path
+under it. A file there at the first look that changed stays REWRITTEN. A read made by the runner (bake/folders.json `runner`,
+code_ran.runner_files(): the code that runs, records or stores a step, ADR 0324) is the machinery's, not the computation's: the nearest frame of
+the read that is neither a library's nor this module's says whose it is. A runner function that reads for its caller says so: for_caller()
+(its reads are its caller's, the next frame out decides) or touch() (it names the path). tests/test_runner_reads.py holds every file access of the
+runner to one of the two or to the machinery, by name.
 """
 from __future__ import annotations
 
@@ -62,6 +67,20 @@ class Recording:
         for kind in ("f", "s", "l"):
             self._reads.pop((kind, path), None)
 
+    def made_folder(self, path):
+        """A folder the run is about to make (os.mkdir): absent now, it is the run's own, and so is every path under it."""
+        path = os.path.abspath(os.fsdecode(path))
+        if path not in self.created and _stamp(path) is None:
+            self._seen.add(path)
+            self._made(path)
+
+    def own(self, path):
+        """Whether `path` is the run's own: a file or folder it made, or a path under a folder it made."""
+        made = self.created
+        if not made:
+            return False
+        return path in made or any(parent in made for parent in _parents(path))
+
     def _look(self, path, stamp):
         if path not in self._seen:
             self._seen.add(path)
@@ -78,6 +97,8 @@ class Recording:
         self._take_spool()
         for path in [p for p in self._absent if _stamp(p) is not None]:
             self._made(path)
+        for key in [key for key in self._reads if self.own(key[1])]:
+            del self._reads[key]
         return self._reads
 
     def add(self, kind, path):
@@ -87,6 +108,8 @@ class Recording:
         if (kind, path) in self._reads:
             if path in self._absent:
                 self._look(path, _stamp(path))
+            return
+        if self.own(path):
             return
         stamp = _stamp(path)
         if self._look(path, stamp):
@@ -109,7 +132,7 @@ class Recording:
             self.created.add(path)
         for kind, path, stamp in rows:
             path = os.path.abspath(path)
-            if path not in self.created:
+            if not self.own(path):
                 self._reads.setdefault((kind, path), stamp)
 
     def merge(self, other):
@@ -137,7 +160,7 @@ class Recording:
         for line in data[:end].decode().splitlines():
             kind, stamp, path = line.split("\t", 2)
             held = tuple(int(n) for n in stamp.split(",")) if stamp else None
-            if path in self.created or self._look(path, held):
+            if self.own(path) or self._look(path, held):
                 continue
             self._reads.setdefault((kind, path), held)
 
@@ -224,15 +247,64 @@ def _add(kind, path):
         rec.add(kind, path)
 
 
+_SELF = os.path.realpath(__file__)
+_LIBRARIES = tuple(sorted({os.path.abspath(p) + os.sep for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, os.path.dirname(os.__file__)) if p}))
+_RUNNER = []
+_WHOSE = {}
+_NOBODY, _MACHINERY, _COMPUTATION = 0, 1, 2
+_FOR_CALLER = set()
+
+
+def for_caller(function):
+    """A runner function that reads for its caller (a sum of the files it is handed): its reads are the caller's, the next frame out decides."""
+    _FOR_CALLER.add(function.__code__)
+    return function
+
+
+def _whose(filename):
+    if filename.startswith("<") or filename.startswith(_LIBRARIES):
+        return _NOBODY
+    full = os.path.realpath(filename)
+    if full == _SELF:
+        return _NOBODY
+    return _MACHINERY if _RUNNER and full in _RUNNER[0] else _COMPUTATION
+
+
+def _read(kind, path):
+    """A read by the code running now, unless the runner made it: the nearest frame that is no library's and not this module's decides."""
+    frame = sys._getframe(1)
+    while frame is not None:
+        code = frame.f_code
+        if code in _FOR_CALLER:
+            frame = frame.f_back
+            continue
+        filename = code.co_filename
+        whose = _WHOSE.get(filename)
+        if whose is None:
+            whose = _WHOSE[filename] = _whose(filename)
+        if whose == _MACHINERY:
+            return
+        if whose == _COMPUTATION:
+            break
+        frame = frame.f_back
+    _add(kind, path)
+
+
+def _made_folder(path):
+    for rec in _ACTIVE:
+        rec.made_folder(path)
+
+
 def _wrote(path):
     for rec in _ACTIVE:
         rec.wrote(path)
 
 
-def touch(path):
-    """A read of `path` served from memory (a loader's cache): every recording running now holds it."""
+def touch(path, kind="f"):
+    """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
+    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there."""
     if _ACTIVE:
-        _add("f", path)
+        _add(kind, path)
 
 
 def _audit(event, args):
@@ -249,7 +321,10 @@ def _audit(event, args):
         elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
             _wrote(path)
             return
-        _add("f", path)
+        _read("f", path)
+    elif event == "os.mkdir":
+        if args and args[0] is not None and not isinstance(args[0], int) and (len(args) < 3 or args[2] in (None, -1)):
+            _made_folder(args[0])
     elif event == "os.rename":
         if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
             _wrote(args[1])
@@ -257,18 +332,20 @@ def _audit(event, args):
         path = args[0] if args else "."
         if path is None or isinstance(path, int):
             path = "."
-        _add("l", path)
+        _read("l", path)
 
 
 def _stat(path, *a, **k):
     if _ACTIVE and not isinstance(path, int) and k.get("dir_fd") is None:
-        _add("s", path)
+        _read("s", path)
     return _REAL_STAT(path, *a, **k)
 
 
 def start():
     """A Recording of every read from now until stop() (nested recordings each hold the inner reads too)."""
     if not _HOOKED:
+        from bake.shared import code_ran
+        _RUNNER.append(code_ran.runner_files())
         sys.addaudithook(_audit)
         _HOOKED.append(True)
     rec = Recording()

@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, step_rows  # noqa: E402
+from bake.shared import common, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -188,6 +188,7 @@ def static_code(step, project=PROJECT):
         return ""
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     return key(parts)
 
@@ -198,6 +199,7 @@ def _row_code(row, root, project):
         return python
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     parts["python"] = python
     return key(parts)
@@ -310,6 +312,7 @@ RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
 
+@reads.for_caller
 def outputs_off(folder, outputs):
     """The outputs of manifest.json (name: {sha256}) that a folder does not hold as recorded: "name missing" or "name" for a wrong sum.
     An output kept "bake" (side_kinds.json: not in the store, not committed) is skipped when absent, its sum still checked when present."""
@@ -723,6 +726,7 @@ def code_keys():
     return keys
 
 
+@reads.for_caller
 def stamp_code(project=PROJECT):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
@@ -829,6 +833,7 @@ def gd_code(text):
     return "\n".join(line for line in (line.rstrip() for line in kept.splitlines()) if line)
 
 
+@reads.for_caller
 def file_sha(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -837,6 +842,7 @@ def file_sha(path):
     return digest.hexdigest()
 
 
+@reads.for_caller
 def tree_sums(path):
     """{relative name: sha256} of every file under a folder (or the file itself under "")."""
     if os.path.isfile(path):
