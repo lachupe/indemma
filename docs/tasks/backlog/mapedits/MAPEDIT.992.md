@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.992"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ Looked (main 6ff034652; picture t992-15327.png, heights.json): the cells north o
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: add to acceptance; the user rechecks Mountain Trail 15327 and either sends a screenshot or closes it. No change made to the land.
