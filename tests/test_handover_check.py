@@ -25,7 +25,7 @@ class Handover(unittest.TestCase):
         for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         (self.repo / "bake" / "shared").mkdir(parents=True)
-        for name in ("__init__.py", "shared/__init__.py", "shared/paths.py"):
+        for name in ("__init__.py", "shared/__init__.py", "shared/paths.py", "shared/code_ran.py", "shared/worker_report.py"):
             shutil.copy2(REAL / "bake" / name, self.repo / "bake" / name)
         (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
         (self.repo / "tools/store.sh").chmod(0o755)
