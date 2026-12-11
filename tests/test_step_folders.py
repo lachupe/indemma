@@ -1,7 +1,9 @@
 """One folder a release step (bake/step_folders.py): every step declares what it reads and writes, its command names only its own folder,
 the runner fails a step that writes or reads outside it, a done step is not run again, and a moved work folder still resolves."""
+import ast
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -275,6 +277,69 @@ class Glob(unittest.TestCase):
         steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}
         with mock.patch.object(recipe, "RELEASE_STEPS", steps):
             self.assertEqual(step_folders.links("b"), {"x.bin": "a", "y.bin": "a", "z.json": "a"})
+
+
+def release_output_paths(path):
+    """[line, ...] where the module at `path` names a release output of data/world as a path: a whitespace-free literal ending 'data/world/<name>' or a join of
+    'data/world' (or 'data', 'world') with <name>, <name> in manifest.OUTPUTS."""
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    names = sorted(manifest.OUTPUTS, key=len, reverse=True)
+    pattern = re.compile(r"\S*data/world/(%s)" % "|".join(re.escape(name) for name in names))
+    hits = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and pattern.fullmatch(node.value):
+            hits.add(node.lineno)
+        if isinstance(node, ast.Call):
+            parts = [a.value if isinstance(a, ast.Constant) and isinstance(a.value, str) else None for a in node.args]
+            for at, part in enumerate(parts):
+                if part is None:
+                    continue
+                after = None
+                if part.rstrip("/").endswith("data/world") and at + 1 < len(parts):
+                    after = parts[at + 1]
+                elif part == "world" and at >= 1 and parts[at - 1] is not None and parts[at - 1].rstrip("/").endswith("data") and at + 1 < len(parts):
+                    after = parts[at + 1]
+                if after in manifest.OUTPUTS:
+                    hits.add(node.lineno)
+    return sorted(hits)
+
+
+def python_modules():
+    found = [os.path.join(ROOT, "tools", "world_bake.py")]
+    for folder, _dirs, files in os.walk(os.path.join(ROOT, "bake")):
+        found += [os.path.join(folder, name) for name in files if name.endswith(".py")]
+    return sorted(found)
+
+
+ALLOWLIST = {
+    "bake/cave_shell/rooms.py:716": "load() default edges_path: the last release's edge table when no path is given",
+    "bake/cave_shell/step.py:418": "step 6c falls back to the last release's edges when --edges is absent",
+    "bake/coarse_plan/coarse_bodies.py:866": "coarse_bodies CLI default --edges: a tool, not a release step",
+    "bake/coarse_plan/coarse_bodies.py:867": "coarse_bodies CLI default --heights: a tool, not a release step",
+    "bake/planes/sites.py:326": "planes sites CLI default --edges: a tool",
+    "bake/shared/manifest.py:739": "the quick world's stamp reads the last release's manifest.json",
+    "bake/side_pieces/side_compose.py:1289": "side_compose CLI default --edges: the side stage's tool",
+    "bake/side_pieces/side_compose.py:1290": "side_compose CLI default --heights: the side stage's tool",
+    "bake/side_pieces/side_frames.py:1098": "side_frames CLI default --edges: the side stage's tool",
+    "bake/surface/land_compile.py:33": "land_compile OUT: writes landform_groups.json into data/world, no step reads it from there",
+    "bake/tools/cave_owner_census.py:289": "census tool default edges_path",
+    "bake/tools/masonry_census.py:26": "census tool reads the last release's edge table",
+    "tools/world_bake.py:243": "world_bake --edges default: steps 5 and 7 are handed --edges by the recipe",
+    "tools/world_bake.py:245": "world_bake --people default: steps 5 and 7 are handed --people by the recipe",
+}
+
+
+class NoGuessedReleasePaths(unittest.TestCase):
+    def test_no_module_names_a_release_output_of_data_world_as_a_path(self):
+        hits = {}
+        for path in python_modules():
+            for line in release_output_paths(path):
+                hits["%s:%d" % (os.path.relpath(path, ROOT), line)] = True
+        fresh = sorted(set(hits) - set(ALLOWLIST))
+        self.assertEqual(fresh, [], "a step can fall back to the last release instead of its in/: read the file from in/")
+        stale = sorted(set(ALLOWLIST) - set(hits))
+        self.assertEqual(stale, [], "allowlisted lines that no longer name a release output: delete them from ALLOWLIST")
 
 
 if __name__ == "__main__":
