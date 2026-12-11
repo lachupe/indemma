@@ -33,9 +33,9 @@ Filed 2026-12-05 by hand from the Worker request (not a map edit, so not through
 
 ## Handoff / resume
 
-Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: look at the picture and reproduce
+Updated: 2026-12-11 CET
+Commit: branch fix/920-window-front
+Implemented: DialogStack.front() is the one owner of window stacking (popup layer child order = opening order, same as Escape's order); WindowPlace.take, the sheet, the prompt (raise) and the room details window (now on the popup layer, its own layer 5 deleted) use it; fact row window.front; forbid test for move_to_front and a window layer of its own; tests/window_front_smoke.gd.
+Validation: window_front_smoke, room_window_interaction_smoke, window_escape_smoke, test_hud_window_rules, facts check (see the commit report); no quick_gate (the coordinator gates).
+Next action: coordinator gate and landing
 Blockers / unverified: none
