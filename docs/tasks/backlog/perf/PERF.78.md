@@ -64,5 +64,11 @@ Slice 1 (perf/78-cave-shell, 2026-12-11, PERF.78 worker):
   (`smin()` of a far shape is not exactly the near value in floating point), so it was not done ("with the result unchanged").
   Goblin-town's hidden-way tasks (`secret`) take 20-36 s each under load: one patch each, so they cannot be split further.
 - Found on the way: a rerun of the step on its own folder reads the way records it rewrote, misses 2,020 tasks and writes another
-  file: FIX.p-the-cave-shell-reads-the-way-records-it.
+  file: FIX.1068.
 - Left for the landing: the cold and the warm release bake (the step's line gives read back, baked and the tasks over 30 s).
+
+Slice 2 (perf/78-cave-shell, 2026-12-11, PERF.78 worker): FIX.1068 here, at the Coordinator's word: the shell's way records are made
+again at every run from the given records (taken(), the one reader take_in uses too) and the side stage's kept answers
+(way_walls.json), never read back from the ways.json.gz it rewrites; world_bake hands --ways to the shell. Rule test: the step run twice
+on one folder writes the same bytes and reads every task back (red before: a-dark-tunnel-2's second run baked 12 of 12 again and wrote
+other bytes).

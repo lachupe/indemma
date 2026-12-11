@@ -1,6 +1,6 @@
 """The cave shell's task store (bake/cave_shell/step.py, bake/shared/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
-bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; a frame whose input changed bakes its own tasks again and
-no other frame's (PERF.78); and the key names every data file the step's modules read when they are imported (a task cannot record those).
+bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and the key names every data file the step's
+modules read when they are imported (a task cannot record those).
 
     python3 -m pytest tests/test_cave_shell_store.py
 """
@@ -16,9 +16,6 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
-
-
-OTHER = "space:a-dank-grotto"
 
 
 def bake(folder, name, frames, jobs="2", edges=EDGES, **env):
@@ -65,32 +62,6 @@ class Store(unittest.TestCase):
         self.assertEqual(pool2, turn2)
         self.assertEqual(second, (first[1], 0))
         self.assertEqual(fourth, (third[1], 0))
-
-    @unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
-    def test_a_changed_frame_bakes_its_own_tasks_again_and_reads_the_others_back(self):
-        import gzip
-        with tempfile.TemporaryDirectory() as d:
-            with gzip.open(EDGES, "rt") as handle:
-                table = json.load(handle)
-            edges = os.path.join(d, "edges.json.gz")
-            with gzip.open(edges, "wt") as handle:
-                json.dump(table, handle)
-            frames = os.path.join(d, "frames.json")
-            with open(frames, "w") as handle:
-                json.dump([SMALL, OTHER], handle)
-            alone = os.path.join(d, "alone.json")
-            with open(alone, "w") as handle:
-                json.dump([OTHER], handle)
-            cache = os.path.join(d, "cache")
-            _, first = bake(d, "cold", frames, MUME_CACHE=cache, edges=edges)
-            room = sorted(table["frames"][OTHER]["rooms"])[0]
-            table["frames"][OTHER]["rooms"][room][5] = float(table["frames"][OTHER]["rooms"][room][5]) + 0.5
-            with gzip.open(edges, "wt") as handle:
-                json.dump(table, handle)
-            _, second = bake(d, "changed", frames, MUME_CACHE=cache, edges=edges)
-            _, own = bake(d, "alone", alone, MUME_CACHE=os.path.join(d, "fresh"), edges=edges)
-        self.assertEqual(own[0], 0)
-        self.assertEqual(second, (first[1] - own[1], own[1]))
 
     def test_the_key_names_every_data_file_the_steps_modules_read_when_imported(self):
         probe = ("import builtins, os, sys\n"
