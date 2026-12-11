@@ -66,6 +66,7 @@ var _bound_run: bool = false
 var _bound_about: Dictionary = {}
 
 func _init(explorer_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = explorer_ports
 	audio = AudioCommand.new(explorer_ports)
 	engine.send = send_line

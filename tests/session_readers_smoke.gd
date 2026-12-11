@@ -91,6 +91,7 @@ func forget_checks() -> void:
 	var clock := CountingClock.new()
 	readers.world_clock = clock
 	readers.weather = WeatherState.new()
+	HeldNodes.own(readers)
 	readers.room_chars.listen(link)
 	readers.vitals.listen(link)
 	readers.char_sheet.listen(link)
@@ -135,6 +136,7 @@ func clock_checks() -> void:
 	readers.quiet = QuietRead.new()
 	readers.important_log = ImportantLog.new()
 	readers.actions = ActionModel.new()
+	HeldNodes.own(readers)
 	var clock := SessionClock.frozen_at(100.0, 1760000000.0)
 	readers.use_clock(clock)
 	check(readers.room_chars.clock.call() == 100.0 and readers.group.following.now() == 100.0

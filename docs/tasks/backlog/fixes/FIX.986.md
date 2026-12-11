@@ -6,9 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "fix/986-codex"
-stage_note: "WIP: CommandEngine cycle and bare trade_window fixed; equipment_doll 833 left (orphan member nodes of Inventory and InfoBar)."
 ---
 
 # FIX.986 — Four fast smokes fail alone on LEAK: the exit walk stops before the script keeper again (FIX.165 returns); prove reds FIX.818/862/864, FEAT.475, PERF.49
@@ -102,6 +101,26 @@ four affected smokes. The test machine runs the quick gate and the five ticket p
 - tooltips_smoke also fails its ratchet "icon-only controls without a tooltip: 50, ceiling 49", red alone on origin/main
   fc4dbcdaed too: FIX.1086.
 
+- 2026-12-11, the one way (bug fixes worker): `HeldNodes.own(holder)` (src/runtime/core/held_nodes.gd), the first line
+  of an owner's `_init()`, records every node its script variables hold that has no parent yet (an Array's or a
+  Dictionary's too) in one RefCounted kept in the holder's metadata; when the holder goes, that record goes with it and
+  queue_frees each recorded node still without a parent. A node handed to a parent (the HUD, a sheet page) is left alone.
+  queue_free, not free: the record can be let go while one of its nodes is itself being deleted (a double free crashed
+  the first version). Called first in `_init()` so that it never takes a node handed in as an argument; a node made in
+  the body is made by a member initializer instead (guide_page_view's where_line). `HeldNodes.release(holder)` frees them
+  at once, for a RefCounted owner whose own nodes hold lambdas back to it (SessionController.release(), which now also
+  lets go of its readers). Applied to 37 owners (every Node script under src/ that leaked when made alone and freed, plus
+  the RefCounted owners SessionReaders, SessionController, ZoneController, CommandRunner, StartupWatch, MainMenu,
+  RoomNotesLines and console_panel's TabView); the seven hand-written predelete frees (InfoBar, SkillsList, Guide,
+  GuidePageView, FindsShare, EntityView, SessionReaders) are deleted. Chosen over making them lazily (hundreds of
+  nullable fields) and parenting at construction (a Control under a plain Node is drawn; the HUD reparents).
+- Contract: tests/held_nodes_smoke.gd makes every Node script under src/ that takes no argument, alone, frees it and
+  requires no node left (Node.get_orphan_node_ids()); it also forbids a NOTIFICATION_PREDELETE that frees a node without
+  a parent by hand. Not covered: scripts whose `_init` needs arguments and RefCounted owners (made generically, some
+  crash), which the per-smoke leak counts still guard.
+- Run alone after it: command_engine 0, tooltips 0 (FIX.1086's ratchet red as on main), startup_in_game 23 (was 43),
+  equipment_doll 0 (was 833), held_nodes 0.
+
 ## Handoff / resume
 
 - Updated 2026-12-11 CET on `fix/986-codex`.
@@ -124,4 +143,8 @@ Slice 2026-12-11 (bug fixes worker, test machine): WIP, does not meet acceptance
 details_host): decide the one way a node made by a member initializer and handed on later is freed when its owner goes
 first, apply it to every such owner, then the quick gate. Commit 55a817fa4f carries a stale `Fixes: FIX.986`: the
 branch must not land before the finishing commit.
+
+Slice 2026-12-11 (bug fixes worker, test machine, finishing): HeldNodes.own() is the one way an owner's not-yet-parented
+nodes are freed; 37 owners, contract tests/held_nodes_smoke.gd. Leaks alone: command_engine 0, tooltips 0, startup_in_game
+23, equipment_doll 0. Gated; waiting to land (no PLEASE LAND sent by this worker).
 

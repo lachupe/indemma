@@ -92,7 +92,7 @@ var words := VBoxContainer.new()
 var footer: Label
 var row := HBoxContainer.new()
 var setting_box := HBoxContainer.new()
-var where_line: Label
+var where_line: Label = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var back_button := Button.new()
 var next_button := Button.new()
 var close_button := Button.new()
@@ -109,6 +109,7 @@ var _fade: Tween = null
 
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "GuidePageView"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_font.base_font = LogoScreen.TITLE_FONT
@@ -146,7 +147,6 @@ func _init() -> void:
 	setting_box.add_theme_constant_override("separation", 8)
 	setting_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(setting_box)
-	where_line = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 	HudStyle.close_button(close_button)
 	close_button.pressed.connect(func() -> void: close_pressed.emit())
 	HudStyle.window_button(back_button, "‹ Back", &"", func() -> void: back_pressed.emit())
@@ -161,11 +161,6 @@ func _init() -> void:
 	dots.picked.connect(func(index: int) -> void: dot_pressed.emit(index))
 	content.add_child(dots)
 	resized.connect(_layout)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(where_line) and where_line.get_parent() == null:
-		where_line.free()
 
 
 func show_page(model: Dictionary, fade: bool = false) -> void:

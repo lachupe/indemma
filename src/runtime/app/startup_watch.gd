@@ -19,6 +19,7 @@ var mob_panel: MobPanel
 var room_menu: RoomMenu
 
 func _init(explorer_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = explorer_ports
 
 func release() -> void:

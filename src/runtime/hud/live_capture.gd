@@ -147,6 +147,7 @@ var _all_name := RegEx.new()
 var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "LiveCapture"
 	_pass_prompt.compile("(pass ?phrase|password)[^:]*: *$")
 	_all_name.compile("^all-(\\d{4}-\\d{2}-\\d{2}-\\d{6})(?:-(\\d+))?\\.log$")

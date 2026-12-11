@@ -9,6 +9,9 @@ var overlay := MapOverlay.new()
 var landmarks: LandmarkRegistry = LandmarkRegistry.new()
 var place_labels := PlaceLabelView.new()
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func space_shown(id: StringName) -> bool:
 	return DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id)
 
