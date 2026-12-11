@@ -39,6 +39,7 @@ class Tail:
 var window: MapWindow
 var resting_pool: RestingPool
 var reach_preload: ReachPreload
+var local_spaces: LocalSpaces
 var _building: Dictionary[String, Piecework] = {}
 var _ahead: Array[Piecework] = []
 var _props: Array[int] = []
@@ -54,6 +55,7 @@ func _init(owner_window: MapWindow) -> void:
 func unlink() -> void:
 	resting_pool = null
 	reach_preload = null
+	local_spaces = null
 
 func rung_of(id: String) -> int:
 	var view: MapRoomView = window.views.get(id)
@@ -206,10 +208,10 @@ func _next_job(ahead: bool) -> Piecework:
 
 func _piece(ahead: bool, window_only: bool) -> bool:
 	if not window.stepped_now() and body_whole():
-		var space: StringName = window.local_spaces.next_space()
+		var space: StringName = local_spaces.next_space()
 		if not space.is_empty():
 			var started: int = Time.get_ticks_usec()
-			window.local_spaces.build_next(space)
+			local_spaces.build_next(space)
 			spaces_built += 1
 			_note_piece(str(space), RoomRung.SHELL, started)
 			return true
