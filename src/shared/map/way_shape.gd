@@ -53,6 +53,9 @@ static func size(kind: String) -> Vector2:
 static func trail() -> Dictionary:
 	return _rows("trail").duplicate(true)
 
+static func trail_width() -> float:
+	return float(_rows("trail")["width"])
+
 static func exit_place(direction: String) -> Dictionary:
 	var place: Dictionary = _rows("exits").get(direction, {})
 	return place.duplicate(true)
