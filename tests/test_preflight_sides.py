@@ -82,9 +82,8 @@ class KeptWorld(unittest.TestCase):
         self.assertIn("sides: NOT RUN", " ".join(str(c) for c in said.call_args_list))
 
     def test_a_rule_failure_or_a_crash_is_red(self):
-        from bake import edge_pieces
         with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print"), \
-                mock.patch.object(preflight, "edge_schema", return_value=edge_pieces.SCHEMA), \
+                mock.patch.object(preflight, "layout_changes", return_value=[]), \
                 mock.patch.object(preflight, "world_named", return_value="the release K1"):
             with mock.patch.object(preflight, "side_rules", return_value=({"T10": 90}, 0, "  T10 failures: 90\n")):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 1)
@@ -93,17 +92,46 @@ class KeptWorld(unittest.TestCase):
             with mock.patch.object(preflight, "side_rules", return_value=({}, 0, "")):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 0)
 
-    def test_an_edge_table_of_another_schema_is_not_run_and_the_side_stage_never_runs(self):
+    def complete_record(self, **drop):
+        from bake import manifest
+        outputs = {name: {"sha256": "x"} for name in manifest.OUTPUTS if name != "manifest.json" and name not in drop}
+        return {"key": "K1", "outputs": outputs}
+
+    def edges(self, schema):
         import gzip
+        with gzip.open(os.path.join(self.world, "edges.json.gz"), "wt", encoding="utf-8") as handle:
+            json.dump({"schema": schema, "edges": []}, handle)
+
+    def test_a_kept_world_with_every_output_this_code_writes_has_no_layout_change(self):
         from bake import edge_pieces
-        copy = os.path.join(self.tmp, "world")
-        with gzip.open(os.path.join(copy, "edges.json.gz"), "wt", encoding="utf-8") as handle:
-            json.dump({"schema": edge_pieces.SCHEMA - 1, "edges": []}, handle)
+        self.edges(edge_pieces.SCHEMA)
+        self.assertEqual(preflight.layout_changes(self.world, self.complete_record()), [])
+
+    def test_an_output_the_kept_world_never_had_is_a_layout_change_and_the_side_stage_never_runs(self):
+        from bake import edge_pieces, manifest
+        new = next(n for n in sorted(manifest.OUTPUTS) if n != "manifest.json" and n not in manifest.CHECK_ONLY)
+        self.edges(edge_pieces.SCHEMA)
+        record = self.complete_record(**{new: 1})
+        self.assertEqual([c.split(" ")[0] for c in preflight.layout_changes(self.world, record)], [new])
+        self.put(self.world, "manifest.json", json.dumps(record).encode())
         with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print") as said, \
                 mock.patch.object(preflight, "side_rules") as rules:
-            self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), preflight.NOT_RUN)
+            self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), preflight.LAYOUT)
         rules.assert_not_called()
-        self.assertIn("sides: NOT RUN: the kept release's edge table is schema", " ".join(str(c) for c in said.call_args_list))
+        self.assertIn("sides: LAYOUT CHANGED: the kept world predates " + new, " ".join(str(c) for c in said.call_args_list))
+
+    def test_a_check_only_output_the_kept_world_lacks_is_no_layout_change(self):
+        from bake import edge_pieces, manifest
+        self.edges(edge_pieces.SCHEMA)
+        for name in manifest.CHECK_ONLY:
+            self.assertEqual(preflight.layout_changes(self.world, self.complete_record(**{name: 1})), [])
+
+    def test_an_edge_table_of_another_schema_is_a_layout_change(self):
+        from bake import edge_pieces
+        self.edges(edge_pieces.SCHEMA - 1)
+        changes = preflight.layout_changes(self.world, self.complete_record())
+        self.assertEqual(len(changes), 1)
+        self.assertTrue(changes[0].startswith("edges.json.gz"))
 
 
 if __name__ == "__main__":

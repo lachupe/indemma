@@ -157,6 +157,7 @@ def map_bound(map_path, root=ROOT, tier=None):
 
 
 NOT_RUN = 2      # sides_probe(): the probe could not run (preflight.sh says SIDES PROBE NOT RUN on its last line)
+LAYOUT = 3
 SIDES_KEYS = 2   # the bake keys whose bake-only files the probe keeps (<storage>/preflight-sides/<key>/)
 
 
@@ -252,6 +253,17 @@ def edge_schema(world):
         return json.load(handle).get("schema")
 
 
+def layout_changes(world, record):
+    from bake import edge_pieces, manifest
+    held = set(record.get("outputs") or {})
+    changes = ["%s (this code's bake writes it)" % name for name in sorted(manifest.OUTPUTS)
+               if name not in held and name != "manifest.json" and name not in manifest.CHECK_ONLY]
+    schema = edge_schema(world)
+    if schema != edge_pieces.SCHEMA:
+        changes.append("edges.json.gz of schema %r (this code's edge stage writes %d)" % (schema, edge_pieces.SCHEMA))
+    return changes
+
+
 def sides_probe(map_path, world, scratch):
     """Prints the probe's lines; 0 when the side rules hold, 1 when one fails (or the stage stops), NOT_RUN when it could not run (a line
     `sides: NOT RUN: why`)."""
@@ -263,12 +275,10 @@ def sides_probe(map_path, world, scratch):
     if needed:
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
         return NOT_RUN
-    kept_schema = edge_schema(copy)
-    from bake import edge_pieces
-    if kept_schema != edge_pieces.SCHEMA:
-        print("sides: NOT RUN: the kept release's edge table is schema %r, this code's edge stage writes %d: the side rules wait for the bake" % (
-            kept_schema, edge_pieces.SCHEMA))
-        return NOT_RUN
+    changes = layout_changes(copy, needs.record(world) or {})
+    if changes:
+        print("sides: LAYOUT CHANGED: the kept world predates %s; the side rules run in the bake, on the world it lays out" % "; ".join(changes))
+        return LAYOUT
     if left:
         print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))
     named = world_named(copy, needs.record(world) or {})
