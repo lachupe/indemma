@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # What hangs over a room seen from inside it: rock over a cave, a vault over a hall cut into stone or a building of stone, boards on beams under any
@@ -742,19 +742,28 @@ func canopy_over(canopy: MeshInstance3D, at: Vector3) -> float:
 			lowest = minf(lowest, (hit as Vector3).y - local.y)
 	return lowest
 
-## How high over the floor the lowest part of a room's ceiling is, straight above a point of the room's floor (x, z in the room's frame); INF where
-## looking up shows nothing.
 func height_over(view: MapRoomView, at: Vector2) -> float:
-	var local: Vector3 = view.ceiling.transform.affine_inverse() * Vector3(at.x, 0.0, at.y)
+	var local: Vector3 = view.ceiling.transform.affine_inverse() * Vector3(at.x, DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y)) - 1.0, at.y)
 	var probe: Dictionary = probe_of(view.ceiling.mesh)
 	var faces: PackedVector3Array = probe["faces"]
 	var lowest: float = INF
 	for t: int in probe["buckets"].get(Vector2i(floori(local.x), floori(local.z)), []):
-		var hit: Variant = Geometry3D.segment_intersects_triangle(Vector3(local.x, -1.0, local.z),
-			Vector3(local.x, 50.0, local.z), faces[t], faces[t + 1], faces[t + 2])
-		if hit != null:
-			lowest = minf(lowest, (hit as Vector3).y)
+		var y: float = straight_over(faces[t], faces[t + 1], faces[t + 2], local.x, local.z)
+		if y >= local.y and y <= 50.0:
+			lowest = minf(lowest, y)
 	return lowest
+
+func straight_over(a: Vector3, b: Vector3, c: Vector3, x: float, z: float) -> float:
+	var area: float = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
+	if absf(area) < 0.000001:
+		return NAN
+	var u: float = ((b.x - x) * (c.z - z) - (c.x - x) * (b.z - z)) / area
+	var v: float = ((c.x - x) * (a.z - z) - (a.x - x) * (c.z - z)) / area
+	var w: float = 1.0 - u - v
+	const SEAM: float = -0.00001
+	if u < SEAM or v < SEAM or w < SEAM:
+		return NAN
+	return u * a.y + v * b.y + w * c.y
 
 ## The world's height of height_over(): neighbours compare so, whatever their floors (37232, 37233 in Moria: 2 m apart) and ceiling scales.
 func world_over(view: MapRoomView, at: Vector2) -> float:
