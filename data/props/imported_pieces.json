@@ -6063,7 +6063,18 @@
 			"centre": true,
 			"kit": "urgent-batch-2",
 			"item": 9,
-			"what": "a heap of dressed stone rubble about 3 m across, 1.2 m tall, bottom cut flat"
+			"what": "a heap of dressed stone rubble about 3 m across, 1.2 m tall, bottom cut flat",
+			"gem": {
+				"size": [
+					3.4,
+					3.39
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 3.4,
+				"doors": [],
+				"measured": "2026-12-10: 3.40 x 3.39 x 1.20 m on the installed model"
+			}
 		},
 		"urgent_stone_arch_elven": {
 			"path": "res://assets/props/meshy-urgent/Stone_Arch_Elven.glb",
@@ -6097,6 +6108,17 @@
 					"city_gate_mannish"
 				],
 				"tallest": 4.2
+			},
+			"gem": {
+				"size": [
+					5.04,
+					2.35
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 5.04,
+				"doors": [],
+				"measured": "2026-12-10: 5.04 x 2.35 x 4.20 m on the installed model"
 			}
 		},
 		"urgent_town_house_bree_row": {
@@ -6446,7 +6468,18 @@
 			"centre": true,
 			"kit": "amonsul-batch",
 			"item": 5,
-			"what": "one broken Numenorean arch fragment, 3 m wide, 3.2 m tall"
+			"what": "one broken Numenorean arch fragment, 3 m wide, 3.2 m tall",
+			"gem": {
+				"size": [
+					2.36,
+					0.71
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 2.36,
+				"doors": [],
+				"measured": "2026-12-10: 2.36 x 0.71 x 3.20 m on the installed model"
+			}
 		},
 		"amonsul_fallen_blocks": {
 			"path": "res://assets/props/meshy-amonsul/Fallen_Blocks.glb",
@@ -10996,7 +11029,18 @@
 			"centre": true,
 			"kit": "cave-formations",
 			"item": 15,
-			"what": "a fall of broken rock with a flat back: a cave's shut rock door, and rubble on its floor"
+			"what": "a fall of broken rock with a flat back: a cave's shut rock door, and rubble on its floor",
+			"gem": {
+				"size": [
+					2.37,
+					1.5
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 2.37,
+				"doors": [],
+				"measured": "2026-12-10: 2.37 x 1.50 x 1.50 m on the installed model"
+			}
 		},
 		"cave_stalactite_cluster": {
 			"path": "res://assets/props/meshy-cave-formations/Cave_Stalactite_Cluster.glb",
@@ -12136,6 +12180,210 @@
 			"kit": "troll-warrens",
 			"item": 6,
 			"what": "crude troll shelves: stone slabs on stacked rocks crammed with pots, sacks, bones (6860 \"Crude shelves cover the walls, all kinds of things crammed into them\"; 6821 \"broken stone shelves\")"
+		},
+		"mural_east-temple-burial-relief": {
+			"path": "res://assets/murals/east-temple-burial-relief.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "reliefs of burial rites and darker rituals, the east priest's temple (5616)",
+			"picture": "evil/murals/east-temple-relief-burial"
+		},
+		"mural_east-temple-alloy-band": {
+			"path": "res://assets/murals/east-temple-alloy-band.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "a band of a bluish alloy where wall meets ceiling, the east priest's temple (5620)",
+			"picture": "evil/murals/east-temple-alloy-band"
+		},
+		"east_temple_broken_column": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Broken_Column.glb",
+			"width": 3.1574,
+			"depth": 2.4615,
+			"height": 1.8,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 4,
+			"what": "a broken granite column: its base and lowest drum standing, two fallen drums and the capital beside it (5704 \"the heavy granite columns ... broken to pieces\")",
+			"gem": {
+				"size": [
+					3.16,
+					2.46
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 3.16,
+				"doors": [],
+				"measured": "2026-12-10: 3.16 x 2.46 x 1.80 m on the installed model"
+			}
+		},
+		"east_temple_cold_lamp": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Cold_Lamp.glb",
+			"width": 0.247,
+			"depth": 0.2466,
+			"height": 0.7,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 5,
+			"what": "a hanging lamp of dark silver-grey metal with a cold white-blue light (5621 \"A finely crafted lamp hangs over the arch\")",
+			"gem": {
+				"size": [
+					0.25,
+					0.25
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 0.25,
+				"doors": [],
+				"measured": "2026-12-10: 0.25 x 0.25 x 0.70 m on the installed model"
+			}
+		},
+		"east_temple_dark_curtain": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
+			"width": 2.1799,
+			"depth": 0.3893,
+			"height": 3.2,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 2,
+			"what": "a tall heavy dark wool curtain on an iron rod (5617: \"the other is covered by a dark curtain\")",
+			"gem": {
+				"size": [
+					2.18,
+					0.39
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 2.18,
+				"doors": [],
+				"measured": "2026-12-10: 2.18 x 0.39 x 3.20 m on the installed model"
+			}
+		},
+		"east_temple_fallen_bell": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Fallen_Bell.glb",
+			"width": 1.7008,
+			"depth": 1.3366,
+			"height": 1.3,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 6,
+			"what": "a heavy bronze bell on its side, grey outside, shiny inside, a cut rope at its crown (5625 In the Bell-tower)",
+			"gem": {
+				"size": [
+					1.7,
+					1.34
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 1.7,
+				"doors": [],
+				"measured": "2026-12-10: 1.70 x 1.34 x 1.30 m on the installed model"
+			}
+		},
+		"east_temple_granite_column": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Granite_Column.glb",
+			"width": 1.5085,
+			"depth": 1.4323,
+			"height": 4.5,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 3,
+			"what": "a heavy round granite column with a ribbon-carved capital, whole (the temple's halls)",
+			"gem": {
+				"size": [
+					1.51,
+					1.43
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 1.51,
+				"doors": [],
+				"measured": "2026-12-10: 1.51 x 1.43 x 4.50 m on the installed model"
+			}
+		},
+		"east_temple_marble_desk": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Marble_Desk.glb",
+			"width": 1.7516,
+			"depth": 1.0407,
+			"height": 0.9,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 1,
+			"what": "a heavy block desk of grey-veined marble, a sun carved on its front, littered with books and scrolls (5617 The Priest's Study)",
+			"gem": {
+				"size": [
+					1.75,
+					1.04
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 1.75,
+				"doors": [],
+				"measured": "2026-12-10: 1.75 x 1.04 x 0.90 m on the installed model"
+			}
+		},
+		"east_temple_grave_panels": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Grave_Panels.glb",
+			"width": 4.0834,
+			"depth": 2.1083,
+			"height": 0.15,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 8,
+			"what": "four ornamented grave slabs flush with the crypt floor (5610 \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\")",
+			"gem": {
+				"size": [
+					4.08,
+					2.11
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 4.08,
+				"doors": [],
+				"measured": "2026-12-10: 4.08 x 2.11 x 0.15 m on the installed model"
+			}
+		},
+		"east_temple_iron_spiral_stair": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Iron_Spiral_Stair.glb",
+			"width": 1.7301,
+			"depth": 1.6542,
+			"height": 4.0,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 7,
+			"what": "a narrow cast-iron spiral stair round an iron pole, its steps cast like lace (5619, 5613 \"A narrow cast-iron stair winds around an iron pole\")",
+			"gem": {
+				"size": [
+					1.73,
+					1.65
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 1.73,
+				"doors": [],
+				"measured": "2026-12-10: 1.73 x 1.65 x 4.00 m on the installed model"
+			}
+		},
+		"mural_east-temple-blue-veins": {
+			"path": "res://assets/murals/east-temple-blue-veins.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "the crypt's polished west wall, its mineral veins glowing a weak blue (5608)",
+			"picture": "evil/murals/east-temple-blue-veins"
+		},
+		"mural_east-temple-bell-window": {
+			"path": "res://assets/murals/east-temple-bell-window.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "a window of the bell-tower, looking out on the gloomy hills (5625)",
+			"picture": "evil/murals/east-temple-bell-window"
 		}
 	}
 }

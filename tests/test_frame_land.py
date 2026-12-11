@@ -158,6 +158,31 @@ class ShellFrame(unittest.TestCase):
         self.assertFalse(np.any(land.kind[mask(land, row(5, 3, 0))] == fl.OPEN), "a roofed room inside the rock stands on land")
         self.assertTrue(np.any(land.kind[mask(land, row(9, 0, 0))] == fl.OPEN), "no land past the cave's mouth")
 
+    def test_a_surface_town_with_a_shell_cellar_is_open_to_its_border(self):
+        rows = {}
+        for x in range(6):
+            for y in range(3):
+                rows["%d%d" % (x, y)] = row(x, y, 0, sky="roofed" if (x + y) % 2 else "open", terrain="CITY")
+        rows["cellar"] = row(7, 1, 0, sky="underground", terrain="CAVERN")
+        rows["tower"] = row(2, 1, 1, sky="roofed", terrain="INDOORS")
+        land = fl.make(rows, shelled={"cellar"})
+        self.assertTrue(land.shell)
+        band = np.ones(land.kind.shape, bool)
+        band[fl.PER:-fl.PER, fl.PER:-fl.PER] = False
+        self.assertFalse(np.any(land.kind == fl.ROCK), "a surface town's land went to rock for its one shelled cellar")
+        self.assertTrue(np.any(land.kind[band] == fl.OPEN), "no open land on the border: no far plane past the town")
+        self.assertTrue(np.any(land.kind == fl.SHELL), "the cellar's own rock is not the shell's")
+
+    def test_a_storey_of_caves_and_roofed_rooms_is_inside_the_rock(self):
+        rows = {"hall": row(0, 0, 0, sky="roofed", terrain="INDOORS"), "loft": row(0, 0, 1, sky="roofed", terrain="INDOORS")}
+        for x in range(1, 6):
+            rows[str(x)] = row(x, 0, 0, sky="underground", terrain="CAVERN")
+        land = fl.make(rows, shelled={str(x) for x in range(1, 6)})
+        band = np.ones(land.kind.shape, bool)
+        band[fl.PER:-fl.PER, fl.PER:-fl.PER] = False
+        self.assertFalse(np.any(land.kind[band] == fl.OPEN), "a storey with no room under the sky has open land on its border")
+        self.assertTrue(np.any(land.kind == fl.ROCK))
+
     def test_the_shells_rock_is_shell_not_rock(self):
         """FIX.652 option C: the points nearer a shell room are SHELL (the shell's rock: the surround draws none there), the rest of the
         rock stays ROCK, the field's own points stay land, and the frame says it is the shell's."""

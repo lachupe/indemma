@@ -1,0 +1,86 @@
+{
+ "name": "east-temple-crypt-under-stair",
+ "who": "the user, 2026-12-08",
+ "rooms": [
+  {
+   "room": "map:5611",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    328,
+    -65,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5610",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    328,
+    -66,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5612",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    329,
+    -66,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5609",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    328,
+    -67,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5613",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    329,
+    -67,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5608",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    327,
+    -67,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5607",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    326,
+    -67,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:5606",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    325,
+    -67,
+    -2
+   ],
+   "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  }
+ ]
+}

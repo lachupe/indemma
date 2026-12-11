@@ -8,8 +8,8 @@ tile's cells or a block of them, as planes_faces_stage.tiles_of() cuts them; def
 a child process with that PYTHONHASHSEED copies the run's `write` world into a scratch folder, runs the planes stage
 (tools/planes_faces_stage.py run(): the room planes, the tiles, massifs, word cliffs, the join, beds, pits, banks, mouths) over the block
 on the run's surface inputs (its `fine_field` snapshot's surface_inputs.pkl), and keeps the sha256 of every file the stage wrote. Then
-it compares the seeds: exit 0 when every file is the same, 1 naming each file that differs (planes_faces.json is compared without its
-timings). The bake's folders are only read; one process at a time, one core, about 5 GB and 5 minutes a block of four tiles.
+it compares the seeds: exit 0 when every file is the same, 1 naming each file that differs. The bake's folders are only read.
+One process at a time, one core, about 5 GB and 5 minutes a block of four tiles.
 
 Measured 2026-12-03 on the release of that day: seeds 0, 1 and 2 over 134..203 x -118..-49, seeds 0 and 3 over 29..98 x -83..-14 and
 449..518 x -188..-119 (12 of 64 tiles): the same bytes. The planes stage's PYTHONHASHSEED pin can go once a bake without it is accepted
@@ -25,10 +25,10 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
 DEFAULT_CELLS = "134,203,-118,-49"
-TIMINGS = ("seconds", "timing")
 
 
 def digest_folder(folder):
@@ -42,12 +42,10 @@ def digest_folder(folder):
 
 
 def child(run_dir, cells, out):
-    """In the child (its PYTHONHASHSEED set by the parent): the stage over `cells`, the written files' digests and the report to `out`."""
-    sys.path[:0] = [ROOT, HERE]
+    """Run the stage over `cells` in the child and write the changed files' digests to `out`."""
     os.environ["BAKE_JOBS"] = "1"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    from bake.shared import paths as store_paths
-    import planes_faces_stage
+    from tools import planes_faces_stage
     run = json.load(open(os.path.join(run_dir, "run.json")))
     folders = {s["name"]: os.path.join(run_dir, s["folder"]) for s in run["snapshots"]}
     argv = run["argv"]
@@ -59,29 +57,15 @@ def child(run_dir, cells, out):
         planes_faces_stage.run(world, os.path.join(folders["fine_field"], "surface_inputs.pkl"), argv[argv.index("--map") + 1], cells,
                                cells[1] - cells[0] + 1 if cells[1] - cells[0] < planes_faces_stage.TILE_CELLS else planes_faces_stage.TILE_CELLS)
         after = digest_folder(world)
-        with open(os.path.join(world, "planes_faces.json"), encoding="utf-8") as handle:
-            report = json.load(handle)
         with open(out, "w", encoding="utf-8") as handle:
-            json.dump({"changed": {k: v for k, v in after.items() if before.get(k) != v}, "report": report}, handle)
+            json.dump({"changed": {k: v for k, v in after.items() if before.get(k) != v}}, handle)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def without_timings(value):
-    if isinstance(value, dict):
-        return {k: without_timings(v) for k, v in value.items() if not any(t in k for t in TIMINGS)}
-    if isinstance(value, list):
-        return [without_timings(v) for v in value]
-    return value
-
-
 def differing(a, b):
-    """The files of two seeds' results that differ (planes_faces.json by its content less its timings)."""
     names = set(a["changed"]) | set(b["changed"])
-    out = sorted(k for k in names if a["changed"].get(k) != b["changed"].get(k) and k != "planes_faces.json")
-    if without_timings(a["report"]) != without_timings(b["report"]):
-        out.append("planes_faces.json")
-    return out
+    return sorted(k for k in names if a["changed"].get(k) != b["changed"].get(k))
 
 
 def main(argv=None):
@@ -104,7 +88,7 @@ def main(argv=None):
         for seed in seeds:
             out = os.path.join(keep, "%s-%d.json" % (cells, seed))
             env = dict(os.environ, PYTHONHASHSEED=str(seed), PYTHONDONTWRITEBYTECODE="1")
-            code = subprocess.call([sys.executable, os.path.abspath(__file__), args.run, "--cells=" + cells, "--child=" + out], env=env, cwd=ROOT)
+            code = subprocess.call([sys.executable, os.path.abspath(__file__), args.run, "--cells=" + cells, "--child=" + out], env=env, cwd=store_paths.ROOT)
             if code:
                 print("planes_seed_identity: %s seed %d: the stage failed (exit %d)" % (cells, seed, code))
                 return 2

@@ -5,9 +5,9 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "c12e5aa27b67931e50d72927e66e86c32f023a1fcd3f52dbc77ba1f39b403ff1",
+  "digest": "47110cce455a750c7ffc54f6ce57efc5b4835ef8b5ee60948528e8f141123752",
   "files": {
-   "bake/inputs/room_reading.py": "d1a38efb0936e34f1da91449ff32f9ab85256c97620167765faced57c528becd",
+   "bake/inputs/room_reading.py": "cab4eb583c98fa1ff9e2dd91000c767d4e16ffe87258c0c083a6edaf7df99015",
    "bake/inputs/sky.py": "18359e0dc1dbb55a1b79668f8777b2e28c5b0e5b2471b4ae7de7153db28c2503",
    "data/overlays/readings_places.json": "1f980e6e80ba72d1d7358916af21ac5b971e4940f9bb0588ecc7f0979c2c64e4",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",

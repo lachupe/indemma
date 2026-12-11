@@ -248,7 +248,7 @@
 			"piece": "icons_ancient_black_altar",
 			"rooms": {"mume:10014878": "on"},
 			"cells": [1, 1],
-			"at": [1.0, 0.0],
+			"at": [-4.0, 0.0],
 			"turn": 90,
 			"scale": 1.0,
 			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". By the Dark Altar 119746. Long axis along the north-south way through the room, set just east of it so both ways stay clear.",
@@ -696,6 +696,446 @@
 			"author": "the user (2026-11-29: the valley from the lore, parts first; Cities Icons)",
 			"made": "2026-11-29",
 			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "gem.temple-hall-rubble-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:cave-rubble",
+			"piece": "cave_rubble",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 6.0],
+			"turn": 0,
+			"scale": 2.0,
+			"reason": "The Entrance Hall of the Temple 5704: \"The back part of the hall is completely choked by the debris\": the rubble slope fills its north end, the far side of 5622's collapse. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-a-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-broken-column",
+			"piece": "east_temple_broken_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [-5.0, -2.0],
+			"turn": 30,
+			"scale": 1.0,
+			"reason": "5704: \"the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a fallen drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-b-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-broken-column",
+			"piece": "east_temple_broken_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [4.0, 1.0],
+			"turn": 75,
+			"scale": 1.0,
+			"reason": "5704: a second fallen column drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-rubble-heap-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:urgent-rubble-heap-dressed",
+			"piece": "urgent_rubble_heap_dressed",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [6.0, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "5704: \"broken to pieces which lie on the ground in piles of rubble\": a heap of dressed stone by the east wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-rubble-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:cave-rubble",
+			"piece": "cave_rubble",
+			"rooms": {"mume:11107817": "on"},
+			"cells": [1, 1],
+			"at": [0.0, -6.2],
+			"turn": 0,
+			"scale": 1.3,
+			"reason": "Dark Hallway 5622: \"the hallway is choked by debris ... Some of the chunks of stone look like pieces of ornamented panels; a few are curved as if they had once been parts of an arched structure\": its south end. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-arch-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:urgent-stone-arch-mannish",
+			"piece": "urgent_stone_arch_mannish",
+			"rooms": {
+				"mume:11107817": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				-6.8
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Dark Hallway 5622, its south end: \"a wall and a part of the ceiling had once collapsed here ... a few are curved as if they had once been parts of an arched structure\": the old archway south, choked by the debris heap in it (MAPEDIT.1182, the user, 2026-11-25: \"i think the archway in this room is supposed to stand south and be collapsed by the debris. there us[ed] to be a way, but it is broken\"; 2026-12-10: \"Please, finish all open points\"). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-arch-fragment-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:amonsul-arch-fragment",
+			"piece": "amonsul_arch_fragment",
+			"rooms": {
+				"mume:11107817": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				2.0,
+				-4.5
+			],
+			"turn": 70,
+			"scale": 0.8,
+			"reason": "Dark Hallway 5622: \"a few are curved as if they had once been parts of an arched structure\": a fallen piece of the broken arch in the debris (MAPEDIT.1182; ADR 0318, the user, 2026-12-10: \"Any prop should be usable anywhere\"). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-desk-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-marble-desk",
+			"piece": "east_temple_marble_desk",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Priest's Study 5617: \"A heavy marble desk in the centre of the room is littered with books and scrolls\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-curtain-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-dark-curtain",
+			"piece": "east_temple_dark_curtain",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [-6.0, 0.0],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "The Priest's Study 5617: \"the other is covered by a dark curtain\", the west wall over the way in from the hidden passage (5616: \"a heavy dark curtain, covering the entrance to some room\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-bell-5625",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-fallen-bell",
+			"piece": "east_temple_fallen_bell",
+			"rooms": {"mume:7764429": "on"},
+			"cells": [1, 1],
+			"at": [1.5, -1.0],
+			"turn": 20,
+			"scale": 1.0,
+			"reason": "In the Bell-tower 5625: \"Somebody cut the thick rope, and the bell now lies uselessly on the ground. The sides of the bell are grey, but inside it is still shiny\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-iron-stair-5619",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-iron-spiral-stair",
+			"piece": "east_temple_iron_spiral_stair",
+			"rooms": {
+				"mume:7918978": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-iron-stair-5613",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-iron-spiral-stair",
+			"piece": "east_temple_iron_spiral_stair",
+			"rooms": {
+				"mume:8716606": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				2.0,
+				-2.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5610",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:10885553": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				-4.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5610b",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:10885553": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				-4.5
+			],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5609",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:13678238": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				-4.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5609b",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:13678238": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.5,
+				-4.0
+			],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5608",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:2327783": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				-4.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5612",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:4265879": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				4.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-1-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [-7.0, -4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-2-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [7.0, -4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-3-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [-7.0, 4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-4-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [7.0, 4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-stand-1-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [-7, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Entrance Hall 5704: the columns nearest the open south arch still standing, the rest broken (\"the heavy granite columns that supported the roof have been broken to pieces\"; inferred: its dome still stands). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-stand-2-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [7, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Entrance Hall 5704: the columns nearest the open south arch still standing, the rest broken (\"the heavy granite columns that supported the roof have been broken to pieces\"; inferred: its dome still stands). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
 		}
 	]
 }

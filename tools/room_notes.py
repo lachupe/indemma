@@ -21,6 +21,7 @@ import os
 import re
 
 import room_record_checks as chk
+from bake.shared.gzip_io import gzip_writer
 
 SCHEMA = 1
 TEXT_MAX = 40
@@ -319,9 +320,10 @@ def make(records_dir, out_path):
     data = {'schema': SCHEMA, 'made': 'records:' + digest.hexdigest()[:16], 'rooms': rooms}
     text = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     buf = io.BytesIO()
-    with gzip.GzipFile(fileobj=buf, mode='wb', mtime=0, compresslevel=9) as gz:
-        gz.write(text.encode('utf-8'))
+    with gzip_writer(buf, 'wt') as handle:
+        handle.write(text)
+    payload = buf.getvalue()
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, 'wb') as handle:
-        handle.write(buf.getvalue())
-    return len(rooms), len(buf.getvalue())
+        handle.write(payload)
+    return len(rooms), len(payload)

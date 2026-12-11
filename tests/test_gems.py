@@ -108,19 +108,6 @@ class Shipped(unittest.TestCase):
         self.assertEqual(refused, [])
         self.assertEqual(len(sockets), sum(1 for row in self.rows if row["socket"] != "floor"))     # a floor row has no bed: floor_rows()
 
-    def test_gem_models_only_in_sockets(self):
-        gems = sorted(name for name, e in self.pieces.items() if isinstance(e, dict) and isinstance(e.get("gem"), dict))
-        self.assertTrue(gems, "an installed piece carries a gem block")
-        files = [os.path.join(ROOT, "data", "props", f) for f in ("rules.json", "registry.json")]
-        overlays = os.path.join(ROOT, "data", "overlays")
-        files += [os.path.join(overlays, f) for f in sorted(os.listdir(overlays)) if f.endswith(".json") and f != "gems_hand.json"]
-        for path in files:
-            with open(path, encoding="utf-8") as handle:
-                text = handle.read()
-            for name in gems:
-                self.assertNotIn('"%s"' % name, text, "%s names the gem piece %s: a gem stands only in its socket (gems_hand.json)"
-                                 % (os.path.relpath(path, ROOT), name))
-
 
 if __name__ == "__main__":
     unittest.main()

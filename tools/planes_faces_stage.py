@@ -18,7 +18,7 @@ the step's side; plateaus at the rooms' planes, parted by cut faces (cuts.bin); 
 The side facts are measured again after every pass on the land written (side_probes.json, shape_checks.side_facts_final()), and
 heights.json carries each one's height and the final land's rise past it (`side_facts`: letter -> [way, height, got]).
 Writes WORLD_DIR's height_fine.bin, water.bin, water.json, classes.bin, heights.json, surface.json, cuts.bin, rock.bin,
-paint_classes.bin, world.json, massifs.json, steps.json, and planes_faces.json (the report: the tiles, their seconds, the joins, the massifs).
+paint_classes.bin, world.json, massifs.json, steps.json, and planes_faces.json (the report: the tiles, the joins, the massifs).
 """
 import argparse
 import collections
@@ -41,11 +41,11 @@ from bake.land import landform_field
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
-from bake.shared.common import env, is_deck  # noqa: E402
+from bake.shared.common import durations_line, env, is_deck  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
 
 
@@ -102,7 +102,6 @@ def whole_block(inputs):
 
 def bake_jobs():
     """BAKE_JOBS of machine.conf (tools/machine.sh): the processes the tiles may use at once; default all cores."""
-    from bake.shared import paths as store_paths
     value = store_paths.machine("BAKE_JOBS", "")
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
@@ -127,7 +126,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         began = time.time()
         outcome = solve(k)
         if outcome[0] == "solved":
-            outcome = outcome[:3] + (None,)          # the world the parent commits on is its own
+            outcome = outcome[:3] + (None,) + outcome[4:]
         outcome += (time.time() - began,)
         try:
             conn.send(outcome)
@@ -312,7 +311,6 @@ def write_join_case(case, folder, args):
 def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
-    from bake.shared import paths as store_paths
     store_paths.sweep_dead_scratch("planes_faces_", say=say); scratch = store_paths.scratch_dir("planes_faces_", owned=True)  # FIX.343
     prior = env("PF_OUT")
     try:
@@ -335,16 +333,18 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     join_case = join_case_folder()
     os.environ["PYTHONHASHSEED"] = "0"
     from bake.shared.common import CpuLaps
-    parts, lapped = {}, [time.time()]           # the stage's own clock, by part (planes_faces.json `timing`, logged at the end)
-    cpu = CpuLaps()                             # their CPU, the cores in the log line (FEAT.223 measure; not in planes_faces.json)
+    started = lapped = time.time()
+    parts = {}
+    cpu = CpuLaps()
 
     def lap(name):
+        nonlocal lapped
         now = time.time()
-        parts[name] = round(now - lapped[0], 1)
+        parts[name] = round(now - lapped, 1)
         cpu.lap(name)
-        lapped[0] = now
+        lapped = now
     os.environ.setdefault("PF_OUT", scratch)
-    sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
+    sys.path[:0] = [store_paths.ROOT, store_paths.HERE]
     from bake.planes import planes_faces as pf, planes_region
     from bake.planes.planes_context import PlanesContext, WorldKeep
     pc = PlanesContext(world, world, env("PF_OUT"), map_path, WorldKeep(world))     # (a stage that fails keeps nothing for the next: the keep is this one's)
@@ -509,7 +509,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     ahead = None
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
     held_faces = []                                 # the tiles' held points (bake/planes/canyon_planes.py result()), for the join's abrupt_face.Guard
-    rows = {}                                       # tile -> its report row (report["tiles"] in tile order after the tiles)
+    rows = {}
+    tile_clocks = {}
 
     box = json.load(open(os.path.join(world, "world.json")))["box"]
 
@@ -537,13 +538,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         return h.hexdigest()
 
     def solve(k):
-        """Tile k's region solved on the world as it stands: ("solved", report, result, today) or ("failed", error, trace, None)."""
+        """Tile k's outcome, the land it saw and its run timings."""
         try:
             began = time.time()
             land = land_key(k)
             replayed = kept.replay(k, land)
             if replayed is not None:
-                return replayed
+                return (*replayed, {"keep": time.time() - began})
             keyed = time.time()
             today = pf.load_today(pc.keep)
             C = ahead.take(k) if ahead is not None else False
@@ -551,13 +552,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             if built:
                 C = build_window(pf, tile_inputs, tiles[k][0], whole)
             windowed = time.time()
-            rep, res = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
+            rep, res, timing = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
             kept.save(k, ("solved", rep, res), land)
-            if isinstance(rep.get("timing"), dict):
-                rep["timing"].update({"keep": round(keyed - began + time.time() - saving, 2),
-                                      "window_built" if built else "window_ahead": round(windowed - keyed, 2)})
-            return "solved", rep, res, today
+            timing["keep"] = keyed - began + time.time() - saving
+            timing["window_built" if built else "window_ahead"] = windowed - keyed
+            return "solved", rep, res, today, timing
         except TileReadError:
             raise
         except Exception as e:
@@ -565,11 +565,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             return "failed", repr(e), traceback.format_exc()[-1500:], None
 
     def commit(k, outcome, t, solved=None):
-        """Tile k's solved region written into the world (the massifs' and cliffs' stashes), its report row.
-        `outcome` is solve()'s; its `today` None (a tile solved in another process): the world as it stands now, every tile before
-        k written (what that process read of it, its window, is the same: tiles_side_by_side()). `t`: when the tile was started;
-        `solved`: its process's own seconds (None: solved here, until now). The row's `seconds` run from `t` to the commit's end,
-        `solve_seconds` the tile's own and `wait_seconds` the rest before its commit (its result waiting for the tiles before it, BAKE.10)."""
+        """Write tile k into the world and log the time from its start through its commit."""
         began = time.time()
         if order is not None:
             order.before(k)
@@ -580,12 +576,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                 order.after(k)
 
     def _commit(k, outcome, t, solved, began):
-        solve_s = began - t if solved is None else solved
         (cells, n), key = tiles[k], "T%03d" % k
         failed = outcome[1:3] if outcome[0] == "failed" else None
         if failed is None:
             try:
-                _kind, rep, res, today = outcome
+                _kind, rep, res, today, timing = outcome
                 today = today or pf.load_today(pc.keep, live=True)     # (kept: the live world write_world() patches, nothing copied)
                 g = res["game"]
                 rooms_seen.update(g["rooms"])
@@ -596,16 +591,21 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                 massifs.stash(massif_states, res)
                 massifs.stash(cliff_sides, res)
                 massifs.stash(step_states, res)
-                row = {"key": key, "cells": list(cells), "rooms": n, "seconds": round(time.time() - t, 1),
-                       "solve_seconds": round(solve_s, 1), "wait_seconds": round(max(0.0, began - t - solve_s), 1),
-                       "timing": rep.get("timing"),        # the tile's steps' seconds (planes_region.py), to read a slow tile by
+                row = {"key": key, "cells": list(cells), "rooms": n,
                        "converged": bool((rep.get("solve") or {}).get("converged")),
                        "write": {q: wrep[q] for q in ("floors", "sides_changed", "cores", "reaches_added", "steps_added")},
                        "side_facts": rep.get("side_facts"), "door_openings": rep.get("door_openings", 0), "canyons": rep.get("canyons"), "crests": rep.get("crests"),
-                       "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
-            except Exception as e:                  # the tile keeps the land it had
+                       "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}
+            except Exception as e:
                 import traceback
                 failed = (repr(e), traceback.format_exc()[-1500:])
+            else:
+                solve_s = began - t if solved is None else solved
+                tile_clocks[k] = (solve_s, timing)
+                say("planes and faces:" + durations_line("tile " + key, {
+                    "solve": solve_s, "wait": max(0.0, began - t - solve_s),
+                    **{"step " + name: seconds for name, seconds in timing.items()},
+                }, time.time() - t))
         if failed is not None:
             row = {"key": key, "cells": list(cells), "rooms": n, "failed": failed[0][:300], "trace": failed[1]}
             say("  tile %s %s failed: %s" % (key, cells, failed[0][:200]))
@@ -661,14 +661,14 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     report["crests"] = abrupt_face.canyon_summary([row.get("crests") for row in report["tiles"]])
     say("planes and faces: abrupt face sides %s, by %s" % (json.dumps(report["abrupt_face_sides"]["kinds"], sort_keys=True),
                                                            json.dumps(report["abrupt_face_sides"]["why"], sort_keys=True)))
-    steps = {}                                  # the tiles' steps summed over the tiles (CPU seconds in their processes; FEAT.223 measure)
-    for row in report["tiles"]:
-        for name, seconds in (row.get("timing") or {}).items():
-            if isinstance(seconds, (int, float)) and not isinstance(seconds, bool):
-                steps[name] = round(steps.get(name, 0.0) + seconds, 1)
-    from bake.shared.common import durations_line as _line
-    say("planes and faces:" + _line("planes tiles, steps summed over %d tiles (seconds in the tiles' processes)" % len(report["tiles"]), steps,
-                                    round(sum(row.get("solve_seconds") or 0.0 for row in report["tiles"]), 1)))
+    steps = collections.Counter()
+    solve_total = 0.0
+    for k in sorted(tile_clocks):
+        solve_s, timing = tile_clocks[k]
+        solve_total += solve_s
+        steps.update(timing)
+    say("planes and faces:" + durations_line(
+        "planes tiles, steps summed over %d tiles (seconds in the tiles' processes)" % len(tile_clocks), steps, solve_total))
     pf.flush_world(pc.keep)
     # the passes after the tiles read and write the world through one held folder (bake/shared/world_io.py, BAKE.3): each pass reads what the
     # pass before it wrote, and every file is written to the disk once, at the end (folder.flush())
@@ -749,7 +749,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         "sides the stage left to the order: %d, the land holds %d" % (
         final["met_on_tile"], final["met_final"], final["lost"], final["gained"], json.dumps({k_: v_["lost"] for k_, v_ in by_pass.items()}),
         final["word_sides"], final["word_sides_held"]))
-    report["seconds"] = round(time.time() - t0, 1)
     report["failed"] = [r["key"] for r in report["tiles"] if "failed" in r]
     sfs = [r["side_facts"] for r in report["tiles"] if r.get("side_facts")]
     if lf_report is not None:
@@ -772,8 +771,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         % (len(report["front_stairs_unheld"]), report["front_stairs_unheld"][:20]))
     say("planes and faces: %d portal door openings kept clear" % report["door_openings"])
     lap("report")
-    report["timing"] = parts
-    from bake.shared.common import durations_line
     say("planes and faces:" + durations_line("planes_faces_stage (parts, seconds each; the tiles' lap holds the replay and the solve)", parts, cpu=cpu.cpu))
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.land.settle import arch_verdicts
@@ -795,7 +792,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("flush")
     say("planes and faces: the world's files written once: %s" % ", ".join(written))
     say("planes and faces:" + durations_line("planes_faces_stage (after the report)", {k: parts[k] for k in ("closed sides, exit sides, arches", "flush")}, cpu=cpu.cpu))
-    say("planes and faces: %d tiles, %d failed, joins %s, in %.0fs" % (len(tiles), len(report["failed"]), report["joined"], report["seconds"]))
+    say("planes and faces: %d tiles, %d failed, joins %s, in %.1fs" % (len(tiles), len(report["failed"]), report["joined"], time.time() - started))
     return report
 
 
@@ -900,7 +897,7 @@ def in_a_process(args, planes_dump, footprints, readings_path):
     (MUME_BAKE_SNAPSHOT_RUN) takes its probes. Returns its report (planes_faces.json). MUME_PLANES_IN_PROCESS=1 runs it in this one."""
     import subprocess
     import tempfile
-    from bake.shared import paths as store_paths, snapshots, tile_keep
+    from bake.shared import snapshots, tile_keep
     with tempfile.TemporaryDirectory(prefix="planes-run-", dir=store_paths.scratch()) as folder:
         foot = os.path.join(folder, "footprints.json")
         with open(foot, "w") as handle:
@@ -908,7 +905,7 @@ def in_a_process(args, planes_dump, footprints, readings_path):
         env = dict(os.environ)
         if snapshots.ACTIVE is not None:
             env["MUME_BAKE_SNAPSHOT_RUN"] = snapshots.ACTIVE.path
-        command = [sys.executable, os.path.join(HERE, "planes_faces_stage.py"), args.out, "--inputs", planes_dump, "--map", args.map,
+        command = [sys.executable, os.path.join(store_paths.HERE, "planes_faces_stage.py"), args.out, "--inputs", planes_dump, "--map", args.map,
                    "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot]
         command += ["--readings", readings_path] if readings_path else []
         command += ["--statements", args.statements]
@@ -945,7 +942,7 @@ def main(argv):
             footprints = {(int(x), int(y)) for x, y in json.load(handle)}
     say = print
     if a.bake:
-        sys.path.insert(0, HERE)
+        sys.path.insert(0, store_paths.HERE)
         from bake.shared import snapshots
         from bake.shared.common import log as say
         if env("MUME_BAKE_SNAPSHOT_RUN"):

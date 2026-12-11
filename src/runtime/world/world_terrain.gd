@@ -574,6 +574,23 @@ func follow_way_holes() -> void:
 	else:
 		push_cuts()
 
+func held_rooms() -> Dictionary[String, bool]:
+	if land_inputs == null:
+		return {}
+	return land_inputs.held_rooms
+
+func floor_drawn(id: String) -> bool:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	var view: MapRoomView = window.view_of(id) if window != null else null
+	return view != null and view.floor_drawn()
+
+func held_floors_drawn() -> String:
+	var drawn := PackedStringArray()
+	for id: String in held_rooms():
+		if floor_drawn(id):
+			drawn.append(id)
+	return ",".join(drawn)
+
 func _secret_found(_id: String, _direction: String) -> void:
 	_holes_key = []
 
@@ -766,10 +783,10 @@ var land_texture: Texture2DArray
 var country: Image
 var _pictures: Dictionary = {}
 
-static func land_pictures(loaded: WorldSurfaceScript) -> Dictionary:
+static func land_pictures(loaded: WorldSurfaceScript, inputs: LandInputsFile) -> Dictionary:
 	if loaded == null or not loaded.loaded:
 		return {}
-	return {"surface": loaded, "inputs": LandInputsFile.open(loaded.bake_dir), "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
+	return {"surface": loaded, "inputs": inputs, "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made

@@ -65,6 +65,7 @@ MARGIN = 2
 SPREAD = 2 * PER
 DECK_PAST = 0.25
 STOREY_SIDES = COURSE * 4
+from bake.shared.gzip_io import gzip_writer
 COURSE_KINDS = ("closed", "void")
 WAY_KINDS = ("opening", "drawn")
 KIT_WAY_KINDS = sk.WAY_KINDS
@@ -997,11 +998,10 @@ def ways_doc(result, framed=()):
 def write(path, result, framed=()):
     """side_pieces.bin at `path` (encode()) and the corridors file beside it (WAYS_FILE, ways_doc()): the stage's one writer (side_pieces.extras(),
     the bake's, and main(), every trial's)."""
-    import gzip
     data = encode(result, framed)
     with open(path, "wb") as handle:
         handle.write(data)
-    with gzip.open(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt", encoding="utf-8") as handle:
+    with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
         json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
     return data
 

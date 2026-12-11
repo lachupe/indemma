@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
+
+## 2026-12-11 — A door in a rock face no longer stands a flying black square in front of the cliff.
+
 ## 2026-12-11 — Transcript mode (Ctrl+T, #mode transcript): a full-screen transcript for fights, the world not drawn under it
 
 ## 2026-12-11 — The room you stand in now finishes first, walls, trees and props, before rooms further out; the land under you appears at once at the start instead of seconds later.
@@ -293,7 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — FIX.996 and FEAT.556 now carry the Mac crash evidence, the commands and the next tests.
 
 ## 2026-12-08 — FEAT.556 filed: a Minimum graphics preset for old and fragile GPUs, applied before the first start.
-
-## 2026-12-08 — FIX.996 records the macOS settings that ran (Mobile, warm-up off, land detail off) and corrects earlier findings.
-
-## 2026-12-07 — FIX.969 records why no stair showed in the pictures: hidden ways down with a cover, one possibly buried by the land.
