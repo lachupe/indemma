@@ -70,4 +70,4 @@ experience and travel points); MMapper db/info-sheet. Unverified live.
 
 ## Closed 2026-12-11
 
-Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: stage user verified by shots 2026-11-22: MMapper e5c546f6, TestCharLines infoWrappedTest.
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: stage user verified by shots 2026-11-22; TestCharLines infoWrappedTest in MMapper.
