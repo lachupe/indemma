@@ -125,3 +125,4 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Handoff
 
 Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1433).
+- 2026-12-11 the user's decision (asked in the session, recommended option): "5619 over 5613": move the Narrow Winding Stair 5619 straight above 5613 so the iron spiral IS the way up; one stair, no stone side passage. This reverses the 2026-12-08 "two cells off" placement of MAPEDIT.1179.

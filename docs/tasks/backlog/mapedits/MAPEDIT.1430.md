@@ -129,3 +129,4 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Handoff
 
 Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1430).
+- 2026-12-11 the user's decision (asked in the session, recommended option): "Carved stone": the stair 5614-5615-5625 is a stone spiral as the room text says ("carved from the bone of the hills"); the wood default for hewn-rock rooms goes; the iron spiral stays in 5613/5619.
