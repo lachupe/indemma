@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "fixing"
 branch: "fix/990-codex"
-stage_note: "A1–A4 passed the requested Python checks. The worktree index is read-only."
+stage_note: "Both gate regressions pass the targeted Python checks. The worktree index is read-only."
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns
@@ -46,4 +46,17 @@ Its numbered ID was reserved through origin.
 - A2 makes constraint readback, the change report, and far-level input readback read-only when opening their own handles. Only `begin()` invokes orphan cleanup. The ingest transaction removes the orphan pieces and their outputs index entries while preserving the journal and owned piece sequences.
 - A3 and A4 derive the tile, pass, and receipt families from the active declarations shared with the world driver and release recipe. The CLI rejects undeclared namespaces during parsing. Tests cover both open modes, cleanup of retired kinds, rollback after failed ingest, and accepted and rejected CLI names.
 - Verification used temporary stores. All requested files passed, with 182 tests passing across 15 files run separately. The additional far-level file passed 16 of 17 tests. Its terminal-tile check flags the manifest's kind declaration and also fails with the manifest from `3ebcad8e8f`. The facts registry check passed.
-- Git could not create the worktree index lock on the read-only filesystem. The follow-up remains uncommitted. The last commit needs `Fixes: FIX.990` followed by `Co-Authored-By: Codex <noreply@openai.com>`.
+- The A1–A4 changes are in `1a7284757b`.
+
+## Gate follow-up on `1a7284757b`
+
+- Release, baseline, quick world and preview invoke `python3 -m bake.recipe` from the repository root.
+  The recipe uses normal package imports, so the layering test can keep its existing rule.
+- The manifest declares `drawn_by` alongside the far-level tile record suffixes. The store still recognizes
+  `far_levels.drawn_by` with the same owner. The declaration expresses ownership as a namespace and suffix pattern,
+  so the terminal-tile test's search for consumer references stays intact without a manifest exemption.
+- Serial Python checks passed with 275 tests and one skipped pack check that requires the real store checkout.
+  The far-level, piece store, ownership, store reads, tile records, verifier, and step replay fixtures used temporary
+  stores. Release recipe checks used dry-run output. The full gate and the bake-dependent way-sides check remain pending.
+- Git could not create the worktree index lock on the read-only filesystem, so this follow-up is uncommitted.
+  The last commit needs `Fixes: FIX.990` followed by `Co-Authored-By: Codex <noreply@openai.com>`.

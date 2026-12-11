@@ -13,25 +13,22 @@ Tiers of command():
   quick          tools/height_quick_world.sh: the release's settings with --surface quick
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
-  python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
+  python3 -m bake.recipe command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
                                [--ledges L] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
-  python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
+  python3 -m bake.recipe inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
 runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
 other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
-  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
+  python3 -m bake.recipe ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
 import os
 import shlex
 import sys
 
-if not __package__:
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from bake.shared.step_rows import Code as Code, RELEASE_STEPS as RELEASE_STEPS, TILE_STAGES  # noqa: E402
+from bake.shared.step_rows import Code as Code, RELEASE_STEPS as RELEASE_STEPS, TILE_STAGES
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"

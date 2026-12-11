@@ -117,7 +117,6 @@ PIECE_KINDS = {
     "side_plan": ("side_plan:given",),
     "side_laid": ("side_laid:cand",),
     "side_models": ("side_models:size",),
-    "far_levels": ("far_levels.drawn_by",),
     "edge_land": ("land_asked", "land_answer"),
     "land_cells": ("land_cells",),
     "side_bank": ("side_bank",),
@@ -134,7 +133,8 @@ _LAND_PASS = "(?:" + "|".join(map(re.escape, step_rows.LAND_PASSES)) + ")"
 PIECE_PATTERNS = tuple(map(re.compile, (
     rf"(?P<step>land\.{_TILE_STAGE}\.{_LAND_PASS})\.(?:area|code)",
     rf"(?P<step>solve_regions\.{_TILE_STAGE}\.{_LAND_PASS})\.(?:window|code)",
-    rf"(?P<step>(?:paint|cover_field)\.{_TILE_STAGE}|far_levels|far_packed|land_inputs)\.{_TILE_RECORDS}",
+    rf"(?P<step>(?:paint|cover_field)\.{_TILE_STAGE}|far_packed|land_inputs)\.{_TILE_RECORDS}",
+    rf"(?P<step>far_levels)\.(?:{_TILE_RECORDS}|drawn_by)",
     rf"(?P<step>planes\.{_TILE_STAGE})\.(?:{_TILE_RECORDS}|plane)",
     rf"(?P<step>planes\.{_TILE_STAGE}\.(?:join\.(?:banks|ways|mouths|decks_banks)|room_planes\.solve))(?:\.code)?",
     rf"(?P<step>planes\.{_TILE_STAGE}\.join_sheet)\.(?:sheet|code)",

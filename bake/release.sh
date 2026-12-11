@@ -165,7 +165,7 @@ run_of() { sed -n 's/^  snapshot run: //p' "$1"; }
 
 bake_command() {
   local tier="$1"; shift
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" \
+  mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" \
     "--people=$people" "--arda=$arda" "--front-stairs=$inputs/no_land/front_stairs.json" "--rooms=$inputs/rooms.json.gz" \
     "--readings=$facts" "$@")
 }
@@ -182,7 +182,7 @@ while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   case "$tag" in 2|2p|3l|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$inputs" "--facts-out=$facts")
+done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$inputs" "--facts-out=$facts")
 bake_command release-land "--out=$land"
 step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 if (( run )); then
@@ -192,7 +192,7 @@ if (( run )); then
 fi
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
 step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
+mapfile -t ways_command < <(python3 -m bake.recipe ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")
 step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
 step 6m "way records on that land, put in place" mv -f "$inputs/.ways.json.gz" "$ways"
@@ -204,7 +204,7 @@ if (( run )); then
 fi
 bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
-mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
+mapfile -t seat_command < <(python3 -m bake.recipe seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
   "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
 step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
 step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"

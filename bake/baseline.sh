@@ -71,7 +71,7 @@ freeze() {
     nice -n "$NICE" "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
       || { say "FAILED: $title ($work/${logs[$number]}.log)" >&2; return 1; }
     number=$(( number + 1 ))
-  done < <(python3 bake/recipe.py inputs "--map=$work/$(basename "$map")" "--work=$work" "--facts-out=$work/reading_facts.json")
+  done < <(python3 -m bake.recipe inputs "--map=$work/$(basename "$map")" "--work=$work" "--facts-out=$work/reading_facts.json")
   echo "$arda" > "$work/arda.path"
   ( cd "$work" && sha256sum "$(basename "$map")" reading_facts.json settle_input.json census_storyoff.json > SHA256SUMS )
   cat > "$work/README.md" <<EOF
@@ -106,7 +106,7 @@ bake() {  # bake TIER OUT
   say "$tier bake of inputs-$id into $out/world (workers $workers, log $out/bake.log)"
   began=$(date +%s)
   local -a command
-  mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/settle_input.json" \
+  mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/settle_input.json" \
     "--census=$inputs/census_storyoff.json" "--readings=$inputs/reading_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
