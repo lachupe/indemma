@@ -282,7 +282,7 @@ func read(path: String) -> bool:
 	match char(packed[0]):
 		"Z":
 			var frame: PackedByteArray = packed.slice(1)
-			var size: int = zstd_size(frame)
+			var size: int = FrameLandFile.zstd_size(frame)
 			if size <= 0:
 				reason = path + ": the zstd frame does not say its size"
 				return false
@@ -293,18 +293,6 @@ func read(path: String) -> bool:
 			return false
 	return from_raw(raw, began)
 
-static func zstd_size(frame: PackedByteArray) -> int:
-	if frame.size() < 6 or frame.decode_u32(0) != 0xFD2FB528:
-		return 0
-	var descriptor: int = frame[4]
-	var flag: int = descriptor >> 6
-	var single: bool = ((descriptor >> 5) & 1) == 1
-	var at: int = 5 + (0 if single else 1) + [0, 1, 2, 4][descriptor & 3]
-	match flag:
-		0: return int(frame[at]) if single else 0
-		1: return frame.decode_u16(at) + 256
-		2: return frame.decode_u32(at)
-	return int(frame.decode_u64(at))
 
 func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if began < 0:

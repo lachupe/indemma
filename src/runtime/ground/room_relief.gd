@@ -48,36 +48,13 @@ static func grid_height(grid: Dictionary, at: Vector2) -> float:
 	var d: float = ys[(row + 1) * width + column]
 	return a + fz * (d - a) + fx * (c - d)
 
-static func relief_lines(holes: Array[Rect2]) -> Array:
-	var cuts: Array[Rect2] = []
-	for hole: Rect2 in holes:
-		if hole.has_area() and hole.intersects(Rect2(-8.0, -8.0, 16.0, 16.0)):
-			cuts.append(hole)
-	var xs := PackedFloat32Array()
-	var zs := PackedFloat32Array()
-	var count: int = int(round(Grid.SIZE / ReliefMaths.RELIEF_STEP)) + 1
-	for i: int in range(count):
-		xs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
-		zs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
-	for hole: Rect2 in cuts:
-		for edge: float in [hole.position.x, hole.end.x]:
-			if absf(edge) < 7.99 and not xs.has(edge):
-				xs.append(edge)
-		for edge: float in [hole.position.y, hole.end.y]:
-			if absf(edge) < 7.99 and not zs.has(edge):
-				zs.append(edge)
-	if not cuts.is_empty():
-		xs.sort()
-		zs.sort()
-	return [xs, zs, cuts]
-
 static func deferred_height(inputs: Array, at: Vector2) -> float:
 	var relief: PackedFloat32Array = inputs[0]
 	var holes: Array[Rect2] = []
 	var listed: Array = inputs[1]
 	holes.assign(listed)
 	var land_edge: PackedFloat32Array = inputs[4]
-	var lines: Array = relief_lines(holes)
+	var lines: Array = GroundProducer.relief_lines(holes)
 	var xs: PackedFloat32Array = lines[0]
 	var zs: PackedFloat32Array = lines[1]
 	var column: int = clampi(xs.bsearch(at.x, true) - 1, 0, xs.size() - 2)

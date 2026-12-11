@@ -147,7 +147,7 @@ func check_wet_ground() -> void:
 		kinds.append(int(cell.a + 0.5) - 1 if cell.a >= 0.5 else -1)
 	check(kinds.size() == 9 and kinds[1] == int(GroundKinds.TYPES.get("FIELD", 0)) and kinds[7] == GroundKinds.TYPES["SHALLOW"],
 		"The Water blends into the field and the bog along its banks: %s" % str(kinds))
-	check(MapTerrain.water_round(river) and MapTerrain.water_round(bog), "and both know there is open water round them")
+	check(RoomFloor.water_round(river) and RoomFloor.water_round(bog), "and both know there is open water round them")
 	check(catalogue.layout.ground.cell_grounds("18129").is_empty(),
 		"A field with only the river beside it keeps its own ground: the river draws the bank")
 	var layout: MapLayout = app.layout
@@ -177,9 +177,9 @@ func check_wet_ground() -> void:
 		check(beside.is_empty() or absf(beside[3]) < 0.5,
 			"The water beside the bridge keeps its level, not the deck's %.1f: %s" % [layout.ground.room_floor("2434") - layout.ground.room_floor("2465"), str(beside)])
 	if catalogue.rooms.has("18121"):
-		check(MapTerrain.inner_floors(catalogue, "18121").is_empty(), "A Riverbank's floor stays whole over the smial under it")
+		check(RoomFloor.inner_floors(catalogue, "18121", DiscoveryPolicy.of(catalogue)).is_empty(), "A Riverbank's floor stays whole over the smial under it")
 	for id: String in catalogue.rooms:
-		var holes: Array[Rect2] = MapTerrain.inner_floors(catalogue, id)
+		var holes: Array[Rect2] = RoomFloor.inner_floors(catalogue, id, DiscoveryPolicy.of(catalogue))
 		if holes.is_empty():
 			continue
 		var inside: bool = true
@@ -335,7 +335,7 @@ func check_river_banks() -> void:
 		if cells.size() != 9:
 			continue
 		rivers += 1
-		var profile: Dictionary = MapTerrain.bank_profile(catalogue, id, cells)
+		var profile: Dictionary = RoomFloor.bank_profile(catalogue, id, cells)
 		profiles[id] = profile
 		nines[id] = cells
 		for side: int in range(4):
@@ -362,7 +362,7 @@ func check_river_banks() -> void:
 					channel_wrong.append("%s/%s %s" % [id, Grid.SIDES[side], other])
 			if not meshes.has(other):
 				var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, other)
-				meshes[other] = [relief, GroundProducer.relief_arrays(relief, [] as Array[Rect2], 0.0, MapTerrain.raise_controls(catalogue, other),
+				meshes[other] = [relief, GroundProducer.relief_arrays(relief, [] as Array[Rect2], 0.0, RoomFloor.raise_controls(catalogue, other),
 					PackedFloat32Array()) if not relief.is_empty() else null]
 			var relief: PackedFloat32Array = meshes[other][0]
 			var mesh: Variant = meshes[other][1]
@@ -468,8 +468,8 @@ func check_river_banks() -> void:
 			spans = spans or MapOverlay.is_span(PropNames.kind_of(prop))
 		if not spans or MapPresentation.over_lava(catalogue, id) or not MapPresentation.over_water(catalogue, id):
 			continue
-		var beside: float = MapTerrain.water_beside(catalogue, id)
-		if not is_nan(beside) and beside < layout.ground.room_floor(id) - MapTerrain.BRIDGE_SHEET:
+		var beside: float = RoomFloor.water_beside(catalogue, id)
+		if not is_nan(beside) and beside < layout.ground.room_floor(id) - RoomFloor.BRIDGE_SHEET:
 			standing.append([layout.ground.room_floor(id) - beside, id, beside])
 	standing.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
 	var under_deck: Array[String] = []
@@ -518,7 +518,7 @@ func check_course_fixture() -> void:
 	}
 	var wrong: Array[String] = []
 	for id: String in expected:
-		var found: Vector4 = MapTerrain.course_sides(map, id)
+		var found: Vector4 = RoomFloor.course_sides(map, id)
 		if not found.is_equal_approx(expected[id]):
 			wrong.append("%s %s, not %s" % [id, str(found), str(expected[id])])
 	check(wrong.is_empty(), "A river's course is told from a pond on a map of its own: %s" % str(wrong))
@@ -568,8 +568,8 @@ func check_rivers_package() -> void:
 		var east: Array = catalogue.layout.beside(id, 2)
 		if east.is_empty() or not ElevationRead.by_cell(catalogue.layout, str(east[0])):
 			continue
-		var mine: PackedFloat32Array = MapTerrain.raise_controls(catalogue, id)
-		var theirs: PackedFloat32Array = MapTerrain.raise_controls(catalogue, str(east[0]))
+		var mine: PackedFloat32Array = RoomFloor.raise_controls(catalogue, id)
+		var theirs: PackedFloat32Array = RoomFloor.raise_controls(catalogue, str(east[0]))
 		for along: float in [-8.0, -3.0, 0.0, 5.0, 8.0]:
 			var a: float = GroundProducer.raise_shade(catalogue.layout.ground.raise_of(id), mine, Vector2(8.0, along))
 			var b: float = GroundProducer.raise_shade(catalogue.layout.ground.raise_of(str(east[0])), theirs, Vector2(-8.0, along))
@@ -592,8 +592,8 @@ func check_review_terrain() -> void:
 				if catalogue.field(other, "terrain", "") != "UNDERWATER":
 					continue
 				pairs += 1
-				var mine: Array[Vector2] = WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else MapTerrain.water_corners(catalogue, id)
-				var theirs: Array[Vector2] = WaterFlow.corners(catalogue, other) if WaterFlow.field(catalogue).has(other) else MapTerrain.water_corners(catalogue, other)
+				var mine: Array[Vector2] = WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else RoomFloor.water_corners(catalogue, id)
+				var theirs: Array[Vector2] = WaterFlow.corners(catalogue, other) if WaterFlow.field(catalogue).has(other) else RoomFloor.water_corners(catalogue, other)
 				for k: int in range(2):
 					var a: Vector2 = mine[ends[side][k]]
 					var b: Vector2 = theirs[facing[side][k]]
@@ -610,7 +610,7 @@ func check_review_terrain() -> void:
 		MapTerrain.build_water_over(view, catalogue)
 		var sheet: MeshInstance3D = view.get_node_or_null("WaterOver")
 		var material: ShaderMaterial = sheet.material_override if sheet != null else null
-		var corners: Array[Vector2] = WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else MapTerrain.water_corners(catalogue, id)
+		var corners: Array[Vector2] = WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else RoomFloor.water_corners(catalogue, id)
 		check(material != null and material.get_shader_parameter("flow_north") == Vector4(corners[0].x, corners[0].y, corners[1].x, corners[1].y),
 			"The sheet over %s runs with the flows at its corners" % id)
 		view.free()
@@ -632,7 +632,7 @@ func course_mirror(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Array[
 	var found: Dictionary[String, Vector4] = {}
 	for id: Variant in ids:
 		if map.layout.ground.ground_type(str(id)) in GroundKinds.WATER_TYPES and ElevationRead.by_cell(map.layout, str(id)):
-			found[str(id)] = MapTerrain.course_sides(map, str(id))
+			found[str(id)] = RoomFloor.course_sides(map, str(id))
 	var broken: Array[String] = []
 	for id: String in found:
 		for side: int in range(4):
@@ -652,7 +652,7 @@ func check_courses() -> void:
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) == MapLayout.WORLD and catalogue.layout.ground.ground_type(id) in GroundKinds.WATER_TYPES:
 			ids.append(id)
-			if MapTerrain.course_sides(catalogue, id) != Vector4.ZERO:
+			if RoomFloor.course_sides(catalogue, id) != Vector4.ZERO:
 				courses += 1
 	var took: float = (Time.get_ticks_usec() - started) / 1000.0
 	check(courses > 800 and courses < ids.size() - 200, "Most of the map's open water is on a river's course, not all: %d of %d" % [courses, ids.size()])
@@ -661,7 +661,7 @@ func check_courses() -> void:
 	var spots: Dictionary = {"5375": Vector4(0, 1, 0, 2), "6283": Vector4(0, 1, 0, 2), "12153": Vector4.ZERO, "104376": Vector4.ZERO}
 	for id: String in spots:
 		if catalogue.rooms.has(id):
-			var found: Vector4 = MapTerrain.course_sides(catalogue, id)
+			var found: Vector4 = RoomFloor.course_sides(catalogue, id)
 			check(found.is_equal_approx(spots[id]), "%s's course is %s, not %s" % [id, str(found), str(spots[id])])
 	if catalogue.rooms.has("5375") and catalogue.rooms.has("5002"):
 		app.navigator.confirm_room("5375", true)

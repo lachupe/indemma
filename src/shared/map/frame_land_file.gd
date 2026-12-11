@@ -70,7 +70,7 @@ func from_packed(packed: PackedByteArray) -> bool:
 	match codec:
 		"Z":
 			var frame: PackedByteArray = packed.slice(1)
-			var size: int = SidePieces.zstd_size(frame)
+			var size: int = zstd_size(frame)
 			if size <= 0:
 				reason = "the zstd frame does not say its size"
 				return false
@@ -256,7 +256,20 @@ func water_under(frame: StringName, rect: Rect2) -> bool:
 func sheet_of(frame: StringName, id: String, rect: Rect2) -> bool:
 	return (body_at(frame, rect.position + rect.size * 0.5).get("rooms", []) as Array).has(id)
 
-## Whether room `id` of a frame with a land lies in a body of the sea: the bake's body decides, never the words (MapTerrain.sea_look()).
+## Whether room `id` of a frame with a land lies in a body of the sea: the bake's body decides, never the words (RoomFloor.sea_look()).
 static func sea_room(layout: MapLayout, id: String) -> bool:
 	var rect: Rect2 = layout.rect_of(id)
 	return str(of(layout.catalogue()).body_at(layout.frame_of(id), rect.position + rect.size * 0.5).get("kind", "")) == "sea"
+
+static func zstd_size(frame: PackedByteArray) -> int:
+	if frame.size() < 6 or frame.decode_u32(0) != 0xFD2FB528:
+		return 0
+	var descriptor: int = frame[4]
+	var flag: int = descriptor >> 6
+	var single: bool = ((descriptor >> 5) & 1) == 1
+	var at: int = 5 + (0 if single else 1) + [0, 1, 2, 4][descriptor & 3]
+	match flag:
+		0: return int(frame[at]) if single else 0
+		1: return frame.decode_u16(at) + 256
+		2: return frame.decode_u32(at)
+	return int(frame.decode_u64(at))

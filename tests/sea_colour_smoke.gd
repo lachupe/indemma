@@ -37,7 +37,7 @@ func run() -> void:
 func colour_checks() -> void:
 	var sea: Color = GroundKinds.SEA_COLOUR
 	var deep: Color = GroundKinds.DEEP_SEA_COLOUR
-	check(MapTerrain.SEA_COLOUR == sea, "a room of the sea takes the sea's colour: %s" % MapTerrain.SEA_COLOUR.to_html(false))
+	check(RoomFloor.SEA_COLOUR == sea, "a room of the sea takes the sea's colour: %s" % RoomFloor.SEA_COLOUR.to_html(false))
 	check(GroundKinds.DEEP_SEA_COLOUR == deep, "an instance's surround lays the deep sea's colour: %s" % GroundKinds.DEEP_SEA_COLOUR.to_html(false))
 	var surround := SurroundSea.sea_material() as ShaderMaterial
 	check(surround != null and surround.shader == SurroundSea.SEA_SHADER, "the surround's sea is drawn by sea_surround.gdshader")
@@ -171,7 +171,7 @@ func gulf_checks(map_path: String) -> void:
 	sea_beside_checks(catalogue)
 	for id: String in SEA_ROOMS + [RIVER_ROOM]:
 		var sea: bool = id != RIVER_ROOM
-		check(MapTerrain.sea_look(catalogue, id, overlay) == sea, "%s %s is %s room of the sea"
+		check(RoomFloor.sea_look(catalogue, id, overlay) == sea, "%s %s is %s room of the sea"
 				% [id, catalogue.rooms.get(id, {}).get("name", "?"), "a" if sea else "no"])
 		var room := MapRoomView.new()
 		room.id = id
@@ -191,7 +191,7 @@ func gulf_checks(map_path: String) -> void:
 	# as before, and so they are rooms of the sea.
 	for id: String in MOUTH_ROOMS:
 		var sides: Array[String] = GroundKinds.sea_sides(overlay.resolve(catalogue, id))
-		check("west" in sides and (id != "104364" or "south" in sides) and MapTerrain.sea_look(catalogue, id, overlay),
+		check("west" in sides and (id != "104364" or "south" in sides) and RoomFloor.sea_look(catalogue, id, overlay),
 				"%s opens west on the sea and is a room of the sea: %s" % [id, sides])
 
 func source(path: String) -> String:

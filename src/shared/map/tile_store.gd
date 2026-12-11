@@ -29,6 +29,7 @@ const ROW_SCALE_STEPS: float = 16.0
 
 var frames: Dictionary = {}
 var rooms: Dictionary = {}
+var code: Dictionary = {}
 var owned: Dictionary[String, bool] = {}
 var path: String = ""
 var start: int = 0
@@ -73,6 +74,7 @@ static func read(named: String) -> TileStore:
 		return store
 	store.frames = (header as Dictionary).get("frames", {})
 	store.rooms = (header as Dictionary).get("rooms", {})
+	store.code = (header as Dictionary).get("code", {})
 	store.tile = float((header as Dictionary).get("tile", 128.0))
 	store.materials = (header as Dictionary).get("materials", [])
 	store.formation_kinds = (header as Dictionary).get("formations", [])

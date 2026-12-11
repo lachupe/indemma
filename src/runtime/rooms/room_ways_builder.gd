@@ -149,9 +149,7 @@ static func hand_model(view: MapRoomView, direction: String) -> String:
 
 static func way_head(view: MapRoomView, direction: String) -> String:
 	var piece: String = hand_model(view, direction)
-	if piece.is_empty() or not bool(NatureKit.entry_of(piece).get("way_head", false)):
-		return ""
-	return piece
+	return piece if ImportedPieces.way_head(piece) else ""
 
 const HEAD_TALLEST: float = Grid.LEVEL_HEIGHT * 0.85
 const HEAD_SINK: float = 0.15

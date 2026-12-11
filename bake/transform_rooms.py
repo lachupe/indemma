@@ -1,6 +1,6 @@
 """Transformer `rooms` (decision 3 of 2026-12-05, storage ROOM-FACTS-CONTRACT.md): every room's facts the game reads, decided in Python
 (bake/room_facts/), one `room_fact` piece a room, and the one writer of rooms.json.gz and its binary twin rooms.var, the only file the
-game reads (src/runtime/map/baked_rooms.gd).
+game reads (src/shared/map/baked_rooms.gd).
 
     python3 -m bake.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
 

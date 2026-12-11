@@ -177,7 +177,7 @@ func check_schema() -> void:
 	check(OverlaySchema.item_name("list:archway:worked@south#2") == "archway:worked@south" and OverlaySchema.item_ordinal("list:archway:worked@south#2") == 2,
 		"An id's name keeps its look and side")
 	var legacy: Array[Rect2] = [Rect2(-8, -8, 1.1, 16), Rect2(-4.3, -8, 12.3, 16), Rect2(-6.9, -8, 2.6, 1.8), Rect2(-6.9, -2.8, 2.6, 10.8)]
-	var around: Array[Rect2] = MapTerrain.floor_around(RoomSpots.hole_rect(WayShape.EXITS["down"]))
+	var around: Array[Rect2] = RoomFloor.floor_around(RoomSpots.hole_rect(WayShape.EXITS["down"]))
 	var same_floor: bool = around.size() == legacy.size()
 	for i: int in range(mini(around.size(), legacy.size())):
 		same_floor = same_floor and around[i].position.is_equal_approx(legacy[i].position) and around[i].size.is_equal_approx(legacy[i].size)
@@ -325,7 +325,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	check(is_equal_approx(float(hall.anchors["exit:down"]["facing"]), 90.0) and hole.get_center().is_equal_approx(Vector2(cut_middle.x, cut_middle.z))
 		and hole.size.is_equal_approx(Vector2(cut.size.y, cut.size.x)), "A way down turns in quarters, and its opening goes with it: " + str(hole))
 	var covered: bool = false
-	for piece: Rect2 in MapTerrain.floor_around(hole):
+	for piece: Rect2 in RoomFloor.floor_around(hole):
 		covered = covered or piece.has_point(hole.get_center())
 	check(not covered, "The floor is open where the way down now is")
 	editor.select("4", "exit:up")

@@ -182,7 +182,7 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	room.set_meta(BORDER_OPEN, border_open); SideDressing.begin(catalogue, room.id, terrain in BORDER_TERRAINS)
 	var density: float = room.vegetation
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
-	var ground_tint := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
+	var ground_tint := Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
 	accent_draws(patch, rng, dressing_area(), dressing_roads())
 	FrameBudget.begin(&"dress.plan")
 	var positions: Array[Vector3] = []
@@ -873,7 +873,7 @@ static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
 
 static func fits(area: ActiveArea, point: Vector3, radius: float, trunk: float = -1.0, roads: Dictionary = NO_ROADS,
 		height: float = INF) -> bool:
-	return area.allows(point, radius, height, trunk) and (roads.is_empty() or MapTerrain.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
+	return area.allows(point, radius, height, trunk) and (roads.is_empty() or RoadLines.clear_of_roads(roads, point, radius if trunk < 0.0 else trunk, trunk >= 0.0))
 
 static func add(groups: Dictionary[String, Array], kind: String, point: Vector3, size: Vector3,
 		yaw: float, footprint: float = -1.0, area: ActiveArea = null) -> bool:

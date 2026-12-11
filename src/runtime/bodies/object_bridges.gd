@@ -770,7 +770,7 @@ static func build_stone_deck(view: RoomObjectView, marble: bool, length: float, 
 			view.box(Vector3((run.x + run.y) / 2, 0.25, z), Vector3(run.y - run.x, 0.5, 0.3), parapet)
 
 ## How far a waterfront's pilings and a jetty's stone reach down under its deck, past the water laid under it
-## (MapTerrain.waterfront_drop()) and the sea of an instance round it (InstanceSurround).
+## (RoomFloor.waterfront_drop()) and the sea of an instance round it (InstanceSurround).
 const PILING_DEPTH: float = 4.5
 const MOLE_DEPTH: float = 4.0
 

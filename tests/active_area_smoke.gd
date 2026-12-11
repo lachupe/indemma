@@ -78,7 +78,7 @@ func check_road(views: Dictionary[String, MapRoomView]) -> void:
 			continue
 		tried += 1
 		var stand: Vector3 = RoomArea.of(views[id]).stand
-		check(not MapTerrain.clear_of_roads(record, stand, 0.0), "%s: the stand point lies on the road: %s" % [id, stand])
+		check(not RoadLines.clear_of_roads(record, stand, 0.0), "%s: the stand point lies on the road: %s" % [id, stand])
 	check(tried > 0, "a road room to try the stand point on")
 	check(RoomArea.of(views["130"]).stand == Vector3.ZERO, "a room without a road stands at its middle")
 

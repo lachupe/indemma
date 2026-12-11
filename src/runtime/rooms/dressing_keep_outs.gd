@@ -24,7 +24,7 @@ func apply(groups: Dictionary[String, Array]) -> void:
 				continue
 			var tree: bool = group.begins_with("tree") or NatureKit.is_kit_tree(group)
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
-				return MapTerrain.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
+				return RoadLines.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
 	if not kept_clear.is_empty():
 		for group: String in groups:
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:

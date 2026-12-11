@@ -9,7 +9,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.tiles import pack, rooms  # noqa: E402
+from bake.tiles import pack  # noqa: E402
+from bake.room_tiles import rooms  # noqa: E402
 
 STEP = 0.5 / pack.QUANTUM + 1e-6
 

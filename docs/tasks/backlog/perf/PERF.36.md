@@ -149,11 +149,11 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 
 ### Slice 3 (2026-12-11): static geometry, first family the room ground (branch perf/36-static-geometry)
 
-- The room producer writes data, not nodes: `RoomSink` (src/runtime/rooms/room_sink.gd: batches of a material key, mesh
+- The room producer writes data, not nodes: `RoomSink` (src/shared/rooms/room_sink.gd: batches of a material key, mesh
   arrays and a record of the material's per-room parameters, place and visibility; `dump_line()` the bake's raw record).
   `RoomAttach` (src/runtime/rooms/room_attach.gd) is the one drawing path, the same for a sink read from the store
   (`RoomTiles.sink_of()`, room_tiles.bin through `TileStore`) and one the producer made just now (no file yet: every room).
-- First family moved whole: the room's ground (TerrainSurface). `GroundProducer` (src/runtime/rooms/ground_producer.gd)
+- First family moved whole: the room's ground (TerrainSurface). `GroundProducer` (src/shared/rooms/ground_producer.gd)
   makes flat rectangles or relief arrays (relief_arrays/raise_shade moved from MapTerrain; relief_lines stays RoomRelief's) under
   the keys `ground|land`, `ground|cliff`, `ground|water`; the shader's per-room uniforms are the batch's record, made
   into a material by `RoomAttach.KEYED_SHADERS` and `MaterialLibrary.of_shader(shader, params)`. `MapTerrain.lay_floor` keeps the ground facts and the

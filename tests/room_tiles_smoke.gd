@@ -67,17 +67,24 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	for id: String in chosen:
 		var built: Dictionary = ground_of(id)
 		made[id] = built
-		lines.append((built["sink"] as RoomSink).dump_line())
+		var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, WayKnowledge.new())
+		var produced: RoomSink = ground.produce()
+		produced.stamp = ground.stamp()
+		check(JSON.stringify(produced.to_dump()["batches"]) == JSON.stringify((built["sink"] as RoomSink).to_dump()["batches"]),
+			"%s (%s): the bake's producer makes the game's ground" % [id, chosen[id]])
+		lines.append(produced.dump_line())
 	var dumps: String = folder.path_join("rooms.jsonl")
 	var handle: FileAccess = FileAccess.open(dumps, FileAccess.WRITE)
 	handle.store_string("\n".join(lines) + "\n")
 	handle.close()
 	var output: Array = []
 	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), dumps, folder.path_join("room_tiles.bin")], output, true)
-	check_eq(code, 0, "bake/tiles/rooms.py packs the producer's rooms: %s" % str(output))
+	check_eq(code, 0, "bake/room_tiles/rooms.py packs the producer's rooms: %s" % str(output))
 	catalogue.set_meta(RoomTiles.META, TileStore.read(folder.path_join("room_tiles.bin")))
 	for id: String in chosen:
-		check(RoomTiles.sink_of(catalogue, id) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
+		var stamp: String = RoomFloor.of(catalogue, overlay, id, DiscoveryPolicy.of(catalogue)).stamp()
+		check(RoomTiles.sink_of(catalogue, id, stamp) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
+		check(RoomTiles.sink_of(catalogue, id, "0" + stamp) == null, "%s (%s): a room whose inputs changed is produced, not read" % [id, chosen[id]])
 		same_ground(id, chosen[id], made[id], ground_of(id))
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 

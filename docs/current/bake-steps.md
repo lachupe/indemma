@@ -186,7 +186,7 @@ stage again (264 s). Then the steps only stage 2 runs:
   the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
 - **The room tiles** (`room_tiles.bin`, PERF.36 slice 3; facts row `room.static_geometry`): the room producer's output
   (`RoomSink.dump_line()`, a JSON line a room: its batches' part, material key, record and arrays) packed by
-  `bake/tiles/rooms.py` into tiles of 8 x 8 cells of one frame and storey; the header adds `rooms` {id: [frame, storey,
+  `bake/room_tiles/rooms.py` into tiles of 8 x 8 cells of one frame and storey; the header adds `rooms` {id: [frame, storey,
   tile, index in the tile]}. `RoomTiles.sink_of()` gives a room's sink from it, and the game draws it as it draws the
   producer's own (`RoomAttach`). Written by the bake step of PERF.36 session 5; until then no file, every room from the
   producer.

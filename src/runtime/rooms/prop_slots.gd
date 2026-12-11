@@ -301,7 +301,7 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 		if in_stairwell(room, point, circle.z):
 			return false
-		if spec.has("length") and not MapTerrain.fits_road(room, point, circle.z):
+		if spec.has("length") and not RoadLines.fits_road(room, point, circle.z):
 			return false
 		if not unoccupied(point, circle.z, taken):
 			return false

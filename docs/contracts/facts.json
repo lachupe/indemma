@@ -6054,7 +6054,7 @@
     "bake/frame_land.py:bodies_of",
     "bake/frame_land.py:make",
     "bake/side_frames.py:flat_ground",
-    "src/runtime/rooms/frame_land_file.gd:body_at",
+    "src/shared/map/frame_land_file.gd:body_at",
     "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
@@ -6085,7 +6085,7 @@
    "record": "data/world/frame_land.bin#frames (height plane)",
    "readers": [
     "bake/side_frames.py:flat_ground",
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
@@ -6801,7 +6801,7 @@
     "bake/cave_shell/rooms.py:stand_outside",
     "bake/frame_land.py:shell_plane",
     "bake/frame_land.py:make",
-    "src/runtime/rooms/frame_land_file.gd:way_out_cells",
+    "src/shared/map/frame_land_file.gd:way_out_cells",
     "src/runtime/world/instance_surround.gd:way_tiles",
     "bake/tools/cave_shell_census.py:ways_out_rock"
    ],
@@ -7082,7 +7082,7 @@
    "record": "data/world/rooms.var and edges.var: row files (bake/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
    "readers": [
     "src/shared/map/world_rows.gd",
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/map/baked_edges.gd"
    ],
    "mirrors": [],
@@ -7101,7 +7101,7 @@
     {
      "pattern": "^[^#]*WorldPack\\.(read|cached)\\(",
      "paths": [
-      "src/runtime/map/baked_rooms.gd",
+      "src/shared/map/baked_rooms.gd",
       "src/runtime/map/baked_edges.gd",
       "src/shared/map/edge_way.gd"
      ],
@@ -7112,7 +7112,7 @@
     {
      "pattern": "^[^#]*const (PLAIN|NO_EXIT|NO_DOOR)\\b",
      "paths": [
-      "src/runtime/map/baked_rooms.gd",
+      "src/shared/map/baked_rooms.gd",
       "src/runtime/map/baked_edges.gd"
      ],
      "allow": [],
@@ -7141,11 +7141,11 @@
     "src/shared/map/front_stairs_read.gd",
     "src/runtime/rooms/cave_mouth.gd",
     "src/runtime/rooms/room_floors.gd",
-    "src/runtime/rooms/frame_land_file.gd",
+    "src/shared/map/frame_land_file.gd",
     "bake/rooms/place_people.gd",
     "src/runtime/map/baked_edges.gd",
     "src/runtime/rooms/side_pieces.gd",
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/map/play_zone.gd",
     "src/runtime/rooms/feature_layer.gd",
     "src/runtime/features/room_notes.gd",
@@ -8286,7 +8286,7 @@
    "owner": "bake/room_facts/facts.py:room_of",
    "record": "data/world/rooms.json.gz (and its twin rooms.var)",
    "readers": [
-    "src/runtime/map/baked_rooms.gd",
+    "src/shared/map/baked_rooms.gd",
     "src/runtime/profile/exit_signs.gd",
     "src/runtime/profile/known_exits.gd"
    ],
@@ -9031,7 +9031,7 @@
    "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
    "readers": [
     "bake/cave_shell/checks.py",
-    "bake/tiles/rooms.py",
+    "bake/room_tiles/rooms.py",
     "bake/tools/cave_shell_census.py",
     "src/runtime/ground/cave_room_field.gd",
     "src/runtime/world/cave_formation_draw.gd",
@@ -9101,21 +9101,21 @@
    "id": "room.static_geometry",
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/room_sink.gd:add",
-   "record": "room_tiles.bin (bake/tiles/rooms.py pack_rooms(); the bake step writing it is PERF.36 session 5): G batches per room, material keys in the header, each batch's record in the G section's room records",
+   "owner": "src/shared/rooms/room_sink.gd:add",
+   "record": "room_tiles.bin (bake/room_tiles/rooms.py pack_rooms(); the bake step writing it is PERF.36 session 5): G batches per room, material keys in the header, each batch's record in the G section's room records",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
     "src/runtime/rooms/room_tiles.gd:sink_of",
     "src/runtime/render/material_library.gd:of_shader",
-    "bake/tiles/rooms.py"
+    "bake/room_tiles/rooms.py"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "\\b(MeshInstance3D|MultiMeshInstance3D)\\.new\\(|\\badd_child\\(",
      "paths": [
-      "src/runtime/rooms/room_sink.gd",
-      "src/runtime/rooms/ground_producer.gd",
+      "src/shared/rooms/room_sink.gd",
+      "src/shared/rooms/ground_producer.gd",
       "src/runtime/rooms/room_tiles.gd"
      ],
      "allow": [],
@@ -9158,7 +9158,7 @@
     "tests/room_tiles_smoke.gd",
     "tests/room_tiles_map_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/room_tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
   }

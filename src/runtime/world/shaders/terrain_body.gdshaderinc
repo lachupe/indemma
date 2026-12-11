@@ -1032,7 +1032,7 @@ float streaks(vec2 p, vec2 flow, vec2 along, float time) {
 	return mix(s0, s1, abs(0.5 - t0) * 2.0) / 5.0;
 }
 
-// A marsh's ground in `colour`, a room of shallows' own (MapRoomView.COLORS, SHALLOW): wet grass mottled
+// A marsh's ground in `colour`, a room of shallows' own (RoomFloor.COLORS, SHALLOW): wet grass mottled
 // as a field's is, sedge in tussocks a dull olive a shade lighter, dark wet earth where it is bare, and
 // pools of standing water among it all -- more of them the more of a marsh the room is (`share`) and the
 // nearer open water is (`soak`), where they run together. `channel` is how much of the point a stream's

@@ -4,7 +4,6 @@ extends RefCounted
 const GROUND_NODE: String = "TerrainSurface"
 const KEYED_SHADERS: Dictionary[String, Shader] = {
 	GroundProducer.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
-	GroundProducer.CLIFF: preload("res://src/runtime/world/shaders/terrain_cliff.gdshader"),
 	GroundProducer.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
 }
 

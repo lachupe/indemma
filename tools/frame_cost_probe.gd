@@ -708,7 +708,7 @@ var _layers: Array[CanvasLayer] = []
 ## triangles, surfaces carrying lighter levels, a shadow mesh, and whether the mesh was built again.
 func pieces() -> void:
 	var names: Array = NatureKit.PIECES.keys()
-	var imported: JSON = load(NatureKit.IMPORTED_PATH) as JSON
+	var imported: JSON = load(ImportedPieces.PATH) as JSON
 	if imported != null and imported.data is Dictionary:
 		names.append_array(((imported.data as Dictionary).get("pieces", {}) as Dictionary).keys())
 	var totals: Dictionary = {}

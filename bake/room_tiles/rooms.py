@@ -1,16 +1,49 @@
-"""The room tiles store (data/world/room_tiles.bin): the room producer's output (src/runtime/rooms/room_sink.gd RoomSink.to_dump(),
+"""The room tiles store (data/world/room_tiles.bin): the room producer's output (src/shared/rooms/room_sink.gd RoomSink.to_dump(),
 one JSON object a line) packed into TIL1 tiles of 8 x 8 cells of one frame and storey, read back by RoomTiles through TileStore."""
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
+import os
+import re
 import sys
 
 import numpy as np
 
+from bake import manifest
 from bake.tiles import pack
 
 CELLS = 8
+PRODUCER = "src/shared/rooms/ground_producer.gd"
+
+
+def script_reach(entry, root=manifest.PROJECT):
+    """The scripts `entry` names, by class name, extends and preload, at every level (what RoomTiles checks against the store's stamp)."""
+    classes = manifest._gd_classes(root)
+    seen, stack = {entry}, [entry]
+    while stack:
+        rel = stack.pop()
+        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+        code = manifest._gd_strip(text, False)
+        named = {classes[word] for word in set(re.findall(r"\b[A-Za-z_]\w+\b", code)) if word in classes}
+        named |= set(manifest._GD_LOAD.findall(manifest._gd_strip(text, True)))
+        named |= set(manifest._GD_EXTENDS.findall(manifest._gd_strip(text, True)))
+        for other in sorted(named):
+            if other.endswith(".gd") and other not in seen and os.path.isfile(os.path.join(root, other)):
+                seen.add(other)
+                stack.append(other)
+    return sorted(seen)
+
+
+def code_stamp(root=manifest.PROJECT):
+    """{script: sha256 of its bytes} of the producer's reach: the game reads a stored room only while every one is unchanged."""
+    out = {}
+    for rel in script_reach(PRODUCER, root):
+        with open(os.path.join(root, rel), "rb") as handle:
+            out[rel] = hashlib.sha256(handle.read()).hexdigest()
+    return out
 
 
 def _floats(text, width):
@@ -35,7 +68,7 @@ def pack_rooms(dumps):
     materials, tiles = [], {}
     for dump in sorted(dumps, key=lambda d: str(d["id"])):
         tiles.setdefault(tile_of(dump), []).append(dump)
-    header = {"tile": pack.TILE, "materials": materials, "frames": {}, "rooms": {}}
+    header = {"tile": pack.TILE, "materials": materials, "frames": {}, "rooms": {}, "code": code_stamp()}
     blob, at = [], 0
     for (frame, storey, cell), rooms in sorted(tiles.items()):
         batches, records = [], {}
@@ -43,7 +76,7 @@ def pack_rooms(dumps):
             if index >= pack.NO_ROOM:
                 raise ValueError("a tile with more rooms than 16 bits hold")
             drawn = [row for row in dump["batches"] if row.get("vertex") and row.get("index")]
-            records[index] = {"id": dump["id"], "batches": [{"part": b["part"], "record": b["record"]} for b in drawn]}
+            records[index] = {"id": dump["id"], "stamp": dump.get("stamp", ""), "batches": [{"part": b["part"], "record": b["record"]} for b in drawn]}
             for row in drawn:
                 if row["key"] not in materials:
                     materials.append(row["key"])
@@ -57,9 +90,12 @@ def pack_rooms(dumps):
     return header, blob
 
 
-def read_dumps(path):
-    with open(path, encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+def read_dumps(*paths):
+    out = []
+    for path in paths:
+        with open(path, encoding="utf-8") as handle:
+            out += [json.loads(line) for line in handle if line.strip()]
+    return out
 
 
 def main(argv):

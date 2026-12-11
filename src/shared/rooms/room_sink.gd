@@ -6,6 +6,7 @@ const ARRAYS: PackedStringArray = ["vertex", "normal", "uv2", "index"]
 const SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
 
 var id: String = ""
+var stamp: String = ""
 var frame: String = ""
 var storey: int = 0
 var cell: Vector2i = Vector2i.ZERO
@@ -40,7 +41,7 @@ func to_dump() -> Dictionary:
 			if held != null:
 				row[ARRAYS[k]] = Marshalls.raw_to_base64(held.to_byte_array())
 		rows.append(row)
-	return {"id": id, "frame": frame, "storey": storey, "cell": [cell.x, cell.y], "batches": rows}
+	return {"id": id, "stamp": stamp, "frame": frame, "storey": storey, "cell": [cell.x, cell.y], "batches": rows}
 
 func dump_line() -> String:
 	return JSON.stringify(to_dump(), "", true, true)
@@ -49,6 +50,7 @@ static func from_tile(geometry: Dictionary, index: int, store: TileStore, room: 
 	var sink := RoomSink.new(room)
 	var record: Dictionary = (geometry.get("records", {}) as Dictionary).get(index, {})
 	var rows: Array = record.get("batches", [])
+	sink.stamp = str(record.get("stamp", ""))
 	var k: int = 0
 	for batch: Array in geometry.get("batches", []):
 		if int(batch[0]) != index:
