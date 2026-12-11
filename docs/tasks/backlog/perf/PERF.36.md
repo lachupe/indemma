@@ -210,3 +210,23 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   are no node at all (RenderingServer instances, or batches across a tile) need every walker of drawn geometry taught once.
 - Not in this slice: placement on the worker, pieces without nodes, per-instance swap of a late model, cover clutter's loop on its
   worker. Plan and numbers: storage perf/tiles-1210/SESSION4.md "Next".
+
+### Slice 6b (2026-12-11): props into the bake — measured, blocked on the families props read (branch perf/36-props-bake)
+
+- Branch = perf/36-bake-step + perf/36-props (merge; facts.json, where-things-are-decided.md and this file: both sides kept).
+- Measured (perf_tour gpu, laptop preset, Forward+, the test machine, two runs): room.props' own time 3,255 / 2,994 ms a tour,
+  props.nodes 1,737 / 1,640 ms: about 65 % decisions (with the props rung's finish pieces) and 35 % node building. Headless
+  warm (slice 4) said 60 / 40. So the bake would save the larger half; nodes need no plan yet.
+- Not moved: MapProps' decisions read, and partly write, families that are not data the bake reaches yet: the trees'
+  batches (PropSlots.occupied reads them, clear_scatter rewrites their poses, arrange removes the pillar batches,
+  DialRanks.thin/mark_landmark), the town's Frontage/TownProps nodes, RoomCliffs, the sides (RoomSides.walled, the view's
+  open/wide/boundary/wall-group/kit fields, KnownExits.closure_on, SidePieces), RoomCeiling.height_over and the eaves, the
+  ground through the view (Placement.under_ground, GroundField), and the extents of the holders they have just built
+  (mounted, top_slot, under_eaves, reach_ceiling, seat). map_props.gd reaches 279 src/runtime scripts.
+- Order for the props producer (each one session): (1) after the trees' DressingSite and rows (slice 6a): decide() into a
+  PropPlan (holders, pieces with model keys and poses, fates) and lay() from it, extents from the shared NatureKit numbers
+  (6a moves them) and a rule per procedural piece, tree rows struck instead of batch poses rewritten; (2) a PropsSite record
+  for the sides, ceiling, town and cliff footprints and the frozen ground, decide() and the Prop* helpers to src/shared/rooms;
+  (3) the step's props family: I rows with the room's input stamp, RoomTiles' reader, the runtime decide path deleted and
+  forbidden. GemStand decides nothing (the bake's socket rows); ZoneDressing.lay becomes a transform on the rows.
+- Notes: storage perf/tiles-1210/SESSION6B.md.
