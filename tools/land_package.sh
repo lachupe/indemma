@@ -11,9 +11,6 @@
 #                         (<storage>/packages/NAME/bake-kept names it) and the resume's bake continues it from its failed step
 #                         (bake/release.sh --resume; --bake-from=TAG an earlier step); a plain start never resumes one. No land/NAME:
 #                         exit 5. --dry-run prints the steps and changes nothing.
-# WHICH CODE RUNS A PACKAGE (FIX.1074): the copy started (any checkout) fetches, merges and records the attempt; from the moment the merge
-# exists, the landing worktree's own tools/land_package.sh goes on (exec, same process, locks and mark), so every later step and every
-# module it names is the merged tree's.
 #
 # In order, all of it under `tools/godot_slot.sh --package=NAME` (packages first: other sessions' jobs wait, trials are refused):
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
@@ -60,7 +57,7 @@ case "${1:-}" in
   --resume) resume=1; shift ;;
   --continue) continuing=1; shift ;;
 esac
-[[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
+[[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
 changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from=""
 branches=()
