@@ -153,6 +153,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0329 — Houses and entrance models seen from afar are read and placed first](0329-houses-and-entrance-models-seen-from-afar-are-read-and-placed-first.md) · accepted · perf, streaming, rooms
 - [0326 — Meshy 7.5 is not adopted; meshy-t2.5 stays the house model](0326-meshy-7-5-not-adopted-meshy-t2-5-stays-the-house-model.md) · accepted · models, meshy
 - [0327 — One building in an instance shares one roof, and its rooms meet](0327-one-building-in-an-instance-shares-one-roof-and-its-rooms-meet.md) · accepted · rooms, roofs, instances, layout
+- [0333 — Offline characters are their own kind; a new one is made by a wizard with an import or templates step](0333-offline-characters-are-their-own-kind-a-new-one-is-made-by-a-wizard-wi.md) · accepted · ui, profile, start-up, client
 
 ## Land, layout and sides
 
@@ -370,7 +371,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
-- **client**: 0223, 0272, 0302, 0304, 0305, 0309
+- **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333
 - **combat**: 0264, 0268, 0275
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
@@ -438,7 +439,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
-- **profile**: 0307, 0309, 0319
+- **profile**: 0307, 0309, 0319, 0333
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
@@ -466,7 +467,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319
+- **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319, 0333
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328
 - **streaming**: 0244, 0313, 0316, 0317, 0325, 0329
 - **studies**: 0204
@@ -478,7 +479,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tools**: 0220
 - **trees**: 0315
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
