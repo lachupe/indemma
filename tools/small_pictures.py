@@ -21,7 +21,7 @@ import sys
 from PIL import Image, PngImagePlugin
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = Path(store_paths.ROOT)
 FOLDERS = ('assets/items/generated', 'assets/items/defaults', 'assets/ui/avatars', 'assets/ui/generated')
 ITEM_LIMIT = 256  # what adopt shrinks a new item picture to, before Godot has written its .import

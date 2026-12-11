@@ -670,7 +670,7 @@ func sample(at: Vector2) -> void:
 	if inside:
 		# Under a room's floor, which hides it: only its depth matters, and a colour for the faces that
 		# reach out from under the floor to the rock or ground beyond.
-		s_height = floor_y - InstanceSurround.FOOT - InstanceSurround.GROUND_SINK * (1.0 - rockness)
+		s_height = floor_y - InstanceSurround.FOOT + SurfaceRank.offset(SurfaceRank.Layer.SURROUND_GROUND) * (1.0 - rockness)
 		s_out = 0.0
 		s_colour = grounds[0].lerp(rock_colour, rockness)
 		if has_reach and near_rect > 0.0:
@@ -715,7 +715,7 @@ func sample(at: Vector2) -> void:
 		var roll: float = 0.0
 		if out > InstanceSurround.GROUND_FLAT:
 			roll = wander_noise.get_noise_2d(at.y * 1.7, at.x * 1.7) * InstanceSurround.GROUND_ROLL * smoothstep(InstanceSurround.GROUND_FLAT, InstanceSurround.GROUND_FLAT * 4.0, out)
-		earth = -InstanceSurround.GROUND_SINK + roll + grain * 0.05 * smoothstep(8.0, InstanceSurround.GROUND_FLAT, out)
+		earth = SurfaceRank.offset(SurfaceRank.Layer.SURROUND_GROUND) + roll + grain * 0.05 * smoothstep(8.0, InstanceSurround.GROUND_FLAT, out)
 		soil = grounds[0]
 		if grounds.size() > 1:
 			soil = soil.lerp(grounds[1], smoothstep(0.1, 0.5, broad) * 0.7)

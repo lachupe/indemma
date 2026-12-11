@@ -23,8 +23,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "bake"))
 from bake import held_over_drops as hod  # noqa: E402
-from bake.fine import attach_natural, natural_places  # noqa: E402
-from bake.surface_io import water_bodies  # noqa: E402
+from bake.land.fine import attach_natural, natural_places  # noqa: E402
+from bake.surface.surface_io import water_bodies  # noqa: E402
 
 
 def room(name, terrain, exits, sky=None):
@@ -46,7 +46,7 @@ class NaturalPlaces(unittest.TestCase):
         self.assertEqual(attach_natural({}, None), 0)
 
     def test_no_copy_of_the_rule(self):
-        text = open(os.path.join(ROOT, "bake", "fine.py")).read()
+        text = open(os.path.join(ROOT, "bake", "land", "fine.py")).read()
         self.assertIsNone(re.search(r"PLACE_BUILT|PLACE_RAISED|SKY_LAYERS|WATER_BELOW|def way_over_water|def stated_skies", text))
 
 
@@ -60,7 +60,7 @@ class Falls(unittest.TestCase):
         bodies = water_bodies(rooms, {})
         self.assertEqual(bodies["7658"], "7658")
         self.assertEqual({bodies[i] for i in ("7713", "7715", "7716")}, {"7713"})
-        from bake import water_bake
+        from bake.water import water_bake
         recs = {i: {"name": r["name"], "water_body": bodies.get(i)} for i, r in rooms.items()}
         self.assertTrue(water_bake.real_fall(["7658"], ["7713"], recs))
         self.assertFalse(water_bake.real_fall(["7716"], ["7715"], recs))

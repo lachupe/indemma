@@ -43,3 +43,14 @@ Fixed 2026-10-03 (CHANGELOG); the cause history is in docs/history/todo-done-202
 ## Review 2026-11-02
 
 The user's look (tools/verify_tickets.py review page): approve.
+
+## Handoff / resume
+
+2026-12-11, fix/ground-audit-wading: ground_audit_smoke's FIX.45 check was red on main (feet +0.70 in A Gravel-bedded
+Creek; 8 class f faults in lone creek, lone pool and shallows rooms). Cause: a teleport (Navigator.confirm_room with
+relocate) snaps the player to Walker.player_spot() before the room's view is built, so Walker.on_drawn_ground() keeps
+the spot at the room's level (the water level; the bed is carved 0.7 under it, bake/planes_faces.py WADE_DEPTH), and
+nothing stood the player again once the ground was built. RoomOccupants.settle_heights(), which stands the crowd again
+when the shaped rooms change, now stands the player (or its own mount) too through settle_player() on
+GroundField.stand_y(). Runtime only. ground_audit_smoke green (class f 0 faults), figures_ground_smoke, crowd_smoke,
+group_figures_smoke, occupant_bodies_smoke, occupant_spots_smoke green.

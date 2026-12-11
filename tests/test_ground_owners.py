@@ -1,7 +1,7 @@
 import itertools
 import unittest
 
-from bake import ground_owners as owners
+from bake.ground_owners import ground_owners as owners
 
 
 def cell_rect(x, y):

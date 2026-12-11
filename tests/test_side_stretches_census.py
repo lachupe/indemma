@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_stretches as st  # noqa: E402
+from bake.side_pieces import side_stretches as st  # noqa: E402
 from bake.tools import place_walls_census as pw  # noqa: E402
 
 

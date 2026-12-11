@@ -1,4 +1,4 @@
-"""The cover map's rules (FEAT.290, bake/cover_stage.py) on made-up rooms: a room's ground from its words, the fill for rooms without, crops as
+"""The cover map's rules (FEAT.290, bake/surface/cover_stage.py) on made-up rooms: a room's ground from its words, the fill for rooms without, crops as
 one field and never on roads, no snow, the elf lands' bloom bit, the spread to cells with no room.
 
     python3 -m unittest tests.test_cover_stage
@@ -10,7 +10,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import cover_codecs as cc, cover_stage as cs  # noqa: E402
+from bake.surface import cover_stage as cs
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 
 def reading(base=(), accents=(), state="growing"):

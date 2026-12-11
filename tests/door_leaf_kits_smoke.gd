@@ -140,7 +140,7 @@ func build_overlay() -> MapOverlay:
 		overlay.set_room_entry(id, {"props": ["table", "chair", "chest"]})
 	for id: String in ["4", "24"]:
 		overlay.set_room_entry(id, {"props": ["bench", "bed"]})
-	# Who built each room: the people step's record (bake/folk.py; made up here as its chain reads the delving's region, O1).
+	# Who built each room: the people step's record (bake/inputs/folk.py; made up here as its chain reads the delving's region, O1).
 	PlacePeople.use_record({"rooms": {"1": ["dwarven", "region"], "2": ["dwarven", "region"], "3": ["dwarven", "region"], "4": ["dwarven", "region"]}})
 	return overlay
 

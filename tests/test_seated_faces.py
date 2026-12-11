@@ -1,4 +1,4 @@
-"""A side with a cave mouth seated past its side line (bake/closed_sides.py seat_shifts(), face_seated(); the letters' apply() and the
+"""A side with a cave mouth seated past its side line (bake/side_plan/closed_sides.py seat_shifts(), face_seated(); the letters' apply() and the
 room record's land faces): read from the side line and from the seat's line, the larger kept, so the cliff a cave is set into stays the
 side's cliff (5533 W, the mouth seated at the cliff's foot, 2.3 past the line). Every other side is face() as it is. Made-up lands."""
 import os
@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from bake import closed_sides as cs  # noqa: E402
+from bake.side_plan import closed_sides as cs  # noqa: E402
 from test_closed_sides import BOX, room  # noqa: E402
 
 

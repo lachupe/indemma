@@ -23,7 +23,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import hand_layers, paths as store_paths  # noqa: E402
+from bake.inputs import hand_layers
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import discover  # noqa: E402
@@ -74,7 +75,8 @@ class Sources:
     """Every file the record joins, loaded once."""
 
     def __init__(self, map_path=None):
-        from bake import keys as room_keys, paths, pandora_match
+        from bake.inputs import pandora_match
+        from bake.shared import keys as room_keys, paths
         self.map_path = map_path or paths.map_path()
         self.mm = pandora_match.load_mmapper(self.map_path)
         self.keys = room_keys.overlay_keys(self.mm)
@@ -146,13 +148,14 @@ def land_faces(rooms, folder, levels):
     the card said the cliff was drawn): ({(room id, side letter): (points of 5 that step, the largest steep part)}, {room id: [floors
     of the rooms beside it on the land, same storey]}). The measurement is the bake's own (bake/closed_sides.face(), one owner)."""
     import numpy as np
-    from bake import closed_sides, shape_checks
-    from bake.world_io import as_folder
+    from bake.shared import land_samples
+    from bake.side_plan import closed_sides
+    from bake.shared.world_io import as_folder
     world = as_folder(folder)
     box = world.load('world.json')['box']
     blocks = closed_sides.blocks_of(rooms, box)
     sides = {(rid, side) for rid in blocks for side in closed_sides.sr.SIDE_ORDER}
-    fine, cuts = np.asarray(shape_checks.load_fine(world)), shape_checks.load_cuts(world)
+    fine, cuts = np.asarray(land_samples.load_fine(world)), land_samples.load_cuts(world)
     faces = closed_sides.face(fine, cuts, box, blocks, sides)
     seats = world.load('mouth_seats.json').get('seats') or {} if world.exists('mouth_seats.json') else {}
     faces.update(closed_sides.face_seated(fine, cuts, box, blocks, closed_sides.seat_shifts(seats)))   # as the letters (apply())

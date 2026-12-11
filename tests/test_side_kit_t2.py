@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_kits as sk  # noqa: E402
+from bake.side_pieces import side_kits as sk  # noqa: E402
 
 PLAIN = ["", -1.0, "", [1.0, 1.0, 1.0]]
 ROWS = {"t2_rock": {"base": "natural", "files": {"wall": "t2_rock/wall"}},

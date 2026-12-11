@@ -1,4 +1,4 @@
-"""BAKE.5's first verdict: a bridge's arch is worked out once by the bake on the final land (bake/settle.py deck_held(),
+"""BAKE.5's first verdict: a bridge's arch is worked out once by the bake on the final land (bake/land/settle.py deck_held(),
 arch_verdicts()) and the client reads heights.json `fixed[id].arch` (GroundHeight.deck_arch()); src/shared/map/map_layout.gd keeps
 no copy of the rule (no BRIDGE_CLEARANCE, no arch_of()/deck_held()). The arch is a low one, capped by its span, and the passage under
 it stays open: under an arched deck over a river the crown's underside clears the water's surface by BRIDGE_CLEARANCE_MIN at least,
@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "bake"))
-from bake.settle import (ARCH_LEAST, ARCH_SPAN_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, DECK_SPAN, DECK_UNDERSIDE,  # noqa: E402
+from bake.land.settle import (ARCH_LEAST, ARCH_SPAN_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, DECK_SPAN, DECK_UNDERSIDE,  # noqa: E402
                          Settling, arch_rise, arch_verdicts, deck_held)
 
 WORLD = os.path.join(ROOT, "data", "world")

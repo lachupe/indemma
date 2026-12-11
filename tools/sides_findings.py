@@ -27,8 +27,8 @@ import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake import vocab  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import vocab  # noqa: E402
 
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -44,7 +44,7 @@ FLAT = {"open", "gentle_slope"}
 
 
 def main(argv=None):
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     import reading_targets as rt
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())

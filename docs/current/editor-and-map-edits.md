@@ -333,7 +333,7 @@ room is raised by `mraise` as before; both commands refuse a room of a space (`n
 - `mstorey N`: the room is on storey N (MMapper's is wrong): its `position` on that storey as `msetz` writes it, drawn
   there now, and a statement `{kind: "storey", rooms: [X], storey: N}` for the bake to sort the land by; a second one
   for the room replaces the first. **The bake does not read kind `storey` yet** (it lists it held false, malformed):
-  the bake's owner adds it (`bake/story.py` `story_hand()`, a storey reason beside SPEC section 4's).
+  the bake's owner adds it (`bake/land/story.py` `story_hand()`, a storey reason beside SPEC section 4's).
 - After ` -- ` the words are the statement's `reason`; else the line typed is (`set in the editor: ...`). Each also
   keeps `author` ("the user"), `made` (the date) and `evidence` (the line).
 - `mheight off` takes out the above, level and at statements the room is the first of; bare `mheight` lists the

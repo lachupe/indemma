@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 import changelog_add  # noqa: E402
 import merge_allowlist  # noqa: E402
 from test_task_index import Scratch, git, write_record  # noqa: E402
+from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
@@ -200,7 +201,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/paths.py")
+             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -467,7 +468,7 @@ class LandShTest(LandBase):
         land one after the other with no manual merge; both rows reach main and the page holds both."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
         page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
 
         def write(wt, rows):
@@ -504,7 +505,7 @@ class LandShTest(LandBase):
             (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
             (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
         base = self.worktree("fc-base")
-        write(base, "bake/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        write(base, "bake/shared/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
         self.assertEqual(self.land(base, "--gate").returncode, 0)
         a, b = self.worktree("fc1"), self.worktree("fc2")
         write(a, "bake/__init__.py"); git(a, "commit", "-qam", "one")
@@ -517,7 +518,7 @@ class LandShTest(LandBase):
         tools/facts.py check runs on the merge result, so the second landing stops and nothing of it is pushed."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/shared/paths.py", "state": "open", "ticket": "FIX.1"}
 
         def write(wt, rows):
             data = {"rows": rows, "mirror_phrases": {"pattern": "no file says this", "known": []}, "unchecked_ceiling": 2}
@@ -669,8 +670,10 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
     release."""
 
-    def land_with(self, pending, *args):
+    def land_with(self, pending, *args, foreign=False):
         wt = self.worktree("world-%d" % pending)
+        copy_lineage_checker(wt)
+        map_folder = write_lineage_fixture(wt, foreign=foreign)
         release = wt / "bake/release.sh"
         release.parent.mkdir(exist_ok=True)
         release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
@@ -679,7 +682,8 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
-        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500")
+        gate = Path(self.tmp.name, "gate-ran")
+        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate))
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
     def test_not_one_world_needs_a_bake(self):
@@ -694,6 +698,14 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run --no-found", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_bake_refuses_a_map_of_another_lineage_before_gate_or_release(self):
+        done, moved = self.land_with(4, "--bake", foreign=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("the map is of another lineage", done.stderr)
+        self.assertNotIn("stub release", done.stdout)
+        self.assertFalse(Path(self.tmp.name, "gate-ran").exists())
         self.assertFalse(moved)
 
     def test_a_kept_bake_is_passed_on_to_the_release(self):

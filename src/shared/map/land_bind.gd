@@ -19,7 +19,7 @@ static func land(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, n
 		each.set_shader_parameter("noise_map", noise)
 		each.set_shader_parameter("cover_held_tables", CoverCodecs.held_tables())
 		each.set_shader_parameter("cover_all_tables", CoverCodecs.all_tables())
-		each.set_shader_parameter("base", -ReliefMaths.LAND_UNDER)
+		each.set_shader_parameter("base", -SurfaceRank.LAND_UNDER)
 		for key: String in palette:
 			each.set_shader_parameter(key, palette[key])
 

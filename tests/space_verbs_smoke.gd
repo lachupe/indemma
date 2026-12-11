@@ -462,7 +462,7 @@ func fronts_and_portals() -> void:
 	check(side.get("look") == "model" and side.get("icon") == "cave" and said.get("look") == "model" and said.get("icon") == "cave",
 		"the way's Portal is a cave model, the space's Portal there says so: %s %s" % [side, said])
 	# A hand's room place of the way ("exit:north" with `at`, FIX.555, 5706 west) is the Portal's hand_front: its `along` is the
-	# bake's seat along the side (bake/mouth_land.py) and the game stands the model there, on the side, facing the room square.
+	# bake's seat along the side (bake/planes/mouth_land.py) and the game stands the model there, on the side, facing the room square.
 	var unplaced: Dictionary = (overlay.data["rooms"] as Dictionary).get("2", {}).duplicate(true)
 	overlay.set_room_entry("2", unplaced.merged({"place": {"exit:north": {"at": [3.0, 5.25]}}}))
 	relayout(world)

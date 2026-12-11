@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A read-only census of the vertical ways' footprints (block B10, FIX.606, FIX.795), end by end, in three classes, read off the way records
-the bake wrote (data/world/ways.json.gz, bake/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
+the bake wrote (data/world/ways.json.gz, bake/ways/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
 recomputes no spot):
 
   opening_off_plate   a way down the rules stood on its plate (`fit_plate`) away from their own spot: `moved` the plate search put it
@@ -10,7 +10,8 @@ recomputes no spot):
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
                       118904, arrows in the stone). Shell rooms only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
   piece_into_neighbour the way piece's box (its record's `footprint`, RoomLayout.stairwell_rect()) crosses the rectangle of another room of the
-                      same frame and storey by more than PIECE_CROSS units on both axes, a room that holds this room's whole rectangle aside (a ladder of the room north sticking through this room:
+                      same frame and storey by more than PIECE_CROSS units on both axes, a room that holds this room's whole rectangle aside, and so the room the way leads into where it stands over or
+                      under this one a level up or down (column_of(), WayRules.stacked()) (a ladder of the room north sticking through this room:
                       MAPEDIT.1211 109518).
 
 Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and the map. Writes nothing.
@@ -33,13 +34,14 @@ import time
 
 import numpy as np
 
-from bake.paths import ROOT
+from bake.shared.paths import ROOT
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
-from bake import way_records
+from bake.ways import way_records
 
-from bake.grid import CELL_UNITS as GRID
+from bake.shared.grid import CELL_UNITS as GRID
+from bake.shared.grid import LEVEL_HEIGHT
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
@@ -55,10 +57,10 @@ class Rects:
     drawn off their cell), a room it does not list standing in its map cell; and the rooms of each (frame, storey)."""
 
     def __init__(self, world_dir):
-        from bake import mapxml
+        from bake.shared import mapxml
         with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
             table = json.load(handle)
-        self.rect, self.scale = {}, {}
+        self.rect, self.scale, self.floor = {}, {}, {}
         for k, row in table["world"].items():
             self.rect[k] = ("", row[0], row[1], row[2], row[3], int(row[4]))
             self.scale[k] = float(row[5]) if len(row) > 5 else 1.0
@@ -66,6 +68,7 @@ class Rects:
             for k, row in body["rooms"].items():
                 self.rect[k] = (frame, row[0], row[1], row[2], row[3], int(row[4]))
                 self.scale[k] = float(row[6]) if len(row) > 6 else 1.0
+                self.floor[k] = float(row[5]) if len(row) > 5 else 0.0
         for k, m in mapxml.read_map(mapxml.default_map()).items():
             if k not in self.rect:
                 self.rect[k] = ("", m["x"] - 0.5, m["y"] - 0.5, 1.0, 1.0, m["z"])
@@ -78,7 +81,7 @@ class Rects:
         return (w + wd / 2.0, s + ht / 2.0)
 
     def way_frame(self, k):
-        """Room `k`'s own frame in plan units (bake/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
+        """Room `k`'s own frame in plan units (bake/ways/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
         _f, _w, _s, wd, ht, _st = self.rect[k]
         mx, my = self.middle(k)
         return way_records.RoomFrame((mx * GRID, my * GRID), (wd, ht), self.scale.get(k, 1.0))
@@ -108,6 +111,22 @@ def tops_over(view, x, z, floor):
             top = float(hs.max())
             best = top if best is None else max(best, top)
     return best
+
+
+def column_of(w, k, direction, far):
+    """The room a way leads into when it stands over or under this one in plan, a level up or down on one storey (WayRules.stacked()):
+    the way rises or drops through it, so it is no neighbour of the way's piece (piece_into_neighbour; WayRules.crossed_rooms())."""
+    if not far or far not in w.rect or far == k:
+        return None
+    kf, kw, ks, kwd, kht, kst = w.rect[k]
+    ff, fw, fs, fwd, fht, fst = w.rect[far]
+    if ff != kf or fst != kst:
+        return None
+    eps = 0.001
+    if min(kw + kwd, fw + fwd) - max(kw, fw) <= eps or min(ks + kht, fs + fht) - max(ks, fs) <= eps:
+        return None
+    rise = 1.0 if direction == "up" else -1.0
+    return far if rise * (w.floor.get(far, 0.0) - w.floor.get(k, 0.0)) >= LEVEL_HEIGHT * 0.5 else None
 
 
 def holds(outer, inner):
@@ -168,8 +187,9 @@ def census(world_dir, rooms=None, say=None):
         b = way_records.piece_box(direction, anchor, w.way_frame(k))
         hit = []
         _f, kw, ks, kwd, kht, _st = w.rect[k]
+        column = column_of(w, k, direction, end.get("far"))
         for o in w.by_frame.get((frame, storey), ()):
-            if o == k:
+            if o == k or o == column:
                 continue
             _f, ow, os_, owd, oht, _st = w.rect[o]
             if holds((ow, os_, owd, oht), (kw, ks, kwd, kht)):
@@ -211,7 +231,7 @@ def over(out, held):
 
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake import count_bands
+    from bake.tools import count_bands
     say = "vertical ways %s: %d rooms"
     return [count_bands.check("vertical_ways_opening_off_plate", counts["opening_off_plate"], say % ("opening_off_plate", counts["opening_off_plate"]))[1],
             count_bands.check("vertical_ways_arrow_buried", counts["arrow_buried"], say % ("arrow_buried", counts["arrow_buried"]))[1],

@@ -1,4 +1,4 @@
-"""bake/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, no step runs a bake tool, a check's verdict
+"""bake/shared/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, a check's verdict
 cache is keyed by its own table and by no step's row, Dirty knows no name without a row.
 bake/tools/ holds the checks, censuses and reports: an edit there is no bake, and a moved tool has one home.
 
@@ -18,8 +18,9 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import manifest, store as store_mod  # noqa: E402
-from bake.dirty import Dirty  # noqa: E402
+from bake.shared import manifest, store as store_mod  # noqa: E402
+from bake import bake_inputs  # noqa: E402
+from bake.shared.dirty import Dirty  # noqa: E402
 
 
 def write(path, text):
@@ -64,27 +65,22 @@ class Rows(unittest.TestCase):
             store = store_mod.Store(os.path.join(tmp, "p.sqlite"))
             try:
                 for name in manifest.TOOL_CODE:
-                    self.assertEqual(Dirty(name, [], store=store).code, manifest.tool_code(name))
+                    self.assertEqual(Dirty(name, [], store=store).code.static, manifest.static_code(name))
             finally:
                 store.close()
 
     def test_dirty_takes_no_code_from_its_caller(self):
         self.assertNotIn("code", inspect.signature(Dirty).parameters)
 
-    def test_no_step_runs_a_bake_tool(self):
-        for step in manifest.STEP_CODE:
-            files = manifest.step_files(step)
-            self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
-
 
 class Reach(unittest.TestCase):
     def test_a_tile_s_region_steps_are_the_planes_step_s_code_only(self):
-        region = manifest.module_file("bake.planes_region")
+        region = manifest.module_file("bake.planes.planes_region")
         self.assertIn(region, manifest.step_files("planes"))
         self.assertEqual([step for step in manifest.STEP_CODE if step != "planes" and region in manifest.step_files(step)], [])
 
     def test_the_planes_rules_do_not_import_the_region_s_steps(self):
-        self.assertNotIn(manifest.module_file("bake.planes_region"), manifest.code_files("bake.planes_faces", stop=manifest.STOP))
+        self.assertNotIn(manifest.module_file("bake.planes.planes_region"), manifest.code_files("bake.planes.planes_faces", stop=manifest.STOP))
 
 
 def tracked(*patterns):
@@ -121,8 +117,8 @@ class BakeTools(unittest.TestCase):
     def test_an_edit_of_a_bake_tool_is_no_bake(self):
         tools = tracked(manifest.BAKE_TOOLS)
         self.assertTrue(tools)
-        triggers, reach = manifest.trigger_paths(), manifest.godot_reach()
-        self.assertEqual([p for p in tools if manifest.kind_of_path(p, triggers, reach) != "not"], [])
+        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
+        self.assertEqual([p for p in tools if bake_inputs.kind_of_path(p, triggers, reach) != "not"], [])
 
     def test_a_moved_tool_left_nothing_at_its_old_path(self):
         self.assertEqual([old for old in moved_tools() if os.path.exists(os.path.join(ROOT, old))], [])
@@ -161,7 +157,7 @@ class Keys(unittest.TestCase):
         write(os.path.join(t, "bake", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "t.py"), "from pkg import b\n\nX = 1\n")
-        rows = {"s": manifest.StepCode(("pkg.a",), stop=()), "uses_tool": manifest.StepCode(("pkg.d",), stop=()),
+        rows = {"s": manifest.StepCode(("pkg.a",), stop=()),
                 "godot_step": manifest.StepCode(godot=("pkg/b.py",), stop=())}
         for table, held in ((manifest.STEP_CODE, rows), (manifest.TOOL_CODE, {"check": manifest.StepCode(("bake.tools.t",), stop=())})):
             patch = mock.patch.dict(table, held)
@@ -210,11 +206,6 @@ class Keys(unittest.TestCase):
         tool = self.tool_key()
         write(os.path.join(self.tmp.name, "pkg", "b.py"), "def g():\n    return 2\n")
         self.assertNotEqual(self.tool_key(), tool)
-
-    def test_a_step_importing_a_bake_tool_is_refused(self):
-        write(os.path.join(self.tmp.name, "pkg", "d.py"), "from bake.tools import t\n")
-        with self.assertRaises(manifest.UnknownStep):
-            manifest.step_code("uses_tool", root=(self.tmp.name,))
 
 
 if __name__ == "__main__":

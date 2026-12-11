@@ -16,52 +16,53 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | Path | Role |
 |---|---|
 | `tools/world_bake.py` | Command line, `BakeContext` and `STAGES` (read, fit, solve, land, fine_field, write, planes); re-exports every name of `bake/` |
-| `bake/common.py` | Log, project paths, terrain sets, JSON, digests, the FLOW order |
-| `bake/mapxml.py` | `read_map()`, `default_map()`: the MMapper XML |
-| `bake/shapefile.py`, `bake/arda.py` | ME-GIS shapefiles; Arda as pictures, the blend of room heights into the heightmap, the coast carve |
-| `bake/warp.py` | The thin-plate spline from MUME cells to Arda km (`fit_warp`, `WarpGrid`) |
-| `bake/arda_cache.py` | The warp and Arda's pictures bent to the cells, made once per inputs' hashes and kept in the process (the story passes) and under `store_paths.cache("bake-arda")` |
-| `bake/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
-| `bake/room_heights.py` | The map-wide room-height solve (`room_heights()`), word cues, rivers, flat clusters, corridors |
-| `bake/knowledge.py`, `bake/area_solve.py`, `bake/relief_land.py` | The knowledge layer per area: facts into the solve, an area solved again, the land of a relief area |
-| `bake/readings.py` | The room readings' heights in the first solve (`reading_pass`) |
-| `bake/story.py` | The story: ups and downs, storeys, hand statements, the squeeze (`story_begin`, `story_enforce`, `story_finish`) |
-| `bake/hand.py` | Hand layers: rivers, summits, ledges, land extras, statements; `carve_rivers`, `rivers_rising` |
-| `bake/settle.py` | `MapLayout.settle_surface()` ported: bridges' decks and banks, parity checks |
-| `bake/fine.py`, `bake/fine_stage.py`, `bake/fineio.py` | The fine grid (8 points a cell): floors, bands, sides stamped; `height.bin` derived from it; its file |
-| `bake/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`, `write_paint`), `surface_stage` |
-| `bake/paint_stage.py` | After the planes stage (`world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
-| `bake/water_model.py` | The water's numbers and rules: `CASCADE_LEAST`, `FALL_LEAST`, `FALL_CURTAIN`, `step_kind(drop)`, `is_fall(step)`, and the writer of `water.bin` / `water.json` (`write_runs`, `write_document`); `tests/test_water_model.py` holds the shipped steps to it |
-| `bake/doors.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
-| `bake/story_cache.py` | The story passes' floor shifts kept by the inputs they read, the arguments, the knobs and the code they ran (BAKE.10 step 3) under `<storage>/cache/bake-story` |
-| `bake/mountain.py` | The mountains' relief; the fall beside a mountain room standing over the land (cliffs) is always made, no option; the mid grid is made by block with a halo (`MountainField.build()`, the same bytes as the whole window); with `--tile-pieces` each block is a piece of the bake store, read back where the hash of what its window reads is unchanged (FEAT.517 round 2; the one-key cache is gone). The ridges' centre is a constant, `RIDGE_MEAN` |
+| `bake/shared/common.py` | Log, project paths, terrain sets, JSON, digests, the FLOW order |
+| `bake/shared/mapxml.py` | `read_map()`, `default_map()`: the MMapper XML |
+| `bake/shared/shapefile.py`, `bake/land/arda.py` | ME-GIS shapefiles; Arda as pictures, the blend of room heights into the heightmap, the coast carve |
+| `bake/land/warp.py` | The thin-plate spline from MUME cells to Arda km (`fit_warp`, `WarpGrid`) |
+| `bake/land/arda_cache.py` | The warp and Arda's pictures bent to the cells, made once per inputs' hashes and kept in the process (the story passes) and under `store_paths.cache("bake-arda")` |
+| `bake/inputs/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
+| `bake/land/room_heights.py` | The map-wide room-height solve (`room_heights()`), word cues, rivers, flat clusters, corridors |
+| `bake/land/knowledge.py`, `bake/land/area_solve.py`, `bake/land/relief_land.py` | The knowledge layer per area: facts into the solve, an area solved again, the land of a relief area |
+| `bake/land/readings.py` | The room readings' heights in the first solve (`reading_pass`) |
+| `bake/land/story.py` | The story: ups and downs, storeys, hand statements, the squeeze (`story_begin`, `story_enforce`, `story_finish`) |
+| `bake/land/hand.py` | Hand layers: rivers, summits, ledges, land extras, statements; `carve_rivers`, `rivers_rising` |
+| `bake/land/settle.py` | `MapLayout.settle_surface()` ported: bridges' decks and banks, parity checks |
+| `bake/land/fine.py`, `bake/land/fine_stage.py`, `bake/shared/fineio.py` | The fine grid (8 points a cell): floors, bands, sides stamped; `height.bin` derived from it; its file |
+| `bake/surface/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`; `write_paint` is in `bake/surface/paint_files.py`), `surface_stage` |
+| `bake/paint/paint_stage.py` | After the planes stage (`world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
+| `bake/water/water_model.py` | The water's numbers and rules: `CASCADE_LEAST`, `FALL_LEAST`, `FALL_CURTAIN`, `step_kind(drop)`, `is_fall(step)`, and the writer of `water.bin` / `water.json` (`write_runs`, `write_document`); `tests/test_water_model.py` holds the shipped steps to it |
+| `bake/edges/door_sites.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
+| `bake/shared/story_cache.py` | The story passes' floor shifts kept by the inputs they read, the arguments, the knobs and the code they ran (BAKE.10 step 3) under `<storage>/cache/bake-story` |
+| `bake/shared/code_ran.py` | The one code rule (PERF.91, ADR 0314): the files a step run in one process ran, recorded at run time (sys.monitoring, forked workers included, kernels by library, memos keeping the files their fill ran), closed by the import rule, summed per file, kept as `<step>.code` sets |
+| `bake/mountain/field.py` | The mountains' relief; the fall beside a mountain room standing over the land (cliffs) is always made, no option; the mid grid is made by block with a halo (`MountainField.build()`, the same bytes as the whole window); with `--tile-pieces` each block is a piece of the bake store, read back where the hash of what its window reads is unchanged (FEAT.517 round 2; the one-key cache is gone). The ridges' centre is a constant, `RIDGE_MEAN` |
 | `bake/tools/verify.py`, `tests/test_bake_rules.py` | the verify (`python3 -m bake.tools.verify DIR`); the rules on made-up land (unittests) |
-| `bake/face_line.py` | The one natural face line (FIX.268): a meander over the world that every maker of a natural face in the planes stage stands its face on (face bands, side strips, up/down steps, massifs' plateaus, word cliffs, land features); built faces keep their straight line |
+| `bake/land/face_line.py` | The one natural face line (FIX.268): a meander over the world that every maker of a natural face in the planes stage stands its face on (face bands, side strips, up/down steps, massifs' plateaus, word cliffs, land features); built faces keep their straight line |
 | `bake/straight_faces.py` | the verify's natural faces on a cell line (FIX.268): creases running a cell's side on its line, by what lies across (rooms, open land, water); between two rooms they fail |
 | `bake/held_over_drops.py` | the verify's graph numbers held over the land solved apart (FIX.266, FIX.267): a built floor plate over a drop, a room of water drawn under its level by another water body's sheet |
-| `bake/grid.py`, `bake/noise.py` | Texel and fine-point grids (`FINE`, `UNIT`, `east_cells`/`north_cells`, `Upsampler`, `shift`, `extreme_filter`, the rect predicates, the step limits from `bake.json`); the hashed lattice noise shared with `layout_land.gd` |
-| `bake/words.py` | The word vocabularies the stages share (`SHEER`, `MARSH`, `WET_NAMES`, the face materials, `NATURAL_WALL`); a stage that needs more words builds its list from the alternations (`pattern()`); `tests/test_world_bake.py` lints a new copy |
+| `bake/shared/grid.py`, `bake/shared/noise.py` | Texel and fine-point grids (`FINE`, `UNIT`, `east_cells`/`north_cells`, `Upsampler`, `shift`, `extreme_filter`, the rect predicates, the step limits from `bake.json`); the hashed lattice noise shared with `layout_land.gd` |
+| `bake/shared/words.py` | The word vocabularies the stages share (`SHEER`, `MARSH`, `WET_NAMES`, the face materials, `NATURAL_WALL`); a stage that needs more words builds its list from the alternations (`pattern()`); `tests/test_world_bake.py` lints a new copy |
 | `bake/tools/compare.py`, `bake/baseline.sh` | Two bakes compared; the frozen-input baseline harness |
-| `bake/snapshots.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys): stage 2 of a release starts from stage 1's (below, "Stage snapshots") |
+| `bake/shared/snapshots.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys): stage 2 of a release starts from stage 1's (below, "Stage snapshots") |
 | `bake/release.sh`, `bake/place.py` | The release bake's recipe as one script: a dry run of the commands, `--run` runs them with each step's wall time into one scratch folder; the verified release folder is then placed into `data/world` (or `--out=DIR`) by `bake/place.py`, `manifest.json` and `verified.json` last (below, "The release folder") |
 | `bake/needs.py` | NEEDS BAKE, the one answer: a bake folder's `manifest.json` against the tree (`python3 -m bake.needs [DIR]`), as the steps and why (code, inputs, knobs). `land.sh`, `land_package.sh`, `quick_gate.sh`, `publish_pending.sh`, `preview_bake.sh` and `compare.py` ask it |
-| `bake/touched.py`, `bake/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
+| `bake/shared/touched.py`, `bake/planes/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
 | `bake/tools/influence.py` | `python3 -m bake.tools.influence A B --room=ID`: how far an edit reaches between two bakes (FEAT.163 step 3): per raster and per room floor the largest difference by distance in rings, the reach at 1 cm / 1 mm, the farthest changed points; `tests/test_bake_influence.py` |
-| `bake/surface_resume.py` | the fine grid's stamping, the surface up to the ledges' notch and the constraints kept by their inputs' hash in `paths.bake_keep()` beside the checkout's piece store, read back by a release's stage 2 and by every later bake of the same inputs (FEAT.107, PERF.79; about 1.45 GB a release-baking checkout, under `<storage>/bake-store/<checkout>/keep/`, swept of a killed bake's half-written files at the next save); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
-| `bake/call_cache.py` | Results kept by what they read (`MUME_BAKE_CALL_CACHE=off`: none; under the cache folder, `MUME_CACHE`). `kept()`: one bake call (the coarse bodies, the side plan), by its code, arguments and every file it opened. `TaskStore` (2026-12-03): a step's pure tasks, by the step's code, the files its modules read when imported, and each task's arguments as bytes, plus the files the task opened; the cave shell (`bake/cave_shell/step.py`) keeps each storey's plan, tiles, rooms and hidden-way tasks so, and a release that changes no cave bakes none again (about 1,700 task seconds before; `cave_shell.bin` the same bytes, `tests/test_cave_shell_store.py`). |
-| `bake/native.py`, `bake/story_sweeps.c` | The bake's C kernels, built with the machine's `cc` into the one native cache (`tools/native_cache.py`: keyed with the compiler's version, a failed build said once with its stderr), the Python loop where there is none; the story report's `kernel` (`c`/`python`, `kernel_why`) says which ran: the story solve's sweeps (FEAT.107) |
+| `bake/shared/surface_resume.py` | the fine grid's stamping, the surface up to the ledges' notch and the constraints kept by their inputs' hash in `paths.bake_keep()` beside the checkout's piece store, read back by a release's stage 2 and by every later bake of the same inputs (FEAT.107, PERF.79; about 1.45 GB a release-baking checkout, under `<storage>/bake-store/<checkout>/keep/`, swept of a killed bake's half-written files at the next save); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
+| `bake/shared/call_cache.py` | Results kept by what they read (`MUME_BAKE_CALL_CACHE=off`: none; under the cache folder, `MUME_CACHE`). `kept()`: one bake call (the coarse bodies, the side plan), by its code, arguments and every file it opened. `TaskStore` (2026-12-03): a step's pure tasks, by the step's code, the files its modules read when imported, and each task's arguments as bytes, plus the files the task opened; the cave shell (`bake/cave_shell/step.py`) keeps each storey's plan, tiles, rooms and hidden-way tasks so, and a release that changes no cave bakes none again (about 1,700 task seconds before; `cave_shell.bin` the same bytes, `tests/test_cave_shell_store.py`). |
+| `bake/shared/native.py`, `bake/story_sweeps.c` | The bake's C kernels, built with the machine's `cc` into the one native cache (`tools/native_cache.py`: keyed with the compiler's version, a failed build said once with its stderr), the Python loop where there is none; the story report's `kernel` (`c`/`python`, `kernel_why`) says which ran: the story solve's sweeps (FEAT.107) |
 | `tools/surface_bake.py` | The land between the rooms as one solved surface (`build()`, modes quick and release): `build_constraints()`, `solve_all()`, the stages in order; re-exports every name of its modules below |
-| `bake/ctx.py` | The surface's fork context `ctx._C` (set once, inherited by the forked workers), the tile size `CORE`/`OVERLAP`, `pt_of`/`cell_of`, the pool |
-| `bake/surface_recipe.py`, `bake/surface_math.py` | The surface's numbers and words; its numpy helpers (blurs, inpaint, upsampler, distance fields) |
-| `bake/surface_plates.py`, `surface_corridors.py`, `surface_cuts.py`, `surface_features.py` | The constraints: rooms and plates, walked corridors, cuts and portal faces, features from the words |
-| `bake/surface_window.py`, `surface_solve.py`, `surface_tile.py` | One tile: its window rasterised, the SOR/CG solvers, `tile_job()` |
-| `bake/surface_blades.py`, `surface_rivers.py`, `surface_borders.py`, `surface_paint.py`, `surface_outputs.py` | The whole-grid passes (blades, crags, notches; rivers, drainage; room borders), the paint, the outputs |
-| `bake/water_bake.py` | Rivers as one shape each, lakes, beds, banks, the steps between reaches (`water_reaches`) |
-| `tools/planes_faces_stage.py`, `bake/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
-| `bake/planes_region.py` | One tile of the stage (`planes_region.run`, called by the stage; only the planes step's code key holds it): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
+| `bake/shared/ctx.py` | The surface's fork context `ctx._C` (set once, inherited by the forked workers), the tile size `CORE`/`OVERLAP`, `pt_of`/`cell_of`, the pool |
+| `bake/shared/surface_recipe.py`, `bake/shared/surface_math.py` | The surface's numbers and words; its numpy helpers (blurs, inpaint, upsampler, distance fields) |
+| `bake/surface/surface_plates.py`, `surface_corridors.py`, `surface_cuts.py`, `surface_features.py` | The constraints: rooms and plates, walked corridors, cuts and portal faces, features from the words |
+| `bake/surface/surface_window.py`, `surface_solve.py`, `surface_tile.py` | One tile: its window rasterised, the SOR/CG solvers, `tile_job()` |
+| `bake/surface/surface_blades.py`, `surface_rivers.py`, `surface_borders.py`, `surface_paint.py`, `surface_outputs.py` | The whole-grid passes (blades, crags, notches; rivers, drainage; room borders), the paint, the outputs |
+| `bake/water/water_bake.py` | Rivers as one shape each, lakes, beds, banks, the steps between reaches (`water_reaches`) |
+| `tools/planes_faces_stage.py`, `bake/planes/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
+| `bake/planes/planes_region.py` | One tile of the stage (`planes_region.run`, called by the stage; only the planes step's code key holds it): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
 | `tools/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
 | `tools/side_facts.py`, `tools/land_features.py`, `tools/massifs.py`, `tools/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
-| `bake/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
+| `bake/land/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
 | `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |
 | `bake/steps/bake_facts.gd` (written by `tools/found.gd bake-input`), `bake/steps/ledge_input.gd` | Godot dumps the bake reads: settle finds and the layout census (one start), ledge courses |
 | `tools/bake_rooms.gd`, `src/runtime/rooms/room_bake.gd`, `tools/bake_probe.gd` | The room-plans bake (kept, off by default) |
@@ -86,7 +87,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
    rooms left out, the knowledge layer per area (`load_layer`), the readings' heights (`load_reading_facts`), the
    map-wide solve (`room_heights`), then the story (`story_enforce`). Defines `laid()` and `blended()`, which lay room
    heights and space footprints on the heightmap prior. A cell a room of a local space left (an instance's room off its MMapper cell,
-   no room of the land nor footprint there, a room of the land beside it: `bake/spaces.py vacated_cells()`, FIX.442) is laid as plain
+   no room of the land nor footprint there, a room of the land beside it: `bake/inputs/spaces.py vacated_cells()`, FIX.442) is laid as plain
    land at its neighbours' level; `heights.json` `vacated` names these cells, the planes stage holds them (no neighbour's side fact
    digs into them) and the side pass lays a course facing one on its land, never `emptied`.
 4. **land** (`land_stage`): the coarse land (2 texels a cell): surface areas solved again (`area_land`), the ground and
@@ -102,7 +103,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
    process (`planes_faces_stage.in_a_process()`: inside the bake's own process it ran about half as fast again; `MUME_PLANES_IN_PROCESS=1`).
 
 `--story-passes N` runs N-1 trial passes that write only floor shifts, each fed to the next, then the bake. The passes run in the
-bake's own process (`world_bake.main()` once a pass). Their shifts file is kept by `bake/story_cache.py` under
+bake's own process (`world_bake.main()` once a pass). Their shifts file is kept by `bake/shared/story_cache.py` under
 `<storage>/cache/bake-story` (`--story-cache DIR|off`), keyed on the inputs tagged read..fine_field, the arguments and knobs, and the code
 files the passes really ran (recorded with `sys.monitoring`, plus the modules whose values those read and the code of the caches a pass
 may hit; not manifest.py, needs.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
@@ -127,7 +128,7 @@ paint layers.
 
 ### The water
 
-`bake/water_bake.py` runs inside `build()` on the final fine grid. A river's rooms are joined by one smooth line; the water is everything
+`bake/water/water_bake.py` runs inside `build()` on the final fine grid. A river's rooms are joined by one smooth line; the water is everything
 within a half width of it, banks wandered by noise. Its level falls along the line in reaches (flat at the rooms'
 floors, rapids between, a fall where the drop is too big). Lake rooms side by side are one flat body at their lowest
 floor. Docks get a deck over the water. The bed is let down under the water and the banks raised outside it. Steps
@@ -141,17 +142,17 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`);
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
 5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_region.run`: the steps of
-   `bake/planes_region.py`; `write_world`, the world's files kept in memory between the tiles and written once after the last: `keep_world`, `flush_world`); a failing tile keeps its land and is listed in the report.
+   `bake/planes/planes_region.py`; `write_world`, the world's files kept in memory between the tiles and written once after the last: `keep_world`, `flush_world`); a failing tile keeps its land and is listed in the report.
    With `BAKE_JOBS` over 1 (machine.conf, default all cores) the tiles run in forked processes, each as soon as the tiles before it
    within reach are committed, committed in order (`tiles_side_by_side`), and each tile's window constraints are built ahead
    (`WindowsAhead`): the same bytes for any count; the order makes the tiles nearly a chain;
-   on the piece store a tile is solved again only where an input it reads moved: `bake/planes_keep.py` TILE_READS names, for every
+   on the piece store a tile is solved again only where an input it reads moved: `bake/planes/planes_keep.py` TILE_READS names, for every
    surface input, PlanesContext field and world document, how a tile reads it (per room, records naming rooms, cells, a windowed grid,
    whole) or that it does not (`not_read`, with its reader: `levels` reaches a tile as `plane`); a tile reads its inputs through
    `TileInputs`, which raises on a `not_read` name or a name the table lacks;
 6. joins neighbouring tiles' reaches (`planes_join.join_tiles`), lays steps, massifs and word cliffs, rewrites `sea_mask.bin`.
    Before step 1's side facts the stage makes the sea mask of this bake's classes and the side-kinds table on this bake's land (`side_kinds.stage()`), written to the folder as `side_kinds.json`: nothing a bake wrote earlier is read.
-Every natural face the stage makes stands on one wandering line, `bake/face_line.py` (the user: nothing natural on a cell line):
+Every natural face the stage makes stands on one wandering line, `bake/land/face_line.py` (the user: nothing natural on a cell line):
 a face band's top off the bisector of the two stand areas (within the gap the band leaves, `bounded()`), a side strip's, a word
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
 field over the world, so the two rooms of a side, two tiles and the two sides at a corner read the same line; a word cliff whose
@@ -168,23 +169,23 @@ which check reads it.
 
 | Snapshot | Code | What it makes | Checks that cover it |
 |---|---|---|---|
-| `read` | `world_bake.read_stage`, `bake/mapxml.py`, `bake/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
-| `fit` | `fit_stage`, `bake/warp.py`, `bake/arda_cache.py`, `bake/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
-| `solve` | `solve_stage`, `bake/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
-| `land` | `land_stage`, `bake/relief_land.py`, `bake/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
-| `fine_field.stamped` | `bake/fine_stage.py`, `bake/fine.py`, `bake/settle.py`, `bake/mountain.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
-| `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
-| `write` | `write_stage`, `bake/doors.py` `hold()`, `bake/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
-| `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
+| `read` | `bake/land/read_stage.py`, `bake/shared/mapxml.py`, `bake/inputs/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
+| `fit` | `bake/land/fit_stage.py`, `bake/land/warp.py`, `bake/land/arda_cache.py`, `bake/land/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
+| `solve` | `bake/land/solve_stage.py`, `bake/land/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
+| `land` | `bake/land/land_stage.py`, `bake/land/relief_land.py`, `bake/land/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
+| `fine_field.stamped` | `bake/land/fine_stage.py`, `bake/land/fine.py`, `bake/land/settle.py`, `bake/mountain/field.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
+| `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
+| `write` | `write_stage`, `bake/edges/door_sites.py` `hold()`, `bake/shared/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
+| `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
 | `planes.massifs` | `tools/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
 | `planes.word_cliffs` | `tools/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
 | `planes.beds` | `planes_join.join_tiles()`: steps between tiles' reaches, `water_verdict.sheet_beds()` | the beds under the client's sheet | banks; `tests.test_water_spikes` |
-| `planes.pits` | `bake/pits.py` `fill()` in the join | hollows filled to their spill | pits (the verify) |
+| `planes.pits` | `bake/land/pits.py` `fill()` in the join | hollows filled to their spill | pits (the verify) |
 | `planes` | the join's `doors.hold()`, the banks, the side land, `pits.fill()` again after them (a rim those passes closed leaves no pit: FIX.442; held there the doors' thresholds where whole, `doors.whole_mask()`), `contract()`, the sea mask | the shipped world | all of the verify; the map tier (`quick_gate.sh --auto`: `height_invariants`, `ways_ends`, `placement_contract`, ...) |
 
 ## Stage snapshots
 
-`bake/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
+`bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
 `<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: a release keeps its runs in its own scratch folder and removes them with it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
 `height.npz` and `ctx.pkl` (the `BakeContext`, a plain pickle: a local function in it is refused); the `fine_field` snapshot keeps the
 surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
@@ -207,13 +208,13 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | Settle finds | `tools/found.gd bake-input --facts=FILE` with `INDEMMA_HEIGHTS=off`, as `--settle` | `fine_stage()`, story |
 | Layout census | `tools/found.gd bake-input --census=FILE` (story off, the same start), as `--census` | heights.json `parity` |
 | Ledge courses | `bake/steps/ledge_input.gd`, as `--ledges` (optional) | `surface_bake.notch_ledges()` |
-| Reading facts | `data/world/reading_facts.json` from `tools/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
+| Reading facts | `data/world/reading_facts.json` from `bake/facts/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
 | Knowledge layer | `data/world/{pandora_areas,pandora_match,terrain_facts,terrain_facts_hand,relief}.json`; `bake.json` `facts.areas` | `load_layer()`. Pandora's two files give only the areas' room masks (where the hand's `terrain_facts_hand` lines attach) and no height; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
 | Hand statements | `data/overlays/heights_hand.json` (`--statements`) | `story_begin()`, `pf.HOLD` |
-| Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/hand.py`, `massifs.py`, `side_facts.py` |
+| Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py` |
 | Feature catalogue | `data/world/features.json.gz` | `land_features.py` |
 | Hand sides | every `data/overlays/*.json`'s rooms' `boundaries` but `readings_sides.json`'s (summed by those alone) | the side kinds (`readings_sides.hand_sides()`) |
-| Vocabulary | `data/vocab/step_words.json`, `data/vocab/terrain_kinds.json` | `bake/vocab.py`, at import |
+| Vocabulary | `data/vocab/step_words.json`, `data/vocab/terrain_kinds.json` | `bake/shared/vocab.py`, at import |
 
 `found_bake()` refuses a `bake` section made for another map, or stamped for other layers than found.json's header,
 unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found layer").
@@ -230,20 +231,20 @@ unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map
 | `ground.bin`, `classes.bin` | Ground colour RGB8; land classes RGBA8 (forest, marsh, water 255/rivers 200, roads) | `WorldSurface`, `LandPaint` |
 | `heights.json` | Per room `floor`, `core`, `inset`, `sides`; `fixed`, `water`, `hand_floors`, `statements`, `storeys_dropped`, `squeezed`, `occupied`, `unmet`, `parity` | `HeightStory`, `WorldSurface`, `RoomDossier`, `MapExplorer` (`src/runtime/app/map_explorer.gd`) |
 | `surface.json`, `surface_mask.bin`, `cuts.bin` | Plates, borders, terraces, steep walks; the cells the surface owns; cut bits between fine points | `WorldSurface` (plates → `RoomGround`; `owns()`) |
-| `faces.bin` | The faces' families, RG8 two texels a cell: soft share and family + variant (rock, clay, sandstone, ice, cut bank, chalk; `bake/face_kinds.py`, the planes stage's last pass, which also writes each room's face sides as heights.json `faces`) | `WorldSurface.faces_texture`, the land shader (`face_kind_at()`, four texels a vertex); `FaceDressing` and `SeaCliffs` read heights.json `faces` |
-| `water_sheet.bin` | The water's sheet, decided once in the bake (`bake/water_verdict.py`, last in `join_tiles()`): deflated int32 runs `[row, first column, length, reach]` over every water point (reach > 0) and every dry point beside the water (reach < 0), then a float16 sheet height per point in run order; water.json steps carry `fall`, `falls` lists the curtains | `WorldSurface.sheet_height_at()` / `water_sheet_at()`, `WaterReaches`; the layout is `land_codecs.water_sheet_spec()` |
-| (codecs) | What the bytes of `classes.bin` (water levels and the readers' cuts), `cuts.bin` (cut bits and crossings) and `faces.bin` (family steps) mean: `bake/land_codecs.py` only; `tools/gen_land_codecs.py` writes `src/shared/map/land_codecs.gd` and `src/runtime/world/shaders/land_codecs.gdshaderinc` from it (`tests/test_land_codecs.py` regenerates and compares) | every writer; `LandCodecs`, `LandClasses`, `BakedFile` (one decoder, a file that does not decode gives a reason: `WorldSurface.notes`, `LandPaint.notes`), the land shader |
+| `faces.bin` | The faces' families, RG8 two texels a cell: soft share and family + variant (rock, clay, sandstone, ice, cut bank, chalk; `bake/planes/face_kinds.py`, the planes stage's last pass, which also writes each room's face sides as heights.json `faces`) | `WorldSurface.faces_texture`, the land shader (`face_kind_at()`, four texels a vertex); `FaceDressing` and `SeaCliffs` read heights.json `faces` |
+| `water_sheet.bin` | The water's sheet, decided once in the bake (`bake/water/water_verdict.py`, last in `join_tiles()`): deflated int32 runs `[row, first column, length, reach]` over every water point (reach > 0) and every dry point beside the water (reach < 0), then a float16 sheet height per point in run order; water.json steps carry `fall`, `falls` lists the curtains | `WorldSurface.sheet_height_at()` / `water_sheet_at()`, `WaterReaches`; the layout is `land_codecs.water_sheet_spec()` |
+| (codecs) | What the bytes of `classes.bin` (water levels and the readers' cuts), `cuts.bin` (cut bits and crossings) and `faces.bin` (family steps) mean: `bake/shared/land_codecs.py` only; `tools/gen_land_codecs.py` writes `src/shared/map/land_codecs.gd` and `src/runtime/world/shaders/land_codecs.gdshaderinc` from it (`tests/test_land_codecs.py` regenerates and compares) | every writer; `LandCodecs`, `LandClasses`, `BakedFile` (one decoder, a file that does not decode gives a reason: `WorldSurface.notes`, `LandPaint.notes`), the land shader |
 | `water.json`, `water.bin` | Reaches, steps, rooms → reach, decks, vessels; water runs per row | `WorldSurface.load_water()` |
-| `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | Plate mask, routes, wear, wetness; route offsets. `paint_classes.bin` is the surface's (the planes stage reads and changes it); `paint.bin` and `paint_ways.bin` are made after the planes stage on its plates (`bake/paint_stage.py`: no plate goes back to the bake's middle for a paint made before) | `LandPaint` |
+| `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | Plate mask, routes, wear, wetness; route offsets. `paint_classes.bin` is the surface's (the planes stage reads and changes it); `paint.bin` and `paint_ways.bin` are made after the planes stage on its plates (`bake/paint/paint_stage.py`: no plate goes back to the bake's middle for a paint made before) | `LandPaint` |
 | `ledges.json` | The ledges' courses shipped | `WorldSurface` |
 | `massifs.json` | The massifs laid by the stage | `WorldSurface` |
 | `sea_mask.bin`, `sea_mask.json` | Sea apart from lakes, made from `classes.bin` (its `classes_sha256`) | `WorldSurface.load_sea_mask()` |
 | `side_kinds.json` | One kind per closed outdoor side on this bake's land (`tools/side_kinds.py`), kept in the bake's folder only (neither the store nor git; its sha is in `manifest.json`) | The planes stage's face kinds and rock masses |
-| `rock.bin`, `corridors.bin`, `steps.json`, `unstacked_ups.json`, `planes_faces.json` | Steepness per texel, walked corridors (the surface's rows for the planes stage's word cliffs; written again by `bake/paint_stage.py` with the final floors and land), up/down steps, unpaired ups, the stage report | Tools and checks only |
-| `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
-| `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
+| `rock.bin`, `corridors.bin`, `steps.json`, `unstacked_ups.json`, `planes_faces.json` | Steepness per texel, walked corridors (the surface's rows for the planes stage's word cliffs; written again by `bake/paint/paint_stage.py` with the final floors and land), up/down steps, unpaired ups, the stage report | Tools and checks only |
+| `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/surface/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
+| `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
 | `room_rows.bin` | The rooms' rows the land and the far step read (`b` for a room behind a secret way, the feet's `hidden`), beside `layout.var` | `RoomRowsFile` |
-| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron, four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
+| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron and their mips to mip 2 (about 211 MB), four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
 | `reading_targets.json` | Rooms worth a sides reading (`tools/reading_targets.py`, not the bake) | Tools only |
 
 The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are the store's world pack (`WORLD_FILES` in
@@ -269,6 +270,22 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
     `count`, `left_to_ladders`); the verify checks it (`ledge_faults()`), and the release's verify with `--ledges L.json` checks the
     bake read the planner's file.
 
+## Code folders
+
+ADR 0314: the bake's code lives in folders, one per step or library, declared in `bake/folders.json`:
+- **Libraries** are ordered, and each may import the libraries before it. They hold machinery (the store, keys, codecs, readers
+  of inputs), never a step's rule.
+- **Steps** are imported only by the orchestrators (`above`: tools/world_bake.py, tools/planes_faces_stage.py, the commands and
+  bake/tools), and by other steps file by file. A rule several steps use is one file in the folder of the step that owns the fact.
+  Each step that uses it declares that file, with its reason, in its `imports`. A step that needs another step's result, not its
+  rule, reads that step's pieces.
+
+`tests/test_bake_folders.py` checks every import, function-level ones included. It also checks that every module under bake/ is in
+exactly one folder. An import across folders needs an entry with its reason in `tests/bake_folders_allowlist.json`. The list only
+shrinks: an entry that no longer crosses fails the test until it is removed. Dynamic imports count as crossings, and star imports
+fail. PERF.91 moves the modules into their folders slice by slice; until a slice runs, a folder is the module list in the
+declaration.
+
 ## Recipes
 
 The Godot steps go through `./run.sh --headless`, which takes a slot.
@@ -282,18 +299,18 @@ code; the quick world and the baseline read it too), so this page does not copy 
 push); `--no-found` and `--no-push` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
-2. The readings' facts (`tools/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
+2. The readings' facts (`bake/facts/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
 3. The story-off Godot inputs: the settle input and the census, one start (`INDEMMA_HEIGHTS=off`, `tools/found.gd bake-input --facts --census`, `BakeFacts`).
-4. The edge step is Python (ADR 0295): `bake/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
+4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
    `src/shared/map/edge_doors.gd`. The layout step decides a door's look at layout time as a checked mirror of the edge step's rule
    (`python3 tools/edges_parity.py looks`).
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
-   (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
+   (`bake/edges/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
-   `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
-   stage 1 (the planes stage's end puts both, `bake/land_cells_step.py` and `bake/side_banks.py`, once a stage; `tools/preview_bake.sh`,
-   which runs no planes stage, runs `bake.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
+   `bake/edge_land/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
+   stage 1 (the planes stage's end puts both, `bake/edge_land/land_cells_step.py` and `bake/edge_land/side_banks.py`, once a stage; `tools/preview_bake.sh`,
+   which runs no planes stage, runs `bake.edge_land.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
    it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
@@ -301,25 +318,25 @@ push); `--no-found` and `--no-push` leave steps out.
    lane, the whole courses shipped as `ledges.json`). Without stage 2's `--ledges` no ledge ships and the client draws a ladder up every
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
    stages keep their states beside the piece store (`paths.bake_keep()`): stage 2 reads back the stamped grid and the surface up to the notch, the ledges
-   counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
+   counting only from the notch on (FEAT.107; `bake/shared/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
-   which `bake/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
+   which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
    alone, so both stages and every other reader (building fronts, the cover step) hold the same record of this bake.
 5. `python3 -m bake.tools.verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/tools/verify.py ledge_faults()`; made-up cases in `--check`).
-6. `found land` (`python3 -m bake.transform_layout step --map=MAP --world=DIR`: one Godot run, `tools/found.gd ... land --emit=FILE` on the bake's
+6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --world=DIR`: one Godot run, `tools/found.gd ... land --emit=FILE` on the bake's
    folder, also in a trial): the placement answers (each space's
    fit; a way's spots are the way records'), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
    of the world pack; BAKE.16 step 1). The same run lays the map out as the game draws it and hands that layout over as Godot binary; the
    step puts it into the piece store, read-on-write, one piece a room, a space, a room's ground record and a field of the layout
-   (`bake/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
-   bake.transform_layout export --world=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout_rows.py`, native values, binary only, no JSON beside
+   (`bake/layout/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
+   bake.layout.transform_layout export --world=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout/layout_rows.py`, native values, binary only, no JSON beside
    it) whose ground records the game reads a room at a time (`MapLayout.ground_record()`),
    and the manifest again (`--manifest-only`) names the files. Each of the two can be run alone again by that command. found.json holds
    nothing of the land: there is no found refresh after the bake.
 7. `tools/store.sh push` stores the new world pack (`packs/world-<id8>`) and the grid, and rewrites `data/store.json`;
-   commit it with the files `python3 bake/manifest.py commits` names (`world.json`, `massifs.json`, `steps.json`, `manifest.json`, ...).
+   commit it with the files `python3 -m bake.bake_inputs commits` names (`world.json`, `massifs.json`, `steps.json`, `manifest.json`, ...).
 
 The Arda inputs are `python3 tools/store_paths.py arda` (the store checkout's `arda/`; `world_bake.py --arda` overrides it).
 `bake/baseline.sh full` runs the release's settings in one stage with no `--ledges` (`recipe.py` tier `baseline-full`); the shipped
@@ -384,9 +401,9 @@ ledges (stage 2's fine_field). A module only the planes stage imports is the pla
 code counts from `read`.
 
 The tiles (FEAT.517, the reshaping's final merge; FEAT.163's keep folders, touched area and heights seal are deleted). The store is
-always on (both release stages pass world_bake `--tile-pieces land|world`, `bake/recipe.py`, `bake/tile_keep.py`): every tiled step is pieces of the bake store: the surface's
-tiles, borders, bands, courses, networks and land blocks (`bake/surface_pieces.py`), the planes and paint tiles (`bake/tile_pieces.py`), the
-side pieces' keys (`bake/side_keys.py`). A part is read back where the hash of what it reads is unchanged and computed again where it
+always on (both release stages pass world_bake `--tile-pieces land|world`, `bake/recipe.py`, `bake/shared/tile_keep.py`): every tiled step is pieces of the bake store: the surface's
+tiles, borders, bands, courses, networks and land blocks (`bake/shared/surface_pieces.py`), the planes and paint tiles (`bake/shared/tile_pieces.py`), the
+side pieces' keys (`bake/side_pieces/side_keys.py`). A part is read back where the hash of what it reads is unchanged and computed again where it
 changed: never by a tolerance, a touched area or a file's hash. Every global solve starts clean (the user, 2026-12-05: "we always start
 clean, from clean inputs"), so an incremental release is byte-equal to a cold one; no solve state is stored.
 
@@ -407,8 +424,8 @@ What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 | Step | What runs | Limited to the edit? |
 |---|---|---|
 | land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`, placed into OUT | **By the store.** Every stage runs; the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
-| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the Python step on the piece store, ADR 0257 and 0295), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the step reads the `layout_room` and `layout_space` pieces the rooms layout wrote and decides again only the records an edit reaches (the room, the cells around it, its exits' targets and sources, the rooms sharing a record; `bake/edges/per_room.py`). Each record keeps the reads it made, so a changed input wakes the records that read it and no others. A new store, a code key change or a change to a layer section that no room owns runs the whole map. The store's journal names the pieces that changed. |
-| sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
+| edges (the edge step's code, a door or side kind) | `python3 -m bake.edges.transform_edges` into OUT (the Python step on the piece store, ADR 0257 and 0295; `tools/edges_bake.sh` runs the same by hand), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_plan.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the step reads the `layout_room` and `layout_space` pieces the rooms layout wrote and decides again only the records an edit reaches (the room, the cells around it, its exits' targets and sources, the rooms sharing a record; `bake/edges/per_room.py`). Each record keeps the reads it made, so a changed input wakes the records that read it and no others. A new store, a code key change or a change to a layer section that no room owns runs the whole map. The store's journal names the pieces that changed. |
+| sides (side rules, `bake/side_*`) | `python3 -m bake.side_pieces.side_compose` and `bake.side_pieces.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 
 `--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
@@ -456,9 +473,9 @@ within noise of building live; nothing ships it.
 Steps start clean, from clean inputs (the user, 2026-12-05: "we always start clean, from clean inputs"): no solve starts from an earlier
 bake's answer as a first guess. A result read back under an exact key of all its true inputs (the code that makes it, every input value
 and file it reads, the knobs) is no warm start: it is the result the step would compute, so a bake of unchanged inputs replays in
-seconds (PERF.79) and an edit re-runs only what its key holds. The kept results: the store's pieces (`bake/store.py`), the story cache
-(`bake/story_cache.py`), the call cache (`bake/call_cache.py`), the stamp, the surface before the notch and the constraints beside the
-piece store (`paths.bake_keep()`), the land's answers of the edges (`bake/transform_edge_land.py`). A key that leaves out a true
+seconds (PERF.79) and an edit re-runs only what its key holds. The kept results: the store's pieces (`bake/shared/store.py`), the story cache
+(`bake/shared/story_cache.py`), the call cache (`bake/shared/call_cache.py`), the stamp, the surface before the notch and the constraints beside the
+piece store (`paths.bake_keep()`), the land's answers of the edges (`bake/edge_land/transform_edge_land.py`). A key that leaves out a true
 input is a bug of that key, never a reason to start a step from the last bake. A kept state's key holds its code with the C and C++
 kernels (`manifest.code_and_kernels()`) and the handed values, and beside it the data files its making and the process before it read
 (the process's recording runs for the whole bake; forked workers spool theirs to it) (`reads.data_fingerprint()`, checked with `reads.unchanged()` before a read back), as the height windows' pieces do.
@@ -468,8 +485,8 @@ kernels (`manifest.code_and_kernels()`) and the handed values, and beside it the
 - `world_bake.py` re-executes itself with `PYTHONHASHSEED=0`; `surface_bake.py` pins it too (`pin_hash_seed()`), and the
   planes stage sets it.
 - Tiles are solved in a fixed order in float64, rounded to float16 once; noise is the hashed lattice.
-- Environment: every `PF_`/`BAKE_`/`MUME_BAKE_` name is read through `bake.common.env()` (tests/test_bake_knobs.py parses the tools for another), the set ones are in the manifest's `knobs`, and `release.sh`/`baseline.sh` refuse to run with any `PF_*` set. The surface's fork context is `ctx.SurfaceContext` (`snapshot()`/`install()`, no `__dict__` surgery). `tests.test_bake_speedups.SurfaceWorkers` bakes a small surface with 1 and 4 processes and expects equal bytes (they are, so the resume key (`surface_resume.key_of`) holds no worker count: a resume made with other workers hits).
-- `planes_tuning` (`bake.json`): the planes stage's tuning numbers (`step_stay`, the `wall_*` numbers of an agreed word wall, `fact_amount`, the soft pull of a stated height), read by `bake/grid.py planes_tuning()` into `TUNING`. They were `PF_*` names read from the shell; now they are an input of the bake like the rest of the recipe, so a change moves the manifest's input hash and the planes stage, and a shell cannot change a bake.
+- Environment: every `PF_`/`BAKE_`/`MUME_BAKE_` name is read through `bake.shared.common.env()` (tests/test_bake_knobs.py parses the tools for another), the set ones are in the manifest's `knobs`, and `release.sh`/`baseline.sh` refuse to run with any `PF_*` set. The surface's fork context is `ctx.SurfaceContext` (`snapshot()`/`install()`, no `__dict__` surgery). `tests.test_bake_speedups.SurfaceWorkers` bakes a small surface with 1 and 4 processes and expects equal bytes (they are, so the resume key (`surface_resume.key_of`) holds no worker count: a resume made with other workers hits).
+- `planes_tuning` (`bake.json`): the planes stage's tuning numbers (`step_stay`, the `wall_*` numbers of an agreed word wall, `fact_amount`, the soft pull of a stated height), read by `bake/shared/grid.py planes_tuning()` into `TUNING`. They were `PF_*` names read from the shell; now they are an input of the bake like the rest of the recipe, so a change moves the manifest's input hash and the planes stage, and a shell cannot change a bake.
 - Compare bakes only with the same `--surface-workers` (`MUME_BAKE_WORKERS` in the harness, 8). `BAKE_JOBS` (the planes tiles'
   processes) changes no byte; nor does the story solve's C kernel (`MUME_BAKE_NATIVE=off` runs every kernel's Python loop; `tests.test_bake_speedups` holds them equal).
 

@@ -10,7 +10,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var doc: Dictionary = JsonFile.read(FIXTURE + ".json")
 	var rows: WorldRows = WorldRows.open(FIXTURE + ".var")
-	check(rows != null, "the fixture written by bake/game_file.py rows_file() opens")
+	check(rows != null, "the fixture written by bake/shared/game_file.py rows_file() opens")
 	if rows != null:
 		holds(rows, doc, "the file")
 		var first: PackedByteArray = var_to_bytes(rows.row("rooms", "1"))

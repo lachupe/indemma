@@ -1,4 +1,4 @@
-"""A gem's optional `bed_cells` (bake/bed_outline.py): the bed's notch, its land, and rows without the list exactly as before. Made-up rooms, no map.
+"""A gem's optional `bed_cells` (bake/sockets/bed_outline.py): the bed's notch, its land, and rows without the list exactly as before. Made-up rooms, no map.
 
     python3 -m unittest tests.test_bed_outline
 """
@@ -11,9 +11,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import bed_outline as outline  # noqa: E402
-from bake import hand_layers  # noqa: E402
-from bake import socket_fit as fit  # noqa: E402
+from bake.inputs import bed_cells_fault  # noqa: E402
+from bake.sockets import bed_outline as outline  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
+from bake.sockets import socket_fit as fit  # noqa: E402
 from tests.test_socket_fit import lay, room, socket  # noqa: E402
 
 CELLS = [(0, 0), (1, 0), (0, 1), (1, 1)]
@@ -45,7 +46,7 @@ class Outline(unittest.TestCase):
         self.assertIs(outline.keep({}, inside, np.zeros(2), np.zeros(2), 16.0), inside)
         sd = np.array([-1.0, 2.0])
         self.assertIs(outline.carve({}, np.zeros(2), np.zeros(2), sd, 16.0), sd)
-        self.assertEqual(outline.fault({"cells": [[0, 0]]}), "")
+        self.assertEqual(bed_cells_fault.fault({"cells": [[0, 0]]}), "")
 
     def test_the_same_bed_past_its_cells_is_still_refused_without_the_list(self):
         row = lay(rooms(), castle(listed=None))
@@ -80,9 +81,9 @@ class Outline(unittest.TestCase):
 
     def test_the_row_is_checked(self):
         for bad in ([], [[0]], [[0, 0.5]], [[0, 0]]):
-            self.assertTrue(outline.fault({"cells": [[0, 0], [1, 0]], "bed_cells": bad}), bad)
-        self.assertTrue(outline.fault({"cells": [2, 2], "bed_cells": [[0, 0]]}))
-        self.assertEqual(outline.fault({"cells": [[0, 0]], "bed_cells": [[0, 0], [1, 0]]}), "")
+            self.assertTrue(bed_cells_fault.fault({"cells": [[0, 0], [1, 0]], "bed_cells": bad}), bad)
+        self.assertTrue(bed_cells_fault.fault({"cells": [2, 2], "bed_cells": [[0, 0]]}))
+        self.assertEqual(bed_cells_fault.fault({"cells": [[0, 0]], "bed_cells": [[0, 0], [1, 0]]}), "")
         self.assertEqual(hand_layers.hints_fault({"cells": [[0, 0]], "bed_cells": [[1, 1]]}), "bed_cells leaves out a cell of `cells`")
 
 

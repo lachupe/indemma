@@ -65,7 +65,7 @@ func run() -> void:
 	print("Courses under a wall's foot round %d towns (%s): %d; repeating a kit's piece: %d %s" % [mini(towns.size(), MOST_TOWNS), visited.slice(0, 8),
 		courses, wrong.size(), wrong.slice(0, 12)])
 	# How many walls stand over lower ground is the map's state, not a rule (Principle 2; FIX.597): a town's outer walls are the
-	# bake's ring now (bake/city_ring.py, its modules sunk to the lowest ground on their line), and none of the room's own walls the
+	# bake's ring now (bake/side_pieces/city_ring.py, its modules sunk to the lowest ground on their line), and none of the room's own walls the
 	# towns visited stood over lower ground on 69ae7bd64. With none met the rule below had no subject: said, not failed.
 	if courses == 0:
 		print("WARNING: no wall over lower ground met round the towns visited: the rule on courses had no subject")

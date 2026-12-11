@@ -8,8 +8,8 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import map_seed  # noqa: E402
-from bake.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
+from bake.shared.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
 
 KNOWN_ROOM_ATTRS = ("id", "server_id", "name", "fingerprint")
 
@@ -184,8 +184,8 @@ def merge(base, ours, theirs):
 
 def store_rel(path, folder):
     """The base line of a seed in `folder`: the export's path in the store; a seed of the project refuses an export outside it."""
-    from bake import paths
-    from bake.common import PROJECT
+    from bake.shared import paths
+    from bake.shared.common import PROJECT
     store = os.path.realpath(paths.store_repo())
     real = os.path.realpath(path)
     if real.startswith(store + os.sep):
@@ -196,7 +196,7 @@ def store_rel(path, folder):
 
 
 def base_path(seed):
-    from bake import paths
+    from bake.shared import paths
     rel = seed.info_value("base", "")
     return os.path.join(paths.store_repo(), rel) if rel else rel
 
@@ -232,7 +232,7 @@ def fresh_seed(export, folder=None):
 
 
 def main(argv=None):
-    from bake import paths
+    from bake.shared import paths
     ap = argparse.ArgumentParser(description="Import an MMapper XML export into the map seed (docs/current/map-seed.md)")
     ap.add_argument("export")
     ap.add_argument("--seed", default=paths.seed_dir())

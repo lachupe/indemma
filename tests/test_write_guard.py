@@ -19,7 +19,7 @@ import write_guard  # noqa: E402
 
 
 def blender():
-    from bake import paths
+    from bake.shared import paths
     found = paths.machine("BLENDER_BIN")
     return found if found and os.access(found, os.X_OK) else None
 

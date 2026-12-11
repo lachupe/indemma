@@ -1,4 +1,4 @@
-"""A cave mouth never stands a face on its side's cell line a cell's side long (bake/mouth_grid.py off_line(); the user's rule, nothing
+"""A cave mouth never stands a face on its side's cell line a cell's side long (bake/planes/mouth_grid.py off_line(); the user's rule, nothing
 natural on a cell line, bake/straight_faces.py; the release verify of m1118f: 12 lips of framed band mouths at seat 0). Made-up lands."""
 import os
 import sys
@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from bake import mouth_land as ml  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
 from bake import straight_faces as sf  # noqa: E402
 from test_mouth_land import BOX, PLATE, SHAPE, grid  # noqa: E402
 

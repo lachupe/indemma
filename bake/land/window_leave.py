@@ -1,0 +1,16 @@
+import os
+
+from bake.land import arda_cache, landform_field
+from bake.shared import hand_layer_files
+
+
+def window_leave(args):
+    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room; Arda's cache
+    (bake/land/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
+    every value the solve takes is a room's hand_layers.solve_rows() row, per room in the key (solve_regions.window_keys()); and the
+    found layer (--found), whose values reach the solve only through the context read_stage() fills: the rooms' positions and
+    rectangles in their records, per room, its spaces, paths and realised rooms whole in window_shared(), its header (provenance) in
+    none (SOURCE_PROVENANCE)."""
+    arda = arda_cache.cache_dir()
+    return ([args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
+            + [hand_layer_files.path_of("readings")] + ([args.found] if args.found else []))

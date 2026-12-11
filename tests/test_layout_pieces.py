@@ -1,4 +1,4 @@
-"""The layout step's pieces (bake/transform_layout_rooms.py) on a made-up layout: a room's facts are its own piece, a frame's space
+"""The layout step's pieces (bake/layout_rooms/transform_layout_rooms.py) on a made-up layout: a room's facts are its own piece, a frame's space
 record is its own piece, and what holds for the whole map is the one `meta` piece, so a change of one frame moves one piece. A room's
 front stair (fact way.front_stair) is its own piece too, and the step's export is front_stairs.json with its binary twin.
 
@@ -15,8 +15,10 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import godot_variant, transform, transform_layout_rooms as T  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake.layout_rooms import transform_layout_rooms as T
+from bake.inputs import transform
+from bake.shared import godot_variant  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from tests import step_codes  # noqa: E402
 from tests.test_room_facts import BASE, QUIET, write_map, write_project  # noqa: E402
 
@@ -134,7 +136,8 @@ class Runs(unittest.TestCase):
         self.assertTrue(godot_variant.twin_holds(out))
 
     def keys(self):
-        from bake import keys as keys_mod, room_reading
+        from bake.inputs import room_reading
+        from bake.shared import keys as keys_mod
         return keys_mod.overlay_keys(room_reading.load(T.RUN["map"]))
 
     def test_a_run_with_no_file_named_writes_none(self):

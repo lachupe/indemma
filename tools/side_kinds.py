@@ -43,11 +43,12 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 import barrier_words as bw  # noqa: E402
-from bake import exit_rule  # noqa: E402
-from bake import readings_sides as rs  # noqa: E402
-from bake import drawn_rooms as rd, room_reading as rr, side_small as sm  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/words.py; the marsh words and reeds)
+from bake.shared import exit_rule  # noqa: E402
+from bake.inputs import readings_sides as rs  # noqa: E402
+from bake.side_pieces import side_small as sm
+from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
 
 TABLE_NAME = 'side_kinds.json'     # in the bake's out folder (an output)
 SIDES_HAND = os.path.join(rr.ROOT, 'data', 'overlays', 'sides_hand.json')
@@ -55,9 +56,9 @@ HAND_COMMENT = [
     'The user\'s lines of closed sides (FEAT.91 package 17, the user 2026-10-25: "I will sometimes give my opinion on '
     'what this or the other line (a set of neighbouring sides) should be ... And this should then be prefered"). '
     'Read by tools/side_kinds.py: the strongest evidence, above a room\'s own words; a line\'s sides are one run.',
-    'lines: {"<name>": {"kind": one of bake/side_hand.py HAND_KINDS, "sides": ["<map room id> <north|east|south|west>", '
+    'lines: {"<name>": {"kind": one of bake/side_plan/side_hand.py HAND_KINDS, "sides": ["<map room id> <north|east|south|west>", '
     '...], "origin": "hand", "evidence": who said it, when, their words}}. Write with tools/side_kinds.py --add-line.',
-    'A line of a face kind (cliff: bake/side_hand.py face_lines()) also states "way": "up" (the land beyond stands over the room) or "down" '
+    'A line of a face kind (cliff: bake/side_plan/side_hand.py face_lines()) also states "way": "up" (the land beyond stands over the room) or "down" '
     '(under it), and may state "by_at_least" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the '
     'side facts hold (FIX.798 call C).',
 ]
@@ -411,7 +412,7 @@ def read_water(world_dir):
     sea = None
     meta_path = os.path.join(world_dir, 'sea_mask.json')
     if os.path.exists(meta_path):
-        from bake.world_io import read_raster
+        from bake.shared.world_io import read_raster
         with open(meta_path, encoding='utf-8') as f:
             meta = json.load(f)
         with open(os.path.join(world_dir, 'world.json'), encoding='utf-8') as f:
@@ -569,7 +570,7 @@ def bridge_rooms(world_dir=WORLD):
 
 
 def parapet_lines(mm, hand, bridges):
-    """[(line name, 'room side')]: the hand's sides that lie along a bridge's deck, which its parapet holds (bake/side_small.py
+    """[(line name, 'room side')]: the hand's sides that lie along a bridge's deck, which its parapet holds (bake/side_pieces/side_small.py
     deck_sides(), held "bridge" by side_pieces.run(): no piece is ever laid there, whatever the line says). MAPEDIT.1305's cliff east of A
     Creaking Bridge 8537 drew nothing for this reason: such a side is closed by raising the land beside the deck, not by a line."""
     out = []
@@ -596,11 +597,11 @@ def refuse_parapet(mm, name, sides, bridges):
 
 
 def add_line(path, name, kind, sides, evidence, way=None, by_at_least=None):
-    """Write one hand line into the layer at `path` (replacing a line of that name). Only a kind the bake lays (bake/side_hand.py HAND_KINDS): a
+    """Write one hand line into the layer at `path` (replacing a line of that name). Only a kind the bake lays (bake/side_plan/side_hand.py HAND_KINDS): a
     line of another kind (`mist`, a word's barrier) was dropped by the bake without a word (2026-12-03). A line of a face kind (side_hand.py
     face_lines(): the land's step closes it) states its `way` (up: the land beyond over the room, down: under it) and may state `by_at_least`
     (else side_hand.FACE_HEIGHT): FIX.798 call C, the story and the side facts hold it."""
-    from bake import side_hand
+    from bake.side_plan import side_hand
     if kind not in side_hand.HAND_KINDS:
         raise ValueError('not a kind the bake lays on a side: %s (%s)' % (kind, ', '.join(sorted(side_hand.HAND_KINDS))))
     face = side_hand.HAND_KINDS.get(kind) in side_hand.FACE_KINDS
@@ -763,8 +764,8 @@ def land_key(world_dir=WORLD):
             digest.update(b'missing')
         elif name == 'world.json':
             # the land world.json describes, not the run that wrote it: its timings and the folder's own path are not the land
-            # (bake/volatile.py normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
-            from bake.volatile import canonical, normalise
+            # (bake/shared/volatile.py normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
+            from bake.shared.volatile import canonical, normalise
             with open(path, 'rb') as f:
                 raw = f.read()
             try:
@@ -803,8 +804,8 @@ def dumps(data):
 
 
 def load_world(world_dir=WORLD):
-    """The shipped land (bake.world_io.cell_heights()) and water (None and empty when the world is not pulled)."""
-    from bake.world_io import cell_heights
+    """The shipped land (bake.shared.world_io.cell_heights()) and water (None and empty when the world is not pulled)."""
+    from bake.shared.world_io import cell_heights
     return (cell_heights(world_dir) if os.path.exists(os.path.join(world_dir, 'height.bin')) else None), read_water(world_dir)
 
 
@@ -872,7 +873,7 @@ def main():
     ap.add_argument('--to', dest='end', help='... to this one')
     ap.add_argument('--evidence', help='the hand line\'s evidence: who said it, when, their words')
     ap.add_argument('--way', choices=('up', 'down'), help='a face line (cliff): the land beyond stands over the room (up) or under it (down)')
-    ap.add_argument('--by-at-least', type=float, help='a face line: the step at the least (default bake/side_hand.py FACE_HEIGHT)')
+    ap.add_argument('--by-at-least', type=float, help='a face line: the step at the least (default bake/side_plan/side_hand.py FACE_HEIGHT)')
     a = ap.parse_args()
     if a.add_line:
         if not (a.kind and a.evidence and (a.sides or (a.start and a.end))):

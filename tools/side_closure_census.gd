@@ -6,7 +6,7 @@ extends SceneTree
 #   closed_no_face   the bake closes the edge and the land has no steep face across it (4 of CLIFF_ALONG's 5 points step by LAND_STEP)
 #   open_full_face   the bake leaves the edge open (or climb) and the land has such a face across it
 # Words, readings and exits that close or open a side on a land with no face are legitimate (the bake's rules), so these are hints for
-# a bake review, not failures. The measurement is the one the bake used (bake/closed_sides.py face()); the client holds none.
+# a bake review, not failures. The measurement is the one the bake used (bake/side_plan/closed_sides.py face()); the client holds none.
 #
 #   MUME_WORLD_FINE=TRIAL_DIR tools/godot_slot.sh ./run.sh --headless --script tools/side_closure_census.gd -- --map=$(tools/store_paths.py map) [--rows=FILE]
 

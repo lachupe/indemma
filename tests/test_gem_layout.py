@@ -18,9 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import gem_layout as gl  # noqa: E402
-from bake import hand_layers  # noqa: E402
-from bake import socket_bed as sbed  # noqa: E402
+from bake.sockets import gem_layout as gl  # noqa: E402
+from bake.inputs import hand_layers  # noqa: E402
+from bake.sockets import socket_bed as sbed  # noqa: E402
 
 RECORDS = {"tent": {"width": 3.6, "depth": 3.6}, "fire": {"width": 1.0, "depth": 1.0, "fire": {"kind": "campfire"}},
            "pot": {"width": 1.0, "depth": 1.0}, "rack": {"width": 1.0, "depth": 0.2}, "tree": {"width": 2.2, "depth": 1.8}}
@@ -258,18 +258,18 @@ class Level(unittest.TestCase):
     def test_a_level_of_way_stands_at_the_main_way_and_is_no_node_of_the_solve(self):
         row = self.away(level="way")
         self.assertEqual((row["level"], row["level_source"]), (10.0, "way"))        # the `main` way's floor, whichever way is lower or higher
-        from bake import gem_nodes
+        from bake.sockets import gem_nodes
         self.assertEqual(gem_nodes.away_rows([{"space": "space:c", "rooms": {"1": "away"}, "level": "way"}]), [])
 
     def test_a_way_pad_paints_no_walk(self):
         from types import SimpleNamespace
-        from bake import surface_paint
+        from bake.paint import surface_paint
         walks = [{"a": "-7", "b": "1"}, {"a": "1", "b": "2"}, {"a": "-8", "b": "3"}]
         context = SimpleNamespace(corridor_records=walks, beds={"-7": {"by_way": True}, "-8": {}})
         self.assertEqual(surface_paint.painted_walks(context), walks[1:])
 
     def test_a_way_pad_takes_its_rooms_solved_floor_and_does_not_hold_it(self):
-        from bake import socket_fit
+        from bake.sockets import socket_fit
         row = {"id": "gem.c", "laid": True, "drawn": True, "by_way": True, "way_room": "1", "sill": 0.5, "sill_way": "1", "scale": 2.0, "level": 9.0,
                "threshold": 10.0, "bed": "-7"}
         socket, plates, planes = {"id": "gem.c"}, {"-7": {"f": 9.0}}, {"1": (12.0, 0.1, 0.0), "-7": (9.0, 0.0, 0.0)}

@@ -10,8 +10,8 @@ import unittest
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake.spaces import apply_positions, mmapper_cells  # noqa: E402
-from bake.warp import ThinPlate, mume_point  # noqa: E402
+from bake.inputs.spaces import apply_positions, mmapper_cells  # noqa: E402
+from bake.land.warp import ThinPlate, mume_point  # noqa: E402
 
 
 def room(x, y, z=0):
@@ -47,7 +47,7 @@ class MmapperCells(unittest.TestCase):
 
     def test_a_named_place_on_a_cell(self):
         """A place no room is (Caradhras' summit, land_hand LH.H1) is named by its cell: no room's move or edit moves it."""
-        from bake.warp import mume_rooms
+        from bake.land.warp import mume_rooms
         rooms = {"119159": room(382, -138)}
         spec = {"cell": [378.0, -145.5]}
         self.assertEqual(mume_point(rooms, spec), (378.0, -145.5))
@@ -55,7 +55,7 @@ class MmapperCells(unittest.TestCase):
 
     def test_a_named_place_follows_its_hand_summit(self):
         """bake.json's Caradhras is {"summit": "LH.H1", "rooms": [119159]}: the horn's (or a hand summit's) cell from land_hand.json while it has it."""
-        from bake.warp import with_summit_cells
+        from bake.land.warp import with_summit_cells
         entry = {"name": "Caradhras", "mume": {"summit": "LH.H1", "rooms": [119159]}, "arda": {"at": [872481, 939177]}, "kind": "area"}
         recipe = {"named": [entry]}
         rooms = {"119159": room(382, -138)}
@@ -88,7 +88,7 @@ class StandCells(unittest.TestCase):
     """FIX.307 (the user, 2026-10-28: "Warp point should sit at the icon. This where the city is in the world.")."""
 
     def setUp(self):
-        from bake.spaces import spaces_of
+        from bake.inputs.spaces import spaces_of
         self.rooms = {"1": room(100, -49), "10": room(100, -10), "11": room(102, -12), "3": room(129, -30), "30": room(130, -30),
                       "4": room(61, -60), "40": dict(room(60, -100), area="the Downs"), "41": dict(room(64, -96), area="the Forest"),
                       "5": room(71, -20), "50": room(75, -5), "7": room(200, -200)}
@@ -102,7 +102,7 @@ class StandCells(unittest.TestCase):
             {"name": "Peak", "mume": {"cell": [120.0, -40.0]}, "arda": {"at": [6, 6]}, "kind": "area"}]}
 
     def fitted(self, rooms):
-        from bake.warp import with_stand_cells
+        from bake.land.warp import with_stand_cells
         named = with_stand_cells(self.recipe, mmapper_cells(rooms), self.spaces)["named"]
         return {e["name"]: mume_point(mmapper_cells(rooms), e["mume"]) for e in named}
 
@@ -123,7 +123,7 @@ class StandCells(unittest.TestCase):
         self.assertEqual(self.fitted(self.rooms), before)
 
     def test_the_report_lists_each_anchor_with_its_distance(self):
-        from bake.warp import stand_anchors
+        from bake.land.warp import stand_anchors
         rows = {(r["name"], r["space"]): r for r in stand_anchors(self.recipe, mmapper_cells(self.rooms), self.spaces)}
         self.assertEqual(sorted(rows), [("Downs", "space:downs"), ("Forest", "space:downs"), ("Hamlet", "space:hamlet"), ("Town", "space:town")])
         self.assertAlmostEqual(rows[("Town", "space:town")]["distance"], 40.0, places=2)
@@ -132,7 +132,7 @@ class StandCells(unittest.TestCase):
         self.assertTrue(rows[("Downs", "space:downs")]["shared"])
 
     def test_the_warp_takes_arda_to_the_icon(self):
-        from bake.warp import with_stand_cells
+        from bake.land.warp import with_stand_cells
         named = with_stand_cells(self.recipe, mmapper_cells(self.rooms), self.spaces)["named"]
         points = [e for e in named if e["name"] in ("Town", "Hamlet", "Cave", "Peak")]
         sources = [mume_point(mmapper_cells(self.rooms), e["mume"]) for e in points]

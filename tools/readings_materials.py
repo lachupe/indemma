@@ -54,10 +54,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
-from bake import sky as room_sky  # noqa: E402
-from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_materials.json')
 DWARVEN_FLOOR_WORDS = os.path.join(rr.ROOT, 'data', 'vocab', 'dwarven_floor_words.json')
@@ -701,7 +701,7 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
             how['culture'] = culture[1]
             if culture[0] == 'dwarven' and mm[i]['terrain'] not in OPEN_TERRAINS:
                 kind = hall_kind(mm[i], floor_words())
-                # Only where a floor is laid over the terrain (bake/room_floors.py: INDOORS, and CITY for rock): in a TUNNEL or CAVERN the rock
+                # Only where a floor is laid over the terrain (bake/rooms/room_floors.py: INDOORS, and CITY for rock): in a TUNNEL or CAVERN the rock
                 # is the terrain's own, and a written floor would only make the room read as built.
                 if kind is not None and kind.get('floor') and 'floor' not in entry and mm[i]['terrain'] in WORK_FLOOR_TERRAINS:
                     # FIX.738: a work room (a smithy, the ironworks, a mine) lies on its kind's floor where its words state none.
@@ -749,7 +749,7 @@ def floor_words(_cache=[]):
 
 # The terrains under the open sky, where no hall floor is laid (FIX.738: "Outside a Dwarven Home" took the homes' floor).
 OPEN_TERRAINS = ('FIELD', 'FOREST', 'HILLS', 'MOUNTAINS', 'BRUSH', 'WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
-# Where a work room's kind floor is written (FIX.738): the terrains whose floor bake/room_floors.py lays.
+# Where a work room's kind floor is written (FIX.738): the terrains whose floor bake/rooms/room_floors.py lays.
 WORK_FLOOR_TERRAINS = ('INDOORS', 'CITY')
 
 
@@ -995,7 +995,7 @@ def places_of(mm, index, rooms):
 # change to any of them (a reading, the map, this tool or its words) is caught until the tool is run again. On 2026-11-26 it was run on
 # a machine whose world pack still held the old readings of 420 rooms read again for the new map, and four tool changes landed after
 # it without a run: 848 rooms drifted unseen.
-INPUT_FILES = ('tools/readings_materials.py', 'bake/room_reading.py', 'bake/sky.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
+INPUT_FILES = ('tools/readings_materials.py', 'bake/inputs/room_reading.py', 'bake/inputs/sky.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
                'data/overlays/regions.json', 'data/overlays/readings_places.json')
 
 

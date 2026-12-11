@@ -1,4 +1,4 @@
-"""The story cache (bake/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
+"""The story cache (bake/shared/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
 input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
@@ -18,7 +18,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import story_cache  # noqa: E402
+from bake.shared import code_ran, story_cache  # noqa: E402
 
 
 def write(path, text):
@@ -72,7 +72,7 @@ class Fixture(unittest.TestCase):
         return os.path.join(self.root, self.pkg, name + ".py")
 
     def record(self):
-        with story_cache.Recorder(self.root) as record:
+        with code_ran.step("story", self.root) as record:
             self.assertEqual(self.story.run(1), 4.0)
         return record
 
@@ -88,7 +88,6 @@ class Fixture(unittest.TestCase):
 class Record(Fixture):
     def test_the_files_run_and_the_values_read(self):
         record = self.record()
-        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
@@ -100,7 +99,7 @@ class Record(Fixture):
 
     def test_a_forked_workers_code_is_recorded(self):
         surface = importlib.import_module(self.pkg + ".surface")
-        with story_cache.Recorder(self.root) as record:
+        with code_ran.step("story", self.root) as record:
             self.story.run(1)
             child = os.fork()
             if child == 0:
@@ -109,23 +108,21 @@ class Record(Fixture):
                 finally:
                     os._exit(0)
             os.waitpid(child, 0)
-        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py", "surface.py"])
 
     def test_code_a_read_back_result_ran_joins_the_record(self):
-        with story_cache.Recorder(self.root) as record:
+        with code_ran.step("story", self.root) as record:
             self.story.run(1)
-            story_cache.saw([self.path("planes")])
+            code_ran.saw([self.path("planes")])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["planes.py", "steps.py", "story.py"])
-        self.assertIsNone(story_cache.files_now())
+        self.assertIsNone(code_ran.files_now())
 
     def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
-        names = {story_cache._rel(p) for p in files}
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "shared", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
+        names = {code_ran.name_of(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
-        self.assertIn("bake/story_cache.py", names)
-        self.assertIn("bake/arda_cache.py", names)
-        self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface_bake.py", "bake/water_bake.py", "bake/planes_faces.py"} & names)
+        self.assertIn("bake/shared/story_cache.py", names)
+        self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface/surface_bake.py", "bake/water/water_bake.py", "bake/planes/planes_faces.py"} & names)
 
 
 class Key(Fixture):
@@ -134,8 +131,15 @@ class Key(Fixture):
             key = self.fill(folder)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
 
+    def test_a_hit_hands_the_passes_code_to_the_records_running(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fill(folder)
+            with code_ran.span("release step", self.root) as running:
+                self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
+            self.assertLessEqual({"steps.py", "story.py"}, {os.path.basename(p) for p in running.files})
+
     def test_a_data_file_the_passes_read_misses_when_it_changes(self):
-        from bake import reads
+        from bake.shared import reads
         data = os.path.join(self.root, "words.json")
         write(data, "{}")
         with tempfile.TemporaryDirectory() as folder:
@@ -149,7 +153,7 @@ class Key(Fixture):
             self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
 
     def test_a_data_file_only_a_forked_worker_read_misses_when_it_changes(self):
-        from bake import reads
+        from bake.shared import reads
         data = os.path.join(self.root, "worker_words.json")
         write(data, "{}")
         with tempfile.TemporaryDirectory() as folder:
@@ -180,10 +184,14 @@ class Key(Fixture):
                 with open(self.path(name), "w") as handle:
                     handle.write(text.replace("\nEXTRA = 1\n", ""))
 
-    def test_the_kernels_native_py_compiles_are_code(self):
-        """A C++ kernel counts like the C one: the passes' mountain field runs mountain_kernels.cpp."""
-        files = {os.path.basename(f) for f in story_cache.code_of([os.path.join(story_cache.PROJECT, "bake", "native.py")])}
+    def test_the_kernels_a_pass_loads_are_code(self):
+        from bake.shared import native
+        with code_ran.step("story") as record:
+            native.library("story_sweeps")
+            native.library("mountain_kernels", "c++")
+        files = {os.path.basename(f) for f in story_cache.code_of(record.files)}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= files, files)
+        self.assertNotIn("surface_kernels.cpp", files)
 
     def test_code_the_pass_does_not_run_and_docstrings_keep_the_key(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -279,13 +287,6 @@ class Passes(Fixture):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 2))
             self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 0))
-
-    def test_a_pass_whose_code_the_record_did_not_see_keeps_nothing(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for _ in range(2):
-                self.assertEqual(self.run_with(folder, in_pass=lambda: story_cache.unseen("read a kept result back"))[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder)[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder)[1:3], (0, 0))
 
 
 if __name__ == "__main__":

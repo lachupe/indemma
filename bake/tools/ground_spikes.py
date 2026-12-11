@@ -24,7 +24,7 @@ def main(argv):
     ap.add_argument("--json", default=None, help="write every row of the four censuses to this file")
     a = ap.parse_args(argv)
     fine, rooms, exits, portals = read_world(a.world)
-    from bake import hand_layers
+    from bake.inputs import hand_layers
     statements = hand_layers.statements(a.hand) if a.hand else []
     plates, box = read_plates(a.world)
     found = {"sides": spikes(fine, rooms, exits, portals, a.rise), "cells": cell_peaks(fine, rooms, a.rise),

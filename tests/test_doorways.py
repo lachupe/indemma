@@ -1,4 +1,4 @@
-"""B7 (bake/doorways.py): the land between two rooms an exit on the level joins is held at the walk's grade. Rules on made-up rooms:
+"""B7 (bake/edges/doorways.py): the land between two rooms an exit on the level joins is held at the walk's grade. Rules on made-up rooms:
 a doorway spans the cores' shared rows (at least ACROSS_LEAST across), runs from one floor to the other, reads each floor only where its
 own stand area holds it, and no climb, gap past GAP_MOST, water or diagonal pair gets one."""
 import os
@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import doorways as dw  # noqa: E402
+from bake.edges import doorways as dw  # noqa: E402
 
 
 def room(rect, exits=()):

@@ -64,7 +64,7 @@ func run() -> void:
 	overlay.data["regions"]["grey_havens"] = {"culture": "elven"}
 	# Not "bree": Bree-land is a region of Men (regions.json `culture`) and wears the stone walls of Men; this is the plain town.
 	overlay.data["regions"]["eriador"] = {}
-	# Who built each room: the people step's record (bake/folk.py; made up here as its chain would read these regions: O1). The roofs read it
+	# Who built each room: the people step's record (bake/inputs/folk.py; made up here as its chain would read these regions: O1). The roofs read it
 	# (PlacePeople), not the regions.
 	var rooms: Dictionary = {}
 	for id: String in ["1", "2", "5", "6", "7", "8", "9"]:

@@ -5,7 +5,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import cover_field as cf, cover_stage, land_table  # noqa: E402
+from bake.surface import cover_field as cf, cover_stage, land_table  # noqa: E402
 
 
 def write(cover_path, cells_wide, cells_deep, west, north, folder):

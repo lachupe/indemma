@@ -71,7 +71,7 @@ class RowsTest(Records):
                         "\n## Verification 2026-12-01: passed\n\n- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-01-22-close.png\n"
                         "\n## Verification 2026-12-02: passed\n\n- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-22-close.png\n"
                         "- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-22-overview.png\n- <keep>/finds/after-pictures/MAPEDIT.1/gone.png\n")
-        with mock.patch("bake.paths.keep", lambda: str(keep)):
+        with mock.patch("bake.shared.paths.keep", lambda: str(keep)):
             rows = accept.build_rows(["MAPEDIT.1", "FIX.2"], None, self.root)
         files = accept.row_pictures(rows)
         row, bare = rows

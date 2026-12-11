@@ -22,7 +22,7 @@ import sys
 
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 
 OUT = os.path.join(ROOT, "data", "props", "mouth_frames.json")
 STEP = 0.05                 # units: the grid of the depth map

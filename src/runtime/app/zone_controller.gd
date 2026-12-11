@@ -274,7 +274,7 @@ func land_cell(point: Vector2) -> Vector2:
 		return Vector2.INF
 	var flat: bool = terrain.overview or terrain.absolute
 	var focus: float = 0.0 if terrain.absolute else terrain.focus_height
-	var level: float = terrain.global_position.y - ReliefMaths.LAND_UNDER
+	var level: float = terrain.global_position.y - SurfaceRank.LAND_UNDER
 	var cell := Vector2.INF
 	for attempt: int in range(6):
 		var at: Vector3 = origin + direction * ((level - origin.y) / direction.y)
@@ -283,5 +283,5 @@ func land_cell(point: Vector2) -> Vector2:
 		var height: float = ground.cell_middle(Vector2i(roundi(cell.x), roundi(cell.y)), surface)
 		var lift: float = WorldTerrainScript.lift(height, focus, Vector2(at.x, at.z).distance_to(terrain.focus_xz),
 			0.0 if flat else WorldTerrainScript.RAMP_NEAR, 0.0 if flat else WorldTerrainScript.RAMP_FAR)
-		level = terrain.global_position.y + lift - ReliefMaths.LAND_UNDER
+		level = terrain.global_position.y + lift - SurfaceRank.LAND_UNDER
 	return cell

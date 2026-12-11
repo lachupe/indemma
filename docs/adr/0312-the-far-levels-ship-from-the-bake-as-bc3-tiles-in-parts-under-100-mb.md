@@ -78,5 +78,34 @@ The 100 MB bound is the user's.
   playable: `FarLevelsWindow.open` says so in one error line naming the writer, and `bake/tools/verify.py` fails it.
 - The drawn tiles are recorded as far as the harness got: a run that stops keeps them, and the rerun draws the rest.
 
+## 2026-12-10: the far levels ship with their mips (far file version 3)
+Asked whether to add mipmaps to the far land (+33%, about 160 -> 213 MB), the user:
+
+> I think i already said yes
+
+and the rule on size stands: "160,but split in files under 100mb?" (each part under 95,000,000 bytes).
+
+- The bake writes each pass's mip chain after its full-size picture (file version 3; version 2 is gone, not read).
+  Mip k is `side >> k` texels a side, stored in whole BC3 blocks (`ceil(side / 4)` a row, the texels past the side an
+  edge copy); a pass is its mips one after another. The level table gives each level's `mips`.
+- The chain stops at the last mip where the apron is still a whole texel on each side (`far_levels_file.mips_of`):
+  with the 4-texel apron 264 -> 132 -> 66, mip 2 (apron 1); a mip 3 would average texels of two tiles. The rule lives in
+  one place; the file records the count, the game reads it from there (`FarLevelsFile.Level.mips`), and the
+  placer clamps its `textureLod` to `far_lod_last`, bound from the file.
+- Each mip is the 2 x 2 box of the one above, `(sum + 2) // 4` on the stored bytes, every channel alike, before the
+  pinned integer encoder (`bake/far_packed.py`). Not in linear light: the placer reads these textures without
+  `source_color` and blends them, the near levels and the sea in the bytes' own (sRGB) space, and the GPU's bilinear
+  between texels of mip 0 averages those bytes; a linear-light mip would brighten the land at the mip step against the
+  texels beside it. Passes 1 and 2 (bump, water, country share, cover) are data, not light, and their alpha (marsh and
+  country shares) averages as it is.
+- Godot's `Image` takes a whole chain to 1 x 1: the reader appends the tail past the file's last mip as zero blocks,
+  which the placer never reads (its level is clamped). Mips made in the game were refused: the export templates cannot
+  compress S3TC at run time, and uncompressed mips would take the far array from about 16 to about 84 MB of video
+  memory.
+- The packed tiles' record keys the format version and the mip rule, the drawn tiles' record neither: a store of
+  version-2 pieces re-packs every tile and redraws none.
+- Size: a pass grows by (33^2 + 17^2) / 66^2 blocks, +32%: about 211 MB in the four parts, the far array about 21 MB
+  of video memory.
+
 ## Sources
 PERF.62; `<storage>/bake-model/switch/LAND-16-DESIGN.md` ("A, sized", "A, decided"); `BRIEF-A-1210.md`.

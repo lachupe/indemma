@@ -7749,9 +7749,9 @@
 		"ground_field": {
 			"file": "ground_field.bin",
 			"tile": 256,
-			"bytes": 24,
-			"version": 2,
-			"layers": 6,
+			"bytes": 28,
+			"version": 3,
+			"layers": 7,
 			"layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"
 		}
 	},

@@ -42,7 +42,7 @@ import pandora_place as pp  # noqa: E402
 import pandora_spaces as ps  # noqa: E402
 import pandora_spaces_show as show  # noqa: E402
 import place_reading as pr  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
 INK, MUTED, SURFACE = show.INK, show.MUTED, show.SURFACE
