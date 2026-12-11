@@ -1,14 +1,16 @@
 ---
 id: "FIX.1026"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "1107ec1eb9eb 2026-12-11"
+stage: "shots"
 branch: "fix/1026-codex"
-stage_note: "Awaiting the named smoke on the current bake and the quick gate."
+stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1026 (no pictures)"
+prove_by: "room_dossier_smoke,test_tiers_declared.py"
 ---
 
 # FIX.1026 — The room dossier shows no Props in its Developer section

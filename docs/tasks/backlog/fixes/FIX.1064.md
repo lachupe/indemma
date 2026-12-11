@@ -1,14 +1,15 @@
 ---
 id: "FIX.1064"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "e74d33b608f9 2026-12-11"
+stage: "shots"
 branch: "fix/1064-dialog-examine"
-stage_note: "Local Examine change, awaiting commit, headless smoke and quick gate"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1064 — Examining a mob from the dialog options writes its full equipment output into the log transcript

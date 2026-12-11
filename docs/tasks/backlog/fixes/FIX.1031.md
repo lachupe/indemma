@@ -1,14 +1,16 @@
 ---
 id: "FIX.1031"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "507480c1040f 2026-12-11"
+stage: "shots"
 branch: "fix/1031-codex"
-stage_note: "Local smoke test revision ready for the Godot run."
+stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1031 (no pictures)"
+prove_by: "layout_pipeline_smoke,place_people_smoke,test_statement_intent.py"
 ---
 
 # FIX.1031 — The layout loader's reference copy in its test is out of step: no place_people meta, and no room reads as a bridge deck

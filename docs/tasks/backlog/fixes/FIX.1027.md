@@ -1,14 +1,13 @@
 ---
 id: "FIX.1027"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/1027-codex"
-stage_note: "Smoke and gate run pending. Worktree index is read-only."
+landed: "83d353951a3b 2026-12-11"
+proven: "00d039ae717a 2026-12-11 place_fronts_smoke,test_edges_portals.py"
 ---
 
 # FIX.1027 — A place's words (a hollow in a tree, a small hut) give it no front

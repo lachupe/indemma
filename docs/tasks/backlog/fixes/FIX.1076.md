@@ -1,11 +1,14 @@
 ---
 id: "FIX.1076"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "d290aa14d95e 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1076 — Inventory and equipment lag about 5 s and miss moves: a torch dragged to the hand never shows until the window reopens
