@@ -1,7 +1,7 @@
 ---
 id: "FIX.557"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -56,3 +56,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: The gdb or perf backtrace run with --warm-up=off at 3162; the translucent box and dark band near 3162.
 
 Pictures:
+
+## Decision 2026-12-11: closed, not reproduced
+
+The user, 2026-12-11 (trackc-decide-1211): close as not reproduced. It did not happen on arch in any run; warm-up off is not a shipped mode and the hang was seen only on the ThinkPad's Intel driver. A new ticket (with `tools/godot_under_gdb.sh` output) if it hangs again.
