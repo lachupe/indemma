@@ -282,8 +282,11 @@ const LAND_FORMAT: int = 1
 static func land_file(answers: Dictionary, inputs: String, land: String) -> Dictionary:
 	return {"format": LAND_FORMAT, "land": land, "placements": inputs, "spaces": answers}
 
+static var land_read_dir: String = ""
+
 static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
-	var path: String = (dir if not dir.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
+	var named: String = dir if not dir.is_empty() else land_read_dir
+	var path: String = (named if not named.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
 	if catalogue == null or not FileAccess.file_exists(path):
 		return {}
 	var parsed: Variant = JsonFile.read_quiet(path)

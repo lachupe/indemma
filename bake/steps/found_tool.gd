@@ -96,8 +96,8 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  land --emit=FILE                        (needs --map; the answers on the bake folder's land, into its found_land.json, then the layout as layout does)
-  layout --emit=FILE                      (needs --map; the layout the game draws, laid out on the bake folder, handed to bake/layout/transform_layout.py as FILE)
+  land --emit=FILE --out=DIR              (needs --map; the answers on the bake folder's land, into DIR/found_land.json, then the layout as layout does)
+  layout --emit=FILE --out=DIR            (needs --map; the layout the game draws, laid out on the bake folder, handed to bake/layout/transform_layout.py as FILE; DIR/overlay.var)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
@@ -107,6 +107,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
 const NO_EMIT: String = "found %s needs --emit=<the file the layout is handed over as>: python3 -m bake.layout.transform_layout step runs it and puts the layout into the store"
+const NO_OUT: String = "found %s needs --out=<the folder it writes found_land.json and overlay.var into>: the bake folder it reads (MUME_WORLD_FINE) is never written"
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people=", "--emit="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
@@ -207,9 +208,9 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		"accept", "reject":
 			return decide(verb, rest, options)
 		"land":
-			return land(str(options.get("--map", "")), str(options.get("--emit", "")))
+			return land(str(options.get("--map", "")), str(options.get("--emit", "")), str(options.get("--out", "")))
 		"layout":
-			return layout_only(str(options.get("--map", "")), str(options.get("--emit", "")))
+			return layout_only(str(options.get("--map", "")), str(options.get("--emit", "")), str(options.get("--out", "")))
 		"status":
 			return status(str(options.get("--map", "")))
 		"bake-input":
@@ -1110,11 +1111,13 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 
 ## `land`: see the header. The placement answers searched on the bake folder's land from found.json's spaces and moves, checked
 ## against their stored form, written as found_land.json into that folder. found.json is read, never written.
-func land(map_path: String, emit: String) -> Dictionary:
+func land(map_path: String, emit: String, out_dir: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found land needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	if emit.is_empty():
 		return failure(NO_EMIT % "land")
+	if out_dir.is_empty():
+		return failure(NO_OUT % "land")
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
 	if not errors.is_empty():
@@ -1141,33 +1144,37 @@ func land(map_path: String, emit: String) -> Dictionary:
 	if not differences.is_empty():
 		var shown: Array[String] = differences.slice(0, CHECK_LINES)
 		return refusal("the placement check failed", "found land: the check FAILED, %d differences:\n%s\n" % [differences.size(), "\n".join(PackedStringArray(shown))])
-	DirAccess.make_dir_recursive_absolute(land_dir)
-	if FoundLayer.write_land(land_dir, file) != OK:
-		return refusal("Could not write " + land_dir.path_join(FoundLayer.LAND_FILE))
-	var laid_out: String = hand_layout(map_path, emit)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	if FoundLayer.write_land(out_dir, file) != OK:
+		return refusal("Could not write " + out_dir.path_join(FoundLayer.LAND_FILE))
+	FoundLayer.land_read_dir = out_dir
+	var laid_out: String = hand_layout(map_path, emit, out_dir)
 	if not laid_out.is_empty():
 		return refusal(laid_out)
 	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s, the layout handed over as %s (%.1f s)\n" % [
-		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), emit, (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+		answers.size(), str(file["land"]), out_dir.path_join(FoundLayer.LAND_FILE), emit, (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
 
-func layout_only(map_path: String, emit: String) -> Dictionary:
+func layout_only(map_path: String, emit: String, out_dir: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found layout needs --map=<a map seed folder>")
 	if emit.is_empty():
 		return failure(NO_EMIT % "layout")
-	var why: String = hand_layout(map_path, emit)
+	if out_dir.is_empty():
+		return failure(NO_OUT % "layout")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var why: String = hand_layout(map_path, emit, out_dir)
 	if not why.is_empty():
 		return refusal(why)
 	return {"code": DONE, "out": "found layout: handed over as %s\n" % emit, "err": ""}
 
-func hand_layout(map_path: String, emit: String) -> String:
+func hand_layout(map_path: String, emit: String, out_dir: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
 	var why: String = LayoutEmit.write(laid.catalogue, emit)
 	if not why.is_empty():
 		return why
-	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)
+	return OverlayBake.write(laid.overlay, laid.catalogue, out_dir)
 
 ## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
 ## search's. The differences, "" lines none.

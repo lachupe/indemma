@@ -24,19 +24,19 @@ class ProducerFailed(Exception):
         self.code = code
 
 
-def producer(map_path, world, emit, verb):
-    return ["env", "MUME_WORLD_FINE=%s" % os.path.abspath(world), "./run.sh", "--headless", "--no-header", "--script", PRODUCER, "--",
-            "--map=%s" % map_path, "--emit=%s" % emit, verb]
+def producer(map_path, input_dir, out, emit, verb):
+    return ["env", "MUME_WORLD_FINE=%s" % os.path.abspath(input_dir), "./run.sh", "--headless", "--no-header", "--script", PRODUCER, "--",
+            "--map=%s" % map_path, "--emit=%s" % emit, "--out=%s" % os.path.abspath(out), verb]
 
 
-def produce(map_path, world, verb="land", scratch=None, project=PROJECT):
+def produce(map_path, input_dir, out, verb="land", scratch=None, project=PROJECT):
     from bake.shared import paths
     folder = os.path.join(scratch or paths.scratch(), "layout")
     os.makedirs(folder, exist_ok=True)
     emit = os.path.join(folder, "%d.emit" % os.getpid())
     if os.path.exists(emit):
         os.remove(emit)
-    status = subprocess.call(producer(map_path, world, emit, verb), cwd=project)
+    status = subprocess.call(producer(map_path, input_dir, out, emit, verb), cwd=project)
     try:
         if status != 0 or not os.path.isfile(emit):
             raise ProducerFailed(status or 1)
@@ -59,23 +59,23 @@ def put(store, state):
     return dict(counts, pieces=len(pieces))
 
 
-def run_step(store, map_path, world, verb="land", say=print, state=None):
+def run_step(store, map_path, input_dir, out, verb="land", say=print, state=None):
     if state is None:
-        state = produce(map_path, world, verb)
+        state = produce(map_path, input_dir, out, verb)
     counts = put(store, state)
     say("layout: %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
     return counts
 
 
-def export(store, world, say=print):
-    out = os.path.join(world, OUT)
+def export(store, out_dir, say=print):
+    out = os.path.join(out_dir, OUT)
     with store.tx() as tx:
         state = baked_layout.read(tx)
         data = layout_rows.file_of(state)
-        os.makedirs(world, exist_ok=True)
+        os.makedirs(out_dir, exist_ok=True)
         game_file.write_file(out, data)
-        rows_out, rows = room_rows.write(state, world)
+        rows_out, rows = room_rows.write(state, out_dir)
         tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
         tx.put(EXPORT, room_rows.OUT, {"file": hashlib.sha256(rows).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
     say("layout: the game's layout from the pieces -> %s (%d bytes), %s (%d bytes)" % (out, len(data), rows_out, len(rows)))
@@ -113,11 +113,12 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="what", required=True)
     step = sub.add_parser("step", help="the producer on the bake folder's land, its layout put as pieces")
     step.add_argument("--map", default=None)
-    step.add_argument("--world", required=True, help="the bake folder the layout is laid out on")
+    step.add_argument("--in", dest="input_dir", required=True, help="the bake folder the layout is laid out on, read only")
+    step.add_argument("--out", required=True, help="the folder the producer writes found_land.json and overlay.var into")
     step.add_argument("--verb", choices=VERBS, default="land", help="land: the placement answers too (found_land.json); layout: the layout alone")
     step.add_argument("--store", default=None)
-    out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout/layout_rows.py), into the bake folder")
-    out.add_argument("--world", required=True)
+    out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout/layout_rows.py), and room_rows.bin, into --out")
+    out.add_argument("--out", required=True)
     out.add_argument("--store", default=None)
     packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as the game's layout.var, through the pieces' form, no store")
     packed.add_argument("emit")
@@ -131,9 +132,9 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         if a.what == "step":
-            run_step(store, a.map or paths.map_path(), a.world, a.verb)
+            run_step(store, a.map or paths.map_path(), a.input_dir, a.out, a.verb)
         else:
-            export(store, a.world)
+            export(store, a.out)
     except (ProducerFailed, baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
