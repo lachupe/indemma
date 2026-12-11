@@ -7397,6 +7397,26 @@
    "state": "open"
   },
   {
+   "id": "figure.swim_depth",
+   "sees": "how deep a swimming figure lies in the water: its origin on the water's surface (GroundField.surface() water_y, the instance sea's level), the body lifted or lowered from it by a share of its height for what it does (treading water, swimming along, floating under a deck, diving): treading water its head and shoulders stay out over the whole of the treading clip on the default and the Meshy bodies (head at least 0.3, shoulders 0.2), swimming along its head out; the first-person eyes follow the same lift",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd:settle_in_water",
+   "record": "EntityView.SWIM_DEPTH",
+   "readers": [
+    "src/runtime/world/first_person_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/water_depth_smoke.gd",
+    "tests/under_bridge_smoke.gd",
+    "tests/ground_audit_smoke.gd"
+   ],
+   "drawn_check": "tests/water_depth_smoke.gd (the player's figure in the river, under the Nen-i-Sul bridge and at the Gulf of Lhun, default and Meshy bodies, and a mob: head and shoulders read as drawn, the lowest over the playing clip, against the water's surface)",
+   "ticket": "FIX.1066",
+   "state": "open"
+  },
+  {
    "id": "sound.ui",
    "sees": "which sound the interface makes, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds.",
    "stage": "game runtime",
