@@ -152,6 +152,20 @@
    ]
   }
  ],
+ "runner": {
+  "why": "The code that runs, records or stores a step and decides none of its output (ADR 0318): no code set holds it, and a step's declared code stops at it.",
+  "modules": [
+   "bake.bake_inputs",
+   "bake.shared.code_ran",
+   "bake.shared.dirty",
+   "bake.shared.manifest",
+   "bake.shared.paths",
+   "bake.shared.reads",
+   "bake.shared.step_record",
+   "bake.shared.step_rows",
+   "bake.shared.store"
+  ]
+ },
  "steps": {
   "facts": {
    "modules": [
@@ -399,6 +413,9 @@
    },
    "rows": {
     "land": {
+     "code": "world"
+    },
+    "solve_regions": {
      "code": "world"
     }
    },

@@ -38,8 +38,8 @@ SCHEMA = 1
 
 from bake.shared import common, step_rows  # noqa: E402
 
-NO_BYTES = ("bake.shared.manifest", "bake.bake_inputs")
 _DECLARED = step_rows.read(PROJECT)
+NO_BYTES = step_rows.runner(_DECLARED)
 _CODES = step_rows.codes(_DECLARED)
 CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
@@ -63,11 +63,12 @@ BAKE_TOOLS = "bake/tools/"
 
 class StepCode(NamedTuple):
     """One step's code: `python` entry modules (their import graph, `stop` not entered), `godot` scripts (godot_sums()), `data` files
-    by their bytes."""
+    by their bytes, `callers` the entries that run the step in their own process (their functions on the stack decide what it is handed)."""
     python: tuple = ()
     stop: tuple = STOP
     godot: tuple = ()
     data: tuple = ()
+    callers: tuple = ()
 
 
 _INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
@@ -90,7 +91,7 @@ for _name, _record in step_rows.rows(_DECLARED).items():
     _godot = tuple(_record.get("godot", ()))
     for _shader in _record.get("shader_reach", ()):
         _godot += shader_reach(_shader)
-    STEP_CODE[_name] = StepCode(_python, tuple(_extra) + STOP, _godot, tuple(_record.get("data", ())))
+    STEP_CODE[_name] = StepCode(_python, tuple(_extra) + STOP, _godot, tuple(_record.get("data", ())), tuple(_record.get("callers", ())))
 FAR_HARNESS = STEP_CODE["far_levels"].godot[0]
 FAR_PRODUCER = step_rows.rows(_DECLARED)["far_levels"]["shader_reach"][0]
 
@@ -137,15 +138,26 @@ def tool_row(name):
 
 
 def step_files(step, root=ROOTS):
-    """The Python files a step's key holds (its row's import graph). Which folders a step may import: bake/folders.json (ADR 0314)."""
-    row = step_row(step)
-    return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+    """The files a step's run may record (ADR 0318), its declared code: the import graph of its row's entries and callers, the entry file of each
+    step its row stops at (the call that begins that step's record runs in this one), and the kernels native.py compiles. Which folders a step
+    may import: bake/folders.json (ADR 0314)."""
+    return _declared(code_row(step)[1], root)
 
 
 def tool_files(name, root=ROOTS):
     """The Python files a check's key holds (its TOOL_CODE row's import graph): bake tools and the bake modules they read."""
     row = tool_row(name)
     return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+
+
+def _declared(row, root):
+    entries = tuple(row.python) + tuple(row.callers)
+    if not entries:
+        return []
+    files = code_files(*entries, root=root, stop=row.stop)
+    handed = [module_file(name, root) for name in row.stop if name not in STOP]
+    files = sorted(set(files) | {path for path in handed if path})
+    return files + kernels(files)
 
 
 def tool_code(name, root=ROOTS, project=PROJECT):
