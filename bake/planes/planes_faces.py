@@ -1717,6 +1717,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         owner, oid = g["owner"], g["oid"]
         k_of = {v: k for k, v in oid.items()}
         rects_ = {o: rooms[o].get("rect") for o in g["win_ids"] if o in rooms}
+        mates = core_claims.Mates(k_of, rects_, g.get("core_box", {}))
         for rid in g["win_ids"]:
             f, gx, gy = planes[rid]
             if klass[rid] == "bridge":
@@ -1756,13 +1757,13 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 report["cores"] += 1
                 if rid in surface["plates"] and klass.get(rid) != "water" and "water" not in surface["plates"][rid]:
                     pl = surface["plates"][rid]
-                    if rid in k_of and not core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"]).any():
+                    if rid in k_of and not mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid).any():
                         js_, is__ = np.nonzero(owner == k_of[rid])
                         if len(js_):
                             c0, c1, c2, c3 = int(is__.min() + i0), int(is__.max() + i0) + 1, int(js_.min() + j0), int(js_.max() + j0) + 1
                             report.setdefault("plates_on_own_points", []).append(rid)
                     if rid in k_of:
-                        sub = core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"])
+                        sub = mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid)
                         if sub.any() and not sub.all():
                             a0, a1, b0_, b1_ = core_claims.kept_box(sub)
                             if a1 > a0 and b1_ > b0_:
