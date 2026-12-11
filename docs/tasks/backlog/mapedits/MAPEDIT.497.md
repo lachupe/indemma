@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.497"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -93,3 +93,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: tools/readings_materials.py FLOORS has no roof surface kind; assets.py find roof; the pavement drawn now is cobble
 - Verdict: NOT-A-MODEL: a floor kind with a shingle or slate roof look is a texture and rule job (FEAT.174 floor textures), no 3D piece. For the coordinator: stays open as a floor-kind ticket.
 - Not a model request: no row; the ticket stays as it is.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.

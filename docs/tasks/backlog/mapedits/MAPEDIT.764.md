@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.764"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Room 13228, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.764/13228-play-north.png (one orbit view, laptop).
 
 Verdict: pass. North palisade is a single line with a gate frame in the middle; no double palisade seen.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.
+
+Picture check verdict at the time: pass (North palisade is a single line with a gate frame in the middle; no double palisade seen.)

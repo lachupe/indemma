@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1198"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Existing models checked: assets.py find caravan: nothing; installed cottages: houses_tudor_cottage, houses_cosy_hut, building:village-house-timber-mannish; FIX.797: "one house hanging in the middle" is the default cottage fall-through
 - Verdict: NOT-A-MODEL: which made model fits is the chooser rule (FIX.797), not a missing model; verify in a capture after FIX.797 lands. For the coordinator: if the chooser reports a fallback here, then it becomes a request.
 - Not a model request: no row; the ticket stays as it is.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.

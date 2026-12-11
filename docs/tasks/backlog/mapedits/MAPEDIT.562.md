@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.562"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -152,3 +152,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row building:castle-ruined-broken-road (placed 2026-11-17) and FIX.522 (the two white towers deleted, a gate in a wall now); building:castle-gate-overgrown-plain superseded for this room
 - Verdict: READY/placed: the "nice tower" of this ticket is the whole-castle model already placed; judge the placed look (FIX.797 verification). No new model.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.

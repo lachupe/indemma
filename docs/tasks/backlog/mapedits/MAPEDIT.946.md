@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.946"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,9 @@ Room 12855, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.57
 Verdict: retake. South gate not clearly shown in this east view; need a close view of the south palisade gate.
 
 Missing view: South gate not clearly shown in this east view; need a close view of the south palisade gate.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.
+
+Picture check verdict at the time: retake (South gate not clearly shown in this east view; need a close view of the south palisade gate.)
