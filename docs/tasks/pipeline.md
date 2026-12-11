@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 95, gate 27, package 0, baking 0, shots 123, live 1, user 21 (267 in flight).
+Counts: fixing 95, gate 27, package 0, baking 0, shots 124, live 1, user 21 (268 in flight).
 
 ## fixing (95) — a worker is on it
 
@@ -142,9 +142,10 @@ none
 
 none
 
-## shots (123) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (124) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.922](../../docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0) — fix/922-door-fit-zero — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.922 (no pictures)
+- [FIX.1089](../../docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and ha… (needs-verification, P0) — fix/release-fixture-bake — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)
 - [PERF.63](../../docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.83](../../docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on… (needs-verification, P0) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
