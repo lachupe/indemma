@@ -59,12 +59,17 @@ RELEASE_STEPS = {
               reads=(("store", "room.pm"), ("store", "reading")), writes=("reading_facts.json", ("store", "fact"), ("store", "facts.code"))),
     "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people",
                reads=(("store", "room.rr"), ("store", "entry")), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
-    "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms"),
+    "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
+               reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry")),
+               writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_rooms.code"))),
     "3": Code(python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
               reads=tuple(("store", kind) for kind in ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space")),
               writes=("edges.json.gz", "edges.var") + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code"))),
-    "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms"),
-    "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
+    "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms",
+               reads=(("store", "entry"), ("store", "people"), ("store", "layout_room")),
+               writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
+    "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), reads=(("2p", "people.json"), ("2p", "people.var")),
+              writes=("settle_input.json", "census_storyoff.json", "bake_input.json")),
     "5": Code(python=("world_bake",), entry="world_bake"),
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
     "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
@@ -137,33 +142,28 @@ def people_file(work):
     return step_file(work, "2p", "people.json")
 
 
-def rooms_file(work):
-    return os.path.join(work, "inputs", "rooms.json.gz")
-
-
-def front_stairs_file(work):
-    return os.path.join(work, "inputs", "no_land", "front_stairs.json")
+def step_in(work, tag, name):
+    return os.path.join(work, tag, "in", name)
 
 
 def inputs(map, work):
     """The steps that make the bake's inputs, in order: [(tag, name, argv)], the tag RELEASE_STEPS's, in the release's work folder `work`. Steps 2, 2p and 3
-    write only into their own `work`/<tag>/out/ (the step folder rule). The readings' facts (bake/facts/transform_facts.py on the piece store, ADR 0256), the people of every room
+    write only into their own `work`/<tag>/out/ and steps 3l and 4 read the people from their `work`/<tag>/in/ (the step folder rule). The readings' facts (bake/facts/transform_facts.py on the piece store, ADR 0256), the people of every room
     (bake/people/transform_people.py on the piece store, the rules bake/inputs/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
     BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
-    the settle input and the rect census (`work`/inputs/settle_input.json, `work`/inputs/census_storyoff.json; BakeFacts) beside the bake's own list
-    (`work`/inputs/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
+    the settle input and the rect census (4/out/settle_input.json, 4/out/census_storyoff.json; BakeFacts) beside the bake's own list
+    (4/out/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
     It is its own start, not part of the found pass 1: that pass runs on the last bake's story, these facts must not (the story off)."""
-    held = os.path.join(work, "inputs")
     facts = [PYTHON, "-m", "bake.facts.transform_facts", "--map=%s" % map, "--out=%s" % step_file(work, "2", "reading_facts.json")]
     godot = [
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
-        "--out=%s" % os.path.join(held, "bake_input.json"), "--facts=%s" % os.path.join(held, "settle_input.json"),
-        "--census=%s" % os.path.join(held, "census_storyoff.json"), "--people=%s" % people_file(work)]
+        "--out=%s" % step_file(work, "4", "bake_input.json"), "--facts=%s" % step_file(work, "4", "settle_input.json"),
+        "--census=%s" % step_file(work, "4", "census_storyoff.json"), "--people=%s" % step_in(work, "4", "people.json")]
     edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map, "--out=%s" % step_file(work, "3", "edges.json.gz")]
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
-    layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
-                    "--front-stairs=%s" % front_stairs_file(work)]
-    rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
+    layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % step_in(work, "3l", "people.json"),
+                    "--front-stairs=%s" % step_file(work, "3l", "front_stairs.json")]
+    rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % step_file(work, "3r", "rooms.json.gz")]
     return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/inputs/folk.py)", people),
             ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
             ("3", "edges: every side one edge with its kind", edges),

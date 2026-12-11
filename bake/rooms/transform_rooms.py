@@ -17,7 +17,6 @@ import os
 import sys
 
 from bake.shared import game_rows
-from bake.shared.common import PROJECT
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs.transform import PER_CALL
 from bake.shared.gzip_io import gzip_writer
@@ -161,9 +160,10 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",
-                                 os.path.join(PROJECT, "data", "world", "rooms.json.gz"))
+    parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.", None)
     a = parser.parse_args(argv)
+    if not a.out:
+        parser.error("--out=FILE is required: the step writes its out/ folder and nowhere else")
     RUN.update(map=a.map or paths.map_path())
     store = Store(a.store or store_path())
     try:

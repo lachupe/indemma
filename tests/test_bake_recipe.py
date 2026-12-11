@@ -100,6 +100,12 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         self.assertTrue(all(word in by["bake facts"] for word in ("tools/found.gd", "bake-input")))
         self.assertNotIn("env", by["bake facts"])
+        self.assertIn("--people=%s" % into("4", "people.json"), by["bake facts"])
+        self.assertIn("--facts=%s" % out_of("4", "settle_input.json"), by["bake facts"])
+        self.assertIn("--census=%s" % out_of("4", "census_storyoff.json"), by["bake facts"])
+        self.assertIn("--people=%s" % into("3l", "people.json"), by["rooms layout"])
+        self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
+        self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
         order = [title.split(":")[0] for _, title, _ in recipe.inputs(MAP, WORK)]

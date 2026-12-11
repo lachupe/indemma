@@ -9,7 +9,9 @@ the fact over are removed by its next run.
     python3 -m unittest tests.test_front_stairs
 """
 # reads: world
+import contextlib
 import gzip
+import io
 import json
 import os
 import sys
@@ -111,8 +113,8 @@ class Recipe(unittest.TestCase):
         steps = recipe.inputs(MAP, work)
         titles = [title for _, title, _ in steps]
         layout = steps[[t.startswith("rooms layout") for t in titles].index(True)]
-        self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), layout[2])
-        self.assertIn("--people=%s" % recipe.people_file(work), layout[2])
+        self.assertIn("--front-stairs=%s" % recipe.step_file(work, "3l", "front_stairs.json"), layout[2])
+        self.assertIn("--people=%s" % recipe.step_in(work, "3l", "people.json"), layout[2])
         for name in ("edges", "bake facts"):
             words = steps[[t.startswith(name) for t in titles].index(True)][2]
             self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
@@ -121,7 +123,25 @@ class Recipe(unittest.TestCase):
         argv = [a for _, t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
         self.assertEqual(argv[:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
-        self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.front_stairs_file("/w"), recipe.people_file("/w"), MAP))
+        self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.step_file("/w", "3l", "front_stairs.json"), recipe.step_in("/w", "3l", "people.json"), MAP))
+
+    def test_the_layout_step_refuses_a_run_without_the_people(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            transform_layout_rooms.words(["--map=" + MAP, "--front-stairs=/w/3l/out/front_stairs.json"])
+        with self.assertRaises(SystemExit) as raised:
+            transform_layout_rooms.main(["--map=" + MAP, "--people=/w/3l/in/people.json", "--front-stairs=/w/3l/out/front_stairs.json"])
+        self.assertIn("is not a file", str(raised.exception))
+
+    def test_the_steps_declare_their_folders(self):
+        self.assertEqual(recipe.RELEASE_STEPS["3l"].reads[0], ("2p", "people.json"))
+        self.assertEqual(recipe.RELEASE_STEPS["4"].reads, (("2p", "people.json"), ("2p", "people.var")))
+        self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
+        self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
+
+    def test_the_room_facts_step_refuses_a_run_without_its_out(self):
+        from bake.rooms import transform_rooms
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            transform_rooms.main(["--map=" + MAP])
 
     def test_the_layout_producer_is_given_the_people(self):
         with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(transform_layout_rooms.RUN, people="/w/people.json", overlay=None), \

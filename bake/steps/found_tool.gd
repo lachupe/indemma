@@ -1244,7 +1244,8 @@ static func without_world(work: Callable) -> Variant:
 	var kept: Dictionary = {}
 	for name: String in [BakeFolder.WORLD_FINE_ENV, BakeFolder.HEIGHTS_ENV]:
 		kept[name] = OS.get_environment(name)
-	var none: String = OS.get_user_data_dir().path_join("found-no-world-%d" % OS.get_process_id())
+	var scratch: String = OS.get_environment("BAKE_STEP_SCRATCH")
+	var none: String = (scratch if not scratch.is_empty() else OS.get_user_data_dir()).path_join("found-no-world-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(none)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, none)
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
@@ -1264,6 +1265,9 @@ func bake_input(map_path: String, out: String, facts: String = "", census_file: 
 func _bake_input(map_path: String, out: String, facts: String, census_file: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
+	var people: String = BakeLoad.argument("people")
+	if (not facts.is_empty() or not census_file.is_empty()) and (people.is_empty() or not FileAccess.file_exists(people)):
+		return refusal("found bake-input needs --people=<the people step's record, its in/people.json>%s" % ("" if people.is_empty() else "; not found: " + people))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
 	if not errors.is_empty():

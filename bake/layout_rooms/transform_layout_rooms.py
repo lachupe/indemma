@@ -58,9 +58,9 @@ def producer(map_path, emit, looks=None):
         raise ProducerFailed(2)
     cmd = ["env", "MUME_WORLD_FINE=%s" % empty, "INDEMMA_HEIGHTS=off", "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER,
            "--", "--map=%s" % map_path, "--emit=%s" % emit]
-    for name in ("overlay", "people"):
-        if RUN.get(name):
-            cmd.append("--%s=%s" % (name, RUN[name]))
+    cmd.append("--people=%s" % RUN["people"])
+    if RUN.get("overlay"):
+        cmd.append("--overlay=%s" % RUN["overlay"])
     if looks:
         cmd.append("--looks=%s" % looks)
     return cmd
@@ -138,7 +138,7 @@ def export(tx, got, out, say=print):
     count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs)
     if out:
         write_stairs(stairs_text(stairs, got.keys), out)
-    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out or "no file (no --front-stairs)"))
+    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
     return count
 
 
@@ -146,9 +146,12 @@ def words(argv=None):
     from bake.inputs import transform
     parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
     parser.add_argument("--overlay", default=None)
-    parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
-    parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written (default: nowhere)")
-    return parser.parse_args(argv)
+    parser.add_argument("--people", default=None, help="the people step's record: the step's in/people.json (required)")
+    parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written: the step's out/front_stairs.json (required)")
+    taken = parser.parse_args(argv)
+    if not taken.people or not taken.front_stairs:
+        parser.error("--people=FILE and --front-stairs=FILE are required: the step reads its in/ and writes its out/")
+    return taken
 
 
 def main(argv=None):
@@ -158,6 +161,8 @@ def main(argv=None):
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = words(argv)
+    if not os.path.isfile(a.people):
+        raise SystemExit("layout_rooms: --people=%s is not a file: the people step's record is this step's input" % a.people)
     RUN.update(map=a.map or paths.map_path(), overlay=a.overlay, people=a.people)
     store = Store(a.store or store_path())
     try:
