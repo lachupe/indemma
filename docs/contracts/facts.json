@@ -9181,6 +9181,24 @@
    "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/room_tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
+  },
+  {
+   "id": "room.prop_rows",
+   "sees": "the instance rows a room's props become for the baked tiles (PERF.36): one row per model piece a prop stands, its model key, its pose in the room (a turn and a size per axis), its tint and whether it behaves (a fire, a bob, a built shape around it)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/prop_rows.gd:of",
+   "record": "",
+   "readers": [
+    "bake/tiles/pack.py",
+    "src/shared/map/tile_store.gd",
+    "tests/tile_sample.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/prop_rows_smoke.gd (real rooms built with their props: every model piece a row, no pose with shear, the rows packed by bake/tiles/pack.py read back through TileStore with the model key table)",
+   "ticket": "PERF.36",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

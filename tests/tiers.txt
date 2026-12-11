@@ -877,3 +877,4 @@ dressing_rows_smoke fast
 room_tiles_smoke fast
 room_tiles_map_smoke map timeout=900
 transcript_mode_smoke fast
+prop_rows_smoke map

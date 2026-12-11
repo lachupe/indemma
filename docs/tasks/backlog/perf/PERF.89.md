@@ -66,3 +66,11 @@ Implemented: nothing yet
 Validation: none
 Next action: after PERF.88 lands, the sub-scope tour, then the placement PlanJob
 Blockers / unverified: the placement vs node split is unmeasured; which props behave (fire, doors, afloat, pick) must be listed from the code
+
+### Slice (2026-12-11, PERF.36 session 4, branch perf/36-props)
+
+- The first step of Validation: room.props split by the sub-scope `props.nodes` (MapProps.place(); what room.props keeps is the
+  decisions). Headless warm on the test machine: about 60 % decisions, 40 % nodes; the laptop tour splits it for real.
+- Item 1's list is now PropRows (the I rows the bake stores, facts row `room.prop_rows`); placement itself still runs on the main
+  thread. Item 2 by per-room MultiMesh was tried and does not pay (one instance a batch); RenderingServer instances remain.
+- Notes: storage perf/tiles-1210/SESSION4.md.

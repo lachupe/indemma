@@ -35,6 +35,7 @@ var path: String = ""
 var start: int = 0
 var tile: float = 128.0
 var materials: Array = []
+var models: Array = []
 var doors: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
@@ -77,6 +78,7 @@ static func read(named: String) -> TileStore:
 	store.code = (header as Dictionary).get("code", {})
 	store.tile = float((header as Dictionary).get("tile", 128.0))
 	store.materials = (header as Dictionary).get("materials", [])
+	store.models = (header as Dictionary).get("models", [])
 	store.formation_kinds = (header as Dictionary).get("formations", [])
 	store.layers = (header as Dictionary).get("layers", [""])
 	store.path = named

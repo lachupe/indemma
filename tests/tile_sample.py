@@ -80,10 +80,15 @@ def write(folder):
 def write_rows(folder, rows_path):
     with open(rows_path, encoding="utf-8") as handle:
         given = json.load(handle)
-    groups = [{name: np.asarray(value, float) if isinstance(value, list) else value for name, value in group.items()} for group in given["groups"]]
-    raw = pack.pack_tile({pack.PLACEMENTS: pack.pack_placements(groups)})
+    sections = {}
+    if given.get("groups"):
+        groups = [{name: np.asarray(value, float) if isinstance(value, list) else value for name, value in group.items()} for group in given["groups"]]
+        sections[pack.PLACEMENTS] = pack.pack_placements(groups)
+    if given.get("instances"):
+        sections[pack.INSTANCES] = pack.pack_instances({name: np.asarray(value, float) for name, value in given["instances"].items()})
+    raw = pack.pack_tile(sections)
     packed = pack.compress(raw)
-    header = {"tile": pack.TILE, "materials": [], "kinds": given["kinds"],
+    header = {"tile": pack.TILE, "materials": [], "kinds": given.get("kinds", []), "models": given.get("models", []),
               "frames": {"space:rows": {"storeys": {"0": {"0,0": [0, len(packed), len(raw)]}}}}}
     pack.write_store(os.path.join(folder, "rows.bin"), header, [packed])
 
