@@ -8456,24 +8456,24 @@
    "state": "settled"
   },
   {
-  "id": "store.checkout_current",
-  "sees": "whether a checkout's store files are what data/store.json names: none missing or differing, and none that a pull placed and the current packs dropped (a checkout back on an older record is stale until a pull keeps those away)",
-  "stage": "store",
-  "owner": "tools/store_check.py:report",
-  "record": "tools/store.sh check exit code and its report (missing, differing, dropped)",
-  "readers": [
-   "tools/sync_checkout.sh",
-   "tools/store_check.py:pull"
-  ],
-  "mirrors": [],
-  "forbid": [],
-  "guards": [
-   "tests/test_store_check.py"
-  ],
-  "drawn_check": "tests/test_store_check.py test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back (a dropped file makes check not OK, the pull keeps it away, check is OK after)",
-  "ticket": "FIX.1071",
-  "state": "settled"
- },
+   "id": "store.checkout_current",
+   "sees": "whether a checkout's store files are what data/store.json names: none missing or differing, and none that a pull placed and the current packs dropped (a checkout back on an older record is stale until a pull keeps those away)",
+   "stage": "store",
+   "owner": "tools/store_check.py:report",
+   "record": "tools/store.sh check exit code and its report (missing, differing, dropped)",
+   "readers": [
+    "tools/sync_checkout.sh",
+    "tools/store_check.py:pull"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_store_check.py"
+   ],
+   "drawn_check": "tests/test_store_check.py test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back (a dropped file makes check not OK, the pull keeps it away, check is OK after)",
+   "ticket": "FIX.1071",
+   "state": "settled"
+  },
   {
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
@@ -9002,6 +9002,35 @@
    "drawn_check": "tools/flicker_census.gd (every visible mesh of the window and the world's land as drawn: faces of two meshes within SurfaceRank.STEP over one place)",
    "ticket": "FIX.796 step 4",
    "state": "open"
+  },
+  {
+   "id": "inventory.shown_items",
+   "sees": "what the inventory window and its doll show worn, carried and in each container between MMapper's listings: a dragged move shown at once as pending, kept on MUME's reply, put back on a refusal or an unknown outcome; MUME's replies to typed commands applied at once",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/inventory_model.gd:confirm",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/hud/equipment_doll.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.apply_event\\(",
+     "paths": [
+      "src/runtime/hud/inventory.gd",
+      "src/runtime/hud/inventory_window.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1076 (with the bridge's confirmations the window skipped MUME's replies and waited for listings)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_sync (the doll's Hand cells and the carried list's cells after each wield, hold, remove, refusal and gift)",
+   "ticket": "FIX.1076",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -55,8 +55,19 @@ FIX.818), FEAT.433 (pending states with a receipt).
 ## Handoff / resume
 
 Updated: 2026-12-11 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: find the cause
-Blockers / unverified: none
+Commit: branch fix/inventory-sync (SHA in the hand-over)
+Implemented: cause: with the bridge's confirmations (itemCommands >= 2, every current MMapper) `Inventory.on_item_event`
+skipped `InventoryModel.apply_event` and only scheduled listing reads, so a move showed only when `equipment` and
+`inventory` came back (1.2 s delay plus two serial round trips, each waiting for its prompt: the 5 s), and never while
+the read chain was latched off by a read that was not `observed` (an overlapping command, a fight) until the window was
+reopened; a drag made during the window's own read was queued and showed nothing. Now `InventoryModel` owns the shown
+move (facts row `inventory.shown_items`): `predict()` shows it at once marked pending (drawn fainter, card "Waiting for
+MUME's answer"), `confirm()` takes MUME's reply (a pending move stays, anything else is applied as MUME's own move, typed
+commands included), `settle()` on `observed`, `revert()` on a refusal, unknown, ambiguous or cancel (keeping what MUME
+did answer); a listing is still the truth and drops predictions. A move queued behind a read shows pending too.
+Validation: inventory_actions_smoke check_sync (new: hold, wield refused, remove, close before the answer, a move
+queued behind a read, a gift handed back, on a fed session; red on main's inventory.gd), inventory_model_smoke, inventory_operations_smoke, inventory_smoke green; quick_gate in the hand-over.
+Next action: land; the user's live look at a drag to the Hand.
+Blockers / unverified: no log of the user's play (the test machine's logs are frame budgets only), so the cause is from
+the code; not tried live. Left as is: a read that is not `observed` still stops the background reads until reopen
+(`_automatic_refresh_failed`); moves no longer wait on them.

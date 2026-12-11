@@ -49,8 +49,16 @@ FIX.818), FEAT.433 (pending states with a receipt).
 ## Handoff / resume
 
 Updated: 2026-12-11 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: find the cause
-Blockers / unverified: none
+Commit: branch fix/inventory-sync, with FIX.1076 (SHA in the hand-over)
+Implemented: what is sent: `give <item> <RoomChars.exact_for word>`, one per copy. What comes back: MMapper.Char.Item
+`give` ("You give X to Y.") and the outcome `observed`; a mob handing it back is a Char.Item `receive` ("The X gives you
+Y."). Before, the list did not change until the listing reads, and the receive only queued an `inventory` read and its
+line was never shown, so a gift looked like nothing happened. Same path as FIX.1076: the item leaves the list at once
+(pending), a refusal puts it back, a hand-back is applied at once and its line is said in the window's status line and
+on the give receipt ("Gave a torch to the cityguard. The cityguard gives you a torch.").
+Validation: inventory_actions_smoke check_sync (give and hand-back) and check_give (give receipts).
+Next action: land with FIX.1076.
+Blockers / unverified: MUME's own wording when a mob refuses or hands back is not in any saved log; MMapper's receive
+pattern `^([A-Z*][^'"]*?) gives you (.+)\.$` (indemma-libs mumetext ItemLines.cpp) rejects a giver whose name holds an
+apostrophe ("The keeper of Elrond's stable gives you the ticket."), so such a hand-back still waits for the inventory
+read; a MMapper ticket if it matters.
