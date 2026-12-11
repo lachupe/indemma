@@ -164,10 +164,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 		view_room(id, relocate)
 	ports.body.actor.visible = true
 	show_observed()
-	# The heap lies at the room's stand point, inside its active area (RoomArea, FEAT.303).
 	var view: MapRoomView = ports.map.window().view_of(id)
-	ports.ui.objects_view.keep_in = (func(at: Vector3) -> Vector3: return RoomArea.hold_in(view, at)) if view != null else Callable()
-	# On the drawn ground by the crowd's own query (GroundField.stand_y(): fact lying_thing.height, FIX.829).
+	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return RoomArea.hold_in(ports.map.window().view_of(id), at)
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
