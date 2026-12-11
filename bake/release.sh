@@ -197,7 +197,7 @@ mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(
 step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
 step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$(in_of 8r)" "--seated=$(in_of 8r ways_seated.json.gz)" "--out=$(out_of 8r)"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(in_of 8)" "--out=$(out_of 8)"
-step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$(in_of 8o)" "--out=$(out_of 8o ground_owners.json.gz)"
+step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"

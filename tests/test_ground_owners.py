@@ -1,7 +1,18 @@
+import gzip
 import itertools
+import json
+import struct
+import tempfile
 import unittest
+import zlib
+from contextlib import chdir, redirect_stderr, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
 
 from bake.ground_owners import ground_owners as owners
+from bake.layout import baked_layout
+from bake.shared.store import Store
 
 
 def cell_rect(x, y):
@@ -243,6 +254,71 @@ class Faults(unittest.TestCase):
         self.assertTrue(any("overlap" in fault for fault in owners.faults(twice)))
         open_end = {"frames": {"": {"base": "land", "storeys": {"0": {"0,0": [[-0.5, -0.5, 0.5, 0.5, [["room:1", "seen:1"]]]]}}}}}
         self.assertTrue(any("unconditional" in fault for fault in owners.faults(open_end)))
+
+
+class StepFolders(unittest.TestCase):
+    def test_missing_input_fails_even_with_a_copy_in_data_world(self):
+        layout = {
+            "_world_cells": {},
+            "frames": {"frame_of": {"1": ""}},
+            "rects": {},
+            "claimed": {"cells": {"": {}}},
+            "grounds": {"1": {"h": True}},
+            "places": {},
+        }
+        frame_header = b'{"frames": {}}'
+        world = {
+            "box": {"west": 0, "north": 0},
+            "surface": {"mask": {"width": 1, "height": 1, "file": "../../data/world/other_mask.bin"}},
+        }
+        files = {
+            "edges.json.gz": gzip.compress(b'{"world": {"1": [-0.5, -0.5, 1, 1, 0]}}'),
+            "frame_land.bin": b"z" + zlib.compress(b"FLND" + struct.pack("<I", len(frame_header)) + frame_header),
+            "heights.json": b'{"fixed": {}}',
+            "surface_mask.bin": zlib.compress(b"\x01"),
+            "world.json": json.dumps(world).encode(),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            producer = root / "7" / "out"
+            inputs = root / "8o" / "in"
+            output = root / "8o" / "out"
+            fallback = root / "data" / "world"
+            for directory in (producer, inputs, output, fallback):
+                directory.mkdir(parents=True)
+            for name, payload in files.items():
+                (producer / name).write_bytes(payload)
+                (fallback / name).write_bytes(payload)
+                (inputs / name).symlink_to(Path("../../7/out") / name)
+            (fallback / "other_mask.bin").write_bytes(b"invalid compressed mask")
+
+            store_path = root / "pieces.sqlite"
+            store = Store(store_path)
+            try:
+                state = {section: {} for section in baked_layout.SECTIONS}
+                state["layout"] = layout
+                with store.tx() as tx:
+                    for (kind, key), value in baked_layout.split(state).items():
+                        tx.put(kind, key, value, "layout")
+            finally:
+                store.close()
+
+            args = [f"--in={inputs}", f"--out={output}", f"--store={store_path}"]
+            with chdir(root), patch.object(owners.paths, "ROOT", str(root)), redirect_stdout(StringIO()):
+                self.assertEqual(owners.main(args), 0)
+                self.assertEqual([path.name for path in output.iterdir()], ["ground_owners.json.gz"])
+                (output / "ground_owners.json.gz").unlink()
+                for name in files:
+                    with self.subTest(input=name):
+                        link = inputs / name
+                        link.unlink()
+                        try:
+                            with redirect_stderr(StringIO()) as errors:
+                                self.assertEqual(owners.main(args), 1)
+                            self.assertIn(str(link), errors.getvalue())
+                            self.assertEqual(list(output.iterdir()), [])
+                        finally:
+                            link.symlink_to(Path("../../7/out") / name)
 
 
 if __name__ == "__main__":
