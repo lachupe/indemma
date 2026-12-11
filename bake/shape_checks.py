@@ -38,6 +38,7 @@ from bake.shared.world_io import as_folder, inflate, read_runs, runs_labels, run
 from bake.shared import grid
 from bake.shared.land_samples import block_of, centre, load_fine, sample
 from bake.shared.common import is_deck
+from bake.planes.walked_surface import surface_of, water_surface
 from bake.planes.blade_census import CENSUS_WIDTH
 
 FIN = 0.5
@@ -49,23 +50,6 @@ LINE_RUN = 12
 
 DIRS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 LETTER_OF = {"north": 0, "east": 1, "south": 2, "west": 3}
-
-
-def water_surface(world, fine):
-    """The surface a walker is on: the land, and over the bake's water (water.json, water.bin) the water's level where it stands over the
-    bed (a room of water is swum at its reach's level). The land itself where the bake wrote no water."""
-    world = as_folder(world)
-    if os.environ.get("SHAPE_LAND_ONLY") or not world.exists("water.json") or not world.exists("water.bin"):
-        return fine
-    doc = world.load("water.json")
-    levels = np.zeros(len(doc["reaches"]) + 1, np.float32)
-    for r in doc["reaches"]:
-        levels[r["id"]] = r["level"]
-    runs = read_runs(world)
-    out = fine.astype(np.float32).copy()
-    wet, reach = runs_mask(runs, out.shape), runs_labels(runs, out.shape)
-    out[wet] = np.maximum(out[wet], levels[reach[wet]])
-    return out
 
 
 def massifs_of(world, shape=None):
@@ -88,16 +72,6 @@ def massifs_of(world, shape=None):
         y0 = int(math.floor(box["north"] + 0.5 - (j1 - 0.5) / 8.0 + 0.5))
         cells |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
     return rooms, cells, mask
-
-
-def surface_of(world):
-    world = as_folder(world)
-    if not world.exists("surface.json"):
-        return None
-    doc = world.load("surface.json")
-    # corridors.bin is a check-only bake output, not in the store: without it the corridor checks count 0
-    doc["corridor_rows"] = json.loads(zlib.decompress(world.read_bytes("corridors.bin"))) if world.exists("corridors.bin") else []
-    return doc
 
 
 def affinity(fine, blocks):

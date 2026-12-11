@@ -35,6 +35,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import shape_checks  # noqa: E402
+from bake.planes.walked_surface import water_surface  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
 from bake.shared.common import is_deck  # noqa: E402
 from bake.sockets.socket_bed import lift_of  # noqa: E402
@@ -51,7 +52,7 @@ def contract(census, world):
     fine = land_samples.load_fine(world)
     cuts = land_samples.load_cuts(world)
     # a room of water stands at its reach's level over its bed (water.json): its floor is read on the water's surface
-    walked = shape_checks.water_surface(world, fine)
+    walked = water_surface(world, fine)
     box = json.load(open(os.path.join(world, "world.json")))["box"]
     doc = json.load(open(os.path.join(world, "surface.json")))
     heights = json.load(open(os.path.join(world, "heights.json")))

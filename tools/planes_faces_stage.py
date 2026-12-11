@@ -39,6 +39,8 @@ from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
+from bake import shape_checks  # noqa: E402
+from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.shared.common import env, is_deck  # noqa: E402
 
@@ -663,7 +665,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     by_pass = {}
 
     def measure(name):
-        m_ = pf.sc.side_facts_final(folder, probes=probes)
+        m_ = shape_checks.side_facts_final(folder, probes=probes)
         by_pass[name] = {k_: m_[k_] for k_ in ("measured", "met_on_tile", "met_final", "lost", "gained", "word_sides", "word_sides_held")}
         return m_
     measure("tiles")
@@ -798,7 +800,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     meta = world.load("world.json")
     surface = world.load("surface.json")
     plates = surface["plates"]
-    fine16 = np.array(pf.sc.load_fine(world))
+    fine16 = np.array(load_fine(world))
     fine = fine16.astype(np.float64)
     box = meta["box"]
     paint = meta["surface"].get("paint") or {}

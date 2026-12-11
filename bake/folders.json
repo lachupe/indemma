@@ -563,7 +563,8 @@
     "bake.planes.planes_keep",
     "bake.planes.planes_region",
     "bake.planes.side_angle",
-    "bake.planes.sites"
+    "bake.planes.sites",
+    "bake.planes.walked_surface"
    ],
    "imports": {
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
