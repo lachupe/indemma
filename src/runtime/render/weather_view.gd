@@ -76,6 +76,9 @@ var driven: bool = false
 var _bolt_left: float = 0.0
 var _bolt_strength: float = 0.0
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func _ready() -> void:
 	name = "WeatherView"
 	build_rain()

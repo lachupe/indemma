@@ -91,16 +91,10 @@ var said: PackedStringArray = []
 var _told_reason: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	dialog.choose = set_joined
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
-
-## The request node and the dialog are made with this node but join a tree only in _ready(): free them if they never did.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		for made: Node in [_http, dialog, picture_dialog]:
-			if is_instance_valid(made) and made.get_parent() == null:
-				made.free()
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts

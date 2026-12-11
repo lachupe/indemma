@@ -47,6 +47,7 @@ func run() -> void:
 	ctx.session.occupants = occupants
 	var items := GroundItems.new()
 	ctx.session.readers.room_objects = items
+	HeldNodes.own(ctx.session.readers)
 	ctx.session.room_objects = items
 
 	var heap := GroundItemsView.new()

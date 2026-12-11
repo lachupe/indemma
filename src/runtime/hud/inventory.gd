@@ -126,6 +126,7 @@ var _equipment_dirty: bool = true
 var _selling: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "Inventory"
 	add_to_group(&"one_dialog")
 	window.controller = self

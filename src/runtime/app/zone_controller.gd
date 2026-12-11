@@ -42,6 +42,7 @@ var _pending_revision: int = 0
 const TIP_OFFSET := Vector2(14.0, 18.0)
 
 func _init(explorer_ports: Contexts = null, zones: ZoneBook = null) -> void:
+	HeldNodes.own(self)
 	ports = explorer_ports
 	book = zones if zones != null else ZoneBook.load_from()
 	tip.name = "ZoneTip"

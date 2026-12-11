@@ -60,6 +60,9 @@ var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
 var clock: SessionClock = SessionClock.new()
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 ## The whole set, each made here once: the session's composition root.
 static func build() -> SessionReaders:
 	var readers := SessionReaders.new()
@@ -90,6 +93,7 @@ static func build() -> SessionReaders:
 	readers.room_event_feed = RoomEventFeed.new()
 	readers.trade = TradeState.new()
 	readers.room_contents.classifier = readers.classifier()
+	HeldNodes.own(readers)
 	return readers
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
@@ -137,13 +141,7 @@ func use_char_items(items: CharItemsScript) -> void:
 	if items != char_items and is_instance_valid(char_items) and char_items.get_parent() == null:
 		char_items.free()
 	char_items = items
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents, trade]
-		for node: Variant in held:
-			if is_instance_valid(node) and node is Node and (node as Node).get_parent() == null:
-				node.free()
+	HeldNodes.own(self)
 
 ## The one ItemClassifier of the session: made the first time, then handed to everyone through the contexts.
 func classifier() -> ItemClassifier:

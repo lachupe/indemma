@@ -45,6 +45,7 @@ var descending: bool = true
 
 func _init() -> void:
 	super()
+	HeldNodes.own(self)
 	name = "TrophiesWindow"
 	WindowPlace.fit(self, &"list")
 	title.text = "Trophies"

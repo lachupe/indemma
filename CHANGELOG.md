@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-11 — Windows and panels made but never shown no longer leave their parts behind when they are freed.
+
+## 2026-12-11 — Ctrl+T now switches back from the transcript too.
+
 ## 2026-12-11 — The instance cache test counts nodes once the sides are built; dropped piles no longer read a freed room
 
 ## 2026-12-11 — Door leaves now fit their openings everywhere; the check allows none.
@@ -293,7 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Ledges up cliff faces are drawn again where their notch survives on the final land (10 today); every other ground ladder stands on the ground (FIX.987, FIX.533)
 
 ## 2026-12-08 — The land's built groups (towns, caves) and room heights no longer depend on Python's hash order (FIX.984)
-
-## 2026-12-08 — The rule that no shader declares more than 16 texture inputs is now decided (ADR 0293).
-
-## 2026-12-08 — test_quick_gate is split into three Python modules that run in parallel in the gate (the slowest 116 s, was 225-280 s), so it stops timing out at 300 s under load.
