@@ -415,6 +415,7 @@ class FramePieces(unittest.TestCase):
             self.skipTest("no side pieces file")
         head, rec = side_pieces_file.read(path)
         roles, meshes = [str(r) for r in head["roles"]], [str(m) for m in head["meshes"]]
+        self.assertNotIn("recess", meshes, "a world baked before the recess mesh was retired (MAPEDIT.1346)")
         role = rec["role"] & 0x7F
         framed = np.isin(role, [i for i, r in enumerate(roles) if r in self.ROLES])
         loose = ~np.isin(rec["mesh"], [i for i, m in enumerate(meshes) if m in self.STANDING])

@@ -1939,14 +1939,13 @@
      "removed_by": "FIX.907 slice 2 (Caves): WayObject reads the seat (leaf.hinge) and the depth; its hinge \"a\" fallback and its depth-0 board (THIN) are gone: a row without them is refused (refusal())"
     },
     {
-     "pattern": "Piece\\(g, \"recess\"",
+     "pattern": "\"recess\"",
      "paths": [
-      "bake/*.py",
-      "bake/sides/*.py"
+      "src/runtime/world/side_draw.gd"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "MAPEDIT.1346 (the user: \"The door is a flying black square piece of unknown material\"): side_frame.frame_pieces() laid a dark recess sheet in a rock face's course, which has no face to cut it into; a way's frame is pieces that stand on the ground or on its own posts (tests/test_side_frame.py NothingUnheld, tests/frame_pieces_ratchet.json)"
+     "removed_by": "MAPEDIT.1346 (the user: \"The door is a flying black square piece of unknown material\"): side_frame.frame_pieces() laid a dark recess sheet in a rock face's course, which has no face to cut it into; a way's frame is pieces that stand on the ground or on its own posts; \"recess\" is out of side_pieces.MESHES (the writer's table, tests/test_side_frame.py NothingUnheld) and of SideDraw, and the baked file may not carry it (tests/test_leaf_seat.py FramePieces, tests/frame_pieces_ratchet.json)"
     }
    ],
    "guards": [

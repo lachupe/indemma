@@ -260,8 +260,17 @@ class NothingUnheld(unittest.TestCase):
                     self.assertEqual(p.lift, 0.0, (case, p.mesh))
                     continue
                 self.assertEqual(p.mesh, "lintel", (case, p.mesh, p.role))
-                under = [q for q in posts if abs(q.u - p.u) <= p.ar and q.h >= p.lift - 0.01]
+                under = [q for q in posts if abs(q.u - p.u) <= p.ar and abs(q.v - p.v) <= p.r + q.r and q.lift <= p.lift and q.lift + q.h >= p.lift - 0.01]
                 self.assertEqual(len(under), 2, (case, "a lintel over no posts"))
+
+    def test_no_recess_mesh_can_be_written_or_drawn(self):
+        import os
+        import re
+        self.assertNotIn("recess", sp.MESHES)
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "src", "runtime", "world", "side_draw.gd"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(re.findall(r'"recess"', text), [])
 
     def test_a_rock_faces_doorway_is_its_gap_and_leaf(self):
         for leaf in ("", "plank", "boulder", "thicket"):
