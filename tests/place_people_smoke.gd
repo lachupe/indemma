@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Who built a room has one owner (docs/contracts/facts.json `place.people`, ADR 0231): bake/folk.py, the release's people step, before
+# Who built a room has one owner (docs/contracts/facts.json `place.people`, ADR 0231): bake/inputs/folk.py, the release's people step, before
 # every Godot step. The game and the Godot bake steps read its record through PlacePeople alone (O1 slice 2). On made-up rooms:
 #
 # - every people of data/folk_sizes.json has a kit culture (PlacePeople.KIT_CULTURES): a culture word of the readings' vocabulary or none;

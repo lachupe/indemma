@@ -1,4 +1,4 @@
-"""The edge table as pieces (bake/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: join(split(T)) is T's text byte for byte, for the
+"""The edge table as pieces (bake/edges/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: join(split(T)) is T's text byte for byte, for the
 base table and after every scripted edit (an edge's value changes, an edge removed, one inserted mid-order, a pair re-keyed into a
 one-face record plus a new pair, a door removed while its edge stays, a frame added or renamed, a room into and out of `world`, a model
 added). Piece keys are room keys (`mume:` and `mm:` both), and an id with no room key stops the split. Other edge tests import the
@@ -14,7 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import edge_pieces as ep  # noqa: E402
+from bake.edges import edge_pieces as ep  # noqa: E402
 
 # MMapper id -> room key: rooms 1-4 have a server id, room 5 has none (`mm:`)
 KEYS = {1: "mume:101", 2: "mume:102", 3: "mume:103", 4: "mume:104", 5: "mm:5"}

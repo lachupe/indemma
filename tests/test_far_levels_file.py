@@ -8,7 +8,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import numpy as np  # noqa: E402
 import far_levels_sample  # noqa: E402
-from bake import bc3, far_levels_file as flf, far_packed  # noqa: E402
+from bake.far import far_levels_file as flf, far_packed
+from bake.shared import bc3  # noqa: E402
 
 
 class Bc3(unittest.TestCase):

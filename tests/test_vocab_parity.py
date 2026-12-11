@@ -13,7 +13,9 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import common, story, vocab  # noqa: E402
+from bake.land import story
+from bake.shared import story_levels
+from bake.shared import common, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 
@@ -42,9 +44,9 @@ class TerrainKinds(unittest.TestCase):
         self.assertEqual(common.WATERY, set(vocab.terrain("water")))
 
     def test_tools_hold_the_file(self):
-        from bake import room_reading
+        from bake.inputs import room_reading
         import special_places
-        import terrain_facts
+        from bake.facts import terrain_facts
         import relief_read
         import updown_steps
         self.assertEqual(room_reading.ENCLOSED, vocab.terrain("enclosed"))
@@ -55,7 +57,7 @@ class TerrainKinds(unittest.TestCase):
         self.assertEqual(updown_steps.WATER, vocab.terrain("water_and_under"))
 
     def test_no_local_copy_left(self):
-        for path in ("bake/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "tools/terrain_facts.py"):
+        for path in ("bake/shared/common.py", "tools/room_reading.py", "tools/special_places.py", "tools/relief_read.py", "bake/facts/terrain_facts.py"):
             self.assertIsNone(re.search(r"['\"]INDOORS['\"], ['\"]TUNNEL['\"]", source(path)), path + " copies ENCLOSED")
 
 
@@ -111,7 +113,7 @@ class StepWords(unittest.TestCase):
         rows = raw("step_words")["elevation"]["rows"]
         self.assertEqual(len(rows), 4)
         self.assertEqual([(step, rx.pattern) for step, rx in story.STORY_STEPS], [(row["step"], row["pattern"]) for row in rows])
-        self.assertEqual(story.STORY_STEP_DEFAULT, raw("step_words")["elevation"]["default"])
+        self.assertEqual(story_levels.STORY_STEP_DEFAULT, raw("step_words")["elevation"]["default"])
         for row in rows:
             self.assertEqual(story.story_step_of({"name": "a " + row["word"], "desc": ""}), max(
                 s for s, rx in story.STORY_STEPS if rx.search("a " + row["word"])))
@@ -121,7 +123,7 @@ class StepWords(unittest.TestCase):
         self.assertEqual(steps, sorted(steps, reverse=True))
 
     def test_planes_faces_table_is_the_file(self):
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         spec = raw("step_words")["planes_faces"]
         self.assertEqual([(rx.pattern, v) for rx, v in pf.STEP_WORDS], [(r["pattern"], r["far"]) for r in spec["rows"]])
         self.assertEqual(pf.STEP_DEFAULT, spec["far_default"])
@@ -144,7 +146,7 @@ class StepWords(unittest.TestCase):
         # a pattern of the file written out in a source: as a Python raw string, or as a GDScript string (backslashes doubled)
         spec = raw("step_words")
         patterns = [row["pattern"] for row in spec["elevation"]["rows"]] + [row["pattern"] for row in spec["planes_faces"]["rows"]]
-        for path in ("bake/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
+        for path in ("bake/land/story.py", "bake/planes/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
             text = source(path)
             for pattern in patterns:
                 self.assertNotIn(pattern, text, path + " copies a step pattern")
@@ -162,7 +164,7 @@ class StepWords(unittest.TestCase):
                         self.assertIsNone(inline.search(line), "bake/%s:%d writes a set of water terrains inline: %s" % (name, number, line.strip()))
 
     def test_bake_holds_no_direction_table_of_its_own(self):
-        # the six ways' letters, opposites and names are directions.json's (bake/vocab.py)
+        # the six ways' letters, opposites and names are directions.json's (bake/shared/vocab.py)
         table = re.compile(r"^[A-Z_]+ = \{[\"'](?:n|e|s|w|north|east|south|west)[\"']: [\"']\w+[\"']")
         folder = os.path.join(ROOT, "bake")
         for name in sorted(os.listdir(folder)):
@@ -172,7 +174,7 @@ class StepWords(unittest.TestCase):
                         self.assertIsNone(table.search(line), "bake/%s:%d is a direction table: %s" % (name, number, line.strip()))
 
 class HashNoise(unittest.TestCase):
-    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript), terrain.cpp and bake/noise.py each keep one definition."""
+    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript), terrain.cpp and bake/shared/noise.py each keep one definition."""
 
     def spec(self):
         return raw("hash_noise")
@@ -203,7 +205,7 @@ class HashNoise(unittest.TestCase):
 
     def test_bake_noise_is_the_lattice(self):
         import numpy as np
-        from bake import noise
+        from bake.shared import noise
         spec = self.spec()["lattice"]
         for i, j, offset, want in spec["vectors"]:
             if offset == 0:
@@ -229,7 +231,7 @@ class HashNoise(unittest.TestCase):
     def test_one_definition_per_language(self):
         # no other source of the client or the bake writes a hash this spec holds
         pairs = (("1597334677", "3812015801"), ("374761393", "668265263"))
-        allowed = {"src/shared/core/value_hash.gd", "bake/noise.py", "bake/land_blend.py"}
+        allowed = {"src/shared/core/value_hash.gd", "bake/shared/noise.py", "bake/land/land_blend.py"}
         for folder in ("src", "bake", "tools"):
             for base, _dirs, files in os.walk(os.path.join(ROOT, folder)):
                 for name in files:

@@ -22,9 +22,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import overlay_layer
+from bake.inputs import overlay_layer
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 PROPOSALS = os.path.join(ROOT, 'data', 'world', 'readings', 'ceilings.json')
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ceilings.json')

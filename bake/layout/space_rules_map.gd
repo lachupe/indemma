@@ -290,7 +290,7 @@ const DEATH_KINDS: Array[String] = ["fire", "water", "fall", "other"]
 
 ## What a deathtrap's words say kills there, one of DEATH_KINDS (FEAT.91 packages 5 and 20, the user: "deathtraps ... usually are
 ## also falls"). The one rule of the falls: fall_cell() here, MapLayout.fall_cell() and the bake's `falls` (bake/steps/bake_facts.gd,
-## which the bake's drops (bake/side_facts.py death_facts()) and the story's fall edges read) all ask it.
+## which the bake's drops (bake/side_plan/side_facts.py death_facts()) and the story's fall edges read) all ask it.
 static func death_kind(words: String) -> String:
 	var rules: Array[RegEx] = [WordLists.rx("space_rules_map.DEATH_FIRE"), WordLists.rx("space_rules_map.DEATH_WATER"), WordLists.rx("space_rules_map.DEATH_FALL")]
 	for k: int in rules.size():
@@ -299,7 +299,7 @@ static func death_kind(words: String) -> String:
 	return DEATH_KINDS[-1]
 
 ## Whether a room is a fall: a deathtrap whose words say the way in is a step off an edge (death_kind() "fall"). The step into it
-## is no walk; the land falls away right past the edge of the room stepping in (bake/side_facts.py death_facts(), FIX.493); the room is not drawn,
+## is no walk; the land falls away right past the edge of the room stepping in (bake/side_plan/side_facts.py death_facts(), FIX.493); the room is not drawn,
 ## as every deathtrap.
 func fall_cell(i: int) -> bool:
 	return deathtrap(i) and death_kind(text_of(i)) == "fall"

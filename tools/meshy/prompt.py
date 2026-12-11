@@ -55,7 +55,7 @@ AREA_IMAGE_ROOTS = [_ZONES_PACK] + [os.path.join(_MMAPPER, d) for d in ("build-r
 AREA_IMAGES = os.environ.get("MUME_AREA_IMAGES") or next(
     (os.path.normpath(d) + "/" for d in AREA_IMAGE_ROOTS if os.path.isdir(os.path.join(d, "areas"))), AREA_IMAGE_ROOTS[0])
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 MESHY_STORE = store_paths.store("meshy")
 IMAGE_TO_3D = "https://api.meshy.ai/openapi/v1/image-to-3d"

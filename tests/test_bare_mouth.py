@@ -1,4 +1,4 @@
-"""The bare ordinary cave mouth (bake/mouth_sunk.py; B3, the seat fits the place): its sill is the room's own floor, the land round it only
+"""The bare ordinary cave mouth (bake/planes/mouth_sunk.py; B3, the seat fits the place): its sill is the room's own floor, the land round it only
 as high as its opening needs, never by water or over land lower than the floor beside it, nor for a grand way; a dip is refused as before."""
 import os
 import sys
@@ -9,9 +9,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from bake import mouth_land as ml  # noqa: E402
-from bake import mouth_sunk as ms  # noqa: E402
-from bake.mouth_faults import mouth_faults  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from bake.planes import mouth_sunk as ms  # noqa: E402
+from bake.planes.mouth_faults import mouth_faults  # noqa: E402
 from test_mouth_land import BOX, PLATE, seats_of  # noqa: E402
 from test_snug_body import window  # noqa: E402
 
@@ -46,7 +46,7 @@ class Bare(unittest.TestCase):
         self.assertLessEqual(down, ml.rim_most("hump")[1])
 
     def test_the_opening_is_never_taller_than_its_face(self):
-        from bake import mouth_frames as mf
+        from bake.planes import mouth_frames as mf
         self.assertEqual(mf.open_height({"value": "hump", "face_top": 9.0}), ms.CLEAR)
         low = mf.open_height({"value": "hump", "face_top": 1.9})
         self.assertAlmostEqual(low, 1.9 - ms.COVER, places=2)

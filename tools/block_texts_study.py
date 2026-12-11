@@ -35,9 +35,9 @@ import sys
 import zlib
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 import vocab_directions as ways  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = rr.ROOT
 CAPTURES = os.path.join(store_paths.beside_checkout(), 'indemma-captures-pandora')

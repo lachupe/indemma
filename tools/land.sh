@@ -611,7 +611,7 @@ for round in 1 2 3; do
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from=""
       made_by="Release bake for the landing of $branch (world, store push)"
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }

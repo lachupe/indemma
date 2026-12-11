@@ -41,7 +41,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 ROOT = paths.ROOT

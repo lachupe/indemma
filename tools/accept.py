@@ -134,8 +134,8 @@ def map_names() -> dict[str, str]:
     if _MAP_NAMES is None:
         _MAP_NAMES = {}
         try:
-            from bake import mapxml
-            from bake.paths import map_path
+            from bake.shared import mapxml
+            from bake.shared.paths import map_path
             _MAP_NAMES = {r.id: r.name for r in mapxml.rooms_of(map_path())}
         except (OSError, ImportError, ValueError):
             _MAP_NAMES = {}
@@ -675,7 +675,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("\n".join(changes) if changes else "Nothing to change (already applied, or only skips).")
         return 0
-    from bake import paths  # noqa: PLC0415 (only the server needs the storage folder)
+    from bake.shared import paths  # noqa: PLC0415 (only the server needs the storage folder)
     storage = Path(paths.storage())
     stage = None if args.ids else PAGE_STAGE
     questions = build_questions(args.ids, storage=storage)

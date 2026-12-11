@@ -10,7 +10,7 @@ import unittest
 from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 import map_import  # noqa: E402
 

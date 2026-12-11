@@ -14,7 +14,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import fine, frame_land, water_verdict  # noqa: E402
+from bake.side_pieces import frame_land
+from bake.water import water_verdict
+from bake.land import fine  # noqa: E402
 
 
 class Reader(unittest.TestCase):
@@ -72,8 +74,8 @@ class Shipped(unittest.TestCase):
             doc = json.load(handle)
         if "deck_fronts" not in doc:
             self.skipTest("the world was baked before fact room.deck (NEEDS BAKE)")
-        from bake import paths
-        from bake import room_reading as rr
+        from bake.shared import paths
+        from bake.inputs import room_reading as rr
         if not os.path.exists(paths.map_path()):
             self.skipTest("no map")
         with open(surface, encoding="utf-8") as handle:

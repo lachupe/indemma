@@ -309,7 +309,7 @@ static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	return RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 
 ## The floor an inset mouth (inset()) stands at: its door's floor, and a way up out of a river's sill over it, where the land stage cut its
-## pocket into the bank at that sill (the way's BankMouth.SILL; bake/mouth_land.py mouth_floor(), FIX.645).
+## pocket into the bank at that sill (the way's BankMouth.SILL; bake/planes/mouth_land.py mouth_floor(), FIX.645).
 static func mouth_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	return door_floor(root, origin) + float(root.entry.get(BankMouth.SILL, 0.0))
 
@@ -361,7 +361,7 @@ const INSET_FRONT: float = 3.0
 ## into the rising face.
 const INSET_INTO: float = -0.4
 ## The same for a dressed model (CaveMouth.DRESSED, its own front meets the foot): a unit before the foot, so that a cut face the bake raised
-## (a step at the foot line, bake/mouth_land.py) stands behind its front lip, not over it (8109, 14265: the land 6 to 9 over the door's floor
+## (a step at the foot line, bake/planes/mouth_land.py) stands behind its front lip, not over it (8109, 14265: the land 6 to 9 over the door's floor
 ## at the front when it stood 0.4 before the foot), its dark (CaveMouth.PLUG_IN behind the front) in the cut.
 const DRESSED_INTO: float = -1.0
 ## The opening's half width the wall must hold across (the land is read at its middle and both sides).
@@ -600,7 +600,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 
 ## The point on the side `side` (Grid.OFFSETS' order) of the room drawn at `rect` (cells) where a baked seat `seat` (out, along: units past
 ## the side, units along it from its middle; mouth_seats.json) stands, in the map's units (x east, y north), at the side line: the seat's
-## `along` east on a north or south side, north on an east or west side (bake/mouth_land.py frame(); E20: a pocket slid along its side).
+## `along` east on a north or south side, north on an east or west side (bake/planes/mouth_land.py frame(); E20: a pocket slid along its side).
 static func seat_point(rect: Rect2, side: int, seat: Vector2) -> Vector2:
 	var offset := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	var along := Vector2(absf(offset.y), absf(offset.x)) * seat.y
@@ -618,7 +618,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	if box.size == Vector3.ZERO:
 		return done
 	# A building's front the bake stood on its side line (BuildingFront): at its room's floor, never moved off water, set into a face or
-	# lowered onto the land; the bake laid the land under it at that floor (bake/building_fronts.py).
+	# lowered onto the land; the bake laid the land under it at that floor (bake/planes/building_fronts.py).
 	var stood: bool = icon.has_meta(BuildingFront.META)
 	var set_in: bool = false if stood else inset(root, origin, look)
 	if set_in:

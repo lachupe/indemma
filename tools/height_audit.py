@@ -17,7 +17,7 @@ texts = {}
 if len(args) > 1:
     import os
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mapxml
+    from bake.shared import mapxml
     texts = {r.id: r.desc.lower() for r in mapxml.rooms_of(args[1])}
 CLIMB = re.compile(r'climb|cliff|ledge|precipice|sheer|far below|overhang|chasm|you cannot go|too steep')
 seen, rows = set(), []

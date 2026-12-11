@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from bake import land_codecs as L  # noqa: E402
+from bake.shared import land_codecs as L  # noqa: E402
 
 CELLS, F, TEXELS = 40, 8, 2          # 8 points a cell, two texels a cell (four points a texel)
 BLUE_CUT = 153                       # the shader's half-way of smoothstep(READ_RIVER, READ_RIVER_FULL) on a blue of 0..255, in bytes

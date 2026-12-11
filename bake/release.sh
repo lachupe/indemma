@@ -64,7 +64,7 @@ if (( run )); then
   python3 tools/preflight.py map-lineage "--map=$map" || exit 1
 fi
 target="${out:-data/world}"
-if (( run )) && ! refusal="$(python3 -m bake.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
+if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi
@@ -144,7 +144,8 @@ step() {
   (( run )) || return 0
   current_tag="$tag" current_title="$title"
   local log="$work/step$tag.log" start=$(date +%s) code
-  nice -n "$NICE" "$@" > "$log" 2>&1
+  rm -f "$work/.store/kept-$tag" "$work/.store/why-$tag"
+  nice -n "$NICE" python3 -m bake.step_run run "--tag=$tag" "--work=$work" "--log=$log" -- "$@" > "$log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
@@ -154,7 +155,8 @@ step() {
     exit 1
   fi
   done_tags+=("$tag")
-  echo "    done in $wall s"
+  local why; why="$(cat "$work/.store/why-$tag" 2>/dev/null)"
+  echo "    step $tag: ${why:-ran, no reason written} ($wall s)"
 }
 
 skip() { echo "[$1] $2: left out ($3)"; }
@@ -188,8 +190,8 @@ if (( run )); then
     [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
   done
 fi
-step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
-step 6c "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
+step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
+step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")
 step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
@@ -200,17 +202,17 @@ if (( run )); then
   [[ -d "$landrun" || -z "$began_in" ]] || landrun="$work${landrun#"$began_in"}"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
 fi
-bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--snapshot-run=$landrun"
+bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
   "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
 step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
-step 8r "the seated ground ways put into the world's records" python3 -m bake.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
-step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
-step 8o "who draws the ground at every point" python3 -m bake.ground_owners "--world=$release"
-step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs "$release" "--map=$map"
-step 8x "the game's layout binary from the store" python3 -m bake.transform_layout export "--world=$release"
-step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far_levels "$release" "--map=$map"
+step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
+step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
+step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--world=$release"
+step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "$release" "--map=$map"
+step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--world=$release"
+step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "$release" "--map=$map"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
   step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"
@@ -223,7 +225,7 @@ if (( push )); then step 12 "store push" tools/store.sh push ${RELEASE_PUSH_ARGS
 if (( run )); then
   echo "release bake: every step ran in $(( $(date +%s) - began )) s"
   printf '  %s\n' "${times[@]}"
-  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
+  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 -m bake.bake_inputs commits)"
   python3 -m bake.bake_store_driver end "--work=$work"
 fi
 exit 0

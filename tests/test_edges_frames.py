@@ -6,8 +6,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import frames, kit_face  # noqa: E402
-from bake.room_facts import presentation, water  # noqa: E402
-from bake.sides import boundary, door_models  # noqa: E402
+from bake.room_rules.room_facts import presentation, water  # noqa: E402
+from bake.room_rules.side_records import boundary, door_models  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
 
 CAVE = "space:cave"

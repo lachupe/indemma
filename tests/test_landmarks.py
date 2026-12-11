@@ -10,7 +10,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from bake.tools import landmarks as LM  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 
 BOX = {"west": 0, "east": 19, "south": -19, "north": 0}
 

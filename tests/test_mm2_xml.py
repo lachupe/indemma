@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import mm2_xml  # noqa: E402
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 
 
 def qstring(text):

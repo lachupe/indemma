@@ -1,4 +1,4 @@
-"""The vertical ways census's measures (bake/tools/vertical_ways_census.py, block B10) and the way records' geometry it reads (bake/way_records.py) on
+"""The vertical ways census's measures (bake/tools/vertical_ways_census.py, block B10) and the way records' geometry it reads (bake/ways/way_records.py) on
 made-up plates, ways and shell tops: rules of the classifier, not the map's numbers.
 
     python3 -m pytest tests/test_vertical_ways_census.py
@@ -13,7 +13,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.tools import vertical_ways_census as V  # noqa: E402
-from bake import way_records as W  # noqa: E402
+from bake.ways import way_records as W  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 
 

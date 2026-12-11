@@ -13,7 +13,7 @@ Runs: a fresh Sonnet worker in its own worktree for a briefed batch; Opus when t
 
 Commands, examples and traps: docs/manual/map-edits.md (the script header of `tools/place_by_hand.py` has every field). Policy: docs/agent-workflow.md, "Small map edits in batches".
 
-Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tools/place_by_hand.py apply; a move through `place_by_hand.py move`), `hand.read` (bake/hand_layers.py), closed sides (tools/side_kinds.py, the one writer of sides_hand.json). Never write a hand file by its own path from a new tool.
+Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tools/place_by_hand.py apply; a move through `place_by_hand.py move`), `hand.read` (bake/inputs/hand_layers.py), closed sides (tools/side_kinds.py, the one writer of sides_hand.json). Never write a hand file by its own path from a new tool.
 
 1. Worktree branch, then `tools/worktree_setup.sh` (else "geo failed (2)"). The coordinator lands and bakes; no `preview_bake.sh` (method 11-25: sessions code and push). Never write `data/world_overlay.json` or `found.json` from a worktree.
 2. Read the ticket's rooms and words, both rooms of each exit; layout follows the exits (a room sits where its ways lead).

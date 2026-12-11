@@ -2,7 +2,7 @@
 import json
 import os
 
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared.gzip_io import gzip_writer
 
 

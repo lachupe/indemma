@@ -169,7 +169,7 @@ better moved to C++ where they matter. No hot-path profiling run was needed to c
 - `project.godot` `[debug]`: the five at Error (2); `directory_rules` lists 23 folders with 0, one per rollout package
   folder: the 15 `src/runtime/*` and 5 `src/shared/*` layers, `bake`, `tools`, `tests`. No `scenes` entry (it holds no
   script) and no `data` entry: no run loads `data/` (the retired `dump_layers.gd` stays there unloaded: deleting it would change a
-  bake input). A warnings-only change of project.godot is no bake input (`bake/manifest.py` `project_bytes()`). Because files cannot be named and the deepest rule wins, a package removes one entry; a folder too big for one
+  bake input). A warnings-only change of project.godot is no bake input (`bake/shared/manifest.py` `project_bytes()`). Because files cannot be named and the deepest rule wins, a package removes one entry; a folder too big for one
   package is cut by its subfolders (replace the entry by `FOLDER: 1` plus one `0` per not yet converted subfolder: the
   exclusion count rises by the subfolders, which the ceiling allows only by the user's word, so do it in the package
   that converts the first of them and say so) or converted in several packages that leave the entry until the last.

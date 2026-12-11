@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # The drawn check of `place.people` (docs/contracts/facts.json; ADR 0231, O1 slice 2): who built a room is decided once, by the
-# release's people step (bake/folk.py), and what is DRAWN follows that record. Over the shipped map, for four rooms whose people four
+# release's people step (bake/inputs/folk.py), and what is DRAWN follows that record. Over the shipped map, for four rooms whose people four
 # different levels of the chain named (the hand, a room's reading, the spread, the region; the next levels where one names no room with a
 # kit wall), each the first such room by map id whose baked faces wear a kit of its people:
 #

@@ -11,7 +11,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import planes_guard  # noqa: E402
+from bake.planes import planes_guard  # noqa: E402
 from bake.tools.verify import verify_planes_tiles  # noqa: E402
 
 TRIAL = {"failed": ["T000", "T009"], "tiles": [

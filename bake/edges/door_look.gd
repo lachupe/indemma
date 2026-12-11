@@ -122,7 +122,7 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	var walled: bool = kit_walled(facts)
 	var kind: String = str(facts.get("side_kind", ""))
 	if bool(facts.get("city_gate", false)):
-		by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/building_fronts.py), no leaf of the side's"
+		by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
 		return {"leaf": "none"}
 	if bool(facts.get("stated_open", false)):
 		by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"

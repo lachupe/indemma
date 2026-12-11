@@ -1,11 +1,11 @@
-"""The falls' rule in the bake (FEAT.91 packages 5 and 20; bake/falls.py): which rooms are falls is the client's rule
+"""The falls' rule in the bake (FEAT.91 packages 5 and 20; bake/water/falls.py): which rooms are falls is the client's rule
 (SpaceRulesMap.death_kind(), tests/fall_rule_smoke.gd), shipped as bake_facts.gd's `fall_cells`; from them, on a made-up map:
   - walk_kind(): a step into a deathtrap is a death step, never a walk, whatever its flags; side_facts.walked_sides() leaves it out
     and death_sides() names it; death_facts() makes the side a sheer drop as deep as the deathtrap's words' class (FIX.493);
   - fall_groups(): fall cells touching at a side or a corner are one chasm; `above` the rooms stepping into it, `below` the rooms
     beside it, not stepping in, whose names share a word with it; its depth by its words;
   - fall_edges() and story_begin(fall_cells=...): every room stepping in stands the depth over the floor below, an inequality;
-  (a fall in a canyon is its body's cell, bake/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
+  (a fall in a canyon is its body's cell, bake/planes/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
 
     python3 -m unittest tests.test_falls
 """
@@ -15,8 +15,10 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import side_facts  # noqa: E402
-from bake import falls, story  # noqa: E402
+from bake.side_plan import side_facts  # noqa: E402
+from bake.water import falls
+from bake.land import story  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 
 FALL = "En route to the ground far below, your mind leaves your body."
 
@@ -41,12 +43,12 @@ def canyon():
 class Falls(unittest.TestCase):
     def test_walk_kind(self):
         trap = lambda t: t == "9"
-        self.assertEqual(falls.walk_kind([], ["9"], trap), "death")
-        self.assertEqual(falls.walk_kind(["CLIMB"], ["9"], trap), "death", "a climb into a deathtrap is a death step too")
-        self.assertEqual(falls.walk_kind(["CLIMB"], ["3"], trap), "climb")
-        self.assertEqual(falls.walk_kind([None], ["3"], trap), "walk")
-        self.assertIsNone(falls.walk_kind(["NO_EXIT"], ["3"], trap))
-        self.assertIsNone(falls.walk_kind([], [], trap))
+        self.assertEqual(exit_rule.walk_kind([], ["9"], trap), "death")
+        self.assertEqual(exit_rule.walk_kind(["CLIMB"], ["9"], trap), "death", "a climb into a deathtrap is a death step too")
+        self.assertEqual(exit_rule.walk_kind(["CLIMB"], ["3"], trap), "climb")
+        self.assertEqual(exit_rule.walk_kind([None], ["3"], trap), "walk")
+        self.assertIsNone(exit_rule.walk_kind(["NO_EXIT"], ["3"], trap))
+        self.assertIsNone(exit_rule.walk_kind([], [], trap))
 
     def test_side_facts_leave_the_death_step_out(self):
         mm = {1: {"exs": {"n": [9], "e": [3], "s": [4]}, "xf": {"n": set(), "e": set(), "s": {"CLIMB"}}, "load": []},
@@ -96,8 +98,8 @@ class RaiseStopsAtFall(unittest.TestCase):
     naming a fall is refused and reported. And no raise in data/world/bake.json names a room `through` (the rule leaves no use)."""
 
     def test_wall_stops_at_the_fall(self):
-        from bake.area_solve import raise_land
-        from bake.grid import cell_texels
+        from bake.land.area_solve import raise_land
+        from bake.shared.grid import cell_texels
         box = {"west": 0, "east": 3, "south": 0, "north": 0}
         texels = 4
         width, rows = 4 * texels, texels

@@ -418,7 +418,7 @@ found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail "found run (found
 # flagged entries are a counting check (FEAT.358, data/count_bands.json found_flags): a few warn and are accepted for review after the
 # landing, past the fail band the package stops
 flagged="$(grep -oE "[0-9]+ flagged" "$log_dir/found-run.log" | head -n 1 | grep -oE "^[0-9]+")"
-band="$(python3 -m bake.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
+band="$(python3 -m bake.tools.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
 code=$?
 step "$band"
 (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"

@@ -40,7 +40,7 @@ import compress  # noqa: E402
 import service_addresses  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 ASSET_LIMIT = 1000

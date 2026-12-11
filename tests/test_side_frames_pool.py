@@ -1,4 +1,4 @@
-"""bake/side_frames.py renumber_looks(): a storey laid in a pool worker numbers its kit looks in its own list; the parent moves them into the
+"""bake/side_pieces/side_frames.py renumber_looks(): a storey laid in a pool worker numbers its kit looks in its own list; the parent moves them into the
 process's list in the storey's order of first use, as laying one storey after another would, and leaves other pieces' colours alone."""
 import os
 import sys
@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_frames as sf, side_kits as sk  # noqa: E402
+from bake.side_pieces import side_frames as sf, side_kits as sk  # noqa: E402
 
 
 class P:

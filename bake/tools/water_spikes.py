@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Water spikes CLI: python3 -m bake.tools.water_spikes [--folder data/world] [--banks] [--top 20] [--json]
 
-The logic is bake/water_spikes.py (the bake imports that); this file is the command line only."""
+The logic is bake/water/water_spikes.py (the bake imports that); this file is the command line only."""
 import argparse
 import collections
 import json
@@ -10,8 +10,8 @@ import sys
 
 import numpy as np
 
-from bake.common import PROJECT
-from bake.water_spikes import BED_OVER, OVER_LEAST, spikes
+from bake.shared.common import PROJECT
+from bake.water.water_spikes import BED_OVER, OVER_LEAST, spikes
 
 
 def main():
@@ -23,8 +23,8 @@ def main():
     a = ap.parse_args()
     land = None
     if a.banks:
-        from bake import shape_checks
-        land = np.asarray(shape_checks.load_fine(a.folder), np.float32)
+        from bake.shared import land_samples
+        land = np.asarray(land_samples.load_fine(a.folder), np.float32)
     found, doc = spikes(a.folder, land=land)
     rooms_of = {r["id"]: r.get("rooms", []) for r in doc["reaches"]}
     places = collections.Counter(s[3] for s in found)

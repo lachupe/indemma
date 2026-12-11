@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import map_rekey  # noqa: E402
-from bake import keys, paths  # noqa: E402
+from bake.shared import keys, paths  # noqa: E402
 
 
 def room(name, desc, server="", exits=None):

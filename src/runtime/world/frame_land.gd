@@ -1,6 +1,6 @@
 class_name FrameLand
 extends RefCounted
-## The land and water the bake made for each local frame of two storeys or more (data/world/frame_land.bin, bake/frame_land.py, FEAT.231):
+## The land and water the bake made for each local frame of two storeys or more (data/world/frame_land.bin, bake/side_pieces/frame_land.py, FEAT.231):
 ## the drawer (the reader is FrameLandFile, in the rooms layer, which MapTerrain asks). A frame that has a land is drawn on it: its
 ## terraced ground, the earth or rock faces at the drops, and a water sheet at each body's level in the water's look (a river's, a lake's, the sea's). InstanceSurround makes no ground and no sea
 ## of its own for such a frame; a frame with no land (one storey, or no file) draws its surround as before. The client decides nothing:
@@ -31,7 +31,7 @@ const FAR: float = 3000.0
 const FAR_UNDER: float = 1.0
 ## The far plane's colour against the land's ground, a little darker for depth.
 const FAR_SHADE: float = 0.85
-## The face families' colours (bake/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
+## The face families' colours (bake/planes/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
 const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"rock": Color(0.42, 0.40, 0.38), "clay": Color(0.40, 0.31, 0.22), "sandstone": Color(0.62, 0.43, 0.26),
 	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72),

@@ -146,7 +146,7 @@ def source_digest(root=ROOT):
 
 
 def flags():
-    from bake import native_cache
+    from bake.shared import native_cache
     return ";".join(native_cache.PARITY_FLAGS)
 
 

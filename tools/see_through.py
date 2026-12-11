@@ -22,7 +22,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import land_codecs  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 
 REACH = 600.0
 DEPTH_TOL = 1.5
@@ -33,7 +33,7 @@ W = {}  # the fine grid and its place, shared with the workers by fork
 
 
 def load_world(folder):
-    from bake.world_io import WorldFolder
+    from bake.shared.world_io import WorldFolder
     folder_ = WorldFolder(folder)
     world = folder_.meta
     spec = world['height_fine']
@@ -77,7 +77,7 @@ def land_height(x, z, surface='bilinear'):
     return np.where(outside, 0.0, h)
 
 
-from bake.land_codecs import split_heights  # noqa: E402,F401  (moved to bake/; kept here for this tool and its tests)
+from bake.shared.land_codecs import split_heights  # noqa: E402,F401  (moved to bake/; kept here for this tool and its tests)
 
 
 def rays(meta, stride):

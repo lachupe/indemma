@@ -1,5 +1,5 @@
 """The client holds no closing rule (BAKE.5 S3 step 3, the user 2026-11-02: "the bake owns the closed-side decision; the client shows the
-bake's answer"). Whether a side is closed is the bake's letter (heights.json `sides`, bake/closed_sides.py); the client reads it
+bake's answer"). Whether a side is closed is the bake's letter (heights.json `sides`, bake/side_plan/closed_sides.py); the client reads it
 in CliffSide._read() and a runtime layer may change it only at SideRuntime. This lint keeps the old fallbacks (the land's face, side
 facts, readings, a walked exit, growth, scree) from coming back: no source names them, and only the two files of the seam make a
 CliffSide.

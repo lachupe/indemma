@@ -7,16 +7,17 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_per_room as tool  # noqa: E402
-from bake import edge_pieces, wall_kits  # noqa: E402
+from bake.edges import edge_pieces
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
-from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
-from bake.room_facts.people import People  # noqa: E402
-from bake.room_facts.world import World  # noqa: E402
-from bake.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
-from bake.room_facts.layout import WORLD  # noqa: E402
-from bake.sides import boundary  # noqa: E402
+from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.world import World  # noqa: E402
+from bake.room_rules.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
+from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 from tests import way_kinds  # noqa: E402
 
 CAVE = "cave"

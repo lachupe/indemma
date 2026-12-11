@@ -10,7 +10,7 @@ data, about two minutes. Prints PROOF lines; exit 1 on any difference.
   of the cold store) == the cold export of the edited inputs == the whole-map run of the edited inputs, both files, in the bake's order
   (facts, then people) and in the other (people first, as a store left by an earlier run); and, where the edit must change
   something, the whole-map run differs from the base.
-Edits are made in a scratch folder (bake.paths.scratch_dir()); no repository file is touched.
+Edits are made in a scratch folder (bake.shared.paths.scratch_dir()); no repository file is touched.
 """
 from __future__ import annotations
 
@@ -23,14 +23,16 @@ import shutil
 import sys
 import time
 
-from bake import folk, ingest, paths, pandora_match as pm, room_reading, transform, transform_people
-from bake.common import PROJECT
-from bake.readings import load_readings
-from bake.store import Store
+from bake.people import transform_people
+from bake.inputs import folk, ingest, pandora_match as pm, room_reading, transform
+from bake.shared import paths
+from bake.shared.common import PROJECT
+from bake.inputs.reading_store import load_readings
+from bake.shared.store import Store
 
 sys.path.insert(0, os.path.join(PROJECT, "tools"))
-import terrain_facts as tf  # noqa: E402
-import transform_facts  # noqa: E402
+from bake.facts import terrain_facts as tf  # noqa: E402
+from bake.facts import transform_facts  # noqa: E402
 
 READINGS = os.path.join(PROJECT, "data", "world", "readings")
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -41,7 +43,7 @@ def whole(map_path, project, out, readings=READINGS):
     """The whole-map run of the rules (no store): people.json and reading_facts.json in the transformers' file form."""
     os.makedirs(out, exist_ok=True)
     mm = room_reading.load(map_path)
-    from bake import keys as keys_mod
+    from bake.shared import keys as keys_mod
     built = folk.build_people(mm, folk.layers(project))
     back = {k: i for i, k in keys_mod.overlay_keys(mm).items()}
     people = {k: {"people": v, "by": built["by"][k], "id": str(back[k])} for k, v in built["people"].items()}
@@ -78,7 +80,7 @@ def say_counts(counts):
 
 # --- the edits --------------------------------------------------------------------------------------------------------
 def edit_room(map_path, out, room_id, tag, fn):
-    from bake import map_seed
+    from bake.shared import map_seed
     seed = map_seed.read(map_path)
     room = seed.by_id().get(room_id)
     if room is None:
@@ -93,7 +95,7 @@ def edit_room(map_path, out, room_id, tag, fn):
 
 
 def room_id_of(map_path, server_id):
-    from bake import map_seed
+    from bake.shared import map_seed
     room = map_seed.read_cached(map_path).by_key().get(map_seed.SERVER_PREFIX + server_id)
     return room.id if room else None
 

@@ -3,7 +3,7 @@ extends RefCounted
 
 # Which Meshy model draws the way into an instance (TODO FEAT.7), in place of PortalIcon's own shape: a ruined arch or a
 # ruined passageway where the place is a ruin, a broken castle's keep or wall for a keep, its tower for a tower, and a
-# gate of skulls for a gate or a door in an orcish or evil place. The BAKE chooses and seats it (B3 step 2b-2, bake/entrance_fronts.py):
+# gate of skulls for a gate or a door in an orcish or evil place. The BAKE chooses and seats it (B3 step 2b-2, bake/planes/entrance_fronts.py):
 # - a hand's choice wins: the space's overlay `model`, the res:// path of a .glb (PortalIcon.build_model()), or BUILT
 #   for the icon's own shape;
 # - else one of the pieces of the look the bake read for the way (the edge's portal `entrance_model`: what the place is, by its icon, its
@@ -18,7 +18,7 @@ extends RefCounted
 const BUILT: String = OverlaySchema.MODEL_BUILT
 ## The looks of a tower, which stands as tall as the kit's tower would (PortalIcon.tower_size()).
 const TOWER_LOOKS: Array[String] = ["tower", "ruined_tower", "white_tower"]
-## The portal pieces of a town or village drawn as its model: the city draws its own gate (bake/building_fronts.py, BuildingFront.add_gate()),
+## The portal pieces of a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py, BuildingFront.add_gate()),
 ## no cover of the side's before it (its rows say drawer "model:", so no WayObject draws there, FIX.794).
 const CITY_PIECES: Array[String] = ["town", "village"]
 ## How tall a model of a look stands at the most where its piece names nothing (its `entrance.tallest`), in units.

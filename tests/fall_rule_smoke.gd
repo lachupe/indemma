@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The falls' rule (FEAT.91 packages 5 and 20; the user, 2026-10-23: "also add deathtraps. they usually are also falls"), synthetic,
 # no map: SpaceRulesMap.death_kind() sorts a deathtrap by its words, fire first, then water, then a fall, else "other"; only a fall
-# is drawn as a drop (the room stepping in drops at its edge, bake/side_facts.py death_facts(); a canyon's cell where one runs; bake_facts.gd ships `fall_cells`, and
+# is drawn as a drop (the room stepping in drops at its edge, bake/side_plan/side_facts.py death_facts(); a canyon's cell where one runs; bake_facts.gd ships `fall_cells`, and
 # tests/test_falls.py holds what the bake makes of them). The words are the map's own (the Canyon 6587, Redhorn 15272, the Red
 # Eye 38168, a waterfall 7136), one sentence each.
 #

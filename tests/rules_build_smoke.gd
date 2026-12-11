@@ -57,7 +57,7 @@ func run() -> void:
 	check_shell_surrounds(catalogue, overlay, layout)
 	end_test(1 if failed else 0)
 
-## FIX.652 option C: in a frame the cave shell draws, the bake decides once per point who owns the rock (bake/frame_land.py SHELL,
+## FIX.652 option C: in a frame the cave shell draws, the bake decides once per point who owns the rock (bake/side_pieces/frame_land.py SHELL,
 ## FrameLandFile.shell_plane()), and the surround draws no face on the shell's rock (the brown shards east of the Last Bridge Fortress:
 ## loose triangles straddling the old runtime partition over the void). Census over every shell frame that keeps rooms of its own (a land, or a
 ## plane with points not the shell's), every storey: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the
@@ -197,7 +197,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 		else:
 			root_node.configure_portal(catalogue, overlay, layout.side_portal(entry[2], entry[3]), window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		var icon: PortalIcon = root_node.icon
-		# The one rule of a front with no ground (bake/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
+		# The one rule of a front with no ground (bake/planes/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
 		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(catalogue, root_node.entry)) if entry[0] == "space" else ""
 		if not no_ground.is_empty():
 			bare += 1

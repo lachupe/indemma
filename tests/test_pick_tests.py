@@ -21,11 +21,11 @@ FILES = {
     "bake/__init__.py": "",
     "bake/selfcheck.py": "from . import area_solve\n\ndef run():\n    return area_solve.solve()\n",
     "bake/area_solve.py": "import noise\n\ndef solve():\n    return noise.n()\n",
-    "bake/noise.py": "def n():\n    return 1\n",
+    "bake/shared/noise.py": "def n():\n    return 1\n",
     # Words, a docstring and a table of paths reach nothing.
-    "tests/test_words.py": '"""area_solve and noise, in words; bake/noise.py in a docstring."""\n'
+    "tests/test_words.py": '"""area_solve and noise, in words; bake/shared/noise.py in a docstring."""\n'
                            "# selfcheck area_solve noise\nx = 'area_solve'\n",
-    "tools/table.py": "BAKE_FILES = ('bake/noise.py', 'tools/runner.sh')\n",
+    "tools/table.py": "BAKE_FILES = ('bake/shared/noise.py', 'tools/runner.sh')\n",
     "tests/test_table.py": "import table\n",
     # A data file named by a path the code puts together, through a tool the test imports.
     "tools/mob_sides.py": 'import os\nHERE = os.path.dirname(__file__)\n'
@@ -33,7 +33,7 @@ FILES = {
     "tests/test_mob_sides.py": "import mob_sides\n",
     # A test that runs a script, which runs a tool (a shell script's comment runs nothing).
     "tests/test_runs.py": "import subprocess\nsubprocess.run(['bash', 'tools/runner.sh'])\n",
-    "tools/runner.sh": "#!/bin/sh\n# bake/noise.py is only mentioned here\npython3 tools/helper.py \"$@\"\n",
+    "tools/runner.sh": "#!/bin/sh\n# bake/shared/noise.py is only mentioned here\npython3 tools/helper.py \"$@\"\n",
     "tools/helper.py": "",
     # Several globs a line.
     "tests/test_guarded.py": "# guards: data/props/*.json docs/current/*.md\n",
@@ -54,13 +54,13 @@ class PythonPicks(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), self.root)]
 
     def test_an_import_chain_a_word_match_would_miss(self):
-        for changed in ("bake/noise.py", "bake/area_solve.py", "bake/selfcheck.py"):
+        for changed in ("bake/shared/noise.py", "bake/area_solve.py", "bake/selfcheck.py"):
             with self.subTest(changed=changed):
                 self.assertEqual(self.pick(changed), ["test_top"])
 
     def test_a_word_a_docstring_or_a_table_of_paths_picks_nothing(self):
         self.assertNotIn("test_words", self.pick("bake/area_solve.py"))
-        self.assertNotIn("test_table", self.pick("bake/noise.py"), "a tool's tuple of paths runs none of them")
+        self.assertNotIn("test_table", self.pick("bake/shared/noise.py"), "a tool's tuple of paths runs none of them")
         self.assertEqual(self.pick("tools/table.py"), ["test_table"])
 
     def test_a_data_file_by_the_path_its_code_writes(self):
@@ -70,7 +70,7 @@ class PythonPicks(unittest.TestCase):
     def test_a_script_a_test_runs_and_what_that_script_runs(self):
         self.assertEqual(self.pick("tools/runner.sh"), ["test_runs"])
         self.assertEqual(self.pick("tools/helper.py"), ["test_runs"])
-        self.assertNotIn("test_runs", self.pick("bake/noise.py"), "a shell comment runs nothing")
+        self.assertNotIn("test_runs", self.pick("bake/shared/noise.py"), "a shell comment runs nothing")
 
     def test_guards_take_several_globs_and_a_bad_line_fails(self):
         self.assertEqual(self.pick("data/props/kits/new.json"), ["test_guarded"])
@@ -96,7 +96,7 @@ class RealTree(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), REAL, self.graph)]
 
     def test_the_bake_files_pick_the_test_that_runs_them(self):
-        for changed in ("bake/doors.py", "bake/area_solve.py"):
+        for changed in ("bake/edges/door_sites.py", "bake/area_solve.py"):
             with self.subTest(changed=changed):
                 self.assertIn("test_world_bake", self.pick(changed))
 
@@ -127,7 +127,7 @@ class RealTree(unittest.TestCase):
 
     def test_the_cli_answers_on_the_real_tree(self):
         done = subprocess.run([sys.executable, str(REAL / "tools/pick_tests.py"), "--python-modules",
-                               "--files=bake/noise.py"], capture_output=True, text=True, cwd=REAL)
+                               "--files=bake/shared/noise.py"], capture_output=True, text=True, cwd=REAL)
         self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_rule_code_requires_the_found_smokes(self):

@@ -1,6 +1,6 @@
 """BAKE.16 / BAKE.12: no committed bake input is derived from a bake output (data/overlays, data/sides).
 
-A bake output is a file the manifest's OUTPUTS names (bake/manifest.py). A committed input that holds a path, a sha or an md5
+A bake output is a file the manifest's OUTPUTS names (bake/shared/manifest.py). A committed input that holds a path, a sha or an md5
 of one, or that a hand-run tool makes from the shipped land, makes bake N+1 depend on bake N. The offenders of today are listed
 below with the ticket that removes each; the test fails on a NEW offender and on an exception that no longer applies, so the list
 only shrinks."""
@@ -16,7 +16,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import manifest  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 FOLDERS = ("data/overlays", "data/sides")
 
@@ -56,7 +57,7 @@ def text_of(full):
 class InputsAreNotOutputs(unittest.TestCase):
     def test_no_input_is_also_an_output(self):
         names = set(manifest.OUTPUTS)
-        for rel in manifest.INPUTS:
+        for rel in bake_inputs.INPUTS:
             self.assertNotIn(os.path.basename(rel.rstrip("/")), names if rel.startswith("data/world/") else (), rel)
 
     def test_no_file_names_an_output_by_path(self):
@@ -99,7 +100,7 @@ class InputsAreNotOutputs(unittest.TestCase):
         """Each declared INPUT under data/overlays or data/sides that a tool generates from the land must be in DERIVED; the rest are
         the hand's or the analysis's (a generated file says so in its comment: GENERATED from data/world/<output>)."""
         generated = re.compile(r"GENERATED[^\"]{0,200}data/world/(%s)(?![\w.])" % "|".join(re.escape(n) for n in sorted(manifest.OUTPUTS)))
-        for rel in sorted(manifest.INPUTS):
+        for rel in sorted(bake_inputs.INPUTS):
             if rel.startswith(("data/overlays/", "data/sides/")) and not rel.endswith("/"):
                 full = os.path.join(ROOT, rel)
                 if os.path.isfile(full) and generated.search(text_of(full)):
@@ -107,17 +108,17 @@ class InputsAreNotOutputs(unittest.TestCase):
 
     def test_the_side_kinds_table_is_a_recorded_output_not_an_input(self):
         """BAKE.12: the table is made by the planes stage on the bake's land; its sha is a record of the manifest's `outputs`
-        (manifest.write), and nothing committed under data/sides is a table of the land."""
-        self.assertNotIn("data/sides/side_kinds.json", manifest.INPUTS)
+        (bake_inputs.write), and nothing committed under data/sides is a table of the land."""
+        self.assertNotIn("data/sides/side_kinds.json", bake_inputs.INPUTS)
         self.assertIn("side_kinds.json", manifest.OUTPUTS)
         self.assertFalse(os.path.exists(os.path.join(ROOT, "data", "sides", "side_kinds.json")))
         for rel in ("data/sides/barrier_words.json", "data/overlays/sides_hand.json"):    # what the stage reads, declared
-            self.assertIn(rel, manifest.INPUTS)
+            self.assertIn(rel, bake_inputs.INPUTS)
 
     def test_a_layer_built_before_the_bake_is_an_input_every_godot_step_holds(self):
         for rel in GENERATED_INPUTS:
-            self.assertIn(rel, manifest.INPUTS)
-            self.assertNotIn(rel, manifest.NOT_READ)
+            self.assertIn(rel, bake_inputs.INPUTS)
+            self.assertNotIn(rel, bake_inputs.NOT_READ)
             for step, scripts in manifest.GODOT_CODE.items():
                 self.assertIn(rel, manifest.godot_sums(scripts), step)
 
