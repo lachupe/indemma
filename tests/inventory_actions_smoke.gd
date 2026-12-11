@@ -656,6 +656,27 @@ func check_sync() -> void:
 	window.leave_give()
 	inventory.close()
 
+	inventory.open()
+	var first: String = inventory.operations.command
+	check(inventory.operations.active and not first.is_empty(), "sync: opening reads: %s" % first)
+	answer(first, "ambiguous", [])
+	check(not inventory.operations.active, "sync: a read overlapped by another command ends")
+	await create_timer(InventoryScript.ASK_GAP_MS / 1000.0 + 0.3).timeout
+	await settle(2)
+	check(inventory.operations.active and inventory.operations.command == first, "sync: the overlapped read goes again without a reopen: %s" % inventory.operations.command)
+	inventory.operations.cancel()
+	check(not inventory.operations.active, "sync: a cancelled read ends")
+	await create_timer(InventoryScript.ASK_GAP_MS / 1000.0 + 0.3).timeout
+	await settle(2)
+	check(inventory.operations.active and inventory.operations.command == first, "sync: the cancelled read goes again without a reopen: %s" % inventory.operations.command)
+	serial += 1
+	feed("MMapper.Char.Command", {"id": "sync%d" % serial, "command": first, "status": "pending"})
+	wear([])
+	carry([thing("a dagger"), thing("a torch"), thing("a loaf of bread")])
+	feed("MMapper.Char.Command", {"id": "sync%d" % serial, "status": "observed"})
+	check(in_hands().is_empty() and carried() == ["a dagger", "a torch", "a loaf of bread"], "sync: the changed listing shows without a reopen: %s %s" % [in_hands(), carried()])
+	inventory.close()
+
 ## The commands sent since the last call.
 func fresh() -> Array[String]:
 	var new: Array[String] = link.sent.slice(said)

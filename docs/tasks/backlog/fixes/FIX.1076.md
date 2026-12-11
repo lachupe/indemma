@@ -65,9 +65,16 @@ move (facts row `inventory.shown_items`): `predict()` shows it at once marked pe
 MUME's answer"), `confirm()` takes MUME's reply (a pending move stays, anything else is applied as MUME's own move, typed
 commands included), `settle()` on `observed`, `revert()` on a refusal, unknown, ambiguous or cancel (keeping what MUME
 did answer); a listing is still the truth and drops predictions. A move queued behind a read shows pending too.
-Validation: inventory_actions_smoke check_sync (new: hold, wield refused, remove, close before the answer, a move
-queued behind a read, a gift handed back, on a fed session; red on main's inventory.gd), inventory_model_smoke, inventory_operations_smoke, inventory_smoke green; quick_gate in the hand-over.
+Validation: inventory_actions_smoke check_sync (hold, wield refused, remove, close before the answer, a move queued
+behind a read, a gift handed back, an overlapped read and a cancelled read asked again without a reopen, on a fed
+session): against main's inventory.gd and inventory_model.gd (origin/main fa9ecbf310) 21 of its 127 checks fail, all
+of them check_sync's; with the branch all pass. inventory_smoke, inventory_model_smoke, inventory_operations_smoke
+green; quick_gate in the hand-over.
+Second round (the coordinator, same day): a read of the window's own that comes back other than `observed` (an
+overlapping command, a fight's cancel, a timeout) no longer stops the background reads until a reopen
+(`_automatic_refresh_failed`, kept now only for a delayed action such as butchering). It goes back to the head of the
+recovery queue, the one owner of what the window still has to read (`Inventory.read_again()`), and goes again at the
+next quiet moment: no command of another in flight, no fight, ASK_GAP_MS after the failure.
 Next action: land; the user's live look at a drag to the Hand.
 Blockers / unverified: no log of the user's play (the test machine's logs are frame budgets only), so the cause is from
-the code; not tried live. Left as is: a read that is not `observed` still stops the background reads until reopen
-(`_automatic_refresh_failed`); moves no longer wait on them.
+the code; not tried live. 

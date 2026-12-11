@@ -90,6 +90,7 @@ var _recovery_command: String = ""
 var _recovery_retry_ms: int = 0
 var _recovery_result: String = ""
 var _automatic_refresh_failed: bool = false
+var _read_command: String = ""
 var _room_key: String = ""
 ## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
 ## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
@@ -162,22 +163,19 @@ func _init() -> void:
 				if _recovery_commands.is_empty():
 					window.say("State refreshed. " + _recovery_result)
 			else:
-				_recovery_commands.clear()
-				_automatic_refresh_failed = true
-				_refresh_due_ms = 0
-				window.say("Refresh stopped: " + message + " Select a container and Examine to retry.", HudStyle.ink(null, &"warning"))
+				read_again(_recovery_command, message)
 			_recovery_command = ""
-			_recovery_retry_ms = Time.get_ticks_msec() + (0 if status == "observed" else STALE_MS)
+			if status == "observed":
+				_recovery_retry_ms = Time.get_ticks_msec()
 		elif _delayed_action and status != "observed":
 			_automatic_refresh_failed = true
 			_refresh_due_ms = 0
 			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.ink(null, &"warning"))
 		elif _operation_mutates:
 			schedule_recovery(message, _ground_operation, status in ["observed", "refused"])
-		elif status != "observed" and not _inspect_action:
-			_automatic_refresh_failed = true
-			_refresh_due_ms = 0
-			window.say("Refresh stopped: " + message + " Reopen Inventory or Examine to retry.", HudStyle.ink(null, &"warning"))
+		elif status != "observed" and not _inspect_action and not _operation_echo and not _read_command.is_empty():
+			read_again(_read_command, message)
+		_read_command = ""
 		_inspect_action = false
 		_delayed_action = false
 		_operation_mutates = false
@@ -990,6 +988,14 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, _set
 	_recovery_retry_ms = Time.get_ticks_msec() + (0 if ground_operation else REFRESH_DELAY_MS)
 	_refresh_due_ms = 0
 
+func read_again(command: String, why: String) -> void:
+	if not window.visible:
+		return
+	if _recovery_commands.is_empty() or _recovery_commands[0] != command:
+		_recovery_commands.push_front(command)
+	_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+	window.say("Refresh waits: %s It goes again at the next quiet moment." % why, HudStyle.ink(null, &"warning"))
+
 func request_recovery() -> bool:
 	if not window.visible or not _external_item_commands.is_empty() or _recovery_commands.is_empty() or operations.active or not may_speak() or choosing_items() or Time.get_ticks_msec() < _recovery_retry_ms:
 		return false
@@ -1033,6 +1039,7 @@ func dispatch(command: String, echo: bool, mutates: bool = false, verify: Callab
 		_asked_ground_ms = Time.get_ticks_msec()
 	_operation_echo = echo
 	_operation_mutates = mutates
+	_read_command = "" if mutates else command
 	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}], Time.get_ticks_msec())
 
 ## Several commands the player asked for at once (a stack's copies): echoed, each confirmed before the next goes where
