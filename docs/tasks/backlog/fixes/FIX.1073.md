@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1073-codex"
+stage_note: "Headless gate with the user"
 ---
 
 # FIX.1073 — Arrow ways up have no reach, but the ceiling and the hatch read it for every way up
@@ -37,8 +40,17 @@ The rule test; a room with an arrow way up (from the ways file) built headless; 
 
 ## Handoff / resume
 
-Updated: 2026-12-11 CET (Bug Fixes)
-Commit: none (ticket only)
-Implemented: nothing.
-Next action: give the readers one drawn-end predicate.
-Blockers / unverified: none.
+Updated 2026-12-11 CET on `fix/1073-codex`.
+
+The fix is in the working tree. Git could not lock the read-only worktree index.
+
+`WayShape.drawn_room_end()` matches the bake's `WayHeights.drawn()` rule. The ceiling, hatch placement, room way builder,
+movement boxes and far-way targets use it before reading room reach. Arrow ends keep their map marker and leave the
+ceiling intact. The capture tool finds local stair frames through the view, and the overlay editor still finds the
+arrow's scene node by its well name. Planar footprints still serve approach clearance and diagnostics.
+
+`tests/arrow_way_smoke.gd` builds synthetic rooms with an arrow up and a drawn trapdoor up. It checks the ceiling and hatch
+for both cases and fails on script errors. The 14 Python way-record contract tests passed, and GDScript lint found no new
+failures.
+
+The user will run the headless smoke and gate.
