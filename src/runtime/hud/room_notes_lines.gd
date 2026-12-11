@@ -15,6 +15,7 @@ var _notes: Dictionary = {}
 var _free_travel: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	drawn.visible = false
 	missing.visible = false
 	read.visible = false

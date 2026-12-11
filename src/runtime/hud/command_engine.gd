@@ -142,7 +142,7 @@ var _fresh: bool = false
 var actions_builds: int = 0
 
 func _init() -> void:
-	changed.connect(func(_kind: String, _layer: InputProfile) -> void: rules_edited())
+	changed.connect(rules_edited.unbind(2))
 
 # -- Parsing -------------------------------------------------------------------------------------------------------
 

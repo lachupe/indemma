@@ -192,11 +192,8 @@ static func settled(tree: SceneTree, app: MapExplorer, frames: int = 3) -> void:
 
 static func busy(app: MapExplorer) -> bool:
 	var window: MapWindow = app.window
-	if not window.settled() or window.surround.building or window.horizon.building:
+	if not window.settled() or window.surround.building or window.horizon.building or window.hooks_building():
 		return true
-	for hook: Node in window.get_children():
-		if hook is WindowHook and (hook as WindowHook).building():
-			return true
 	return app.world_terrain.progress().y > 0
 
 static func settle_quiet(tree: SceneTree, app: MapExplorer, most: int, quiet_frames: int = 30) -> void:

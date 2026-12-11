@@ -32,6 +32,7 @@ var graphics: GraphicsDialog
 var map_requests: MapRequestsPage = null
 
 func _init(explorer_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = explorer_ports
 
 ## Lets go of the peers, which hold the ports that hold the lifecycle that holds this (a cycle otherwise).

@@ -3970,6 +3970,22 @@
    "state": "settled"
   },
   {
+   "id": "collector.mob_look_due",
+   "sees": "whether the collector may examine a mob on its own: only when its database key holds no description and was not looked at, by the collector or the player (a timeout counts), in the last 7 days",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:mob_look_due",
+   "record": "mobs.json own entry sources.examined.looked_at (unix seconds), kept by MobDatabase.note_looked",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd (the same mob in two rooms, after a restart and eight days on)",
+   "ticket": "FIX.1082",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
@@ -6876,6 +6892,26 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell), test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown (the discovery patch reaches the mouth and meets the rock around it); bake/tools/cave_shell_census.py way_out_rock",
    "ticket": "MAPEDIT.1417; FIX.1041",
+   "state": "settled"
+  },
+  {
+   "id": "crowd.floor",
+   "sees": "the floor a room's people stand on: the room's drawn rectangle, narrowed to its deck where the room has a bridge or drawbridge deck (the deck's built width, an L's long arm), and laid again once the room's props are drawn after the crowd was put there (MapWindow.room_dressed)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walker.gd:floor_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd:place_people",
+    "src/runtime/app/navigator.gd:room_dressed",
+    "src/runtime/world/room_occupants.gd:set_viewer"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_deck_crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: a full room sent onto six bridge decks, every figure, the player and the pile measured from behind and through the eyes inside the deck as it was built)",
+   "ticket": "FIX.600",
    "state": "settled"
   },
   {

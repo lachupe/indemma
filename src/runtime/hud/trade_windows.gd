@@ -66,6 +66,7 @@ var opened: Array[Control] = []
 var _since_redraw: float = 0.0
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "TradeWindows"
 	shop.feature = self
 	for window: Variant in windows():

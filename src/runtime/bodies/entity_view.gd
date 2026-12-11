@@ -659,12 +659,8 @@ func show_social(social: String, race: String, category: String, aim: Dictionary
 func figure_height() -> float:
 	return _height
 
-## Frees the plate along with the figure while it is not yet a child of it. A figure made to wait
-## for its body (RoomOccupants.bodies_per_frame) holds its plate outside the tree until the body
-## comes, and one taken away before then would otherwise leave the plate behind.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(plate) and plate.get_parent() == null:
-		plate.free()
+func _init() -> void:
+	HeldNodes.own(self)
 
 ## Swaps the body for another, keeping the figure: where it stands and faces, its plate and target
 ## ring, whether it is fighting or holding a spell, and its pose, down on the floor included. A hand

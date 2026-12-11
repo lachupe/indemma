@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0aa777e74a0a 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "live"
+stage_note: "code verified 2026-12-11; needs a visit to Fornost 3855 with its four guards in the live game"
 ---
 
 # FIX.1011 — Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards: main thread loops in font fallback
@@ -61,3 +61,14 @@ Implemented: nothing
 Validation: none
 Next action: reproduce from the recorded packages on the test machine and read the GDScript stack.
 Blockers / unverified: which script loops is not known.
+
+Verification (2026-12-11, bug fixes session): the cause is removed at its source on main, with checks.
+- The loop: DoorRow's door button had two theme_changed writers of font_color (tint and follow) re-running each other.
+  4dd15d5690 and b3f8561e47 make HudStyle.on_theme() the one entry (one colour rule per control, writers guarded per
+  change); tests/test_hud_style_contract.py forbids theme_changed connects outside hud_style.gd (ceiling 0), and
+  hud_palette_smoke runs tint then follow on one button.
+- The slow rounds: ca9f84454e, ShippedFonts, so no font asks fontconfig; tests/shipped_fonts_smoke.gd.
+- Off-screen capture of 3855 on main a75a481c4b (laptop): loads, 4 of 4 views, no script error, no long frame past load
+  (the worst 2.2 s at the land's first step). The capture has no mobs, so it cannot show the guards' case.
+- No offline session replay tool exists for the acceptance's replay. Left: the live game at 3855 with the guards, when
+  the user next passes there (stage live).

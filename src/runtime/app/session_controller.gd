@@ -61,6 +61,7 @@ var camera_controller: CameraController
 var profiles_controller: ProfilesController
 
 func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
+	HeldNodes.own(self)
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
@@ -91,6 +92,8 @@ func release() -> void:
 	profiles_controller = null
 	step_cautions = null
 	ports = null
+	readers = null
+	HeldNodes.release(self)
 
 ## How many have arrived of what MMapper relays and nothing reads yet -- Comm.Channel.Text, by
 ## channel, and Room.Known.* -- as XmlStream.seen counts the markup. See on_channel_text.
