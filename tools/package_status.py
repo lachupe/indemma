@@ -20,7 +20,6 @@ name holds the time it joined the line). Printed as "waiting in the landing queu
 N min"; `--waits` prints them as `KIND SINCE MINUTES TEXT` lines for tools/wait_for.sh, which wakes the coordinator when one
 passes 5 minutes. GODOT_SLOT_DIR names another slots directory, as for godot_slot.sh.
 """
-import fcntl
 import json
 import os
 import re
@@ -90,22 +89,21 @@ def queue_wait(land_log):
 
 
 def live_package(slots):
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'godot_slot.sh')
+    env = {k: v for k, v in os.environ.items() if k != 'GODOT_SLOT_PACKAGE'}
+    env['GODOT_SLOT_DIR'] = slots
     try:
-        with open(os.path.join(slots, 'package.live')) as mark:
-            try:
-                fcntl.flock(mark, fcntl.LOCK_SH | fcntl.LOCK_NB)
-            except BlockingIOError:
-                return (read(os.path.join(slots, 'package')) or '').split()
-    except OSError:
-        pass
-    return None
+        said = subprocess.run([tool, '--package-status'], env=env, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.match(r'package (\S+) runs', said.stdout) if said.returncode == 0 else None
+    return found.group(1) if found else None
 
 
 def slot_wait(name, slots):
     if not slots:
         return None
-    mark = live_package(slots)
-    if not mark or len(mark) < 3 or mark[2] != name:
+    if live_package(slots) != name:
         return None
     oldest = None
     try:

@@ -11,32 +11,54 @@ owner: "unassigned"
 # FIX.1074 — Landing tools: the merged tree's own tools after the merge, a package record no reader deletes, a layout rule for the side probe, --after-package keeps waiting, resume at the failed phase
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+The coordinator, 2026-12-11, verbatim (the user wants them fixed): "Tool faults from pkg26 (7 tool runs). The user wants them fixed.
+I'm landing pkg26 by hand from now on, and the rule is: after 1-2 failed attempts, land by hand and fix the tool after. Please take
+the landing-tool faults (1, 2, 3 and 5) as one ticket and branch; it lands alone between packages:
+1. land_package.sh re-execs "$here/tools/land_package.sh" (line 144), and its in-line calls (python3 -m bake.count_bands, line 421)
+   run main's code over the merged tree. A package that moves bake modules (PERF.91) breaks the tool that lands it. The package's own
+   steps should run from the landing worktree's tools, or the tool should resolve module paths from the merged tree.
+2. godot_slot.sh --package-status is blind to a package run from a renamed copy of the script (your replay overlapped pkg26-r4).
+3. preflight's side probe runs the new code on the kept world, so any folder-layout change (shell_rooms.json missing) fails it. It
+   needs a layout-change rule, not a hand-held --sides-probe=warn.
+4. Store leftovers in the landing worktree. Done: FIX.1071 landed.
+5. land.sh --after-package exits 2 when the next package starts during its wait. It should keep waiting until its own wait time runs
+   out (nb2 and nb2d both dropped this way).
+Also: each --resume reruns merge, specs, found, preflight and gate (about 20 min) even when the failure was in preflight itself.
+Resume should start at the failed phase."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Owned paths: tools/land_package.sh, tools/godot_slot.sh (the package record), tools/land.sh (--after-package), tools/preflight.py and
+tools/preflight.sh (the side probe), tools/package_status.py (reads the package through godot_slot.sh).
+
+Fact and owner: new: machine.package_live (tools/godot_slot.sh), machine.package_phases (tools/land_package.sh).
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- After the merge, every step of a package runs from the landing worktree's own tools/land_package.sh (a branch that moves the module
+  the tool names lands; tests/test_land_package.py).
+- A package is live while its lock (godot-slots/package.live) is held; a reader in another pid namespace sees it and removes nothing
+  (tests/test_godot_slot.py).
+- A kept world that predates this code's layout gives the side probe's own outcome LAYOUT CHANGED and the preflight passes; a side-rule
+  red still fails (tests/test_preflight_sides.py, tests/test_package_prechecks.py).
+- land.sh --after-package=MIN waits through packages that follow each other until its own MIN runs out (tests/test_landing.py).
+- --resume starts at the first phase not done; a merge that brings new commits runs the phases after it again (tests/test_land_package.py).
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Tests seen failing on the old code first (land_package 3 of 4, godot_slot 2 of 4, landing 2, preflight 5+1). Gate: quick_gate plain,
+GATE_JOBS=1, then handover_check. No package, bake or landing runs from this branch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+- ADR 0323. Findings: `<storage>/bake-model/switch/landtools/FINDINGS.md`.
+- (2) was not the renamed copy: the copy wrote the record like any run; a check from a session in its own pid namespace (Codex's
+  sandbox) could not see the package's pid and deleted the live record (proven on a scratch slots folder).
+- Follow-up (not here): slot charges, slot queue tickets and job.sh queue entries are cleaned by any reader judging a pid the same way.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-11 CET
+Commit: fix/landing-tool-faults
+Implemented: see Acceptance.
+Validation: pending gate.
+Next action: gate, hand over; the coordinator lands it alone between packages.
+Blockers / unverified: none
