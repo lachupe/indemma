@@ -39,7 +39,7 @@ class MadeUpLayer(unittest.TestCase):
         pbh.APPLIED = os.path.join(self.dir.name, "applied")
         # The layout's base of each room (tools/place_by_hand_probe.gd `base`), and no lost line or clash once written.
         pbh.bases = lambda ids: {id: {"base": [int(id) + 1, 3, 0], "frame": "space:s"} for id in ids}
-        pbh.guard = lambda spec: []
+        pbh.guard = lambda spec, *layers: []
         # The layout's dead lines of the spaces' rooms (tools/place_by_hand_probe.gd `dead`): none, unless a test says.
         self.dead = {}
         pbh.probe = lambda ids: {"rooms": {id: {"dead": self.dead.get(id, [])} for id in ids}}
