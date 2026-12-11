@@ -146,7 +146,6 @@ var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 ## The line in progress's arrival (Main's), from its first text.
 var _pending_time: float = 0.0
 ## The local zone's offset from UTC, in seconds, read once.
-var _zone_bias: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 const PLACEHOLDER: String = "Enter to type command"
 var expand_button := Button.new()
 ## The tab being shown.
@@ -1018,9 +1017,8 @@ func times_of(tab: String) -> PackedFloat64Array:
 func store_of(tab: String) -> ConsoleLines:
 	return _store.get(tab)
 
-## HH:MM:SS of a unix time, in the local zone: the one way a line's time is written (the gutter's).
-func clock_text(time: float) -> String:
-	return Time.get_time_string_from_unix_time(int(time) + _zone_bias)
+static func clock_text(time: float) -> String:
+	return Time.get_time_string_from_unix_time(int(time) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
 
 ## The line in progress (Main's) as shown.
 func shown_pending() -> String:

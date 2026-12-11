@@ -73,8 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- … 87 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 90 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3225 records; blocked=7; done=1527; needs-decision=8; needs-review=8; needs-verification=158; open=1320; parked=19; superseded=178.
+Accounting: 3229 records; blocked=7; done=1528; needs-decision=8; needs-review=8; needs-verification=159; open=1322; parked=19; superseded=178.
