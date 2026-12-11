@@ -43,5 +43,5 @@ func take(other: RoomGroundFacts) -> void:
 	relief_scale = other.relief_scale
 	road_lines = other.road_lines
 	land_spans = other.land_spans
-	_land_spans_set = other._land_spans_set
-	_cell = other._cell
+	_land_spans_set = other.has_land_spans()
+	_cell = other.cell()
