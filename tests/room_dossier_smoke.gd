@@ -1,9 +1,5 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
-
-const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
-
 
 var failed: bool = false
 
@@ -20,11 +16,6 @@ func add_room(map: MapCatalogue, id: String, cell: Array, name: String, fields: 
 	map.index_room({"room_id": id, "server_id": str(9000 + int(id)), "name": name, "attributes": {},
 		"map_position_enu": cell, "fields": fields, "exits": exits})
 
-func seeded() -> LayoutPipeline.Options:
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	return options
-
 func section_of(dossier: Dictionary, title: String) -> Dictionary:
 	for section: Dictionary in dossier.get("sections", []):
 		if str(section["title"]) == title:
@@ -38,6 +29,16 @@ func row_of(dossier: Dictionary, title: String, label: String) -> Dictionary:
 	return {}
 
 func run() -> void:
+	check_fixture()
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--map="):
+			var path: String = real_map_path()
+			if not path.is_empty():
+				check_real_map(path)
+			break
+	end_test(1 if failed else 0)
+
+func check_fixture() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", [0, 0, 0], "The Prancing Pony", {"terrain": ["CITY"], "light": ["LIT"], "sundeath": ["NO_SUNDEATH"],
 		"ridable": ["NOT_RIDABLE"], "loadflag": ["WATER", "MAIL"], "mobflag": ["RENT", "SHOP"], "area": ["Bree"],
@@ -76,9 +77,9 @@ func run() -> void:
 	check(not floor_row.is_empty() and "elevation 0.00" in str(floor_row.get("value", "")),
 		"Height says the floor of a room of the world's frame, the land and no raising: %s" % floor_row)
 	check(not row_of(dossier, "Height", "Floor").is_empty(), "and the floor as land + elevation")
-	var barrel: Dictionary = row_of(dossier, "Props", "anvil")
-	check(str(barrel.get("value", "")).begins_with("hand") and str(barrel.get("source", "")) == "hand",
-		"Props gives each prop's origin: %s" % barrel)
+	var anvil: Dictionary = row_of(dossier, "Props", "anvil")
+	check(str(anvil.get("value", "")).begins_with("hand") and str(anvil.get("source", "")) == "hand",
+		"Props gives the hand-placed anvil's origin: %s" % anvil)
 	check(section_of(dossier, "Sources").is_empty() or overlay.has_method("field_sources"),
 		"Sources is there only where the overlay keeps field provenance")
 
@@ -97,26 +98,42 @@ func run() -> void:
 	check(not section_of(plain, "Room").is_empty() and section_of(plain, "Props").is_empty(),
 		"a catalogue alone: the map's sections, none of the overlay's")
 
-	var map_path: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--map="):
-			map_path = MapSource.require()
-	if not map_path.is_empty():
-		var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers(), seeded())
-		check(laid.error.is_empty(), "the map loads: " + laid.error)
-		if laid.error.is_empty():
-			LayoutPipeline.commit(laid)
-			var real := RoomDossier.Sources.new()
-			real.catalogue = laid.catalogue
-			real.overlay = laid.overlay
-			var picked: String = ""
-			for id: String in laid.catalogue.rooms:
-				if not laid.layout.elevation_record(id).is_empty() and not str(laid.catalogue.rooms[id].get("server_id", "")).is_empty():
-					picked = id
-					break
-			var started: int = Time.get_ticks_usec()
-			var real_dossier: Dictionary = RoomDossier.build(real, picked)
-			print("real room %s built in %.1f ms" % [picked, (Time.get_ticks_usec() - started) / 1000.0])
-			check(not section_of(real_dossier, "Room").is_empty() and not row_of(real_dossier, "Height", "Origin").is_empty(),
-				"a real room's dossier has its Room section and its elevation's origin")
-	end_test(1 if failed else 0)
+func check_real_map(path: String) -> void:
+	var laid: BakedMapLoad.Loaded = open_baked_map(path)
+	if not laid.error.is_empty():
+		return
+	var sources := RoomDossier.Sources.new()
+	sources.catalogue = laid.catalogue
+	sources.overlay = laid.overlay
+	check_real_height(sources, laid.layout)
+	check_real_props(sources)
+
+func check_real_height(sources: RoomDossier.Sources, layout: MapLayout) -> void:
+	for id: String in sources.catalogue.rooms:
+		var elevation: Dictionary = layout.elevation_record(id)
+		if elevation.is_empty() or str(sources.catalogue.rooms[id].get("server_id", "")).is_empty():
+			continue
+		var started: int = Time.get_ticks_usec()
+		var dossier: Dictionary = RoomDossier.build(sources, id)
+		print("real room %s built in %.1f ms" % [id, (Time.get_ticks_usec() - started) / 1000.0])
+		var origin: Dictionary = row_of(dossier, "Height", "Origin")
+		check(not section_of(dossier, "Room").is_empty() and not origin.is_empty(),
+			"a real room's dossier has its Room section and its elevation's origin: %s" % id)
+		return
+	check(false, "the baked map has a room with a stable key and an elevation record")
+
+func check_real_props(sources: RoomDossier.Sources) -> void:
+	for id: String in sources.catalogue.rooms:
+		var items: Array[Dictionary] = sources.overlay.room_items(sources.catalogue, id)
+		if items.is_empty():
+			continue
+		var props: Dictionary = section_of(RoomDossier.build(sources, id), "Props")
+		check(bool(props.get("developer", false)), "a real room with props has a Developer Props section: %s" % id)
+		var rows: Array = props.get("rows", [])
+		for item: Dictionary in items:
+			var prop_name: String = str(item["prop"])
+			var origin: String = str(item["origin"])
+			check(rows.any(func(row: Dictionary) -> bool: return row["label"] == prop_name and row["source"] == origin),
+				"the real room %s lists %s with origin %s" % [id, prop_name, origin])
+		return
+	check(false, "the baked map has a room with props")

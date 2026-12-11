@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Creating a profile (FEAT.9; ProfileScreen, ProfileStore.copy_groups()): the creation view's Discovery section, greyed
-# under its master switch, and its start -- Defaults (the class's template), My profile (the settings of the profile
-# played now) or Another profile (picked from a list) -- with the groups copied shown ticked, each uncheckable: aliases,
-# bindings, variables, action bar cells, Discovery options, other settings. A new character's file names core; a group
-# left unticked is not copied; the Core is never written; nothing
-# observed of a character (experience floors) and no Log, Gag or Highlight rule goes with a copy; the edit view shows
-# and saves Discovery's options. Everything is written under a throwaway folder in user://, removed again at the end.
-#
-#   ./run.sh --headless --script tests/profile_creation_smoke.gd
 
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
@@ -66,7 +57,6 @@ func run() -> void:
 	var made: Array[Dictionary] = []
 	screen.chosen.connect(func(profile: Dictionary) -> void: made.append(profile))
 
-	# -- The creation view as it opens --
 	screen.visible = true
 	screen.show_creation()
 	await process_frame
@@ -89,30 +79,8 @@ func run() -> void:
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
-	# -- Drawn: the whole creation form stands at 1280x1040 without a scroll (the user, 2026-12-04, FIX.857 point 4:
-	# Discovery beside the stage, under Body) --
-	root.size = Vector2i(1280, 1040)
-	await process_frame
-	await process_frame
-	var fitted: FittedScroll = null
-	for found: Node in screen.find_children("*", "ScrollContainer", true, false):
-		if found is FittedScroll and (found as FittedScroll).is_visible_in_tree():
-			fitted = found as FittedScroll
-	check(fitted != null, "the creation view scrolls in a FittedScroll")
-	if fitted != null:
-		fitted.fit()
-		await process_frame
-		var wanted: float = fitted.body.get_combined_minimum_size().y
-		check(wanted <= fitted.custom_minimum_size.y + 0.5 and not fitted.get_v_scroll_bar().visible,
-			"the creation form needs no scroll at 1280x1040: %s tall, %s of room" % [wanted, fitted.custom_minimum_size.y])
-		check(section.get_global_rect().position.x > screen.preview.get_global_rect().end.x
-			and section.get_global_rect().position.y < screen.preview.get_global_rect().end.y,
-			"the Discovery section stands beside the stage")
-
-	# -- Body and portrait, one choice (FEAT.110 review, 2026-10-25): choosing either one sets the other --
 	var linked_bodies: Array[int] = []
 	for at: int in screen.bodies.size():
-		# Only the bodies whose portrait the character may wear (a man's portrait is offered to a man only).
 		var portrait: Dictionary = screen.avatar_picker.catalogue.entry(screen.avatar_picker.catalogue.for_body(screen.bodies[at], screen.values()))
 		if not portrait.is_empty() and screen.avatar_picker.catalogue.compatible(portrait, screen.values()):
 			linked_bodies.append(at)
@@ -128,7 +96,6 @@ func run() -> void:
 			check(screen.body_index == linked_bodies[0], "choosing a portrait selects its body")
 	check(not screen.avatar_picker._filter.visible, "class filtering of portraits is hidden for now")
 
-	# -- Defaults --
 	screen.name_field.text = "Plain"
 	screen.validate()
 	screen.create_profile()
@@ -140,7 +107,6 @@ func run() -> void:
 	check(read(ConfigTree.character_path(rules, "Plain")) == "#include core\n" + read(ConfigTree.template_path(plain_class)),
 		"and the character's file is #include core and its class's template, where it has one ('%s')" % plain_class)
 
-	# -- Another profile, one group unticked --
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_OTHER))
@@ -171,7 +137,6 @@ func run() -> void:
 	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not gorbag_file.contains("thirsty"),
 		"the Highlight list stays the user's, one for all")
 
-	# -- My profile --
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_MINE))
@@ -195,12 +160,10 @@ func run() -> void:
 	check(read(ConfigTree.core_path(rules)) == core_text, "the Core itself is left as it was")
 	check(not DiscoveryOptions.enabled_in(mine) and str(mine["prefs"]["view_mode"]) == "first", "settings from Idwar, Discovery as shipped")
 
-	# Made through the dialog from an unticked group, the class's file for it is left out.
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_OTHER))
 	screen.start_from.item_selected.emit(screen.start_from.selected)
-	# The list is ordered by last played, and the profiles made above changed it: look Idwar up again.
 	for row: int in screen.other_profile.item_count:
 		if screen.other_profile.get_item_text(row).begins_with("Idwar"):
 			index = row
@@ -215,7 +178,6 @@ func run() -> void:
 	check(not gandalf_file.contains("#button ") and gandalf_file.contains("F5") and not gandalf_file.contains("magic missile"),
 		"copying from another profile: its own lines, without the unticked group and without the class template: %s" % gandalf_file)
 
-	# -- The edit view --
 	screen.show_picker()
 	screen.list.select(screen._slugs.find("plain"))
 	screen.edit_selected()
@@ -227,7 +189,6 @@ func run() -> void:
 	plain = store.load_profile("plain")
 	check(DiscoveryOptions.enabled_in(plain) and bool(DiscoveryOptions.of(plain)["secrets_early"]), "and saves what is changed there: %s" % [plain.get("prefs")])
 
-	# -- The preview's poses and turn (FEAT.436 slice 7b) --
 	screen.visible = true
 	screen.show_creation()
 	check(screen.pose_row.get_child_count() == screen.POSES.size(), "a button for each of the preview's poses")

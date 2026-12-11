@@ -3971,7 +3971,7 @@
   },
   {
    "id": "lying_thing.height",
-   "sees": "how high a thing lying on a room's floor stands (the heap and herb patch of what MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
+   "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/ground_field.gd:stand_y",
    "record": "",
@@ -3992,10 +3992,19 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.829 (the heap read ShapedRooms.surface_at(), shaped rooms only)"
+    },
+    {
+     "pattern": "DrawnGround\\.in_room\\(",
+     "paths": [
+      "src/runtime/features/container_view.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.829 (containers now use the same world-space field as figures)"
     }
    ],
    "guards": [],
-   "drawn_check": "tests/ground_items_ground_smoke.gd (the markers' base against the TerrainSurface triangles and the land under them)",
+   "drawn_check": "tests/lying_items_footing_smoke.gd (loot and container mesh bottoms against a drawn floor before and after a rebuild); tests/ground_items_ground_smoke.gd (marker bases against the map's ground)",
    "ticket": "FIX.829",
    "state": "settled"
   },
@@ -4823,6 +4832,38 @@
    ],
    "drawn_check": "tests/time_gutter_smoke.gd: the gutter's drawn rows, each its own line's time at its line's height, top to bottom, at the label's foot whether full or short; the label's text never carries a time",
    "ticket": "FEAT.485",
+   "state": "settled"
+  },
+  {
+   "id": "console.dialog_reply",
+   "sees": "a figure's Examine from its menu or card is a window request. MMapper keeps the reply out of its Transcript and Log streams and returns it by request ID to the details dialog. Ordinary player input, including a typed Examine of the same figure, uses the public terminal stream",
+   "stage": "runtime view",
+   "owner": "src/runtime/session/quiet_read.gd:ask",
+   "record": "MMapper.Input.Quiet and MMapper.Input.Reply",
+   "readers": [
+    "src/runtime/hud/examine_popup.gd",
+    "src/runtime/hud/thing_card.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.send_(typed_)?examine\\(",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/session_controller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1064 reserves the ordinary Examine sender for typed input; the figure card and menu use QuietRead"
+    }
+   ],
+   "guards": [
+    "tests/dialog_transcript_smoke.gd",
+    "tests/examine_popup_smoke.gd"
+   ],
+   "drawn_check": "tests/dialog_transcript_smoke.gd (the figure's menu and card each send a quiet Examine; the reply fills the dialog, ambient output stays in the Transcript and Log, and a typed Examine stays public)",
+   "ticket": "FIX.1064",
    "state": "settled"
   },
   {
@@ -5790,7 +5831,7 @@
   },
   {
    "id": "frame.stream_slice",
-   "sees": "how much of a frame the streaming of the world may take (rooms, plans laid, wakes, the reach, the surround, stand-ins, kit swaps, the land's tiles, cover, exit lines, the distant map): one slice a frame shared by all of them, the preset's target held time less the base held time of the frames before, between a floor and a cap; slow frames shrink it so the work spreads over more frames (ADR 0313)",
+   "sees": "how much of a frame the streaming of the world may take (rooms, plans laid, wakes, the reach, the surround, stand-ins, kit swaps, the land's tiles, cover, exit lines, the distant map): one slice a frame shared by all of them, the preset's target held time less the base held time of the frames before, between a floor and a cap; slow frames shrink it so the work spreads over more frames (ADR 0313); while the body stands still (no step for ReachPreload's walk time and the camera still: ReachPreload.standing_still(), the one answer, passed by the window to FrameBudget.begin_frame()) the slice is the cap, so the view fills about three times faster on a slow machine, and the frame returns to its own length once the work runs out (ADR 0325)",
    "stage": "game runtime",
    "owner": "src/runtime/core/frame_budget.gd:stream_slice",
    "record": "user://logs/frames.jsonl (cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
@@ -5800,7 +5841,8 @@
     "src/runtime/world/world_terrain.gd:ring0_cut_frame",
     "src/runtime/world/cover_clutter.gd:process_frame_work",
     "src/runtime/world/exit_lines.gd:process_frame_work",
-    "src/runtime/render/draw_reach.gd:stream_target_usec"
+    "src/runtime/render/draw_reach.gd:stream_target_usec",
+    "src/runtime/world/reach_preload.gd:standing_still"
    ],
    "mirrors": [],
    "forbid": [
@@ -5818,8 +5860,27 @@
     "tests/frame_budget_smoke.gd",
     "tests/reach_preload_smoke.gd"
    ],
-   "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice)",
+   "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice; standing still the slice is the cap, walking again the paced one)",
    "ticket": "PERF.88",
+   "state": "settled"
+  },
+  {
+   "id": "kit.read_order",
+   "sees": "in which order the model files the window will draw are read in (threaded, KitLoad): the files of the rooms about to be built (the window's pending rooms, nearest first, and the reach ahead) before the sweep of the whole kit; on an arrival (the start, a relocation: a new room while not walking) the files of the body's room and the ring beside it go to the very front, asked in the same frame, so their props are built with the real models instead of stand-ins that later rebuild the room (ADR 0325)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/kit_warmer.gd:poll",
+   "record": "KitWarmer.counters() (requested, queued, flight); KitLoad.counts() stand_ins",
+   "readers": [
+    "src/runtime/world/map_window.gd:refresh",
+    "src/runtime/world/map_window.gd:warm_ahead"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_warmer_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_warmer_smoke.gd rooms_before_the_kit() (a room's file is asked before the kit's sweep, a swept file a room wants moves up, at most IN_FLIGHT_MOST in flight)",
+   "ticket": "PERF.95",
    "state": "settled"
   },
   {
@@ -8715,6 +8776,40 @@
    "state": "settled"
   },
   {
+   "id": "ui.window_fits",
+   "sees": "start and service window sections and actions fit the window down to the minimum logical layout size",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_place.gd:fit_content",
+   "record": "computed from the window's container minima and its current HUD region",
+   "readers": [
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/account_screen.gd",
+    "src/runtime/hud/shop_window.gd",
+    "src/runtime/hud/guild_window.gd",
+    "src/runtime/hud/trophies_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bFittedScroll\\b|fitted_scroll\\.gd",
+     "paths": [
+      "src/runtime/*",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.918 (the profile form's separate viewport subtraction and scroll wrapper)"
+    }
+   ],
+   "guards": [
+    "tests/start_service_window_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/start_service_window_fit_smoke.gd (visible sections and actions stay inside the open start and service windows at the minimum logical layout size)",
+   "ticket": "FIX.918",
+   "state": "settled"
+  },
+  {
    "id": "hud.startup_details_place",
    "sees": "where the start-up details stand: above every window, in the middle when nothing stands there, else at the right of the window in the middle",
    "stage": "game runtime",
@@ -9168,6 +9263,35 @@
    "state": "open"
   },
   {
+   "id": "inventory.shown_items",
+   "sees": "what the inventory window and its doll show worn, carried and in each container between MMapper's listings: a dragged move shown at once as pending, kept on MUME's reply, put back on a refusal or an unknown outcome; MUME's replies to typed commands applied at once",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/inventory_model.gd:confirm",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/hud/equipment_doll.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.apply_event\\(",
+     "paths": [
+      "src/runtime/hud/inventory.gd",
+      "src/runtime/hud/inventory_window.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1076 (with the bridge's confirmations the window skipped MUME's replies and waited for listings)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_sync (the doll's Hand cells and the carried list's cells after each wield, hold, remove, refusal and gift)",
+   "ticket": "FIX.1076",
+   "state": "settled"
+  },
+  {
    "id": "figure.saddle_seat",
    "sees": "a rider sitting its mount's saddle and going with it, step by step and turn by turn: one motion, the mount's, moves both",
    "stage": "6 game",
@@ -9220,11 +9344,11 @@
    "bake/cave_shell/checks.py",
    "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
-   "bake/land/hand.py",
    "bake/held_over_drops.py",
+   "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/planes/mouth_setin.py",
    "bake/land/story.py",
+   "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",

@@ -262,9 +262,6 @@ func setup_link() -> void:
 	# The user's Log rules are kept here and given again to a fresh MMapper (ADR 0170: MMapper saves nothing); a test keeps none.
 	important_log.rules_path = ImportantLog.RULES_FILE if ports.persist() else ""
 	important_log.listen(ports.session.link_now())
-	# The client's own commands (FIX.213): each says itself in the Log with its source, "· examining the
-	# hardened ranger (auto: collector)", "· inventory (auto: inventory window)". A look's reply is shown in the Log
-	# like a typed one (FEAT.125: no examine reply is kept out any more).
 	ports.ui.add_node(auto_commands)
 	auto_commands.write = console.write_log_note
 	sink.auto_commands = auto_commands
@@ -934,10 +931,9 @@ func run_line(text: String, echo: bool = true) -> void:
 	# A door he names himself (`open stonedoor d`) is the door row's to name from then on, this session.
 	if door_state() != null:
 		door_state().note_typed(text)
-	# His own `exa <someone here>`: its reply brings up the examine card (FEAT.33).
 	var examined: int = examine_popup.typed_figure(text) if examine_popup != null else -1
 	if examined >= 0:
-		examine_popup.send_examine(text, examined, func(line: String) -> bool: return sink.send(line, echo))
+		examine_popup.send_typed_examine(text, examined, func(line: String) -> bool: return sink.send(line, echo))
 		return
 	sink.send(text, echo)
 

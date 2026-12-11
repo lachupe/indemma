@@ -1,11 +1,15 @@
 ---
 id: "FIX.918"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "19e26ff0c8d7 2026-12-11"
+stage: "shots"
+branch: "fix/918-profile-fits"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.918 — Profile editor: sections still need scrolling on the user's Windows screen; the form must fit any window down to the minimum size
@@ -41,9 +45,27 @@ quick_gate; off-screen pictures of the profile editor at the minimum size, 1280x
 
 ## Handoff / resume
 
-Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: the game's minimum window size and the Windows logical size at common scalings; then the layout rule
-Blockers / unverified: the user's screen size and scaling
+Updated: 2026-12-11 CET
+
+Commit: pending on `fix/918-profile-fits`. Git could not create the worktree's index lock on the read-only filesystem.
+
+The profile form used a separate viewport calculation that reserved space for its centre lift and put the form in a
+scroller. Creation and edit now use columns beside an expanding figure preview, with the portrait picker under it
+and previous and next portrait controls. `WindowPlace.fit_content()` sizes scrollable data panes from measured
+content and the window's HUD region. Characters and Play offline no longer calculate their own list heights.
+The Shop's item description and repair receipts use the same fitting rule. ADR 0319 records the fit rule.
+
+Scrolling windows audited: Profiles (profile list and editor), Characters (list and MUME's info reply), Play offline
+(profile list), Shop (stock, Yours, and Mend and resize), Guild (practice list), and Trophies (trophy list). The editor
+and portrait chooser no longer scroll. Long data lists and replies scroll within their panes. Start, Login, and Inn
+have no scroller. The smoke also covers the On the ground list.
+
+The fast `start_service_window_fit_smoke` opens the windows at the `UiScale.DESIGN` minimum logical layout size. It
+checks each visible section inside its window and checks both profile forms at 1280 × 720 and 1536 × 864.
+
+Validation: the facts registry, generated facts table and smoke tier, and Python contracts.
+
+Next action: commit with `Fixes: FIX.918` and `Co-Authored-By: Codex <noreply@openai.com>` as the last two lines,
+then run the smoke, the existing profile and window smokes, and the gate on the test machine.
+
+Unverified: Godot layout, the gate, off-screen pictures, and the user's actual Windows resolution and scaling.
