@@ -115,3 +115,13 @@ static func rock_floors(overlay: MapOverlay) -> Dictionary:
 		if entry is Dictionary and str((entry as Dictionary).get("masonry", "")) == ComplexRule.NATURAL:
 			result[str(id)] = true
 	return result
+
+static func laid_floors(overlay: MapOverlay) -> Dictionary:
+	var result: Dictionary = {}
+	var rooms: Dictionary = overlay.data.get("rooms", {})
+	for id: Variant in rooms:
+		var entry: Variant = rooms[id]
+		var materials: Variant = (entry as Dictionary).get("materials") if entry is Dictionary else null
+		if materials is Dictionary and not str((materials as Dictionary).get("floor_look", "")).is_empty():
+			result[str(id)] = true
+	return result

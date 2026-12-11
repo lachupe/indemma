@@ -102,6 +102,18 @@ func run() -> void:
 		check(not PlaceFloor.natural_terrain(houses, id).is_empty(), "a house space with no built room keeps %s natural" % id)
 	check(not PlaceFloor.natural_terrain(houses, "90").is_empty() and PlaceFloor.natural_terrain(houses, "91").is_empty(),
 		"a cave's space keeps the room by room rule: the passage natural, the chamber built")
+	var looks := MapOverlay.new()
+	looks.set_room_entry("90", {"materials": {"floor_look": "temple"}})
+	looks.set_room_entry("91", {"materials": {"roof": "stone"}})
+	houses.laid_floors = RoomLook.laid_floors(looks)
+	check(houses.laid_floors.has("90") and not houses.laid_floors.has("91"), "RoomLook.laid_floors(): the rooms whose materials name a floor look: %s" % [houses.laid_floors.keys()])
+	check(PlaceFloor.natural_terrain(houses, "90").is_empty() and PlaceFloor.terrain_of(houses, "90") == "INDOORS",
+		"a room whose materials name a floor look stands on that laid floor, never the land, in any space: %s" % PlaceFloor.terrain_of(houses, "90"))
+	houses.laid_floors = {}
+	for name: String in CultureFloors.NAMED:
+		for culture: String in ["", "mannish", "numenorean", "dwarven", "elven"]:
+			check(CultureFloors.look_of(culture, name) != 0 and CultureFloors.look_of(culture, name) == CultureFloors.look_of("", name),
+				"the named floor look %s draws for a room of any people (%s)" % [name, culture])
 	var hall := MapCatalogue.new()
 	hall.index_room(room("40", "CITY", "Great Cavern", [0, 0, 0], {"east": "41"}))
 	hall.index_room(room("41", "CITY", "A Paved Street", [1, 0, 0], {"west": "40"}))

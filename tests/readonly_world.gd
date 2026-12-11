@@ -61,7 +61,7 @@ static func _hold(result: LayoutPipeline.LayoutResult, key: Array) -> void:
 	if not result.catalogue.rooms.is_read_only():
 		_read_only(result.catalogue.rooms)
 	for table: Dictionary in [result.catalogue.cells, result.catalogue.server_ids, result.catalogue.open_skies,
-			result.catalogue.house_floors, result.catalogue.rock_floors, result.overlay.data]:
+			result.catalogue.house_floors, result.catalogue.rock_floors, result.catalogue.laid_floors, result.overlay.data]:
 		table.make_read_only()
 	for group: Variant in result.overlay.data.values():
 		if group is Dictionary or group is Array:
