@@ -216,6 +216,19 @@ class Record(Fixture):
         self.assertEqual(self.names(record), ["uses.py"])
         self.assertIn(self.pkg + "/tables.py", held)
 
+    def test_a_close_kept_from_before_an_import_sees_the_new_module(self):
+        write(self.path("lazy"), "def rate():\n    from . import later\n    return later.TABLE['up']\n")
+        write(self.path("later"), "TABLE = {'up': 1.0}\n")
+        __import__(self.pkg + ".lazy", fromlist=["rate"])
+        first = code_ran.close([self.path("lazy")], self.root)
+        self.assertEqual(first, set(code_ran._close([self.path("lazy")], self.root)))
+        self.assertNotIn(self.path("later"), first)
+        del sys.modules[self.pkg + ".surface"]
+        __import__(self.pkg + ".later")
+        again = code_ran.close([self.path("lazy")], self.root)
+        self.assertEqual(again, set(code_ran._close([self.path("lazy")], self.root)))
+        self.assertIn(self.path("later"), again)
+
     def test_a_kernel_is_code_by_its_source(self):
         source = os.path.join(self.root, "kernel.c")
         write(source, "int one(void) { return 1; }\n")
