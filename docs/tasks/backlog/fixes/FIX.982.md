@@ -6,6 +6,9 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/982-codex"
+stage_note: "Python tests passed. Worktree index is read-only and warm-bake verification is pending."
 ---
 
 # FIX.982 — The story cache never keeps shifts: every pass forks its window workers and a fork is marked unseen
@@ -38,9 +41,15 @@ A rule test in tests/ for the fork case; the step-5 log of the second of two ide
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: decide how a forked window worker's code reaches the record (record in the child and merge, or key the windows' code)
-Blockers / unverified: none
+Updated: 2026-12-11
+Commit: none. Git could not lock the read-only worktree index. The changes are in `fix/982-codex`.
+Implemented: the per-step branch already joined worker files through `bake/shared/code_ran.py` and had lost the unseen check. The
+shared recorder now restarts monitoring in the child and reports Python files outside its recorded roots and keyed runtime through the
+same spool. The story cache refuses those results and the nested window record yields no reusable code set. The story key includes
+Pillow's version and the active Python import hooks' file hashes alongside the Python and NumPy versions.
+Validation: `tests.test_story_cache`, `tests.test_code_ran`, `tests.test_solve_regions`, and `tests.test_bake_folders` passed one file at
+a time (74 tests). The story tests exercise the fork pool, replay without a pass, invalidation after editing worker code, and refusal
+when a child imports an out-of-root module or runs an out-of-root function previously called by the parent.
+Next action: commit from a writable worktree index and check that the second identical bake skips both trial passes.
+Blockers / unverified: the index is read-only. The ticket stage was saved locally, but the read-only status store refused its event.
+No bake or Godot gate ran under this brief.

@@ -4,11 +4,11 @@
         ...
         code_ran.code()                     {file name: sum}: this process's files since the step began, its forked workers' too
 
-A record is the files whose function started or resumed while it ran (sys.monitoring PY_START and PY_RESUME, each code location once per
-restart), and the files of the functions on the stack when it began. A module's or a
-class's body is import time, not running, and is skipped: the values it made are the import rule's job (close(): a module whose value
-a recorded file reads counts too, closed in the process that ran the code). A forked worker inherits the monitoring: the files it
-starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set holds only the code that made its own pieces).
+A record holds the files of functions that start or resume while it runs (sys.monitoring PY_START and PY_RESUME, each code location
+once per restart), and the files on the stack when it begins. The import rule (close()) adds modules whose values those files read.
+A forked worker inherits the monitoring and appends its file paths to the same spool. With worker_runtime set, the record also
+takes module bodies in workers and refuses a code key for worker files beyond the recorded roots and versioned runtime.
+Records nest. A step record is a boundary for the step records outside it.
 native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
 the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the
 record: a file edited while the record ran is held as CHANGED, which no later sum equals."""
@@ -21,6 +21,7 @@ import inspect
 import json
 import os
 import sys
+import sysconfig
 import tempfile
 import types
 
@@ -29,6 +30,7 @@ PROJECT = os.path.dirname(os.path.dirname(HERE))
 ROOTS = (os.path.join(PROJECT, "tools"), PROJECT)
 OPTIMIZED = inspect.CO_OPTIMIZED
 CHANGED = "changed while it ran"
+_STDLIB = tuple(os.path.realpath(sysconfig.get_path(name)) + os.sep for name in ("stdlib", "platstdlib"))
 
 
 def roots(root):
@@ -46,6 +48,16 @@ def path_of(name, root=ROOTS):
         if os.path.exists(os.path.join(base, name)):
             return os.path.join(base, name)
     return os.path.join(roots(root)[0], name)
+
+
+def import_hook_files():
+    files = []
+    for hook in (*sys.meta_path, *sys.path_hooks):
+        source = hook if inspect.isroutine(hook) or isinstance(hook, type) else type(hook)
+        path = getattr(sys.modules.get(getattr(source, "__module__", None)), "__file__", None)
+        if path and os.path.isfile(path):
+            files.append(os.path.realpath(path))
+    return tuple(files)
 
 
 _STACK = []
@@ -101,13 +113,17 @@ def _held(run, use, pid):
 def _started(code, offset):
     monitoring = sys.monitoring
     path = code.co_filename
-    if not code.co_flags & OPTIMIZED or path.startswith("<"):
+    function = code.co_flags & OPTIMIZED
+    if path.startswith("<") or not (function or code.co_name == "<module>"):
         return monitoring.DISABLE
     pid = os.getpid()
     for run in receivers():
-        use = _under(run, path)
-        if use is not None:
-            _held(run, use, pid)
+        if run.worker_runtime is not None and pid != run.owner:
+            run._worker_file(path, pid)
+        elif function:
+            use = _under(run, path)
+            if use is not None:
+                _held(run, use, pid)
     return monitoring.DISABLE
 
 
@@ -137,11 +153,23 @@ def _release_tool():
         _TOOL.clear()
 
 
+def _after_fork():
+    watched = [run for run in receivers() if run.worker_runtime is not None]
+    if watched:
+        sys.monitoring.restart_events()
+        for run in watched:
+            run._take_stack(sys._getframe(1))
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_after_fork)
+
+
 class Run:
     """One record: `files` (absolute paths) the code of this process ran since it began (in a forked worker: its parent's at the fork too),
     `stamps` each file's (mtime, size) when it joined."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, worker_runtime=None):
         self.name = name
         self.boundary = boundary
         self.root = tuple(os.path.realpath(base) for base in roots(root))
@@ -154,6 +182,9 @@ class Run:
         self.owner = os.getpid()
         self.closing = None
         self.summed = None
+        self.worker_runtime = worker_runtime
+        self.worker_files = set()
+        self.unseen = set()
 
     def __enter__(self):
         if self.spooled:
@@ -169,11 +200,30 @@ class Run:
         pid = os.getpid()
         while frame is not None:
             code = frame.f_code
-            if code.co_flags & OPTIMIZED and not code.co_filename.startswith("<"):
-                use = _under(self, code.co_filename)
-                if use is not None:
-                    _held(self, use, pid)
+            path = code.co_filename
+            if not path.startswith("<"):
+                if self.worker_runtime is not None and pid != self.owner:
+                    self._worker_file(path, pid)
+                elif code.co_flags & OPTIMIZED:
+                    use = _under(self, path)
+                    if use is not None:
+                        _held(self, use, pid)
             frame = frame.f_back
+
+    def _worker_file(self, path, pid):
+        if path in self.worker_files:
+            return
+        self.worker_files.add(path)
+        path = os.path.realpath(path)
+        directories, files = self.worker_runtime
+        if path.startswith(self.under):
+            _held(self, path, pid)
+        elif path not in files and not path.startswith(directories) and not any(
+            path.startswith(base) and path[len(base):].split(os.sep, 1)[0].removesuffix(".py") in sys.stdlib_module_names
+            for base in _STDLIB
+        ):
+            self.unseen.add(path)
+            _spool(self.spool, "!" + path)
 
     def __exit__(self, *exc):
         if self in _STACK:
@@ -182,7 +232,7 @@ class Run:
             sys.monitoring.restart_events()
         else:
             _release_tool()
-        if self.spool is not None:
+        if self.spool is not None and os.getpid() == self.owner:
             self._join_spool()
             os.remove(self.spool)
             self.spool = None
@@ -196,7 +246,9 @@ class Run:
             finally:
                 os.close(handle)
             for line in data.decode().splitlines():
-                if line and line not in self.files:
+                if line.startswith("!"):
+                    self.unseen.add(line[1:])
+                elif line and line not in self.files:
                     self.files.add(line)
                     self.stamps.setdefault(line, _stamp(line))
 
@@ -227,6 +279,8 @@ class Run:
 
     def code(self):
         closed = self.hand_up()
+        if self.unseen:
+            return {}
         if self.summed is None or self.summed[0] != len(closed):
             held = sums(closed, self.root)
             for path in closed:
@@ -239,12 +293,13 @@ class Run:
 def step(name, root=ROOTS):
     """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
     the step records outside it."""
-    return Run(name, root, boundary=True)
+    runtime = next((run.worker_runtime for run in reversed(_STACK) if run.worker_runtime is not None), None)
+    return Run(name, root, boundary=True, worker_runtime=runtime)
 
 
-def span(name, root=ROOTS):
-    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it."""
-    return Run(name, root)
+def span(name, root=ROOTS, *, worker_runtime=None):
+    """Record all nested work. With keyed worker_runtime (directory prefixes, files), also report forked workers' unkeyed code."""
+    return Run(name, root, worker_runtime=worker_runtime)
 
 
 def current():

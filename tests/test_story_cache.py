@@ -5,6 +5,7 @@ docstring, or of where the output goes keeps the key; a value a recorded module 
 # reads: world
 # guards: tools/world_bake.py
 import argparse
+import functools
 import importlib
 import os
 import sys
@@ -91,7 +92,7 @@ class Record(Fixture):
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
-        self.assertEqual(mine, ["steps.py", "story.py", "tables.py"])   # TABLE is a value: its module counts; surface's code never ran
+        self.assertEqual(mine, ["steps.py", "story.py", "tables.py"])
 
     def test_a_second_record_in_the_process_sees_the_files_again(self):
         self.record()
@@ -238,6 +239,17 @@ class Passes(Fixture):
     """run_passes(): a miss runs the passes and keeps the last shifts; a hit runs none and hands the same bytes back; --story-check
     runs them and fails when the bytes differ."""
 
+    def fork_and_wait(self, work):
+        child = os.fork()
+        if child == 0:
+            try:
+                work()
+            except BaseException:
+                os._exit(1)
+            os._exit(0)
+        _, status = os.waitpid(child, 0)
+        self.assertEqual(os.waitstatus_to_exitcode(status), 0)
+
     def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}', in_pass=lambda: None):
         import shutil
         calls = []
@@ -253,8 +265,8 @@ class Passes(Fixture):
         args = argparse.Namespace(**dict(vars(self.args), story_cache=folder, story_check=check))
         made, said = [], []
         try:
-            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project)):
-                path, code = story_cache.run_passes(args, ["--map", "m"], made, main, {}, said.append)
+            with unittest.mock.patch.object(story_cache, "base_parts", functools.partial(story_cache.base_parts, environ={}, project=self.project)):
+                path, code = story_cache.run_passes(args, ["--map", "m"], made, main, {}, said.append, root=(ROOT, self.root))
             with open(path, "rb") as handle:
                 return handle.read(), code, len(calls), said
         finally:
@@ -273,20 +285,56 @@ class Passes(Fixture):
             self.assertEqual(self.run_with(folder, check=True, shifts=b"{}")[1], 1)
 
     def test_a_pass_that_forks_a_worker_is_kept_and_its_replay_runs_no_pass(self):
-        surface = importlib.import_module(self.pkg + ".surface")
+        from bake.shared import piece_runner
+        write(self.path("window"), "def solve(x):\n    return x * 2\n")
 
-        def fork():
-            child = os.fork()
-            if child == 0:
-                try:
-                    surface.solve(1)
-                finally:
-                    os._exit(0)
-            os.waitpid(child, 0)
+        def solve(x):
+            return importlib.import_module(self.pkg + ".window").solve(x)
+
+        def work():
+            self.assertEqual(list(piece_runner.imap(solve, [1], workers=1, isolate=True)), [2])
 
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 0))
+            shifts, code, calls, said = self.run_with(folder, in_pass=work)
+            self.assertEqual((code, calls), (0, 2))
+            self.assertTrue(any("the shifts kept" in m for m in said), said)
+            self.assertEqual(self.run_with(folder, in_pass=work)[:3], (shifts, 0, 0))
+            with open(self.path("window"), "a") as handle:
+                handle.write("\nRATE = 3\n")
+            self.assertEqual(self.run_with(folder, in_pass=work)[1:3], (0, 2))
+
+    def test_a_pass_whose_worker_imports_unrecordable_code_is_never_kept(self):
+        with tempfile.TemporaryDirectory() as outside, tempfile.TemporaryDirectory() as folder:
+            module = self.pkg + "_external"
+            write(os.path.join(outside, module + ".py"), "SHIFT = 3\n")
+
+            def work():
+                with code_ran.step("window", (ROOT, self.root)) as window:
+                    self.fork_and_wait(lambda: importlib.import_module(module))
+                self.assertFalse(window.code())
+
+            with unittest.mock.patch.object(sys, "path", [outside, *sys.path]):
+                for _ in range(2):
+                    _, code, calls, said = self.run_with(folder, in_pass=work)
+                    self.assertEqual((code, calls), (0, 2))
+                    self.assertTrue(any(module in m and "nothing kept" in m for m in said), said)
+                    self.assertFalse(os.listdir(folder))
+
+    def test_a_worker_records_external_code_that_already_ran_in_the_parent(self):
+        with tempfile.TemporaryDirectory() as outside, tempfile.TemporaryDirectory() as folder:
+            name = self.pkg + "_inherited"
+            write(os.path.join(outside, name + ".py"), "def shift():\n    return 3\n")
+            with unittest.mock.patch.object(sys, "path", [outside, *sys.path]):
+                module = importlib.import_module(name)
+
+            def work():
+                module.shift()
+                self.fork_and_wait(module.shift)
+
+            _, code, calls, said = self.run_with(folder, in_pass=work)
+            self.assertEqual((code, calls), (0, 2))
+            self.assertTrue(any(name in m and "nothing kept" in m for m in said), said)
+            self.assertFalse(os.listdir(folder))
 
 
 if __name__ == "__main__":

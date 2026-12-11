@@ -12,14 +12,16 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
 - `value inputs`: the sums (bake/bake_inputs.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
   the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
   files count through the recorded reads kept beside the entry (below);
-- `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
+- `value knobs`: manifest.knobs() (the environment that can change what a bake makes), with Python, numpy and Pillow versions and
+  the active Python import hooks' file hashes in the key;
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
   import rule (code_ran.close()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
-its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store
+its forked workers' reads included (bake/shared/reads.py Recording's spool). The code record joins worker files under its roots and refuses
+to keep shifts if a worker runs Python code outside those roots and the versioned runtime. A height window read back from the store
 (bake/land/solve_regions.py) hands the record the files its solve ran (code_ran.saw()); a window read back from a piece that holds no such list is solved again."""
 from __future__ import annotations
 
@@ -27,6 +29,9 @@ import glob
 import json
 import os
 import pickle
+
+import numpy
+import PIL
 
 from bake.shared import code_ran
 
@@ -86,12 +91,14 @@ def input_sums(arguments, shifts_file=None, project=None):
     return sums
 
 
-def base_parts(args, arguments, environ=None, project=None):
+def base_parts(args, arguments, environ=None, project=None, *, import_hooks=None):
     """The key's parts but its code: the label, the versions, the arguments, the inputs and the knobs."""
     from bake.shared import manifest, surface_resume
+    hooks = code_ran.import_hook_files() if import_hooks is None else import_hooks
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
-              "knobs": manifest.knobs(environ)}
+              "knobs": manifest.knobs(environ), "pillow": PIL.__version__,
+              "import hooks": tuple(manifest.file_sha(path) for path in hooks)}
     return surface_resume.key_parts(LABEL, values)
 
 
@@ -154,7 +161,7 @@ def store(folder, base, recorded, shifts, root=ROOTS, made_reads=None):
     return key, len(files)
 
 
-def run_passes(args, kept, made, main, arguments, log):
+def run_passes(args, kept, made, main, arguments, log, *, root=ROOTS):
     """The N-1 story passes of world_bake.py --story-passes N (each `main` (world_bake.main()) in this process, `kept` its argv), or
     their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
     `arguments`: the input-naming arguments as the bake resolved them (world_bake.manifest_arguments()); `made`: the bake's scratch
@@ -162,8 +169,9 @@ def run_passes(args, kept, made, main, arguments, log):
     from bake.shared import paths as store_paths
     from bake.shared import surface_resume
     folder = cache_dir(args.story_cache)
-    base = base_parts(args, arguments) if folder else None
-    kept_key, found = lookup(folder, base) if folder else (None, None)
+    import_hooks = code_ran.import_hook_files()
+    base = base_parts(args, arguments, import_hooks=import_hooks) if folder else None
+    kept_key, found = lookup(folder, base, root) if folder else (None, None)
     if kept_key is not None and not args.story_check:
         made.append(store_paths.scratch_dir("bake-shifts-"))
         shifts_file = os.path.join(made[-1], "shifts.json")
@@ -176,7 +184,9 @@ def run_passes(args, kept, made, main, arguments, log):
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     from bake.shared import reads
     shifts_file = args.story_shifts
-    with code_ran.span("story") as record, reads.recording() as passes_read:
+    library_dirs = tuple(os.path.dirname(os.path.realpath(module.__file__)) + os.sep for module in (numpy, PIL))
+    worker_runtime = library_dirs, import_hooks
+    with code_ran.span("story", root, worker_runtime=worker_runtime) as record, reads.recording() as passes_read:
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")
@@ -191,7 +201,10 @@ def run_passes(args, kept, made, main, arguments, log):
         same = shifts == found
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
-    if folder:
-        key, count = store(folder, base, record.files, shifts, made_reads=reads.data_fingerprint(passes_read))
+    if folder and record.unseen:
+        names = ", ".join(sorted({os.path.basename(path) for path in record.unseen}))
+        log("  story cache: a worker ran unrecorded code (%s): nothing kept" % names)
+    elif folder:
+        key, count = store(folder, base, record.files, shifts, root, made_reads=reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0
