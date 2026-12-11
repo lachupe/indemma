@@ -46,6 +46,7 @@ func run() -> void:
 	fast_rooms_off() # its time budgets were set without fast rooms (test_support.fast_rooms_off())
 	InstanceSurround.threaded = false
 	check_builder()
+	check_nearest_land()
 	check_large()
 	check_schema()
 	InstanceSurround.threaded = true
@@ -208,6 +209,45 @@ func check_builder() -> void:
 			beside_wedge += 1
 	check(in_wedge == 0, "A room that looks out east leaves the wedge east of it open: %d faces of rock in it" % in_wedge)
 	check(beside_wedge > 0, "and the rock stands beside the wedge: %d faces" % beside_wedge)
+
+func check_nearest_land() -> void:
+	var ground: Array[Rect2] = []
+	for x: int in range(0, 320, 16):
+		for y: int in range(0, 160, 16):
+			ground.append(Rect2(Vector2(x, y), Vector2(16, 16)))
+	var feet: Array[Rect2] = []
+	for x: int in range(-16, 352, 16):
+		feet.append(Rect2(Vector2(x, -16), Vector2(16, 16)))
+	var rock := Rect2(Vector2(144, 400), Vector2(16, 16))
+	var holes: Array[Dictionary] = []
+	for rect: Rect2 in ground:
+		holes.append({"rect": rect, "floor": 0.0, "sky": SkyRule.OPEN})
+	for rect: Rect2 in feet:
+		holes.append({"rect": rect, "floor": 0.0, "sky": ""})
+	holes.append({"rect": rock, "floor": 0.0, "sky": SkyRule.UNDERGROUND})
+	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": [Color(0.4, 0.45, 0.3)], "green": 0.6}
+	var field := SurroundField.new(holes, look, 3)
+	var margin: float = InstanceSurround.BLEND + InstanceSurround.WANDER + 4.0
+	var asked: int = 0
+	var wrong: Array[String] = []
+	for y: int in range(-16 - int(InstanceSurround.MARGIN), 400 + int(InstanceSurround.MARGIN), 12):
+		for x: int in range(-int(InstanceSurround.MARGIN), 320 + int(InstanceSurround.MARGIN), 12):
+			var at := Vector2(x, y)
+			var near_ground: float = INF
+			for rect: Rect2 in ground:
+				near_ground = minf(near_ground, SurroundMesh.signed_distance(at, rect))
+			var near_rock: float = SurroundMesh.signed_distance(at, rock)
+			var near_foot: float = INF
+			for rect: Rect2 in feet:
+				near_foot = minf(near_foot, SurroundMesh.signed_distance(at, rect))
+			if near_ground <= 0.0 or near_rock <= 0.0 or near_foot <= 0.0 or absf(near_ground - near_rock) < margin:
+				continue
+			asked += 1
+			field.sample(at)
+			var wanted: float = 0.0 if near_ground < near_rock else 1.0
+			if absf(field.s_rockness - wanted) > 0.01 and wrong.size() < 6:
+				wrong.append("%s rock %.2f, wanted %.0f" % [at, field.s_rockness, wanted])
+	check(asked > 200 and wrong.is_empty(), "Past a footprint on a town's edge the land is the nearer of rock and ground, never rock for want of a ground hole near (FIX.1065): %d points, wrong at %s" % [asked, wrong])
 
 static func faces_over(faces: PackedVector3Array, rects: Array) -> int:
 	var over: int = 0
