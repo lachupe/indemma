@@ -46,6 +46,7 @@ var _props_step: Dictionary[int, int] = {}
 var pieces_run: int = 0
 var pieces_over: int = 0
 var cancelled: int = 0
+var spaces_built: int = 0
 
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
@@ -204,6 +205,14 @@ func _next_job(ahead: bool) -> Piecework:
 	return null
 
 func _piece(ahead: bool, window_only: bool) -> bool:
+	if not window.stepped_now() and body_whole():
+		var space: StringName = window.local_spaces.next_space()
+		if not space.is_empty():
+			var started: int = Time.get_ticks_usec()
+			window.local_spaces.build_next(space)
+			spaces_built += 1
+			_note_piece(str(space), RoomRung.SHELL, started)
+			return true
 	var job: Piecework = _next_job(ahead)
 	var props: MapRoomView = _props_view(window_only)
 	if job != null and (props == null or _job_ring(job) <= _ring(props)):
@@ -212,6 +221,12 @@ func _piece(ahead: bool, window_only: bool) -> bool:
 		return false
 	_props_of(props)
 	return true
+
+func body_whole() -> bool:
+	if _building.has(window.current) or window.pending.has(window.current):
+		return false
+	var body: MapRoomView = window.views.get(window.current)
+	return body == null or body.rung >= RoomRung.PROPS
 
 func _job_ring(job: Piecework) -> float:
 	var layout: MapLayout = window.catalogue.layout
