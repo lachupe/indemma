@@ -15,11 +15,12 @@ WHAT A RUNNING PACKAGE WAITS FOR (R7 of Fable's exits3 review, 2026-12-04: "runn
 by hand). Two waits, each from its one owner: its land.sh waiting for the landing queue (the last "waiting in the landing
 queue behind: X (since EPOCH)" of land.log with no "first in the landing queue" or "not free within" after it, and only
 when the newest attempt wrote land.log), and its own jobs waiting for Godot
-slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while `godot-slots/package` names this package; the ticket's
+slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while the package lock `godot-slots/package.live` is held and `godot-slots/package` names this package; the ticket's
 name holds the time it joined the line). Printed as "waiting in the landing queue behind X for N min" and "waiting for slots
 N min"; `--waits` prints them as `KIND SINCE MINUTES TEXT` lines for tools/wait_for.sh, which wakes the coordinator when one
 passes 5 minutes. GODOT_SLOT_DIR names another slots directory, as for godot_slot.sh.
 """
+import fcntl
 import json
 import os
 import re
@@ -88,12 +89,23 @@ def queue_wait(land_log):
     return since
 
 
+def live_package(slots):
+    try:
+        with open(os.path.join(slots, 'package.live')) as mark:
+            try:
+                fcntl.flock(mark, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return (read(os.path.join(slots, 'package')) or '').split()
+    except OSError:
+        pass
+    return None
+
+
 def slot_wait(name, slots):
-    """Since when the package's own oldest live waiter waits for a Godot slot (epoch seconds), else None."""
     if not slots:
         return None
-    mark = (read(os.path.join(slots, 'package')) or '').split()
-    if len(mark) < 3 or mark[2] != name or proc_start(mark[0]) != mark[1]:
+    mark = live_package(slots)
+    if not mark or len(mark) < 3 or mark[2] != name:
         return None
     oldest = None
     try:

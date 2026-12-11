@@ -152,6 +152,59 @@ class GodotSlot(unittest.TestCase):
         after = subprocess.run([HELPER, "--package-status"], env=self.env, capture_output=True, text=True)
         self.assertEqual(after.returncode, 1)
 
+    def package_marked(self, *command):
+        package = self.start("--package=pkg", *command)
+        deadline = time.time() + 10
+        while not (self.slots / "package").exists():
+            self.assertLess(time.time(), deadline, "the package never wrote its mark")
+            time.sleep(0.02)
+        return package
+
+    def status(self, *prefix, **env):
+        return subprocess.run([*prefix, HELPER, "--package-status"], env={**self.env, **env}, capture_output=True, text=True)
+
+    def test_a_reader_in_another_pid_namespace_sees_the_package_and_leaves_its_record(self):
+        if subprocess.run(["unshare", "-Urpf", "--mount-proc", "true"], capture_output=True).returncode:
+            self.skipTest("no user and pid namespaces here")
+        package = self.package_marked("sleep", "30")
+        record = (self.slots / "package").read_text()
+        inside = self.status("unshare", "-Urpf", "--mount-proc")
+        self.assertEqual(inside.returncode, 0, inside.stdout + inside.stderr)
+        self.assertIn("package pkg runs", inside.stdout)
+        self.assertEqual((self.slots / "package").read_text(), record)
+        host = self.status()
+        self.assertEqual(host.returncode, 0, host.stdout + host.stderr)
+        package.kill()
+
+    def test_a_record_naming_a_gone_pid_is_live_while_the_package_runs(self):
+        package = self.package_marked("sleep", "30")
+        (self.slots / "package").write_text("999999999 1 pkg\n")
+        status = self.status()
+        self.assertEqual(status.returncode, 0, status.stdout + status.stderr)
+        self.assertTrue((self.slots / "package").exists())
+        package.kill()
+
+    def test_what_a_package_leaves_running_does_not_keep_it_live(self):
+        package = self.package_marked("bash", "-c", "sleep 30 > /dev/null 2>&1 & sleep 0.5")
+        self.finish(package, within=10)
+        status = self.status()
+        self.assertEqual(status.returncode, 1, status.stdout)
+        waiter = self.start("--package-wait=5")
+        self.finish(waiter, within=10)
+        self.assertEqual(waiter.returncode, 0)
+
+    def test_a_second_package_waits_for_the_first_and_then_is_live(self):
+        first = self.package_marked("sleep", "1")
+        second = self.start("--package=next", "sleep", "30")
+        time.sleep(0.3)
+        self.assertIn("package pkg runs", self.status().stdout)
+        self.finish(first, within=10)
+        deadline = time.time() + 10
+        while "package next runs" not in self.status().stdout:
+            self.assertLess(time.time(), deadline, "the second package never went live")
+            time.sleep(0.05)
+        second.kill()
+
     def test_limit_is_machine_conf_two_when_unset_and_environment_cannot_raise_it(self):
         out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOTS": "8"}, capture_output=True, text=True)
         self.assertEqual(out.stdout.strip(), "2")
@@ -374,7 +427,7 @@ class GodotSlot(unittest.TestCase):
                     self.finish(run, within=10)
                     self.assertEqual(run.returncode, 0, run.stderr.read())
                     self.assertEqual(run.stdout.read().strip(), "started")
-                    for record in (package, busy_charge, free_charge):
+                    for record in (busy_charge, free_charge):
                         self.assertFalse(record.exists(), record.name)
                     self.assertEqual(self.waiting(), [])
 
