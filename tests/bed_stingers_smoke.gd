@@ -12,6 +12,7 @@ const SOUNDS: Dictionary = {
 	"bed.cave": {"files": ["beds/cave.ogg"], "fade_s": 4.0, "stingers": [DRIP, ROCK]},
 	"bed.mine": {"files": [], "fallback": "bed.cave"},
 	"bed.field": {"files": ["beds/field_day.ogg"], "fade_s": 4.0, "open_air": true},
+	"bed.shore": {"files": [], "fallback": "bed.field", "stingers": [ROCK]},
 	"pt.drip": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 14.0},
 	"pt.rock": {"files": ["points/rockfall_1.ogg", "points/rockfall_2.ogg"], "loop": false, "emitter": "calls",
 		"unit_size": 6.0, "max_distance": 36.0, "interval_s": [15.0, 50.0]},
@@ -84,6 +85,8 @@ func check_table() -> void:
 	var kept: Array[BedStingers.Stinger] = held.at(mine, 1.0)
 	check(mine == "bed.cave" and kept.size() == 1 and kept[0].sound == "pt.drip",
 		"a bed that plays its fallback's file plays its fallback's stingers")
+	check(BedStingers.owner(sounds, "bed.mine") == "bed.cave" and BedStingers.owner(sounds, "bed.shore") == "bed.shore"
+		and BedStingers.owner(sounds, "bed.nowhere").is_empty(), "a bed with rows of its own keeps them over its fallback's")
 	check(is_same(held.at(mine, 0.9), kept), "the rows are read again only when the bed or day and night change")
 	check(held.at(mine, 0.1).size() == 2, "nightfall reads them again")
 	check(held.at(BedPlayer.mix(sounds, "bed.field", 1.0, "", true).bed, 0.1).is_empty(), "the bed that plays with none brings none")

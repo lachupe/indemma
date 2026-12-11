@@ -87,7 +87,7 @@ func tick(delta: float) -> void:
 	var sky: WeatherState = readers.weather
 	var daylight: float = clock.daylight() if clock != null else 1.0
 	now = mix(sounds, chosen, daylight, sky.sky if sky != null else "", sky.exposed if sky != null else true)
-	now.stingers = stinging.at(now.bed, daylight)
+	now.stingers = stinging.at(BedStingers.owner(sounds, chosen), daylight)
 	bed.fade.want(now.bed)
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)
