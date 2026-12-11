@@ -295,8 +295,9 @@ def build(reads, draw, store=None, say=print):
     return far_packed.pack_step(LEVELS, drawn, store, say)
 
 
-def export(world, blobs, say=print):
-    parts = flf.write(None, LEVELS, blobs, write_bytes=world.write_bytes)
+def export(out_dir, blobs, say=print):
+    os.makedirs(out_dir, exist_ok=True)
+    parts = flf.write(out_dir, LEVELS, blobs)
     say("  far levels: %d tiles in %s" % (len(blobs), ", ".join("%s %.1f MB" % (p["file"], p["bytes"] / 1e6) for p in parts)))
 
 
@@ -313,7 +314,7 @@ def machine_refusal(todo=None):
 
 
 class Pieces:
-    def __init__(self, release, store, map_path=None):
+    def __init__(self, input_dir, store, map_path=None):
         from bake.land_inputs import land_inputs
         from bake.shared import paths
         from bake.shared.store import Store, store_path
@@ -321,7 +322,7 @@ class Pieces:
         with store.tx() as tx:
             state = room_rows.read(tx)
         self.rows = state[room_rows.SECTION]
-        self.land, images = land_inputs.from_pieces(release, store, map_path or paths.map_path())
+        self.land, images = land_inputs.from_pieces(input_dir, store, map_path or paths.map_path())
         box = self.land.box
         self.grids = {"land." + name: Grid(image, box.west, -box.north) for name, image in images.items()}
         self.files = {room_rows.OUT: room_rows.file_of(state), land_inputs.FILE: land_inputs.file_bytes(self.land, images)}
@@ -345,11 +346,11 @@ def picture_sums(project=PROJECT):
     return out
 
 
-def link_handed(release, jobs):
+def link_handed(input_dir, jobs):
     for name in sorted(FILE_READS):
-        os.symlink(os.path.join(os.path.abspath(release), name), os.path.join(jobs, name))
+        os.symlink(os.path.join(os.path.abspath(input_dir), name), os.path.join(jobs, name))
     for name in sorted(LOADED_UNDRAWN):
-        path = os.path.join(os.path.abspath(release), name)
+        path = os.path.join(os.path.abspath(input_dir), name)
         if os.path.exists(path):
             os.symlink(path, os.path.join(jobs, name))
 
@@ -368,14 +369,14 @@ def harness_tail(run_out, lines=25):
     return "\n".join(said) if said else "far levels: the harness left no log in %s" % run_out
 
 
-def godot_draw(release, inputs, say=print):
+def godot_draw(input_dir, inputs, say=print):
     def draw(window, todo):
         refusal = machine_refusal(len(todo))
         if refusal:
             raise SystemExit(refusal)
         from bake.shared import paths
-        with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
-            link_handed(release, jobs)
+        with tempfile.TemporaryDirectory(dir=paths.scratch()) as jobs:
+            link_handed(input_dir, jobs)
             for name, data in inputs.items():
                 with open(os.path.join(jobs, name), "wb") as handle:
                     handle.write(data)
@@ -525,18 +526,17 @@ def reads_of(handed, pieces, pictures):
                  Water(handed.water()), dict(handed.shared(), **pieces.shared(), **pictures))
 
 
-def run(release, store=None, map_path=None, say=print):
-    world = world_io.WorldFolder(release)
-    handed = Handed(world)
-    pieces = Pieces(release, store, map_path)
-    blobs = build(reads_of(handed, pieces, picture_sums()), godot_draw(release, pieces.files, say), store=store, say=say)
-    export(world, blobs, say)
-    world.flush()
+def run(input_dir, out_dir, store=None, map_path=None, say=print):
+    handed = Handed(world_io.WorldFolder(input_dir))
+    pieces = Pieces(input_dir, store, map_path)
+    blobs = build(reads_of(handed, pieces, picture_sums()), godot_draw(input_dir, pieces.files, say), store=store, say=say)
+    export(out_dir, blobs, say)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="python3 -m bake.far.far_levels RELEASE: draw the far levels of a release folder and write far_levels.<n>.bin")
-    parser.add_argument("release", nargs="?")
+    parser = argparse.ArgumentParser(description="python3 -m bake.far.far_levels --in=DIR --out=DIR: draw the far levels of the land in DIR and write far_levels.<n>.bin into the out folder")
+    parser.add_argument("--in", dest="input_dir", default=None)
+    parser.add_argument("--out", default=None)
     parser.add_argument("--map", default=None)
     parser.add_argument("--machine", action="store_true", help="draw nothing: exit 1 with one line where this machine draws no far tiles")
     args = parser.parse_args(argv)
@@ -545,9 +545,9 @@ def main(argv=None):
         if refusal:
             raise SystemExit(refusal)
         return
-    if not args.release:
-        parser.error("RELEASE is required")
-    run(args.release, map_path=args.map)
+    if not args.input_dir or not args.out:
+        parser.error("--in and --out are required")
+    run(args.input_dir, args.out, map_path=args.map)
 
 
 if __name__ == "__main__":

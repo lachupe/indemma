@@ -322,6 +322,25 @@ class Rules(unittest.TestCase):
         with self.assertRaises(KeyError):
             handed.named("paint.bin")
 
+    def test_the_recipe_declares_every_file_the_step_reads_and_writes(self):
+        from bake import recipe
+        code = recipe.RELEASE_STEPS["8f"]
+        read = {name for source, name in code.reads if source == "7"}
+        self.assertEqual(sorted((set(fl.FILE_READS) | set(fl.LOADED_UNDRAWN)) - read), [])
+        self.assertEqual(sorted(name for name in code.writes if isinstance(name, str)), [flf.PART_NAME % index for index in range(flf.PARTS)])
+
+    def test_the_parts_are_written_into_the_out_folder_alone(self):
+        blobs = {(0, 0, 0): b"x" * 64}
+        with tempfile.TemporaryDirectory() as folder:
+            out = os.path.join(folder, "out")
+            fl.export(out, blobs, lambda line: None)
+            self.assertEqual(sorted(os.listdir(out)), [flf.PART_NAME % index for index in range(flf.PARTS)])
+            self.assertEqual(os.listdir(folder), ["out"])
+
+    def test_the_step_takes_its_input_and_output_folders_by_name(self):
+        with self.assertRaises(SystemExit):
+            fl.main([])
+
     def test_every_part_is_a_declared_output(self):
         for index in range(flf.PARTS):
             self.assertEqual(manifest.OUTPUTS[flf.PART_NAME % index], ("world", True))
