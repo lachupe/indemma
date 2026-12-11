@@ -175,3 +175,22 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   19.1 / 30.9, 30.6 / 14.5 ms). Ground cost before (room.ground) 464 against room.attach 531 after, same order: this
   slice moves the ground to data, it does not make it cheaper yet. The win comes when the bake writes room_tiles.bin
   (session 5) and more families (sides, skirts, lids) move. Nodes per room unchanged (one TerrainSurface).
+
+### Slice 5 (2026-12-11): the room tiles bake step (branch perf/36-bake-step)
+- The ground's producer and its inputs live in src/shared: RoomFloor (src/shared/rooms/room_floor.gd, what
+  MapTerrain.lay_floor gathered), RoadLines, KnownWays (roads and side facts out of KnownExits), WayKnowledge (the
+  Discovery-off answers; DiscoveryPolicy extends it), ImportedPieces, BakedWorld (the game's baked-map read stages,
+  shared by BakedMapLoad and the step), and the moved BakedRooms, RoomAnchors, SpaceFloor, SeaRead, LandClasses,
+  FrameLandFile, RectCut, RoomGroundFacts, RoomSink, GroundProducer. The step reaches no src/runtime script.
+- The step: `python3 -m bake.room_tiles.step WORLD --map=MAP` (bake/room_tiles/, ADR 0314), release step 8t after 8x:
+  headless shards (produce.gd) read WORLD's baked map through BakedWorld and run RoomFloor/GroundProducer with
+  WayKnowledge for every drawn room; rooms.py packs room_tiles.bin. Manifest GODOT_CODE/STEP_CODE/OUTPUTS rows.
+- Freshness: each room's input stamp (sha256 of the producer's key and input) and the header's code stamp (sha256 of
+  each script in GroundProducer's reach); RoomTiles.sink_of() reads a room only while both match the game's own, else
+  the producer runs (a player's secret exits, unvisited arms, overlay edits, code edits).
+- Deleted: RoomBake, tools/bake_rooms.gd, RoomPlans.bake, MapTerrain.lay_floor and its water helpers,
+  KnownExits.roads/side_facts, the never-drawn ground|cliff key. Forbid in facts row room.static_geometry.
+- Trial (whole map, test machine): 11,261 rooms, 4.1 MB, 29 s; the game's boot reads all 11,261 from the store.
+  Tours before/after are within noise: the ground alone gains nothing a player feels (~0.3 ms a room).
+- Notes: storage perf/tiles-1210/SESSION5.md. Next: trees' placement to src/shared, P rows in the step, sides;
+  then TileStream and relocation.
