@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1433.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Handoff
+
+Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1433).

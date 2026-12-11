@@ -85,6 +85,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
+	catalogue.laid_floors = RoomLook.laid_floors(overlay)
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:
 		at = _begin("land")
@@ -168,6 +169,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
+	catalogue.laid_floors = RoomLook.laid_floors(overlay)
 	result.layout = MapLayout.new(catalogue)
 	GroundChoice.of(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges

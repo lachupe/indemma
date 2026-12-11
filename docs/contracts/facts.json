@@ -9381,6 +9381,54 @@
    "drawn_check": "tests/riding_eye_smoke.gd (the first-person camera's place every frame of a ride: at the rider's eyes, the horse's saddle never ahead of it)",
    "ticket": "FIX.1079",
    "state": "settled"
+  },
+  {
+   "id": "room.floor_laid",
+   "sees": "whether a room indoors stands on a laid floor or on the land (its natural terrain, a place's ground): a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
+   "stage": "1 layout (GDScript)",
+   "owner": "bake/rooms/place_floor.gd:natural_terrain",
+   "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground",
+   "readers": [
+    "bake/rooms/room_look.gd",
+    "bake/steps/bake_facts.gd",
+    "bake/ground/ground_choice.gd",
+    "bake/edges/edge_ways.gd",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/room_facts/floor.py",
+     "of": "bake/rooms/place_floor.gd",
+     "parity": "tests/test_laid_floors.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/place_floor_smoke.gd",
+    "tests/test_laid_floors.py"
+   ],
+   "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as)",
+   "ticket": "MAPEDIT.1436",
+   "state": "open"
+  },
+  {
+   "id": "floor.culture_look",
+   "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/culture_floors.gd:_row",
+   "record": "data/overlays/layout_hand.json rooms.*.materials.floor_look; data/overlays/readings_materials.json rooms.*.materials.floor_look",
+   "readers": [
+    "src/runtime/rooms/room_materials.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_culture_floors.py",
+    "tests/place_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (the ground material of a built room carries the culture floor look and its picture)",
+   "ticket": "MAPEDIT.1436",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

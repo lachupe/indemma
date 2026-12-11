@@ -122,3 +122,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1436.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Handoff
+
+Branch temple/job-d-small (2026-12-11): two causes, both fixed at the source, waiting for the coordinator's one bake.
+(1) 119746 baked as natural MOUNTAINS ground (PlaceFloor's name guess; its built-space rescue counts only house/tower/keep
+spaces, the instance is a cave space), so no laid floor took the hand's look: a room whose materials name a floor look now
+stands on that laid floor in any space (RoomLook.laid_floors, PlaceFloor.natural_terrain, its Python twin). (2) the hand's
+looks were keyed under "mannish" while 5620/5617/5616 bake "numenorean": a named look (temple, temple_panels, ruby, homes,
+shrine, market) now draws for any people (CultureFloors.NAMED). Notes: <storage>/temple-deep-1211/job-d-notes.md.
