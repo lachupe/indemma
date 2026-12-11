@@ -4,8 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 27, package 0, baking 0, shots 90, live 0, user 23 (238 in flight).
-Counts: fixing 98, gate 26, package 0, baking 0, shots 91, live 0, user 23 (238 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 91, live 0, user 23 (239 in flight).
 
 ## fixing (98) — a worker is on it
 
