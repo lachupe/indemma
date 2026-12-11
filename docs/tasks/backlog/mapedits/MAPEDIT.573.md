@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.573"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/me1115b@79d20237a
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Picture check 2026-12-11
+
+Room 12855, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.573/12855-play-east.png (one orbit view, laptop).
+
+Verdict: pass. Dunlending look: thatched round huts, palisade fences, cobbled yards and timber-walled corral; no stone walls.

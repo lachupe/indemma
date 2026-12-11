@@ -80,3 +80,11 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Picture check 2026-12-11
+
+Room 12855, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.573/12855-play-east.png (one orbit view, laptop).
+
+Verdict: retake. South gate not clearly shown in this east view; need a close view of the south palisade gate.
+
+Missing view: South gate not clearly shown in this east view; need a close view of the south palisade gate.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.764"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Picture check 2026-12-11
+
+Room 13228, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.764/13228-play-north.png (one orbit view, laptop).
+
+Verdict: pass. North palisade is a single line with a gate frame in the middle; no double palisade seen.

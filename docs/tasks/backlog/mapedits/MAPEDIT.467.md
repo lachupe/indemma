@@ -82,3 +82,11 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): he
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Picture check 2026-12-11
+
+Room 95760, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.467/95760-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Player marker not visible; bridge is opaque from above. Need a low side or under-bridge view to show the room is below the deck.
+
+Missing view: Player marker not visible; bridge is opaque from above. Need a low side or under-bridge view to show the room is below the deck.

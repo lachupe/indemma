@@ -102,3 +102,11 @@ Not staged (2026-11-30 rework): only a code change fixes it. The pale-green plat
 - Needs FIX.724 (way-out plate laid on every storey), filed 2026-11-30 by the laptop rework.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/misty-west-1129 gone (2026-12-01); back to the open pool.
+
+## Picture check 2026-12-11
+
+Room 13414, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.1287/13414-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Dark; one instance and placement beside room 1 and the 1d block cannot be judged. Need an overview of the block.
+
+Missing view: Dark; one instance and placement beside room 1 and the 1d block cannot be judged. Need an overview of the block.
