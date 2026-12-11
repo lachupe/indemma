@@ -1138,7 +1138,10 @@ def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof
 
 @code_ran.memo(1)
 def _frames_bytes():
-    return open(mouth_frames.TABLE, "rb").read() if os.path.exists(mouth_frames.TABLE) else b""
+    if not os.path.exists(mouth_frames.TABLE):
+        return b""
+    with open(mouth_frames.TABLE, "rb") as handle:
+        return handle.read()
 
 
 class _Laying:
