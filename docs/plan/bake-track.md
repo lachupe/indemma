@@ -115,7 +115,7 @@ Each owner removes what it left and marks the row. The census of 2026-12-11 (`<s
 | perf session | kept: tiles5 (= pkg28) until pkg28 lands; tiles6a until it merges into tiles-store; tilestore (active); storage/perf/tiles-1210 (PERF.36 evidence) until PERF.36 closes | held |
 | east-temple session | worktrees doorfix, temple, templefix, two worker worktrees, 7 branches; storage/m75 | removed 2026-12-11 |
 | east-temple session | kept: mume3d-hill (open temple batch), two running worker worktrees, mume3d-knowledge-temple (study), storage/temple-deep-1211 | held |
-| Coordinator | failed bake runs in storage/tmp/bake-failed; the rest of the census | open |
+| Coordinator | the failed bake runs kept in the storage scratch (bake-failed); the rest of the census | open |
 | Each other session | its rows of the census | open |
 
 Code and data to clean (Bake reshaping unless named): the five file caches (cave shell tasks, coarse bodies, side plan, story
