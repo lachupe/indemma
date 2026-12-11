@@ -1,21 +1,152 @@
 ---
 status: current
-checked: 2026-12-10
+checked: 2026-12-11
 ---
-# Bake and tooling track
+# The Bake track
 
-The user, 2026-12-10: "Take all bake tickets and place them in an extra track. Do not mix them with the rest of FIX'es, PERF
-or feature tickets. I mean, bugs are to be handled with the rest, but i talk about user facing bugs, not orga or process which we
-can work around."
+One document every session and worker on the bake reads: the goal, the rules, who owns what, where each step stands, what is
+cleaned up, and where a worker's part is. Held by the Bake reshaping session; each owner marks its own rows on the branch that
+makes them true.
 
-This track holds the open tickets no player notices directly: the bake pipeline and its speed, the store, landing, gates and
-tests, machines, process, docs and the registry. A bug a player can see stays with its group in [goals.md](goals.md) even when
-its fix lives in bake code; game performance (fps, load, memory) is a player matter too. Sorted on 2026-12-10 from titles
-(a Sonnet pass, checked by the coordinator; FIX.915, FEAT.519, FEAT.164 and FEAT.51 moved to the player side; FIX.799 stays with Walls and
-miniatures, FEAT.568 and FEAT.570 with the release track's Old GPUs row). A new ticket
-joins here when nothing in it is visible to a player.
+The user, 2026-12-11: "Ok, can we have a proper Bake track, with goals set and sort of main topics marked. Also with the current
+status collected. I want the sessions to come together and first of all clean their shit and slop up. Then I want to have a clear
+baking, where no sudden files show up, where the steps work. And the status of migrations and work is properly tracked. every
+worker knows the rules, the goal and where his part of work is."
 
-## Process, docs, registry (77)
+The user, 2026-12-10, on what belongs here: "Take all bake tickets and place them in an extra track. Do not mix them with the rest
+of FIX'es, PERF or feature tickets. I mean, bugs are to be handled with the rest, but i talk about user facing bugs, not orga or
+process which we can work around." A bug a player can see stays with its group in [goals.md](goals.md).
+
+## 1. The goal
+
+[ADR 0328](../adr/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md), the user's words:
+"inputs -> transformator -> output / transformators in python / intermediate steps fully in database, not as files, not as json
+files / all steps fully resumable / all steps support per-edit processing / only in the end we start exporting binary files, which
+are optimized to be inhested by the game. Either as a full file, or to be able to quickly search and load portions. / No jsons, not
+temporary outputs in json or bin / some steps are still godot, we are in the process of migrating. / all code responsible for one
+specific step is as independent as possible."
+
+## 2. Rules every worker gets
+
+1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.
+2. A step is single: its own release tag, its own row in `bake/folders.json`, its own record in `bake/step_run.py`, its own dirty set
+   ([ADR 0314](../adr/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md),
+   ADR 0324 (lands with pkg28)).
+3. A step writes pieces; one owner per piece kind; it never rewrites another step's output. Only the exporters at the end write files.
+4. A step still in Godot hands over only inside `paths.handover(step)` (made at its start, gone at its end). Godot writes no store.
+5. No second key scheme: no file cache with its own freshness rule, no input-file hash beside the step's record.
+6. Workers never bake ([ADR 0140](../adr/0140-one-builder-batched-bakes.md)). One branch per piece of work, finished whole, checked
+   inside (rule tests, fixture and scratch proofs); one gate and one bake at its end (the user, 2026-12-11: "Confirm internally, do
+   not split it into 20 bake and 15 test runs").
+7. Before a ported rule lands, its old copy is deleted in the same branch; a contract test or facts row forbids it coming back.
+8. After a landing, the owner removes its worktrees, branches and scratch, and marks its rows here.
+
+## 3. Owners and main topics
+
+| Topic | Owner session | Tickets | Branch | State |
+|---|---|---|---|---|
+| The store, step rules, code folders and code sets | Bake reshaping | PERF.91, PERF.79, ADR 0314/0324 | main; perf/pkg28-cold | PERF.91 landed; code sets in pkg28 |
+| Planes and faces speed | Bake reshaping | PERF.76, PERF.77 | perf/pkg28-cold | in pkg28 (bake failed verify: cause being found) |
+| Ways and layout to Python, way facts as pieces | Bake reshaping | FEAT.586 | feat/ways-store | in progress, one branch to the end |
+| Stages 1 and 2 into steps, file caches into the store | Bake reshaping | (to file) | — | after the ways and layout port |
+| Room tiles on the store (ground, trees, props) | perf session | PERF.36 (with PERF.89, PERF.13) | perf/36-tiles-store | in progress |
+| Cave shell file onto the RTL1 tables | Caves owner | (ticket being filed) | — | open |
+| Landing, packages, the store push | Coordinator | — | — | pkg28 running, pkg29 next |
+| Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |
+| Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
+| way_rules.gd and ground_ways.gd fixes in flight | Bug Fixes, laptop | FIX.1042, FIX.1024 | fix/1042-codex | land first; then only the ways port touches those files |
+
+## 4. Status, step by step (2026-12-11)
+
+Goal points: **P** Python · **D** intermediates in the store only · **R** resumable · **E** per edit · **X** binary export only at
+the end · **I** code independent. `+` holds, `~` partly, `-` not yet. First state from the review of 2026-12-11
+(`<storage>/bake-review-1211/REVIEW.md`).
+
+| Tag | Step | Owner | P | D | R | E | X | I | Work that closes it | State |
+|---|---|---|---|---|---|---|---|---|---|---|
+| begin | ingest | R | + | + | + | + | + | + | — | holds |
+| 1 | found pass 1 (Godot found tool) | R | - | - | - | - | - | + | ways and layout port (the found derive, F22) | in progress, feat/ways-store |
+| 1s | readings' sides | R | + | - | - | - | - | + | pieces instead of the committed JSON | open |
+| 2 | reading facts | R | + | ~ | + | + | - | + | stages read `fact` pieces, not `reading_facts.json` | open |
+| 2p | people | R | + | ~ | + | + | - | + | stages read `people` pieces, not `people.json` | open |
+| 3l | rooms layout (Godot) | R | - | ~ | ~ | - | - | + | ways and layout port; Godot hand-over home | in progress, feat/ways-store |
+| 3 | edges | R | + | ~ | + | + | - | + | stages read `edge` pieces, not `edges.json.gz` | open |
+| 3r | rooms | R | + | ~ | + | + | - | + | stages read `room_fact` pieces | open |
+| 4 | bake facts (Godot) | R | - | - | - | - | - | + | ways and layout port | in progress, feat/ways-store |
+| 5 | stage 1, land (`tools/world_bake.py`) | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split into steps | open |
+| 6e | edges on the land | R | ~ | + | + | ~ | - | + | reads land pieces, not stage 1's folder | open |
+| 6c | cave shell's rooms | R | + | - | ~ | - | - | + | a piece, not `shell_rooms.json` | open |
+| 6w, 6m | ledges and way records (Godot), put in place | R | - | - | - | - | - | ~ | ways and layout port; way facts as pieces, one export | in progress, feat/ways-store |
+| 7 | stage 2, world | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split; ledges in one pass | open |
+| 8s, 8r | ways seated | R | ~ | + | ~ | - | - | + | seat in Python (W8) | partly: seat pieces and the hand-over home on feat/ways-store |
+| 8 | found land, layout into the store (Godot) | R | - | ~ | ~ | ~ | + | + | ways and layout port | in progress, feat/ways-store |
+| 8o | ground owners | R | + | - | ~ | - | - | + | pieces, binary export | open |
+| 8i | land's inputs | R | + | + | + | + | + | + | — | holds |
+| 8x | layout export | R | + | + | + | ~ | + | + | — | holds |
+| 8f | far levels (Godot draws dirty tiles) | R | ~ | + | + | + | + | + | — | holds (Godot draws only) |
+| 8t | room tiles | P | - | - | - | - | ~ | + | pieces `room_tiles.*`, 8t/8tp, exporter at the end, RTL1 tables | in progress, perf/36-tiles-store |
+| 9 | manifest and binary twins | R | + | ~ | + | - | - | + | exporters from pieces, not twins of JSON | open |
+| 10 | verify | R | + | + | + | + | + | + | — | holds (a check) |
+
+
+### Work, in order
+
+| # | Work | Owner | Branch or ticket | State |
+|---|---|---|---|---|
+| 1 | Room tiles onto the store (8t, 8tp, export; trees, then props) | P | perf/36-tiles-store | in progress |
+| 2 | One hand-over home for Godot steps (`paths.handover`), ignored by the read recorder | R | feat/ways-store 8e4851ea6e | done on the branch |
+| 3 | Ways and layout to Python, way facts as per-room pieces, one export of the game's file | R | feat/ways-store | in progress |
+| 4 | Stages 1 and 2 read pieces, not the JSON exports | R | — | open |
+| 5 | File caches into the store (cave shell tasks, coarse bodies, side plan, story shifts, stamp and constraints) | R | — | open |
+| 6 | Stages 1 and 2 split into release steps; ledges in one pass | R | — | open |
+| 7 | File keep and resume file sums deleted; every game file exported from pieces | R | — | open |
+| — | Each step owns a code folder; a code set holds the code that ran and decides output (ADR 0314, 0324) | R | PERF.91 (main); perf/pkg28-cold | PERF.91 done; code sets in pkg28 |
+
+## 5. Cleanup first, per session
+
+Each owner removes what it left and marks the row. The census of 2026-12-11 (`<storage>/bake-review-1211/census-worktrees.tsv`):
+99 worktrees on the test machine, 47 merged and clean, 47 unmerged; `storage/tmp` 17 GB, 7.8 GB of it failed bake runs.
+
+| Owner | Leftovers | State |
+|---|---|---|
+| Bake reshaping | landed: worktrees perf91f, movednames, perf78, landtools, maintime, their branches, scratch perf78 | removed 2026-12-11 |
+| Bake reshaping | held for pkg28: worktrees pkg28, codesets, perf76, perf77, waysport; scratch perf76, perf77 | after pkg28 lands |
+| perf session | worktrees p95b, dimsync, p36own, libs-dim, tiles1, tiles2, tiles2b, tiles3, tiles4, tiles6b, tiles6c; scratch ghost-1211, ub-main-*, er-main-*, sc-p36 | removed 2026-12-11 |
+| perf session | kept: tiles5 (= pkg28) until pkg28 lands; tiles6a until it merges into tiles-store; tilestore (active); storage/perf/tiles-1210 (PERF.36 evidence) until PERF.36 closes | held |
+| east-temple session | worktrees doorfix, temple, templefix, two worker worktrees, 7 branches; storage/m75 | removed 2026-12-11 |
+| east-temple session | kept: mume3d-hill (open temple batch), two running worker worktrees, mume3d-knowledge-temple (study), storage/temple-deep-1211 | held |
+| Coordinator | failed bake runs in storage/tmp/bake-failed; the rest of the census | open |
+| Each other session | its rows of the census | open |
+
+Code and data to clean (Bake reshaping unless named): the five file caches (cave shell tasks, coarse bodies, side plan, story
+shifts, stamp and constraints) into the store; JSON hand-offs between steps (14 files, `bake/release.sh` paths) replaced by pieces;
+`inputs/bake_input.json` (written, read by nothing) deleted; the room tiles' JSON lines (perf session, with perf/36-tiles-store).
+
+## 6. No sudden files
+
+The contract: every file the bake writes is declared by exactly one step row (`bake/folders.json`, `bake/shared/manifest.py`
+OUTPUTS); a step writes no file outside its declared outputs and `paths.handover(step)`; `data/world` holds only declared outputs.
+A check fails on any file a step writes or `data/world` holds that no row declares (to build: Bake reshaping, open). Until the
+check exists, a worker lists every file its step writes in its hand-over.
+
+## 7. How a worker finds its part
+
+Its topic's row in section 3 names the owner and branch; its step's row in section 4 says what is missing; the ticket's
+Handoff says where the last worker stopped; the owner's state note (named in the brief) has the exact next step.
+
+## 8. Landing side (Coordinator)
+
+Packages now: pkg28 (perf/pkg28-cold + fix/mandos-room, cold bake, failed verify, resume by hand after the fix); pkg29 (FIX.990,
+FIX.1059, FIX.982, FIX.1042, FIX.1024, release map shape fixes, one small map edit as the proof that a small edit bakes only what it
+touches). Rules for a bake package: hand over "PLEASE LAND branch @ SHA" after quick_gate and handover_check, read back from origin;
+say NEEDS BAKE and which steps; one package, one bake; a map change carries its readings refresh and facts rows; new modules are listed
+in `bake/folders.json`; on a first failure the coordinator lands by hand and the tool is fixed after. Open tool faults (Bake
+reshaping): sync_checkout fails on a map-changing branch before its bake; land.sh under package_locks.sh deadlocks without
+GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered.
+
+## 9. Open tickets of the track (sorted 2026-12-10)
+
+### Process, docs, registry (77)
 
 - FIX.365 (P0, open): The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent
 - FIX.791 (P0, open): Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)
@@ -95,7 +226,7 @@ joins here when nothing in it is visible to a player.
 - FIX.989 (P3, open): planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)
 - FIX.990 (P3, open): Piece store: drop kinds no step owns
 
-## Landing, gates, tests (74)
+### Landing, gates, tests (74)
 
 - FEAT.460 (P1, open): One capture session drives the game: go to a room, set the camera, take pictures, and answer who decided what
 - FIX.1037 (P1, open): The slot queue stalls on a command that wraps a slot-taking run in a slot; charges of ended processes stay in the slot folder
@@ -172,7 +303,7 @@ joins here when nothing in it is visible to a player.
 - FIX.718 (P3, open): MMapper TestClient::defaultCharacterEncodingIsUtf8 reads the user's real config
 - FIX.770 (P3, needs-verification): indemma-libs Debug build does not link: _GLIBCXX_DEBUG only in mumecore, not mumetext/mumesync
 
-## Bake pipeline and speed (30)
+### Bake pipeline and speed (30)
 
 - FEAT.586 (P0, open): The bake is Python: every Godot step ported, steps talk through the store, the last step writes the game's binaries
 - PERF.48 (P0, open): The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
@@ -205,7 +336,7 @@ joins here when nothing in it is visible to a player.
 - FEAT.502 (P3, open): Nightly audit of code_stages: sys.setprofile records the first stage each bake function runs in, fails where code_stages says later
 - FEAT.70 (P3, parked): Finish the sides readings (groups B, C, the rest) - TOKEN HEAVY
 
-## Store, machines, assets (10)
+### Store, machines, assets (10)
 
 - FEAT.178 (P2, open): Models wanted: one list of buildings and icons the map needs but has no model for
 - FEAT.428 (P2, open): Asset atlas: a picture for every installed piece, so a scene picture can be matched against our models
