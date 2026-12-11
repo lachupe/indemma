@@ -158,6 +158,7 @@ class BakeContext:
     args: argparse.Namespace
     story_shifts: Optional[dict] = None           # --story-shifts: the floor shifts of the pass before
     planes_dump: Optional[str] = None             # the surface's inputs the planes stage reads
+    landforms: Optional[landform_field.Land] = None
     started: float = dataclasses.field(default_factory=time.time)
     reads: Any = None
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])     # (with its CPU, for the cores)
@@ -218,12 +219,12 @@ class BakeContext:
         self.stage_marks.append((name, time.monotonic())); stage_clocks.note_mark(name)  # noqa: E702
 
 
-def main(argv=None):
+def main(argv=None, *, landforms=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
     made = []
     try:
-        return bake(argv, made)
+        return bake(argv, made, landforms=landforms)
     finally:
         for folder in made:
             shutil.rmtree(folder, ignore_errors=True)
@@ -301,7 +302,7 @@ def argument_parser():
     return parser
 
 
-def bake(argv, made):
+def bake(argv, made, *, landforms=None):
     parser = argument_parser()
     args = parser.parse_args(argv)
     keys.require_map_lineage(args.map)
@@ -309,13 +310,15 @@ def bake(argv, made):
     if args.manifest_only:
         write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
-    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/land/landform_field.py
     if not args.story_shifts_only:
+        log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))
         hold_people(args)
         hold_front_stairs(args)
         hold_rooms(args)
     if args.from_stage:
         return bake_from(args, argv, made)
+    if landforms is None:
+        landforms = landform_field.load(args.out)
     if args.story_passes > 1 and not args.no_story:
         raw, kept, skip = list(sys.argv[1:] if argv is None else argv), [], False
         for token in raw:
@@ -324,10 +327,12 @@ def bake(argv, made):
             elif token in ("--story-passes", "--story-shifts"):
                 skip = True
             elif token == "--snapshots":
-                pass                                    # the trial passes keep no snapshots (they stop after fine_field)
+                pass
             elif not token.startswith(("--story-passes=", "--story-shifts=")):
                 kept.append(token)
-        shifts_file, code = story_cache.run_passes(args, kept, made, main, manifest_arguments(args), log)
+        shifts_file, code = story_cache.run_passes(
+            args, kept, made, main, manifest_arguments(args), log,
+            landforms=landforms, keyed_paths=landform_field.land_files(args.out))
         if code:
             return code
         args.story_shifts = shifts_file
@@ -337,12 +342,11 @@ def bake(argv, made):
             story_shifts = json.load(handle)["shifts"]
     planes_dump = None
     if (args.planes_faces != "off" or args.surface != "off") and not args.story_shifts_only:
-        # the planes stage and the paint after it read the surface's inputs as the bake made them (a pickle; one in the temp folder when no --surface-dump is named)
         if not args.surface_dump:
             made.append(store_paths.scratch_dir("planes-faces-"))
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         planes_dump = args.surface_dump
-    ctx = BakeContext(args, story_shifts, planes_dump)
+    ctx = BakeContext(args, story_shifts, planes_dump, landforms=landforms)
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
@@ -445,6 +449,7 @@ def bake_from(args, argv, made):
         log("  warning: the snapshot was made with %s" % " ".join(said))
     now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
+    ctx.landforms = landform_field.load(args.out)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
@@ -494,7 +499,7 @@ def fine_field_stage(ctx):
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": shipped_edges(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
-              **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
+              **landform_field.canyon_inputs(ctx.landforms), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),

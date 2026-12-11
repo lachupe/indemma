@@ -5,7 +5,7 @@ from bake.shared import manifest
 
 
 WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
-NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
+NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms", "landforms")
 SOURCE_PROVENANCE = ("found",)
 
 

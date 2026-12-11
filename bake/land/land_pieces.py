@@ -14,16 +14,6 @@ StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done)
 """
 from __future__ import annotations
 
-import sys
-
-import numpy as np
-import PIL
-
-
-def libraries():
-    return {"python": "%d.%d" % tuple(sys.version_info[:2]), "numpy": np.__version__, "pillow": PIL.__version__}
-
-
 def pass_of(args):
     """Which pass of a bake this is: `real`, or the story's trial pass without (`trial-a`) or with (`trial-b`) the shifts of one before.
     Every step that runs once a pass names its pieces by it (step_of() here, solve_regions.step_of())."""

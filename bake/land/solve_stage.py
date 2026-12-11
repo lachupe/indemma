@@ -4,7 +4,7 @@ import sys
 import time
 
 from bake.inputs.spaces import way_in_of
-from bake.land import house_solve, land_lay, landform_field, sea_cliffs, solve_regions, water_falls
+from bake.land import house_solve, land_lay, sea_cliffs, solve_regions, water_falls
 from bake.land.arda import heights_of
 from bake.land.knowledge import LAYER_DEFAULTS, load_layer
 from bake.land.readings import READINGS_DEFAULTS, load_reading_facts, readings_settings
@@ -82,7 +82,7 @@ def solve_stage(ctx, region=None):
             with open(args.settle) as handle:
                 settle_doc = json.load(handle)
         story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layer_files.OVERLAYS, id_of_key,
-                            settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
+                            settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in ctx.landforms.canyons], stand_in=stand_in, way_in=way_in,
                             under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
         if args.settle:
             story["settle_floors"] = set(settle_doc.get("bridges") or []) | set(settle_doc.get("decks") or {})
@@ -118,7 +118,7 @@ def solve_stage(ctx, region=None):
     clock.lap("readings_load")
     rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
     if regions is None:
-        height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
+        height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, ctx.landforms, stand_in, way_in,
                                                                 clock=rh_clock)
         rh_height = dict(height) if region is not None else None
         hill_lifted = solve.pop("hill_lifted")
@@ -139,8 +139,7 @@ def solve_stage(ctx, region=None):
         if region is not None:
             return dict(solve_regions.window_payload(height, rh_height, neighbours, height_report, solve, story, story_solved), hill_lifted=hill_lifted)
     else:
-        land = landform_field.load(args.out)
-        height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(rooms, regions.take(), story, len(land.hills))
+        height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(rooms, regions.take(), story, len(ctx.landforms.hills))
         members = solve_body - solve_out
         ids = [i for i, r in rooms.items() if r["z"] == 0 and i in members and i not in layer["absent"]]
         in_areas = set().union(*[area["mask"] for area in layer["surface"]]) if layer and layer.get("surface") else set()

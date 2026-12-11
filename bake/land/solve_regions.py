@@ -24,7 +24,7 @@ import pickle
 import weakref
 
 from bake.land import land_pieces
-from bake.shared import code_ran, reads
+from bake.shared import code_ran, reads, solve_runtime
 from bake.inputs.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -101,17 +101,19 @@ def hand_of(i, room, hand):
     return [hand.get(i), [[j, hand[j]["waterfall"]] for j in near]]
 
 
-def window_keys(blocks_, rooms, body, land, shared, hand=None):
+def window_keys(blocks_, rooms, body, land, shared, hand=None, *, runtime=None):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
     window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
     whether the pass was handed shifts at all is shared) and what it takes from the hand's readings (hand_of(); `hand`: {room id:
-    hand_layers.solve_rows() row}), the libraries' versions (land_pieces.libraries()), plus the landform objects naming one of those rooms.
+    hand_layers.solve_rows() row}), the resolved solve runtime, plus the landform objects naming one of those rooms.
     The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
     shifts, hand = shared.get("story_shifts") or {}, hand or {}
-    common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
+    runtime = solve_runtime.capture() if runtime is None else runtime
+    common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, runtime=runtime.key))
     body = set(body)
     room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
-    objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
+    objects = [(_ids_of(item), _sha([name, item])) for name in ("hills", "canyons", "crests", "saddles")
+               for item in (getattr(land, name, None) or ())]
     keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
     for block in blocks_:
         (bx, by), lo, hi = block, -HALO_CELLS, REGION_CELLS + HALO_CELLS
@@ -122,7 +124,7 @@ def window_keys(blocks_, rooms, body, land, shared, hand=None):
 
 
 def _solve_block(solve_one, ctx, block):
-    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec:
+    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording(strict=True) as rec:
         mine = copy.copy(ctx)
         for name in ("rooms", "spaces", "spaces_source", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
@@ -137,24 +139,29 @@ class Regions:
     began): the reads the forked solve inherits. `leave`: the paths whose content reaches the solve as keyed values only (the map, the
     landform rows). `names` ({path: name}): the files the run was handed by path."""
 
-    def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None):
+    def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None, *, runtime=None):
         from bake.shared import piece_runner
         self.blocks = blocks(rooms, body)
         self.step, self.keys, self.store, self.reused = step, keys, store, {}
-        self.before = dict(before.reads) if before is not None else {}
+        self.before = reads.Recording()
+        if before is not None:
+            self.before.inherit(before)
         self.leave, self.names = tuple(leave), dict(names or {})
         paths = {n: p for p, n in self.names.items()}
         self.run, self.sets = None, {}
         self.used, self.code_redone, self.code_files = set(), 0, set()
+        self.runtime = None
         if step is not None:
-            self.run = code_ran.step(step)
+            self.runtime = solve_runtime.capture() if runtime is None else runtime
+            self.run = code_ran.step(step, runtime=self.runtime)
             self.run.__enter__()
             self.ended = weakref.finalize(self, self.run.__exit__, None, None, None)
             with store.tx() as tx:
                 for block in self.blocks:
                     data = tx.get_bytes(kind_of(step), _name(block))
                     piece = pickle.loads(data) if data is not None else None
-                    if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
+                    if (self.runtime.complete and piece is not None and piece.get("inputs") == keys[block]
+                            and reads.valid_fingerprint(piece.get("reads")) and reads.unchanged(piece["reads"], paths)):
                         if self._code_holds(tx, piece.get("code_set")):
                             self.reused[block] = piece["result"]
                             self.used.add(piece["code_set"])
@@ -180,17 +187,25 @@ class Regions:
         results.update((block, result) for block, (result, _) in made.items())
         if self.step is not None:
             self.ended()
+            if self.runtime != solve_runtime.capture():
+                self.run.reject("solve runtime changed")
+                code_ran.unkeyed("solve runtime changed")
+            recorded = self.run.code()
             kind = kind_of(self.step)
             with self.store.tx() as tx:
                 name = None
-                if self.solving:
-                    name = code_ran.keep(tx, self.step, self.run.code())
+                if self.solving and recorded:
+                    name = code_ran.keep(tx, self.step, recorded)
                     self.used.add(name)
                 for block in self.solving:
                     rec = reads.Recording()
-                    rec.merge(self.before)
+                    rec.inherit(self.before)
                     rec.merge(made[block][1])
-                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block], "code_set": name}
+                    fingerprint = rec.fingerprint(self.names, self.leave)
+                    if name is None or any(row[2] == reads.REWRITTEN for row in fingerprint):
+                        tx.remove(kind, _name(block), self.step)
+                        continue
+                    piece = {"inputs": self.keys[block], "reads": fingerprint, "result": results[block], "code_set": name}
                     tx.put_bytes(kind, _name(block), pickle.dumps(piece, protocol=5), self.step)
                 for gone in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
                     tx.remove(kind, gone, self.step)

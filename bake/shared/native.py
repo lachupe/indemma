@@ -29,6 +29,7 @@ def library(name, kind="c"):
     if env("MUME_BAKE_NATIVE", "on") == "off":
         _WHY[name] = "MUME_BAKE_NATIVE=off"
         return None
+    code_ran.unkeyed("native kernel " + name)
     source = os.path.join(HERE, name + (".cpp" if kind == "c++" else ".c"))
     code_ran.kernel(source)
     if name in _LOADED:

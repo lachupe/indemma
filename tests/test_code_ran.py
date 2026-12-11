@@ -293,6 +293,23 @@ class Sums(Fixture):
         self.assertTrue(record.files)
         self.assertFalse(code_ran.unchanged(held, self.root))
 
+    def test_conflicting_worker_observations_cannot_form_a_code_set(self):
+        def worker():
+            child = os.fork()
+            if child == 0:
+                try:
+                    self.story.run(1)
+                finally:
+                    os._exit(0)
+            os.waitpid(child, 0)
+
+        with self.step() as record:
+            worker()
+            self.rewrite("steps", "return x + 1", "return x + 4")
+            worker()
+        self.assertIn(self.path("steps"), record.unseen)
+        self.assertEqual(record.code(), {})
+
 
 class Sets(Fixture):
     def test_a_code_set_is_kept_once_by_its_hash_and_read_back(self):

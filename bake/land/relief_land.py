@@ -650,6 +650,7 @@ def relief_land_kept(pieces, key, old, prior, fixed, seeds, width, rows, texels,
         return relief_land(old, prior, fixed, seeds, width, rows, texels, options, frame, cues, box, water_cells)
     import pickle
     import numpy as np
+    from bake.shared import code_ran
     from bake.shared.surface_pieces import Hasher
     reach = int(options["relief_reach"] * texels)
     pad = int(round(options["frame_radius"] * texels)) + int(math.ceil(3 * 1.5 * texels)) + 1
@@ -669,6 +670,7 @@ def relief_land_kept(pieces, key, old, prior, fixed, seeds, width, rows, texels,
     digest = d.hexdigest()
     got = pieces.get(pieces.kind(AREA_PIECE), key, digest)
     if got is not None:
+        code_ran.unkeyed("retained relief without a solve runtime identity")
         region, values, change, report = pickle.loads(got)
         surface = list(old)
         for index, value in zip(region, values):

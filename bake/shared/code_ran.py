@@ -6,31 +6,32 @@
 
 A record holds the files of functions that start or resume while it runs (sys.monitoring PY_START and PY_RESUME, each code location
 once per restart), and the files on the stack when it begins. The import rule (close()) adds modules whose values those files read.
-A forked worker inherits the monitoring and appends its file paths to the same spool. With worker_runtime set, the record also
-takes module bodies in workers and refuses a code key for worker files beyond the recorded roots and versioned runtime.
+A forked worker inherits the monitoring and reports each observed source identity in a framed spool. A strict record also
+requires a completed dependency report from each managed worker.
 Records nest. A step record is a boundary for the step records outside it.
 native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
 the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the
-record: a file edited while the record ran is held as CHANGED, which no later sum equals."""
+record: a file edited while the record ran cannot produce a reusable code set."""
 from __future__ import annotations
 
 import ast
 import collections
+import functools
 import hashlib
 import inspect
 import json
 import os
 import sys
-import sysconfig
 import tempfile
 import types
+
+from bake.shared import worker_report
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 ROOTS = (os.path.join(PROJECT, "tools"), PROJECT)
 OPTIMIZED = inspect.CO_OPTIMIZED
 CHANGED = "changed while it ran"
-_STDLIB = tuple(os.path.realpath(sysconfig.get_path(name)) + os.sep for name in ("stdlib", "platstdlib"))
 
 
 def roots(root):
@@ -64,14 +65,6 @@ _STACK = []
 _TOOL = []
 
 
-def _spool(path, line):
-    handle = os.open(path, os.O_WRONLY | os.O_APPEND)
-    try:
-        os.write(handle, (line + "\n").encode())
-    finally:
-        os.close(handle)
-
-
 def receivers():
     """The records a file that runs now joins: the innermost step record, the non-step records running (a story pass, a cache's making) and
     nothing of a step record outside the innermost one."""
@@ -90,7 +83,7 @@ def _stamp(path):
         stat = os.stat(path)
     except OSError:
         return None
-    return stat.st_mtime_ns, stat.st_size
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
 def _under(run, path):
@@ -102,12 +95,15 @@ def _under(run, path):
     return resolved if resolved.startswith(run.under) else None
 
 
-def _held(run, use, pid):
-    if use not in run.files:
-        run.files.add(use)
-        run.stamps.setdefault(use, _stamp(use))
+def _held(run, path, pid, expected=None):
+    run.files.add(path)
+    if path not in run.stamps or expected is not None:
+        stamp = _stamp(path)
+        run._observe(path, stamp)
+        if expected is not None and not _matches(path, expected):
+            run.reject(path)
         if run.spool is not None and pid != run.owner:
-            _spool(run.spool, use)
+            run._report(["source", path, stamp])
 
 
 def _started(code, offset):
@@ -118,13 +114,64 @@ def _started(code, offset):
         return monitoring.DISABLE
     pid = os.getpid()
     for run in receivers():
-        if run.worker_runtime is not None and pid != run.owner:
-            run._worker_file(path, pid)
+        if run.runtime is not None:
+            run.source(path, pid)
         elif function:
             use = _under(run, path)
             if use is not None:
                 _held(run, use, pid)
     return monitoring.DISABLE
+
+
+def _strict_runs():
+    return [run for run in receivers() if run.runtime is not None]
+
+
+def unkeyed(reason):
+    for run in _strict_runs():
+        run.reject(reason)
+
+
+def _called(code, offset, target, arg):
+    if isinstance(target, (types.FunctionType, types.MethodType)):
+        return
+    active = _strict_runs()
+    if not active:
+        return
+    if isinstance(target, functools.partial):
+        target = target.func
+        if isinstance(target, (types.FunctionType, types.MethodType)):
+            return
+    ctypes = sys.modules.get("_ctypes")
+    if ctypes is not None and isinstance(target, ctypes.CFuncPtr):
+        unkeyed("foreign native call")
+        return
+    bound = getattr(target, "__self__", None)
+    if bound is sys.monitoring:
+        return
+    owner = getattr(target, "__objclass__", None)
+    if owner is None:
+        owner = type(bound) if bound is not None and not isinstance(bound, types.ModuleType) else type(target)
+    name = getattr(target, "__module__", None) or getattr(owner, "__module__", None)
+    module = sys.modules.get(name)
+    spec = getattr(module, "__spec__", None)
+    if spec is not None and spec.origin in ("built-in", "frozen"):
+        return
+    path = getattr(module, "__file__", None)
+    for run in active:
+        if path is None:
+            run.reject("unidentified callable " + str(name) + "." + str(getattr(target, "__name__", type(target).__name__)))
+        else:
+            run.source(path, os.getpid())
+
+
+def _audit(event, args):
+    if event in ("ctypes.dlopen", "ctypes.dlsym", "ctypes.call_function", "mmap.__new__",
+                 "subprocess.Popen", "_posixsubprocess.fork_exec", "os.posix_spawn", "os.exec"):
+        unkeyed(event)
+    elif event == "import" and isinstance(args[1], str) and args[1].endswith(".so"):
+        for run in _strict_runs():
+            run.source(args[1], os.getpid())
 
 
 def _use_tool():
@@ -135,12 +182,16 @@ def _use_tool():
                 monitoring.use_tool_id(tool, "mume code ran")
                 monitoring.register_callback(tool, monitoring.events.PY_START, _started)
                 monitoring.register_callback(tool, monitoring.events.PY_RESUME, _started)
+                monitoring.register_callback(tool, monitoring.events.CALL, _called)
                 _TOOL.append(tool)
                 break
         else:
             raise RuntimeError("code ran: no free sys.monitoring tool id")
     monitoring.restart_events()
-    monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME)
+    events = monitoring.events.PY_START | monitoring.events.PY_RESUME
+    if any(run.runtime is not None for run in _STACK):
+        events |= monitoring.events.CALL
+    monitoring.set_events(_TOOL[0], events)
 
 
 def _release_tool():
@@ -149,27 +200,38 @@ def _release_tool():
         monitoring.set_events(_TOOL[0], 0)
         monitoring.register_callback(_TOOL[0], monitoring.events.PY_START, None)
         monitoring.register_callback(_TOOL[0], monitoring.events.PY_RESUME, None)
+        monitoring.register_callback(_TOOL[0], monitoring.events.CALL, None)
         monitoring.free_tool_id(_TOOL[0])
         _TOOL.clear()
 
 
+def _before_fork():
+    if worker_report.token() is None:
+        for run in receivers():
+            if run.runtime is not None:
+                run.reject("unmanaged fork")
+
+
 def _after_fork():
-    watched = [run for run in receivers() if run.worker_runtime is not None]
+    watched = receivers()
     if watched:
         sys.monitoring.restart_events()
         for run in watched:
             run._take_stack(sys._getframe(1))
 
 
+sys.addaudithook(_audit)
+
+
 if hasattr(os, "register_at_fork"):
-    os.register_at_fork(after_in_child=_after_fork)
+    os.register_at_fork(before=_before_fork, after_in_child=_after_fork)
 
 
 class Run:
     """One record: `files` (absolute paths) the code of this process ran since it began (in a forked worker: its parent's at the fork too),
-    `stamps` each file's (mtime, size) when it joined."""
+    `stamps` each source identity when it joined."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, worker_runtime=None):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, runtime=None):
         self.name = name
         self.boundary = boundary
         self.root = tuple(os.path.realpath(base) for base in roots(root))
@@ -177,13 +239,14 @@ class Run:
         self.files = set()
         self.handed = set()
         self.stamps = {}
+        self.pending = set()
+        self.report_failed = False
+        self.report_offset = 0
         self.spooled = spooled
         self.spool = None
         self.owner = os.getpid()
-        self.closing = None
-        self.summed = None
-        self.worker_runtime = worker_runtime
-        self.worker_files = set()
+        self.runtime = runtime
+        self.seen_paths = set()
         self.unseen = set()
 
     def __enter__(self):
@@ -192,6 +255,8 @@ class Run:
             handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
         _STACK.append(self)
+        if self.runtime is not None and not self.runtime.complete:
+            self.reject("unresolved solve runtime")
         _use_tool()
         self._take_stack(sys._getframe(1))
         return self
@@ -202,104 +267,139 @@ class Run:
             code = frame.f_code
             path = code.co_filename
             if not path.startswith("<"):
-                if self.worker_runtime is not None and pid != self.owner:
-                    self._worker_file(path, pid)
+                if self.runtime is not None:
+                    self.source(path, pid)
                 elif code.co_flags & OPTIMIZED:
                     use = _under(self, path)
                     if use is not None:
                         _held(self, use, pid)
             frame = frame.f_back
 
-    def _worker_file(self, path, pid):
-        if path in self.worker_files:
+    def source(self, path, pid):
+        if path in self.seen_paths:
             return
-        self.worker_files.add(path)
+        self.seen_paths.add(path)
         path = os.path.realpath(path)
-        directories, files = self.worker_runtime
         if path.startswith(self.under):
             _held(self, path, pid)
-        elif path not in files and not path.startswith(directories) and not any(
-            path.startswith(base) and path[len(base):].split(os.sep, 1)[0].removesuffix(".py") in sys.stdlib_module_names
-            for base in _STDLIB
-        ):
-            self.unseen.add(path)
-            _spool(self.spool, "!" + path)
+        elif not self.runtime.covers(path):
+            self.reject(path)
 
     def __exit__(self, *exc):
+        owns_report = self.spool is not None and os.getpid() == self.owner
+        if owns_report:
+            self._join_spool()
         if self in _STACK:
             _STACK.remove(self)
         if _STACK:
-            sys.monitoring.restart_events()
+            _use_tool()
         else:
             _release_tool()
-        if self.spool is not None and os.getpid() == self.owner:
-            self._join_spool()
-            os.remove(self.spool)
+        if owns_report:
+            try:
+                os.remove(self.spool)
+            except FileNotFoundError:
+                self.reject("missing code report")
             self.spool = None
         return False
 
+    def reject(self, reason):
+        if reason not in self.unseen:
+            self.unseen.add(reason)
+            if self.spool is not None and os.getpid() != self.owner:
+                self._report(["unseen", reason])
+
+    def _report(self, row):
+        if not worker_report.append(self.spool, row):
+            self.report_failed = True
+            self.unseen.add("incomplete code report")
+
+    def _observe(self, path, stamp):
+        self.files.add(path)
+        if self.stamps.setdefault(path, stamp) != stamp or stamp is None:
+            self.reject(path)
+
     def _join_spool(self):
-        if self.spool is not None and os.path.exists(self.spool):
-            handle = os.open(self.spool, os.O_RDONLY)
-            try:
-                data = b"".join(iter(lambda: os.read(handle, 1 << 20), b""))
-            finally:
-                os.close(handle)
-            for line in data.decode().splitlines():
-                if line.startswith("!"):
-                    self.unseen.add(line[1:])
-                elif line and line not in self.files:
-                    self.files.add(line)
-                    self.stamps.setdefault(line, _stamp(line))
+        if self.spool is None or self.report_failed:
+            return
+        try:
+            self.report_offset, rows = worker_report.take(self.spool, self.report_offset)
+            for row in rows:
+                if isinstance(row, list) and len(row) == 2 and row[0] == "unseen" and isinstance(row[1], str):
+                    self.unseen.add(row[1])
+                elif (isinstance(row, list) and len(row) == 3 and row[0] == "source"
+                      and isinstance(row[1], str) and _under(self, row[1]) == row[1]
+                      and (row[2] is None or isinstance(row[2], list) and len(row[2]) == 5
+                           and all(type(value) is int for value in row[2]))):
+                    _, path, stamp = row
+                    self._observe(path, tuple(stamp) if stamp is not None else None)
+                else:
+                    raise ValueError("invalid code report")
+        except (OSError, ValueError):
+            self.report_failed = True
+            self.reject("incomplete code report")
 
     def take(self, recorded, root=ROOTS):
-        """A recorded code set ({file name: sum}) joins this record alone: the code that made a piece this record's step copies."""
-        pid = os.getpid()
-        for name in recorded:
+        """Join the identities that made a kept piece."""
+        for name, expected in recorded.items():
             path = os.path.realpath(path_of(name, root))
             if path.startswith(self.under):
-                _held(self, path, pid)
+                _held(self, path, os.getpid(), expected)
+            elif self.runtime is not None and not self.runtime.covers(path):
+                self.reject(path)
 
-    def hand_up(self):
-        if os.getpid() == self.owner:
-            self._join_spool()
-        if self.closing is not None and self.closing[0] == len(self.files):
-            return self.closing[1]
-        closed = close(self.files, self.root)
-        for path in closed:
-            self.stamps.setdefault(path, _stamp(path))
-        if os.getpid() != self.owner:
-            for run in receivers():
-                if run.spool is not None and run.owner != os.getpid():
-                    for path in closed - run.files:
-                        _spool(run.spool, path)
-                    run.files.update(closed)
-        self.closing = (len(self.files), closed)
+    def close_imports(self):
+        outside = None if self.runtime is None else lambda path: self.source(path, os.getpid())
+        try:
+            closed = close(self.files, self.root, outside=outside)
+        except (OSError, SyntaxError):
+            self.reject("unreadable import dependencies")
+            return set()
+        for path in closed - self.stamps.keys():
+            self.stamps[path] = _stamp(path)
+            if self.spool is not None and os.getpid() != self.owner:
+                self._report(["source", path, self.stamps[path]])
         return closed
 
     def code(self):
-        closed = self.hand_up()
-        if self.unseen:
+        if os.getpid() == self.owner:
+            self._join_spool()
+        closed = self.close_imports()
+        if self.unseen or (os.getpid() == self.owner and self.pending):
             return {}
-        if self.summed is None or self.summed[0] != len(closed):
-            held = sums(closed, self.root)
-            for path in closed:
-                if self.stamps.get(path) != _stamp(path):
-                    held[name_of(path, self.root)] = CHANGED
-            self.summed = (len(closed), held)
-        return dict(self.summed[1])
+        held = {}
+        for path in sorted(closed):
+            stamp = self.stamps[path]
+            if stamp is None or _stamp(path) != stamp:
+                self.reject(path)
+                return {}
+            try:
+                value = _sum_of(path)
+            except (OSError, SyntaxError):
+                self.reject(path)
+                return {}
+            if _stamp(path) != stamp:
+                self.reject(path)
+                return {}
+            name = name_of(path, self.root)
+            if name in held and held[name] != value:
+                self.reject(path)
+                return {}
+            held[name] = value
+        return held
 
 
-def step(name, root=ROOTS):
+def step(name, root=ROOTS, *, runtime=None):
     """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
     the step records outside it."""
-    runtime = next((run.worker_runtime for run in reversed(_STACK) if run.worker_runtime is not None), None)
-    return Run(name, root, boundary=True, worker_runtime=runtime)
+    if runtime is None:
+        runtime = next((run.runtime for run in reversed(_STACK) if run.runtime is not None), None)
+    return Run(name, root, boundary=True, runtime=runtime)
 
 
-def span(name, root=ROOTS, *, worker_runtime=None):
-    """Record all nested work. With keyed worker_runtime (directory prefixes, files), also report forked workers' unkeyed code."""
-    return Run(name, root, worker_runtime=worker_runtime)
+def span(name, root=ROOTS, *, runtime=None):
+    """Record all nested work. A resolved runtime enables strict dependency coverage."""
+    return Run(name, root, runtime=runtime)
 
 
 def current():
@@ -313,11 +413,17 @@ def code():
 
 
 def settle():
-    """In a forked worker: close the innermost record's files by the import rule here, where the code ran, and hand the additions up to
-    the records of the parent that run (the spool). Nothing in the process that began the record."""
-    run = current()
-    if run is not None and os.getpid() != run.owner:
-        run.hand_up()
+    """Close each inherited record's imports where the worker ran them."""
+    inherited = [run for run in receivers() if os.getpid() != run.owner]
+    runtimes = {run.runtime for run in inherited if run.runtime is not None}
+    for run in inherited:
+        run.close_imports()
+    for runtime in runtimes:
+        if not runtime.worker_holds():
+            unkeyed("worker solve runtime changed")
+    if any(run.report_failed or run.spool is None for run in inherited):
+        return None
+    return tuple(run.spool for run in inherited)
 
 
 def files_now():
@@ -343,13 +449,14 @@ def saw(files, once=False):
 
 def saw_set(recorded, root=ROOTS):
     """saw() of a recorded code set ({file name: sum}) as keep() and sums() make it."""
-    saw([os.path.realpath(path_of(name, root)) for name in recorded])
+    for run in receivers():
+        run.take(recorded, root)
 
 
 def hit(recorded, root=ROOTS):
     """Whether a kept entry whose making recorded the code set `recorded` may be read back: it has a set (an entry without one is redone), every
     file of it has its sum now, and the code of its making joins the records running (saw_set()). The one check of a cache hit."""
-    if not recorded or not unchanged(recorded, root):
+    if not unchanged(recorded, root):
         return False
     saw_set(recorded, root)
     return True
@@ -360,7 +467,7 @@ def changed_files(recorded, root=ROOTS):
     out = []
     for name, held in recorded.items():
         path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
+        if not _matches(path, held):
             out.append(name)
     return sorted(out)
 
@@ -373,15 +480,30 @@ def kernel(path):
 _FILE_SUMS = {}
 
 
-def _sum_of(path, root):
+def _sum_of(path):
     from bake.shared import manifest
-    stat = os.stat(path)
+    stamp = _stamp(path)
+    if stamp is None:
+        raise FileNotFoundError(path)
     held = _FILE_SUMS.get(path)
-    if held is not None and held[0] == (stat.st_mtime_ns, stat.st_size):
+    if held is not None and held[0] == stamp:
         return held[1]
-    digest = hashlib.sha256(manifest.source_bytes(path, root)).hexdigest()
-    _FILE_SUMS[path] = ((stat.st_mtime_ns, stat.st_size), digest)
+    with open(path, "rb") as handle:
+        source = handle.read()
+    if path.endswith(".py"):
+        source = manifest.normal_tree(ast.parse(source, path))
+    digest = hashlib.sha256(source).hexdigest()
+    if _stamp(path) != stamp:
+        raise OSError("the source changed while it was hashed")
+    _FILE_SUMS[path] = stamp, digest
     return digest
+
+
+def _matches(path, expected):
+    try:
+        return _sum_of(path) == expected
+    except (OSError, SyntaxError):
+        return False
 
 
 def sums(files, root=ROOTS):
@@ -389,17 +511,16 @@ def sums(files, root=ROOTS):
     another file's bytes); a missing file's sum is "missing"."""
     out = {}
     for path in sorted(files):
-        out[name_of(path, root)] = _sum_of(path, root) if os.path.isfile(path) else "missing"
+        try:
+            out[name_of(path, root)] = _sum_of(path)
+        except (OSError, SyntaxError):
+            out[name_of(path, root)] = "missing"
     return out
 
 
 def unchanged(recorded, root=ROOTS):
-    """Whether every file of `recorded` ({file name: sum}) has its sum now; a file that is gone counts as changed."""
-    for name, held in recorded.items():
-        path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
-            return False
-    return True
+    """Whether the nonempty code record still holds for all its files."""
+    return bool(recorded) and all(_matches(path_of(name, root), held) for name, held in recorded.items())
 
 
 def set_key(recorded):
@@ -458,7 +579,7 @@ class Kept:
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
         ran = run.code()
-        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        kept = dict(self.recorded, **ran) if ran and self.current and self.recorded else ran
         key = keep(tx, self.step, kept) if kept else ""
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
@@ -548,14 +669,13 @@ _PARSED = {}
 
 
 def _parsed(path, module):
-    stat = os.stat(path)
-    stamp = (stat.st_mtime_ns, stat.st_size, getattr(module, "__package__", None))
+    stamp = (_stamp(path), getattr(module, "__package__", None))
     held = _PARSED.get(path)
     if held is not None and held[0] == stamp:
         return held[1], held[2]
     with open(path, "rb") as handle:
         tree = ast.parse(handle.read(), path)
-    bindings, references = _bindings(tree, stamp[2]), _references(tree)
+    bindings, references = _bindings(tree, stamp[1]), _references(tree)
     _PARSED[path] = (stamp, bindings, references)
     return bindings, references
 
@@ -593,7 +713,7 @@ def imported_owners(path, module, modules=None):
     return owners
 
 
-def close(files, root=ROOTS):
+def close(files, root=ROOTS, *, outside=None):
     """`files` closed by the import rule in this process (the process that ran the code): the files under `root` as a set."""
     root = tuple(os.path.realpath(base) for base in roots(root))
     under = tuple(base + os.sep for base in root)
@@ -606,9 +726,12 @@ def close(files, root=ROOTS):
         if module is None or not path.endswith(".py") or not os.path.isfile(path):
             continue
         for owner in imported_owners(path, module, modules):
-            if owner.startswith(under) and owner not in out:
-                out.add(owner)
-                queue.append(owner)
+            if owner.startswith(under):
+                if owner not in out:
+                    out.add(owner)
+                    queue.append(owner)
+            elif outside is not None:
+                outside(owner)
     return out
 
 

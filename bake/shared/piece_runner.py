@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing.reduction import ForkingPickler
 import os
 import time
 
-from bake.shared import code_ran
+from bake.shared import code_ran, reads, worker_report
 
 STEP_MB = {
     "side_first": 400,
@@ -75,22 +76,57 @@ def _private_mb():
 
 _JOB = None
 _IN_WORKER = False
+_RECEIPT = None
 
 
 def _enter_worker(job):
-    global _JOB, _IN_WORKER
+    global _JOB, _IN_WORKER, _RECEIPT
     _JOB, _IN_WORKER = job, True
+    _RECEIPT = worker_report.inherit()
 
 
 def _run_chunk(index):
     fn, chunks = _JOB
-    out = [fn(k) for k in chunks[index]]
-    code_ran.settle()
-    return out, _private_mb()
+    out = bytes(ForkingPickler.dumps([fn(k) for k in chunks[index]]))
+    mb = _private_mb()
+    sources, inputs = code_ran.settle(), reads.worker_receipt()
+    return out, mb, (_RECEIPT, index, sources, inputs)
 
 
 def _executor(workers, job):
     return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker, initargs=(job,))
+
+
+class _WorkerReports:
+    def __init__(self):
+        self.token = os.urandom(16)
+        self.runs = code_ran.receivers()
+        self.inputs = reads.active_recordings()
+        self.pending = set()
+        for run in self.runs:
+            if run.runtime is not None:
+                run.pending.add(self.token)
+
+    def submit(self, pool, index):
+        self.pending.add(index)
+        with worker_report.forking(self.token):
+            return pool.submit(_run_chunk, index)
+
+    def collect(self, index, future):
+        values, mb, *reports = future.result()
+        expected = (self.token, index, tuple(run.spool for run in self.runs), tuple(rec.spool for rec in self.inputs))
+        if reports == [expected]:
+            self.pending.remove(index)
+        return ForkingPickler.loads(values), mb
+
+    def finish(self):
+        if self.pending:
+            for rec in self.inputs:
+                rec.report_failed = True
+        for run in self.runs:
+            if self.pending:
+                run.reject("incomplete worker report")
+            run.pending.discard(self.token)
 
 
 def chunks_of(items, n):
@@ -120,14 +156,17 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
     chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
     peak = 0
     pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
+    reports = _WorkerReports()
     try:
-        futures = [pool.submit(_run_chunk, index) for index in range(len(chunks))]
-        for future in futures:
-            part, mb = future.result()
+        futures = [reports.submit(pool, index) for index in range(len(chunks))]
+        for index, future in enumerate(futures):
+            part, mb = reports.collect(index, future)
+            futures[index] = None
             peak = max(peak, mb)
             yield from part
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
+        reports.finish()
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
@@ -174,16 +213,24 @@ class Pending:
             return
         chunks = chunks_of(self.keys, workers)
         self.pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
-        self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        self.reports = _WorkerReports()
+        try:
+            self.futures = [self.reports.submit(self.pool, index) for index in range(len(chunks))]
+        except BaseException:
+            self.pool.shutdown(wait=True, cancel_futures=True)
+            self.reports.finish()
+            raise
 
     def take(self):
         """{key: fn(key)} in the keys' order."""
         peak = 0
         if self.values is None:
             try:
-                parts = [future.result() for future in self.futures]
+                parts = [self.reports.collect(index, future) for index, future in enumerate(self.futures)]
             finally:
                 self.pool.shutdown(wait=True, cancel_futures=True)
+                self.reports.finish()
+                self.futures = None
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
         RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))

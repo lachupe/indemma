@@ -19,7 +19,7 @@ Two levels, each keyed by what it reads and nothing more:
   it pulls onto a river or a road, the rooms of the coast). A tuning of `heights.*` or `facts.*`, or a hand move of a room the fit does not
   read, leaves both keys alone; a moved named place or river room makes the warp again from the kept pictures.
 
-Each key also names the Python, Pillow and numpy versions. An entry keeps the code its making ran (bake/shared/code_ran.py: {file name: sum}, in
+Each key also names the installed solve runtime. An entry keeps the code its making ran (bake/shared/code_ran.py: {file name: sum}, in
 memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands it to the records running; an entry without one is
 made again. The bytes a bake writes are the same with the cache and without it: every
 entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks)."""
@@ -30,13 +30,10 @@ import hashlib
 import json
 import os
 import pickle
-import sys
 
-import numpy as np
-import PIL
 from PIL import Image, ImageFilter
 
-from bake.shared import code_ran
+from bake.shared import code_ran, solve_runtime
 from bake.land.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
 from bake.land.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
 from bake.shared.common import log
@@ -58,20 +55,21 @@ def cache_dir():
     return store_paths.cache("bake-arda")
 
 
-def _digest(version):
+def _digest(version, runtime):
     digest = hashlib.sha256(version)
 
     def add(label, data):
         digest.update(b"\0" + label.encode() + b"\0" + str(len(data)).encode() + b"\0")
         digest.update(data)
 
-    add("versions", ("%s %s %s" % (sys.version, PIL.__version__, np.__version__)).encode())
+    add("runtime", runtime.key.encode())
     return digest, add
 
 
-def key_pictures(recipe, dem_path, gis_root):
+def key_pictures(recipe, dem_path, gis_root, runtime=None):
     """The sha256 of everything the pictures read (the module's docstring)."""
-    digest, add = _digest(VERSION + b" pictures")
+    runtime = solve_runtime.capture() if runtime is None else runtime
+    digest, add = _digest(VERSION + b" pictures", runtime)
     with open(dem_path, "rb") as handle:
         add("dem", handle.read())
     for path in sorted(glob.glob(os.path.join(gis_root, "**", "*"), recursive=True)):
@@ -87,10 +85,11 @@ def room_cells(rooms):
     return sorted({(int(room["x"]), int(room["y"])) for room in rooms.values()})
 
 
-def key_of(rooms, recipe, dem_path, gis_root, margin=24):
+def key_of(rooms, recipe, dem_path, gis_root, margin=24, runtime=None):
     """The sha256 of everything the warp level reads (the module's docstring)."""
-    digest, add = _digest(VERSION + b" warp")
-    add("pictures", key_pictures(recipe, dem_path, gis_root).encode())
+    runtime = solve_runtime.capture() if runtime is None else runtime
+    digest, add = _digest(VERSION + b" warp", runtime)
+    add("pictures", key_pictures(recipe, dem_path, gis_root, runtime).encode())
     add("recipe", json.dumps({**{part: recipe.get(part) for part in RECIPE_PARTS},
                               "texels_per_room": recipe["heights"]["texels_per_room"], "margin": margin}, sort_keys=True).encode())
     add("rooms", json.dumps(fit_reads(rooms, recipe), sort_keys=True).encode())
@@ -128,12 +127,12 @@ def make(rooms, recipe, dem_path, gis_root, margin, pictures):
     return {"fit_report": fit_report, "grid": grid, "small": pictures["small"], "level": level, "ground_mume": ground_mume, "masks": masks}
 
 
-def _fetch(level, key, folder, build):
+def _fetch(level, key, folder, build, runtime):
     """The entry of `level` for `key` as (its pickle, "memory" | "disk" | "made"): from this process, the folder, or build() made and kept."""
     name = ("pictures-" if level == "pictures" else "") + key + ".pkl"
     path = os.path.join(folder, name) if folder else None
     blob, code, source = None, None, "memory"
-    held = _MEMORY.get((level, key))
+    held = _MEMORY.get((level, key)) if folder is not None else None
     if held is not None and code_ran.hit(held[1]):
         blob, code = held
     if blob is None and path and os.path.exists(path):
@@ -147,8 +146,10 @@ def _fetch(level, key, folder, build):
         except (OSError, ValueError):
             blob = None
     if blob is None:
-        with code_ran.span("arda " + level) as ran:
+        with code_ran.span("arda " + level, runtime=runtime) as ran:
             blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
+        if runtime != solve_runtime.capture():
+            ran.reject("Arda runtime changed")
         code = ran.code()
         if path and code:
             try:
@@ -168,23 +169,27 @@ def _fetch(level, key, folder, build):
             del _MEMORY[held]
         if code:
             _MEMORY[(level, key)] = (blob, code)
-    return blob, source
+    if source == "made" and not code:
+        code_ran.unkeyed("unresolved Arda dependencies")
+    return blob, source, bool(code)
 
 
 def prepared(rooms, recipe, dem_path, gis_root, margin):
     """The entry for these inputs (make()'s dict, a fresh copy) and where it came from: "memory", "disk" or "made"."""
-    key = key_of(rooms, recipe, dem_path, gis_root, margin)
-    folder = cache_dir()
+    runtime = solve_runtime.capture()
+    key = key_of(rooms, recipe, dem_path, gis_root, margin, runtime)
+    folder = cache_dir() if runtime.complete else None
 
     def build():
         def pictures():
             return make_pictures(recipe, dem_path, gis_root)
-        blob, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root), folder, pictures)
+        blob, _, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root, runtime), folder, pictures, runtime)
         return make(rooms, recipe, dem_path, gis_root, margin, pickle.loads(blob))
 
-    blob, source = _fetch("warp", key, folder, build)
+    blob, source, eligible = _fetch("warp", key, folder, build, runtime)
     entry = pickle.loads(blob)
     entry["key"] = key
+    entry["keyed"] = eligible
     return entry, source
 
 

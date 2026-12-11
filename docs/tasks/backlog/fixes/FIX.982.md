@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "fix/982-codex"
-stage_note: "Python tests passed. Worktree index is read-only and warm-bake verification is pending."
+stage_note: "Review B1–B6 addressed in fixture tests. Worktree index is read-only. Native build identity and warm release verification remain."
 ---
 
 # FIX.982 — The story cache never keeps shifts: every pass forks its window workers and a fork is marked unseen
@@ -22,7 +22,7 @@ passes' shifts, so both trial passes (trial-a, trial-b) run in every bake, warm 
 
 Owned paths: bake/story_cache.py, tools/world_bake.py (the passes' fork).
 
-Fact and owner: none (a bake cache, the bake's own).
+Fact and owner: `bake.solve_runtime_identity`, owned by `bake/shared/solve_runtime.py:capture`.
 
 ## Acceptance
 
@@ -41,15 +41,30 @@ A rule test in tests/ for the fork case; the step-5 log of the second of two ide
 
 ## Handoff / resume
 
-Updated: 2026-12-11
-Commit: none. Git could not lock the read-only worktree index. The changes are in `fix/982-codex`.
-Implemented: the per-step branch already joined worker files through `bake/shared/code_ran.py` and had lost the unseen check. The
-shared recorder now restarts monitoring in the child and reports Python files outside its recorded roots and keyed runtime through the
-same spool. The story cache refuses those results and the nested window record yields no reusable code set. The story key includes
-Pillow's version and the active Python import hooks' file hashes alongside the Python and NumPy versions.
-Validation: `tests.test_story_cache`, `tests.test_code_ran`, `tests.test_solve_regions`, and `tests.test_bake_folders` passed one file at
-a time (74 tests). The story tests exercise the fork pool, replay without a pass, invalidation after editing worker code, and refusal
-when a child imports an out-of-root module or runs an out-of-root function previously called by the parent.
-Next action: commit from a writable worktree index and check that the second identical bake skips both trial passes.
-Blockers / unverified: the index is read-only. The ticket stage was saved locally, but the read-only status store refused its event.
-No bake or Godot gate ran under this brief.
+Updated 2026-12-11. The earlier fork-recording commit is `731ea6aaa0`. The review changes are in the worktree.
+Git refused the index lock on the read-only worktree index.
+
+The review applies the dependency rules of ADR 0291 and ADR 0314. A result can be kept when its inputs and the code
+and data it used are covered by the key. Uncertain observations make the result ineligible.
+
+- B1. The story key, the trials and the window keys take the same normalized landforms. Direct reads of undeclared
+  scratch data, including fixture data with an extension suffix, join the fingerprint.
+- B2. Story, window and Arda keys share the installed runtime identity. An unresolved runtime, foreign call or
+  repository kernel makes the result unseen. A story pass that reads a retained relief area with an unresolved
+  runtime also becomes unseen.
+- B3. Worker frames carry the source stamps the workers observed. Conflicting or changed stamps invalidate the code
+  map, which is the sole source of code hashes for story publication.
+- B4. The shifts, key parts and mandatory read fingerprint are published in one atomic entry. An empty fingerprint
+  is explicit.
+- B5. Worker import closure checks inherited value owners against the recorded roots and resolved runtime. An
+  outside owner without keyed identity makes the result unseen.
+- B6. Code and data frames are checked for length and integrity. Each managed future acknowledges the inherited
+  reports. Missing or malformed reports and unmanaged child execution make the result unseen.
+
+B2 follow-up. Resolve the compiler, flags, loaded repository kernel binary and Python fallback selection into the
+shared runtime identity. Carry the identity through retained relief areas as well so their use can qualify a story pass
+for reuse.
+
+131 tests passed with temporary storage. The story cache, code recorder, height-window, bake-folder,
+Arda cache, read-recording, worker-pool and fact registry suites ran serially. The step-5 warm release proof
+remains pending.

@@ -9,8 +9,7 @@ import unittest
 from unittest import mock
 
 from bake.land import solve_regions as sr
-from bake.land import land_pieces
-from bake.shared import code_ran, reads
+from bake.shared import code_ran, reads, solve_runtime
 from bake.shared.store import Store
 from bake.land.landform_field import Land
 
@@ -95,14 +94,15 @@ class ReadsKeepTheWindows(unittest.TestCase):
         with self.store.tx() as tx:
             self.assertEqual(sorted(tx.keys(sr.kind_of(STEP))), [sr._name(b) for b in sr.blocks(self.rooms, self.body)])
 
-    def test_another_library_is_another_key_for_every_window(self):
-        blocks = sr.blocks(self.rooms, self.body)
-        running = land_pieces.libraries()
-        for name, value in running.items():
-            with mock.patch.object(land_pieces, "libraries", lambda: dict(running, **{name: value + "1"})):
-                other = sr.window_keys(blocks, self.rooms, self.body, Land([], {}), {"code": "c"})
-            self.assertEqual(set(other), set(self.keys))
-            self.assertFalse([block for block in blocks if other[block] == self.keys[block]], name)
+    def test_another_build_of_the_same_library_is_another_window_key(self):
+        library = os.path.join(self.tmp.name, "_imaging.so")
+        with mock.patch.object(solve_runtime.PIL, "__file__", os.path.join(self.tmp.name, "__init__.py")):
+            keys = []
+            for build in ("first build", "second build"):
+                self.write(library, build)
+                keys.append(sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": "c"}))
+        self.assertEqual(set(keys[0]), set(keys[1]))
+        self.assertTrue(all(keys[0][block] != keys[1][block] for block in keys[0]))
 
     def test_an_unknown_value_cannot_be_keyed(self):
         with self.assertRaises(TypeError):

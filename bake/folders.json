@@ -38,6 +38,7 @@
     "bake.shared.shapefile",
     "bake.shared.slope_words",
     "bake.shared.snapshots",
+    "bake.shared.solve_runtime",
     "bake.shared.solver",
     "bake.shared.stage_clocks",
     "bake.shared.step_keep",
@@ -59,6 +60,7 @@
     "bake.shared.vocab",
     "bake.shared.volatile",
     "bake.shared.words",
+    "bake.shared.worker_report",
     "bake.shared.world_io"
    ]
   },

@@ -7883,6 +7883,28 @@
    "state": "open"
   },
   {
+   "id": "bake.solve_runtime_identity",
+   "sees": "Whether story shifts, height windows and the Arda inputs that feed them can be reused with the current installed runtime. The identity covers the interpreter, installed Python and extension files, import hooks and mapped linked libraries.",
+   "stage": "3-4 bake",
+   "owner": "bake/shared/solve_runtime.py:capture",
+   "record": "The runtime part of the story, height-window and Arda cache keys",
+   "readers": [
+    "bake/shared/story_cache.py",
+    "bake/shared/code_ran.py",
+    "bake/land/solve_regions.py",
+    "bake/land/arda_cache.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_story_cache.py",
+    "tests/test_solve_regions.py"
+   ],
+   "drawn_check": "tests/test_story_cache.py (an installed extension file changes while the package version stays the same)",
+   "ticket": "FIX.982",
+   "state": "open"
+  },
+  {
    "id": "floor.joined_side",
    "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
    "stage": "shared rule",
