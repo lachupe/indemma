@@ -38,7 +38,6 @@ of the cell beyond stands RISE or more over it (bake/tools/verify.py verify_mout
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""
 from __future__ import annotations
 
-import gzip
 import json
 import math
 import os
@@ -1386,7 +1385,9 @@ def edges_of(world):
     """The edge table's edges in the world folder (edges.json.gz, a bake input), [] without it."""
     if not world.exists("edges.json.gz"):
         return []
-    return gem_fronts.fitted(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("edges", []), world.load("surface.json") if world.exists("surface.json") else None)
+    edges = [dict(e, portal=dict(e["portal"])) if isinstance(e.get("portal"), dict) and "gem" in e["portal"] else e
+             for e in world.parsed("edges.json.gz").get("edges", [])]
+    return gem_fronts.fitted(edges, world.load("surface.json") if world.exists("surface.json") else None)
 
 
 def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None):

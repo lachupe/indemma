@@ -24,7 +24,6 @@ Nothing here reads or writes a file but `apply()`, which takes the stage's folde
 """
 from __future__ import annotations
 
-import gzip
 import json
 import math
 import re
@@ -635,7 +634,7 @@ def faults(land, ways):
 
 def ways_of_folder(world, map_path=None):
     """The walked ways of a world folder (edges.json.gz, sides.json, surface.json's plates; the map for the rooms' names and terrains when given)."""
-    edges = json.loads(gzip.decompress(world.read_bytes("edges.json.gz")).decode("utf-8"))["edges"]
+    edges = world.parsed("edges.json.gz")["edges"]
     sides = world.load("sides.json")["sides"] if world.exists("sides.json") else {}
     surface = world.load("surface.json")
     names = {}
