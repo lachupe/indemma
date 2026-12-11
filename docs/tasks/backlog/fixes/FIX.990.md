@@ -69,3 +69,11 @@ pkg29, the warm-skip proof. Bake reshaping's two requirements, to meet after pkg
 2. A test that every kind a recorded step read or wrote is declared; otherwise bake begin drops it and every later step
    re-runs, which spoils the warm-skip proof.
 The manifest and step_rows merge is agreed with Bake reshaping at that point.
+Bake reshaping's design (2026-12-11), to build after pkg28: one owner. After pkg28 a step is declared only in its
+bake/folders.json row (steps.<folder>.rows.<step>: code, data, callers), and manifest.STEP_CODE is built from the rows. So
+no PIECE_KINDS/PIECE_PATTERNS lists in manifest.py: a step's row carries "kinds" (plus a pattern where tile stages make the
+names), manifest derives PIECE_KINDS and piece_owner, and a test fails on two owners. Check first whether the store already
+names each piece's writer (step_run's tx.put(kind, KEY, row, step_name(tag)), the 4th argument). If every piece carries it,
+the drop becomes "a kind whose writer is no step in the recipe", derived, with no list. Test: every kind in a recorded
+step's record["kinds"] has an owner. After pkg28, manifest.py and step_rows.py are runner files (ADR 0324): editing them
+re-keys no step. Bake reshaping checks the merge diff of recipe.py, manifest.py and step_rows.py.
