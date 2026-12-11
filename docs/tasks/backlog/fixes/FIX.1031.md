@@ -6,6 +6,9 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/1031-codex"
+stage_note: "Local smoke test revision ready for the Godot run."
 ---
 
 # FIX.1031 — The layout loader's reference copy in its test is out of step: no place_people meta, and no room reads as a bridge deck
@@ -29,7 +32,9 @@ Suspected cause (from the sources, not proven): the test keeps a reference copy 
 
 Related: PERF.58 (the same test's memory).
 
-Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+The registry lists `room.deck` under `MapPresentation.deck_over_water()` and `bridge.deck_end` under
+`bake/settle.py:deck_ends`. The client reads the baked deck link and abutting banks through
+`GroundHeight.deck_over()` and `GroundHeight.abutting()`. See `tools/facts.py who deck`.
 
 ## Acceptance
 
@@ -37,18 +42,40 @@ Fact and owner: not looked up (filed from the test triage); the fixing branch na
 
 ## Validation
 
-Run layout_pipeline_smoke by name on the current bake (map tier); the quick gate of the fixing branch.
+Run `layout_pipeline_smoke` by name with the map and its current bake. The restored tier is `map own`.
+The user reserved the smoke run and excluded Godot, the quick gate and any bake from this branch's work.
 
 ## Decisions and evidence
 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+- The test originally guarded parity with the explorer's load order. Commit `3c993c099c` added catalogue meta equality
+  to catch a missed baked-way marker. Commit `5d454a32eb` moved runtime loading to baked layout rows.
+  The hand-written load sequence duplicated the pipeline and had to track each loader change. Its read-success assertion
+  exercised that duplicate. The smoke checks successful loads through the real pipeline and baked-map reader.
+- The meta-list equality became a direct assertion of the baked-way marker, the behavior FIX.909 needed.
+  The people metadata is a cache populated on demand, and `place_people_smoke` covers the people record and its consumers.
+  Catalogue layout ownership is checked directly after commit. Land attachment is checked against whether the surface fits the loaded map.
+- Room count and stale-edit and dead-position parity are covered by byte equality of the serial and parallel loader results.
+  That comparison also covers the layout, elevation and surface versions and every room's ground-under height.
+- The copied spaces and seeded room sample were checks for equivalent placement. Matching the pipeline's fingerprint across
+  repeat, serial and parallel loads and relayouts covers every room and space at the fingerprint's precision, including frames,
+  cells, transforms, floors and rises. Its SHA-256 and identity-rename checks still run. The duplicate assertion on the
+  same second result was combined with repeat-load fingerprint equality. The old vertical-room sample now requires the second
+  load to prepare seating for spaces entered up or down, and commit must use it.
+- The old deck sample used build-time deck classification and compared the two copies' bank lists. The test now discovers deck rooms
+  from the client's `dk` links and requires valid deck targets and a nonempty bank sample. Each recorded bank must be a baked room
+  beside the deck on the recorded side. The walkable-step rule remains covered by `tests/test_statement_intent.py`.
+- Commit `ec4f103d8d` parked the smoke from `map own`. The header and generated tier entry are back to `map own`.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: port the test to the baked readers
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated 2026-12-11.
+
+The local changes remove the reference loader, assert the real loader's contracts and check deck and bank rows through the baked-map
+reader. Git refused to stage the files because the worktree index is read-only, so the changes are uncommitted.
+
+`python3 tools/tiers.py --write`, `python3 tools/tiers.py --check`, `python3 tools/task_index.py check` and `git diff --check`
+passed. The task checker reported seven older record violations and deferred generated views to landing. A read-only Python
+inspection of the available bake confirmed that the deck links resolve and their recorded banks are on the corresponding sides.
+The smoke and its GDScript parsing remain unverified. Resume by running the smoke by name with the current baked map.
