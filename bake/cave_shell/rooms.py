@@ -122,7 +122,7 @@ def records_source(edges_path, ways=None):
     (bake/ways/way_records.py shell_input(), the shell's step); else the file beside the edge table `edges_path` (a finished folder's, for
     the tools that read one)."""
     if ways is not None:
-        return (ways[0] or None, os.path.abspath(ways[1]))
+        return (ways[0] or None, os.path.abspath(ways[1]) if ways[1] else None)
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 

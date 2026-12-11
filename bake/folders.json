@@ -655,11 +655,36 @@
   },
   "ways": {
    "modules": [
+    "bake.ways.gate_pieces",
+    "bake.ways.seat_pieces",
+    "bake.ways.shell_pieces",
+    "bake.ways.wall_pieces",
+    "bake.ways.way_export",
     "bake.ways.way_records"
    ],
    "imports": {
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one"
+   },
+   "code": {
+    "way_export": {
+     "python": [
+      "bake.ways.way_export"
+     ]
+    },
+    "way_seat": {
+     "python": [
+      "bake.ways.seat_pieces"
+     ]
+    }
+   },
+   "rows": {
+    "way_export": {
+     "code": "way_export"
+    },
+    "way_seat": {
+     "code": "way_seat"
+    }
    }
   },
   "cave_shell": {
@@ -692,7 +717,8 @@
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
-    "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)"
+    "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
+    "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)"
    }
   },
   "side_pieces": {
@@ -764,7 +790,8 @@
     "bake.water.fall_cliff": "the fall cliff's rule (fall_room, in_air, drop_sides, between_drops): a side by a fall is the water's one rule",
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
-    "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of, stamp_walls): the side pieces read the ways' records and stamp the walls the ways meet"
+    "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
+    "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)"
    },
    "rows": {
     "side_view": {

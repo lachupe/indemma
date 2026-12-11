@@ -63,8 +63,10 @@ RELEASE_STEPS = {
     "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
     "6m": Code(always="a move of one file: nothing to keep"),
     "7": Code(python=("world_bake",), entry="world_bake"),
+    "8h": Code(rows=("way_export",), entry="bake.ways.way_export"),
     "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),
+    "8r": Code(rows=("way_seat",), entry="bake.ways.seat_pieces"),
+    "8w": Code(rows=("way_export",), entry="bake.ways.way_export"),
     "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout"),
     "8o": Code(python=("bake.ground_owners.ground_owners",), entry="bake.ground_owners.ground_owners"),
     "8i": Code(rows=("land_inputs",), entry="bake.land_inputs.land_inputs"),
@@ -165,9 +167,9 @@ def ways(map, land, out, shell, edges, people=None, ledges=None):
             "--shell-rooms=%s" % shell, "--edges=%s" % edges] + (["--people=%s" % people] if people else []) + (["--ledges=%s" % ledges] if ledges else [])
 
 
-def seat(map, world, out, shell, edges, people=None):
+def seat(map, world, out, shell, edges, people=None, records=None):
     return ["env", "MUME_WORLD_FINE=%s" % world, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground"] + (["--people=%s" % people] if people else [])
+            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground", "--records=%s" % records] + (["--people=%s" % people] if people else [])
 
 
 def main(argv=None):
@@ -188,7 +190,7 @@ def main(argv=None):
     for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
         four.add_argument("--" + name)
     five = sub.add_parser("seat")
-    for name in ("map", "world", "out", "shell", "edges", "people"):
+    for name in ("map", "world", "out", "shell", "edges", "people", "records"):
         five.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
@@ -203,7 +205,7 @@ def main(argv=None):
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
     elif a.what == "seat":
-        print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people)))
+        print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people, a.records)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out, a.edges)))
     return 0

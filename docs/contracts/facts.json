@@ -1420,7 +1420,7 @@
    "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_ways.gd:seat_ground",
-   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake, bake/ways/way_records.py seat_ground())",
+   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake: pieces way_ground_seat and way_height put by bake/ways/seat_pieces.py, release step 8r; exported by bake/ways/way_export.py)",
    "readers": [
     "src/shared/map/way_records.gd:ends",
     "bake/tools/verify.py:verify_ground_ways"
@@ -1446,6 +1446,105 @@
    ],
    "drawn_check": "tests/float_smoke.gd",
    "ticket": "FIX.987, FIX.533",
+   "state": "settled"
+  },
+  {
+   "id": "way.pieces_export",
+   "sees": "the way records the game reads: one file, the way bake's records with every later stage's pieces laid over them in one order (gates, walls, shell, seat)",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/way_export.py:export",
+   "record": "data/world/ways.json.gz and ways.var (release step 8w; a non-release world bake at its end)",
+   "readers": [
+    "src/shared/map/way_records.gd:read",
+    "bake/ways/way_records.py:read"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_pieces.py"
+   ],
+   "drawn_check": "tests/way_object_rows_smoke.gd (the game's rows read from the exported file); bake/tools/verify.py reads the exported ends",
+   "ticket": "FEAT.586 ways port, slice store (the user, 2026-12-11: the Python writers write into the store)",
+   "state": "settled"
+  },
+  {
+   "id": "way.gate_piece",
+   "sees": "a way through a gem's palisade ring gate drawn by the gem (its drawer model:gem:<space>)",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/gate_pieces.py:put",
+   "record": "piece way_gate, key the side row (bake/shared/store.py); laid by way_records.lay_gates()",
+   "readers": [
+    "bake/ways/way_records.py:taken",
+    "bake/ways/way_export.py:export"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_pieces.py",
+    "tests/test_way_sides_carried.py"
+   ],
+   "drawn_check": "tests/way_object_rows_smoke.gd (the exported rows' drawers in the game)",
+   "ticket": "FEAT.586 ways port, slice store (the user, 2026-12-11: the Python writers write into the store)",
+   "state": "settled"
+  },
+  {
+   "id": "way.wall_piece",
+   "sees": "what stands on a way's faces (wall, depth, flanks, seat, model leaf) as the side stage answered it",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/wall_pieces.py:put",
+   "record": "piece way_wall, key the side row; laid by way_records.walled()",
+   "readers": [
+    "bake/ways/way_records.py:taken",
+    "bake/ways/way_export.py:export"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_pieces.py",
+    "tests/test_leaf_seat.py"
+   ],
+   "drawn_check": "tests/test_leaf_seat.py Ratchet reads the exported rows' seats",
+   "ticket": "FEAT.586 ways port, slice store (the user, 2026-12-11: the Python writers write into the store)",
+   "state": "settled"
+  },
+  {
+   "id": "way.shell_piece",
+   "sees": "a cave's way seated in the shell's hollow, its plain windows as wide as the hollow and where its ways cross their sides",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/shell_pieces.py:put",
+   "record": "pieces way_shell_seat (key room), way_shell_window (key side row), way_shell_crossing (key room); laid by way_records.set_shell(), set_shell_windows(), set_shell_crossings()",
+   "readers": [
+    "bake/ways/way_records.py:taken",
+    "bake/ways/way_export.py:export"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_pieces.py",
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_rerun.py (a rerun puts no way piece again and writes the same bytes)",
+   "ticket": "FEAT.586 ways port, slice store (the user, 2026-12-11: the Python writers write into the store)",
+   "state": "settled"
+  },
+  {
+   "id": "way.seat_piece",
+   "sees": "the ends over the ground seated on the final land and every drawn end's heights between its floors",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/seat_pieces.py:put",
+   "record": "pieces way_ground_seat and way_height (key room), release step 8r from bake_ways.gd --seat=ground; laid by way_records.lay_seats(), put_heights()",
+   "readers": [
+    "bake/ways/way_records.py:taken",
+    "bake/ways/way_export.py:export"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_pieces.py",
+    "tests/test_way_records_contract.py"
+   ],
+   "drawn_check": "tests/float_smoke.gd",
+   "ticket": "FEAT.586 ways port, slice store (the user, 2026-12-11: the Python writers write into the store)",
    "state": "settled"
   },
   {

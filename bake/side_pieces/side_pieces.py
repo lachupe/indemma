@@ -35,7 +35,7 @@ import numpy as np
 
 from bake.land import course_heights
 from bake.inputs import hand_receipts
-from bake.ways import way_records
+from bake.ways import wall_pieces, way_records
 from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
@@ -1905,7 +1905,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
     the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
     `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
@@ -1919,7 +1919,8 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d leaf ways whose seat stands no wall, over the ceiling %d (%s: it only falls)" % (len(result["unseated"]), most, SEAT_RATCHET))
     sf.write(os.path.join(out_dir, "side_pieces.bin"), result, framed)
-    way_records.stamp_walls(out_dir, result["face_walls"], say=lambda _m: None)
+    if ways_store is not None:
+        wall_pieces.step(ways_store, result["face_walls"])
     return text
 
 
@@ -1964,7 +1965,7 @@ def hand_report(book):
                                             "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
+def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, ways_store=None):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
     `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
     --tile-pieces, every release stage): each key from the piece store (bake/shared/store.py store_path()) where nothing it reads changed."""
@@ -1976,7 +1977,7 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
         from bake.shared.store import Store, store_path
         memo = side_keys.Memo(Store(store_path()))
     try:
-        text = extras(map_path, out_dir, overlays_dir, book, memo)
+        text = extras(map_path, out_dir, overlays_dir, book, memo, ways_store)
     finally:
         if memo is not None:
             memo.store.close()
@@ -1996,11 +1997,7 @@ def main(argv=None):
     parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
     parser.add_argument("--store", default=None, help="a piece store (SQLite file): the land pass's keys from it where nothing they read "
                         "changed, and put back (bake/side_pieces/side_keys.py); without it every key is computed")
-    parser.add_argument("--stamp", action="store_true", help="and stamp the world folder's way rows as the bake does (way_records.stamp_walls(): "
-                        "face walls, seats, cuts), on a clean run; never data/world")
     args = parser.parse_args(argv)
-    if args.stamp and os.path.abspath(args.world) == os.path.join(here, "data", "world"):
-        parser.error("--stamp writes the world folder's ways.json.gz: a copy only, never data/world")
     t0 = time.time()
     from bake.side_pieces import side_frames as sf
     memo = None
@@ -2016,8 +2013,6 @@ def main(argv=None):
     if args.out:
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
-    if args.stamp and not (failed(result) or sf.failures(framed)):
-        way_records.stamp_walls(args.world, result["face_walls"])
     print("%.0f s" % (time.time() - t0))
     return 1 if failed(result) or sf.failures(framed) else 0
 

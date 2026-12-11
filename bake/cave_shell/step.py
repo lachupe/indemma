@@ -53,12 +53,7 @@ def wave_frames(path=WAVES, table=None):
     return list(dict.fromkeys(out))
 
 
-def in_bake(out, map_path, say=print, given=None):
-    """The release bake's step (world_bake.py, after the planes stage): the waves' frames from the bake's own edge table, into OUT/cave_shell.bin.
-    Nothing in a folder with no edge table (a bake run that makes none). The shell is baked in a process of its own (`python3 -m
-    bake.cave_shell.step`), so that its pool forks from a small process, not from the world bake's. `given`: the way bake's records the
-    world bake was handed (its --ways), which the shell takes in as take_in() does (bake/ways/way_records.py shell_input()), never the
-    OUT/ways.json.gz it rewrites."""
+def in_bake(out, map_path, say=print, given=None, ways_store=None):
     if not os.path.exists(os.path.join(out, "edges.json.gz")):
         return
     import subprocess
@@ -66,7 +61,7 @@ def in_bake(out, map_path, say=print, given=None):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"),
-                                              *(["--map", map_path] if map_path else []), *(["--ways", given] if given else [])), cwd=root, env=env, capture_output=True, text=True)
+                                              *(["--map", map_path] if map_path else []), *(["--ways", given] if given else []), *(["--ways-store", ways_store] if ways_store else [])), cwd=root, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
     say("  cave shell: " + done.stdout.strip().splitlines()[-1])
@@ -409,12 +404,12 @@ class Bake:
 LOOSE_MOST = 0
 
 
-def run(out, only=None, edges=None, map_path=None, jobs=None, given=None):
+def run(out, only=None, edges=None, map_path=None, jobs=None, given=None, ways_store=None):
     with code_ran.step("cave shell"):
-        return _run(out, only, edges, map_path, jobs, given)
+        return _run(out, only, edges, map_path, jobs, given, ways_store)
 
 
-def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None):
+def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None, ways_store=None):
     edges = edges or "data/world/edges.json.gz"
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
     frames = only if only is not None else wave_frames(table=table)
@@ -422,7 +417,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None):
     count = workers(jobs) if FORK_SAFE else 1
     started = time.perf_counter()
     store = open_store()
-    source = (given, out)
+    source = (given, ways_store)
     bake = Bake(frames, sizes, edges, map_path, 0 if store is not None else None if count > 1 else float("inf"), store, source)
     bake.run(count)
     header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
@@ -482,13 +477,9 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, given=None):
     path = os.path.join(out, "cave_shell.bin")
     header_bytes = pack.write_store(path, header, blob)
     zones.write(out, standing)
-    records = room_data.way_records(edges, source)
-    if records is not None:
-        from bake.ways import way_records
-        way_records.set_shell(records, seated)
-        way_records.set_shell_windows(records, widths)
-        way_records.set_shell_crossings(records, crossings)
-        way_records.write(way_records.path_in(out), records)
+    if ways_store is not None:
+        from bake.ways import shell_pieces
+        shell_pieces.step(ways_store, seated, widths, crossings)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()
@@ -513,11 +504,12 @@ if __name__ == "__main__":
     ap.add_argument("--edges", help="the edge table (default: data/world/edges.json.gz)")
     ap.add_argument("--map", help="the map (default: the bake's)")
     ap.add_argument("--ways", help="the way bake's records the world folder takes in (bake/ways/way_records.py source(); default: data/world's)")
+    ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")
     ap.add_argument("--split-rooms", type=int, help="bake a frame of at least this many rooms a storey and a hidden way at a time "
                                                     "(default SPLIT_ROOMS; 0: every frame, as the tests do)")
     args = ap.parse_args()
     if args.split_rooms is not None:
         SPLIT_ROOMS = args.split_rooms
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways))
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways, args.ways_store))
     sys.exit(0)

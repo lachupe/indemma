@@ -1,5 +1,5 @@
-"""The cave shell step run again (PERF.78, FIX.1068; bake/cave_shell/step.py, bake/ways/way_records.py shell_input()): a frame whose input changed
-bakes its own tasks again and no other frame's, and a second run on its own folder reads every task back and writes the same bytes.
+"""The cave shell step run again (PERF.78, FIX.1068; bake/cave_shell/step.py, bake/ways/shell_pieces.py): a frame whose input changed
+bakes its own tasks again and no other frame's, and a second run on its own folder reads every task back, writes the same bytes and puts no way piece again.
 
     python3 -m pytest tests/test_cave_shell_rerun.py
 """
@@ -51,7 +51,6 @@ class Rerun(unittest.TestCase):
 
     @unittest.skipUnless(os.path.exists(EDGES) and os.path.exists(GIVEN), "no baked edge table and way records (data/world)")
     def test_a_second_run_on_its_own_folder_reads_every_task_back_and_writes_the_same_bytes(self):
-        import gzip
         import shutil
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "world")
@@ -60,20 +59,25 @@ class Rerun(unittest.TestCase):
             shutil.copyfile(EDGES, edges)
             given = os.path.join(d, "ways_given.json.gz")
             shutil.copyfile(GIVEN, given)
-            shutil.copyfile(given, os.path.join(out, "ways.json.gz"))
+            pieces = os.path.join(d, "pieces.sqlite")
             frames = os.path.join(d, "frames.json")
             with open(frames, "w") as handle:
                 json.dump([SMALL, SEATED], handle)
             runs = []
             for _ in range(2):
                 done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", edges,
-                                       "--ways", given, "--jobs", "2"], cwd=ROOT, check=True, capture_output=True, text=True,
+                                       "--ways", given, "--ways-store", pieces, "--jobs", "2"], cwd=ROOT, check=True, capture_output=True, text=True,
                                       env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONHASHSEED="0",
                                                MUME_CACHE=os.path.join(d, "cache")))
                 counts = re.search(r"(\d+) tasks read back from the store, (\d+) baked", done.stdout)
                 files = [open(os.path.join(out, name), "rb").read() for name in ("cave_shell.bin", "play_zones_cave.json")]
-                with gzip.open(os.path.join(out, "ways.json.gz"), "rb") as handle:
-                    files.append(handle.read())
+                from bake.shared.store import Store
+                from bake.ways import shell_pieces
+                store = Store(pieces)
+                tx = store.reader()
+                files.append({kind: tx.all_bytes(kind) for kind in shell_pieces.KINDS})
+                files.append(max(tx.seqs(shell_pieces.KINDS).values()))
+                store.close()
                 runs.append((files,
                              tuple(map(int, counts.groups()))))
         (first, cold), (second, warm) = runs

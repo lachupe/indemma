@@ -8,8 +8,8 @@ on a catalogue read as Catalogue.read() reads a seed.
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
                                                                           step emit, written as the step writes it: DIR/edges.json.gz + twin
     python3 -m bake.tools.room_facts_fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
-                                                                          world bake finishes it: take_in(), then the face walls the side stage
-                                                                          answers for a map it laid no piece on (no land), and the twin"""
+                                                                          world bake finishes it: the ring gates and the face walls the side stage
+                                                                          answers for a map it laid no piece on (no land), as pieces, exported with its twin"""
 from __future__ import annotations
 
 import argparse
@@ -77,12 +77,29 @@ def write_edges(given, folder):
 
 
 def finish_ways(folder):
-    way_records.take_in(folder, way_records.path_in(folder), say=lambda _m: None)
-    doc = way_records.read(way_records.path_in(folder))
-    table = pw.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
-    answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(doc), {e["key"]: e for e in table["edges"]})
-    way_records.stamp_walls(folder, answers, say=lambda _m: None)
-    return godot_variant.write_twin(way_records.path_in(folder))
+    import shutil
+    import tempfile
+    from bake.shared import paths
+    from bake.shared.store import Store
+    from bake.ways import gate_pieces, wall_pieces, way_export
+    base = way_records.path_in(folder)
+    scratch = tempfile.mkdtemp(prefix="fixture-ways-", dir=paths.scratch())
+    try:
+        given = os.path.join(scratch, way_records.NAME)
+        shutil.copyfile(base, given)
+        store = Store(os.path.join(scratch, "pieces.sqlite"))
+        try:
+            gate_pieces.step(store, folder, given, say=lambda _m: None)
+            table = pw.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
+            answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(given, store, "gates")), {e["key"]: e for e in table["edges"]})
+            with store.tx() as tx:
+                wall_pieces.put(tx, answers)
+            way_export.export(store, given, base, say=lambda _m: None)
+        finally:
+            store.close()
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    return godot_variant.twin_path(base)
 
 
 def write_folder(table_path, folder):

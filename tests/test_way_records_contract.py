@@ -131,62 +131,56 @@ class Records(unittest.TestCase):
         skip = ("bake/ways/way_records.py",)
         self.assertEqual(hits("bake", ".py", keys, skip) + hits("tools", ".py", keys, skip), [])
 
-    def folder(self, ends, seated, heights=None):
+    def seat(self, ends, seated, heights=None):
         import gzip
         import tempfile
+        from bake.shared.store import Store
+        from bake.ways import seat_pieces, way_export
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        for name, doc in ((way_records.NAME, {"schema": way_records.SCHEMA, "ends": ends, "sides": {"rows": {"a|b": {"drawer": "kit"}}}}),
-                          ("seated.json.gz", {"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}})):
-            with gzip.open(os.path.join(folder.name, name), "wt", encoding="utf-8") as handle:
+        given = os.path.join(folder.name, "given.json.gz")
+        for path, doc in ((given, {"schema": way_records.SCHEMA, "ends": ends, "sides": {"rows": {"a|b": {"drawer": "kit"}}}}),
+                          (os.path.join(folder.name, "seated.json.gz"), {"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}})):
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
                 json.dump(doc, handle)
-        return folder.name
+        store = Store(os.path.join(folder.name, "pieces.sqlite"))
+        self.addCleanup(store.close)
+        said = []
+        count = seat_pieces.step(store, given, os.path.join(folder.name, "seated.json.gz"), said.append)
+        out = way_export.export(store, given, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
+        return way_records.read(out), count, said, out
 
     def test_the_ground_ends_seated_on_the_final_land_replace_only_theirs(self):
         cave = {"at": [1.0, 1.0], "way": "hole", "ground": False, "plate_fit": "moved"}
         ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True, "stage": "first land"}, "down": cave},
                 "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
         seated = {"1": {"up": {"at": [0.0, 0.0], "way": "ledge", "ground": True}}, "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
-        folder = self.folder(ends, seated)
-
-        def kept(doc):
-            return json.dumps([doc.get("sides"), {k: {d: e for d, e in room.items() if not e.get("ground")} for k, room in doc["ends"].items()}],
-                              sort_keys=True)
-
-        before = kept(way_records.read(way_records.path_in(folder)))
-        said = []
-        self.assertEqual(way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), said.append), 2)
-        doc = way_records.read(way_records.path_in(folder))
+        doc, count, said, out = self.seat(ends, seated)
+        self.assertEqual(count, 2)
         self.assertEqual(doc["ends"]["1"]["up"], seated["1"]["up"])
         self.assertEqual(doc["ends"]["1"]["down"], cave)
         self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}})
-        self.assertEqual(kept(doc), before)
-        self.assertEqual(said, ["way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"])
+        self.assertTrue(said[0].startswith("way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"))
         from bake.shared import godot_variant
-        self.assertTrue(godot_variant.twin_holds(way_records.path_in(folder)))
+        self.assertTrue(godot_variant.twin_holds(out))
 
     def test_every_drawn_end_takes_its_height_from_the_final_land(self):
         stale = {"at": [1.0, 1.0], "way": "hole", "ground": False, "floor_rise": -0.5, "reach": 4.6, "reach_by": "storey", "foot_by": "land"}
         kept = {"at": [2.0, 2.0], "way": "ladder", "ground": False, "floor_rise": 0.2}
-        ends = {"1": {"down": stale}, "2": {"up": kept}}
         heights = {"1": {"down": {"reach": 5.12, "reach_by": "pair", "foot_by": "plane"}}}
-        folder = self.folder(ends, {}, heights)
-        way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
-        doc = way_records.read(way_records.path_in(folder))
+        doc, _count, _said, _out = self.seat({"1": {"down": stale}, "2": {"up": kept}}, {}, heights)
         self.assertEqual(doc["ends"]["1"]["down"], {"at": [1.0, 1.0], "way": "hole", "ground": False, "reach": 5.12, "reach_by": "pair",
                                                     "foot_by": "plane"})
         self.assertEqual(doc["ends"]["2"]["up"], kept)
 
     def test_a_height_for_an_end_that_is_not_there_is_an_error(self):
-        folder = self.folder({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {"1": {"down": {"reach": 4.0}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            self.seat({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {"1": {"down": {"reach": 4.0}}})
 
     def test_a_way_over_the_ground_on_one_land_only_is_an_error(self):
-        ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}}
-        folder = self.folder(ends, {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            self.seat({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}},
+                      {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
 
 
 class StoredEnds(unittest.TestCase):

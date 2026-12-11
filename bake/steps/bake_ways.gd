@@ -4,8 +4,7 @@ extends "res://bake/steps/bake_step.gd"
 # game lays it (BakeLoad, the shipped layers, the story on) over the land of BakeFolder (release.sh: the stage-1 land, beside the ledges;
 # the ways read the land: a way over the ground's profile, a deck's drop, the rooms the land holds), and the cave shell's rooms of that
 # folder's cave_shell.bin (which rooms the shell draws: their rock's rule, WayRules.shell_placed()). Writes ways.json.gz (WayRecords):
-# every end of every way up or down, the place the rules gave it; the world bake's Python stages then fit a way down on its final
-# plate and seat a cave's way in its hollow through bake/ways/way_records.py, and the game reads the result.
+# every end of every way up or down, the place the rules gave it.
 #
 #   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
 #        [--ledges=FILE.json]
@@ -146,7 +145,11 @@ static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: Strin
 				ground[id] = {}
 			ground[id][direction] = row
 			ways[str(row.get("way", ""))] = int(ways.get(str(row.get("way", "")), 0)) + 1
-	var laid: Dictionary = WayRecords.of(catalogue).rooms.duplicate(true)
+	var records: String = BakeLoad.argument("records")
+	if records.is_empty():
+		push_error("bake_ways: --seat=ground needs --records=FILE, the way records through the cave shell (python3 -m bake.ways.way_export hand)")
+		return 2
+	var laid: Dictionary = WayRecords.read(records).rooms.duplicate(true)
 	for id: String in ground:
 		if not laid.has(id):
 			laid[id] = {}
