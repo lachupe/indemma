@@ -71,7 +71,7 @@ static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, r
 		"elven_roof": Settlements.nearest_named(catalogue_data, near, func(room: String) -> String: return overlay_data.stated(catalogue_data, room, "elven_roof")),
 		"culture_around": Settlements.culture_around(catalogue_data, overlay_data, near),
 		"house": house, "model_over": model_over(smial, house),
-		"keeps_inside": keeps_inside(catalogue_data, overlay_data, own)}
+		"keeps_inside": keeps_inside(catalogue_data, overlay_data, own), "domes": DomeRule.of_rooms(catalogue_data, overlay_data, own)}
 
 static func model_over(smial: bool, house: Dictionary) -> bool:
 	return smial or not str(house.get("model", "")).is_empty()

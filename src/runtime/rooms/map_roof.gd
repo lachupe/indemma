@@ -163,6 +163,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
 		else:
 			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+		add_domes(covered, anchor, look)
 	refresh_extent()
 
 func lid_kit() -> String:
@@ -909,6 +910,69 @@ func build_plain_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		add_surface(gables, Palette.both(Palette.shade(null, look.get("gable", Color(0.58, 0.53, 0.45)) as Color, 1.0, 0.0,
 			Palette.DETAIL_NONE)), "Gables")
 	add_chimney(cells, anchor, ridge_x, eaves)
+
+const DOME_SHARE: float = 0.8
+const DOME_RISE: float = 0.55
+const DRUM_OVER: float = 0.6
+const DOME_SIDES: int = 32
+const DOME_RINGS: int = 8
+
+func add_domes(covered: Array, anchor: Vector3i, look: Dictionary) -> void:
+	var domes: Array = TypedRead.arr_of(roof_facts.get("domes", []))
+	if domes.is_empty():
+		return
+	var drum := SurfaceTool.new()
+	drum.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cap := SurfaceTool.new()
+	cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any: bool = false
+	for i: int in range(mini(rooms.size(), cells.size())):
+		if not rooms[i] in domes or not cells[i] in covered:
+			continue
+		var rect: Rect2 = room_rect(rooms[i], cells[i])
+		var middle: Vector3 = offset(cells[i] - anchor) + Vector3((rect.get_center().x - cells[i].x) * Grid.SIZE, 0.0,
+			-(rect.get_center().y - cells[i].y) * Grid.SIZE)
+		add_dome(drum, cap, middle, minf(rect.size.x, rect.size.y) * Grid.SIZE * 0.5 * DOME_SHARE, base, base + rise + DRUM_OVER)
+		any = true
+	if not any:
+		return
+	var stone: Color = look.get("gable", Color(0.58, 0.53, 0.45))
+	add_surface(drum, Palette.both(Palette.shade(null, stone, 1.0, 0.0, Palette.DETAIL_NONE)), "DomeDrum")
+	add_surface(cap, Palette.both(Palette.shade(null, stone.darkened(0.12), 1.0, 0.0, Palette.DETAIL_NONE)), "Dome")
+
+func room_rect(room: String, cell: Vector3i) -> Rect2:
+	if map_catalogue == null or map_catalogue.layout == null or not map_catalogue.rooms.has(room):
+		return RectIndex.cell_rect(cell)
+	var rect: Rect2 = RectIndex.authored_rect(map_catalogue.layout, room) if framed else map_catalogue.layout.rect_of(room)
+	return rect if rect.has_area() else RectIndex.cell_rect(cell)
+
+static func add_dome(drum: SurfaceTool, cap: SurfaceTool, middle: Vector3, radius: float, foot: float, spring: float) -> void:
+	var height: float = radius * DOME_RISE
+	for k: int in range(DOME_SIDES):
+		var a: float = TAU * k / DOME_SIDES
+		var b: float = TAU * (k + 1) / DOME_SIDES
+		var out_a := Vector3(cos(a), 0.0, sin(a))
+		var out_b := Vector3(cos(b), 0.0, sin(b))
+		var low_a: Vector3 = middle + out_a * radius + Vector3.UP * foot
+		var low_b: Vector3 = middle + out_b * radius + Vector3.UP * foot
+		var high_a: Vector3 = middle + out_a * radius + Vector3.UP * spring
+		var high_b: Vector3 = middle + out_b * radius + Vector3.UP * spring
+		facing_quad(drum, low_a, low_b, high_b, high_a, (out_a + out_b) * 0.5)
+		for ring: int in range(DOME_RINGS):
+			var t0: float = PI * 0.5 * ring / DOME_RINGS
+			var t1: float = PI * 0.5 * (ring + 1) / DOME_RINGS
+			var p00: Vector3 = middle + out_a * radius * cos(t0) + Vector3.UP * (spring + height * sin(t0))
+			var p01: Vector3 = middle + out_b * radius * cos(t0) + Vector3.UP * (spring + height * sin(t0))
+			var p11: Vector3 = middle + out_b * radius * cos(t1) + Vector3.UP * (spring + height * sin(t1))
+			var p10: Vector3 = middle + out_a * radius * cos(t1) + Vector3.UP * (spring + height * sin(t1))
+			var centre: Vector3 = middle + Vector3.UP * spring
+			var corners: Array[Vector3] = [p00, p11, p01] if ring == DOME_RINGS - 1 else [p00, p11, p01, p00, p10, p11]
+			if (p11 - p00).cross(p01 - p00).dot(p00 - centre) < 0.0:
+				corners.reverse()
+			for corner: Vector3 in corners:
+				var from: Vector3 = corner - centre
+				cap.set_normal(Vector3(from.x / (radius * radius), from.y / (height * height), from.z / (radius * radius)).normalized())
+				cap.add_vertex(corner)
 
 static func offset(step: Vector3i) -> Vector3:
 	return Vector3(step.x * Grid.SIZE, step.z * Grid.LEVEL_HEIGHT, -step.y * Grid.SIZE)
