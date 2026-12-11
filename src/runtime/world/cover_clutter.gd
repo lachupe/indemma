@@ -541,7 +541,7 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 
 func model_mesh(name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:
-		var mesh: Mesh = NatureKit.mesh(name)
+		var mesh: Mesh = NatureMeshes.mesh(name)
 		return toned(name, mesh) if mesh != null else null)
 
 static func drawable(name: String) -> bool:

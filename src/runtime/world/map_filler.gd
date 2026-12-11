@@ -137,7 +137,7 @@ func refresh(window: MapWindow) -> void:
 		_dial = dial
 		if trees != _trees_seen:
 			if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
-				NatureKit.forget_made()
+				NatureMeshes.forget_made()
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()

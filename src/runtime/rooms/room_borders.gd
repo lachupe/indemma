@@ -86,7 +86,7 @@ static func inline_run(view: MapRoomView, batch: BarrierBatch, side: int, plane:
 		rng.seed = (key + ":" + str(step)).hash()
 		var piece: String = MapRoomView.pick_varied(rng, pool, last)
 		last = piece
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		# How steep the ground is where the slot meets the edge, the same point for both rooms (FIX.20). A slope
@@ -351,7 +351,7 @@ static func run_site(view: MapRoomView, site: BorderSite, spec: Dictionary, pool
 		var extras: Array[String] = ["towers_rock_pile_cairn"]
 		site.extras = NatureKit.present(extras)
 	for piece: String in pool + site.extras:
-		site.meshes[piece] = NatureKit.mesh(piece)
+		site.meshes[piece] = NatureMeshes.mesh(piece)
 		site.sizes[piece] = [NatureKit.height_of(piece), NatureKit.radius_of(piece)]
 
 ## The pieces of `site` laid out (its `out`; how many stood in `stood`): a growth, a natural or a built run. Reads the site alone: on
@@ -901,13 +901,13 @@ static func growth_site(view: MapRoomView, site: BorderSite) -> void:
 	site.variant = hashed / 17
 	site.light = GraphicsSettings.live_barrier_detail() == "light"
 	for name: String in trees:
-		site.meshes[name] = NatureKit.mesh(name)
+		site.meshes[name] = NatureMeshes.mesh(name)
 		site.sizes[name] = [NatureKit.height_of(name), NatureKit.radius_of(name)]
 	for name: String in [site.mass, site.scrub]:
-		site.meshes["hedge:" + name] = NatureKit.hedge_mesh(name)
+		site.meshes["hedge:" + name] = NatureMeshes.hedge_mesh(name)
 	for kind: String in ["stem", "bramble", "trunk"]:
 		site.meshes[kind] = GrowthStems.mesh(kind, site.variant)
-	ModelSet.add_growth(site)   # the barrier walls, canes and fallen log of the model set (PERF.35)
+	ModelGrowth.add_growth(site)   # the barrier walls, canes and fallen log of the model set (PERF.35)
 
 ## The barrier of growth along the side of `site` (GrowthBarrier.plan(): trees behind, a dark core, crossing stems, brambles, fallen
 ## trunks with their root plates, scrub in front), in the room's frame (border_holder()). Few meshes a side, so few batches (one a
@@ -944,10 +944,10 @@ static func _plan_growth(site: BorderSite) -> void:
 		var lift: float = 0.0
 		var kit_shade: int = -1
 		var shadow: int = BarrierBatch.SHADOW_NONE
-		var model: Mesh = ModelSet.growth_mesh(site, layer, pick)   # the model set's, drawn as a kit piece (PERF.35)
+		var model: Mesh = ModelGrowth.growth_mesh(site, layer, pick)   # the model set's, drawn as a kit piece (PERF.35)
 		if model != null:
 			mesh = model
-			basis = ModelSet.growth_basis(model, layer, size, pick, line_turn, dir)
+			basis = ModelGrowth.growth_basis(model, layer, size, pick, line_turn, dir)
 			kit_shade = int(pick * 1000.0) % site.shades
 			shadow = BarrierBatch.SHADOW_TREE if layer in ["stem", "snag"] else BarrierBatch.SHADOW_NONE
 			layer = "model"
@@ -1196,7 +1196,7 @@ static func dress_foot(view: MapRoomView, batch: BarrierBatch, side: int, plane:
 	for i: int in range(rng.randi_range(0, 1) if kind == "rock" else rng.randi_range(0, 2)):
 		wanted.append(NatureKit.FOOT_TUFTS[rng.randi() % NatureKit.FOOT_TUFTS.size()])
 	for piece: String in wanted:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		var along: float = offset + rng.randf_range(-0.9, 0.9)
 		var inward: float = rng.randf_range(1.3, 2.1)
 		if mesh == null or absf(along) < ActiveArea.WAY_HALF + 0.5:

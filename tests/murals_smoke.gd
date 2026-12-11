@@ -50,9 +50,9 @@ func run() -> void:
 	for look: String in looks:
 		var entry: Dictionary = looks[look]
 		for model: Variant in entry.get("any", [entry["piece"]]):
-			check(NatureKit.has(str(model)) and NatureKit.mesh(str(model)) != null, "Mural look %s's %s is a piece with a mesh" % [look, model])
+			check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null, "Mural look %s's %s is a piece with a mesh" % [look, model])
 	for piece: Variant in spec["pieces"][0].get("any", []):
-		check(NatureKit.mesh(str(piece)) != null, "The kind's own %s is a mesh" % piece)
+		check(NatureMeshes.mesh(str(piece)) != null, "The kind's own %s is a mesh" % piece)
 	var facets: Dictionary = spec["facets"]
 	check(PropLooks.faceted(facets, looks, "k", "The walls are covered with cracked murals of dwarves at their forges.", "", "") == "dwarven",
 		"Murals of dwarves are dwarven")

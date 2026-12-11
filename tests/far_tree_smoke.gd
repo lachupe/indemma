@@ -22,9 +22,9 @@ func run() -> void:
 	var leveled: int = 0
 	var wrong: Array[String] = []
 	for piece: String in trees:
-		var made: Mesh = NatureKit.mesh(piece)
+		var made: Mesh = NatureMeshes.mesh(piece)
 		var node: Node3D = KitLoad.scene(NatureKit.path_of(piece), &"kit.load").instantiate()
-		var model: Mesh = NatureKit.merged_mesh(node)
+		var model: Mesh = NatureMeshes.merged_mesh(node)
 		node.free()
 		if made == null or model == null or made.get_surface_count() != model.get_surface_count():
 			wrong.append("%s: not made" % piece)

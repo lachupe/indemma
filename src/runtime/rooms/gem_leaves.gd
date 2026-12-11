@@ -41,20 +41,20 @@ static func parts(piece: String) -> Dictionary:
 			var shift: Vector3 = centring(root, meshes) if bool(entry.get("centre", false)) else Vector3.ZERO
 			for child: Node in meshes:
 				if is_leaf(child):
-					var at: Transform3D = NatureKit.relative_transform(child as Node3D, root)
+					var at: Transform3D = NatureMeshes.relative_transform(child as Node3D, root)
 					var named: Node = child if str(child.name).begins_with(NODE_PREFIX) else child.get_parent()
 					found[str(named.name)] = {"mesh": (child as MeshInstance3D).mesh, "at": Transform3D(at.basis, at.origin + shift)}
 			root.free()
 	return found
 
-## The shift NatureKit.centred() gives the model's body (its leaves left out), so a leaf stands where the body's hole is.
+## The shift NatureMeshes.centred() gives the model's body (its leaves left out), so a leaf stands where the body's hole is.
 static func centring(root: Node3D, meshes: Array[Node]) -> Vector3:
 	var body := AABB()
 	var started: bool = false
 	for child: Node in meshes:
 		if is_leaf(child):
 			continue
-		var box: AABB = NatureKit.relative_transform(child as Node3D, root) * (child as MeshInstance3D).mesh.get_aabb()
+		var box: AABB = NatureMeshes.relative_transform(child as Node3D, root) * (child as MeshInstance3D).mesh.get_aabb()
 		body = body.merge(box) if started else box
 		started = true
 	return Vector3(-body.get_center().x, -body.position.y, -body.get_center().z)

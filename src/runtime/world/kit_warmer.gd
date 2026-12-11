@@ -46,7 +46,7 @@ func warm_kit() -> void:
 			want(TownKit.path_of(piece))
 
 func want_piece(piece: String) -> String:
-	if piece.is_empty() or NatureKit.cached(piece):
+	if piece.is_empty() or NatureMeshes.cached(piece):
 		return ""
 	var path: String = NatureKit.path_of(piece)
 	if path.is_empty():

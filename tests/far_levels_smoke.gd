@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # FEAT.314: every kit piece and heavy prop has simpler distant versions (FarLevels), and up close it is drawn as before. Rules, no map:
 #   - every wall kit's module (CaveKit.loaded(), as SideKitDraw draws it, its mirrored copy too) and every model a prop kind stands
-#     (NatureKit.mesh() of the kinds' pieces) with a surface of FarLevels.TRIANGLES_LEAST triangles or more carries far levels;
+#     (NatureMeshes.mesh() of the kinds' pieces) with a surface of FarLevels.TRIANGLES_LEAST triangles or more carries far levels;
 #   - near unchanged: the whole surface is the model's own (its vertices and triangles as the source's), no vertex added;
 #   - each level is coarser than the one before, keyed larger, its triangles the surface's own vertices;
 #   - a MultiMesh's lod_bias covers its instances' scale (FarLevels.bias_of()).
@@ -34,7 +34,7 @@ func run() -> void:
 			if piece is Dictionary and (piece as Dictionary).has("piece"):
 				pieces[str(piece["piece"])] = true
 	for piece: String in pieces:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
 	if checked == 0:

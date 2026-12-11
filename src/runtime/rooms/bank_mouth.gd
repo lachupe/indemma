@@ -145,7 +145,7 @@ static func build(icon: PortalIcon, look: Dictionary, sill: float, whole: bool =
 
 ## One boulder `piece` of the kit stretched to `size` (across, high, deep), its foot's middle at `foot`, turned `turn` about the vertical.
 static func rock(icon: PortalIcon, piece: String, foot: Vector3, size: Vector3, turn: float, tone: Color, saturation: float, label: String) -> void:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()

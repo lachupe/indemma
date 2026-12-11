@@ -64,7 +64,7 @@ func fights_of(kind: String, look: String, turn: int) -> Array[String]:
 		var piece := child as MeshInstance3D
 		if piece.mesh == null or not piece.is_visible_in_tree():
 			continue
-		var xform: Transform3D = NatureKit.relative_transform(piece, deck)
+		var xform: Transform3D = NatureMeshes.relative_transform(piece, deck)
 		var tris: PackedVector3Array = piece.mesh.get_faces()
 		for i: int in range(0, tris.size() - 2, 3):
 			var a: Vector3 = xform * tris[i]

@@ -87,3 +87,21 @@ static func palette_drawn(mesh: Mesh, material: Material) -> bool:
 		if own == null or not Palette.is_palette(own.shader):
 			return false
 	return mesh.get_surface_count() > 0
+
+static func landmark_of(dial: Dictionary, stood: Array) -> Node3D:
+	if not DistanceDial.on(dial):
+		return null
+	var kinds: Array = dial.get("landmark_kinds", [])
+	var found: Node3D = null
+	var tallest: float = -1.0
+	for pair: Array in stood:
+		var holder: Node3D = pair[0]
+		var item: Dictionary = pair[1]
+		if str(item.get("origin", "")) == "seeded" or not PropNames.kind_of(str(item.get("prop", ""))) in kinds \
+				or str(item.get("amount", "one")) != "one" or int(item.get("n", 0)) > 1 or item.has("amount_copy"):
+			continue
+		var height: float = MapProps.extent_of(holder).size.y * holder.scale.y
+		if height > tallest:
+			found = holder
+			tallest = height
+	return found

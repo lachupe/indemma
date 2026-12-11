@@ -21,7 +21,7 @@ static func of(facts: RoomDressingFacts, groups: Dictionary[String, Array], colo
 	facts.keep_outs.apply(extras)
 	var tone_rng := RandomNumberGenerator.new()
 	tone_rng.seed = (facts.key + ":rock-tone").hash()
-	var tones: Array[Color] = TerrainDressing.rock_tone(facts.terrain, tone_rng)
+	var tones: Array[Color] = TerrainPlacing.rock_tone(facts.terrain, tone_rng)
 	var own_rng := RandomNumberGenerator.new()
 	own_rng.seed = (facts.key + colour_seed).hash()
 	var extra_rng := RandomNumberGenerator.new()
@@ -43,7 +43,7 @@ static func of(facts: RoomDressingFacts, groups: Dictionary[String, Array], colo
 		out.own = base
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
-			var tint: Color = TerrainDressing.weathered(own_rng if i < base else extra_rng)
+			var tint: Color = TerrainPlacing.weathered(own_rng if i < base else extra_rng)
 			if rock:
 				tint *= tones[0] if (tone_rng if i < base else extra_rng).randf() < 0.7 else tones[1]
 			if i < base:
@@ -109,7 +109,7 @@ func place_extras(groups: Dictionary[String, Array], facts: RoomDressingFacts, r
 			if not facts.side.keeps(kind, point):
 				return PiecePlacer.DROP
 			var size: Vector3 = d[3]
-			if not TerrainDressing.stands(area, facts.roads, facts.side, kind, point, size, foot):
+			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot):
 				return PiecePlacer.AGAIN
 			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), point)
 			if not placed.has(kind):
@@ -148,7 +148,7 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 		for k: int in range(1, per):
 			lowest = minf(lowest, ground_at[i * per + k])
 		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
-		out.append(Placement.lay_pose(pose, ground, pose.origin.y - sink))
+		out.append(LandPoints.lay_pose(pose, ground, pose.origin.y - sink))
 	return out
 
 static func warm() -> float:

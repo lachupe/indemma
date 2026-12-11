@@ -93,19 +93,19 @@ func offline_reads(piece: String) -> void:
 	check(called.size() == 1 and called[0] == scene, "%s: late() calls at once where the file is in" % piece)
 
 func made_offline(pieces: Array[String]) -> Dictionary[String, AABB]:
-	NatureKit.forget_made()
+	NatureMeshes.forget_made()
 	var found: Dictionary[String, AABB] = {}
 	for piece: String in pieces:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			found[piece] = mesh.get_aabb()
-	NatureKit.forget_made()
+	NatureMeshes.forget_made()
 	return found
 
 func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 	var before: Dictionary = KitLoad.counts()
 	for piece: String in pieces:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		check(mesh != null, "%s: a mesh while its file is being read" % piece)
 		check(not ResourceLoader.has_cached(ModelTextures.resolve(NatureKit.path_of(piece))) or not ModelMeshes.is_stand_in(mesh),
 			"%s: a stand-in only for a file not in" % piece)
@@ -146,7 +146,7 @@ func late_equals_early(pieces: Array[String], reader: HeldReader, early: Diction
 	check_eq(KitLoad.pending(), 0, "every replacement delivered")
 	check_eq(ModelMeshes.waiting(), 0, "the memo keeps no mesh made of a stand-in")
 	for piece: String in pieces:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		check(mesh != null and not ModelMeshes.is_stand_in(mesh), "%s: the real mesh after its file came" % piece)
 		if mesh != null and early.has(piece):
 			check(mesh.get_aabb().is_equal_approx(early[piece]), "%s: late equals early (%s, %s)" % [piece, mesh.get_aabb(), early[piece]])

@@ -704,7 +704,7 @@ func set_canvas(shown: bool) -> void:
 
 var _layers: Array[CanvasLayer] = []
 
-## --pieces (runs headless too): every NatureKit piece, as its file has it and as NatureKit.mesh() hands it out:
+## --pieces (runs headless too): every NatureKit piece, as its file has it and as NatureMeshes.mesh() hands it out:
 ## triangles, surfaces carrying lighter levels, a shadow mesh, and whether the mesh was built again.
 func pieces() -> void:
 	var names: Array = NatureKit.PIECES.keys()
@@ -733,7 +733,7 @@ func pieces() -> void:
 			file_lods += int(_lods[mesh.get_instance_id()])
 			file_shadow += int(mesh is ArrayMesh and (mesh as ArrayMesh).shadow_mesh != null)
 		node.free()
-		var given: Mesh = NatureKit.mesh(piece)
+		var given: Mesh = NatureMeshes.mesh(piece)
 		var tris: int = triangles(given)
 		var lods: int = int(_lods.get(given.get_instance_id(), 0)) if given != null else 0
 		var shadow: int = int(given is ArrayMesh and (given as ArrayMesh).shadow_mesh != null)

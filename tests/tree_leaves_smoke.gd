@@ -16,7 +16,7 @@ func run() -> void:
 	var box: AABB = blob.get_aabb()
 	for setting: String in GraphicsSettings.TREE_CHOICES:
 		ProjectSettings.set_setting("indemma/tree_kit", setting)
-		NatureKit.forget_made()   # the level moved, as SideDraw.follow_trees() does
+		NatureMeshes.forget_made()   # the level moved, as SideDraw.follow_trees() does
 		for pick: int in range(4):
 			var piece: String = TreeLeaves.piece_for(pick)
 			check(NatureKit.has(piece), "%s pick %d: the piece %s is a kit piece" % [setting, pick, piece])

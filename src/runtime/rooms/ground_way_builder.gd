@@ -843,7 +843,7 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 ## proportions make it up to MODEL_WIDEST. The node "GroundWay" (meta "piece" "model", "model" the piece) holds
 ## "GroundStair" (the foot) and its "StairModel"; null where the piece has no mesh or the way no length.
 static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3Array, piece: String, hand: bool) -> Node3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null or points.size() < 2:
 		return null
 	var first: Vector3 = points[0]

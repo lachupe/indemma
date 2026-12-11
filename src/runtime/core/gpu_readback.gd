@@ -485,7 +485,7 @@ static func _timed(kind: int, usec: int) -> void:
 	_lock.unlock()
 
 ## A copy of `mesh` to give other materials (a MultiMesh has no per-surface override, so a toned or a see-through tree
-## is a mesh of its own: TerrainDressing.toned_mesh()/canopy_mesh(), NatureKit.as_rock(), MapFiller.mesh_for()): the one
+## is a mesh of its own: TerrainDressing.toned_mesh()/canopy_mesh(), NatureMeshes.as_rock(), MapFiller.mesh_for()): the one
 ## way to copy a mesh in src/ (the architecture ratchet's gpu_readback kind forbids a mesh's .duplicate()). Mesh.duplicate()
 ## of an ArrayMesh reads every surface back from the GPU (ArrayMesh._get_surfaces() -> RenderingServer.mesh_get_surface()
 ## -> RenderingDevice.buffer_get_data(), which flushes and stalls for every frame in flight) to upload it again. On the

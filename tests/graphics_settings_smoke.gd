@@ -266,7 +266,7 @@ func check_readers() -> void:
 		ProjectSettings.set_setting(trees, "light")
 		check(NatureKit.path_of(full) == NatureKit.path_of(str(ModelSet.LIGHT_OF[full])) and NatureKit.path_of(full) != full_path,
 			"trees light: %s is drawn as %s" % [full, ModelSet.LIGHT_OF[full]])
-		check(NatureKit.mesh(full) != null and NatureKit.mesh(full).resource_path != full_path, "and its mesh is the light one's once the level moved")
+		check(NatureMeshes.mesh(full) != null and NatureMeshes.mesh(full).resource_path != full_path, "and its mesh is the light one's once the level moved")
 	ProjectSettings.set_setting(trees, "light")
 	check(NatureKit.path_of("m1121_tussock") == NatureKit.path_of("m1121_tussock") and not ModelSet.LIGHT_OF.has("m1121_tussock"),
 		"the tussock keeps its full model on both levels")

@@ -409,7 +409,7 @@ static func model_mesh(model: String) -> Mesh:
 		return null
 	return ModelMeshes.of("container|" + model, func() -> Mesh:
 		var root: Node3D = KitLoad.scene(path).instantiate()
-		var mesh: Mesh = NatureKit.merged_mesh(root)
+		var mesh: Mesh = NatureMeshes.merged_mesh(root)
 		root.free()
 		return mesh)
 

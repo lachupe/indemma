@@ -56,8 +56,8 @@ static func stands(appearance: String, slot: Dictionary) -> bool:
 	if (turn != 0) != (piece in CORNER_PIECES):
 		return false
 	if not piece.is_empty():
-		return NatureKit.mesh(piece) != null
-	return appearance == "rope" and (slot.get("openings", []) as Array).is_empty() and NatureKit.mesh(RopeBridgeModel.PIECE) != null
+		return NatureMeshes.mesh(piece) != null
+	return appearance == "rope" and (slot.get("openings", []) as Array).is_empty() and NatureMeshes.mesh(RopeBridgeModel.PIECE) != null
 
 ## The model stood as the deck of `appearance` (stands()) under `holder`, whose people stand on its width; `fit` its room's
 ## FIT_SCALE and FIT_YAW (none: as installed, along the crossing).
@@ -73,7 +73,7 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 ## size, turned `yaw` (radians) off the crossing about its middle. Its width walked is left on the returned node
 ## (ObjectBridges.WIDTH_META), which MapProps.place() carries to the holder.
 static func make(piece: String, grown: float = 1.0, yaw: float = 0.0) -> Node3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return null
 	var box: AABB = mesh.get_aabb()
@@ -93,7 +93,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0) -> Node3D:
 
 ## A corner piece (CORNER_PIECES) of `turn` (+1 or -1) stood as a deck: in its own frame, as fitted, mirrored across Z for -1.
 static func make_corner(piece: String, turn: int) -> Node3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return null
 	var drawn := MeshInstance3D.new()

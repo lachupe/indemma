@@ -35,7 +35,7 @@ func kit_textures(lid: MapRoof) -> Array:
 
 ## The texture of the model in `slot` of the kit `look`.
 func piece_texture(look: String, slot: String) -> Texture2D:
-	var mesh: Mesh = NatureKit.mesh(str((MapRoof.LID_KITS[look][slot] as Dictionary)["piece"]))
+	var mesh: Mesh = NatureMeshes.mesh(str((MapRoof.LID_KITS[look][slot] as Dictionary)["piece"]))
 	return (mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture
 
 ## What a lid's roof pieces occupy (not the board under its eaves).
@@ -211,7 +211,7 @@ func run() -> void:
 	var kit_here: bool = true
 	for look_name: String in ["white_tile", "dark_wood"]:
 		for slot: String in ["span", "end", "single"]:
-			kit_here = kit_here and NatureKit.mesh(str((MapRoof.LID_KITS[look_name][slot] as Dictionary)["piece"])) != null
+			kit_here = kit_here and NatureMeshes.mesh(str((MapRoof.LID_KITS[look_name][slot] as Dictionary)["piece"])) != null
 	check(tiled.covering == "elven" and tiled.elven_look == "white_tile", "A house where the place states white tile is elven, in white tile: %s, %s"
 		% [tiled.covering, tiled.elven_look])
 	if not kit_here:
@@ -305,7 +305,7 @@ func run() -> void:
 	var bree_names: Array[String] = []
 	for piece: MeshInstance3D in bree.pieces:
 		bree_names.append(str(piece.name))
-	check(bree.kit == ("town" if NatureKit.mesh("roof_gable") != null else ""), "A house in Bree is built from the town kit: %s" % bree.kit)
+	check(bree.kit == ("town" if NatureMeshes.mesh("roof_gable") != null else ""), "A house in Bree is built from the town kit: %s" % bree.kit)
 	check(MapRoof.COVERINGS.has(bree.covering) and bree.finials.is_empty() and not bree_names.has("Trim"),
 		"A house in Bree keeps its %s, with no elven trim: %s" % [bree.covering, bree_names])
 	var bree_box: AABB = bree.pieces[0].transform * bree.pieces[0].mesh.get_aabb()

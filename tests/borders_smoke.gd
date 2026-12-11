@@ -197,7 +197,7 @@ func judge_view(view: MapRoomView) -> void:
 func on_ground(batch: Node3D, at: Vector3, lift: float, label: String) -> void:
 	var window: MapWindow = app.window
 	var to_window: Transform3D = window.global_transform.affine_inverse() * batch.global_transform
-	var ground: Callable = Placement.ground_through(app.catalogue.layout, window.origin, to_window)
+	var ground: Callable = LandPoints.ground_through(app.catalogue.layout, window.origin, to_window)
 	var expected: float = float(ground.call(at)) + lift
 	if absf(at.y - expected) > TOLERANCE:
 		bad.append("%s SLOPE: y %.3f, at() + lift %.3f" % [label, at.y, expected])

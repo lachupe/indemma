@@ -24,7 +24,7 @@ static func build_scramble(view: MapRoomView, surface: Node3D, side: int, plane:
 			rng.randf_range(-0.6, 0.6), rng.randf_range(0.4, 0.55) if wooded else rng.randf_range(0.5, 0.85), wooded])
 	for spec: Array in wanted:
 		var piece: String = spec[0]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var shade: int = rng.randi() % view.SHADES.size()
@@ -423,7 +423,7 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 		if not NatureKit.available():
 			return false
 		var pool: Array[String] = NatureKit.HEDGE_PLANTS if made == "growth" else NatureKit.BANK_ROCKS
-		mesh = NatureKit.mesh(pool[rng.randi() % pool.size()])
+		mesh = NatureMeshes.mesh(pool[rng.randi() % pool.size()])
 		size.y = 0.55 if made == "growth" else 0.7
 		if mesh != null:
 			material = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
@@ -431,7 +431,7 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 		var piece: String = "coffin" if lid_leaf == "coffin" else "altar_stone"
 		if not NatureKit.available():
 			return false
-		mesh = NatureKit.mesh(piece)
+		mesh = NatureMeshes.mesh(piece)
 		turn = Basis(Vector3.UP, PI / 2.0) if piece == "coffin" else Basis()
 		size = Vector3(opening.x + 0.2, 0.55 if piece == "coffin" else 0.8, opening.y + 0.2)
 	elif made == "cloth":

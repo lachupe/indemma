@@ -19,7 +19,7 @@ static func bank_shell(made: PortalIcon, path: String, across: float, deep: floa
 	if not earthen(path) or not catalogue.rooms.has(outside):
 		return
 	var middle: Vector3 = made.extent.get_center()
-	var bank: Mesh = NatureKit.mesh(BANK)
+	var bank: Mesh = NatureMeshes.mesh(BANK)
 	if bank != null:
 		var bounds: AABB = bank.get_aabb()
 		var fit: float = minf(across / maxf(bounds.size.x, 0.01), made.extent.size.y * BANK_HIGH / maxf(bounds.size.y, 0.01))

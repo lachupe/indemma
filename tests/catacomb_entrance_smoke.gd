@@ -80,7 +80,7 @@ func run() -> void:
 			continue
 		spaces += 1
 		var to_root: Transform3D = made.global_transform.affine_inverse()
-		var land: Callable = Placement.ground_through(layout, app.window.origin, app.window.global_transform.affine_inverse() * made.global_transform)
+		var land: Callable = LandPoints.ground_through(layout, app.window.origin, app.window.global_transform.affine_inverse() * made.global_transform)
 		for piece: MeshInstance3D in made.icon.pieces:
 			if not Placement.is_foot(piece):
 				landed(piece, to_root * piece.global_transform, land, "%s (from %s)" % [key, anchor_room])

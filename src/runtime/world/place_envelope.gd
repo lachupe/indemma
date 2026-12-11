@@ -1128,7 +1128,7 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 	var mesh: Mesh = null
 	match batch:
 		"rock":
-			mesh = NatureKit.mesh(ROCK_PIECE)
+			mesh = NatureMeshes.mesh(ROCK_PIECE)
 		"rubble":
 			mesh = CaveKit.mesh("rubble", WallKits.DEFAULT_FAMILY)
 		_:

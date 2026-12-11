@@ -108,7 +108,7 @@ func run() -> void:
 	check_helpers(sphere, box)
 
 	var piece: String = "tree_broadleaf"
-	var model: Mesh = NatureKit.mesh(piece)
+	var model: Mesh = NatureMeshes.mesh(piece)
 	if model == null:
 		skip("no kit tree %s in this checkout" % piece)
 		return
@@ -125,13 +125,13 @@ func run() -> void:
 			and toned.surface_get_material(surface) == model.surface_get_material(surface), "a kit piece's copy, surface %d, is the piece's" % surface)
 	before = GpuReadback.count()
 	for height: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
-		NatureKit.trunk_at(piece, height)
-	NatureKit.crown(piece)
+		NatureMeshes.trunk_at(piece, height)
+	NatureMeshes.crown(piece)
 	var first_round: int = GpuReadback.count()["meshes"] - before["meshes"]
 	check(first_round <= model.get_surface_count(), "a kit tree's trunks and crown read back at most once a surface: %d of %d" % [first_round, model.get_surface_count()])
 	before = GpuReadback.count()
 	for height: float in [0.2, 0.4, 0.6, 0.8, 1.0]:
-		NatureKit.trunk_at(piece, height)
+		NatureMeshes.trunk_at(piece, height)
 	check(GpuReadback.count()["meshes"] == before["meshes"], "a kit tree read again reads nothing back")
 	end_test(1 if failed else 0)
 
@@ -216,7 +216,7 @@ func check_imported() -> void:
 	check(counted["meshes"] == before["meshes"] and counted["sources"] - before["sources"] == mesh.get_surface_count(),
 		"an imported mesh on a cold cache is read from its imported file, not the GPU: %s" % str(counted))
 	check(all_same, "the imported file's arrays are the renderer's")
-	# A copy of an imported mesh (WallPieces, CaveKit, NatureKit.as_rock()): its surfaces from the file too.
+	# A copy of an imported mesh (WallPieces, CaveKit, NatureMeshes.as_rock()): its surfaces from the file too.
 	var other: Node = (ResourceLoader.load(IMPORTED_MODEL, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene).instantiate()
 	var fresh: ArrayMesh = (other.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	before = GpuReadback.count()

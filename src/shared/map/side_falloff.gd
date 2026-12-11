@@ -11,25 +11,29 @@ class Room:
 	var facing: int = 0
 
 	func texture_point(local: Vector3) -> Vector2:
-		return middle + Vector2(local.x, local.z) / CoverPlan.SIZE
+		return middle + Vector2(local.x, local.z) / Grid.SIZE
 
 	func edge_at(local: Vector3) -> Array:
 		return field.pull_at(absolute(texture_point(local)))
 
 	func absolute(r: Vector2) -> Vector2:
-		return Vector2((r.x + west - 0.5) * CoverPlan.SIZE, (r.y - north - 0.5) * CoverPlan.SIZE)
+		return Vector2((r.x + west - 0.5) * Grid.SIZE, (r.y - north - 0.5) * Grid.SIZE)
 
 const FINE_PER_CELL: int = 8
 const FIELD: StringName = &"side_falloff_field"
 const STEPS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 
+static func crop_cell(tx: PackedByteArray) -> bool:
+	var variant: int = (tx[3] >> CoverCodecs.VARIANT_SHIFT) & CoverCodecs.VARIANT_MASK
+	return CoverCodecs.is_crop(tx[0] & CoverCodecs.KIND_MASK) and variant != CoverCodecs.VARIANT_WILD
+
 static func edges_of(tx: PackedByteArray) -> int:
-	if tx.size() < 4 or CoverPlan.is_crop(tx):
+	if tx.size() < 4 or crop_cell(tx):
 		return 0
 	return ((tx[0] >> CoverCodecs.EDGE_SHIFT) & 7) | (((tx[1] >> CoverCodecs.EDGE_SHIFT) & 1) << 3)
 
 static func kind_of(tx: PackedByteArray) -> int:
-	if tx.size() < 4 or CoverPlan.is_crop(tx):
+	if tx.size() < 4 or crop_cell(tx):
 		return CoverCodecs.EDGE_OPEN
 	return (tx[1] >> CoverCodecs.EDGE_KIND_SHIFT) & CoverCodecs.EDGE_KIND_MASK
 

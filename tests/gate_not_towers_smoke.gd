@@ -38,7 +38,7 @@ func own_shape() -> PackedStringArray:
 	var out: PackedStringArray = []
 	var towers: Array[Mesh] = []
 	for piece: String in ["tower_round", "tower_battlements"]:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			towers.append(mesh)
 	for size: Vector2 in [Vector2(16.0, 16.0), Vector2(7.0, 7.0), Vector2(32.0, 16.0)]:

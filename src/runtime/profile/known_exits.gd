@@ -5,7 +5,7 @@ static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction)
 
 static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedRooms.visible(catalogue, id, direction) and not _unknown(catalogue, id, direction)
+	return KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
 
 static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
@@ -39,7 +39,7 @@ static func course_shown(catalogue: MapCatalogue, from: String, to: String, dire
 	return DiscoveryPolicy.of(catalogue).way_shown(catalogue, from, to, direction)
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return "" if _unknown(catalogue, id, direction) else BakedRooms.exit_word(catalogue, id, direction, "far_end")
+	return KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
 
 static func road(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return {} if _unknown(catalogue, id, direction) else BakedRooms.exit_record(catalogue, id, direction, "road")

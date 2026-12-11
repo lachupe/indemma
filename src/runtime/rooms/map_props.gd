@@ -257,7 +257,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
-	DialRanks.mark_landmark(room, PiecePlacer.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
+	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)
@@ -861,14 +861,14 @@ static func extent_of(holder: Node3D) -> AABB:
 	var first: bool = true
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var local: AABB = NatureKit.relative_transform(drawn, holder) * drawn.get_aabb()
+		var local: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
 		extent = local if first else extent.merge(local)
 		first = false
 	return extent
 
 static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 	var name: String = str(piece.get("piece", ""))
-	var mesh: Mesh = NatureKit.mesh(name)
+	var mesh: Mesh = NatureMeshes.mesh(name)
 	if mesh == null:
 		return null
 	var scale: float = 1.0

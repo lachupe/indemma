@@ -235,7 +235,7 @@ static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1)
 static func detail_of(source: StandardMaterial3D) -> int:
 	if source == null:
 		return DETAIL_NONE
-	# A piece that knows what it is made of says so (NatureKit.as_rock()).
+	# A piece that knows what it is made of says so (NatureMeshes.as_rock()).
 	if source.has_meta("detail"):
 		return TypedRead.int_val(source.get_meta("detail"))
 	if source.albedo_texture != null:

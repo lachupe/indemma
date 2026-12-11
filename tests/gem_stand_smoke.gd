@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 #   - the gem's model stands with its bottom at the bed less its sink, so its floor meets the atop room's floor within 0.05, in that
 #     room's own frame (its flagstones at the room's 0);
 #   - every installed gem piece's marked floor is its model's: the upward faces between its middle's clutter and its rim lie most at
-#     that height over its bottom, within 0.05 (read from the model itself, NatureKit.mesh(); skipped where the model is not installed);
+#     that height over its bottom, within 0.05 (read from the model itself, NatureMeshes.mesh(); skipped where the model is not installed);
 #   - a part stands on the bed, at its place in the gem's frame;
 #   - an instance front AWAY from the room it is entered from is drawn by that room (the row's `carrier`) and is its space's outside
 #     (WorldSurface.socket_of_space()); its palisade ring is the bake's, its gate on the side the row names, on the bed;
@@ -363,7 +363,7 @@ func _model_floors() -> void:
 		var gem: Variant = (NatureKit.imported_pieces()[piece] as Dictionary).get("gem")
 		if not gem is Dictionary or float((gem as Dictionary).get("floor", 0.0)) <= 0.0:
 			continue
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		seen += 1

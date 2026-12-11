@@ -98,7 +98,7 @@ const ARRANGEMENTS: Dictionary = {
 			"scrub": Vector2(1.8, 2.6), "dark": 0.45},
 	],
 }
-## The core's and the scrub's masses by look (NatureKit.hedge_mesh() pieces); two of the core's pool stand on a side (few batches).
+## The core's and the scrub's masses by look (NatureMeshes.hedge_mesh() pieces); two of the core's pool stand on a side (few batches).
 const CORE_POOL: Dictionary = {
 	"forest": ["wood_dark", "wood_fir", "wood_mixed"],
 	"thicket": ["hedge_bramble", "hedge_mixed", "tall_mixed"],

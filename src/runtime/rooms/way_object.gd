@@ -338,7 +338,7 @@ func frame_node(ground: Callable) -> void:
 	if str(frame.get("kind", "")) != "gate_towers":
 		return
 	var piece: String = str(frame.get("piece", ""))
-	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+	var mesh: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 	if mesh == null:
 		return
 	var node := Node3D.new()
@@ -764,7 +764,7 @@ static func leaf_piece(palisade: bool, name: String) -> String:
 ## The leaf model `piece` as gate_mesh() shapes a leaf: `width` across along -X from its hinge at the origin, `height` tall from y 0, as
 ## deep as its width scales it, turned so its long side lies along X; null where the model is not installed.
 static func leaf_model(piece: String, width: float, height: float) -> Mesh:
-	var whole: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+	var whole: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 	if whole == null:
 		return null
 	var box: AABB = whole.get_aabb()

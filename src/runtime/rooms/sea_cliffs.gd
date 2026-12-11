@@ -148,7 +148,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	rock.mesh = GpuReadback.made(tool)
 	DrawReach.none(rock)
 	var white: bool = chalk(view, side)
-	var stone: Mesh = NatureKit.mesh(NatureKit.BANK_ROCKS[0]) if white and NatureKit.available() else null
+	var stone: Mesh = NatureMeshes.mesh(NatureKit.BANK_ROCKS[0]) if white and NatureKit.available() else null
 	rock.material_override = view.shaded_material(stone, 2, tone_of(true), true) if stone != null else view.face_material(false, true)
 	holder.set_meta("chalk", stone != null)
 	holder.add_child(rock)
@@ -166,7 +166,7 @@ static func foot_rocks(view: MapRoomView, holder: Node3D, side: int, drop: float
 	rng.seed = (key + ":foot").hash()
 	for i: int in range(rng.randi_range(2, 5)):
 		var piece: String = present[rng.randi() % present.size()]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var size: float = rng.randf_range(1.2, 2.6)
@@ -205,7 +205,7 @@ static func edge_rocks(view: MapRoomView, holder: Node3D, side: int, key: String
 			along += rng.randf_range(1.2, 2.4)
 			continue
 		var piece: String = present[rng.randi() % present.size()]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			var size: float = rng.randf_range(0.7, 1.6) * lerpf(0.75, 1.15, clump)
 			var inward: float = EDGE_IN + RoomHedges.hedge_noise(spot * 0.6 + Vector2(-3.7, 1.1)) * 0.6 + rng.randf_range(0.0, 0.5)

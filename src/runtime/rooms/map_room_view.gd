@@ -706,7 +706,7 @@ func buried_way(frame: Node3D) -> bool:
 const TREE_CROWN: float = 4.4
 
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
-	var stone: Mesh = NatureKit.mesh(NatureKit.BANK_ROCKS[0]) if not leaves and NatureKit.available() else null
+	var stone: Mesh = NatureMeshes.mesh(NatureKit.BANK_ROCKS[0]) if not leaves and NatureKit.available() else null
 	if stone != null:
 		return shaded_material(stone, 2, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 	return Palette.shade(null, kit_tint * (FACE_LEAVES if leaves else FACE_ROCK), kit_saturation, 0.0,

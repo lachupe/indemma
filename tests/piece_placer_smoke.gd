@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 #   amount all near ranks); its drawn size is 1 near and never under its floor (size_far), which holds more than any multiplying
 #   class's; the cover's counted pieces are the same class with the same numbers. A crown hung from a counted trunk is drawn with
 #   that trunk as one piece: at every t its middle stands where the trunk's base, scaled by the trunk's size, puts it.
-# - Landmark (FEAT.328): a room's one striking thing among its props (PiecePlacer.landmark_of()) is one at every dial value in every
+# - Landmark (FEAT.328): a room's one striking thing among its props (DialRanks.landmark_of()) is one at every dial value in every
 #   tier (never multiplied, no extra ranks), the tallest of the kinds the dial names that the words give as one; its drawn size
 #   (DistanceDial.landmark_at()) is 1 near, never under its floor (size_far) and, past its ramp, never under its pixels on screen
 #   (at most `most` times its size); drawn at it (DialRanks.size_landmark()) its meshes' lod_bias covers the scale, and it is
@@ -197,9 +197,9 @@ func check_landmark(dial: Dictionary) -> void:
 	var stood: Array = [[prop_of(2.0), {"prop": "standing_stone", "amount": "one"}], [statue, {"prop": "statue@north"}],
 		[prop_of(3.0), {"prop": "boulder", "amount": "few"}], [prop_of(4.0), {"prop": "cairn", "amount_copy": 1}],
 		[prop_of(5.0), {"prop": "barrel"}], [prop_of(6.0), {"prop": "cairn", "origin": "seeded"}], [prop_of(7.0), {"prop": "well", "n": 2}]]
-	check(PiecePlacer.landmark_of(rule, stood) == statue, "the landmark is the tallest of the landmark kinds given as one")
-	check(PiecePlacer.landmark_of(rule, stood.slice(2)) == null, "no landmark where the words give none as one")
-	check(PiecePlacer.landmark_of(DistanceDial.with("on", false), stood) == null, "no landmark with the dial off")
+	check(DialRanks.landmark_of(rule, stood) == statue, "the landmark is the tallest of the landmark kinds given as one")
+	check(DialRanks.landmark_of(rule, stood.slice(2)) == null, "no landmark where the words give none as one")
+	check(DialRanks.landmark_of(DistanceDial.with("on", false), stood) == null, "no landmark with the dial off")
 	var floor_: float = DistanceDial.size_far(dial, DistanceDial.LANDMARK)
 	var numbers: Dictionary = DistanceDial.class_numbers(dial, DistanceDial.LANDMARK)
 	var pixels: float = float(numbers.get("pixels", 0.0))

@@ -1,7 +1,6 @@
 class_name RoomGround
 extends RefCounted
 
-
 static func holds(plate: Dictionary, at: Vector2, radius: float = PlateRim.PROP_RADIUS) -> bool:
 	var middle: Vector2 = plate["c"]
 	var rim: PackedFloat32Array = plate["r"]

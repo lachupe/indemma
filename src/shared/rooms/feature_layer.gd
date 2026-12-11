@@ -1,7 +1,6 @@
 class_name FeatureLayer
 extends RefCounted
 
-
 const FILE: String = BakeFolder.FEATURES
 const ENV: String = "INDEMMA_FEATURES"
 

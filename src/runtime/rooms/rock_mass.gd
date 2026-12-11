@@ -210,7 +210,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		DrawReach.none(veil)
 		node.add_child(veil)
 	for entry: Array in made["pieces"]:
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var part := MeshInstance3D.new()
@@ -690,7 +690,7 @@ static func dress(field: Field, style: String, seed: int, points: PackedVector3A
 		if pool.is_empty():
 			continue
 		var piece: String = entry[0]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var at: Vector3 = pool[rng.randi() % pool.size()]
@@ -733,7 +733,7 @@ static func toe_rocks(field: Field, rng: RandomNumberGenerator) -> Array[Array]:
 			var at: Vector2 = on + normal * (out + rng.randf_range(-0.2, 0.5))
 			if field.by_mouth(at, 1.2):
 				continue
-			var mesh: Mesh = NatureKit.mesh(piece)
+			var mesh: Mesh = NatureMeshes.mesh(piece)
 			if mesh == null:
 				continue
 			field.sample(at)
@@ -763,7 +763,7 @@ static func mouth_rocks(field: Field, mouth: Dictionary, rng: RandomNumberGenera
 	]
 	for part: Array in parts:
 		var piece: String = part[0]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var wide: float = float(part[1]) * rng.randf_range(0.9, 1.1)
@@ -779,7 +779,7 @@ static func mouth_rocks(field: Field, mouth: Dictionary, rng: RandomNumberGenera
 	# one further off on the other.
 	for side: float in [hand, -hand]:
 		var piece: String = "outcrop" if side == hand else "outcrop_b"
-		var crag: Mesh = NatureKit.mesh(piece)
+		var crag: Mesh = NatureMeshes.mesh(piece)
 		if crag == null:
 			continue
 		var big: bool = side == hand
@@ -791,7 +791,7 @@ static func mouth_rocks(field: Field, mouth: Dictionary, rng: RandomNumberGenera
 		placed.append([piece, Transform3D(facing * Basis(Vector3.UP, rng.randf_range(-0.6, 0.6)) * Basis(Vector3.BACK, side * 0.12)
 			* Basis.from_scale(scale), Vector3(on.x, field.h - tall * 0.3, on.y)), true])
 	# A broad stone bedded in the rock over the face, off to the side the opening leans from, breaking its line.
-	var stone: Mesh = NatureKit.mesh("rock_f")
+	var stone: Mesh = NatureMeshes.mesh("rock_f")
 	if stone != null:
 		var on: Vector2 = middle + out * (FACE_OUT * 0.45) + along * (-1.3 * hand)
 		field.carving = false

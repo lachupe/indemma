@@ -89,7 +89,7 @@ static func walled(across: float, deep: float, look: Dictionary, seed: String, g
 		elif gated:
 			gatehouse(stone, out * out_by, along, out)
 	# A squat tower at each corner.
-	var tower: Mesh = NatureKit.mesh("tower_round")
+	var tower: Mesh = NatureMeshes.mesh("tower_round")
 	var towers := SurfaceTool.new()
 	towers.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
@@ -280,7 +280,7 @@ static func houses(lots: Array[Dictionary], look: Dictionary, tint: Color, rng: 
 	var walls := SurfaceTool.new()
 	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var roofs: Dictionary[String, SurfaceTool] = {}
-	var roof: Mesh = NatureKit.mesh("roof_gable")
+	var roof: Mesh = NatureMeshes.mesh("roof_gable")
 	var names: Array = MapRoof.COVERINGS.keys()
 	for lot: Dictionary in lots:
 		var size: Vector2 = lot["size"]

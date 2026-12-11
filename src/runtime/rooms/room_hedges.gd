@@ -42,7 +42,7 @@ static func hedge_run(view: MapRoomView, batch: BarrierBatch, side: int, plane: 
 		var pool: Array[String] = NatureKit.HEDGE_SCRUB if height < 1.0 else NatureKit.HEDGE_TALL if height > 1.9 else body
 		var piece: String = MapRoomView.pick_varied(rng, pool, last)
 		last = piece
-		var mesh: Mesh = NatureKit.hedge_mesh(piece)
+		var mesh: Mesh = NatureMeshes.hedge_mesh(piece)
 		var native: Vector3 = mesh.get_aabb().size if mesh != null else Vector3.ONE
 		var width: float = clampf(maxf(height * native.x / maxf(native.y, 0.01) * rng.randf_range(0.9, 1.12),
 			gap + HEDGE_OVERLAP), 1.5, 3.4)
@@ -88,7 +88,7 @@ static func hedge_run(view: MapRoomView, batch: BarrierBatch, side: int, plane: 
 
 static func place_hedge_piece(view: MapRoomView, batch: BarrierBatch, side: int, piece: String, size: Vector3, turn: Vector3, along: float, across: float,
 		shade: int, side_lift: float) -> Dictionary:
-	var mesh: Mesh = NatureKit.hedge_mesh(piece)
+	var mesh: Mesh = NatureMeshes.hedge_mesh(piece)
 	if mesh == null:
 		return {}
 	var normal: Vector3 = view.normals[side]
@@ -136,7 +136,7 @@ static func build_hedge_tree(view: MapRoomView, batch: BarrierBatch, side: int, 
 	var looks: Dictionary = NatureKit.trial_looks()
 	var pool: Array[String] = NatureKit.HEDGE_FIRS if wooded and looks.is_empty() else NatureKit.trial_swap_pool(looks, NatureKit.HEDGE_TREES)
 	var piece: String = pool[rng.randi() % pool.size()]
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if host.is_empty() or mesh == null:
 		return
 	var normal: Vector3 = view.normals[side]
@@ -163,7 +163,7 @@ static func dress_hedge_foot(view: MapRoomView, batch: BarrierBatch, side: int, 
 	var pebble: bool = rng.randf() < 0.3
 	var pool: Array[String] = NatureKit.present(NatureKit.FOOT_STONES) if pebble else NatureKit.FOOT_TUFTS
 	var piece: String = pool[rng.randi() % pool.size()]
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null or absf(along) < ActiveArea.WAY_HALF + 0.5:
 		return false
 	var normal: Vector3 = view.normals[side]

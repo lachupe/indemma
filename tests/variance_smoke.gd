@@ -276,7 +276,7 @@ func check_hedge() -> void:
 	here.free()
 	var masses: Dictionary[Mesh, bool] = {}
 	for piece: String in NatureKit.HEDGE_MASSES:
-		masses[NatureKit.hedge_mesh(piece)] = true
+		masses[NatureMeshes.hedge_mesh(piece)] = true
 	var sides: int = 0
 	var open: float = 0.0
 	for id: String in HEDGE_ROOMS:
@@ -470,7 +470,7 @@ func check_road() -> void:
 		var rock := stones[0]["material"] as ShaderMaterial
 		check(int(rock.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "A bank's stone takes the rock grain")
 		check(int(Palette.faded(rock).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "and keeps it when it fades")
-	var leaf: Mesh = NatureKit.mesh("tree_broadleaf")
+	var leaf: Mesh = NatureMeshes.mesh("tree_broadleaf")
 	if leaf != null:
 		var tree: ShaderMaterial = Palette.shade(leaf.surface_get_material(0) as StandardMaterial3D, Color.WHITE)
 		check(int(tree.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE, "A tree takes none")
@@ -503,7 +503,7 @@ func check_rocks() -> void:
 	for piece: String in pieces:
 		var entry: Dictionary = NatureKit.PIECES.get(piece, {})
 		check(not entry.is_empty(), "Rock %s is a piece" % piece)
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if str(entry.get("pack", "")) == "emaceart" and not TownKit.available():
 			continue
 		check(mesh != null, "Rock %s loads" % piece)
@@ -643,7 +643,7 @@ func check_roofs() -> void:
 		check(roof.base >= MapRoof.eave_height() - 0.001 and absf(box.position.y - roof.base) < 0.01,
 			"The lid of %s starts clear of the walls: %.2f" % [key, box.position.y])
 		check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "and rises to its own ridge: %.2f" % box.end.y)
-		if NatureKit.mesh("roof_gable") != null:
+		if NatureMeshes.mesh("roof_gable") != null:
 			var material := lid.material_override as ShaderMaterial
 			check(int(material.get_shader_parameter("detail_kind")) == int(MapRoof.COVERINGS[roof.covering]["detail"]),
 				"and is drawn with its covering's grain (%s)" % roof.covering)

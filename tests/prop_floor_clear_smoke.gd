@@ -125,7 +125,7 @@ func fights_of(holder: Node3D) -> Array:
 		if drawn.mesh == null or not drawn.is_visible_in_tree():
 			continue
 		piece += 1
-		var xform: Transform3D = NatureKit.relative_transform(drawn, holder)
+		var xform: Transform3D = NatureMeshes.relative_transform(drawn, holder)
 		var tris: PackedVector3Array = drawn.mesh.get_faces()
 		var floor_faces: int = 0
 		var look: String = look_of(drawn)

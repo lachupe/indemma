@@ -276,7 +276,7 @@ static func build_knob(icon: PortalIcon, look: Dictionary, free: bool = false) -
 	var heap: Array[Array] = [["boulder_round_b", 0.0, 1.0, 1.0, 0.5], ["boulder_round_a", -0.8, 0.6, 0.8, 0.42], ["boulder_round_c", 0.8, 0.7, 0.72, 0.42]]
 	for i: int in range(heap.size()):
 		var entry: Array = heap[i]
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var wide: float = KNOB_ROCK.x * float(entry[4])
@@ -371,7 +371,7 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 			if ramp and absf(wrapf(angle + PI * 0.5, -PI, PI)) < HOLE_RAMP_GAP:
 				continue   # the ring is open where the ramp comes in (the front is -Z, angle -PI/2)
 			var name: String = HOLE_BOULDERS[(k + ring + (seed >> 3)) % HOLE_BOULDERS.size()]
-			var mesh: Mesh = NatureKit.mesh(name)
+			var mesh: Mesh = NatureMeshes.mesh(name)
 			if mesh == null:
 				continue
 			var far: float = radius + (0.35 if ring == 0 else 1.5)
@@ -383,7 +383,7 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 				Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK), "Rim")
 	if ramp:
 		build_hole_ramp(icon, centre, radius, rock)
-	var flat: Mesh = NatureKit.mesh("rock_small_flat")
+	var flat: Mesh = NatureMeshes.mesh("rock_small_flat")
 	if flat == null:
 		return
 	var material: ShaderMaterial = Palette.shade(flat.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK)

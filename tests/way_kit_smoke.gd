@@ -567,9 +567,9 @@ func check_built() -> void:
 func check_models() -> void:
 	var steps: Dictionary = NatureKit.entry_of("way_rock_cut_steps")
 	var slope: Dictionary = NatureKit.entry_of("way_scree_slope")
-	check(NatureKit.mesh("way_rock_cut_steps") != null and NatureKit.mesh("way_scree_slope") != null, "The steps and the slope are installed")
+	check(NatureMeshes.mesh("way_rock_cut_steps") != null and NatureMeshes.mesh("way_scree_slope") != null, "The steps and the slope are installed")
 	for piece: String in ["way_rock_cut_steps", "way_scree_slope"]:
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var box: AABB = mesh.get_aabb()
@@ -610,7 +610,7 @@ func check_models() -> void:
 			check(models.is_empty(), "%s keeps its built ramp: its words name no loose rock" % [row[0]])
 			window.free()
 			continue
-		check(models.size() == 1 and (models[0] as MeshInstance3D).mesh == NatureKit.mesh(str(row[1])), "%s's way up is drawn by %s: %d models" % [row[0], row[1], models.size()])
+		check(models.size() == 1 and (models[0] as MeshInstance3D).mesh == NatureMeshes.mesh(str(row[1])), "%s's way up is drawn by %s: %d models" % [row[0], row[1], models.size()])
 		if models.size() == 1:
 			var model := models[0] as MeshInstance3D
 			var family: String = "natural" if view.masonry == "natural" else "worked"

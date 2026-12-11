@@ -34,7 +34,7 @@ static func is_crown(mesh: Mesh) -> bool:
 ## The leaf mass of the `pick`th piece: a centred mesh of the old blob's box. The blob where the kit is not installed.
 static func crown(pick: int) -> Mesh:
 	var piece: String = piece_for(pick)
-	var whole: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+	var whole: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 	if whole == null:
 		return TerrainDressing.crown_mesh()
 	if whole.has_meta(KEPT):

@@ -296,7 +296,7 @@ func follow_trees() -> void:
 	if trees == _trees_seen:
 		return
 	if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
-		NatureKit.forget_made()   # the level moved: its models from now on
+		NatureMeshes.forget_made()   # the level moved: its models from now on
 	_trees_seen = trees
 	_looks = NatureKit.trial_looks()
 	_meshes.clear()
@@ -1011,7 +1011,7 @@ func _make_mesh(key: String) -> Mesh:
 	elif modelled(base_of(mesh_name)):
 		var models: Array = models_of(base_of(mesh_name))
 		var at: int = int(mesh_name.get_slice(VARIANT, 1)) if mesh_name.contains(VARIANT) else 0
-		made = NatureKit.mesh(str(models[clampi(at, 0, models.size() - 1)]))
+		made = NatureMeshes.mesh(str(models[clampi(at, 0, models.size() - 1)]))
 		if made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING))
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty()):
