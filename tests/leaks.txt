@@ -20,16 +20,16 @@
 # stops when letting one go frees its base (`extends`) loaded just before it, the next in its list; every older script
 # is never cleared, and keeps its statics. Which scripts stand there follows only the order they were first loaded in,
 # which is why the counts jumped with unrelated changes (and why loading hud.gd alone left its closure, loading one of
-# its dependencies first nothing). tests/test_support.gd now holds every loaded script from its _finalize() to the
-# engine's exit (src/runtime/core/script_keeper.gd, loaded first), so the walk never stops early. Measured after it
-# (tests/run_all.sh --no-cache): 0 for each of the six but hud_lower_right_smoke, 4. Each is now held to 10: a return
-# of that walk's early stop shows at once.
+# its dependencies first nothing). ScriptKeeper pins loaded scripts through the engine's exit walk (FIX.165, FIX.986).
+# Measured after FIX.165 (tests/run_all.sh --no-cache): 0 for each of the six but hud_lower_right_smoke, 4.
+# Each is held to 10 so a return of that walk's early stop shows at once.
 first_person_smoke 10
 hooks_smoke 10
 unit_frame_smoke 10
 hud_lower_right_smoke 10
 hud_log_clock_smoke 10
 key_hints_smoke 10
+script_exit_smoke 0
 # console_lines_smoke starts the whole game, walks a storey up and down and closes it: nothing may be left (2026-10-09:
 # the game left 9 objects and 4 resources in every run until then, a ring of counted references in SessionController,
 # and a mesh instance for every face with nothing to draw).

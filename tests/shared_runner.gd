@@ -1,6 +1,5 @@
 extends SceneTree
 
-# The first script this one loads, so that it is the oldest one alive at exit (FIX.165; src/runtime/core/script_keeper.gd).
 const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 
 # Runs many tests in one Godot (TODO T.13). A fast test spends most of its few seconds having the project's scripts

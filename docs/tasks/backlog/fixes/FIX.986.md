@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/986-codex"
+stage_note: "Standalone Godot smokes and gate pending on the test machine."
 ---
 
 # FIX.986 — Four fast smokes fail alone on LEAK: the exit walk stops before the script keeper again (FIX.165 returns); prove reds FIX.818/862/864, FEAT.475, PERF.49
@@ -28,8 +31,9 @@ Fact and owner: none (test harness).
 
 ## Validation
 
-`tests/run_all.sh --no-cache command_engine_smoke tooltips_smoke startup_in_game_smoke equipment_doll_smoke` (each in a
-Godot of its own): no LEAK. tools/quick_gate.sh.
+`tests/run_all.sh --no-cache --no-shared script_exit_smoke command_engine_smoke tooltips_smoke startup_in_game_smoke equipment_doll_smoke`
+runs each smoke in its own Godot. Expect zero exit leaks for `script_exit_smoke` and check the recorded counts for all
+four affected smokes. The test machine runs the quick gate and the five ticket proofs.
 
 ## Decisions and evidence
 
@@ -53,17 +57,30 @@ Godot of its own): no LEAK. tools/quick_gate.sh.
   sky_rule.gd OnLayout extends SkyRule (in SkyRule's own file), space_rules_map.gd GridSky extends SkyRule,
   group_frames.gd MemberFrame/RosterLine, unit_frame.gd Portrait, loot_dialog.gd LootRowControl, skills_window.gd SkillRow.
   TRIED (not kept): ScriptKeeper also holding every Script in each held script's get_script_constant_map(), recursively
-  (inner classes and preloaded consts): command_engine_smoke still 88 objects, 22 resources. Inner classes ruled out.
+  (inner classes and preloaded consts): command_engine_smoke still 88 objects, 22 resources. That experiment still used
+  the keeper's static array, so it only ruled out expanding the collection alone as a fix.
   Next: bisect what command_engine_smoke loads (its CommandEngine/InputProfile/GMCP/map-facts parts) to the one load that
   brings the leak, and print Godot's script list order at exit (a debug engine build, or --verbose script lines).
 - Alternative, if the walk order cannot be held: prove judges a fast test the way the gate does (shared runner). Not
   recommended: the leak rule exists for runs alone.
+- The engine's shutdown loop in `GDScriptLanguage::finish()` takes its next list entry before releasing the current
+  script reference. Releasing the current script can also release its base and invalidate that next entry. The old
+  keeper's static array is itself cleared by this walk, so it only protects older entries if the keeper is always cleared
+  last. The exact pair that trips the four project smokes remains to be identified. [Godot 4.7.2 GDScript source](https://github.com/godotengine/godot/blob/ed1daf0bf/modules/gdscript/gdscript.cpp)
+- `ScriptKeeper.hold_loaded()` now retains cached scripts and their reachable script bases and constants in native
+  `ThemeDB` metadata at process exit. Godot destroys `ThemeDB` after the script walk and before deinitializing the
+  GDScript module at server shutdown. This removes the load-order requirement for the holder. Standalone test support
+  takes the snapshot after its own cleanup. The shared runner still takes it once at process exit. [Godot 4.7.2 main cleanup](https://github.com/godotengine/godot/blob/ed1daf0bf/main/main.cpp), [GDScript module lifecycle](https://github.com/godotengine/godot/blob/ed1daf0bf/modules/gdscript/register_types.cpp)
+- Removed the keeper's single static-variable architecture exception because the static array was deleted. The check
+  now allows zero static variables in the keeper. The new `fast own` smoke loads an older script and a self-retaining
+  derived script with its base before loading the keeper. It exercises the real engine exit and has a zero-object leak
+  limit. The existing leak limits are unchanged.
 
 ## Handoff / resume
 
-Updated: 2026-12-07 CET
-Commit: none (ticket only)
-Implemented: nothing; measurements above.
-Validation: the four results lines in arch:~/mume/storage/prove/<smoke>-*/results.txt.
-Next action: the load-order print, then the fix.
-Blockers / unverified: whether this is a regression (no earlier alone-run counts of these four exist).
+- Updated 2026-12-11 CET on `fix/986-codex`.
+- Implemented native shutdown retention, the standalone finalizer change, and the zero-budget `script_exit_smoke`.
+- Changes remain uncommitted because Git could not lock the read-only worktree index.
+- Passed the Python tier, shared-static and UID test modules individually.
+- Pending on the test machine are the regression smoke, the four standalone leak counts, the quick gate, and the
+  proofs for FIX.818, FIX.862, FIX.864, FEAT.475 and PERF.49. This session was limited to Python and source inspection.
