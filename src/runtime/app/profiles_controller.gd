@@ -1,21 +1,13 @@
 class_name ProfilesController
 extends RefCounted
 
-# Who plays in the explorer (src/runtime/app/map_explorer.gd): the profiles made and chosen at the start or from Game >
-# Profile…, the body and the view a profile brings, the character picked at MUME's account menu, and what the game
-# says of the character kept in the profile where it is the profile's own. Moved out of the explorer as it was
-# (docs/current/architecture.md, "Split files"), with the state only it keeps. The store, the profile, its knowledge and the
-# race table stay the explorer's, which the features and the contexts read.
-
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
 const ProfileXpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 const ProfileScreenScript = preload("res://src/runtime/hud/profile_screen.gd")
 
-## The explorer's ports (Contexts, ARCH.17): the session's profile and store, the HUD, the map, the body.
 var ports: Contexts
-## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var start_controller: StartController
 var session_controller: SessionController
 var discovery: DiscoveryController
@@ -25,15 +17,12 @@ var camera_controller: CameraController
 var editor: OverlayEditor
 var commands: CommandRunner
 var loading_panel: LoadingPanel
-## The settings store (Settings): the profile's own settings are its CHARACTER sections.
 var settings: Settings
-## The experience floors node, made with the profiles and kept here (nothing else reads it).
 var xp_floors: ProfileXpFloorsScript
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
-## Lets go of the peers and the ports, which hold the lifecycle that holds this (a cycle otherwise).
 func release() -> void:
 	start_controller = null
 	session_controller = null
@@ -46,26 +35,17 @@ func release() -> void:
 	loading_panel = null
 	ports = null
 
-## The rings at the feet of the player and of the ghost, as _ready first gives them.
 const PLAYER_RING := Color(0.24, 0.8, 0.82)
 const GHOST_RING := Color(0.62, 0.9, 1.0)
 
-## What was last said in the Info tab about the game and the profile disagreeing, said only once.
 var _named: String = ""
-## The view mode the user settings asked for, kept aside while the profile screen holds the start back, so that the file
-## keeps it until a profile decides. Null when nothing is held.
 var loader_view_mode: Variant = null
 var new_character_view: StringName = CameraController.HIGH_VIEW
-## --no-profile: the run plays no profile, and none is played for the character the game names either.
 var _no_profile: bool = false
 
-## Makes the store, the race table and the knowledge node, and listens to the session for what
-## decides a live visit and for what the game says of the character. When this run keeps state of
-## its own and loads a map by itself, it then plays the profile --profile=<name> names, or asks on
-## the profile screen; the map goes on loading behind it either way.
 func start_profiles() -> void:
 	ports.session.set_profiles(ProfileStoreScript.new(ProfileStoreScript.DEFAULT_ROOT, ports.persist()))
-	ports.ui.bind_profile_store(ports.session.profiles()) # the one timer of the fields set in play (ProfileStore.set_field())
+	ports.ui.bind_profile_store(ports.session.profiles())
 	ports.session.set_race_table(ProfileRacesScript.new())
 	var learnt: ProfileKnowledgeScript = ProfileKnowledgeScript.new()
 	learnt.name = "ProfileKnowledge"
@@ -90,7 +70,6 @@ func start_profiles() -> void:
 			_named = ""
 			ports.session.set_mume_upstream("")
 			discovery.forget_room_info())
-	# After CharVitals has taken the message in, which is connected first.
 	var observed: Array = [Protocol.CHAR_NAME, Protocol.CHAR_STATUS_VARS, Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS]
 	PackageRouter.of(ports.session.link_now()).on_each(observed, func(package: String, payload: Variant) -> void:
 		if package == Protocol.CHAR_NAME or package == Protocol.CHAR_STATUS_VARS:
@@ -102,18 +81,12 @@ func start_profiles() -> void:
 			discovery.note_room_info(payload)
 		elif package == Protocol.ROOM_UPDATE_EXITS and payload is Dictionary:
 			discovery.learn_discovery_exits(payload)
-			# A door opened or shut in the body's room opens or shuts what the eyes see through it, once
-			# DoorState has heard of it too.
 			if ports.body.first_person() and ports.map.catalogue() != null and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 				discovery.queue_discovery_refresh())
-	# The start window (TODO 11.10), made in every run and shown only where the start asks for it.
 	start_controller.setup()
 	if ports.persist() and ports.start.auto_load():
 		choose_profile_at_start(OS.get_cmdline_user_args())
 
-## The profile a run starts with: the one --profile=<name> names; where it names none, or none by that name, the
-## start window asks (Log in, then the character's profile; or Play offline and a stored profile). --no-profile keeps
-## the start as it was before profiles, with the Kenney figure and no map progress kept.
 func choose_profile_at_start(arguments: PackedStringArray) -> void:
 	if "--no-profile" in arguments:
 		_no_profile = true
@@ -127,23 +100,15 @@ func choose_profile_at_start(arguments: PackedStringArray) -> void:
 				return
 			ports.ui.tell("No profile called %s: choose one." % wanted)
 			ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
-	# Without a race table no profile can be made, and a screen that cannot be left would keep the
-	# player out: the run starts as --no-profile would, and says why.
 	if ports.session.race_table().sides.is_empty() or ports.session.race_table().races.is_empty():
 		var why: String = ports.session.race_table().error if not ports.session.race_table().error.is_empty() else "the race table lists no races"
 		ports.ui.tell("No profile: %s." % why)
 		ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 		return
-	# The profile chosen decides the view, not what the last run happened to leave; the file keeps
-	# its own choice until then (see remember_settings()).
 	loader_view_mode = ports.start.start_view_mode()
 	ports.start.set_start_view_mode(&"")
-	# The start window (TODO 11.10): Log in or Play offline; the profile follows from the character chosen, or from
-	# the profiles offered offline.
 	start_controller.open_start()
 
-## Shows the profile screen: the profiles to pick from, or a new one to make where there are none.
-## Game > Profile… in the menu.
 func open_profiles() -> void:
 	if ports.session.profiles() == null:
 		return
@@ -151,22 +116,16 @@ func open_profiles() -> void:
 		ports.ui.set_profile_screen(ProfileScreenScript.new())
 		ports.ui.profile_screen().ring_tint = PLAYER_RING
 		ports.ui.profile_screen().bind(ports.session.profiles(), ports.session.race_table())
-		# A new profile's copied aliases, bindings, variables and buttons go where the rules are read (FEAT.9).
 		ports.ui.profile_screen().rules_root = commands.root
 		ports.ui.profile_screen().chosen.connect(apply_profile)
 		ports.ui.profile_screen().edited.connect(on_profile_edited)
-		# After apply_profile: a character's play that waited for its new profile goes (TODO 11.10).
 		ports.ui.profile_screen().chosen.connect(on_profile_chosen)
 		ports.ui.profile_screen().cancelled.connect(on_profile_cancelled)
 		ports.ui.hud.add_popup(ports.ui.profile_screen(), true)
 		WindowPlace.lift(ports.ui.profile_screen(), MapGate.CHARACTER_LIFT)
-		# The character select and the login window wait behind it: all stand in the middle of the screen.
 		ports.ui.profile_screen().visibility_changed.connect(session_controller.update_account_hold)
-	# Choosing needs the pointer, which looking out of the character's eyes has taken.
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
-	# The overlay editor takes its keys -- Delete, the brackets, Ctrl+Z, Ctrl+S -- before the screen
-	# or this node hear them, so it is put away as the first-person view puts it away.
 	if editor.enabled:
 		editor.set_enabled(false)
 	navigator.end_peek()
@@ -174,14 +133,11 @@ func open_profiles() -> void:
 	ports.ui.profile_screen().active_slug = str(ports.session.profile().get("slug", ""))
 	ports.ui.profile_screen().open()
 
-## MUME's race column (the account list's abbreviations, AccountScreen.RACES) and class letters, as the race table's
-## and the profile's ids, for a new profile made from a character's row (TODO 11.10).
 const ROW_RACES: Dictionary = {"man": "Man", "elf": "Elf", "dwa": "Dwarf", "hob": "Hobbit", "h-e": "Half-elf",
 	"orc": "Orc", "tro": "Troll", "bn": "Black Númenórean", "zau": "Zaugurz"}
 const ROW_CLASSES: Dictionary = {"W": "warrior", "M": "mage", "C": "healer", "T": "scout", "R": "ranger"}
 
-## The character whose play waits for its new profile (TODO 11.10), or "".
-var _pending_play: String = ""
+var _pending_play: Dictionary = {}
 
 const SEXES: PackedStringArray = ["male", "female"]
 const NEW_SEX: String = "male"
@@ -246,8 +202,6 @@ func profile_of_character(character: String, race_word: String, subrace_word: St
 	ports.ui.console.write_notice(MADE_LINE % str(made["name"]), "#c4a000")
 	return made
 
-## The name of the profile stored for MUME character `character` (one profile per character), or "".
-## The MUME character of the profile played last, "" for none (the character select preselects it: FIX.772 A1).
 func last_played_character() -> String:
 	var store: ProfileStore = ports.session.profiles()
 	if store == null or store.last_slug().is_empty():
@@ -259,59 +213,55 @@ func profile_name_for(character: String) -> String:
 		return ""
 	return str(ports.session.profiles().find_character(character).get("name", ""))
 
-## Asked by the character select before `character` is played (TODO 11.10): its profile is played and the play goes;
-## where it has none, the profile is made first -- the creation view with the row's race and class, the game mode
-## and the import from another profile -- and the play goes once it is made (on_profile_chosen()). Without profiles at
-## all (a test with no race table) the play goes as it did.
 func before_account_play(character: String, row: Dictionary) -> bool:
 	if ports.session.profiles() == null or ports.session.race_table() == null or ports.session.race_table().races.is_empty():
 		return true
 	var race_word: String = str(ROW_RACES.get(str(row.get("race", "")), ""))
 	var class_id: String = str(ROW_CLASSES.get(str(row.get("class", "")), ""))
+	var account_facts: Dictionary = {"name": character, "race": race_word, "class": class_id, "level": row.get("level")}
 	var found: Dictionary = ports.session.profiles().find_character(character)
 	if not found.is_empty():
+		var active: Dictionary = ports.session.profile()
+		var switching: bool = found.get("slug", "") != active.get("slug", "")
+		if not switching:
+			found = active
+		record_observed(found, account_facts)
 		var changed: bool = take_mume_facts(found, mume_facts(race_word, "", class_id, str(found.get("race", ""))))
-		if str(found.get("slug", "")) != str(ports.session.profile().get("slug", "")) or changed:
+		if switching or changed:
 			apply_profile(found)
 		return true
-	_pending_play = character
+	_pending_play = account_facts
 	open_profiles()
 	var race_id: String = ports.session.race_table().race_for_mume(race_word) if not race_word.is_empty() else ""
 	ports.ui.profile_screen().show_creation_for(character, race_id, class_id)
 	return false
 
-## A profile was chosen or made on the profile screen: the play that waited for it goes.
-func on_profile_chosen(_chosen: Dictionary) -> void:
+func on_profile_chosen(chosen: Dictionary) -> void:
 	if _pending_play.is_empty():
 		return
-	var character: String = _pending_play
-	_pending_play = ""
+	var account_facts: Dictionary = _pending_play
+	_pending_play = {}
+	var character: String = TypedRead.text(account_facts, "name")
+	record_observed(chosen, account_facts)
 	if ports.ui.account_screen() != null:
 		ports.ui.account_screen().play_now(character)
 		ports.ui.account_screen().refresh_profiles()
 
-## The profile screen closed without a profile: the play that waited for one does not go.
 func on_profile_cancelled() -> void:
-	_pending_play = ""
+	_pending_play = {}
 
-## Whether a window that chooses who plays stands over the game: the profile screen, or the start window (which
-## takes the world's keys as the profile screen does, and holds the login and the character select back).
 func profile_open() -> bool:
 	return (ports.ui.profile_screen() != null and ports.ui.profile_screen().visible) or start_controller.blocking()
 
 func profile_typing() -> bool:
 	return ports.ui.profile_screen() != null and ports.ui.profile_screen().typing()
 
-## Whoever keeps something in a profile takes the store's opening in (the HUD's parts, the friends' list); asked again for
-## another store (a test's), it follows that one as well.
 func follow_profiles() -> void:
 	var store: ProfileStore = ports.session.profiles()
 	if store != null and not store.profile_opened.is_connected(session_controller.open_friends):
 		store.profile_opened.connect(session_controller.open_friends)
 	ports.ui.hud.bind_profiles(store)
 
-## Plays `chosen`: its body on the player and on the ghost, its view, its name in the window's
-## title, and its map progress, after writing down the last profile's.
 func apply_profile(chosen: Dictionary) -> void:
 	if chosen.is_empty() or ports.session.profiles() == null:
 		return
@@ -324,20 +274,16 @@ func apply_profile(chosen: Dictionary) -> void:
 	follow_profiles()
 	ports.session.profiles().open_profile(ports.session.profile())
 	ports.session.vitals.note_floor()
-	# Another character: nothing MUME said before counts for it, and what it has discovered is drawn.
 	discovery.forget_room_info()
 	discovery.refresh_discovery(true)
-	# The profile's own settings (Settings, scope character): the room's Autoresize, Spiders as ladybirds, the view.
 	var prefs: Dictionary = TypedRead.dict(ports.session.profile(), "prefs")
 	settings.restore(Settings.CHARACTER, prefs)
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), str(ports.session.profile().get("name", ""))]
-	# The keys of its class and of the character itself, over the client's (MainMenu.load_key_layers()).
 	main_menu.keys_for_profile()
 	check_observed()
 	ports.ui.tell("Playing as %s." % str(ports.session.profile().get("name", "")))
 	ports.ui.update_status()
 
-## Saved edits to the active profile refresh presentation without reopening knowledge or switching sessions.
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):
 		return
@@ -348,7 +294,6 @@ func on_profile_edited(saved: Dictionary) -> void:
 		if saved.has(key):
 			ProfileStore.put_field(ports.session.profile(), key, saved[key])
 	ProfileStore.put_field(ports.session.profile(), "observed", saved.get("observed", {}))
-	# Discovery's options, edited beside the mode (FEAT.9); the profile is written with them.
 	ports.session.profiles().set_discovery(ports.session.profile(), DiscoveryOptions.of(saved))
 	apply_appearance(rebody)
 	discovery.refresh_discovery(true)
@@ -358,7 +303,7 @@ func on_profile_edited(saved: Dictionary) -> void:
 
 func apply_appearance(rebody: bool = true) -> void:
 	var race_id: String = str(ports.session.profile().get("race", ""))
-	ports.ui.lighting.set_dark_sight(race_id) # Dark sight STUB (MapLighting.DARK_SIGHT_RACES): set from the race, no effect yet.
+	ports.ui.lighting.set_dark_sight(race_id)
 	ports.ui.hud.frame.set_profile(race_id, str(ports.session.profile().get("name", "")), str(ports.session.profile().get("sex", "")),
 		str(ports.session.profile().get("class", "")), ports.session.profile())
 	if not rebody:
@@ -366,17 +311,12 @@ func apply_appearance(rebody: bool = true) -> void:
 	var height: float = ports.session.race_table().height(race_id)
 	var model: String = str(ports.session.profile().get("model", ""))
 	if model.is_empty() or not ResourceLoader.exists(model):
-		# The body chosen is no longer installed: the race's best for the class stands in.
 		var bodies: PackedStringArray = ports.session.race_table().bodies(race_id, str(ports.session.profile().get("class", "")), str(ports.session.profile().get("sex", "")))
 		model = bodies[0] if not bodies.is_empty() else ""
 	if not model.is_empty():
-		# The same figures, rebodied, so that where they stand, what they are doing and whether they
-		# are drawn as spirits all carry over, and the fight keeps its hold on the player's figure.
 		ports.body.actor.rebody({"model": model, "height": height, "tint": PLAYER_RING}, "")
 		ports.body.ghost.rebody({"model": model, "height": height, "tint": GHOST_RING}, "")
 
-## The profile's view (Settings, section "view", scope character): the view mode and the orbit modes' tilts and zooms
-## (FEAT.291; CameraController.saved_view()).
 func view_prefs() -> Dictionary:
 	return {"view_mode": String(ports.body.view_mode()), "camera": camera_controller.saved_view()}
 
@@ -389,19 +329,14 @@ func restore_view_prefs(prefs: Dictionary) -> void:
 	else:
 		ports.start.set_start_view_mode(wants)
 
-## Settings > Comfort > Spiders as ladybirds (SpiderComfort, FEAT.10): switched at once, and kept in the profile's
-## preferences where one is played; with none it holds for this session.
 func toggle_spiders_as_ladybirds() -> void:
 	set_spiders_as_ladybirds(not SpiderComfort.ladybirds)
 	ports.ui.remember_settings()
 
-## Turns Spiders as ladybirds to `on` and draws again what stands (switch_spiders()).
 func set_spiders_as_ladybirds(on: bool) -> void:
 	var viewport: Viewport = ports.ui.viewport()
 	switch_spiders(on, viewport.get_tree() if viewport != null else null, ports.session.occupants)
 
-## SpiderComfort's flag to `on`, and what stands drawn again for it: the figures of `occupants`, the webs and cocoons
-## (the nodes of SpiderComfort.GROUP in `tree`), and the veils across ways (one shared material).
 static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) -> void:
 	SpiderComfort.ladybirds = on
 	WayObject.web_material().albedo_color = WayObject.web_colour()
@@ -413,6 +348,26 @@ static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) 
 				node.call(&"apply_spider_comfort")
 	if occupants != null:
 		RoomOccupantsBodies.refresh_spiders(occupants)
+
+func record_observed(profile: Dictionary, facts: Dictionary) -> void:
+	var character: String = TypedRead.text(facts, "name")
+	if character.is_empty() or character.nocasecmp_to(ProfileStore.plays_of(profile)) != 0:
+		return
+	var previous: Dictionary = TypedRead.dict_of(ProfileStore.get_field(profile, "observed"))
+	var observed: Dictionary = previous.duplicate() if character.nocasecmp_to(TypedRead.text(previous, "name")) == 0 else {}
+	observed["name"] = character
+	var race_seen: String = TypedRead.text(facts, "race")
+	if not race_seen.is_empty() and race_seen != TypedRead.text(observed, "race"):
+		observed.erase("subrace")
+	for field: String in ["race", "subrace", "class"]:
+		var value: String = TypedRead.text(facts, field)
+		if not value.is_empty():
+			observed[field] = value
+	var level_seen: Variant = facts.get("level")
+	if (level_seen is int or level_seen is float) and int(level_seen) > 0:
+		observed["level"] = int(level_seen)
+	if observed != previous:
+		ports.session.profiles().set_field_now(profile, "observed", observed)
 
 func check_observed() -> void:
 	if ports.session.profiles() == null or ports.session.race_table() == null:
@@ -434,11 +389,7 @@ func check_observed() -> void:
 			apply_profile(theirs)
 		return
 	main_menu.keys_follow(_named)
-	var level_seen: Variant = status.get("level", 0)
-	var observed: Dictionary = {"name": _named, "race": race_seen, "subrace": subrace_seen,
-		"level": TypedRead.int_val(level_seen) if level_seen is float or level_seen is int else 0}
-	if observed != ports.session.profile().get("observed", {}):
-		ports.session.profiles().set_field_now(ports.session.profile(), "observed", observed)
+	record_observed(ports.session.profile(), {"name": _named, "race": race_seen, "subrace": subrace_seen, "level": status.get("level")})
 	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")), sex_seen)):
 		apply_appearance()
 		ports.ui.update_status()

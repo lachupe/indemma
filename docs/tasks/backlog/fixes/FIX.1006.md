@@ -6,6 +6,9 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1006-codex"
+stage_note: "Headless smoke and gate pending the user's run"
 ---
 
 # FIX.1006 — Profile selector: the Role column says only "plays Idwar", repeating the profile's name
@@ -17,9 +20,22 @@ The offline screen's profile list (src/runtime/hud/offline_screen.gd, COLUMNS an
 character the profile plays, or the profile's own name when no character is set. A profile named after its character
 shows "plays Idwar" beside "Idwar": the column tells nothing.
 
-Decide with the user what the column should show (race, class and level from the profile's observed record, or the
-character only where it differs from the profile name, or no column), then change it.
+## Decisions
+
+- **Bug Fixes** chose Character as the column heading. Show the observed race, class and level where available, for example
+  “Elf warrior, level 32”. Include the observed character name only where it differs from the profile name. An empty
+  observed record gives an empty cell.
 
 ## Acceptance
 
-- The profile list shows no column that only repeats the profile's name.
+- The Character column shows available observed facts and never repeats the profile's name.
+- A profile with no observed character facts has an empty Character cell.
+
+## Handoff / resume
+
+The branch already had the one-name profile migration from ADR 0307. The offline list now labels that name as Name
+and puts the stored observations in Character. ProfilesController records account class and level and retains observed
+facts when a later status message omits them. Existing records can display partial facts and a different observed name.
+
+The fast `offline_start_smoke.gd` covers the account observation, a later partial observation, matching and differing
+names, and an empty Character cell. Godot, the headless smoke and the gate are pending the user's run.
