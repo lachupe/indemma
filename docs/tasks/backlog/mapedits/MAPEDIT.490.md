@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.490"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > This is not done. Room 11675 is misplace somewhere east. It should be right south and all following rooms shoud also be moved where they below. THe block
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed as stale. Nothing matching found on main (walls, surfaces and layout were rewritten since the request); a fresh report with a picture opens a fresh ticket.

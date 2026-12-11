@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1372"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1372.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed as stale. Nothing matching found on main (walls, surfaces and layout were rewritten since the request); a fresh report with a picture opens a fresh ticket.

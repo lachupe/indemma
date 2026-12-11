@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.422"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.374"
+owner: "unassigned"
 request_id: "01b8b9aaf1701b31ce2c5cd3833bf485"
 requested_at: "2026-11-07T01:29:38Z"
 ---
@@ -90,3 +90,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.374 (open); stays open 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed as stale. Nothing matching found on main (walls, surfaces and layout were rewritten since the request); a fresh report with a picture opens a fresh ticket.
