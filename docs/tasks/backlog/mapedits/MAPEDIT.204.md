@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.204"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ The levee way is FEAT.171.
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.171.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: waits on FEAT.171 (the levee way to an instance's entrance); no hand change can draw it before that feature.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+Closed without a question (2026-12-11): the batch note of 2026-10-31 already says the levee way is FEAT.171 (a raised bank or causeway carrying an exit to an instance entrance); this request is that concept.
