@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o910): 3129 now has its walls (no roof): from outside a walled box. The cover the user asks for is a model or cave question (FEAT), not a wall. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: keep open, narrowed to a cover for the room: 3129 is a walled box without a roof and looks fully open from outside; the ask is a roof or cover (a model or cave question), not the walls.

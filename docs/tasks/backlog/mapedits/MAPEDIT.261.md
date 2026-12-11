@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.261"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: sides.
 Look 2026-11-22 (o261): west is dense wood and thicket; reads closed. For the user's look. Pictures: ../storage/tmp/walls/before1..3 (arch).
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: a closed side that looks like an exit, block B4 (open-looking closed sides).
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed; a closed side that reads open-looking is the FIX.568 class (one rule for all closed sides, not a hand edit per room).
