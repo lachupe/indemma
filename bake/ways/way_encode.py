@@ -4,7 +4,7 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
-from bake.ways.way_records import Packed
+from bake.ways.way_records import Packed, native
 
 ARRIVE_OFF = "arrive_off"
 ARRIVE_STEP = 3.5
@@ -160,3 +160,30 @@ def encode(direction, place, kept=()):
             row[ARRIVE_OFF] = [snapped(float(arrive[0]) - float(here[0]), 0.01), snapped(-float(arrive[1]) - float(here[1]), 0.01)]
     return row
 
+
+
+PLAIN = ("at", "facing", "size", "way", "placed_by")
+
+
+def decode(record, direction):
+    place = dict(native(record.get("place") or {}))
+    for field in PLAIN:
+        if field in record:
+            place[field] = record[field]
+    place["at"] = [float(value) for value in place.get("at") or ()]
+    if "size" in place:
+        place["size"] = [float(place["size"][0]), float(place["size"][1])]
+    place["facing"] = float(place.get("facing", 0.0))
+    if record.get("shell_cut", False):
+        place["shell_cut"] = True
+    for field in (ws.FLOOR_RISE, ws.REACH):
+        if field in record:
+            place[field] = float(record[field])
+    if ws.FOOT_BY in record:
+        place[ws.FOOT_BY] = str(record[ws.FOOT_BY])
+    for off_field, field in (("arrow_off", ws.MOUTH_AT), (ARRIVE_OFF, ws.ARRIVE_AT)):
+        off = record.get(off_field)
+        if isinstance(off, (list, tuple)) and len(off) == 2 and "way" in place:
+            local = ws.turned(-ws.exit_turn(direction, place), (float(off[0]), 0.0, -float(off[1])))
+            place[field] = [float(local[0]), float(local[2])]
+    return place

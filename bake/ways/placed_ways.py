@@ -13,12 +13,10 @@ from bake.shared import grid, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (ground_reach, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
                        spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
-from bake.ways.way_records import native
 
 SIDES = presentation.SIDES
 OFFSETS = columns.OFFSETS
 CLIMBS = way_lean.CLIMBS
-DECODED = ("at", "facing", "size", "way", "placed_by")
 ALOFT = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)"
 KEEP = grid.CELL_UNITS * 0.5 - stand.STAND_EDGE
 
@@ -51,18 +49,6 @@ def run_toward(anchor, direction, laid, rid, far):
     a, b = laid.rect_of(rid), laid.rect_of(far)
     toward = (F(b[0] + b[2] * 0.5) - F(a[0] + a[2] * 0.5), F(b[1] + b[3] * 0.5) - F(a[1] + a[3] * 0.5))
     return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
-
-
-def decoded(record):
-    place = dict(native(record.get("place") or {}))
-    for field in DECODED:
-        if field in record:
-            place[field] = record[field]
-    place["at"] = [float(value) for value in place.get("at") or ()]
-    if "size" in place:
-        place["size"] = [float(place["size"][0]), float(place["size"][1])]
-    place["facing"] = float(place.get("facing", 0.0))
-    return place
 
 
 class Ways:
@@ -294,7 +280,7 @@ class Ways:
         for direction in ("up", "down"):
             if direction not in exits:
                 continue
-            anchor = decoded(front[direction]) if direction in front else shown.get(direction, {})
+            anchor = way_encode.decode(front[direction], direction) if direction in front else shown.get(direction, {})
             if not anchor:
                 anchor = self.placed_ways(rid, (direction,)).get(direction, {})
             if anchor:

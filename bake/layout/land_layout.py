@@ -5,7 +5,7 @@ import os
 
 from bake.layout import baked_layout
 from bake.layout.layout_rows import f32
-from bake.shared import grid, plate_rim
+from bake.shared import grid, plate_rim, relief_height
 
 WORLD = ""
 CELL = grid.CELL_UNITS
@@ -273,6 +273,76 @@ class LandLayout:
     def has_land(self):
         return self.land is not None
 
+    def relief(self, rid):
+        return [float(v) for v in self.record(rid).get("rl") or ()]
+
+    def edge(self, rid):
+        return [float(v) for v in self.record(rid).get("ed") or ()]
+
+    def surfaced(self, rid):
+        return bool(self.record(rid).get("S", False))
+
+    def surfaced_floor(self, rid, local):
+        placed = self.room_transform(rid)
+        x, _, z = transform_point(placed, (local[0], 0.0, local[2]))
+        return self.at(x, z) - placed[1][1]
+
+    def drawn_floor(self, rid, local):
+        if self.surfaced(rid):
+            return self.surfaced_floor(rid, local)
+        shape = self.relief(rid)
+        if not shape:
+            return 0.0
+        scale = min(self.relief_scale(rid), 1.0)
+        return relief_height.drawn_height(shape, self.edge(rid), (local[0] * scale, local[2] * scale))
+
+    def spaces(self):
+        return self._part("frames", "spaces")
+
+    def chain_of(self, frame):
+        chain = self._part("frames", "chain").get(frame)
+        return transform_of(chain) if chain else IDENTITY
+
+    def in_open_space(self, rid):
+        space = self.space_of(rid)
+        return space != WORLD and bool((self.spaces().get(space) or {}).get("open", False))
+
+    def open_lift(self, rid):
+        return self.lift(rid) if self.in_open_space(rid) else 0.0
+
+    def frame_in(self, frame, outer):
+        spaces = self.spaces()
+        placed, up, steps = IDENTITY, frame, 0
+        while up != outer and up in spaces and steps < 64:
+            placed = transform_mul(transform_of(spaces[up]["transform"]), placed)
+            up = str(spaces[up].get("parent", WORLD))
+            steps += 1
+        if up == outer:
+            return placed
+        return transform_mul(transform_inverse(self.chain_of(outer)), self.chain_of(frame))
+
+    def seated_in(self, inner, outer):
+        spaces, up, steps = self.spaces(), inner, 0
+        while up in spaces and steps < 64:
+            up = str(spaces[up].get("parent", WORLD))
+            if up == outer:
+                return True
+            steps += 1
+        return False
+
+    def room_transform(self, rid, active=WORLD):
+        frame, (x, y, z) = self.frame_of(rid), self.cell_of(rid)
+        w, h = self.dims_of(rid)
+        relief = self.relief_scale(rid)
+        sx, sz = f32(w * relief), f32(h * relief)
+        cx, cy = self.centre_of(rid)
+        offset = ((cx - x) * CELL, (cy - y) * CELL)
+        basis = ((sx, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, sz))
+        if frame == active:
+            return basis, (f32(x * CELL + offset[0]), f32(z * grid.LEVEL_HEIGHT + self.room_floor(rid)), f32(-y * CELL - offset[1]))
+        own = (basis, (x * CELL + offset[0], z * grid.LEVEL_HEIGHT + self.open_lift(rid), -y * CELL - offset[1]))
+        return transform_mul(self.frame_in(frame, active), own)
+
     def plate(self, rid):
         return self.land.plates.get(rid)
 
@@ -328,6 +398,38 @@ class LandLayout:
         px, py = fx + hx * max(reach, 0.0), fy + hy * max(reach, 0.0)
         x, z = px, -py
         return x, self.land.at(x, z) if on_land else self.stand_height(rid), z
+
+
+IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0))
+
+
+def transform_of(v):
+    return (tuple(float(n) for n in v[0:3]), tuple(float(n) for n in v[3:6]), tuple(float(n) for n in v[6:9])), \
+        tuple(float(n) for n in v[9:12])
+
+
+def basis_apply(basis, p):
+    return tuple(basis[0][i] * p[0] + basis[1][i] * p[1] + basis[2][i] * p[2] for i in range(3))
+
+
+def transform_point(t, p):
+    moved = basis_apply(t[0], p)
+    return tuple(f32(moved[i] + t[1][i]) for i in range(3))
+
+
+def transform_mul(a, b):
+    return tuple(basis_apply(a[0], column) for column in b[0]), tuple(basis_apply(a[0], b[1])[i] + a[1][i] for i in range(3))
+
+
+def transform_inverse(t):
+    (a, d, g), (b, e, h), (c, f, k) = t[0]
+    det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)
+    rows = ((e * k - f * h, c * h - b * k, b * f - c * e),
+            (f * g - d * k, a * k - c * g, c * d - a * f),
+            (d * h - e * g, b * g - a * h, a * e - b * d))
+    inverse = tuple(tuple(rows[i][j] / det for i in range(3)) for j in range(3))
+    moved = basis_apply(inverse, t[1])
+    return inverse, tuple(-n for n in moved)
 
 
 def rects_overlap(a, b):
