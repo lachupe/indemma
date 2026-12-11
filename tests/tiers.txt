@@ -874,3 +874,4 @@ heartbeat_smoke fast own
 room_ladder_smoke map
 tile_store_smoke fast
 window_front_smoke fast
+dressing_rows_smoke fast

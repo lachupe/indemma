@@ -130,3 +130,19 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   1,272 / 1,087 -> 586 / 0; own trunks on ways -> 0 (193 hung crowns overhead stay, by design). Row counts held (extra trees
   10,681 -> 11,506; Balanced 7,481 -> 7,239). Tour (laptop preset, gpu, warm): no change beyond the noise, as expected (no
   extras on that preset).
+
+### Slice 2b (2026-12-11): trees, part 2 — rows planned on the worker, buffers on the main thread (branch perf/36-dressing-plan)
+
+- `DressingPlan.of()` (src/runtime/rooms/dressing_plan.gd, facts row `room.dressing_rows`) makes a room's rows per kind: own pieces,
+  then the extra ranks placed once for the richest preset, keep-outs, the ground under each piece, colour, class, rank and start
+  (the P section's fields; P gains a `rise` byte and a wider scale range). Inputs: `RoomDressingFacts`, a plain record taken on
+  the main thread when placement ends (SideDressing's state is an object it holds; DressingKeepOuts is a value; the land through
+  GroundHeight.frozen()).
+- `DressingJob` (a PlanJob): computed on RoomPlans' worker for a room the ladder builds in steps (at once otherwise); laid on the
+  main thread as one MultiMesh a kind with `multimesh.buffer` (own + the preset's prefix), BatchPoses.keep_rows, then the closers.
+- Deleted: DialRanks.extras, TerrainDressing.settle_on_ground and lay_groups, PiecePlacer.customs_of, SideDressing's static
+  forwarders; dress.lay.keep / .settle / .fill. Forbids in `room.dressing_rows` stop them coming back.
+- Round trip: tests/dressing_rows_smoke.gd plans a made-up map's rooms on the worker and the main thread (same buffers), checks the
+  laid batches are the rows, and packs the real rows with bake/tiles/pack.py and reads them back through TileStore.
+- Not in this slice: placement itself (dress.plan) still runs on the main thread reading the view; DressingPlan and its record move to
+  src/shared with NatureKit's numbers. Plan: storage perf/tiles-1210/SESSION2B.md "Next".
