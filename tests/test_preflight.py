@@ -81,8 +81,10 @@ class BakeLineage(unittest.TestCase):
         self.assertNotIn("stub package prevents bake", done.stderr)
         write_lineage_fixture(self.root, foreign=False)
         done = subprocess.run(command, cwd=self.root, env=env, capture_output=True, text=True, timeout=15)
-        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
-        self.assertIn("stub package prevents bake", done.stderr)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("the map is of another lineage", done.stderr)
+        self.assertIn("refused before step 1: a map-bound file is not made from this map", done.stderr)
+        self.assertNotIn("stub package prevents bake", done.stderr)
 
     def test_world_bake_refuses_before_compiling_land_or_writing_the_manifest(self):
         import world_bake

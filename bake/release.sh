@@ -62,6 +62,7 @@ left_out=""
 (( push )) || left_out+="12 "
 if (( run )); then
   python3 tools/preflight.py map-lineage "--map=$map" || exit 1
+  python3 tools/preflight.py map-bound "--map=$map" || { echo "release.sh: refused before step 1: a map-bound file is not made from this map (remake it with the command named above)" >&2; exit 1; }
 fi
 target="${out:-data/world}"
 if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
