@@ -1608,14 +1608,16 @@ func run() -> void:
 	var down: MapRoomView = app.window.views["69"]
 	check(down.has_node("Ground/Descent") and "down" in down.vertical_exits, "Down uses a separate below-floor stairwell")
 	var floor_mesh: ArrayMesh = down.get_node("Ground/TerrainSurface").mesh
-	var vertices: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var floor_arrays: Array = floor_mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = floor_arrays[Mesh.ARRAY_VERTEX]
+	var corners: PackedInt32Array = floor_arrays[Mesh.ARRAY_INDEX] if floor_arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vertices.size()))
 	var well: Vector2 = RoomSpots.hole_rect(down.anchors["exit:down"]).get_center()
 	var spanning: int = 0
-	for triangle: int in range(0, vertices.size(), 3):
+	for triangle: int in range(0, corners.size(), 3):
 		var polygon := PackedVector2Array()
-		for index: int in range(triangle, triangle + 3): polygon.append(Vector2(vertices[index].x, vertices[index].z))
+		for corner: int in range(triangle, triangle + 3): polygon.append(Vector2(vertices[corners[corner]].x, vertices[corners[corner]].z))
 		spanning += 1 if Geometry2D.is_point_in_polygon(well, polygon) else 0
-	check(vertices.size() >= 3 and spanning == 0, "No floor triangle spans the descending stairwell: %d of %d do" % [spanning, vertices.size() / 3])
+	check(corners.size() >= 3 and spanning == 0, "No floor triangle spans the descending stairwell: %d of %d do" % [spanning, corners.size() / 3])
 	check(vertical_extent(down.get_node("Ground/Descent")).position.y < -0.1, "Descending treads are below floor")
 	await keypad(KEY_KP_1, KEY_END)
 	check(app.body_view.current == "1", "Physical keypad End means down")

@@ -459,7 +459,7 @@ func check_road() -> void:
 	check(floor_view != null, "The road room has a floor")
 	if floor_view != null:
 		var material := floor_view.material_override as ShaderMaterial
-		check(material != null and material.shader in [MaterialLibrary.KEYED_SHADERS[GroundProducer.WATER], MaterialLibrary.KEYED_SHADERS[GroundProducer.LAND]],
+		check(material != null and material.shader in [RoomAttach.KEYED_SHADERS[GroundProducer.WATER], RoomAttach.KEYED_SHADERS[GroundProducer.LAND]],
 			"drawn with the terrain shader")
 		var widths: Vector4 = material.get_shader_parameter("road_widths")
 		check(widths.x > 0.0 and widths.z > 0.0, "with the road running west and east: %s" % widths)

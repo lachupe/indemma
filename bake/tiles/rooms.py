@@ -1,4 +1,4 @@
-"""The room tiles store (data/world/room_tiles.bin): the room producer's output (src/shared/rooms/room_sink.gd RoomSink.to_dump(),
+"""The room tiles store (data/world/room_tiles.bin): the room producer's output (src/runtime/rooms/room_sink.gd RoomSink.to_dump(),
 one JSON object a line) packed into TIL1 tiles of 8 x 8 cells of one frame and storey, read back by RoomTiles through TileStore."""
 from __future__ import annotations
 

@@ -48,32 +48,9 @@ static func flat_arrays(rectangles: Array, height: float) -> Array:
 static func raise_shade(standing: float, raises: PackedFloat32Array, local: Vector2) -> float:
 	return (standing + (GroundHeight.raised_lift_at(raises, local) if raises.size() == 9 else 0.0)) * LIFT_SHADE
 
-static func relief_lines(holes: Array[Rect2]) -> Array:
-	var cuts: Array[Rect2] = []
-	for hole: Rect2 in holes:
-		if hole.has_area() and hole.intersects(Rect2(-8.0, -8.0, 16.0, 16.0)):
-			cuts.append(hole)
-	var xs := PackedFloat32Array()
-	var zs := PackedFloat32Array()
-	var count: int = int(round(Grid.SIZE / ReliefMaths.RELIEF_STEP)) + 1
-	for i: int in range(count):
-		xs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
-		zs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
-	for hole: Rect2 in cuts:
-		for edge: float in [hole.position.x, hole.end.x]:
-			if absf(edge) < 7.99 and not xs.has(edge):
-				xs.append(edge)
-		for edge: float in [hole.position.y, hole.end.y]:
-			if absf(edge) < 7.99 and not zs.has(edge):
-				zs.append(edge)
-	if not cuts.is_empty():
-		xs.sort()
-		zs.sort()
-	return [xs, zs, cuts]
-
 static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop: float, raises: PackedFloat32Array,
 		land_edge: PackedFloat32Array) -> Array:
-	var lines: Array = relief_lines(holes)
+	var lines: Array = RoomRelief.relief_lines(holes)
 	var cuts: Array[Rect2] = lines[2]
 	var cut: bool = not cuts.is_empty()
 	var xs: PackedFloat32Array = lines[0]

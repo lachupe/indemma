@@ -8793,7 +8793,7 @@
     "src/runtime/world/cave_formation_draw.gd",
     "src/runtime/world/cave_secret_draw.gd",
     "src/runtime/world/cave_shell_draw.gd",
-    "src/shared/rooms/room_tiles.gd",
+    "src/runtime/rooms/room_tiles.gd",
     "tools/cave_shell_identity.py",
     "tools/side_closers_census.py"
    ],
@@ -8856,13 +8856,13 @@
   {
    "id": "room.static_geometry",
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
-   "stage": "shared rooms",
-   "owner": "src/shared/rooms/room_sink.gd:add",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_sink.gd:add",
    "record": "room_tiles.bin (bake/tiles/rooms.py pack_rooms(); the bake step writing it is PERF.36 session 5): G batches per room, material keys in the header, each batch's record in the G section's room records",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
-    "src/shared/rooms/room_tiles.gd:sink_of",
-    "src/runtime/render/material_library.gd:of_key",
+    "src/runtime/rooms/room_tiles.gd:sink_of",
+    "src/runtime/render/material_library.gd:of_shader",
     "bake/tiles/rooms.py"
    ],
    "mirrors": [],
@@ -8870,14 +8870,16 @@
     {
      "pattern": "\\b(MeshInstance3D|MultiMeshInstance3D)\\.new\\(|\\badd_child\\(",
      "paths": [
-      "src/shared/rooms/*"
+      "src/runtime/rooms/room_sink.gd",
+      "src/runtime/rooms/ground_producer.gd",
+      "src/runtime/rooms/room_tiles.gd"
      ],
      "allow": [],
      "known": [],
      "removed_by": "PERF.36 session 3 (the producer makes data, never nodes)"
     },
     {
-     "pattern": "\\bMapTerrain\\.(relief_mesh|relief_arrays|raise_shade)\\b|\\b(LAND|CLIFF)_GROUND_SHADER\\b|\\bRoomRelief\\.relief_lines\\b",
+     "pattern": "\\bMapTerrain\\.(relief_mesh|relief_arrays|raise_shade)\\b|\\b(LAND|CLIFF)_GROUND_SHADER\\b|\\bGroundProducer\\.relief_lines\\b|\\bMaterialLibrary\\.(of_key|KEYED_SHADERS)\\b",
      "paths": [
       "src/*",
       "tests/*",

@@ -261,18 +261,8 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	_cache[key] = made
 	return made
 
-const KEYED_SHADERS: Dictionary[String, Shader] = {
-	GroundProducer.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
-	GroundProducer.CLIFF: preload("res://src/runtime/world/shaders/terrain_cliff.gdshader"),
-	GroundProducer.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
-}
-
-static func of_key(key: String, params: Dictionary) -> Material:
+static func of_shader(shader: Shader, params: Dictionary) -> Material:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	var shader: Shader = KEYED_SHADERS.get(key)
-	if shader == null:
-		push_warning("MaterialLibrary: no material for the key %s" % key)
-		return null
 	var made := ShaderMaterial.new()
 	made.shader = shader
 	for name: Variant in params:
