@@ -35,6 +35,7 @@ func run() -> void:
 	var wayfarer: Dictionary = app.profiles.create({"name": "Wayfarer", "class": "mage"})
 	app.profiles.set_field_now(wayfarer, "observed", {"name": "Lindir", "race": "Elf", "level": 12})
 	app.profiles.create({"name": "Woland", "side": "shadow", "race": "orc", "class": "warrior"})
+	app.profiles.create_offline({"race": "elf", "class": "mage"})
 	var start: StartController = app.start_controller
 
 	start.open_start()
@@ -42,7 +43,10 @@ func run() -> void:
 	start.screen.offline_button.pressed.emit()
 	await settle()
 	var list: OfflineScreen = start.offline_screen
-	check(list.visible and not start.screen.visible and start.phase == "offline_list", "Play offline lists the stored profiles")
+	check(list.visible and not start.screen.visible and start.phase == "offline_list", "Play offline lists the offline characters")
+	check(list.row_panels.keys() == ["offline-1"], "the offline character alone: %s" % [list.row_panels.keys()])
+	list.kind_button.pressed.emit()
+	await settle()
 	check(list.row_panels.size() == 3 and list.row_panels.has("idwar") and list.row_panels.has("woland") and list.row_panels.has("wayfarer"),
 		"one row per stored profile: %s" % [list.row_panels.keys()])
 	check(list.header_margin.visible and not list.empty_label.visible, "with profiles, the columns' header shows (FIX.776 O1)")
@@ -57,7 +61,7 @@ func run() -> void:
 	list.select("idwar")
 	check(list.details.text.contains("level 32") and list.details.text.contains("last played"), "the selection's line has the level seen: %s" % list.details.text)
 	check(list.play_button.get_parent() == list.back_button.get_parent() and list.new_button.get_parent() != list.play_button.get_parent(),
-		"Back and Play together in the foot; Create profile… at the list's head")
+		"Back and Play together in the foot; New offline character… at the list's head")
 	list.select("woland")
 	check(app.profiles_controller.profile_open(), "the list takes the world's keys")
 
@@ -65,6 +69,8 @@ func run() -> void:
 	await settle()
 	check(not list.visible and start.screen.visible and start.phase == "choose", "Back: the start window again")
 	start.screen.offline_button.pressed.emit()
+	await settle()
+	list.kind_button.pressed.emit()
 	await settle()
 
 	list.new_button.pressed.emit()
@@ -75,6 +81,8 @@ func run() -> void:
 	creation.back_button.pressed.emit()
 	await settle()
 	check(not creation.visible and list.visible, "Cancel: the list again")
+	list.kind_button.pressed.emit()
+	await settle()
 
 	await click(list, "idwar")
 	check(list.selected == "idwar" and list.play_button.text == "Play Idwar", "a click selects")
@@ -88,6 +96,8 @@ func run() -> void:
 	start.screen.visible = true
 	start.screen.offline_button.pressed.emit()
 	await settle()
+	list.kind_button.pressed.emit()
+	await settle()
 	await click(list, "woland", true)
 	check(str(app.profile.get("name", "")) == "Woland" and not list.visible, "a double click plays at once")
 	start.phase = "choose"
@@ -100,6 +110,7 @@ func run() -> void:
 	creation.validate()
 	creation.create_button.pressed.emit()
 	await settle()
-	check(str(app.profile.get("name", "")) == "Celeborn" and start.phase == "offline" and not list.visible, "a profile made from the list is played")
+	check(str(app.profile.get("name", "")) == "Celeborn" and ProfileStoreScript.offline_only(app.profile) and start.phase == "offline" and not list.visible,
+		"an offline character made from the list is played")
 	check(link.opened == 0, "offline never opened the link")
 	end_test(0)
