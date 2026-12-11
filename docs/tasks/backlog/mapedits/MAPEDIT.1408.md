@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9bffc0ed44756c2d8bc60e4944cae53c"
 requested_at: "2026-12-08T21:55:30Z"
+stage: "fixing"
+stage_note: "verification 2026-12-11: failed, see the record"
 ---
 
 # MAPEDIT.1408 — the hut to the north has no exit south. We need another model
@@ -121,3 +123,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1408.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-11: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: seen from the south the hut's south face is a closed planked wall, no door or opening, same model as before
+
+Look at: room 11898, north side hut, south face
+
+Pictures:
+- <storage>/tmp/survey/mapedit/shots/the-swanfleet/b1/MAPEDIT.1408/11898-player.png
