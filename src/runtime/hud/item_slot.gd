@@ -151,7 +151,7 @@ func _draw() -> void:
 		# A tall cell draws its item as a square, centred, as wide as the cell.
 		var square: float = inner.size.x
 		inner = Rect2(inner.position.x, (size.y - square) * 0.5, square, square)
-	var shade: Color = HudStyle.fade(0.62 if bool(item.get("guessed", false)) else 1.0)
+	var shade: Color = HudStyle.fade(0.4 if bool(item.get("pending", false)) else 0.62 if bool(item.get("guessed", false)) else 1.0)
 	if shared:
 		# The second Hand of a two-handed wield: the same weapon, greyed well back (the user, 2026-10-16).
 		shade = Color(HudStyle.ink(self, &"off"), shade.a * 0.3)
