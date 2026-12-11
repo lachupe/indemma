@@ -1,11 +1,14 @@
 ---
 id: "FEAT.481"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "9acfe24fda24 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.481 — Transcript mode: a full-screen transcript over the room view, the HUD's fight pieces on top, for intense PK

@@ -1,11 +1,14 @@
 ---
 id: "FIX.1019"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "103cc03a870b 2026-12-11"
+stage: "shots"
+stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1019 — Ceilings on the new bake: a read rise is not drawn under the room above's cap, and ceilings hang over openings onto nothing (34285, 37246)
