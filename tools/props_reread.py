@@ -32,7 +32,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 OUT = os.path.join(ROOT, 'data', 'props', 'readings_rr7.jsonl.gz')
 
@@ -166,7 +167,7 @@ def add(runs, scope, model, date, path=OUT, missing_path=None):
             rep['rooms_added_to'] += 1
         rep['items'] += len(have)
     rep['rooms_incomplete'] = len(missing)
-    with gzip.open(path, 'wt', encoding='utf-8') as f:
+    with gzip_writer(path, 'wt') as f:
         for key in sorted(lines):
             f.write(json.dumps(lines[key], ensure_ascii=False, sort_keys=True) + '\n')
     if missing_path:
@@ -196,7 +197,7 @@ def merge(runs, scope, model, date, out_path=OUT, missing_path=None):
                           'items': {i: item_dict(have[i]) for i in ids if i in have}})
     rep['rooms'] = len(lines)
     rep['rooms_incomplete'] = len(missing)
-    with gzip.open(out_path, 'wt', encoding='utf-8') as f:
+    with gzip_writer(out_path, 'wt') as f:
         for line in lines:
             f.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + '\n')
     if missing_path:
@@ -285,7 +286,7 @@ def write_amounts(runs, model, date, path=OUT):
                 d['reader']['amount'] = {'model': model, 'prompt': 'rr-7-amount', 'date': date}
                 rep['rooms'] += 1
             lines.append(d)
-    with gzip.open(path, 'wt', encoding='utf-8') as f:
+    with gzip_writer(path, 'wt') as f:
         for d in lines:
             f.write(json.dumps(d, ensure_ascii=False, sort_keys=True) + '\n')
     return dict(rep)

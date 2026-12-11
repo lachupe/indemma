@@ -9,7 +9,7 @@ planes, parted by cut faces (cuts.bin), after its tiles have solved the land.
 The rules (the stage's side strips' rules, FEAT.71's design):
 - the rooms' floors stay as solved: a room's stand area keeps the solved land; its plateau is its own plane, clamped to its rect
   (flat or gently tilted on top: the room's tilt, never extended past the cell);
-- the plateaus part along a wandering line round the cell line (bake/face_line.py, the one natural face line: natural edges wander;
+- the plateaus part along a wandering line round the cell line (bake/land/face_line.py, the one natural face line: natural edges wander;
   a built room's, a miniature's, stays square), and a point of a room's stand area is always that room's;
 - no cut on a walked side (a plain compass exit between the two, CLIMB is no walk), none across a walk's tube or water, and the land
   round a walked side, a walk and water stays the solved land, eased into the plateaus over EASE points;
@@ -31,12 +31,16 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
-from bake import exit_rule  # noqa: E402
-from bake.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
-from bake import face_line, land_codecs  # noqa: E402
-from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
-from bake.common import env  # noqa: E402
-from bake import fall_cliff, side_record, vocab  # noqa: E402
+from bake.shared.land_samples import load_fine  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
+from bake.land import face_line
+from bake.shared import land_codecs  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
+from bake.shared.common import env  # noqa: E402
+from bake.water import fall_cliff
+from bake.side_plan import side_record
+from bake.shared import vocab  # noqa: E402
 OVERLAY = os.path.join(os.path.dirname(HERE), "data", "overlays", "massifs.json")
 STYLES = ("sheer", "stepped", "spires")
 CUT_LEAST = 1.5            # units: two plateaus nearer than this meet without a cut (the land eases between them)
@@ -88,7 +92,7 @@ def prepare(entries, inputs, box):
         rects = [rect_of[r] for r in rooms]
         if not rects:
             continue
-        pad = fall_cliff.pad(inputs, rooms, PAD)        # the land past a drop into a fall is laid too (bake/fall_cliff.py)
+        pad = fall_cliff.pad(inputs, rooms, PAD)        # the land past a drop into a fall is laid too (bake/water/fall_cliff.py)
         x0 = min(r[0] for r in rects) - pad
         x1 = max(r[0] + r[2] for r in rects) + pad
         y0 = min(r[1] for r in rects) - pad
@@ -180,7 +184,7 @@ def walked(info, a, b):
 
 
 def value_noise(px, py):
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     return sb.value_noise(px, py)
 
 
@@ -199,7 +203,7 @@ def lay(st, h):
     """One massif on its window of the solved land `h` (float32, the window's points): the new land, the cut bits (east bit 0, south
     bit 1, the crossings in bits 2-4 / 5-7), the label of each point, and a report.
 
-    1. Labels: every point of a room's rect is that room's (the line between two rects the natural face line, bake/face_line.py: each
+    1. Labels: every point of a room's rect is that room's (the line between two rects the natural face line, bake/land/face_line.py: each
        rect read at the point less the line's warp, so two rooms part on one wandering line and the lines join at corners; a nested rect wins inside
        it; a stand area is always its room's); the land between the rooms in the massif's box (FREE_REACH round its rooms, no other
        room's cell) is the nearest massif room's (sheer, spires: its plateau runs on to the line) or a terrace of the solved land
@@ -443,7 +447,7 @@ def across(rooms, index, rid, letter):
 def prepare_steps(pairs, rooms, klass, planes, box, skip_rooms=()):
     """A state per up/down pair of rooms that touch (tools/room_planes.UPDOWN_PAIRS): the upper room's sides to cut and its window,
     filled by the tiles (stash()). Returns (states, report)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     index = sb.RectIndex(rooms)
     rep = collections.Counter()
     states = []
@@ -637,7 +641,7 @@ def lay_step(st, h):
             dist, t = (y0 + hh - ny) * 16.0, ex
         else:
             dist, t = (ny - y0) * 16.0, ex
-        # the natural face line (bake/face_line.py): the one wandering line the rooms on both sides and the side round the corner read
+        # the natural face line (bake/land/face_line.py): the one wandering line the rooms on both sides and the side round the corner read
         s_ = dist + face_line.toward(xs, zs, L)             # units: > 0 the upper room's side of the line
         # along the side: full over the shared stretch, eased out past its ends
         out_ = np.maximum(a0 - t, t - a1) * 16.0            # units past the stretch's ends (< 0 inside)
@@ -835,16 +839,16 @@ def apply_steps(steps, fine, cuts, rock, heights, say=print):
 
 def apply(states, world, say=print, steps=(), steps_report=None):
     """Every up/down step (prepare_steps()) and every massif on the world folder's land, in place: height_fine.bin, cuts.bin,
-    rock.bin, heights.json, massifs.json, steps.json. `world`: its path or a WorldFolder (bake/world_io.py; the planes stage's, held)."""
-    from bake.world_io import as_folder, read_raster
+    rock.bin, heights.json, massifs.json, steps.json. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's, held)."""
+    from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     if not states and not steps:
         for name in ("massifs.json", "steps.json"):
             world.remove(name)                                 # the world's own copy of what was drawn: none now
         return {"massifs": []}
-    from bake import planes_faces as pf
+    from bake.planes import planes_faces as pf
     meta = world.load("world.json")
-    fine = np.array(pf.sc.load_fine(world)).astype(np.float32)
+    fine = np.array(load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]
     cuts = read_raster(world, cspec).copy()
     rspec = meta["surface"]["rock"]

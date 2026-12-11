@@ -5,7 +5,7 @@ stepping in stands on (walker.player_spot(): PLAYER_INSET from the middle toward
 
     python3 -m bake.tools.walk_depth [world folder]       the count and the deepest rooms (a report)
 
-tests/test_walk_depth_ratchet.py holds the count to a ceiling that may only fall (bake/wade.py walked_beds() takes it to the pier, 110713).
+tests/test_walk_depth_ratchet.py holds the count to a ceiling that may only fall (bake/water/wade.py walked_beds() takes it to the pier, 110713).
 """
 import json
 import os
@@ -13,21 +13,23 @@ import sys
 
 import numpy as np
 
-from bake import paths as store_paths
-from bake.wade import PLAYER_INSET  # noqa: F401
+from bake.shared import paths as store_paths
+from bake.water.wade import PLAYER_INSET  # noqa: F401
 
 ROOT = store_paths.ROOT
 
 SWUM = ('WATER', 'RAPIDS', 'UNDERWATER')
-from bake.grid import CELL_UNITS as CELL
+from bake.shared.grid import CELL_UNITS as CELL
 WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.CHANNEL, 0.7) and a hair for the float16 land
 
 
 def deep_rooms(world=None, map_path=None):
     """[(deepest water over the drawn land at the room's spots, room id, terrain, name)] of every walked room the land holds whose deepest
     spot is over WADE_MOST, deepest first."""
-    from bake import closed_sides, pandora_match, paths
-    from bake import water_verdict as wv
+    from bake.side_plan import closed_sides
+    from bake.inputs import pandora_match
+    from bake.shared import paths
+    from bake.water import water_verdict as wv
     world = world or os.path.join(ROOT, 'data', 'world')
     w = wv.load(world)
     land, box = np.asarray(w['land'], np.float32), w['box']

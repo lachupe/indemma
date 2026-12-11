@@ -51,7 +51,7 @@ ONE_PASS = 60
 LARGE = 88
 TRIAL = 'patch:mume:5398320'        # the Troll Warrens: 160 rooms, 53 ways: large enough to need sittings, small enough to check by hand
 import space_ids  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 MORIA = space_ids.rekeyed('patch:mume:1399634')    # its id before FEAT.83's rekey
 REFS = ('origin/main', 'origin/cloud/place-readings')
 # The areas of the ledger's hand-work queue, in the queue's order (its pieces 1 to 20), then the two the ledger

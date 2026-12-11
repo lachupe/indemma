@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
-from bake import game_file, godot_bytes, land_inputs as li  # noqa: E402
+from bake.land_inputs import land_inputs as li
+from bake.shared import game_file, godot_bytes  # noqa: E402
 
 OVERLAY = {
     "terrain": {"FIELD": {"ground_color": "666b5a"}, "SHALLOW": {"ground_color": "56615c"}},
@@ -34,12 +35,13 @@ def made_up(seed=3, wide=150, deep=130):
     plates = {"p%d" % n: (x - 0.5, y - 0.5, x + 1.5, y + 0.5) for n, (x, y) in
               enumerate((box.west + rng.randrange(wide), box.north - rng.randrange(deep)) for _ in range(30))}
     plates["half"] = (3.25, 4.0, 4.5, 5.5)
-    return li.Inputs(box, rooms, OVERLAY, ranges, spots, mask, plates)
+    held = ["tent", "shed"]
+    return li.Inputs(box, rooms, OVERLAY, ranges, spots, mask, plates, held)
 
 
 class LandInputsTest(unittest.TestCase):
     def setUp(self):
-        from bake import store as store_mod
+        from bake.shared import store as store_mod
         self.tmp = tempfile.TemporaryDirectory()
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         self.said = []
@@ -103,7 +105,7 @@ class LandInputsTest(unittest.TestCase):
         inputs = made_up()
         images = self.build(inputs)
         with tempfile.TemporaryDirectory() as folder:
-            from bake import world_io
+            from bake.shared import world_io
             world = world_io.WorldFolder(folder)
             li.export(world, inputs, images, self.said.append)
             data = world.read_bytes(li.FILE)
@@ -113,6 +115,7 @@ class LandInputsTest(unittest.TestCase):
         self.assertEqual(bytes(value["rock"]), images["rock"].tobytes())
         self.assertEqual(bytes(value["owned"]), images["owned"].tobytes())
         self.assertEqual(len(value["plate_cuts"]), len(inputs.partial))
+        self.assertEqual(sorted(str(rid) for rid in value["held_rooms"]), ["shed", "tent"])
         self.assertTrue(godot_bytes.MAGIC == data[:4])
 
     def test_the_palette_takes_the_overlay_colours_and_turns(self):

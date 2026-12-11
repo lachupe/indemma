@@ -552,19 +552,22 @@ func in_the_game() -> void:
 	check(card.up() and card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Sleeping"]) and card.text().ends_with("A big orc is sleeping here."),
 		"the card's lines follow what the figure does: %s" % card.text().replace("\n", " / "))
 
-	# -- The verbs' presses --
+	var quiet: QuietRead = app.session_controller.quiet
+	quiet.on_session_state({"role": "driving", "upstream": "connected", "game": "playing", "quiet": 1})
 	link.sent.clear()
 	card.button_of(&"examine").pressed.emit()
-	check(link.sent == ["examine 2.orc"] and actions._last_press.get("action") == &"look" and card.up(),
-		"Examine sends `examine 2.orc` through the sender, once the model was asked (as a look); the card stays: %s" % [link.sent])
+	check(link.sent.is_empty() and quiet.out.get("text", "") == "examine 2.orc" and actions._last_press.get("action") == &"look"
+		and card.up(), "Examine sends a quiet request once the model was asked; the card stays")
+	var frames_before: int = link.frames.size()
 	var asked: Array = []
 	var real_press: Callable = app.contexts.commands._press
 	app.contexts.commands._press = func(action: StringName, about: Dictionary) -> bool:
 		asked.append([action, about.get("kind", "")])
 		return false
 	card.button_of(&"examine").pressed.emit()
-	check(link.sent == ["examine 2.orc"] and asked == [[&"look", "creature"]], "where the model says no, nothing is sent: %s" % [asked])
+	check(link.frames.size() == frames_before and asked == [[&"look", "creature"]], "where the model says no, nothing is sent: %s" % [asked])
 	app.contexts.commands._press = real_press
+	quiet.stop()
 	link.sent.clear()
 	card.button_of(&"mark.friend").pressed.emit()
 	check(friends.mark_of("a big orc") == FriendRules.FRIEND and link.sent.is_empty() and card.up(), "Mark as friend marks, and sends nothing")

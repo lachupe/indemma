@@ -31,7 +31,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE]
-from bake import wall_kits  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
 
 OUT = os.path.join("data", "doorway_openings.json")
 STEP = 0.05                      # CaveKit.OPENING_STEP

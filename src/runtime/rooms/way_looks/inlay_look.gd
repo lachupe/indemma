@@ -69,7 +69,7 @@ static func baked_row(catalogue: MapCatalogue, room: String, dir: String) -> Dic
 		return {}
 	return row as Dictionary
 
-## How deep the bake cut the land to the door of `room`'s side `dir` (a laid row of piece "rockdoor": bake/building_fronts.py), 0 where
+## How deep the bake cut the land to the door of `room`'s side `dir` (a laid row of piece "rockdoor": bake/planes/building_fronts.py), 0 where
 ## it cut none (an unlaid row: the game draws nothing of its own to make up for it, B3 step 2b).
 static func baked_cut(catalogue: MapCatalogue, room: String, dir: String) -> float:
 	var row: Dictionary = baked_row(catalogue, room, dir)
@@ -94,7 +94,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		node = node.get_parent()
 	var inward: Vector3 = (to_view * turn).affine_inverse() * Vector3(0.0, (to_view * turn).origin.y, 0.0)
 	var room_way: float = 1.0 if inward.z >= 0.0 else -1.0
-	# The bake cut the land to the floor from the room's edge to the face (bake/building_fronts.py ROCK_DOOR, FIX.526), at the spot along
+	# The bake cut the land to the floor from the room's edge to the face (bake/planes/building_fronts.py ROCK_DOOR, FIX.526), at the spot along
 	# the side it found free; the face stands at the back of that cut. The game searches no cliff of its own: a door the bake did not lay
 	# stands on the side (the land draws the way).
 	var set_back: float = NAN

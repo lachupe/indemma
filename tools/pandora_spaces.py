@@ -50,8 +50,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 import pandora_place as pp  # noqa: E402
-from bake import exit_rule  # noqa: E402
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import exit_rule  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
 SIX = 'neswud'

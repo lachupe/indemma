@@ -1,4 +1,4 @@
-"""FIX.833 hole 2c, the side stage's exit windows on made maps (bake/side_pieces.py prepare(), flagged_ways(), exit_way(), verify()'s T3): every
+"""FIX.833 hole 2c, the side stage's exit windows on made maps (bake/side_pieces/side_pieces.py prepare(), flagged_ways(), exit_way(), verify()'s T3): every
 flagged exit's window is kept clear by the stage that lays the pieces, and the one rule names a way drawn as another room's face's marker.
 
 - a flagged face of a way to no room of the map (`unmapped`, a void) stays unclosed: held `open`, nothing in its window;
@@ -12,11 +12,12 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
-from bake import side_checks as chk
-from bake import side_compose as sc
-from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import way_clear
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -26,7 +27,7 @@ def flat():
 
 
 def stage(rooms, edges, scales=None):
-    world = cb.make_world(rooms)
+    world = pw.make_world(rooms)
     world["plates"], world["scales"] = {}, scales or {}
     composed = sc.compose(world, edges)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -40,8 +41,8 @@ def in_way(result, w):
     keys = [k for k, v in result["pieces"].items() for p in v if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
     if not ps:
         return set()
-    hits = chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], flat().at, w["cx"], w["cy"], w["ax"], w["ay"],
-                             w["hw"], w["hl"], w.get("h", chk.CLEAR_H))
+    hits = way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], flat().at, w["cx"], w["cy"], w["ax"], w["ay"],
+                             w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))
     return {keys[i] for i in hits}
 
 
@@ -64,7 +65,7 @@ class Windows(unittest.TestCase):
         _world, result = stage(rooms, [sc.void_way(void), rock("a", "south"), rock("b", "north")])
         w = result["ways"].get("a:north|")
         self.assertIsNotNone(w)
-        self.assertLess(w["hw"] * 2.0, cb.CELL / 2.0)                  # the window, not the side
+        self.assertLess(w["hw"] * 2.0, CELL / 2.0)                  # the window, not the side
         self.assertTrue(result["pieces"].get("a:north|"))               # its closure stands either side of it
         self.assertEqual(in_way(result, w), set())
         self.assertTrue(result["pieces"].get("b:north|"))               # the room beside it keeps its own wall
@@ -74,8 +75,8 @@ class Windows(unittest.TestCase):
     def test_a_twins_or_a_neighbours_piece_keeps_out_of_the_window(self):
         for drawn in ([-0.25, 0.0, 0.5, 0.5, 0, 0.5], [0.25, 0.0, 0.5, 0.5, 0, 0.5]):       # b drawn on a's rectangle (a twin), or beside it on its line
             rooms = {"a": tk.room(0, 0), "n": tk.room(0, 1), "b": tk.room(0, 0)}
-            cb.drawn_at(rooms["a"], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
-            cb.drawn_at(rooms["b"], drawn)
+            pw.drawn_at(rooms["a"], [-0.25, 0.0, 0.5, 0.5, 0, 0.5])
+            pw.drawn_at(rooms["b"], drawn)
             way = {"a": "a", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "open", "key": "a:north|n:south", "exit_a": True, "exit_b": True}
             _world, result = stage(rooms, [way, rock("b", "north")], {"a": 0.5, "b": 0.5})
             w = result["ways"].get("a:north|n:south")

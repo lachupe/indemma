@@ -33,3 +33,10 @@ The shots session's low side views of 10037 (north, east, west) after the fix; a
 ## Decisions and evidence
 
 - Pictures: `<storage>/fix969/redo/10037-side-*.png`. Related: FIX.969 (its diagnosis: 10037 draws a rock column with a plank frame and no steps, the climb being a rope), FIX.795.
+
+## Handoff / resume (2026-12-10, fix/flying-doors)
+
+On main 2da5f9ba54 (10037-a/b.png): the way up (end record way "hole", up, in an open field) still draws a rock column with a timber slab on
+top. Drawer: RoomWaysBuilder "climb"/"hole" up and WayMouth.climbing_rope(), which hangs the rope from the reach h with nothing over it in open
+air. Not a side door piece; not changed in fix/flying-doors. Next: the rule "a way up with no ceiling over it draws no piece that hangs from one"
+at way.kind / way.mouth, and the reading of "hole" for this rock climb.

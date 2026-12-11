@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "FIX.797 step 3 follow-up (Fable review 2026-12-05): the storeys filter of a look's pool, a declared mirror (facts.json building.pool_pick). bake/model_pool.py fitting() and DoorLook.fit_by() (src/shared/rooms/door_look.gd; DoorLook.fitting() calls it with the catalogue's storeys) each read these made-up pools, each piece's storeys (`heights`, a piece not named stands 1, a 0 stands 1) and the place's `storeys`, and must give `fit` in the pool's own order: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. Storeys 0 or less: not known, the whole pool; where no piece is that low, the lowest of them."
+  "FIX.797 step 3 follow-up (Fable review 2026-12-05): the storeys filter of a look's pool, a declared mirror (facts.json building.pool_pick). bake/room_rules/model_pool.py fitting() and DoorLook.fit_by() (src/shared/rooms/door_look.gd; DoorLook.fitting() calls it with the catalogue's storeys) each read these made-up pools, each piece's storeys (`heights`, a piece not named stands 1, a 0 stands 1) and the place's `storeys`, and must give `fit` in the pool's own order: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. Storeys 0 or less: not known, the whole pool; where no piece is that low, the lowest of them."
  ],
  "rows": [
   {

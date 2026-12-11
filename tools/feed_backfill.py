@@ -45,7 +45,7 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def storage() -> Path:
-    from bake import paths  # noqa: PLC0415
+    from bake.shared import paths  # noqa: PLC0415
     return Path(paths.storage())
 
 

@@ -40,11 +40,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import overlay_layer  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
 import place_reading as pr  # noqa: E402
 import readings_skies  # noqa: E402
 import space_ids  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = pr.ROOT
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_places.json')

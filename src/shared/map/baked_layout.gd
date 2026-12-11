@@ -13,7 +13,7 @@ const REFERENCE: String = "@"
 const CLASS: String = "class"
 const VALUE: String = "value"
 const WRITER: String = ("run the bake, or pull the world pack of a release that holds the row file; on a checkout whose store holds "
-	+ "the layout's pieces: python3 -m bake.transform_layout export --world=DIR (the pieces come from python3 -m bake.transform_layout step)")
+	+ "the layout's pieces: python3 -m bake.layout.transform_layout export --world=DIR (the pieces come from python3 -m bake.layout.transform_layout step)")
 const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
 	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"warnings",

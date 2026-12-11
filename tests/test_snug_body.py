@@ -1,4 +1,4 @@
-"""A cave mouth's body is only as big as its opening needs (bake/mouth_land.py body_lift()'s `snug`, lay(); the user, 2026-11-17, 2718 W:
+"""A cave mouth's body is only as big as its opening needs (bake/planes/mouth_land.py body_lift()'s `snug`, lay(); the user, 2026-11-17, 2718 W:
 "still quite massive", 118877 E: "still too massive"): the frame's half width and POCKET_RIM either side, its pocket's depth and FACE_DEPTH
 behind; relief already standing is never cut or lowered by it; where it finds no seat, the body as before."""
 import os
@@ -10,8 +10,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from bake import mouth_land as ml  # noqa: E402
-from bake.mouth_faults import mouth_faults  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from bake.planes.mouth_faults import mouth_faults  # noqa: E402
 from test_mouth_land import BOX, PLATE, grid, seats_of  # noqa: E402
 
 

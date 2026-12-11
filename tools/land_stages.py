@@ -276,7 +276,7 @@ def queue_dir() -> Path:
     storage = os.environ.get("MUME_STORAGE")
     if not storage:
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-        from bake import paths  # noqa: PLC0415
+        from bake.shared import paths  # noqa: PLC0415
         storage = paths.storage()
     return Path(storage) / "verify-queue"
 

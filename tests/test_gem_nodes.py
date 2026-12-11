@@ -1,6 +1,6 @@
-"""An AWAY gem's bed as a node of the height solve (bake/gem_nodes.py; the sockets design note 2.1 step 3; the user, 2026-11-22: "the gem
+"""An AWAY gem's bed as a node of the height solve (bake/sockets/gem_nodes.py; the sockets design note 2.1 step 3; the user, 2026-11-22: "the gem
 should stand where the reading says it is"). Rules on made-up rooms, no map, through the bake's own solve (story_begin(), room_heights(),
-story_enforce()) as world_bake.solve_stage() runs it:
+story_enforce()) as bake.land.solve_stage() runs it:
   - a gem entered by an `up` way stands a storey over the room it is entered from;
   - plain walks from rooms at different heights put it between them, within each walk's limit;
   - a hand statement naming a room of the gem's space moves the bed;
@@ -22,8 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
-from bake import gem_nodes, socket_bed, story  # noqa: E402
-from bake.room_heights import room_heights  # noqa: E402
+from bake.land import story
+from bake.sockets import gem_nodes, socket_bed  # noqa: E402
+from bake.land.room_heights import room_heights  # noqa: E402
 
 SPACE = "space:camp"
 GEM = "gem.camp"
@@ -67,7 +68,7 @@ def gem_row(entered, **more):
 
 
 def solve(rooms, spaces, rows, prior=lambda x, y: 10.0, statements=None, keep=None):
-    """world_bake.solve_stage()'s order on the made-up map: the nodes in, the story begun, the first solve, the story's solve, the nodes out.
+    """bake.land.solve_stage()'s order on the made-up map: the nodes in, the story begun, the first solve, the story's solve, the nodes out.
     Returns (heights of the map's rooms, the beds' rows, the story)."""
     left_out = set().union(*(s["rooms"] for s in spaces.values()))
     body = set(rooms)
@@ -185,7 +186,7 @@ class River(unittest.TestCase):
         self.assertFalse(any(BID in pair for pair in keep["flows_before"]), "the node joined a river: %s" % keep["flows_before"])
         for key in ("flows", "flagged"):
             for up, down in keep["solved"].get(key) or ():
-                self.assertIn(up, rooms, "%s names %s, gone from the rooms (world_bake.land_stage(): KeyError)" % (key, up))
+                self.assertIn(up, rooms, "%s names %s, gone from the rooms (bake.land.land_stage(): KeyError)" % (key, up))
                 self.assertIn(down, rooms, "%s names %s, gone from the rooms" % (key, down))
 
     def test_strip_takes_a_node_out_of_the_rivers(self):

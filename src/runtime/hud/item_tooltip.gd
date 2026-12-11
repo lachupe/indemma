@@ -113,7 +113,9 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 		kind += " · " + str(info.get("kind", ""))
 	if not kind.is_empty():
 		column.add_child(HudStyle.text(kind, HudStyle.TINY_SIZE, &"text_dim"))
-	if bool(item.get("guessed", false)):
+	if bool(item.get("pending", false)):
+		column.add_child(HudStyle.text("Waiting for MUME's answer", HudStyle.TINY_SIZE, &"text_dim"))
+	elif bool(item.get("guessed", false)):
 		column.add_child(HudStyle.text("Moved by MUME's reply; the next listing confirms it", HudStyle.TINY_SIZE, &"text_dim"))
 	add_stats(column, stats, where + " " + kind)
 	if own.is_empty():

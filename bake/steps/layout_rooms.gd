@@ -12,11 +12,11 @@ func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
 	var out: String = BakeLoad.argument("emit")
 	if map_path.is_empty() or out.is_empty():
-		push_error("layout_rooms: --map=SEED and --emit=FILE are required (bake/transform_layout_rooms.py)")
+		push_error("layout_rooms: --map=SEED and --emit=FILE are required (bake/layout_rooms/transform_layout_rooms.py)")
 		quit(2)
 		return
 	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
-		push_error("layout_rooms: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_layout_rooms.py)")
+		push_error("layout_rooms: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/layout_rooms/transform_layout_rooms.py)")
 		quit(2)
 		return
 	LandAsk.asking({})

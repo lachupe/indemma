@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ARCH.22: how much of the Godot steps' reach is code only the running game calls.
 
-bake/manifest.py godot_reach() stamps the bake's Godot steps with every .gd file the steps reach, so an edit to a
+bake/shared/manifest.py godot_reach() stamps the bake's Godot steps with every .gd file the steps reach, so an edit to a
 runtime-only function inside a reached file makes the bake stale. This counts, with no Godot run:
 
   files  the reached .gd files
@@ -19,8 +19,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import manifest  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import manifest  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 

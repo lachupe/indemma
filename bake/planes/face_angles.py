@@ -1,0 +1,6 @@
+ANGLE_EARTH = 78.0
+ANGLE_SHEER = 84.0
+ANGLE_BANK = 50.0
+ANGLE_BROAD = 45.0
+LEAST_ANGLE = {"hill": ANGLE_EARTH, "canyon": ANGLE_SHEER, "fall": ANGLE_SHEER, "cliff": ANGLE_EARTH, "bank": ANGLE_BANK,
+               "ridge": ANGLE_BROAD}

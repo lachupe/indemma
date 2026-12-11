@@ -22,7 +22,7 @@ Ask in this order; the first yes decides:
 5. **Can a command make it again (bakes, trials, captures, test runs, logs, dumps, worktrees)?** → `storage/`, in a folder named for the ticket or job (`storage/<ticket-or-topic>/`); short-lived files in `storage/tmp/` (shared by every session and the laptop: name yours so they can be found). Your own working notes and throwaway scripts: the session's scratchpad.
 
 **Picture batches** (decided 2026-12-01 from docs/current/model-process.md, skills.md review finding 8): the prompts are
-indemma-knowledge `generations/image-batches/<date>-<name>-chatgpt.md` (rule 3); the user's pictures go into the inbox
+indemma-knowledge `generations/image-batches/<date>-<name>.md` (rule 3); the pictures Codex renders (or the user's, from the ChatGPT app) go into the inbox
 beside them, `generations/image-batches/<date>-<name>-inbox/` (gitignored), and after `img.py import` the inbox moves to
 `keep/image-batches/` (rule 4). `docs/image-batches/<date>-<name>/` in the user's main checkout holds only the paste copy
 (BATCH.md) and reference pictures for the user: untracked, never on a branch, removed by the batch's maker once its

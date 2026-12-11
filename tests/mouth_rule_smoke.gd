@@ -93,7 +93,7 @@ func run() -> void:
 	check(str(DoorLook.portal_of(door.merged({"hand_icon": true}, true))["entrance_model"]) == "cave_door", "a hand's place keeps its cave door")
 	check(str(DoorLook.portal_of(door.merged({"down": true, "up_down": true}, true))["entrance_model"]) == "cave_door", "a hole keeps the cave door (unseated)")
 	# E20: a seat slid along its side (mouth_seats.json `along`) moves the inset east on a north/south side, north on an east/west one
-	# (bake/mouth_land.py frame()), the out term untouched.
+	# (bake/planes/mouth_land.py frame()), the out term untouched.
 	var rect := Rect2(10.0, 20.0, 1.0, 1.0)
 	for at: int in range(4):
 		var moved: Vector2 = ModelFooting.seat_point(rect, at, Vector2(3.0, 2.5)) - ModelFooting.seat_point(rect, at, Vector2(3.0, 0.0))

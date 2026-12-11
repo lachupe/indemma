@@ -26,7 +26,7 @@ def head(pieces, over_wall=None):
     import numpy as np
     meshes = sorted({p[5] for p in pieces}) or ["thicket"]
     keys = sorted({p[6] for p in pieces})
-    from bake.side_pieces_file import RECORD
+    from bake.side_pieces.side_pieces_file import RECORD
     rec = np.zeros(len(pieces), RECORD)
     for i, (x, y, d, h, role, mesh, key) in enumerate(pieces):
         rec[i]["x"], rec[i]["y"] = round(x / 64.0 * 65535), round(y / 64.0 * 65535)
@@ -38,7 +38,7 @@ def head(pieces, over_wall=None):
 
 
 def ways_file(ways):
-    """The corridors file beside it (bake/side_frames.py ways_doc()): `ways` rows as the stage writes them ([key, frame, storey, deck] +
+    """The corridors file beside it (bake/side_pieces/side_frames.py ways_doc()): `ways` rows as the stage writes them ([key, frame, storey, deck] +
     side_pieces.way_row(): cx, cy, ax, ay, hw, hl, h, lets)."""
     return {"frames": [""], "ways": [list(w) for w in ways], "decks": {}}
 
@@ -85,12 +85,12 @@ class Rule(unittest.TestCase):
 
 
 class StageFile(unittest.TestCase):
-    """FIX.833 acceptance 3 at the writer (bake/side_frames.py ways_doc()): every corridor T3 held is in the file, a frame that lays nothing
+    """FIX.833 acceptance 3 at the writer (bake/side_pieces/side_frames.py ways_doc()): every corridor T3 held is in the file, a frame that lays nothing
     included (its ways' corridors, no piece in them), and a yard's face onto a house drawn inside its cell (side_portals.split()'s `through`)
     carries the house's face's corridor, which the census then counts as its window."""
 
     def test_a_frame_laying_nothing_and_a_yards_face_keep_their_corridors(self):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         row = [8.0, 16.0, 0.0, 1.0, 1.3, 4.0, 0.4, []]
         land = {"pieces": {"x:east|": [object()]}, "way_checks": {"n:south|": row}, "way_through": {"h:north|": "n:south|"}}
         tree = {"pieces": {}, "way_checks": {"t:west|u:east": row}}
@@ -108,7 +108,7 @@ class StageFile(unittest.TestCase):
                      "no shipped side_pieces.bin / edges.json.gz")
 class Shipped(unittest.TestCase):
     def test_no_piece_in_a_corridor_the_stage_wrote(self):
-        from bake import side_frames as sf
+        from bake.side_pieces import side_frames as sf
         if (census.read_ways(WORLD) or {}).get("version", 1) < sf.WAYS_VERSION:
             self.skipTest("the world was baked before side_ways.json.gz version %d (FIX.833 d: every flagged way's corridor; NEEDS BAKE)" % sf.WAYS_VERSION)
         rows, count = census.run_exit_windows(WORLD, FOUND)

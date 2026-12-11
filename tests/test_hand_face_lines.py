@@ -1,8 +1,8 @@
-"""A hand face line is a height statement across its side (FIX.798 call C, bake/side_hand.py face_lines()).
+"""A hand face line is a height statement across its side (FIX.798 call C, bake/side_plan/side_hand.py face_lines()).
 
 A line of data/overlays/sides_hand.json whose kind closes a side by the land's step (side_hand.FACE_KINDS: a `cliff`) states its `way`
 (up: the land beyond stands over the room; down: under it) and may state `by_at_least` (else side_hand.FACE_HEIGHT). The story holds it as
-a full bound where a room stands across (faces_across()), the side facts carry it as a hand cliff where none does (bake/side_facts.py).
+a full bound where a room stands across (faces_across()), the side facts carry it as a hand cliff where none does (bake/side_plan/side_facts.py).
 Before, a face line chose only the side's kind, and the side stage laid it where the floors already stepped (5555 N stood 0.7 the wrong
 way). Rules, not map state: the reader, the bound's direction, the one writer, every shipped face line stating its way, and after the bake
 every face line with a room across standing its step.
@@ -20,7 +20,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import side_hand  # noqa: E402
+from bake.side_plan import side_hand  # noqa: E402
 import side_kinds  # noqa: E402
 
 OVERLAYS = os.path.join(ROOT, "data", "overlays")
@@ -83,7 +83,7 @@ class Frame(unittest.TestCase):
             "2": [11.5, 10.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FIELD", "", ""]}
 
     def land(self, faces):
-        from bake import frame_land as fl
+        from bake.side_pieces import frame_land as fl
         return fl, fl.make(self.ROWS, faces=faces)
 
     def test_a_face_line_gives_a_one_storey_frame_land(self):
@@ -112,8 +112,8 @@ class Baked(unittest.TestCase):
         """After the bake: every bound faces_across() gives stands in heights.json (rooms on the land of storey 0)."""
         if not os.path.exists(HEIGHTS):
             self.skipTest("no baked heights.json in this checkout")
-        from bake import paths
-        from bake import room_reading as rr
+        from bake.shared import paths
+        from bake.inputs import room_reading as rr
         if not os.path.exists(paths.map_path()):
             self.skipTest("no map")
         with open(HEIGHTS, encoding="utf-8") as handle:

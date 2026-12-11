@@ -188,7 +188,7 @@ func run() -> void:
 	answer = tool_run(["bake-input", "--out=" + out_path])[0]
 	check(answer["code"] == FoundTool.DONE, "bake-input --out writes the bake's list: %s %s" % [answer["out"], answer["err"]])
 	var rooms_file: Variant = read_json(out_path)
-	# Its shape is data/schemas/bake_answer.json's, the one definition BakeAnswer.of() writes and bake/spaces.py reads
+	# Its shape is data/schemas/bake_answer.json's, the one definition BakeAnswer.of() writes and bake/inputs/spaces.py reads
 	# (BakeAnswer.schema_problems()), never a list of keys kept here.
 	var shape: Array[String] = ["not a dictionary"]
 	if rooms_file is Dictionary:

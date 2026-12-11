@@ -1,6 +1,6 @@
 """The tiles' blend and the land blocks (ADR 0261): rules any correct surface keeps, on made-up boxes.
 
-- the tiles' weights (bake/surface_window.py tile_weight(), the one owner) sum to 1 at every point a full tiling covers, and each is 0
+- the tiles' weights (bake/surface/surface_window.py tile_weight(), the one owner) sum to 1 at every point a full tiling covers, and each is 0
   outside its tile's window;
 - no blend line is straight: along a core's line the place where a tile's weight crosses one half wanders;
 - the land leaves the tiles on the 1/1024 grid as land blocks: their bytes give back the land, a change under half a step of the grid
@@ -17,10 +17,10 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import ctx  # noqa: E402
-from bake import surface_bake as sb  # noqa: E402
-from bake.solver import GRID, on_grid  # noqa: E402
-from bake.surface_window import tile_weight, window_of  # noqa: E402
+from bake.shared import ctx  # noqa: E402
+from bake.surface import surface_bake as sb  # noqa: E402
+from bake.shared.solver import GRID, on_grid  # noqa: E402
+from bake.surface.surface_window import tile_weight, window_of  # noqa: E402
 
 
 def box_context(rows, columns):
@@ -98,7 +98,7 @@ class NoNeedles(unittest.TestCase):
     (the coordinator, 2026-12-05, on the user's "The needles got to be fixed"): the crags make none on a smooth slope."""
 
     def test_the_crags_raise_no_needle(self):
-        from bake import surface_blades as sbl
+        from bake.surface import surface_blades as sbl
         J, I = np.mgrid[0:300, 0:300].astype(np.float64)
         x, z = I * sbl.UNIT, J * sbl.UNIT
         for slope in (0.3, 0.8, 1.5):

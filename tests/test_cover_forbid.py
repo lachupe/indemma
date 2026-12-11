@@ -1,5 +1,5 @@
 """The old ways of deciding which ground lies where are gone from the game (FEAT.290; principle 1): the land's ground kind is the bake's cover
-map (cover.bin, bake/cover_stage.py), drawn by cover_ground.gdshaderinc. Forbidden across src/ (ratchet 0):
+map (cover.bin, bake/surface/cover_stage.py), drawn by cover_ground.gdshaderinc. Forbidden across src/ (ratchet 0):
 
   - any reader of paint_classes.bin (its forest, marsh, stony and brush weights were the rooms' terrains blurred by the bake, read as kinds);
   - a ground picture chosen by the land's noise zones (ground_surface.gdshaderinc's dry and lush swathes deciding the grass);

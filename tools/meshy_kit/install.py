@@ -26,7 +26,7 @@ this tool's:
 An item's `target` (a string or a list; or an item named in the catalogue's `assign`, which is a kind target) is where the
 model is used: a rules.json kind, `kind` or `kind:appearance` (an object {"kind", "appearance", "culture": [...], "state": [...]}
 also tags the model's entry in the piece's `any` list: PropLooks.matching_models()), or {"front": note} (a building front, picked
-in bake/building_fronts.py), {"kit": note} (a wall kit, bake/rooms/wall_kit_rule.gd), {"hand": note, "rooms": [ids]} (a hand
+in bake/planes/building_fronts.py), {"kit": note} (a wall kit, bake/rooms/wall_kit_rule.gd), {"hand": note, "rooms": [ids]} (a hand
 line in data/overlays/layout_hand.json), or {"none": reason} (kept for a named later use; the reason is mandatory). Kinds are
 written as before; for front, kit and hand the run prints a checklist of what the integrating session must still do (the tool
 edits none of those files). An item's `class` (else the catalogue's; prop, module, building, tree, compound, gem) names its triangle cap; a `gem` names its
@@ -44,13 +44,13 @@ needed: the installed models are registered again, and a line says how many sour
 import argparse, atexit, hashlib, json, os, pathlib, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake.paths import ROOT, machine  # noqa: E402
+from bake.shared.paths import ROOT, machine  # noqa: E402
 BLENDER = os.environ.get('BLENDER') or machine('BLENDER_BIN')   # machine.conf BLENDER_BIN (tools/machine.sh)
 PIECES_FILE = os.path.join(ROOT, 'data/props/imported_pieces.json')
 RULES_FILE = os.path.join(ROOT, 'data/props/rules.json')
 PROVENANCE_FILE = os.path.join(ROOT, 'data/asset-provenance.json')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from bake import paths as store_paths
+from bake.shared import paths as store_paths
 from props_fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 
@@ -63,7 +63,7 @@ CAP_SLACK = 1.25
 # catalogue's), a hard one, no slack. The ordinary building cap stays.
 GEM_TARGETS = {'rock': 14000, 'compound': 20000, 'big_compound': 24000}
 FREE_TARGETS = ('front', 'kit', 'hand')
-CHECKLIST = {'front': 'pick it as a building front in bake/building_fronts.py',
+CHECKLIST = {'front': 'pick it as a building front in bake/planes/building_fronts.py',
              'kit': 'add it as a wall kit in bake/rooms/wall_kit_rule.gd',
              'hand': 'add a hand line in data/overlays/layout_hand.json'}
 

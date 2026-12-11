@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-import argparse, gzip, hashlib, io, json, os, shutil, subprocess, sys, tarfile
+import argparse, hashlib, io, json, os, shutil, subprocess, sys, tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 import native_store as ns
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 PACKS = ("ground", "mountain", "nature")
 PREFIX = "appdata-"
@@ -55,9 +56,8 @@ def pack(repo, tarball, p=None):
             info = tarfile.TarInfo(path)
             info.size, info.mtime, info.mode = len(data), 0, 0o644
             tar.addfile(info, io.BytesIO(data))
-    with open(tarball, "wb") as out:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=out, mtime=0) as gz:
-            gz.write(raw.getvalue())
+    with gzip_writer(tarball) as packed:
+        packed.write(raw.getbuffer())
     with open(tarball + ".sha256", "w") as f:
         f.write(f"{ns.sha256_file(tarball)}  {os.path.basename(tarball)}\n")
 
