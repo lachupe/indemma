@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1200"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,11 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 116341 "A Secret Cave" (the Trollshaws, CAVERN): "The walls are completely made up of stones, indicating that the hall might have served some greater purpose than a hideout".
+- data/overlays/readings_materials.json: walls hewn_rock (stated, "completely made up of stones"), floor flagstones (stated), culture mannish, family worked. That is the rule working as designed: the words win over the name.
+- Reply: keep it; a cave whose walls are masonry. Not checked in a picture by me.

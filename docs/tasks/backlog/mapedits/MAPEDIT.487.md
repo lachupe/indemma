@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.487"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,11 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 11646 "The Catacombs" (Tharbad, WATER, data/map/rooms/011.txt): pillars out of the water; exits north 11645, south 11596 (The Greyflood, WATER), east 11647.
+- Reply: the south way goes out to the Greyflood, the river.
+- FEAT.325 (open) already collects this wish: an archway in the wall and a small label naming where a way out of a place leads (MAPEDIT.487, 491, 908). Nothing more is filed here.

@@ -89,3 +89,16 @@ Blockers / unverified: MMapper already has all four exits of 95760 (north 12130,
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 95760 "Under the Causeway" (Eregion, INDOORS, coord 277 -170 -1): "a dark, moist corridor of columns under the old Smiths' Road". Exits in the map: north 12130, south 99350, east 12118, west 95761 (95761 has four too).
+- So no exit is missing; the overlay has no field that adds an exit. The player means the west and south sides should read as open between columns, not walls.
+- Handoff 2026-11-10 (this ticket) says the same and names the fix if a capture shows walls: `boundaries` none on those sides.
+- Not established: what the current bake draws on those sides (no picture checked).
+
+### Remaining task
+
+Take a capture of 95760 and 95761; if their west/south sides are walls, set `boundaries: none` on those sides (hand line, layout_hand.json) so the columns read open.

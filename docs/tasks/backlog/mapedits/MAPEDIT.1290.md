@@ -135,3 +135,16 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1290.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 13404 "Living Quarters" (Eregion, INDOORS, data/map/rooms/013.txt) is the great empty hall of former apartments, haunted; exits north 13402 (Hall of Celebration), east 13405 (Burned Workshop), and a hidden door "slab" west to 13406 (Damp Cavern, whose east door "boulder" is the other side).
+- The "room in the room w s w" was the rules' little house of Worn Stairs 13408; it was rejected by hand in the 2026-11-29 batch (see Outcome above; spec tools/place_by_hand/hand_20261129_misty_west.json).
+- At acceptance 2026-12-01 the player added: "THis exact room is not a cave, its a noldor indoors". FIX.797 line for 1290 names it: the room's kind and wall kit, a map edit.
+- Why it exists: it is a real MUME room; nothing to remove.
+
+### Remaining task
+
+Give 13404 the kind of a worked Noldorin indoor hall (readings_materials family worked, culture noldorin, stone walls, flagstone floor) so it no longer reads as a cave; confirm in a picture.

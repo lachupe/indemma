@@ -86,3 +86,12 @@ Worker note (batch mapedit-1115, 2026-11-15): Not done: the house of a legend ho
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 101329 "Path Bordered by Pine Trees" (Rivendell, ROAD): north exit to 103023 "Kazadoe's Praying Room", a legend home (a player's granted home, one room, an altar and a carpet inside).
+- tools/place_by_hand/mapedit8_legend_homes.json space:kazadoe-s-praying-room: display instance, front 101329 north, portal look "door": "drawn only as a door there". It follows the user's rule of 2026-10-18 for the legend-home lane 101336 to 101335.
+- Its neighbour north of 101336, Silglin's Laboratory 103028, was given a whole house model by MAPEDIT.875 (tools/place_by_hand/hand_20261116_rivendell.json, Rivendell_House.glb). That is why one is a house and the other a door.
+- Reply: not a house because the hand spec says door only; the two legend homes were treated differently by two tickets. See the ask for one rule.
