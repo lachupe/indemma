@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.579"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -103,3 +103,7 @@ clear box that leaves out what stands wholly under a high deck (a room `over`-ed
 (2026-10-07) stands again. Back to fixing.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: folded into MAPEDIT.1423, the one bridge ticket (with a review of all bridge models).

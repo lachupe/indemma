@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1296"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -134,3 +134,7 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1296.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: folded into MAPEDIT.1423, the one bridge ticket (with a review of all bridge models).
