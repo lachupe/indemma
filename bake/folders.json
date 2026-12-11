@@ -35,6 +35,7 @@
     "bake.shared.piece_runner",
     "bake.shared.reads",
     "bake.shared.rect_index",
+    "bake.shared.sea_cells",
     "bake.shared.shapefile",
     "bake.shared.slope_words",
     "bake.shared.snapshots",

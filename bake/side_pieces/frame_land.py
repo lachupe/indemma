@@ -83,6 +83,7 @@ from bake.shared import common
 from bake.planes import face_kinds as fk
 from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
+from bake.shared import sea_cells
 from bake.shared import surface_rank
 from bake.side_pieces import frame_land_file
 from bake.edges import edge_index
@@ -839,8 +840,8 @@ def sea_ends(table):
 
 def sea_fronts(table, fid, facts=None, folder=None, ends=None):
     """A frame's sea fronts (module text), or None: {"sides": {room: [sides]}, "by", "sea_at"}. The sides the edge table closes as the sea's
-    that face out of the frame (no room across, or one of another frame); with the world's sea mask (sea_mask.bin in `folder`) only those
-    whose front's cell or one of SEA_LOOK cells beyond it on the map (`facts` x, y) is the sea's ("world"), and where most of the frame's rooms
+    that face out of the frame (no room across, or one of another frame); with the world's sea mask only those
+    whose front's cell or one of SEA_LOOK cells beyond it on the map (`facts` x, y) touches the sea ("world"), and where most of the frame's rooms
     keep their map cells' places (FRAME_ON_MAP) `sea_at`(x, y) the mask at a frame point; every such side by the words where there is none."""
     rooms = table["frames"][fid]["rooms"]
     found = defaultdict(list)
@@ -858,21 +859,16 @@ def sea_fronts(table, fid, facts=None, folder=None, ends=None):
         return {"sides": found, "by": "words", "sea_at": None, "frame": fid}
     mask, box, per = sea
     facts = facts or {}
-
-    def on_map(x, y):
-        j, i = (int(box["north"]) - np.asarray(y)) * per + per // 2, (np.asarray(x) - int(box["west"])) * per + per // 2
-        inside = (j >= 0) & (j < mask.shape[0]) & (i >= 0) & (i < mask.shape[1])
-        return inside & mask[np.clip(j, 0, mask.shape[0] - 1), np.clip(i, 0, mask.shape[1] - 1)]
-
     step = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
     kept = {}
     for rid, sides in found.items():
         fact = facts.get(rid)
         if fact is None:
             continue
+        x, y = int(fact["x"]), int(fact["y"])
         for side in sides:
-            ks = np.arange(SEA_LOOK + 1)
-            if on_map(int(fact["x"]) + step[side][0] * ks, int(fact["y"]) + step[side][1] * ks).any():
+            dx, dy = step[side]
+            if any(sea_cells.touches_sea(mask, box, per, x + dx * k, y + dy * k) for k in range(SEA_LOOK + 1)):
                 kept.setdefault(rid, []).append(side)
     if not kept:
         return {"sides": stated, "by": "hand", "sea_at": None, "frame": fid} if stated else None
@@ -898,9 +894,8 @@ def sea_fronts(table, fid, facts=None, folder=None, ends=None):
 
 def sea_mask(folder):
     """(sea mask bool array, world.json box, texels a room) of the bake's world in `folder`, None where it has none."""
-    from bake.shared.world_io import read_raster
     meta_path = os.path.join(folder, "world.json")
-    if not (os.path.exists(os.path.join(folder, "sea_mask.bin")) and os.path.exists(meta_path)):
+    if not (os.path.exists(os.path.join(folder, sea_cells.MASK_FILE)) and os.path.exists(meta_path)):
         return None
     with open(meta_path, encoding="utf-8") as handle:
         meta = json.load(handle)
@@ -908,8 +903,7 @@ def sea_mask(folder):
     box = meta.get("box") or {}
     if not spec or not box:
         return None
-    sea = read_raster(folder, {"file": "sea_mask.bin", "width": spec["width"], "height": spec["height"]}) > 0
-    return sea, box, int(spec.get("texels_per_room", 2))
+    return sea_cells.read_sea_mask(folder, spec), box, sea_cells.mask_texels_per_cell(meta)
 
 
 def faces_of(height, water, source, order, facts, rows, bodies):
@@ -978,7 +972,7 @@ def with_decks(facts, folder):
 
 def world_kinds(folder, world_rooms, wanted):
     """{world room: river, lake or sea} of the rooms `wanted` (the rows' `opens`) by the bake's world water in `folder`: the reach of water.json
-    that holds the room (REACH_KIND), the sea where the sea mask (sea_mask.bin, texels of world.json `classes`) holds the room's cell.
+    that holds the room (REACH_KIND), the sea where the room's cell touches the sea mask.
     `world_rooms` the land pass's rooms (x, y their cell on the map). A missing file decides nothing."""
     out = {}
     wanted = {str(r) for r in wanted}
@@ -997,8 +991,7 @@ def world_kinds(folder, world_rooms, wanted):
             room = world_rooms.get(rid)
             if room is None:
                 continue
-            j, i = (int(box["north"]) - int(room["y"])) * per + per // 2, (int(room["x"]) - int(box["west"])) * per + per // 2
-            if 0 <= j < sea.shape[0] and 0 <= i < sea.shape[1] and sea[j, i]:
+            if sea_cells.touches_sea(sea, box, per, int(room["x"]), int(room["y"])):
                 out[rid] = "sea"
     return out
 

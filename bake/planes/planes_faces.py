@@ -55,6 +55,7 @@ from bake.shared import land_samples  # noqa: E402
 from bake.water import water_model
 from bake.land import arda_rivers
 from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
+from bake.shared import sea_cells
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
 from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
 from bake.shared.common import env  # noqa: E402
@@ -1363,13 +1364,11 @@ def write_json(path, value, **options):
 
 
 def load_sea(keep):
-    """The bake's sea mask (texels of classes.bin, 4 x 4 points each), read once by the stage (PlanesContext.sea); (1, 1) when there is none."""
-    from bake.shared.world_io import read_raster
-    path = os.path.join(keep.folder, "sea_mask.bin")
+    """Load the sea mask once for the planes stage, with an all-dry fallback."""
+    path = os.path.join(keep.folder, sea_cells.MASK_FILE)
     meta = world_json(keep, "world.json")
     if os.path.exists(path):
-        c = meta["classes"]
-        return read_raster(keep.folder, {"file": "sea_mask.bin", "width": c["width"], "height": c["height"]}) > 0
+        return sea_cells.read_sea_mask(keep.folder, meta["classes"])
     return np.zeros((1, 1), bool)
 
 
@@ -1411,12 +1410,6 @@ def apron_points(aprons, j0, j1, i0, i1):
         if r0 < r1 and c0 < c1:
             out[r0 - j0:r1 - j0, c0 - i0:c1 - i0] |= m[r0 - a0:r1 - a0, c0 - b0:c1 - b0]
     return out
-
-
-def sea_at(sea, cx, cy, box_w, box_n):
-    m = sea
-    tj, ti = int((box_n + 0.5 - cy) * 2), int((cx - box_w + 0.5) * 2)
-    return m.shape != (1, 1) and 0 <= tj < m.shape[0] and 0 <= ti < m.shape[1] and bool(m[tj, ti])
 
 
 BAR_STONY = 220
@@ -1535,6 +1528,19 @@ class _Undo:
             del items[n:]
 
 
+def _map_reach_rooms(reach, rooms, room_reaches, core, box, sea, sea_per):
+    mapped = 0
+    for rid in reach["rooms"]:
+        room = rooms.get(rid)
+        if room is None or not water_model.paints_room(room, box, core, FINE):
+            continue
+        if rid in room_reaches and sea_cells.touches_sea(sea, box, sea_per, room["cx"], room["cy"]):
+            continue
+        room_reaches[rid] = reach["id"]
+        mapped += 1
+    return mapped
+
+
 def _write_world(pc, name, folder, fine, doc, runs, results, undo):
     """write_world() on `fine` and `doc` (changed in place); `undo`: a _Undo while kept (the files live, nothing compressed or
     hashed here: flush_world()), None: every file read and put whole."""
@@ -1576,7 +1582,9 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
     report = {"reaches_added": 0, "steps_added": 0, "steps_removed": 0, "water_rooms_mapped": 0, "floors": 0, "sides_changed": 0, "cores": 0,
               "decks": {}, "class_texels": 0, "cut_bits_cleared": 0}
     E = EDGE_HELD
-    box_w, box_n = meta["box"]["west"], meta["box"]["north"]
+    box = meta["box"]
+    box_w, box_n = box["west"], box["north"]
+    sea_per = sea_cells.mask_texels_per_cell(meta)
     sea_was = {q: doc["reaches"][k - 1]["level"] for q, k in doc["rooms"].items()
                if 0 < k <= len(doc["reaches"]) and doc["reaches"][k - 1].get("sea")}
     for key, res in results.items():
@@ -1645,12 +1653,8 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 e["bbox"] = []
             e = _plain(e)
             doc["reaches"].append(e)
-            for q in rch["rooms"]:
-                rq = g["rooms"].get(q)
-                if rq is None or not water_model.paints_room(rq, meta["box"], (J0, J1, I0, I1), FINE) or (q in doc["rooms"] and sea_at(pc.sea, rq["cx"], rq["cy"], box_w, box_n)):
-                    continue
-                doc["rooms"][q] = e["id"]
-                report["water_rooms_mapped"] += 1
+            report["water_rooms_mapped"] += _map_reach_rooms(e, g["rooms"], doc["rooms"],
+                                                            (J0, J1, I0, I1), box, pc.sea, sea_per)
         report["reaches_added"] += len(g["water"]["_reaches"])
         for st in g["water"]["_steps"]:
             st2 = dict(st)

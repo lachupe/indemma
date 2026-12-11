@@ -6,43 +6,64 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1059-codex"
+stage_note: "Local changes ready for the user's Godot smokes and gate. The Git index is read-only."
 ---
 
 # FIX.1059 — One owner of 'this cell touches the true sea': the sea mask's three cell reductions beside land.cell's sea
 ## Goal and scope
 
-Four bake sites decide "is this cell sea", each with its own reduction, beside one another and beside land.cell's `sea` (bake/land_cells.py, FEAT.586):
-the blue cut over the mean of the cell's classes.bin texels (READ_SEA; it counts a lake as sea, bake/land_codecs.py), and three readers of the sea mask
-(the sea apart from lakes, bake/sea.py) that reduce it to a cell differently:
+Four bake sites answered "is this cell sea". The first is `land.cell` in `bake/edge_land/land_cells.py` (FEAT.586).
+It counts sea and lakes by applying `READ_SEA` to the mean blue of the cell's `classes.bin` texels.
+Three readers used their own reductions of the true sea mask from `bake/land/sea.py`.
 
-- tools/side_kinds.py:422 any sea_mask texel of the cell at or over 128;
-- bake/planes_faces.py:1556 sea_at(), the sea_mask texel at the cell's middle;
-- bake/frame_land.py:1002 and :1104, the sea mask at the room's cell.
+- `tools/side_kinds.py` accepted any sea mask texel in the cell at or above 128.
+- `bake/planes/planes_faces.py` sampled the mask at the drawn room's centre.
+- `bake/side_pieces/frame_land.py` sampled the middle texel of each queried map cell.
 
-Goal: one owner of "this cell touches the true sea" (sea mask, no lakes) and one of "this cell is sea or lake" (land.cell), the three mask readers calling the first. Fable's review of FEAT.586 slices 2a+2b, F9: the three run inside or before the stage that writes land_cells, so FEAT.586 left them as they are.
+Give the sea mask reduction one owner. Fable's review of FEAT.586 slices 2a+2b, F9, found that the three readers run
+inside or before the stage that writes `land_cells.bin`.
 
-Fact and owner: new: land.sea_cell (the sea mask's cell reduction); land.cell stays the owner of the blue-cut sea.
+**Fact and owner.** `land.sea_cell` is owned by `bake/shared/sea_cells.py:touches_sea`. `land.cell` owns the blue cut.
 
 ## Acceptance
 
-- The four sites ask one function for their cell, or the difference is named in facts.json and kept on purpose.
-- The bake's outputs move only where a reduction differed (a trial bake lists them).
+- The three sea mask readers use the registered `land.sea_cell` rule. The `land.cell` rule remains separately registered.
+- A trial bake lists output changes and verifies that they follow the changed cell answers.
 
 ## Validation
 
-tests/test_fact_owners.py with the new row; a rule test on the reduction; quick_gate plain.
+Run `tests/test_sea_cells.py` and `tests/test_fact_owners.py` one file at a time. The user is running the Godot smokes
+and the plain quick gate. The bake comparison is pending.
 
 ## Decisions and evidence
 
-The review: <storage>/bake-model/switch/FABLE-REVIEW-EDGE-LAND.md, F9.
+See F9 in the FEAT.586 review at `<storage>/bake-model/switch/FABLE-REVIEW-EDGE-LAND.md`.
+
+Use any true sea texel within the whole cell. A coastal strip can reach a cell without covering its centre.
+
+- Side kinds use the water room's map cell at a closed side. A strip of ocean in that cell is enough evidence for the
+  shore.
+- The planes join protects existing room-to-reach assignments at the sea. Use contact anywhere in the cell containing
+  the drawn room's centre, the same coordinate basis the tile uses for deciding which room it paints. The preceding
+  check that the tile paints the room still applies. An absent mask supplies the all-dry fallback.
+- Frame fronts look for contact in the front room's map cell and the cells in front of it. One sea texel suffices to
+  keep a seaward front. Frame water kinds use the world room's map cell because the frame opens onto its water body.
+  Point sampling still controls the actual shoreline so a sea front can keep its dry land.
+
+The shared read uses the mask's existing 128 cut. The mask is written with values 0 and 255, so it decodes the same
+texels as the planes and frames did before. Cell bounds use the classes raster resolution and require the complete
+cell to be inside the mask. That preserves the side-kind bound check and prevents an off-map point from truncating
+into the first cell.
 
 ## Handoff / resume
 
-Updated: 2026-12-10
-Commit: none
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing; opened from the FEAT.586 review.
-Validation: none.
-Next action: read the four sites and decide the one reduction.
-Blockers / unverified: none
+- Updated 2026-12-11 on `fix/1059-codex`. Git could not lock the worktree index because it is read-only, so the changes
+  remain uncommitted. The final commit needs these trailers in order, `Fixes: FIX.1059` and
+  `Co-Authored-By: Codex <noreply@openai.com>`.
+- `sea_cells.touches_sea` owns `land.sea_cell`. Side kinds, the planes reach join, and frame fronts and water kinds
+  all call it. The registry guards against the old mask reads and centre-texel reductions.
+- Passed seven synthetic sea tests, 28 fact-owner tests, seven bake-folder tests, and 58 frame-land tests. The facts
+  registry and task-index checks passed.
+- Pending verification includes the user's Godot smokes and gate, and the trial bake comparison.
