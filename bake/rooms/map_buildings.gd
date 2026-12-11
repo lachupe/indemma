@@ -30,7 +30,31 @@ static func records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> D
 			var cluster: Dictionary = index.building(own).duplicate()
 			cluster["roof"] = roof_facts(catalogue_data, overlay_data, cluster["rooms"], cluster["cells"], cluster["rooms"])
 			clusters[own] = cluster
-	return {"keys": keys, "clusters": clusters}
+	return {"keys": keys, "clusters": clusters, "holes": hole_records(catalogue_data, overlay_data)}
+
+static func hole_records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> Dictionary:
+	var found: Dictionary = {}
+	var layout: MapLayout = catalogue_data.layout
+	if layout == null:
+		return found
+	var frames: Array[StringName] = [MapLayout.WORLD]
+	frames.append_array(layout.frames.spaces.keys())
+	for frame: StringName in frames:
+		var records_here: Dictionary = {}
+		for cell: Vector3i in SpaceNesting.holes(layout, frame):
+			var flanking: Array[String] = []
+			for side: int in range(4):
+				var beyond: Vector3i = cell + Grid.OFFSETS[side]
+				for room: String in layout.taken_by(RectIndex.cell_rect(beyond), frame, beyond.z):
+					if not room in flanking:
+						flanking.append(room)
+			records_here[SpaceRead.hole_key(cell)] = hole_record(catalogue_data, overlay_data, cell, flanking)
+		if not records_here.is_empty():
+			found[str(frame)] = records_here
+	return found
+
+static func hole_record(catalogue_data: MapCatalogue, overlay_data: MapOverlay, cell: Vector3i, flanking: Array[String]) -> Dictionary:
+	return {"flanking": flanking, "roof": roof_facts(catalogue_data, overlay_data, [], [cell], flanking)}
 
 static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array, cells: Array, around: Array) -> Dictionary:
 	var own: Array[String] = []
