@@ -47,6 +47,7 @@ JSON and whole-map programs make every edit cost the whole stage, and steps that
   home; the ways and layout port (feat/ways-store, one branch); stages 1 and 2 read pieces, not the JSON exports; the file caches into
   the store; stages 1 and 2 split into release steps; then the file keep deleted and every game file exported from pieces.
 - Open: which game files keep a JSON form for tools that read them (to be listed per exporter).
+- Progress is tracked step by step in docs/plan/bake-goal.md.
 
 ## Sources
 storage/bake-review-1211/REVIEW.md; storage/perf/tiles-1210/SESSION7.md; storage/bake-model/switch/ways/PLAN.md (U2, U3); the coordinator's
