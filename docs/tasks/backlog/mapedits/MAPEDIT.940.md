@@ -84,3 +84,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Retake 2026-12-11
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): this high orbit view looks down on the tunnel with the cave lid open and mostly black; cannot show what the player sees looking west at eye height
+Missing view: room 9229, eye height from inside looking west, down the tunnel
