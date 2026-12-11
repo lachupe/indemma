@@ -611,14 +611,17 @@
    "stage": "1 hand",
    "owner": "tools/place_by_hand.py:apply",
    "record": "data/overlays/layout_hand.json#rooms",
-   "readers": [],
+   "readers": [
+    "tools/hand_exits_meet.py:separated"
+   ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/hand_edits_hold_smoke.gd"
+    "tests/hand_edits_hold_smoke.gd",
+    "tests/test_hand_exits_meet.py"
    ],
    "drawn_check": "tests/hand_edits_hold_smoke.gd",
-   "ticket": "",
+   "ticket": "MAPEDIT.1432 (a hand placement never separates two rooms whose exit met on the map: apply refuses, the shipped layer under a falling ceiling)",
    "state": "settled"
   },
   {

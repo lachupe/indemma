@@ -81,6 +81,16 @@
     -2
    ],
    "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 now two cells off its foot 5613, as the question said. Undo: drop this line"
+  },
+  {
+   "room": "map:100878",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324,
+    -67,
+    -2
+   ],
+   "evidence": "Collapsed Passage 100878 moved with the underground part, three cells west and four north on the crypt's storey, so that the arched door in the west wall of the Large Chamber 5606 opens onto it again: the exit met on the map and the move of 2026-12-08 left 100878 behind (MAPEDIT.1432, the user, 2026-12-11, in 5606: \"What is it with the exit west? WHy is there no opening or something?\"; MAPEDIT.1179, answer 2026-12-08: \"The whole underground part may be adjusted as needed\"); its way west to the Collapsed Passage 123172 met no room on the map (a storey down, NO_MATCH) and stays a way of the tunnels as before. Undo: drop this line"
   }
  ]
 }
