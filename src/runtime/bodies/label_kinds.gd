@@ -126,6 +126,12 @@ static func load_settings(settings: Dictionary) -> void:
 		live.on[kind] = TypedRead.flag(entry, "on", true)
 		set_size(kind, StringName(str(entry.get("size", SIZE_DEFAULT))))
 
+static func end_frame() -> void:
+	var settings := LabelKinds.new()
+	settings.on = live.on
+	settings.sizes = live.sizes
+	live = settings
+
 ## The dial's frame for the held sizes (ReadableSize, FEAT.299): the rule bound for this frame (held_at), or none. DialFollow
 ## sends it after frame().
 static func dial_frame(rule: Callable) -> void:

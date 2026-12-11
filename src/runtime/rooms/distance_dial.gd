@@ -15,6 +15,7 @@ extends RefCounted
 const FILE: String = "res://data/render/distance_dial.json"
 ## Where a map's catalogue keeps numbers other than the file's (use(): the tests, the capture console's #dial).
 const TABLE: StringName = &"distance_dial"
+const RICHEST: String = "far"
 
 ## Classes (INSTANCE_CUSTOM.g); their names in the data file are NAMES.
 const OFF: int = 0
@@ -92,11 +93,6 @@ static func grow(dial: Dictionary) -> float:
 static func starts(dial: Dictionary) -> Vector2:
 	var ends: Array = dial.get("starts", [0.05, 0.85])
 	return Vector2(float(ends[0]), float(ends[1]))
-
-## The least start of an extra rank that may stand on a room's active area and its ways (FEAT.303): high enough that it has
-## shrunk to nothing before the figure reaches the room (t is 0 within distance[0] of the figure).
-static func area_start(dial: Dictionary) -> float:
-	return float(dial.get("area_start", 0.3))
 
 ## A class's numbers ({} for OFF or one the numbers do not name).
 static func class_numbers(dial: Dictionary, kind: int) -> Dictionary:

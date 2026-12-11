@@ -7,36 +7,51 @@ the world's box through water alone: rivers are not crossed) and 0 everywhere el
 It is a stage of the bake, never a file a person reruns: the planes stage makes it from this bake's classes.bin before its tiles
 (planes_faces_stage.write_sea_mask) and again when the tiles are done, and writes sea_mask.bin with sea_mask.json's
 `classes_sha256` (the client checks it at load: WorldSurface.sea_mask_current). A bake reads no sea mask a bake left."""
-import collections
+import numpy as np
 
 from bake.shared import land_codecs  # noqa: E402
 
 WATER = land_codecs.WATER_SEA_READ
 
 
+def _runs(water):
+    """The rows' runs of water: (rows, starts, ends), ends exclusive, in row then column order."""
+    height, width = water.shape
+    padded = np.zeros((height, width + 2), np.int8)
+    padded[:, 1:-1] = water
+    step = np.diff(padded, axis=1)
+    rows, starts = np.nonzero(step == 1)
+    _rows, ends = np.nonzero(step == -1)
+    return rows, starts, ends
+
+
 def sea_mask(classes, width, height):
-    """255 on the water texels joined to the box's edge through water, 0 elsewhere."""
-    water = bytearray(1 if classes[i * 4 + 2] >= WATER else 0 for i in range(width * height))
-    mask = bytearray(width * height)
-    queue = collections.deque()
-    for x in range(width):
-        for y in (0, height - 1):
-            queue.append(y * width + x)
-    for y in range(height):
-        for x in (0, width - 1):
-            queue.append(y * width + x)
-    while queue:
-        i = queue.popleft()
-        if not water[i] or mask[i]:
-            continue
-        mask[i] = 255
-        y, x = divmod(i, width)
-        if x > 0:
-            queue.append(i - 1)
-        if x < width - 1:
-            queue.append(i + 1)
-        if y > 0:
-            queue.append(i - width)
-        if y < height - 1:
-            queue.append(i + width)
-    return mask
+    """255 on the water texels joined to the box's edge through water (four ways), 0 elsewhere: the rows' runs of water joined where
+    runs of neighbouring rows share a column, the groups that reach the edge kept."""
+    water = np.frombuffer(classes, np.uint8)[2::4][:width * height].reshape(height, width) >= WATER
+    rows, starts, ends = _runs(water)
+    span = width + 1
+    start_key, end_key = rows * span + starts, rows * span + ends
+    lo = np.searchsorted(end_key, (rows + 1) * span + starts, "right")
+    hi = np.searchsorted(start_key, (rows + 1) * span + ends, "left")
+    count = np.maximum(hi - lo, 0)
+    above = np.repeat(np.arange(len(rows)), count)
+    below = np.repeat(lo, count) + (np.arange(int(count.sum())) - np.repeat(np.cumsum(count) - count, count))
+    parent = list(range(len(rows)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for a, b in zip(above.tolist(), below.tolist()):
+        ra, rb = root(a), root(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    roots = np.array([root(i) for i in range(len(rows))], np.int64)
+    edge = (rows == 0) | (rows == height - 1) | (starts == 0) | (ends == width)
+    sea = np.isin(roots, roots[edge])
+    marks = np.zeros((height, width + 1), np.int32)
+    np.add.at(marks, (rows[sea], starts[sea]), 1)
+    np.add.at(marks, (rows[sea], ends[sea]), -1)
+    return bytearray(np.where(np.cumsum(marks, axis=1)[:, :width] > 0, 255, 0).astype(np.uint8).tobytes())

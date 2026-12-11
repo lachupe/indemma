@@ -1,7 +1,7 @@
 // The body of the rooms' floor shader: terrain.gdshader includes it as it is, and terrain_cliff.gdshader with CLIFF
 // defined, which adds the cliff's cut and its two bands (round 10). One source for both: nothing here is written twice.
 // terrain_land.gdshader (and terrain_cliff.gdshader) define LAND_FLOOR: a floor of land (terrain_type 0 to 3,
-// MapTerrain.lay_floor()), which compiles none of a river's or a room of shallows' own water -- what the grounds
+// RoomFloor.lay()), which compiles none of a river's or a room of shallows' own water -- what the grounds
 // round it blend in (a marsh across a side) it keeps. On the laptop's Intel GPU the whole shader is 40,348
 // instructions with 223 register spills, the land's 22,207 with 3 (INTEL_DEBUG=fs, 2026-10-09, TODO P.16).
 
@@ -61,7 +61,7 @@ uniform vec4 road_widths = vec4(0.0); // west, north, east, south; zero means ab
 uniform vec4 edge_widths = vec4(0.0);
 uniform vec4 road_styles = vec4(0.0); // trail, dirt, gravel, paved
 // The style the room across each side draws its end of the same road in (MapPresentation.roads()' partner_style,
-// MapTerrain.lay_floor()); under 0 for the room's own. The road goes over to it towards the side, half and half of
+// RoomFloor.lay()); under 0 for the room's own. The road goes over to it towards the side, half and half of
 // the two at the side itself (ROAD_STYLE_BLEND), as the room across does from its end: each room drew its own style
 // up to the side, and the ruts, the stones and the colour changed on the line between the rooms, a dirt road into
 // the hills turning to gravel there (the review of 2026-09-30, T8: 242 of the map's 3,879 pairs).
@@ -148,7 +148,7 @@ uniform vec4 bank_slope_ends[2];
 uniform vec4 bank_shade_ends[2];
 // The corners of a river's room -- north-west, north-east, south-east, south-west -- past which, on the diagonal only,
 // stands a room of ground that does not blend (a quay, a street, a room under a roof), with water across both sides
-// there (MapTerrain.quay_corners()): the river keeps its edge round that corner as the rooms beside it keep theirs
+// there (RoomFloor.quay_corners()): the river keeps its edge round that corner as the rooms beside it keep theirs
 // along the side they share with it. A river's room beside a dock kept its shallows along the dock to the corner and
 // the room below it none, a straight seam across the water.
 uniform vec4 quay_corners = vec4(0.0);
@@ -165,7 +165,7 @@ uniform vec4 pool = vec4(0.0);
 // Which of the nine cells round a room of water are natural land (MapTerrain.land_cells()), bit k of the nine as
 // cell_grounds orders them: the shore turns round them smoothly (water_shore()) whether or not their ground blends.
 uniform int land_cells = 0;
-// A room of shallows lit at its sides as the land across them slopes down to it (bank_slopes, MapTerrain.lay_floor()):
+// A room of shallows lit at its sides as the land across them slopes down to it (bank_slopes, RoomFloor.lay()):
 // its floor is level and the land round a ford comes down to it, and the slope stopped at the side in a straight line.
 uniform bool bank_lit = false;
 // The sides -- west, north, east, south -- across which the land between the rooms lies, where the
@@ -183,7 +183,7 @@ uniform vec4 land_spans[4];
 uniform float land_round = 0.0;
 // The cliff between two rooms (GroundEdges.cliff_sides(), cliff_spans(); docs/relief/cliff-second-route.md): only in
 // the shader's CLIFF variant (terrain_cliff.gdshader defines it before it includes this body), which a room with a
-// cliff side is drawn with (MapTerrain.lay_floor()); every other floor is drawn with terrain.gdshader, which has none
+// cliff side is drawn with (RoomFloor.lay()); every other floor is drawn with terrain.gdshader, which has none
 // of this. Round 10: it was a uniform gate, `cliff_on`, in the one shader, and cost every floor of the game 11 to 17
 // ms a frame on an integrated GPU with the gate off (the laptop's round 7). cliff_sides, west,
 // north, east, south: 1 where this room is the UPPER room of a cliff, whose floor is cut back along the cliff's
@@ -1032,7 +1032,7 @@ float streaks(vec2 p, vec2 flow, vec2 along, float time) {
 	return mix(s0, s1, abs(0.5 - t0) * 2.0) / 5.0;
 }
 
-// A marsh's ground in `colour`, a room of shallows' own (MapRoomView.COLORS, SHALLOW): wet grass mottled
+// A marsh's ground in `colour`, a room of shallows' own (RoomFloor.COLORS, SHALLOW): wet grass mottled
 // as a field's is, sedge in tussocks a dull olive a shade lighter, dark wet earth where it is bare, and
 // pools of standing water among it all -- more of them the more of a marsh the room is (`share`) and the
 // nearer open water is (`soak`), where they run together. `channel` is how much of the point a stream's

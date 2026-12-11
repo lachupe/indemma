@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const HORSE: String = "res://assets/creatures/quaternius/animals/Horse.gltf"
+const HORSE_PIECE: String = "horse_still"
 const SEAT_SLACK: float = 0.02
 const EYE_SLACK: float = 0.02
 
@@ -18,7 +18,7 @@ func figure(at: Vector3) -> EntityView:
 func horse(at: Vector3) -> EntityView:
 	var view := EntityView.new()
 	root.add_child(view)
-	view.configure_creature({"model": HORSE, "height": 1.7}, "")
+	view.configure_creature({"model": String(NatureKit.PIECES[HORSE_PIECE]["path"]), "height": 1.7}, "")
 	view.snap(at)
 	return view
 

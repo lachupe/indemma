@@ -21,7 +21,10 @@ var subtitle := HudStyle.text("Offline, the map is travelled freely; MUME is not
 var rows := VBoxContainer.new()
 var rows_scroll: ScrollContainer
 var header_margin := VBoxContainer.new()
-var empty_label := HudStyle.text("No profiles yet · Create profile…", HudStyle.SMALL_SIZE, &"text_dim")
+var empty_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var list_heading := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
+var kind_button := Button.new()
+var showing_mume: bool = false
 var details := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var play_button := Button.new()
 var new_button := Button.new()
@@ -42,7 +45,11 @@ func _init() -> void:
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tools.add_child(subtitle)
-	HudStyle.window_button(new_button, "Create profile…", &"", func() -> void: new_profile_pressed.emit())
+	HudStyle.window_button(kind_button, "", &"", func() -> void: show_kind(not showing_mume))
+	kind_button.name = "Kind"
+	kind_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tools.add_child(kind_button)
+	HudStyle.window_button(new_button, "New offline character…", &"", func() -> void: new_profile_pressed.emit())
 	new_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tools.add_child(new_button)
 	column.add_child(tools)
@@ -50,6 +57,8 @@ func _init() -> void:
 	list.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(list)
+	list_heading.name = "ListHeading"
+	list.add_child(list_heading)
 	header_margin.name = "Header"
 	header_margin.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	header_margin.add_child(HudStyle.list_head(COLUMNS))
@@ -72,10 +81,18 @@ func bind(profiles: ProfileStore, table: ProfileRaces) -> void:
 	races = table
 
 func open() -> void:
-	build_rows()
-	if selected.is_empty() and store != null:
-		select(store.last_slug())
+	show_kind(false)
 	visible = true
+
+func show_kind(mume: bool) -> void:
+	showing_mume = mume
+	selected = ""
+	list_heading.text = "MUME characters, played offline" if mume else "Offline characters"
+	kind_button.text = "Offline characters…" if mume else "MUME characters…"
+	empty_label.text = "No MUME profiles." if mume else "No offline characters yet · New offline character…"
+	build_rows()
+	if store != null:
+		select(store.last_slug(not mume))
 
 func close() -> void:
 	visible = false
@@ -85,7 +102,9 @@ func build_rows() -> void:
 		rows.remove_child(child)
 		child.queue_free()
 	row_panels.clear()
-	var listed: Array[Dictionary] = store.list() if store != null else []
+	var listed: Array[Dictionary] = []
+	if store != null:
+		listed = store.list() if showing_mume else store.list_offline()
 	for entry: Dictionary in listed:
 		var slug: String = str(entry.get("slug", ""))
 		var profile: Dictionary = store.load_profile(slug)
@@ -99,7 +118,7 @@ func build_rows() -> void:
 	show_selection()
 
 func build_row(slug: String, profile: Dictionary) -> ListRow:
-	var name_cell := HudStyle.text(str(profile.get("name", slug)), HudStyle.SMALL_SIZE, &"title")
+	var name_cell := HudStyle.text(ProfileStore.label_of(profile), HudStyle.SMALL_SIZE, &"title")
 	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var discovery: String = "On" if str(profile.get("mode", "")) == "explorer" else "Off"
@@ -144,7 +163,7 @@ func details_of(profile: Dictionary) -> String:
 	if level > 0:
 		parts.append("level %d" % level)
 	parts.append("last played %s" % (Time.get_date_string_from_unix_time(last) if last > 0 else "never"))
-	return "%s: %s." % [str(profile.get("name", "")), ", ".join(parts)]
+	return "%s: %s." % [ProfileStore.label_of(profile), ", ".join(parts)]
 
 func race_name(profile: Dictionary) -> String:
 	var id: String = str(profile.get("race", ""))
@@ -162,8 +181,8 @@ func show_selection() -> void:
 		row_panels[slug].set_picked(slug == selected)
 	play_button.disabled = selected.is_empty()
 	var profile: Dictionary = store.load_profile(selected) if not selected.is_empty() and store != null else {}
-	details.text = details_of(profile) if not profile.is_empty() else ("Choose a profile; a double click plays it." if not row_panels.is_empty() else "")
-	play_button.text = "Play %s" % str(store.row(selected).get("name", selected)) if not selected.is_empty() and store != null else "Play"
+	details.text = details_of(profile) if not profile.is_empty() else ("Choose a character; a double click plays it." if not row_panels.is_empty() else "")
+	play_button.text = "Play %s" % ProfileStore.label_of(store.row(selected)) if not selected.is_empty() and store != null else "Play"
 
 func play_selection() -> void:
 	if not selected.is_empty():

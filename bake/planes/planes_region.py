@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 
-from bake.shared import exit_rule
+from bake.shared import exit_rule, way_shape
 from bake.planes import planes_faces as pf
 from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, side_angle
 from bake.land import face_line
@@ -1215,7 +1215,7 @@ def held_points_step(ctx):
         under_deck = (exb >= bw_) & (exb <= bw_ + bww_) & (nyb >= bs_) & (nyb <= bs_ + bhh_)
         qw, qs, qww, qhh = rooms[b]["rect"]
         to_bank = np.maximum(np.maximum(qw - exb, exb - (qw + qww)), np.maximum(qs - nyb, nyb - (qs + qhh))) * 16.0
-        sel = (dm <= pf.ABUT_HALF) & (owner[ya:yb, xa:xb] < 0) & (~under_deck | (to_bank <= pf.ABUT_UNDER))
+        sel = (dm <= way_shape.deck_half()) & (owner[ya:yb, xa:xb] < 0) & (~under_deck | (to_bank <= pf.ABUT_UNDER))
         abut[ya:yb, xa:xb] |= sel
         abut_v[ya:yb, xa:xb] = np.where(sel, prof[kk], abut_v[ya:yb, xa:xb])
     hard = hard | abut

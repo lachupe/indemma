@@ -8,7 +8,6 @@ storey and a hidden way at a time in two processes writes the same bytes as the 
 # reads: world
 import json
 import os
-import struct
 import subprocess
 import sys
 import tempfile
@@ -21,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import rooms as R, secrets  # noqa: E402
+from bake.tiles import pack  # noqa: E402
 from bake.cave_shell.field import CUT_BLEND, StoreyField  # noqa: E402
 import cave_shell_identity as H  # noqa: E402
 
@@ -38,7 +38,7 @@ def cave():
 
 
 def shell_file(path, blocks):
-    """A CSH5 file of one frame whose storey 0 holds `blocks` {cell: raw bytes} and a fields block."""
+
     body, cells, at = [], {}, 0
     for cell, raw in list(blocks.items()) + [("fields", b"fields")]:
         packed = zstd.compress(raw)
@@ -46,9 +46,7 @@ def shell_file(path, blocks):
         body.append(packed)
         at += len(packed)
     fields = cells.pop("fields")
-    header = json.dumps({"tile": 128.0, "frames": {"space:x": {"storeys": {"0": cells}, "secrets": {}, "formations": {}, "fields": fields}}}).encode()
-    with open(path, "wb") as handle:
-        handle.write(b"CSH5" + struct.pack("<I", len(header)) + header + b"".join(body))
+    pack.write_store(path, {"tile": 128.0, "frames": {"space:x": {"storeys": {"0": cells}, "secrets": {}, "formations": {}, "fields": fields}}}, body)
 
 
 class Harness(unittest.TestCase):

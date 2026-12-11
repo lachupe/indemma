@@ -96,6 +96,7 @@ data/mapedit_requests/
 /data/world/room_floors.var
 /data/world/room_land.json.gz
 /data/world/room_rows.bin
+/data/world/room_tiles.bin
 /data/world/rooms.json.gz
 /data/world/rooms.var
 /data/world/sea_mask.bin

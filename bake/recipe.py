@@ -70,6 +70,7 @@ RELEASE_STEPS = {
     "8i": Code(rows=("land_inputs",), entry="bake.land_inputs.land_inputs"),
     "8x": Code(python=("bake.layout.transform_layout",), entry="bake.layout.transform_layout"),
     "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels"),
+    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.step"),
     "9": Code(python=("world_bake",), always="the manifest of the placed release, the sums of its files: cheap"),
     "10": Code(python=("bake.tools.verify",), always="the verify stamp is the proof of this release, written by this run"),
     "11": Code(python=("bake.place",), always="writes data/world, outside the release"),

@@ -71,6 +71,68 @@ class JoinPiecesTest(unittest.TestCase):
         self.assertEqual(inc_rep, again_rep)
         self.assertNotEqual(inc.tobytes(), plain.tobytes())
 
+    def pooled(self, run, step, workers):
+        """`run(pieces)` with BAKE_PIECE_WORKERS=`workers` and the pass's pieces of `step` (None: no store): its bytes and the counts."""
+        from unittest import mock
+        store = Store(self.path) if step else None
+        with codes({step: "test"} if step else {}):
+            pieces = join_pieces.Patches(step, "pass", store=store) if step else None
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}):
+            out = run(pieces)
+        counts = pieces.done() if pieces else None
+        if store:
+            store.close()
+        return out, counts
+
+    def cold_warm_edit(self, run, edit):
+        plain, _ = self.pooled(run, None, 1)
+        cold, counts = self.pooled(run, "planes.land.join", 4)
+        self.assertEqual(cold, plain)
+        self.assertTrue(counts.startswith("0/"), counts)
+        warm, counts = self.pooled(run, "planes.land.join", 4)
+        self.assertEqual(warm, plain)
+        kept, total = counts.split(" ")[0].split("/")
+        self.assertEqual(kept, total, counts)
+        edit()
+        inc, counts = self.pooled(run, "planes.land.join", 4)
+        self.assertNotEqual(counts.split(" ")[0].split("/")[0], total)
+        os.remove(self.path)
+        again, _ = self.pooled(run, None, 1)
+        self.assertEqual(inc, again)
+
+    def test_mouths_on_the_pool_cold_warm_and_edit(self):
+        from tests.test_mouth_land import many_mouths
+        from bake.planes import mouth_land as ml
+        mouths, plates, fine, box, cores = many_mouths()
+        land = [fine]
+
+        def run(pieces):
+            out = land[0].copy()
+            rows, laid = ml.lay_all([dict(m) for m in mouths], plates, out, box, np.zeros(out.shape, bool), cores, [], pieces=pieces)
+            return out.tobytes(), repr(rows), laid
+
+        def edit():
+            land[0] = land[0].copy()
+            land[0][10:20, 10:30] += 0.75
+        self.cold_warm_edit(run, edit)
+
+    def test_ways_on_the_pool_cold_warm_and_edit(self):
+        from tests.test_side_land import rough_ways
+        from bake.side_pieces import side_land as sl
+        f, ways = rough_ways()
+        land = [f]
+
+        def run(pieces):
+            fine = sl.Fine(land[0].copy(), -2, 2)
+            own = [dict(w) for w in ways]
+            rep = sl.grade_all(fine, own, pieces)
+            return fine.fine.tobytes(), repr(sorted(rep["by"].items())), rep["points"], repr(sorted(own, key=lambda w: w["key"]))
+
+        def edit():
+            land[0] = land[0].copy()
+            land[0][30:50, 30:50] += 2.5
+        self.cold_warm_edit(run, edit)
+
     def test_digest_tells_arrays_apart(self):
         a = np.zeros((2, 3), np.float32)
         self.assertNotEqual(piece_digest.digest(a), piece_digest.digest(a.reshape(3, 2)))

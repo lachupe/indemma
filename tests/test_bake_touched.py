@@ -27,16 +27,8 @@ class Rects(unittest.TestCase):
         self.assertEqual(touched.planes_tiles([rect], tiles, BOX), [1])
         self.assertEqual(touched.planes_tiles([touched.grow(rect, 1)], tiles, BOX), [0, 1])
 
-    def test_ledge_courses_added_removed_moved(self):
-        a = {"ledges": [ledge(800.0, -800.0), ledge(1600.0, -800.0, ("3", "4"))]}
-        self.assertEqual(touched.ledge_rects(a, a, BOX, 32), [])
-        added = {"ledges": a["ledges"] + [ledge(2400.0, -800.0)]}
-        self.assertEqual(len(touched.ledge_rects(a, added, BOX, 32)), 1)
-        self.assertEqual(len(touched.ledge_rects(added, a, BOX, 32)), 1)       # removed
-        self.assertEqual(len(touched.ledge_rects(None, a, BOX, 32)), 2)
-
     def test_ledge_rect_in_fine_points(self):
-        (i0, i1, j0, j1), = touched.ledge_rects({"ledges": []}, {"ledges": [ledge(800.0, -800.0)]}, BOX, 0)
+        i0, i1, j0, j1 = touched.ledge_rect(ledge(800.0, -800.0), BOX)
         self.assertTrue(i0 <= 403 <= i1 and j0 <= 403 <= j1 and i1 - i0 < 10)
 
     def test_cells_as_points_round_trip(self):

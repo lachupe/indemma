@@ -86,6 +86,8 @@ func run() -> void:
 	start.screen.offline_button.pressed.emit()
 	await settle()
 	start.offline_screen.close()
+	if app.profile_screen != null:
+		app.profile_screen.close()
 	start.phase = "offline"
 	app.session_controller.open_link()
 	await settle()

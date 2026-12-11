@@ -2,7 +2,7 @@ class_name LandHoles
 extends RefCounted
 
 # The holes the land cuts where a way goes down in a room whose ground it draws (a surfaced room, MapRoomView.surfaced; ADR 0247,
-# FIX.879): the land has no floor of the room's own to cut (MapTerrain.lay_floor() returns early), so the way's real well, its lining
+# FIX.879): the land has no floor of the room's own to cut (RoomFloor.lay() returns early), so the way's real well, its lining
 # and its stairs or ladder (RoomWaysBuilder) lay hidden under it, and a painting on the land stood in for them (WayBuilder's throat,
 # deleted). Now WayBuilder.build_room() marks the way's opening on its view (mark()), and the land (WorldTerrain, the one owner of
 # the land's cuts, set_cuts()) gathers the marks of the rooms in the window (of_views()) and discards inside them, as the cave
@@ -13,13 +13,11 @@ const META: StringName = &"land_hole"
 ## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
 static var version: int = 0
 
-## Marks the opening of `view`'s covered way down, `frame` carrying the way's own frame (x across, z down the way) into the view's,
-## `anchor` its record: the hole WayShape.hole() (its footprint if it has none) cut WayShape.OPENING_MARGIN past, the one cut margin.
 static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> void:
 	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
 		cut = WayShape.footprint(anchor)
-	cut = cut.grow(WayShape.OPENING_MARGIN)
+	cut = cut.grow(WayShape.opening_margin())
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))
