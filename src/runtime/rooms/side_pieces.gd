@@ -25,6 +25,7 @@ var _shells: CaveShellFile = null
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
 var kit_pieces: Dictionary[int, PackedInt32Array] = {}
+var kit_storeys: Dictionary[int, PackedInt32Array] = {}
 const STANDS_FROM: float = 0.1
 var kit_meshes: Dictionary = {}
 var kit_looks: Array = []
@@ -251,9 +252,13 @@ func wall_top(ways: BakedEdges, id: String, side: int) -> float:
 		return 0.0
 	var layout: MapLayout = ways.catalogue_of().layout
 	var floor: float = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
+	var edge: int = edge_index[key_of(ways, id, side)]
+	var on_edge: PackedInt32Array = kit_pieces.get(edge, PackedInt32Array())
+	var storeys: PackedInt32Array = kit_storeys.get(edge, PackedInt32Array())
 	var top: float = 0.0
-	for at: int in kit_pieces.get(edge_index[key_of(ways, id, side)], PackedInt32Array()):
-		var base: float = data.decode_s16(at * RECORD + 6) / 100.0
+	for k: int in range(on_edge.size()):
+		var at: int = on_edge[k]
+		var base: float = storeys[k] * Grid.LEVEL_HEIGHT + data.decode_s16(at * RECORD + 6) / 100.0
 		if base <= floor + STANDS_FROM:
 			top = maxf(top, base + data.decode_u16(at * RECORD + 12) / 100.0 - floor)
 	return top
@@ -397,6 +402,18 @@ func _mark_closed(empty: PackedStringArray) -> void:
 	plain_edges.resize(edges.size())
 	plain_edges.fill(0)
 	kit_pieces.clear()
+	kit_storeys.clear()
+	var starts := PackedInt32Array()
+	var storey_of_start: Dictionary[int, int] = {}
+	for key: Vector4i in frame_tiles:
+		if frame_tiles[key].y > 0:
+			starts.append(frame_tiles[key].x)
+			storey_of_start[frame_tiles[key].x] = key.y
+	for tile: Vector2i in tiles:
+		if tiles[tile].y > 0:
+			starts.append(tiles[tile].x)
+			storey_of_start[tiles[tile].x] = 0
+	starts.sort()
 	for at: int in range(count):
 		var edge: int = data.decode_u32(at * RECORD + 17)
 		closed[edge] = 1
@@ -411,6 +428,10 @@ func _mark_closed(empty: PackedStringArray) -> void:
 			var on_edge: PackedInt32Array = kit_pieces.get(edge, PackedInt32Array())
 			on_edge.append(at)
 			kit_pieces[edge] = on_edge
+			var storeys: PackedInt32Array = kit_storeys.get(edge, PackedInt32Array())
+			var tile_start: int = starts.bsearch(at, false) - 1
+			storeys.append(storey_of_start[starts[tile_start]] if tile_start >= 0 else 0)
+			kit_storeys[edge] = storeys
 	for key: String in empty:
 		if edge_index.has(key):
 			closed[edge_index[key]] = 1

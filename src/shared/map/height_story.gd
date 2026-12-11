@@ -22,9 +22,9 @@ static func read(from: String = "") -> HeightStory:
 
 ## The side letters of a view's sides 0..3 (west, north, east, south): the runtime's side index. The only side-index table in src/.
 const VIEW_LETTERS: Array[String] = ["w", "n", "e", "s"]
-## The order the bake writes heights.json `sides` in (bake/side_record.py SIDE_ORDER, data/vocab/sides.json `order`).
+## The order the bake writes heights.json `sides` in (bake/side_plan/side_record.py SIDE_ORDER, data/vocab/sides.json `order`).
 const BAKE_ORDER: String = "nesw"
-## heights.json `faces` letters of a face family (bake/side_record.py FAMILY_LETTER, data/vocab/sides.json `family_letter`).
+## heights.json `faces` letters of a face family (bake/side_plan/side_record.py FAMILY_LETTER, data/vocab/sides.json `family_letter`).
 const FAMILY_OF_LETTER: Dictionary = {"R": "rock", "C": "clay", "S": "sandstone", "I": "ice", "B": "bank", "K": "chalk"}
 
 ## The `sides` letters of a closed side (a cliff) and of a climb side (data/vocab/sides.json `cliff_letter`, `climb_letter`). A climb side is

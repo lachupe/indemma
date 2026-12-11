@@ -6,9 +6,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import WORLD, Layout  # noqa: E402
-from bake.sides import geometry  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
+from bake.room_rules.side_records import geometry  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "door_local.json")
 

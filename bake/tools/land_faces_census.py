@@ -1,4 +1,4 @@
-"""The land faces' census on a world folder (bake/drawn_sides.py census(), which says what each row counts): sides with "nothing
+"""The land faces' census on a world folder (bake/rooms/drawn_sides.py census(), which says what each row counts): sides with "nothing
 across" that a drawn room touches, room_land neighbours that are not beside the side where the rooms are drawn, crest members read
 off their drawn cell. Reads the shipped map and found.json's `bake` (the drawn layout) and WORLD_DIR's edges.json.gz,
 room_land.json.gz and landform_groups.json; bakes nothing.
@@ -12,8 +12,8 @@ import json
 import os
 import sys
 
-from bake import drawn_sides
-from bake import paths as store_paths
+from bake.rooms import drawn_sides
+from bake.shared import paths as store_paths
 
 
 def _read(path):

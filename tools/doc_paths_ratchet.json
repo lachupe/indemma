@@ -233,7 +233,7 @@
   "docs/decisions/current-project-decisions.md": 1
  },
  "citations": {
-  "bake/room_reading.py": 1,
+  "bake/inputs/room_reading.py": 1,
   "src/runtime/features/console_panel.gd": 2,
   "src/runtime/hud/action_buttons.gd": 1,
   "src/runtime/hud/character_effects.gd": 1,

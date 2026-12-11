@@ -46,7 +46,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import release_set  # noqa: E402
 import store_check  # noqa: E402
-from bake import paths  # noqa: E402
+from bake.shared import paths  # noqa: E402
 
 PIECES = "data/props/imported_pieces.json"
 REQUESTS = "docs/model-requests.md"

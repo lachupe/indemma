@@ -1,4 +1,4 @@
-"""The rules of a local frame's own land and water (bake/frame_land.py, FEAT.231), on small synthetic frames: every room stands on the land or on a
+"""The rules of a local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231), on small synthetic frames: every room stands on the land or on a
 lower room (footing), the land never rises over a lower room's floor (nothing covered), a drop of FACE_DROP or more has a face, and a body of
 water lies at its rooms' floor with the world water's kind (the words' only where it opens on none). Rules any correct frame satisfies, no
 map state."""
@@ -11,9 +11,10 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import frame_land as fl  # noqa: E402
-from bake import side_frames as sf  # noqa: E402
-from bake import surface_rank  # noqa: E402
+from bake.side_pieces import frame_land as fl
+from bake.cave_shell import shell_rock  # noqa: E402
+from bake.side_pieces import side_frames as sf  # noqa: E402
+from bake.shared import surface_rank  # noqa: E402
 
 UNDER_ROOM = -surface_rank.offset("frame_land")
 
@@ -172,11 +173,16 @@ class ShellFrame(unittest.TestCase):
         self.assertFalse(np.any(land.kind[mask(land, row(9, 0, 0))] == fl.SHELL), "the strip past the mouth went to the shell")
         self.assertFalse(fl.make(rows).shell, "a frame with no shell room is the shell's")
 
-    def test_the_land_reads_a_rooms_words_as_the_shell_does(self):
-        # 110036 Landing (block B2): the shell owned it by its words (an underground lake), the land by its name alone
-        said = fl.said_of({"name": "Landing", "text": "A small underground lake.", "deathtrap": True})
-        self.assertEqual(said, {"name": "Landing", "desc": "A small underground lake.", "loadflags": "DEATHTRAP"})
-        self.assertEqual(fl.said_of(None)["desc"], "")
+    def test_the_land_takes_the_shells_rooms_from_its_record(self):
+        shell = fl.shell_of_record({"rooms": [5, "6"], "frames": ["space:cave"]})
+        self.assertEqual(fl.shelled("space:cave", {"5": 0, "6": 0, "7": 0}, shell), {"5", "6"})
+        self.assertEqual(fl.shelled("space:house", {"5": 0, "6": 0}, shell), set(), "a frame the shell does not bake")
+
+    def test_a_world_folder_without_the_shells_record_is_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(FileNotFoundError):
+                fl.shell_of(folder)
 
     def test_a_shell_frame_gets_its_shell_plane(self):
         """Every shell frame, land or none, gets the surround's plane by one rule (shell_rock()); all shell: the rooms' window alone; kept
@@ -190,15 +196,15 @@ class ShellFrame(unittest.TestCase):
         plane = fl.shell_plane(mixed, {"1", "2"})
         self.assertEqual(plane.wide, 5 + 2 * fl.SHELL_REACH)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
-        rects = {rid: fl.lattice_rect(r) for rid, r in mixed.items()}
-        self.assertTrue(np.array_equal(plane.plane, fl.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
+        rects = {rid: shell_rock.lattice_rect(r) for rid, r in mixed.items()}
+        self.assertTrue(np.array_equal(plane.plane, shell_rock.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
         self.assertFalse(plane.plane[mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.plane), mixed["3"])].any(), "the kept room's own points went to the shell")
         self.assertIsNone(fl.shell_plane(mixed, set()))
         landed = dict(mixed, **{"4": row(4, 0, 1, sky="open")})
         land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
         lx, ly = fl.point_axes(land.west, land.north, land.wide, land.deep)
-        lrects = {rid: fl.lattice_rect(r) for rid, r in landed.items()}
-        rock = fl.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
+        lrects = {rid: shell_rock.lattice_rect(r) for rid, r in landed.items()}
+        rock = shell_rock.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
         self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
         self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
 
@@ -217,15 +223,15 @@ class ShellFrame(unittest.TestCase):
         caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "2": row(1, 0, 0, sky="underground", terrain="CAVERN")}
         edges = [{"a": "2", "b": "9", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "drawn", "passage": "into-space"},
                  {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "open", "passage": "level"}]
-        ways = fl.frame_ways_out(caves, edges)
+        ways = shell_rock.frame_ways_out(caves, edges)
         self.assertEqual(ways, [("2", "east")])
         plane = fl.shell_plane(caves, {"1", "2"}, ways)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
-        x0, y0, x1, y1 = fl.outside_box(fl.lattice_rect(caves["2"]), "east")
+        x0, y0, x1, y1 = shell_rock.outside_box(shell_rock.lattice_rect(caves["2"]), "east")
         cell = ((py > y0) & (py < y1))[:, None] & ((px > x0) & (px < x1))[None, :]
         self.assertTrue(cell.any(), "the plane reaches the outside cell")
         self.assertFalse(plane.plane[cell].any(), "the outside cell went to the shell")
-        self.assertTrue(plane.plane[~fl.outside({k: fl.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
+        self.assertTrue(plane.plane[~fl.outside({k: shell_rock.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
 
 
 class Terraces(Rules, unittest.TestCase):
@@ -268,7 +274,7 @@ class Terraces(Rules, unittest.TestCase):
 
 
 class WallTops(Rules, unittest.TestCase):
-    """A wall top (a rampart, a wall walk: bake/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
+    """A wall top (a rampart, a wall walk: bake/side_pieces/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
     next to it is a storey under it at the most, while any other raised room keeps its flat spread; a name beside or in the wall is no wall top."""
 
     def setUp(self):
@@ -620,7 +626,7 @@ class SideGround(unittest.TestCase):
     def test_flat_ground_past_the_rooms_is_the_frames_land(self):
         rows = {"30": row(0, 0, 0), "31": row(6, 0, 2)}
         land = fl.make(rows)
-        here = {"30": {"rect": fl.lattice_rect(rows["30"]), "floor": 0.0}}
+        here = {"30": {"rect": shell_rock.lattice_rect(rows["30"]), "floor": 0.0}}
         ground = sf.flat_ground(here, 0, land, 0)
         far = ground.fine[0, -1]
         self.assertAlmostEqual(float(far), float(land.at_points(ground.west, ground.north, ground.fine.shape)[0, -1]), places=3)

@@ -1,4 +1,4 @@
-"""The sides of local frames (bake/side_frames.py, FEAT.67 P2.2 S3.4 B and C1; plan §7) over synthetic frames: rules any correct map satisfies.
+"""The sides of local frames (bake/side_pieces/side_frames.py, FEAT.67 P2.2 S3.4 B and C1; plan §7) over synthetic frames: rules any correct map satisfies.
 
     python3 -m unittest tests.test_side_frames
 """
@@ -10,14 +10,15 @@ import zlib
 
 import numpy as np
 
-from bake import wall_kits  # noqa: E402
-from bake import side_census as census
-from bake import coarse_bodies as cb
-from bake import side_compose as sc
-from bake import side_frames as sf
-from bake import side_kits as sk
-from bake import side_pieces as sp
-from bake import spaces
+from bake.room_rules import wall_kits  # noqa: E402
+from bake.side_pieces import side_census as census
+from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
+from bake.inputs import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -48,7 +49,7 @@ def frame_table(n=6, storeys=(0, 1), floors=None, walls=None, scale=None):
 
 
 def laid(table, facts):
-    return sf.lay_frames(cb.make_world(facts), table)
+    return sf.lay_frames(pw.make_world(facts), table)
 
 
 def decoded(data):
@@ -59,7 +60,7 @@ def decoded(data):
 
 def land_result():
     """The land's own pass over one world room (a frame-free result to encode the frames beside)."""
-    world = cb.make_world({"land": dict(fact("FIELD"), x=0, y=0, floor=10.0)})
+    world = pw.make_world({"land": dict(fact("FIELD"), x=0, y=0, floor=10.0)})
     world["plates"] = {}
     edges = [closed("land", "north")]
     composed = sc.compose(world, edges)
@@ -73,7 +74,7 @@ class ExitsStayOpen(unittest.TestCase):
     closed sides and on ways through a wall, never on an open exit, with the frame's land under them or without."""
 
     def test_no_piece_on_an_open_exit_in_a_land_frame(self):
-        from bake import frame_land as fl
+        from bake.side_pieces import frame_land as fl
         table, facts = frame_table(n=4)
         opened = []
         for s in (0, 1):
@@ -88,7 +89,7 @@ class ExitsStayOpen(unittest.TestCase):
             r[4] = int(r[4])
         lands = {FRAME: fl.make(rooms)}
         self.assertIsNotNone(lands[FRAME])
-        framed = sf.lay_frames(cb.make_world(facts), table, lands=lands)
+        framed = sf.lay_frames(pw.make_world(facts), table, lands=lands)
         drawn = {k for f in framed for k, ps in f["result"]["pieces"].items() if ps}
         self.assertEqual(sorted(drawn & set(opened)), [])
 
@@ -96,7 +97,7 @@ class ExitsStayOpen(unittest.TestCase):
 class Frames(unittest.TestCase):
     def test_a_hand_line_decides_a_frames_side_as_the_lands(self):
         table, facts = frame_table(n=3, storeys=(0,))
-        base = cb.make_world(facts)
+        base = pw.make_world(facts)
         base["hand_sides"] = {("s0r1", "north"): ("ruined_wall", "test-line")}
         composed = {k: rec for r in sf.lay_frames(base, table) for k, rec in r["result"]["composed"].items()}
         self.assertEqual(composed["s0r1:north|"].get("blocker"), "ruined_wall")       # MAPEDIT.750, 914: the frames read no hand line before
@@ -255,9 +256,9 @@ class Frames(unittest.TestCase):
 
     def test_a_frames_room_rect_is_its_side(self):
         room = {"x": 3, "y": 4, "rect": (2.75, 3.5, 4.0, 5.25)}
-        self.assertEqual(cb.corners_of(room, "north"), ((2.75, 5.25), (4.0, 5.25)))
-        self.assertEqual(cb.corners_of(room, "west"), ((2.75, 3.5), (2.75, 5.25)))
-        self.assertEqual(cb.corners_of({"x": 3, "y": 4}, "east"), ((4, 4), (4, 5)))
+        self.assertEqual(pw.corners_of(room, "north"), ((2.75, 5.25), (4.0, 5.25)))
+        self.assertEqual(pw.corners_of(room, "west"), ((2.75, 3.5), (2.75, 5.25)))
+        self.assertEqual(pw.corners_of({"x": 3, "y": 4}, "east"), ((4, 4), (4, 5)))
 
 
 HOUSE = "space:test-house"
@@ -277,7 +278,7 @@ class WaterAndDrops(unittest.TestCase):
         return table, facts
 
     def test_no_piece_stands_in_a_water_room_or_over_a_deathtraps_hole(self):
-        from bake import side_water as sw
+        from bake.side_pieces import side_water as sw
         table, facts = self.frame()
         framed = laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
@@ -293,7 +294,7 @@ class WaterAndDrops(unittest.TestCase):
         facts["s0r4"] = fact("UNDERWATER")
         framed = laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
-        from bake import side_water as sw
+        from bake.side_pieces import side_water as sw
         ps = [p for f in framed for v in f["result"]["pieces"].values() for p in v]
         x = (100 + 4) * 16.0
         inside = [p for p, wet in zip(ps, sw.wets(ps)) if wet and x - 8.0 < p.x < x + 8.0 and abs(p.y - 50 * 16.0) < 8.0]
@@ -368,7 +369,7 @@ def kit_pieces(framed):
 
 
 class KitWalls(unittest.TestCase):
-    """Kit walls in a frame (S3.4 C1): the land's kit code (bake/side_kits.py) laid on the frame's flat ground, in the frame's own coordinates."""
+    """Kit walls in a frame (S3.4 C1): the land's kit code (bake/side_pieces/side_kits.py) laid on the frame's flat ground, in the frame's own coordinates."""
 
     def setUp(self):
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
@@ -389,7 +390,7 @@ class KitWalls(unittest.TestCase):
         for pair in by_place.values():
             self.assertEqual(len(pair), 2)
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
-            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * cb.CELL, delta=0.01)      # on the frame's own side line, between cells 201 and 202
+            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=0.01)      # on the frame's own side line, between cells 201 and 202
         self.assertTrue(all(p.mesh.startswith("kit:wallkits/dwarven/") for p in walls))
         posts = [p for ps in kit_pieces(framed).values() for p in ps if p.role == "kit_post"]
         corners = {(round(p.x, 1), round(p.y, 1)) for p in posts}
@@ -412,16 +413,16 @@ class KitWalls(unittest.TestCase):
         ps = kit_pieces(framed)[key]
         doors = [p for p in ps if p.role == "kit_door"]
         self.assertEqual(len(doors), 1)
-        self.assertAlmostEqual(doors[0].y, 80 * cb.CELL, delta=0.01)               # the side's middle
+        self.assertAlmostEqual(doors[0].y, 80 * CELL, delta=0.01)               # the side's middle
         head, rec = decoded(sp.encode(land_result(), framed))
         self.assertEqual(head["entrances"][key][3], doors[0].mesh)
         self.assertIn(doors[0].mesh, head["kits"]["meshes"])
         open_way = laid(*house_frame(door=False))
         gap = kit_pieces(open_way)[key]
         self.assertFalse([p for p in gap if p.role in ("kit_door", "kit_mouth")])
-        g = (200 + 0.5) * cb.CELL
+        g = (200 + 0.5) * CELL
         walls = [p for p in gap if p.role == "kit_wall"]
-        self.assertTrue(walls and not [p for p in walls if abs(p.y - 80 * cb.CELL) < p.ar - 1e-6 and abs(p.x - g) < 1.0])   # no wall across the way
+        self.assertTrue(walls and not [p for p in walls if abs(p.y - 80 * CELL) < p.ar - 1e-6 and abs(p.x - g) < 1.0])   # no wall across the way
 
     def test_no_local_kit_piece_in_the_worlds_frame(self):
         table, facts = house_frame(storeys=(0, 1))
@@ -446,7 +447,7 @@ class KitWalls(unittest.TestCase):
     def test_a_face_without_facts_and_a_citys_side_lay_no_kit(self):
         table, facts = house_frame(n=4, faceless=("h0r3",))
         city = {"h0r0:north|"}
-        framed = sf.lay_frames(cb.make_world(facts), table, city)
+        framed = sf.lay_frames(pw.make_world(facts), table, city)
         pieces = kit_pieces(framed)
         self.assertFalse([k for k in pieces if "h0r3" in k and "h0r2" not in k])
         self.assertIn("h0r2:east|h0r3:west", [k for f in framed for k in f["result"]["kit"]])      # h0r2's wall alone, its outer face plain
@@ -457,7 +458,7 @@ class KitWalls(unittest.TestCase):
         # FEAT.210 step 2: a miniature realised into a frame (h0r2 at half its cell) is laid as the world's small rooms are: on its rectangle,
         # every piece, its corner posts too, at its scale
         table, facts = house_frame(n=4, scale={"h0r2": 0.5})
-        framed = sf.lay_frames(cb.make_world(facts), table)
+        framed = sf.lay_frames(pw.make_world(facts), table)
         self.assertEqual(sf.failures(framed), [])
         pieces = kit_pieces(framed)
         r = sf.rect_of(table["frames"][HOUSE]["rooms"]["h0r2"])
@@ -500,9 +501,9 @@ class KitWalls(unittest.TestCase):
                            for side in ("north", "east", "south")]
         table["edges"].append(dict(closed("top", "west", "h0r1", "east"), kit_a=tk.stone("building", "dwarven", roofed=True),
                                    kit_b=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
-        decks = cb.decks_of(sf.storey_rooms(cb.make_world(facts), rooms, list(rooms)))
+        decks = pw.decks_of(sf.storey_rooms(pw.make_world(facts), rooms, list(rooms)))
         self.assertEqual((decks["h0r2"]["deck"], decks["top"]["deck"]), (0, 1))
-        framed = sf.lay_frames(cb.make_world(facts), table)
+        framed = sf.lay_frames(pw.make_world(facts), table)
         self.assertEqual(sf.failures(framed), [])
         pieces = kit_pieces(framed)
         for side in ("north", "east", "south"):
@@ -522,7 +523,7 @@ class KitWalls(unittest.TestCase):
         rooms = {"low": {"x": 0, "y": 0, "z": 0, "floor": 0.0, "rect": (0.0, 0.0, 0.5, 1.0), "scale": 0.5},
                  "side": {"x": 0, "y": 0, "z": 0, "floor": 2.3, "rect": (0.5, 0.0, 1.0, 1.0), "scale": 0.5},
                  "full": {"x": 1, "y": 0, "z": 0, "floor": 0.0}, "half_up": {"x": 1, "y": 0, "z": 0, "floor": 2.3}}
-        cb.decks_of(rooms)
+        pw.decks_of(rooms)
         self.assertEqual({r["deck"] for r in rooms.values()}, {0})
 
     def test_a_way_through_open_ground_in_a_kit_wall_is_laid_as_any_doorway(self):
@@ -544,7 +545,7 @@ class KitWalls(unittest.TestCase):
         ps = kit_pieces(framed)[key]
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
         self.assertIn(key, framed[0]["result"]["entrances"])
-        self.assertTrue(all(abs(p.x - (200 + 0.5) * cb.CELL) < 1.0 for p in ps if p.role == "kit_wall"))     # on the shared line
+        self.assertTrue(all(abs(p.x - (200 + 0.5) * CELL) < 1.0 for p in ps if p.role == "kit_wall"))     # on the shared line
 
     def test_a_buildings_wall_and_way_beside_a_city_room_are_laid(self):
         # S4b B11: the city's margin (nothing drawn beside its walls) never takes a building's kit wall (Angmar's Ceremonial Hall stood with no
@@ -561,7 +562,7 @@ class KitWalls(unittest.TestCase):
         for near in ("h0r0:north|", "h0r2:east|"):
             self.assertIn(near, kit_pieces(framed))
             self.assertNotIn(near, r["interface"])
-        self.assertNotIn(key, kit_pieces(sf.lay_frames(cb.make_world(facts), table, {key})))
+        self.assertNotIn(key, kit_pieces(sf.lay_frames(pw.make_world(facts), table, {key})))
 
     def test_a_gate_in_a_field_wall_of_a_frame_is_framed_as_the_lands(self):
         # S4b B11: a stone side between two open rooms is the low field wall (side_kits.decide() 'field'); a door through it is framed by the
@@ -623,8 +624,8 @@ class LandOrFrame(unittest.TestCase):
         floors = spaces.land_floors({rid: 10.0 for rid in facts}, table["frames"])
         rooms = {rid: dict(facts[rid], floor=floors[rid]) for rid in floors}
         for rid, row in table["world"].items():
-            cb.drawn_at(rooms[rid], row)
-        world = cb.make_world(rooms)
+            pw.drawn_at(rooms[rid], row)
+        world = pw.make_world(rooms)
         world["plates"] = {}
         return world
 
@@ -648,10 +649,10 @@ class LandOrFrame(unittest.TestCase):
         world = self.land(table, facts)
         tree = world["rooms"]["tree"]
         self.assertEqual((tree["x"], tree["y"], tree["z"]), (5, 0, 0))
-        self.assertEqual(cb.corners_of(tree, "north"), ((5.0, 1.0), (6.0, 1.0)))
-        small = cb.drawn_at(dict(fact(), x=3, y=0, z=1), [4.75, -0.25, 0.5, 0.5, 0])
+        self.assertEqual(pw.corners_of(tree, "north"), ((5.0, 1.0), (6.0, 1.0)))
+        small = pw.drawn_at(dict(fact(), x=3, y=0, z=1), [4.75, -0.25, 0.5, 0.5, 0])
         self.assertEqual((small["x"], small["y"], small["z"]), (5, 0, 0))        # smaller than its cell: its own rectangle too (FEAT.210)
-        self.assertEqual(cb.corners_of(small, "north"), ((5.25, 0.75), (5.75, 0.75)))
+        self.assertEqual(pw.corners_of(small, "north"), ((5.25, 0.75), (5.75, 0.75)))
         self.assertAlmostEqual(small["scale"], 0.5)
 
     def test_no_edge_is_laid_both_on_the_land_and_in_a_frame(self):
@@ -659,7 +660,7 @@ class LandOrFrame(unittest.TestCase):
         world = self.land(table, facts)
         composed = sc.compose(world, table["edges"])
         on_land = {k for k, r in composed["sides"].items() if "blocker" in r or "entrance" in r or "kit" in r}
-        framed = sf.lay_frames(cb.make_world(facts), table)
+        framed = sf.lay_frames(pw.make_world(facts), table)
         in_frames = {k for f in framed for k, ps in f["result"]["pieces"].items() if ps}
         self.assertTrue(on_land and in_frames)
         self.assertFalse(on_land & in_frames)
@@ -679,7 +680,7 @@ class WorldStoreys(unittest.TestCase):
     def world(self):
         rooms = {"cel": dict(fact("INDOORS"), x=10, y=5, z=-1, floor=3.0), "cel2": dict(fact("INDOORS"), x=11, y=5, z=-1, floor=3.0),
                  "att": dict(fact("INDOORS"), x=20, y=5, z=1, floor=14.0), "land": dict(fact("FIELD"), x=0, y=0, floor=10.0)}
-        world = cb.make_world(rooms)
+        world = pw.make_world(rooms)
         world.update(aloft=set(), small=set())
         wall = tk.stone("building", "dwarven", roofed=True)
         edges = [dict(closed(r, s), kit_a=wall, side_kit="dwarven", outside_kit="dwarven") for r in ("cel", "cel2", "att")
@@ -708,7 +709,7 @@ class WorldStoreys(unittest.TestCase):
     def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
         world, edges, storeys = self.world()
         world.update(aloft={"att"})
-        cb.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, -1, 0.5])     # FEAT.210 step 2: cel2 drawn in half its cell
+        pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, -1, 0.5])     # FEAT.210 step 2: cel2 drawn in half its cell
         framed = sf.world_storeys(world, storeys, edges, taken={"cel:north|"})
         laid = {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps}
         self.assertEqual(set(laid), {"cel:south|", "cel:east|cel2:west", "cel2:north|", "cel2:south|"})
@@ -788,7 +789,7 @@ class Ways(unittest.TestCase):
             row = table["frames"][FRAME]["rooms"].get(room)
             if row is None:
                 continue
-            length = (row[3] if side in ("east", "west") else row[2]) * cb.CELL
+            length = (row[3] if side in ("east", "west") else row[2]) * CELL
             self.assertLessEqual(abs(along) + width / 2.0, length / 2.0 + 1e-6, k)      # in the room's own units: the gap on its side
         frame = head["frames"].index(FRAME)
         index = head["edges"].index(key)
@@ -813,8 +814,8 @@ class Ways(unittest.TestCase):
         key = sf.face_key("h0r0", "east")
         ps = framed[0]["result"]["pieces"][key]
         self.assertTrue(ps and all(p.role == sk.PLAIN and p.mesh.endswith(":" + sk.BOX) for p in ps))
-        line = (200 + 0.5) * cb.CELL
-        middle = 80 * cb.CELL
+        line = (200 + 0.5) * CELL
+        middle = 80 * CELL
         for p in ps:
             self.assertAlmostEqual(p.x, line, delta=0.01)                       # on the room's own side line
             self.assertLessEqual(p.z + p.h, sf.PLANK_WALL[1] + 1e-6)
@@ -879,8 +880,8 @@ class RingsAndTrees(unittest.TestCase):
 
     def test_a_ring_is_a_palisade_along_the_settlements_outline_with_its_gate_where_the_way_comes_in(self):
         # FIX.535 (the user, 2026-11-15: "replace with new solution everywhere. This should be a system"): the ring is the town's one ring
-        # (bake/city_ring.py), along the outline's lettered sides, no rectangle round the rooms
-        from bake import city_ring
+        # (bake/side_pieces/city_ring.py), along the outline's lettered sides, no rectangle round the rooms
+        from bake.side_pieces import city_ring
         table, facts, _ = ring_frame()
         framed = laid(table, facts)
         pieces = framed[0]["result"]["pieces"]
@@ -897,7 +898,7 @@ class RingsAndTrees(unittest.TestCase):
         self.assertAlmostEqual(gate.x, sum(p.x for p in south) / len(south), delta=2.5)        # at the room the front way comes into (the model's origin lies off its box's middle)
         north = pieces["s0r0:north|"]
         self.assertAlmostEqual(gate.y, north[0].y, delta=0.8)                                  # on the ring's line north of the rooms
-        self.assertAlmostEqual(north[0].y - max(p.y for p in south), cb.CELL + 2.0 * city_ring.OUT, delta=0.5)     # OUT out of the outline either side
+        self.assertAlmostEqual(north[0].y - max(p.y for p in south), CELL + 2.0 * city_ring.OUT, delta=0.5)     # OUT out of the outline either side
         for p in [q for q in pieces[gate_key] if q.role != "kit_door"] + north + pieces["s0r2:north|"]:        # none in the gate's way
             self.assertGreaterEqual(abs(p.x - gate.x) + 1e-6, 5.9 / 2.0 + p.wr - 0.3, (p.x, p.wr))
         head, _ = decoded(sp.encode(land_result(), framed))

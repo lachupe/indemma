@@ -39,10 +39,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
-from bake import overlay_layer  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake import vocab  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
+from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_place.json')
 QUOTED = ('stated', 'implied')

@@ -9,7 +9,7 @@ plinths, the rooms' floor plates: design/render.md section 1) by what the solved
                plates      every plate's floor reads exactly (0.05) at its centre (not the overlap losers, bridges, water, docks or vessels)
                floors      every room the client stands on the world's land (census: world frame, not realised) and the
                            bake plated reads its drawn floor (census "at") on the grid under its middle, within FLOOR_TOL: the
-                           land as drawn (shape_checks.sample_drawn(): the triangles, a cut's own side); a dock's or pier's
+                           land as drawn (land_samples.sample_drawn(): the triangles, a cut's own side); a dock's or pier's
                            room on its deck (water.json `decks`, FIX.481), the land under it let down under its water; a room
                            atop a gem on the gem's floor over its bed (surface.json `sockets`, socket_bed.lift_of())
                ring        the stand content's ring (the mobs' ring 1 and the props' slots: STAND_RING on the 8 bearings,
@@ -35,8 +35,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import shape_checks  # noqa: E402
-from bake.common import is_deck  # noqa: E402
-from bake.socket_bed import lift_of  # noqa: E402
+from bake.shared import land_samples  # noqa: E402
+from bake.shared.common import is_deck  # noqa: E402
+from bake.sockets.socket_bed import lift_of  # noqa: E402
 
 FLOOR_TOL = 0.06
 STAND_RING = 3.0
@@ -47,8 +48,8 @@ AUDIT_ROW = re.compile(r"^\s*([\d.]+)\s+(\d+) .{20} +(-?[\d.]+) (\w+)\s+-> +(\d+
 
 
 def contract(census, world):
-    fine = shape_checks.load_fine(world)
-    cuts = shape_checks.load_cuts(world)
+    fine = land_samples.load_fine(world)
+    cuts = land_samples.load_cuts(world)
     # a room of water stands at its reach's level over its bed (water.json): its floor is read on the water's surface
     walked = shape_checks.water_surface(world, fine)
     box = json.load(open(os.path.join(world, "world.json")))["box"]
@@ -74,7 +75,7 @@ def contract(census, world):
             # (a room of water's plate is its water's level, the land under it the bed: not a plate of the land; a dock's is its deck over
             # the water, the land under it the shore: verify.verify_fine() skips both alike)
             plates += 1
-            v = shape_checks.sample(fine, box, p["c"][0], p["c"][1])
+            v = land_samples.sample(fine, box, p["c"][0], p["c"][1])
             if abs(v - p["f"]) > 0.05:
                 plates_off.append([round(abs(v - p["f"]), 3), i])
         room = rooms.get(i)
@@ -86,9 +87,9 @@ def contract(census, world):
             if i in decks:
                 v = decks[i]
             elif water:
-                v = shape_checks.sample(walked, box, p["c"][0], p["c"][1])
+                v = land_samples.sample(walked, box, p["c"][0], p["c"][1])
             else:
-                v = shape_checks.sample_drawn(fine, cuts, box, x / 16.0, -z / 16.0) + lifted.get(i, 0.0)
+                v = land_samples.sample_drawn(fine, cuts, box, x / 16.0, -z / 16.0) + lifted.get(i, 0.0)
             if abs(v - y) > FLOOR_TOL:
                 floors_off.append([round(abs(v - y), 2), i, room["name"][:24]])
         if i in squeezed or water or is_deck(p) or p.get("afloat"):
@@ -100,7 +101,7 @@ def contract(census, world):
             reach = min(STAND_RING, p["rim"][k * len(p["rim"]) // 8])
             east, north = reach * math.cos(bearing), reach * math.sin(bearing)
             want = p["f"] + p["tilt"][0] * east + p["tilt"][1] * north
-            v = shape_checks.sample(fine, box, p["c"][0] + east / 16.0, p["c"][1] + north / 16.0)
+            v = land_samples.sample(fine, box, p["c"][0] + east / 16.0, p["c"][1] + north / 16.0)
             worst = max(worst, abs(v - want))
         if worst > RING_TOL:
             ring_off.append([round(worst, 1), i, p.get("class", "")])

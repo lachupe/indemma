@@ -1,6 +1,6 @@
 class_name GemLeaves
 extends RefCounted
-## The movable leaves of a gem's cut model (FEAT.324; tools/gem_leaves.py cuts them, bake/socket_bed.py leaves_of() ties each to its exit in the
+## The movable leaves of a gem's cut model (FEAT.324; tools/gem_leaves.py cuts them, bake/sockets/socket_bed.py leaves_of() ties each to its exit in the
 ## row's `leaves`). The user's rule of 2026-11-09: the bake decides the look, the game only the state. So this hangs what the row names, in the
 ## view of the room the exit leaves, under Door.GEM_GATE + direction, as DoorLeaf and DoorLeafB: WayLid.door_leaves() finds them there and
 ## the exit's door state moves them, the one door path. They open outward whoever opens them (Door.fixed). A stone block is the wall's own

@@ -86,8 +86,8 @@ class StaleCitationsTest(unittest.TestCase):
         self.assertEqual(self.check(["tools/b.py", "data/c.json", "README.md"]), [])
 
     def test_exemption_is_by_file_and_cited_path(self):
-        write(self.root, "bake/surface_outputs.py", "STAMP = 'docs/world-surface.md'\n# docs/ledge-design.md\n")
-        self.assertEqual(self.check(["bake/surface_outputs.py"]), [("bake/surface_outputs.py", 2, "docs/ledge-design.md")])
+        write(self.root, "bake/surface/surface_outputs.py", "STAMP = 'docs/world-surface.md'\n# docs/ledge-design.md\n")
+        self.assertEqual(self.check(["bake/surface/surface_outputs.py"]), [("bake/surface/surface_outputs.py", 2, "docs/ledge-design.md")])
 
     def test_binary_files_are_skipped(self):
         path = self.root / "tests/x.bin"

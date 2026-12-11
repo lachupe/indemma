@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The water's sheet down a river is the bake's (water track S3; bake/water_verdict.py decides it, water_sheet.bin ships it, the
+# The water's sheet down a river is the bake's (water track S3; bake/water/water_verdict.py decides it, water_sheet.bin ships it, the
 # client works out nothing: review 2026-10-18 point 5 and E28, 8077 On a River: "the river has some explicit 'step', which are very
 # sharp"). On the shipped bake (data/world), no map, the rules any such sheet satisfies:
 #   - FALLS: every step the bake marked `fall` parts the sheet (its two reaches are not joined), every `falls` entry has its step;

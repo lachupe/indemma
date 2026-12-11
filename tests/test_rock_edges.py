@@ -1,4 +1,4 @@
-"""bake/planes_faces.py rock_edge_shape() and load_rock_edges(): the hand's edges of a word-rock (data/overlays/land_hand.json
+"""bake/planes/planes_faces.py rock_edge_shape() and load_rock_edges(): the hand's edges of a word-rock (data/overlays/land_hand.json
 `rock_edges`; the user, 2026-10-25, at 101929 Top of a Huge Boulder: "make the southers edge steeper and the norther one more
 approachable"). Toward `sheer` the flank falls nearer and as a face, toward `gentle` it reaches further out as a slope; a side named
 neither is the rock as it was; a statement without its reason, author and date is left out.
@@ -15,7 +15,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 
 
 def dome(theta, spec, top=10.0, base=0.0, steps=200):

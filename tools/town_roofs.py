@@ -25,9 +25,9 @@ entries (notes beginning NOTE_HEAD); a room with another hand entry keeps it and
 import argparse, collections, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
-from bake import mapxml  # noqa: E402
+from bake.shared import mapxml  # noqa: E402
 FINAL = os.path.join(store_paths.readings_runs(), 'proofreading', 'final') + os.sep
 MAP = store_paths.map_path()
 READINGS = os.path.join(ROOT, 'data', 'overlays', 'readings.json')

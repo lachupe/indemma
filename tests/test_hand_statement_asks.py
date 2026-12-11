@@ -14,7 +14,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import hand, hand_layers, story  # noqa: E402
+from bake.land import story
+from bake.land import hand
+from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import hand_layer_files  # noqa: E402
 
 
 def said(**fields):
@@ -29,12 +32,12 @@ class Asks(unittest.TestCase):
 
     def tearDown(self):
         self.dir.cleanup()
-        hand_layers._CACHE.clear()
+        hand_layers._read_at.cache_clear()
 
     def write(self, *statements):
         with open(self.path, "w", encoding="utf-8") as handle:
             json.dump({"statements": list(statements)}, handle)
-        hand_layers._CACHE.clear()
+        hand_layers._read_at.cache_clear()
 
     def test_a_level_without_its_anchor_is_listed_not_met_at_the_middle(self):
         self.write(said(id="HS.1", kind="level", rooms=["1", "2"]), said(id="HS.2", kind="level", rooms=["3", "4"], anchor="3"),
@@ -80,7 +83,7 @@ class Asks(unittest.TestCase):
 
 class ShippedStatements(unittest.TestCase):
     def test_every_shipped_level_names_its_anchor(self):
-        with open(hand_layers.path_of("heights"), encoding="utf-8") as handle:
+        with open(hand_layer_files.path_of("heights"), encoding="utf-8") as handle:
             rows = json.load(handle)["statements"]
         self.assertEqual([r["id"] for r in rows if r.get("kind") == "level" and r.get("anchor") not in r.get("rooms", [])], [])
 

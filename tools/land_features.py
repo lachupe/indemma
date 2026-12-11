@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The feature catalogue's land features for the planes-and-faces stage, as a command (the library is bake/land_features.py).
+"""The feature catalogue's land features for the planes-and-faces stage, as a command (the library is bake/planes/land_features.py).
 
   tools/land_features.py [--map=MAP] [--features=FILE] [--rooms=ID,ID,...] [--sure-only] [--no-side-facts] [--out=FILE]
 
@@ -11,10 +11,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 import feature_catalogue  # noqa: E402
-from bake import surface_bake as sb  # noqa: E402
-from bake.land_features import build  # noqa: E402
+from bake.surface import surface_bake as sb
+from bake.surface import constraint_pieces  # noqa: E402
+from bake.planes.land_features import build  # noqa: E402
 
 
 def sides_read_ids(mm, map_path):
@@ -23,17 +24,17 @@ def sides_read_ids(mm, map_path):
 
 
 def catalogue(map_path, side_facts, features_path=None, canyons=None):
-    """bake.land_features.build() with the map's sides readings (what the stage asks)."""
-    from bake import pandora_match
+    """bake.planes.land_features.build() with the map's sides readings (what the stage asks)."""
+    from bake.inputs import pandora_match
     mm = pandora_match.load_mmapper(map_path)
     return build(map_path, features_path, side_facts, mm=mm, read=sides_read_ids(mm, map_path), canyons=canyons)
 
 
 def stage_rooms(pf, inputs):
     """The rooms the stage pairs (room_planes.solve: surface_bake.build_constraints over the whole inputs, the bridges' decks
-    with them): ({id: {"rect", "exits"}}, the bridge ids), for bake.land_features.fit_to_bake(). Rebuilds the constraints."""
+    with them): ({id: {"rect", "exits"}}, the bridge ids), for bake.planes.land_features.fit_to_bake(). Rebuilds the constraints."""
     # in BAKE_WORKERS processes: pmap() keeps the rooms' order, the same constraints as one (FEAT.107)
-    C = sb.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
+    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})
     rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})     # FEAT.349: the AWAY gems' beds, paired as the stage pairs them
@@ -51,9 +52,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     have = {}
     if not a.no_side_facts:
-        from bake import side_facts
+        from bake.side_plan import side_facts
         have, _c = side_facts.facts_for_map(a.map)
-    from bake import pandora_match as pm
+    from bake.inputs import pandora_match as pm
     mm = pm.load_mmapper(a.map)
     lf = build(a.map, a.features, have, mm=mm, read=sides_read_ids(mm, a.map), use_candidates=not a.sure_only)
     rep = lf["report"]

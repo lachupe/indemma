@@ -126,6 +126,7 @@ func _run_one(line: String) -> Dictionary:
 		"wait": error = await _wait(args, reply)
 		"on": error = _on(args, text)
 		"hud": error = _hud(args)
+		"mode": error = app.hud.set_view_mode(args[0] if not args.is_empty() else "", false)
 		"open": error = _open(args)
 		"close": error = _close(args)
 		"mobs": error = _mobs(args)

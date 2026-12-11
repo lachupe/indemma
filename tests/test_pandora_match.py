@@ -11,7 +11,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import pandora_match  # noqa: E402
+from bake.inputs import pandora_match  # noqa: E402
 
 
 class PandoraMatch(unittest.TestCase):

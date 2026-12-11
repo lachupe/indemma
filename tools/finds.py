@@ -71,7 +71,7 @@ import mapedit_inbox  # noqa: E402
 import request_picture_reader  # noqa: E402
 import service_addresses  # noqa: E402
 import task_index  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 
 DEFAULT_URL = service_addresses.address("uploads")
 TOKEN_FILE = Path(store_paths.user_config("finds-admin-token"))
@@ -82,19 +82,19 @@ MAX_PICTURE = 1100 * 1024
 
 
 def default_out() -> Path:
-    from bake import paths
+    from bake.shared import paths
     return Path(paths.keep()) / "finds/remote"
 
 
 def shots_dir() -> Path:
     """<storage>/request-shots: the players' pictures, on the test machine only, at most SHOT_DAYS old."""
-    from bake import paths
+    from bake.shared import paths
     return Path(paths.storage()) / "request-shots"
 
 
 def keeps_pictures() -> bool:
     """Whether this machine keeps the players' pictures: only the one that is its own test host (TEST_HOST empty)."""
-    from bake import paths
+    from bake.shared import paths
     return not paths.machine("TEST_HOST", "")
 
 
@@ -211,7 +211,7 @@ def filed(root: Path) -> dict[str, str]:
 
 def pictures_dir() -> Path:
     """<keep>/finds/request-pictures: each filed ticket's request picture, kept for good (FIX.791 step 5)."""
-    from bake import paths
+    from bake.shared import paths
     return Path(paths.keep()) / "finds/request-pictures"
 
 
@@ -223,7 +223,7 @@ def after_dir() -> Path:
     """<keep>/finds/after-pictures/<ID>/: the pictures a verifier passed a ticket on, kept with it (FIX.791 step 6; the
     user, 2026-12-02: "keep the screenshots with the tickets for later use"). The acceptance page shows them beside the
     request picture."""
-    from bake import paths
+    from bake.shared import paths
     return Path(paths.keep()) / AFTER_DIR
 
 
@@ -233,7 +233,7 @@ def kept_pictures(text: str, keep: Path | None = None) -> dict:
     The one reader of both (tools/accept.py's page, tools/verify_tickets.py's brief)."""
     import re  # noqa: PLC0415
     if keep is None:
-        from bake import paths  # noqa: PLC0415
+        from bake.shared import paths  # noqa: PLC0415
         keep = Path(paths.keep())
     request = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
     request_file = keep / request[1] if request and (keep / request[1]).is_file() else None
@@ -465,7 +465,7 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
         rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store)
         print(f"{len(rows)} updates to review; {len(same)} already in main; {len(older)} replaced by a newer one")
         if rows:
-            from bake import paths  # noqa: PLC0415
+            from bake.shared import paths  # noqa: PLC0415
             path = finds_updates.serve(rows, same, older, args.port, Path(paths.storage()))
             if path:
                 print(f"Decisions: {path}\nApply on a fresh branch: python3 tools/finds.py apply-updates {path} --write")

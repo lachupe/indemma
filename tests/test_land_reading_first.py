@@ -5,7 +5,7 @@ land compiler step and the face families read them from there. Rules on made-up 
   - no land compiler module but land_world.py reads the rr-6 `landform` verdict (the merge's `earlier` fill and, for a room the land
     reading never read, land_world's own fallback replace it);
   - no lc layer loader of its own (load_lc, LC_LAYER: the land reading is joined on the Room by land_world.load());
-  - no face family from chalk or sandstone words (the land reading reads the rock; bake/abrupt_face.py ROCK_FACE maps it);
+  - no face family from chalk or sandstone words (the land reading reads the rock; bake/planes/abrupt_face.py ROCK_FACE maps it);
   - no canyon material from the rr-6 relief cliff_material row.
 
     python3 -m unittest tests.test_land_reading_first
@@ -21,18 +21,18 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
-import land_compile  # noqa: E402
+from bake.surface import land_compile  # noqa: E402
 import land_hills  # noqa: E402
 import land_sides  # noqa: E402
 import land_trench  # noqa: E402
 import land_world  # noqa: E402
 from land_world import Room  # noqa: E402
-from bake import abrupt_face as af  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
 
 FORBIDDEN = {
     'tools/land_*.py': (re.compile(r"""['"]landform['"]"""), re.compile(r"""\bload_lc\b|\bLC_LAYER\b|readings_land\.json['"]""")),
-    'bake/face_kinds.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b|\b(?:CHALK|SANDSTONE)_WORDS\b'),),
-    'bake/abrupt_face.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b'),),
+    'bake/planes/face_kinds.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b|\b(?:CHALK|SANDSTONE)_WORDS\b'),),
+    'bake/planes/abrupt_face.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b'),),
     'tools/land_trench.py': (re.compile(r'cliff_material'),),
 }
 HOME = 'tools/land_world.py'     # the one reader of the rr-6 landform verdict (the fallback for a room the land reading never read)
@@ -142,7 +142,7 @@ class Hints(unittest.TestCase):
 
     def test_the_hand_not_crest_list_needs_its_provenance(self):
         import tempfile
-        from bake.hand import read_land_extras
+        from bake.inputs.hand_readers import read_land_extras
         rows = [{'id': 'NR.1', 'room': '8549', 'reason': 'almost no place to stand', 'author': 'the user', 'made': '2026-11-29'},
                 {'id': 'NR.2', 'room': '8548'}]
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,7 +153,7 @@ class Hints(unittest.TestCase):
 
     def test_the_hand_not_canyon_list_needs_its_provenance(self):
         import tempfile
-        from bake.hand import read_land_extras
+        from bake.inputs.hand_readers import read_land_extras
         rows = [{'id': 'NC.1', 'room': '15267', 'reason': 'a cleft on the ledge road', 'author': 'the user', 'made': '2026-11-21'},
                 {'id': 'NC.2', 'room': '1'}]
         with tempfile.TemporaryDirectory() as tmp:
@@ -189,7 +189,7 @@ class Hints(unittest.TestCase):
 
     def test_every_read_rock_names_a_face_family(self):
         import land_fields
-        from bake import face_kinds as fk
+        from bake.planes import face_kinds as fk
         for family in land_fields.ROCK_FAMILY:
             if family != 'unknown':
                 self.assertIn(af.ROCK_FACE[family], fk.KINDS)

@@ -78,7 +78,7 @@ class ToolsConventionsTest(unittest.TestCase):
     def test_read_json_has_one_owner(self):
         found = [str(p.relative_to(ROOT)) for p in everywhere("*.py")
                  if re.search(r"^def read_json\(", p.read_text(encoding="utf-8"), re.M)]
-        self.assertEqual(found, ["bake/paths.py"])
+        self.assertEqual(found, ["bake/shared/paths.py"])
 
     def test_json_loaders_named_load_json_do_not_swallow(self):
         # a local load_json wraps store_paths.read_json; none catches a bad file itself

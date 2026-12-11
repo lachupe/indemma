@@ -7,7 +7,7 @@
 # DIR (default: $MUME_QUICK_WORLD, else the common git directory's height-quick-world/, shared by every worktree) gets
 # the same bake as data/world's stage 1 (bake/recipe.py: the inputs, then `world_bake.py --settle --census --story-passes 3`)
 # with `--surface quick` instead of release, and the release's last stage, planes and faces over the whole map
-# (`--planes-faces=all`, as data/world's release bake since 2026-10-20: the land both modes ship is the stage's, so they agree). It is made again only when its stamp differs: bake/manifest.py's
+# (`--planes-faces=all`, as data/world's release bake since 2026-10-20: the land both modes ship is the stage's, so they agree). It is made again only when its stamp differs: bake/shared/manifest.py's
 # key over every bake input, the code of the Python steps (BAKE.2) and the map, and for the Godot steps the outputs they made (manifest.stamp_code(): the sums data/world/manifest.json records; the outputs themselves would need Godot run inside the stamp), with data/world/heights.json (the release's
 # floors: a rebake of data/world changes it). --check only says whether DIR
 # is current (exit 0) or not (exit 1); --force bakes whatever the stamp. About 10 minutes at full speed (the bake 3:10,
@@ -33,8 +33,8 @@ done
 map="$MUME_MAP"
 [[ -f "$map/map.txt" ]] || { echo "height_quick_world.sh: no map at $map (map.conf)" >&2; exit 1; }
 [[ -f data/world/height_fine.bin ]] || { echo "height_quick_world.sh: data/world/height_fine.bin is missing (tools/store.sh pull)" >&2; exit 1; }
-stamp="$(python3 bake/manifest.py stamp --map "$map" data/world/heights.json | cut -c1-16)"
-[[ -n "$stamp" ]] || { echo "height_quick_world.sh: no stamp (bake/manifest.py stamp failed)" >&2; exit 1; }
+stamp="$(python3 -m bake.bake_inputs stamp --map "$map" data/world/heights.json | cut -c1-16)"
+[[ -n "$stamp" ]] || { echo "height_quick_world.sh: no stamp (bake/bake_inputs.py stamp failed)" >&2; exit 1; }
 if (( ! force )) && [[ -f "$dir/quick.stamp" && "$(cat "$dir/quick.stamp")" == "$stamp" && -f "$dir/height_fine.bin" ]]; then
   echo "height_quick_world: $dir is current ($stamp)"
   exit 0
@@ -50,7 +50,7 @@ began=$(date +%s)
 echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # The bake's inputs (recipe.py inputs, BAKE.7): the readings' facts map-wide, made anew into the work folder with every rebake (the
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
-# stale), the people of every room (bake/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
+# stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
 logs=(reading_facts people bake_facts edges)
 number=0

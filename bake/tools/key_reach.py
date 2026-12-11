@@ -13,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 
+from bake.shared import step_rows
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 BODY, MAIN = "<body>", "<main>"
@@ -24,34 +26,35 @@ MUTATORS = frozenset(("append", "add", "update", "extend", "setdefault", "insert
 REFLECT = frozenset(("getattr", "setattr", "delattr", "vars", "dir", "hasattr"))
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-ROW_NAMES = frozenset(("CODE", "NO_BYTES", "CODE_STOP", "GODOT_CODE", "STOP", "BAKE_TOOLS", "_SIDES", "STEP_CODE", "TOOL_CODE"))
+ROW_NAMES = frozenset(("NO_BYTES", "GODOT_CODE", "STOP", "BAKE_TOOLS", "TOOL_CODE"))
+LITERAL_ROW_NAMES = ROW_NAMES | {"CODE", "CODE_STOP", "_SIDES", "STEP_CODE"}
 DOTTED = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(:\w+)?$")
 STRICT_ONLY = frozenset(("global_write",))
 KEYS = ("file", "A", "A_module", "B", "B_module")
 ENTRY_ALIASES = {"bake.tools.verify": "bake.verify"}
-_SIDE_MEMO = (("bake.side_keys", "Memo"), ("bake.side_pieces", "candidates"))
-_SIDE_CENSUS = (("bake.side_pieces", "open_gaps"), ("bake.side_pieces", "census_view"))
+_SIDE_MEMO = (("bake.side_pieces.side_keys", "Memo"), ("bake.side_pieces.side_pieces", "candidates"))
+_SIDE_CENSUS = (("bake.side_pieces.side_pieces", "open_gaps"), ("bake.side_pieces.side_pieces", "census_view"))
 ENTRY_FUNCTIONS = {
-    "facts": (("transform_facts", MAIN),),
-    "people": (("bake.transform_people", MAIN),),
-    "edges": (("bake.transform_edges", MAIN),),
-    "edge_land": (("bake.transform_edge_land", MAIN),),
-    "side_bank": (("bake.side_banks", MAIN),),
+    "facts": (("bake.facts.transform_facts", MAIN),),
+    "people": (("bake.people.transform_people", MAIN),),
+    "edges": (("bake.edges.transform_edges", MAIN),),
+    "edge_land": (("bake.edge_land.transform_edge_land", MAIN),),
+    "side_bank": (("bake.edge_land.side_banks", MAIN),),
     "planes": (("planes_faces_stage", "run"), ("planes_faces_stage", "in_a_process"), ("planes_faces_stage", MAIN)),
-    "paint": (("bake.paint_stage", MAIN),),
+    "paint": (("bake.paint.paint_stage", MAIN),),
     "land": (("world_bake", "land_stage"),),
     "surface": (("world_bake", "fine_field_stage"),),
-    "mountain": (("bake.mountain", "MountainField"),),
+    "mountain": (("bake.mountain.field", "MountainField"),),
     "side_view": _SIDE_MEMO, "side_first": _SIDE_MEMO, "side_plan": _SIDE_MEMO, "side_laid": _SIDE_MEMO, "side_models": _SIDE_MEMO,
-    "frame_land": (("bake.frame_land", "make_all"),), "frame_land_view": (("bake.frame_land", "make_all"),),
-    "frame_storeys": (("bake.side_frames", "lay_storeys"),), "frame_storeys_view": (("bake.side_frames", "lay_storeys"),),
+    "frame_land": (("bake.side_pieces.frame_land", "make_all"),), "frame_land_view": (("bake.side_pieces.frame_land", "make_all"),),
+    "frame_storeys": (("bake.side_pieces.side_frames", "lay_storeys"),), "frame_storeys_view": (("bake.side_pieces.side_frames", "lay_storeys"),),
     "side_census": _SIDE_CENSUS, "side_census_view": _SIDE_CENSUS,
     "verify": (("bake.tools.verify", MAIN),),
 }
 
 
 def rows_of(project):
-    with open(os.path.join(project, "bake", "manifest.py"), encoding="utf-8") as handle:
+    with open(os.path.join(project, "bake", "shared", "manifest.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     env = {}
 
@@ -70,25 +73,34 @@ def rows_of(project):
             return value(node.left) + value(node.right)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "StepCode":
             row = {"python": (), "stop": env.get("STOP", ())}
-            for field, arg in zip(("python", "stop", "godot", "data", "skip_ingested"), node.args):
+            for field, arg in zip(("python", "stop", "godot", "data"), node.args):
                 row[field] = value(arg)
             for keyword in node.keywords:
                 row[keyword.arg] = value(keyword.value)
             return row
         raise ValueError("manifest row not a literal: line %d" % node.lineno)
 
+    declared = os.path.exists(os.path.join(project, step_rows.FOLDERS))
+    names = ROW_NAMES if declared else LITERAL_ROW_NAMES
     for stmt in tree.body:
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in ROW_NAMES:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in names:
             env[stmt.targets[0].id] = value(stmt.value)
     rows = {}
-    for table in ("STEP_CODE", "TOOL_CODE"):
-        for name, row in env[table].items():
+    tables = [env["TOOL_CODE"]] if declared else [env["STEP_CODE"], env["TOOL_CODE"]]
+    for table in tables:
+        for name, row in table.items():
             rows[name] = (tuple(row["python"]), tuple(row["stop"]))
+    if declared:
+        doc = step_rows.read(project)
+        codes = step_rows.codes(doc)
+        for name, record in step_rows.rows(doc).items():
+            python, extra = step_rows.row_of(record, codes)
+            rows[name] = (python, tuple(extra) + tuple(env["STOP"]))
     return rows
 
 
 def no_bytes_of(project):
-    with open(os.path.join(project, "bake", "manifest.py"), encoding="utf-8") as handle:
+    with open(os.path.join(project, "bake", "shared", "manifest.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     for stmt in tree.body:
         if isinstance(stmt, ast.Assign) and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id == "NO_BYTES" and isinstance(stmt.value, ast.Tuple):

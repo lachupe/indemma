@@ -386,7 +386,7 @@ func check_lips() -> void:
 
 
 ## A kit module `mesh_name` of the file, by its table row `facts`: the kit's own mesh, as wide and tall as the table says (the bake's sizes,
-## bake/side_kits.py MODULES), and its mirror a copy of the same bounds turned end to end.
+## bake/side_pieces/side_kits.py MODULES), and its mirror a copy of the same bounds turned end to end.
 func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 	check(not facts.is_empty() and (facts.has("look") or ResourceLoader.exists(str(facts.get("path", "")))),
 		"the kit mesh %s is in the kits table with its file (or the wall look it is built of)" % mesh_name)

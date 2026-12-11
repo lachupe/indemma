@@ -5,7 +5,7 @@ extends "res://bake/steps/bake_step.gd"
 # the ways read the land: a way over the ground's profile, a deck's drop, the rooms the land holds), and the cave shell's rooms of that
 # folder's cave_shell.bin (which rooms the shell draws: their rock's rule, WayRules.shell_placed()). Writes ways.json.gz (WayRecords):
 # every end of every way up or down, the place the rules gave it; the world bake's Python stages then fit a way down on its final
-# plate and seat a cave's way in its hollow through bake/way_records.py, and the game reads the result.
+# plate and seat a cave's way in its hollow through bake/ways/way_records.py, and the game reads the result.
 #
 #   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
 #        [--ledges=FILE.json]
@@ -13,7 +13,7 @@ extends "res://bake/steps/bake_step.gd"
 # --edges: this bake's edge table (bake/steps/bake_edges.gd); the "sides" section (FIX.794: every way through a side, WaySides) is made
 # from it. Without it, BakeFolder's edges.json.gz; none there: exit 1 (a file without its sides would leave the game's doors undrawn).
 #
-# --shell-rooms: the rooms the cave shell draws (python3 -m bake.way_records shell-rooms, on this bake's edge table); without it, those
+# --shell-rooms: the rooms the cave shell draws (python3 -m bake.cave_shell.shell_members, on this bake's edge table); without it, those
 # of BakeFolder's cave_shell.bin.
 #
 # Exit 0 written, 1 the map would not load or the file could not be written, 2 usage, 3 more ways down fit on no spot of their plate than
@@ -168,12 +168,12 @@ static func give_shell() -> bool:
 	var shell: String = BakeLoad.argument("shell-rooms")
 	if shell.is_empty():
 		return true
-	var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
-	if not listed is Array:
-		push_error("bake_ways: %s is not a list of rooms" % shell)
+	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
+	if not record is Dictionary or not (record as Dictionary).get("rooms") is Array:
+		push_error("bake_ways: %s holds no list of rooms under \"rooms\"" % shell)
 		return false
 	WayRules.shell_given = true
-	for id: Variant in listed:
+	for id: Variant in ((record as Dictionary)["rooms"] as Array):
 		WayRules.shell_rooms[str(id)] = true
 	return true
 

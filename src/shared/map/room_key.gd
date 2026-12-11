@@ -7,7 +7,7 @@ extends RefCounted
 # map's own id. The overlay's old `local:<export's hash>:<map id>` is gone (FIX.915): it named a room
 # only in one file, so any edit of any room turned its lines off; MapCatalogue.room_of_key() answers it with nothing, loudly. A reader asks here for the kind of a key, makes a room's key for a purpose, and
 # resolves a key against a map; it writes no prefix and parses no key itself (tests/architecture_smoke.gd, `room_id`
-# and the cross-checks of tests/overlay_keys_smoke.gd). The same rules in Python are bake/keys.py; the fixture
+# and the cross-checks of tests/overlay_keys_smoke.gd). The same rules in Python are bake/shared/keys.py; the fixture
 # tests/fixtures/room_keys.json holds both to the keys, and MMapper's RoomFingerprint to the fingerprints.
 #
 # Threads: nothing here keeps state; the catalogue's own locks are the only ones taken (MapCatalogue.room_of_key()).

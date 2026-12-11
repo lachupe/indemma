@@ -58,7 +58,7 @@ import re
 import sys
 from typing import Iterable
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 WORLD = ""
 OFF = {"north": (0, 1, 0), "south": (0, -1, 0), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
 SIDES = ("north", "east", "south", "west")

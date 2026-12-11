@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import barrier_words as bw  # noqa: E402
-from bake import readings_sides as rs  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
+from bake.inputs import readings_sides as rs  # noqa: E402
+from bake.inputs import room_reading as rr  # noqa: E402
 import side_kinds as sk  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'sides_hand_example.json')

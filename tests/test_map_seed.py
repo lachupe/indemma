@@ -9,8 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import map_seed, mapxml, paths  # noqa: E402
-from bake.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
+from bake.shared import map_seed, mapxml, paths  # noqa: E402
+from bake.shared.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
 import map_import  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "map_seed")

@@ -1,4 +1,4 @@
-"""FIX.548: no cave mouth raises a mound alone on flat land (bake/mouth_relief.py, asked by bake/mouth_land.py lay_all()); made-up land."""
+"""FIX.548: no cave mouth raises a mound alone on flat land (bake/planes/mouth_relief.py, asked by bake/planes/mouth_land.py lay_all()); made-up land."""
 import math
 import os
 import sys
@@ -10,10 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import mouth_frames  # noqa: E402
-from bake import mouth_land as ml  # noqa: E402
-from bake import mouth_relief as mr  # noqa: E402
-from bake.mouth_faults import mouth_faults  # noqa: E402
+from bake.planes import mouth_frames  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from bake.planes import mouth_relief as mr  # noqa: E402
+from bake.planes.mouth_faults import mouth_faults  # noqa: E402
 from bake.tools.verify import mouth_rims  # noqa: E402
 from tests.test_mouth_land import BOX, PLATE, SHAPE, core_rows, flanked, grid, seats_of  # noqa: E402
 
@@ -119,7 +119,7 @@ class KnobSide(unittest.TestCase):
     def test_a_closed_rocks_own_face_lays_no_side_pieces(self):
         import json
         import tempfile
-        from bake import side_small
+        from bake.side_pieces import side_small
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(tmp, ml.SEATS), "w") as handle:
                 json.dump({"drawn": {"100:north": {"drawn": "knob"}, "101:west": {"drawn": "free_rock"}, "102:east": {"drawn": "water_rock"},

@@ -32,7 +32,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.paths import ROOT  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 OUT = os.path.join(ROOT, 'data', 'props', 'readings_rr7.jsonl.gz')
 

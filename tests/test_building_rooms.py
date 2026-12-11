@@ -15,8 +15,8 @@ import os
 import struct
 import unittest
 
-from bake import side_frames as sf
-from bake import side_small as sm
+from bake.side_pieces import side_frames as sf
+from bake.side_pieces import side_small as sm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

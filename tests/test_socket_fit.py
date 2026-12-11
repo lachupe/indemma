@@ -1,4 +1,4 @@
-"""FEAT.287 step 1: the fit check of a gem in its socket (bake/socket_fit.py). Rules on made-up rooms, no map:
+"""FEAT.287 step 1: the fit check of a gem in its socket (bake/sockets/socket_fit.py). Rules on made-up rooms, no map:
   - a gem failing each rule (R1-R5, R7) is not laid, not drawn, and its row names the room, the rule and the numbers;
   - a way in too steep for its walk gets a stair on that way (the corridor laid again at the stair's grade); one too steep for the stair is
     climbed (the map's way up a face) and holds no walk rule on the final land; one past a climb's grade fails R6 and the gem is not drawn; on a made-up surface the stair's corridor is the surface's own (surface_bake.synthetic(), quick);
@@ -17,9 +17,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import side_land as sl  # noqa: E402
-from bake import socket_bed as sbed  # noqa: E402
-from bake import socket_fit as fit  # noqa: E402
+from bake.side_pieces import side_land as sl  # noqa: E402
+from bake.sockets import socket_bed as sbed  # noqa: E402
+from bake.sockets import socket_fit as fit  # noqa: E402
 
 
 def exits(*pairs, flags=("EXIT",)):
@@ -219,7 +219,7 @@ class Stairs(unittest.TestCase):
         self.assertIn("climbed", fit.line(self.row))
 
     def test_past_a_climb_and_the_gem_is_not_drawn(self):
-        from bake.surface_recipe import G_CLIMB
+        from bake.shared.surface_recipe import G_CLIMB
         run = 1.2 * 9.0 / G_CLIMB * 0.8                                                  # (a grade past the climb's)
         out = fit.stairs([self.row], self.pairs, [self.rec("1", "2", True)],
                          lambda key, info: dict(self.rec(*key, steep=True), run=run, g_walk=1.0))
@@ -237,7 +237,7 @@ class Surface(unittest.TestCase):
 
     @classmethod
     def build(cls, south):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def r(i, x, y, f, ex, terrain="HILLS"):
@@ -349,7 +349,7 @@ class HiddenWays(unittest.TestCase):
         self.assertNotIn("hidden", gem_spec.spec_of(row)["walls"]["front"][0])
 
     def test_either_face_of_a_way_is_hidden(self):
-        from bake import mapxml
+        from bake.shared import mapxml
         def r(i, *ex):
             return mapxml.MapRoom(i, "", "", "", 0, 0, 0, "", "", "", "", "", "", "", "", "", (), (), tuple(ex))
         rooms = [r("1", mapxml.MapExit("north", ("2",), ("DOOR",), ("HIDDEN",), None)), r("2", mapxml.MapExit("south", ("1",), ("DOOR",), (), None))]
@@ -528,7 +528,7 @@ class SillAndSetIn(unittest.TestCase):
                       "realised": False, "exits": [("west", ["900"], ["EXIT"])]}}
 
     def lay(self, s):
-        from bake import socket_bed
+        from bake.sockets import socket_bed
         rooms = self.rooms()
         return socket_bed.lay(rooms, {i: {"reach": 0.0} for i in rooms}, [s], beds={}, undo={})[0]
 
@@ -563,7 +563,7 @@ class SillAndSetIn(unittest.TestCase):
         self.assertEqual(row["fails"][0]["rule"], "R14")
 
     def test_a_room_on_the_gem_keeps_its_floor_over_the_lowered_bed(self):
-        from bake import socket_bed
+        from bake.sockets import socket_bed
         rooms = {"5": dict(self.rooms()["5"], cx=0.0, rect=(-0.5, -0.5, 1.0, 1.0), exits=[])}
         s = self.away(sills=(2.0,), rooms={"5": "on"}, exits=[], doors=[{"bearing": 0.0, "sill": 2.0}])
         plates = {"5": {"reach": 0.0}}
@@ -619,7 +619,7 @@ class SillAndSetIn(unittest.TestCase):
         fit.hold_beds([row], fine, west, north, per)
         at = lambda x, y: float(fine[int((north + 0.5 - y / 16.0) * per), int((x / 16.0 - (west - 0.5)) * per)])
         self.assertGreaterEqual(at(-5.0, 0.0), row["level"] + row["set_in"]["top"], "behind the door the land stands over the model's top")
-        from bake import side_land
+        from bake.side_pieces import side_land
         land = side_land.Fine(fine, west, north, per)
         for x in np.arange(0.0, row["half"][0] - 1.0, 0.25):       # the land as the game draws it (its triangles), from the door's plane out
             for y in (-1.0, 0.0, 1.0):

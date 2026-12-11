@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 # waterfront's deck is built in (ObjectBridges.build_bridge(), straight, covered and turning a corner): over every point of
 # the deck where the topmost face turned up is the walk (within WALK_BAND of the floor's level), no other face turned up lies
 # within ObjectBridges.WALK_CLEAR under it and parallel to it (PARALLEL: a board tilted across another meets it along a line, which
-# does not fight). The land under a deck keeps the same clearance (bake/bridges_under.py, the bake's
+# does not fight). The land under a deck keeps the same clearance (bake/water/bridges_under.py, the bake's
 # test tests/test_bridges_under.py). Ratchet: 0 decks break it.
 #
 #   ./run.sh --headless --script tests/deck_one_walk_smoke.gd

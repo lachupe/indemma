@@ -200,11 +200,8 @@ func start_character() -> void:
 	link.feed([ProtocolFrames.room_chars_set([ProtocolFrames.room_char_fighting(7, "a black-haired Orc", "you")]),
 		ProtocolFrames.char_vitals({"opponent": "a black-haired Orc", "opponent-hits": "hurt", "position": "fighting"})])
 
-## The window's size for the transcript: today's (the HUD's own layout) or the whole window (transcript mode).
 func place(size: String) -> void:
-	if size == "full":
-		console.position = Vector2.ZERO
-		console.size = root.get_visible_rect().size
+	app.hud.set_view_mode("transcript" if size == "full" else "world", false)
 
 func phase(size: String, tag: String, seconds: float, rate: float) -> void:
 	var key: String = "%s_%s" % [size, tag]

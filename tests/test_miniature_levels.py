@@ -1,4 +1,4 @@
-"""FIX.366: the bake owns the floor of a miniature (bake/miniature_levels.py), on synthetic inputs.
+"""FIX.366: the bake owns the floor of a miniature (bake/inputs/miniature_levels.py), on synthetic inputs.
 
 - Every room of a "room" or "cells" space, built or held, is at the space's level + its lift + its space's relief (the front room's plane at
   its spot, FIX.914); the rooms of a space nested in it (named by the outermost space, with their own lifts) too.
@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from bake.miniature_levels import miniature_levels  # noqa: E402
+from bake.inputs.miniature_levels import miniature_levels  # noqa: E402
 
 
 def levels(rooms, spaces):
@@ -185,8 +185,8 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
     LEVEL, N = 7.0, 40
 
     def solve(self, level_the_space):
-        from bake import miniature_levels as ml
-        from bake import surface_bake as sb
+        from bake.inputs import miniature_levels as ml
+        from bake.surface import surface_bake as sb
         import room_planes as rp
 
         def room(x):

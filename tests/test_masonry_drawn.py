@@ -13,7 +13,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import masonry, paths  # noqa: E402
+from bake.cave_shell import masonry
+from bake.shared import paths  # noqa: E402
 from bake.cave_shell import checks  # noqa: E402
 
 SHELL = os.path.join(ROOT, "data", "world", "cave_shell.bin")

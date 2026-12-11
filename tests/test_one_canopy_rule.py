@@ -8,7 +8,7 @@ for the client and not for the bake, and their sides stayed client-drawn. These 
 - no GDScript line outside room_facts.gd asks whether a room is up a tree (stands_aloft()/up_a_tree()) and where it is
   drawn (space_of()/frame_of()/place_of()/MapLayout.WORLD) together;
 - the bake's Godot steps never ask stands_aloft() themselves: what the bake lays is canopy_of()'s CANOPY_BAKE;
-- no Python file of the bake decides a tree room from the readings: bake/side_canopy.py reads found.json `bake.aloft`.
+- no Python file of the bake decides a tree room from the readings: bake/side_pieces/side_canopy.py reads found.json `bake.aloft`.
 
     python3 -m unittest tests.test_one_canopy_rule
 """

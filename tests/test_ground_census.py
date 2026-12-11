@@ -1,5 +1,5 @@
 """B7 (bake/tools/ground_census.py): the walks the census reads are the exits on the level with a fixed partner; a one-way RANDOM or SPECIAL
-exit leads nowhere fixed and is no walk on the land (bake/doorways.py NO_WALK)."""
+exit leads nowhere fixed and is no walk on the land (bake/edges/doorways.py NO_WALK)."""
 import os
 import sys
 import unittest

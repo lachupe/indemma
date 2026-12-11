@@ -1,6 +1,6 @@
 """Both surface modes publish one plate shape (FIX.373): every room's blob plate in surface.json carries its `rim`
 (surface_plates.rim_of(), the edge the client and the shape checks read) whether the solve was quick or release. The plates
-come from one writer (bake/surface_outputs.py surface_documents()), which the mode does not reach; a quick bake without
+come from one writer (bake/surface/surface_outputs.py surface_documents()), which the mode does not reach; a quick bake without
 rims (the nightly's height_invariants_smoke@quick stopping on `p["rim"]`) can only be a stale one, which tests/test_support.gd
 refuses.
 
@@ -12,9 +12,9 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import surface_bake as sb  # noqa: E402
-from bake.surface_outputs import surface_documents  # noqa: E402
-from bake.surface_plates import RIM_BEARINGS  # noqa: E402
+from bake.surface import surface_bake as sb  # noqa: E402
+from bake.surface.surface_outputs import surface_documents  # noqa: E402
+from bake.surface.surface_plates import RIM_BEARINGS  # noqa: E402
 
 
 def room(i, x, y, f):

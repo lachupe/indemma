@@ -2,7 +2,7 @@ class_name Vocab
 extends RefCounted
 
 # The vocabularies the client and the Python tools share, read from data/vocab/*.json (ARCH.6): the terrain kinds (named sets of
-# MMapper terrain names) and the step words (what the words of a room say about how high a way up or down is). bake/vocab.py reads
+# MMapper terrain names) and the step words (what the words of a room say about how high a way up or down is). bake/shared/vocab.py reads
 # the same files; tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd compare the readers with the files. A file that cannot
 # be read is an error, not an empty set: a set emptied by a missing file would change what the world draws. The files are read once
 # per process (JsonFile.fixed(); no static variable here), so a hot path may ask on every call; the arrays returned are the
