@@ -10062,6 +10062,27 @@
    "drawn_check": "tests/offline_wizard_smoke.gd: the offline window's drawn rows hold only offline characters, a nameless one labelled Nameless, and the MUME list none of them",
    "ticket": "FEAT.595",
    "state": "settled"
+  },
+  {
+   "id": "shader.colour_space",
+   "sees": "every shader converts sRGB colours to linear output (or keeps sRGB under Compatibility OUTPUT_IS_SRGB) through one include",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/shaders/colour_space.gdshaderinc:to_output",
+   "record": "",
+   "readers": [
+    "src/runtime/world/shaders/cover_clutter.gdshader",
+    "src/runtime/world/shaders/cave_formation.gdshader",
+    "src/runtime/world/shaders/world_terrain_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_shader_colour_space.py",
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
+   "ticket": "FIX.1110",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
