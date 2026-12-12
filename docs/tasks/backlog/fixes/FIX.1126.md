@@ -26,7 +26,7 @@ Fact and owner: where figures stand (`tools/facts.py who figure`).
 
 ## Decisions and evidence
 
-Map-tier record of 028fef2d33: logs `<storage>/tmp/indemma-gate-3546350/main-map` (survey at `tools/figures_ground_probe.gd:169`). Earlier reds: `<storage>/release-train/v020-maptier-reds-1211.md`.
+Map-tier record of 028fef2d33: logs the scratch folder indemma-gate-3546350/main-map (survey at `tools/figures_ground_probe.gd:169`). Earlier reds: `<storage>/release-train/v020-maptier-reds-1211.md`.
 
 ## Handoff / resume
 

@@ -26,7 +26,7 @@ Fact and owner: the camera's keep-out from the land (`tools/facts.py who camera`
 
 ## Decisions and evidence
 
-Map-tier record of 028fef2d33: logs `<storage>/tmp/indemma-gate-3546350/main-map` (sweep at `tests/camera_keep_out_smoke.gd:506`). Earlier reds: `<storage>/release-train/v020-maptier-reds-1211.md`.
+Map-tier record of 028fef2d33: logs the scratch folder indemma-gate-3546350/main-map (sweep at `tests/camera_keep_out_smoke.gd:506`). Earlier reds: `<storage>/release-train/v020-maptier-reds-1211.md`.
 
 ## Handoff / resume
 

@@ -26,7 +26,7 @@ A smoke that starts the rules on an empty user folder and fails on the engine er
 
 ## Decisions and evidence
 
-Seen 2026-12-12 in the launcher check of 0.2.1 (fresh install with the public v0.2.0 launcher, isolated home): `<storage>/tmp/launcher-check-0.2.1/REPORT.md` and `launcher-linux.log` there. The coordinator asked for this ticket.
+Seen 2026-12-12 in the launcher check of 0.2.1 (fresh install with the public v0.2.0 launcher, isolated home): REPORT.md in the scratch folder launcher-check-0.2.1 and `launcher-linux.log` there. The coordinator asked for this ticket.
 
 ## Handoff / resume
 
