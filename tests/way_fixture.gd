@@ -3,20 +3,30 @@ extends RefCounted
 # Made-up "sides" rows hung into a built room (FIX.794): what the leaf and cover smokes use now the one drawer is WayObject. A row has
 # the faces, the window and the leaf the way's door has; WayObject draws it as for a real map (WayLooks for its kind). No map state.
 
-## A catalogue's rooms keyed to a server id, and a DoorState stand-in: `opened` holds "key:direction" for each door that is open.
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+
 class FakeDoors extends Node:
-	signal changed
 	var opened: Dictionary = {}
+	var ways: Dictionary = {}
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
-		return str(catalogue.rooms[id].get("server_id", id))
+		return DoorStateScript.key_of(catalogue, id)
 	func is_open(key: String, direction: String) -> bool:
 		return opened.has(key + ":" + direction)
+	func watch(way: WayObject, keys: PackedStringArray) -> void:
+		for key: String in keys:
+			if not ways.has(key):
+				ways[key] = {}
+			(ways[key] as Dictionary)[way.get_instance_id()] = way
+	func unwatch(way: WayObject, keys: PackedStringArray) -> void:
+		for key: String in keys:
+			(ways.get(key, {}) as Dictionary).erase(way.get_instance_id())
 	func open(key: String, direction: String, value: bool) -> void:
 		if value:
 			opened[key + ":" + direction] = true
 		else:
 			opened.erase(key + ":" + direction)
-		changed.emit()
+		for way: WayObject in (ways.get(key, {}) as Dictionary).values():
+			way.refresh()
 
 ## One row of a way from `view`'s room through side `side` to `other`, drawn by WayObject: `leaf` is the leaf (kind, material, size ...,
 ## merged over a plain one), `secret` hides face a under a cover of the wall, `state` the row's states.

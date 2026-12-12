@@ -6,7 +6,16 @@
                                       machine, topic, ticket and backlog
     tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
                                       the board as a page: served on this machine (127.0.0.1:8583), or written once
+    tools/status.py open [--port=N] [--browser]
+                                      the page, served in the background when it is not running: prints the URL, and
+                                      opens a window only with --browser
+    tools/status.py answers           what the user answered, left to you or judged on the status page, that this
+                                      session has not acknowledged
     tools/status.py lost [--no-fetch] the lost items alone
+    tools/status.py priorities [--apply]
+                                      the priorities the user set on the page that the records here do not carry yet;
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
+                                      the records and hand them over as records only)
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -37,11 +46,11 @@ The state store is the checkout of indemma-status beside this one (INDEMMA_STATU
 runs in a repository whose origin is not the project's writes nothing.
 """
 import datetime
-import getpass
 import json
 import os
 import select
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -134,7 +143,8 @@ def sessions_here() -> list[dict]:
         if not store.ours(folder):
             continue
         found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""), "status": data.get("status", ""),
-                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000})
+                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000,
+                      "bridge": data.get("bridgeSessionId", "")})
     return found
 
 
@@ -341,28 +351,22 @@ def field(named: dict, key: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def author() -> dict:
-    return {} if store.session()["session"] else {"name": getpass.getuser(), "actor": status_messages.USER}
-
-
 def say(named: dict, rest: list[str], question: bool = False) -> int:
     text = " ".join(rest).strip()
     to = field(named, "to")
     if not text or not to:
         print(__doc__, file=sys.stderr)
         return 2
-    fields = {**author(), "id": status_messages.ident(), "to": to, "text": text,
-              "topic": field(named, "topic"), "about": field(named, "about")}
+    choices = None
     if question:
         choices = [choice.strip() for choice in field(named, "options").split("|")] if "options" in named else []
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
             return 2
-        fields.update(type="question", options=choices)
-    written = store.append("message", fields, root=ROOT)
+    written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT)
     if not written:
         return 1
-    print(f"status: {'question' if question else 'message'} {fields['id']} to {to}")
+    print(f"status: {'question' if question else 'message'} {written['id']} to {to}")
     return 0
 
 
@@ -372,20 +376,80 @@ def respond(kind: str, rest: list[str]) -> int:
     if not parent or not text:
         print(__doc__, file=sys.stderr)
         return 2
-    store.sync()
-
-    def fields(events: list[dict]) -> dict:
-        message = status_messages.Messages(events).response_fields(kind, parent, status_messages.me(events))
-        return {**author(), **message, "id": status_messages.ident(), "text": text}
-
     try:
-        written = store.append("message", fields, root=ROOT)
+        written = status_messages.respond(kind, parent, text, root=ROOT)
     except ValueError as error:
         print(f"status: {error}", file=sys.stderr)
         return 1
     if not written:
         return 1
     print(f"status: {kind} {written['id']} to {parent}")
+    return 0
+
+
+def answers(target: Path) -> int:
+    found = status_messages.answers_of(unread_here(target))
+    if not found:
+        print("status: no unread answer")
+        return 0
+    print(f"status: {len(found)} unread answer(s) of the user; act on them, then `tools/status.py ack ID...`")
+    for one in found:
+        print(f"  {status_messages.line(one)}")
+    return 0
+
+
+def priorities(named: dict) -> int:
+    import status_priority
+    import task_index
+
+    store.sync()
+    found = status_priority.to_apply(store.read_events(store.store_root()), task_index.load())
+    if not found:
+        print("status: every priority the user set on the page is in the records here")
+        return 0
+    print(f"status: {len(found)} priority(ies) the user set on the page, not in the records here")
+    for one in found:
+        print(f"  {one['ticket']} {one['from']} -> {one['priority']} ({one['id']})")
+    if not named.get("apply"):
+        print("status: `tools/status.py priorities --apply` writes them into the records")
+        return 0
+    sys.stdout.flush()
+    for one in found:
+        done = subprocess.run([sys.executable, str(ROOT / "tools/task_index.py"), "set", one["ticket"], f"--priority={one['priority']}"])
+        if done.returncode:
+            return done.returncode
+    status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
+    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
+    return 0
+
+
+def reachable(bind: str, port: int) -> bool:
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex((bind, port)) == 0
+
+
+def open_page(named: dict) -> int:
+    import status_page
+    import time
+    port = int(named.get("port", status_page.PORT))
+    url = f"http://{status_page.BIND}:{port}/"
+    if not reachable(status_page.BIND, port):
+        log = store.storage() / "status-page.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "ab") as out:
+            subprocess.Popen([sys.executable, str(ROOT / "tools/status.py"), "page", f"--port={port}"], stdin=subprocess.DEVNULL,
+                             stdout=out, stderr=out, start_new_session=True)
+        for _ in range(40):
+            if reachable(status_page.BIND, port):
+                break
+            time.sleep(0.25)
+        else:
+            print(f"status: the page did not start; see {log}", file=sys.stderr)
+            return 1
+    print(url)
+    if named.get("browser"):
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0
 
 
@@ -413,7 +477,7 @@ def note(named: dict, rest: list[str]) -> int:
     if not text or not topic:
         print(__doc__, file=sys.stderr)
         return 2
-    fields = {**author(), "id": status_messages.ident(), "topic": topic, "text": text, "about": field(named, "about")}
+    fields = {**status_messages.author(), "id": status_messages.ident(), "topic": topic, "text": text, "about": field(named, "about")}
     return 0 if store.append("note", fields, root=ROOT) else 1
 
 
@@ -437,7 +501,7 @@ def ack(named: dict, rest: list[str]) -> int:
     if not ids:
         print("status: nothing to acknowledge")
         return 0
-    return 0 if store.append("ack", {"of": ids}, root=ROOT) else 1
+    return 0 if status_messages.ack(ids, root=ROOT) else 1
 
 
 def session_of_the_hook() -> None:
@@ -501,12 +565,19 @@ def board(named: dict, only_lost: bool = False) -> int:
 
 
 def page(named: dict) -> int:
+    import status_accept
     import status_board
     import status_page
-    from functools import partial
+    import status_priority
+    import status_transcript
+    from bake.shared import paths
 
     rows = int(named.get("rows", 12))
-    collect = partial(status_board.collect, fetch=not named.get("no-fetch"))
+
+    def collect() -> dict:
+        board = status_board.collect(fetch=not named.get("no-fetch"))
+        return {**board, "accept": status_accept.collect(ROOT, board["records"])}
+
     if isinstance(named.get("out"), str):
         data = collect()
         Path(named["out"]).write_text(status_page.page(data, store.now(), rows), encoding="utf-8")
@@ -518,7 +589,14 @@ def page(named: dict) -> int:
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
         return {**board, "machines": [mine, *(m for m in board["machines"] if m["machine"] != mine["machine"])]}
 
-    served = status_page.server(status_page.Source(collect=collect, rows=rows, live=live), bind, port)
+    storage = store.storage()
+    cache = storage / "status-pictures"
+    pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
+    acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
+    transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
+    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+                                prioritize=status_priority.request, transcripts=transcripts)
+    served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
         served.serve_forever()
@@ -553,6 +631,13 @@ def main(argv: list[str]) -> int:
     if command == "inbox":
         store.sync()
         return inbox(store.store_root())
+    if command == "answers":
+        store.sync()
+        return answers(store.store_root())
+    if command == "open":
+        return open_page(named)
+    if command == "priorities":
+        return priorities(named)
     if command == "ack":
         return ack(named, rest)
     if command == "beat":

@@ -20,6 +20,9 @@ extends RefCounted
 ## The key on a spare copy of a scattered or littered item (expand()): the dial's t at which it has thinned out
 ## (PiecePlacer.thinning(); DialRanks.thin() keeps it on its room, DialFollow draws it).
 const DIAL_END: String = "dial_end"
+const HASH_STEPS: float = 16777215.0
+const HASH_INDEX_BITS: int = 24
+const HASH_INDEX_MASK: int = (1 << HASH_INDEX_BITS) - 1
 
 ## How a littered copy may stand: kinds placed on these (the floor's), not on a wall, on water or along a length.
 const STREWN_PLACES: Array[String] = ["edge", "corner", "quadrant", "middle", "approach"]
@@ -86,23 +89,32 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 		var row: Dictionary = {"step": 2.0 * foot * float(PiecePlacer.amount_row(PiecePlacer.LITTERED).get("spread", 1.2)), "height": [1.0, 1.0]}
 		var poses: Array = PiecePlacer.place(PiecePlacer.area_of(Rect2(-half, -half, half * 2.0, half * 2.0)),
 			[PiecePlacer.clear_of(RoomArea.dressing_of(room), Vector2.ZERO)], row, PiecePlacer.amount(PiecePlacer.LITTERED), seed)
-		poses.sort_custom(func(a: Array, b: Array) -> bool: return PiecePlacer.h(a[0], seed + 9) < PiecePlacer.h(b[0], seed + 9))
-		memo[memo_key] = [poses, 0]
+		memo[memo_key] = [hash_order(poses, seed + 9), 0]
 	var held: Array = memo[memo_key]
 	var poses: Array = held[0]
-	var under: Array[Vector3] = []   # a crown wider than PropSlots.CROWN keeps only its trunk clear, as between the trees (find_slot())
+	var under: Array[Vector3] = []
 	for circle: Vector3 in taken:
 		under.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE) if circle.z > PropSlots.CROWN else circle)
 	while int(held[1]) < poses.size():
 		var pose: Array = poses[int(held[1])]
 		held[1] = int(held[1]) + 1
 		var p: Vector2 = pose[0]
-		# `spec` is the copy's own: MapProps.build() scaled its footprint by the copy's scale, its strewn size in it (FIX.600: a second
-		# footprint_scale here shrank a copy to strewn² of its kind while its model stood at strewn, into 101155's stairwell).
 		var slot: Dictionary = {"position": Vector3(p.x, 0.0, p.y), "yaw": float(pose[1]), "side": -1}
 		if PropSlots.usable(room, slot, spec, under):
 			return slot
 	return {}
+
+static func hash_order(poses: Array, salt: int) -> Array:
+	var ranks := PackedInt64Array()
+	ranks.resize(poses.size())
+	for index: int in range(poses.size()):
+		ranks[index] = (roundi(PiecePlacer.h((poses[index] as Array)[0], salt) * HASH_STEPS) << HASH_INDEX_BITS) | index
+	ranks.sort()
+	var ordered: Array = []
+	ordered.resize(poses.size())
+	for place: int in range(ranks.size()):
+		ordered[place] = poses[ranks[place] & HASH_INDEX_MASK]
+	return ordered
 
 ## Room for `item` where its kind's own places (PropSlots.find_slot() over `firm`, what stands but the terrain's scatter) have none:
 ## a counted item whose words state its count, or a counted copy, then stands anywhere on the floor outside the clear places

@@ -1,15 +1,13 @@
 ---
 id: "FEAT.558"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "7ff9459868f2 2026-12-08"
 asked_user: "2026-12-08 7ff9459868f2 e3d724cb79c0866d the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
-branch: "claude/feat-release-notes-ec44a5"
 ---
 
 # FEAT.558 — Release notes (What's new) shown by the launcher while it updates

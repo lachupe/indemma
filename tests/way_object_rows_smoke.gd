@@ -6,7 +6,6 @@ extends "res://tests/test_support.gd"
 const SAMPLE: int = 200
 
 class FakeDoors extends Node:
-	signal changed
 	func key_of(_catalogue: MapCatalogue, id: String) -> String:
 		return id
 	func is_open(_key: String, _direction: String) -> bool:

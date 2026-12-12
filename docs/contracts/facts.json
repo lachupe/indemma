@@ -9236,7 +9236,7 @@
   },
   {
    "id": "status.event",
-   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author and the parent of each answer or reply",
+   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner; the user's priority requests from the status page (`priority`: the ticket, the asked and the record's priority, the owner)",
    "stage": "status board",
    "owner": "tools/status_store.py:append",
    "record": "<state store>/events/<machine>/<day>.jsonl",
@@ -9247,7 +9247,9 @@
     "tools/status_messages.py:unread",
     "tools/status_messages.py:unanswered",
     "tools/status.py:comms",
-    "tools/status_page.py:page"
+    "tools/status_page.py:page",
+    "tools/status_accept.py:state",
+    "tools/status_priority.py:pending"
    ],
    "mirrors": [],
    "forbid": [],
@@ -9255,9 +9257,53 @@
     "tests/test_status_store.py",
     "tests/test_status_board.py",
     "tests/test_status_messages.py",
-    "tests/test_status_page.py"
+    "tests/test_status_page.py",
+    "tests/test_status_accept.py",
+    "tests/test_status_priority.py"
    ],
    "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.priority",
+   "sees": "a ticket's priority (P0-P3): the order the backlog lists, a session's backlog on the status board and the pick order of a worker follow; the status page's P0-P3 control asks for a change, shown pending until the record carries it",
+   "stage": "status board",
+   "owner": "tools/task_index.py:set_priority",
+   "record": "docs/tasks/backlog/<kind>/<ID>.md frontmatter `priority`",
+   "readers": [
+    "tools/task_index.py:load",
+    "tools/status_board.py:records_at",
+    "tools/status_board.py:ranked",
+    "tools/status_priority.py:pending",
+    "tools/status.py:priorities"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_priority.py"
+   ],
+   "drawn_check": "tests/test_status_priority.py (a click is one event to the owner, pending until the record moves; priorities --apply writes the record through task_index and nothing is left pending)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.rooms",
+   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
+   "stage": "status board",
+   "owner": "tools/verify_tickets.py:rooms_of",
+   "record": "",
+   "readers": [
+    "tools/verify_tickets.py",
+    "tools/status_board.py:records_at"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_verify_tickets.py",
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py (a ticket naming a room shows a #goto chip for it in every list the ticket appears in)",
    "ticket": "FEAT.583",
    "state": "settled"
   },
