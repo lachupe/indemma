@@ -740,7 +740,10 @@
    },
    "rows": {
     "way_export": {
-     "code": "way_export"
+     "code": "way_export",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "way_land": {
      "code": "way_land",
@@ -815,7 +818,8 @@
      ],
      "data": [
       "data/cave_shell_waves.json",
-      "data/cave_shell_pilot.json"
+      "data/cave_shell_pilot.json",
+      "data/props/way_shapes.json"
      ]
     }
    }
