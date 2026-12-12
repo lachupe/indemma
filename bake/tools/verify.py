@@ -2,7 +2,7 @@
 It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the check's code (manifest.TOOL_CODE "verify") and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges FILE]
+    python3 -m bake.tools.verify DIR [--ledges]
 
 Exit 0 when every check holds, 1 when one fails."""
 from __future__ import annotations
@@ -31,15 +31,25 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
-def planned_courses():
+def planned_courses(store=None):
     from bake.shared import paths
     from bake.shared.store import Store
     from bake.ways import ledge_courses, way_pieces
-    store = Store(paths.bake_store(), create=False)
-    try:
+    if store is not None:
         return ledge_courses.planned(way_pieces.ledges(store.reader()))
+    held = Store(paths.bake_store(), create=False)
+    try:
+        return ledge_courses.planned(way_pieces.ledges(held.reader()))
     finally:
-        store.close()
+        held.close()
+
+
+def ledges_code(ledges, pieces):
+    if not ledges or pieces is None:
+        return ""
+    from bake.ways import way_pieces
+    seq = pieces.d.store.reader().seqs([way_pieces.LEDGE])[way_pieces.LEDGE]
+    return "ledges:%d" % seq
 
 
 def ledge_faults(entry, shipped, planned_in_file=None):
@@ -400,7 +410,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
         if os.path.exists(os.path.join(folder, "ledges.json")):
             with open(os.path.join(folder, "ledges.json")) as handle:
                 shipped = len(json.load(handle).get("ledges", []))
-        in_file = len(planned_courses()) if ledges else None
+        in_file = len(planned_courses(pieces.d.store if pieces is not None else None)) if ledges else None
         bad = ledge_faults(world.get("ledges"), shipped, in_file)
         entry = world.get("ledges") or {}
         expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
@@ -420,11 +430,10 @@ def _verify_fine(folder, ledges, pieces, exported=False):
 
     if pieces is not None:
         pieces.folder = os.path.abspath(folder)
-        pieces.args(ledges=ledges)
     run("fine_file", fine_file)
     run("doors", doors)
     run("surface_floors", surface_floors)
-    run("ledges_parity", ledges_parity)
+    run("ledges_parity", ledges_parity, ledges_code(ledges, pieces))
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
     from bake.land.land_pieces import StepPieces
     from bake.water.water_verdict import WindowSheets

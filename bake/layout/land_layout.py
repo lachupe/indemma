@@ -28,10 +28,12 @@ class Land:
             self._held[name] = make()
         return self._held[name]
 
-    def _json(self, name, fallback):
+    def _json(self, name, fallback=None):
         from bake.shared import paths
         path = os.path.join(self.folder, name)
-        return paths.read_json(path) if os.path.exists(path) else fallback
+        if fallback is not None and not os.path.exists(path):
+            return fallback
+        return paths.read_json(path)
 
     @property
     def world(self):
@@ -53,15 +55,15 @@ class Land:
 
     @property
     def plates(self):
-        return self._once("plates", lambda: self._json("surface.json", {}).get("plates") or {})
+        return self._once("plates", lambda: self._json("surface.json").get("plates") or {})
 
     @property
     def fixed(self):
-        return self._once("fixed", lambda: self._json("heights.json", {}).get("fixed") or {})
+        return self._once("fixed", lambda: self._json("heights.json").get("fixed") or {})
 
     @property
     def water_rooms(self):
-        return self._once("water", lambda: {str(k): int(v) for k, v in (self._json("water.json", {}).get("rooms") or {}).items()})
+        return self._once("water", lambda: {str(k): int(v) for k, v in (self._json("water.json").get("rooms") or {}).items()})
 
     @property
     def ledges(self):
@@ -80,7 +82,7 @@ class Land:
     @property
     def water_levels(self):
         def levels():
-            reaches = self._json("water.json", {}).get("reaches") or []
+            reaches = self._json("water.json").get("reaches") or []
             held = [NAN] * (len(reaches) + 1)
             for reach in reaches:
                 index = int(reach.get("id", 0))
@@ -102,6 +104,9 @@ class SampledLand(Land):
     def __init__(self, folder, cells=None):
         Land.__init__(self, folder)
         self.cells = cells or {}
+
+    def _json(self, name, fallback=None):
+        return Land._json(self, name, {} if fallback is None else fallback)
 
     def _cell(self, x, y):
         west, _east, _south, north = self.cells["box"]

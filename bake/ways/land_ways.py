@@ -52,7 +52,7 @@ def ways_of(tx, map_folder, land, project=None, stage=baked_layout.LAND):
     from bake.room_rules.room_facts.catalogue import Catalogue
     world = world_of(tx, Catalogue.read(map_folder), project)
     stairs = os.path.join(land, "front_stairs.json")
-    front = paths.read_json(stairs).get("rooms") or {} if os.path.exists(stairs) else {}
+    front = paths.read_json(stairs).get("rooms") or {}
     return ways_on(tx, world, land_layout.Land(land), front, stage)
 
 

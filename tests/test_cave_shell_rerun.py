@@ -57,22 +57,28 @@ class Rerun(unittest.TestCase):
             os.makedirs(out)
             edges = os.path.join(out, "edges.json.gz")
             shutil.copyfile(EDGES, edges)
-            given = os.path.join(d, "ways_given.json.gz")
-            shutil.copyfile(GIVEN, given)
+            from bake.shared.store import Store
+            from bake.ways import shell_pieces, way_pieces, way_records
             pieces = os.path.join(d, "pieces.sqlite")
+            given = way_records.read(GIVEN)
+            seed = Store(pieces)
+            try:
+                with seed.tx() as tx:
+                    way_pieces.put(tx, given["ends"], way_records.sides(given), {})
+                    tx.set_step(way_pieces.BY, "ran")
+            finally:
+                seed.close()
             frames = os.path.join(d, "frames.json")
             with open(frames, "w") as handle:
                 json.dump([SMALL, SEATED], handle)
             runs = []
             for _ in range(2):
                 done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", edges,
-                                       "--ways", given, "--ways-store", pieces, "--jobs", "2"], cwd=ROOT, check=True, capture_output=True, text=True,
+                                       "--ways-store", pieces, "--jobs", "2"], cwd=ROOT, check=True, capture_output=True, text=True,
                                       env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONHASHSEED="0",
                                                MUME_CACHE=os.path.join(d, "cache")))
                 counts = re.search(r"(\d+) tasks read back from the store, (\d+) baked", done.stdout)
                 files = [open(os.path.join(out, name), "rb").read() for name in ("cave_shell.bin", "play_zones_cave.json")]
-                from bake.shared.store import Store
-                from bake.ways import shell_pieces
                 store = Store(pieces)
                 tx = store.reader()
                 files.append({kind: tx.all_bytes(kind) for kind in shell_pieces.KINDS})

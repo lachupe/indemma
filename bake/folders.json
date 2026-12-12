@@ -739,21 +739,38 @@
    },
    "rows": {
     "way_export": {
-     "code": "way_export",
-     "data": [
-      "data/props/way_shapes.json"
-     ]
+     "code": "way_export"
     },
     "way_land": {
      "code": "way_land",
      "data": [
-      "data/props/way_shapes.json"
+      "data/vocab/room_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/rule_settings.json",
+      "data/props/rules.json",
+      "data/world/map_lineage.json",
+      "data/props/ways.json",
+      "data/props/imported_pieces.json",
+      "data/props/wall_kits.json",
+      "data/model_doors.json",
+      "data/props/way_shapes.json",
+      "tests/way_plate_ratchet.json"
      ]
     },
     "way_seat": {
      "code": "way_seat",
      "data": [
-      "data/props/way_shapes.json"
+      "data/vocab/room_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/rule_settings.json",
+      "data/props/rules.json",
+      "data/world/map_lineage.json",
+      "data/props/ways.json",
+      "data/props/imported_pieces.json",
+      "data/props/wall_kits.json",
+      "data/model_doors.json",
+      "data/props/way_shapes.json",
+      "tests/way_plate_ratchet.json"
      ]
     }
    }
@@ -796,7 +813,8 @@
       "bake.cave_shell.shell_members"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/cave_shell_waves.json",
+      "data/cave_shell_pilot.json"
      ]
     }
    }
