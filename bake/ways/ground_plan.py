@@ -1,0 +1,111 @@
+"""The plan of a ground way between two rooms (GroundWays.plan, drawer, leads; SideWays.mark, side_joined, mapped_door): its two
+ends (a laid model's, a deck's beside flight or ladder, or the rooms' edges moved aside), the way between them, the arrow a side
+exit or a shared reach of water leaves instead, its look and which room draws it."""
+from __future__ import annotations
+
+import math
+
+from bake.ways import deck_ends, ground_between, ground_ends, ground_look
+from bake.ways import vec32 as v
+from bake.ways.ground_faces import SAMPLE
+from bake.ways.ground_reach import applies, side_toward
+
+SIDES = ("west", "north", "east", "south")
+
+
+def leads(w, start, to):
+    return any(to in w.catalogue.targets(start, direction) for direction in ("up", "down"))
+
+
+def drawer(w, low, high):
+    return low if leads(w, low, high) or not leads(w, high, low) else high
+
+
+def side_joined(w, laid, a, b):
+    return any(there in w.catalogue.targets(here, SIDES[side_toward(laid, here, there)]) for here, there in ((a, b), (b, a)))
+
+
+def mapped_door(w, a, b):
+    for here, there in ((a, b), (b, a)):
+        for direction in ("up", "down"):
+            entry = (w.catalogue.rooms[here].get("exits") or {}).get(direction) or {}
+            if there in (entry.get("outgoing") or ()) and ("DOOR" in (entry.get("flags") or ()) or str(entry.get("door_name", ""))):
+                return True
+    return False
+
+
+def mark(way, w, laid, lo, hi, hand):
+    if not hand and not mapped_door(w, lo, hi) and side_joined(w, laid, lo, hi):
+        way["piece"] = "arrow"
+        way["chosen_by"] = "side"
+
+
+def _model_way(w, laid, lo, hi, a, b, hand, model):
+    ends = ground_ends.model_ends(laid, lo, hi, a, b)
+    way = ground_between.between(laid, ends[0], ends[1], ground_ends.on_land(laid, lo, hi), hand, False, True)
+    way["model"] = model
+    way["lo"] = lo
+    way["hi"] = hi
+    lower = ends[0][1] <= ends[1][1]
+    way["builder"] = drawer(w, lo if lower else hi, hi if lower else lo)
+    return way
+
+
+def _decked(laid, lo, hi):
+    return not math.isnan(deck_ends.deck_drop(laid, lo, hi, "up")) or not math.isnan(deck_ends.deck_drop(laid, lo, hi, "down"))
+
+
+def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_aside=0.0, deck="", deck_edge=0.0):
+    w, laid = ways.w, ways.laid
+    if not applies(laid, rid, far, bool(model)):
+        return {}
+    lo, hi = (rid, far) if rid < far else (far, rid)
+    a = ground_ends.end_of(laid, lo, hi)
+    b = ground_ends.end_of(laid, hi, lo)
+    if model:
+        return _model_way(w, laid, lo, hi, a, b, hand, model)
+    ladder = {}
+    if v.intersects(ground_ends.rect(laid, lo), ground_ends.rect(laid, hi)) and (laid.is_fixed(lo) or laid.is_fixed(hi)):
+        deck_id = lo if laid.is_fixed(lo) else hi
+        under = hi if deck_id == lo else lo
+        edge = v.v3(*laid.edge_point(deck_id, side_toward(laid, deck_id, under), under))
+        foot = v.with_y(edge, laid.at(edge[0], edge[2]) if laid.land_holds(under) else laid.stand_height(under))
+        if beside >= 0 and deck == "ladder":
+            ladder = deck_ends.deck_ladder(laid, w, deck_id, under, beside, deck_edge)
+            if not ladder:
+                deck = "flight"
+            else:
+                edge, foot = ladder["head"], ladder["foot"]
+        if beside >= 0 and deck != "ladder":
+            edge, foot = deck_ends.beside_ends(laid, deck_id, under, beside)
+            hand = "stairs"
+        a, b = (edge, foot) if deck_id == lo else (foot, edge)
+    else:
+        aside = ground_ends.aside_of(laid, lo, hi, fall_aside)
+        if aside != (0.0, 0.0, 0.0):
+            a = ground_ends.shifted_end(laid, lo, a, aside)
+            b = ground_ends.shifted_end(laid, hi, b, aside)
+    key = "|".join(sorted((lo, hi)))
+    decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
+    result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,
+                                    laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
+                                    ground_ends.wide_enough(laid, lo, hi), key)
+    if beside >= 0:
+        result["beside"] = beside
+    if ladder:
+        result["deck_ladder"] = ladder
+    elif beside >= 0:
+        result["deck_flight"] = True
+    if not result["land"] and not hand and result["piece"] == "arrow" and float(result["run"]) >= SAMPLE:
+        return {}
+    if not hand and laid.reach_of(lo) > 0 and laid.reach_of(lo) == laid.reach_of(hi):
+        result["piece"] = "arrow"
+        result["chosen_by"] = "water"
+    mark(result, w, laid, lo, hi, hand)
+    result["lo"] = lo
+    result["hi"] = hi
+    ground_look.look_of(result, hand, text, key)
+    result["builder"] = drawer(w, lo if a[1] <= b[1] else hi, hi if a[1] <= b[1] else lo)
+    if "stages" in result:
+        result["stages"] = ground_between.land_stages(laid, result, max(laid.stand_height(lo), laid.stand_height(hi)))
+    return result

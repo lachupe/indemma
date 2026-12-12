@@ -134,7 +134,7 @@ def step_sums(tag, python=True):
     sums = manifest.python_file_sums(*entries, stop=tuple(m for m in manifest.STOP if m not in entries)) if entries and python else {}
     if godot:
         sums.update(manifest.godot_sums(godot))
-    for rel in code.files:
+    for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data):
         full = os.path.join(manifest.PROJECT, rel)
         sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
     if code.all_code and python:

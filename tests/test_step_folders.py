@@ -109,6 +109,103 @@ class Declared(unittest.TestCase):
                     problems.append(tag)
         self.assertEqual(problems, [])
 
+    def test_step_sums_hashes_row_data_files_for_ways_and_shell_members(self):
+        self.assertIn("data/cave_shell_waves.json", step_folders.step_sums("6c", python=False))
+        self.assertIn("data/cave_shell_pilot.json", step_folders.step_sums("6c", python=False))
+        for tag in ("6w", "8s"):
+            sums = step_folders.step_sums(tag, python=False)
+            self.assertIn("data/props/ways.json", sums, tag)
+            self.assertIn("tests/way_plate_ratchet.json", sums, tag)
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in ("data/cave_shell_waves.json", "data/cave_shell_pilot.json"):
+                full = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, "w") as handle:
+                    handle.write("v1\n")
+            with mock.patch.object(manifest, "PROJECT", tmp):
+                first = step_folders.step_sums("6c", python=False)
+                with open(os.path.join(tmp, "data/cave_shell_waves.json"), "w") as handle:
+                    handle.write("v2\n")
+                second = step_folders.step_sums("6c", python=False)
+            self.assertNotEqual(first["data/cave_shell_waves.json"], second["data/cave_shell_waves.json"])
+
+    def test_ways_steps_run_check_and_forget_against_real_recipe_declarations(self):
+        from bake.shared import store as piece_store
+        with tempfile.TemporaryDirectory() as tmp:
+            work = os.path.join(tmp, "work")
+            store_file = os.path.join(tmp, "store", "pieces.sqlite")
+            os.makedirs(work)
+            def seed(tag, seq):
+                out = os.path.join(work, tag, "out")
+                os.makedirs(out)
+                for name in step_folders.file_writes(tag):
+                    path = os.path.join(out, name)
+                    if name == "runs":
+                        os.makedirs(path)
+                    else:
+                        with open(path, "w") as handle:
+                            handle.write(name + "\n")
+                with open(os.path.join(work, tag, step_folders.DONE), "w") as handle:
+                    json.dump({"key": "k-" + tag, "seq": seq, "transformers": []}, handle)
+
+            for tag in ("2p", "3l", "3r", "5", "6e"):
+                seed(tag, 0)
+            writer = os.path.join(tmp, "stub_put.py")
+            with open(writer, "w") as handle:
+                handle.write(
+                    "import os, sys\n"
+                    "from bake.shared import paths, store\n"
+                    "held = store.Store(paths.bake_store())\n"
+                    "try:\n"
+                    "    with held.tx() as tx:\n"
+                    "        for kind in sys.argv[2].split(','):\n"
+                    "            if kind:\n"
+                    "                tx.put(kind, 'k', 1, sys.argv[1])\n"
+                    "        tx.set_step('t-' + sys.argv[1], 'code')\n"
+                    "finally:\n"
+                    "    held.close()\n"
+                    "for name in sys.argv[3].split(','):\n"
+                    "    if name:\n"
+                    "        with open(os.path.join(sys.argv[4], name), 'w') as out:\n"
+                    "            out.write('ok')\n"
+                )
+            env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
+            env["MUME_BAKE_STORE"] = store_file
+            env["PYTHONPATH"] = os.path.abspath(ROOT)
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
+                    mock.patch.object(step_folders, "_sources", return_value="src-1"), \
+                    mock.patch.object(step_folders, "uses_godot", return_value=False):
+                for tag in ("6c", "6w", "8s", "8w"):
+                    if tag == "8s":
+                        held = piece_store.Store(store_file, create=False)
+                        try:
+                            seed("7", held.reader().seq_now())
+                        finally:
+                            held.close()
+                    code_obj = recipe.RELEASE_STEPS[tag]
+                    kinds = ",".join(step_folders.kind_writes(tag))
+                    files = ",".join(step_folders.file_writes(tag))
+                    out_dir = os.path.join(work, tag, "out")
+                    with mock.patch.object(recipe, "RELEASE_STEPS", dict(recipe.RELEASE_STEPS, **{tag: code_obj._replace(entry="")})):
+                        rc = step_folders.run(tag, work, [sys.executable, writer, tag, kinds, files, out_dir])
+                    with open(os.path.join(work, tag, step_folders.LOG)) as log_handle:
+                        self.assertEqual(rc, 0, log_handle.read())
+                    self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
+                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("rooms.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertIn("rooms.var", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
+                removed = step_folders.forget(work, "6w")
+                self.assertEqual(removed, ["6w", "7", "8s", "8w"])
+                self.assertTrue(os.path.isfile(os.path.join(work, "6c", step_folders.DONE)))
+                held = piece_store.Store(store_file, create=False)
+                self.addCleanup(held.close)
+                self.assertEqual(held.reader().keys("shell_room"), ["k"])
+                self.assertEqual(held.reader().step("t-6c")["code"], "code")
+            subprocess.run(["chmod", "-R", "u+w", tmp], check=False)
+
 
 class MapStamps(unittest.TestCase):
     """The knowledge layer's map-bound files (the Pandora match, the terrain facts, the relief reading's stamp) are steps of the bake made from
@@ -747,36 +844,45 @@ class FarTilesReach(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
-class TwinsComeWithTheirJson(unittest.TestCase):
-    def test_a_twinned_file_in_a_steps_writes_has_its_twin_in_the_same_writes(self):
-        from bake.shared import godot_variant
-        missing = []
-        for tag, code in recipe.RELEASE_STEPS.items():
-            names = [entry for entry in code.writes if isinstance(entry, str)]
-            for name in names:
-                if name in godot_variant.TWINNED and godot_variant.twin_name(name) not in names:
-                    missing.append("%s writes %s without %s" % (tag, name, godot_variant.twin_name(name)))
-        self.assertEqual(sorted(missing), sorted(self.OWNED_ELSEWHERE))
-
-    OWNED_ELSEWHERE = ("6w writes ledges.json without ledges.var", "6w writes ways.json.gz without ways.var")
-
-
 class GodotReadsTheFilesItNeeds(unittest.TestCase):
     TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
 
-    def test_6e_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
-        for tag in ("6e", "8"):
+    def test_6e_6w_8s_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+        for tag in ("6e", "6w", "8s", "8"):
             linked = step_folders.links(tag)
             for name, producer in self.TWINS.items():
                 self.assertEqual(linked.get(name), producer, "%s: %s" % (tag, name))
 
-    def test_8_takes_its_ways_and_their_twin_from_8r_not_7(self):
+    def test_8_takes_its_ways_and_their_twin_from_8w_not_7(self):
         linked = step_folders.links("8")
-        self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8r", "8r"))
+        self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8w", "8w"))
 
-    def test_6e_links_no_runs_folder_and_names_its_land_files(self):
-        self.assertNotIn("runs", step_folders.links("6e"))
-        self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS["6e"].reads)
+    def test_6e_and_6w_link_no_runs_folder_and_name_their_land_files(self):
+        for tag in ("6e", "6w"):
+            self.assertNotIn("runs", step_folders.links(tag), tag)
+            self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS[tag].reads, tag)
+
+    def test_every_twinned_json_step_declares_its_var_twin_in_its_own_writes(self):
+        from bake.shared import godot_variant
+        missing = []
+        for tag, code in recipe.RELEASE_STEPS.items():
+            written = set(step_folders.file_writes(tag))
+            for name in written:
+                if name in godot_variant.TWINNED and godot_variant.twin_name(name) not in written:
+                    missing.append((tag, name))
+        self.assertEqual(missing, [])
+
+    def test_ways_steps_declare_sources_and_external_data_files(self):
+        for tag in ("6c", "6w", "8s"):
+            code = recipe.RELEASE_STEPS[tag]
+            self.assertTrue(code.sources, tag)
+            self.assertTrue(code.data, tag)
+        self.assertIn("data/cave_shell_waves.json", recipe.RELEASE_STEPS["6c"].data)
+        self.assertIn("data/cave_shell_pilot.json", recipe.RELEASE_STEPS["6c"].data)
+        for tag in ("6w", "8s"):
+            self.assertIn("data/props/ways.json", recipe.RELEASE_STEPS[tag].data, tag)
+            self.assertIn("data/overlays/space_ids.json", recipe.RELEASE_STEPS[tag].data, tag)
+            self.assertIn("tests/way_plate_ratchet.json", recipe.RELEASE_STEPS[tag].data, tag)
 
 
 class Glob(unittest.TestCase):
@@ -819,9 +925,7 @@ def python_modules():
     return sorted(found)
 
 
-ALLOWLIST = {
-    "bake/cave_shell/step.py:418": "step 6c falls back to the last release's edges when --edges is absent",
-}
+ALLOWLIST = {}
 
 
 class NoGuessedReleasePaths(unittest.TestCase):

@@ -1013,7 +1013,6 @@ def wanted_rooms(table):
             if row_field(r, "opens")}
 
 
-SHELL_ROOMS = "shell_rooms.json"
 NO_SHELL = {"rooms": frozenset(), "frames": frozenset()}
 
 
@@ -1022,18 +1021,8 @@ def shell_of_record(record):
     return {"rooms": frozenset(str(rid) for rid in record["rooms"]), "frames": frozenset(str(fid) for fid in record["frames"])}
 
 
-def shell_of(folder):
-    """The cave shell's record of the bake's world folder `folder` (shell_rooms.json, written at the release's step 6c and handed to the world
-    bake: world_bake --shell-rooms)."""
-    path = os.path.join(folder, SHELL_ROOMS)
-    if not os.path.exists(path):
-        raise FileNotFoundError("frame land: %s holds no %s (python3 -m bake.cave_shell.shell_members --edges=EDGES --out=FILE; world_bake --shell-rooms)" % (folder, SHELL_ROOMS))
-    with open(path, encoding="utf-8") as handle:
-        return shell_of_record(json.load(handle))
-
-
 def shelled(fid, rows, shell):
-    """The rooms of frame `fid` the cave shell draws: a frame of the shell's waves, each room the shell's record names (`shell`, shell_of())."""
+    """The rooms of frame `fid` the cave shell draws: a frame of the shell's waves, each room the shell's record names (`shell`, shell_of_record())."""
     if fid not in shell["frames"]:
         return set()
     return {rid for rid in rows if str(rid) in shell["rooms"]}
@@ -1044,7 +1033,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
     (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_pieces.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
-    here when None. `shell`: the cave shell's record (shell_of()), none when no frame has a shell."""
+    here when None. `shell`: the cave shell's record (shell_of_record()), none when no frame has a shell."""
     out = {}
     ends = sea_ends(table)
     shell = shell or NO_SHELL
@@ -1145,7 +1134,7 @@ def decode(data, shells=None):
     return head, lands
 
 
-def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None, memo=None):
+def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None, memo=None, shell=None):
     """The side pass's call (side_frames.lay(), before the frames' sides): every frame's Land on the map's `facts`, the world water's kinds read
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
     facts = with_decks(facts, folder)
@@ -1153,7 +1142,7 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
     from bake.side_plan import side_hand
     from bake.shared import hand_layer_files
     shells, ways = {}, ways_out(table)
-    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways, shell_of(folder) if folder else None)
+    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways, shell_of_record(shell) if shell is not None else None)
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
             handle.write(encode(lands, shells, ways))
