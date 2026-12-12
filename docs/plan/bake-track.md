@@ -67,30 +67,30 @@ Godot steps and taking the files out from between the steps.
 | Tag | Step | Engine | Run | P | D | R | E | X | I | F | Work that closes it | State |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | begin | ingest | Python | — | + | + | + | + | + | + | + | — | holds |
-| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | ways and layout port (the found derive) | open; outside the folder rule |
-| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | pieces instead of the committed JSON | open; outside the folder rule |
+| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | ways and layout port (the found derive); onto the folder rule (FEAT.605) | open; outside the folder rule |
+| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | pieces instead of the committed JSON (FEAT.605) | open; outside the folder rule |
 | 1m | Pandora match | Python | 5 s | + | - | + | - | - | + | + | a piece, not pandora_match.json | open |
-| 1t | terrain facts | Godot | 96 s | - | - | + | - | - | + | + | port to Python; facts as pieces | open |
+| 1t | terrain facts | Godot | 96 s | - | - | + | - | - | + | + | port to Python; facts as pieces (FEAT.598) | open |
 | 1r | relief | Python | 3 s | + | - | + | - | - | + | + | a piece, not relief.json | open |
 | 2 | reading facts | Python | 14 s | + | ~ | + | + | - | + | + | stages read `fact` pieces, not `reading_facts.json` | open |
 | 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | stages read `people` pieces, not `people.json` | open |
-| 3l | rooms layout | Godot | 94 s | - | ~ | + | + | - | + | + | layout port to Python | open |
-| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | stages read `edge` pieces; the cold run in parallel (one process today) | open |
+| 3l | rooms layout | Godot | 94 s | - | ~ | + | + | - | + | + | layout port to Python (FEAT.599) | open |
+| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | stages read `edge` pieces (FEAT.517); the cold run in parallel (PERF.110) | open |
 | 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | stages read `room_fact` pieces | open |
-| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | port to Python | open |
+| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | port to Python (FEAT.600) | open |
 | 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | file caches into the store; stage split into steps | open |
-| 6e | edges on the land | Godot | 93 s | ~ | ~ | + | + | - | + | + | reads land pieces, not stage 1's files; Godot part ported | open |
+| 6e | edges on the land | Godot | 93 s | ~ | ~ | + | + | - | + | + | reads land pieces, not stage 1's files (FEAT.517); Godot part ported (FEAT.601) | open |
 | 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | — | holds |
-| 6w | ledges and way ends | Godot | 228 s | ~ | + | + | + | + | + | + | its layout run ported to Python | partly |
-| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | file caches into the store; stage split (waits for the user) | open |
-| 8s | ways seated | Godot | 201 s | ~ | + | + | + | + | + | + | its layout run ported to Python | partly |
+| 6w | ledges and way ends | Godot | 228 s | ~ | + | + | + | + | + | + | its layout run ported to Python (FEAT.599) | partly |
+| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | file caches into the store (FEAT.517); stage split (FEAT.604, waits for the user) | open |
+| 8s | ways seated | Godot | 201 s | ~ | + | + | + | + | + | + | its layout run ported to Python (FEAT.599) | partly |
 | 8w | way records | Python | 6 s | + | + | + | ~ | + | + | + | — | holds |
-| 8 | found land, layout into the store | Godot | 102 s | - | ~ | + | ~ | + | + | + | layout port to Python | open |
+| 8 | found land, layout into the store | Godot | 102 s | - | ~ | + | ~ | + | + | + | layout port to Python (FEAT.599) | open |
 | 8o | ground owners | Python | 5 s | + | - | + | - | - | + | + | pieces, binary export | open |
 | 8i | land's inputs | Python | 10 s | + | + | + | + | + | + | + | — | holds |
 | 8x | layout export | Python | 8 s | + | + | + | ~ | + | + | + | — | holds |
-| 8f | far levels (Godot draws dirty tiles) | Godot | 368 s | ~ | + | + | + | + | + | + | drawing out of Godot | holds but Godot |
-| 8t | room tiles | Godot shards | 177 s | - | + | + | + | + | + | + | port the producer to Python | partly |
+| 8f | far levels (Godot draws dirty tiles) | Godot | 368 s | ~ | + | + | + | + | + | + | drawing out of Godot (FEAT.602) | holds but Godot |
+| 8t | room tiles | Godot shards | 177 s | - | + | + | + | + | + | + | port the producer to Python (FEAT.603) | partly |
 | 8tp | room tiles packed | Python | 38 s | + | + | + | + | + | + | + | — | holds |
 | 8te | room tiles export | Python | 1 s | + | + | + | + | + | + | + | — | holds |
 | 9 | manifest and binary twins | Python | 7 s | + | ~ | + | - | - | + | + | exporters from pieces, not twins of JSON | open |
@@ -98,7 +98,7 @@ Godot steps and taking the files out from between the steps.
 
 Done: the folder rule for all 26 release steps (F); ways and room tiles on the store (6w, 8s, 8w, 8t, 8tp, 8te). Open: 9 Godot steps to
 replace (1t, 3l, 4, 6e, 6w, 8s, 8, 8f, 8t: 23.7 of the 65 minutes); 21 steps still hand files to later steps (D); per-edit for the
-rest (E); step 7 split; steps 1 and 1s into the rule.
+rest (E); step 7 split; steps 1 and 1s into the rule; props as a step (FEAT.606).
 
 ### Work, in order
 
