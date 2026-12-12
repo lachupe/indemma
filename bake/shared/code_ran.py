@@ -668,7 +668,11 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
             continue
         bound = bindings.get(name)
         if bound is None:
+            made = getattr(module, name, _MISSING) if called and at_import and not attrs else _MISSING
+            if _is_code(made):
+                booted.update(_codes_of(made))
             continue
+        origin = None
         if bound[0] == "module":
             owner = value = sys.modules.get(bound[1])
             if owner is None:
@@ -680,9 +684,11 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
                 value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
             if value is _MISSING:
                 continue
+            origin = (owner, bound[2])
         for attr in attrs:
             if isinstance(value, types.ModuleType):
                 owner = value
+                origin = (owner, attr)
             elif isinstance(value, type):
                 owner = sys.modules.get(value.__module__, owner)
             else:
@@ -691,15 +697,33 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
         if value is _MISSING or isinstance(value, types.ModuleType):
             continue
         if _is_code(value):
-            if not at_import:
+            if not at_import and not isinstance(value, type):
                 continue
             owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
-            if called:
+            if called and at_import:
                 booted.update(_codes_of(value))
+        elif origin is not None:
+            owners.update(_re_exported(*origin, modules, set()))
         target = getattr(owner, "__file__", None)
         if target:
             owners.add(_real(target))
     return owners, booted
+
+
+def _re_exported(module, name, modules, seen):
+    """The files of the modules `module` imports `name` from, and those they import it from in turn: a value read as `module.name` is made where
+    the chain of `from X import name` ends, not only in `module`."""
+    path = getattr(module, "__file__", None)
+    if not path or (path, name) in seen or not str(path).endswith(".py"):
+        return set()
+    seen.add((path, name))
+    bound = _parsed(_real(path), module)[0].get(name)
+    if bound is None or bound[0] != "from":
+        return set()
+    source = sys.modules.get(bound[1])
+    if source is None or not getattr(source, "__file__", None):
+        return set()
+    return {_real(source.__file__)} | _re_exported(source, bound[2], modules, seen)
 
 
 def _codes_of(value):

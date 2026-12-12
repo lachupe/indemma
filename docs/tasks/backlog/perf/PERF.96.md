@@ -41,9 +41,9 @@ Evidence: `<storage>/bake-model/switch/perf91/FABLE-REVIEW-FINAL.md` S5.
 
 ## Handoff / resume
 
-Updated: 2026-12-10 (filed)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: write the three fixture tests, then extend imported_owners()
+Updated: 2026-12-12
+Commit: perf/96-code-ran-imports
+Implemented: three fixture tests in tests/test_code_ran.py (red first), imported_owners() holds a class read at run time, follows re-exports (_re_exported()) and a same-module function a booted function calls
+Validation: tests.test_code_ran tests.test_code_one_rule green
+Next action: coordinator lands it
 Blockers / unverified: none
