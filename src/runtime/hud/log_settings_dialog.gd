@@ -1,62 +1,31 @@
 class_name LogSettingsDialog
 extends PanelContainer
 
-# The Log & Transcript settings (FEAT.57; CONTEXT.md "Log & Transcript settings"): every setting of the Log and the
-# Transcript. Since FEAT.59 the Settings window's Log and Transcript tab (embed()), which the gear at the far left of
-# the prompt line opens (ConsolePanel.settings_requested).
-# Three sections: Both (text size, the ground's opacity in the Log and in the reader, the scrollback's length,
-# timestamps, the split's share), Log (automatic commands, all and each source's; the player's own commands echoed;
-# the Gags, labelled ones each a switch (they are `#gag` actions, FEAT.368: `#gag` lists them all); the Highlight groups
-# with their rules and hits; reload the rules, open their folder) and Transcript (room descriptions). Every change
-# applies at once; the console keeps its values (ConsolePanel.set_view_setting(), saved by its settings_changed), the
-# transcript filter its own (`changed` here, for the user settings), the Gags the rules files (actions.txt), the
-# Highlight list its own (highlights-state.json). The registry's "Automatic commands in the Log" and "Room descriptions in the
-# transcript" (Settings/Log and Transcript) are the same values.
-#
-# Its rows are the Settings window's settings rows (SettingsWindow.row(): words left, the control in the one control
-# column, a note under the words) in groups headed by HudStyle.group_heading(), one column (the UX review of 2026-12-03,
-# ST2). On its own it fills the free area (`region`: the HUD's full_dialog_region(): right of the room info panel, under
-# the menu, over the lower panels, followed on every layout), never covering the room info panel or the lower panels;
-# Escape (Close dialog: DialogStack) or its x closes it.
 
-## A setting the console does not keep changed (the transcript's descriptions): the settings store (Settings) writes it.
 signal changed
-## A line for the player (Reload's count), as the Log's menu said it.
 signal reported(text: String)
 
 const ALPHAS: PackedFloat32Array = [0.0, 0.15, 0.30, 0.45, 0.55, 0.60, 0.75, 0.86, 0.95, 1.0]
+const TITLE: String = "Log & Transcript"
 const SHARES: PackedFloat32Array = [0.5, 2.0 / 3.0, 0.75]
 const SHARE_NAMES: PackedStringArray = ["1/2 history", "2/3 history", "3/4 history"]
 
 var console: ConsolePanel
-## The transcript's room-description switch (TranscriptFilter); unset, no such row.
 var descriptions: TranscriptFilter
-## () -> CommandEngine: the rules whose `#gag` actions the Gags are; unset or null, no Gags section.
 var engine: Callable
-## () -> void: the rules files read again (CommandRunner.reload()).
 var reload_rules: Callable
 var highlights: HighlightList
-## () -> Rect2: the area the dialog fills on screen (the HUD's free area beside the room info panel); unset, the whole
-## viewport.
+var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 var region: Callable
 
-var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, &"title")
+var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
-## The sections, one under another, each a heading and its rows; `column` is the one being filled.
 var rows := VBoxContainer.new()
 var column: VBoxContainer
-## Each row's control by its key, for whoever reads or presses them (a test): "text_size", "log_ground",
-## "reader_alpha", "scrollback", "always_times", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
-## "highlight:<group>", "reload", "folder", "descriptions".
 var controls: Dictionary[String, Control] = {}
-## What the last action said (Reload's count).
 var said: String = ""
-## Set while the rows are filled, so that filling them changes nothing.
 var _filling: bool = false
-## Set by embed(): the × closes the Settings window it stands in, which also places it.
-var on_close: Callable
-var _head: HBoxContainer
 
 func _init() -> void:
 	name = "LogSettingsDialog"
@@ -66,49 +35,37 @@ func _init() -> void:
 	frame.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(frame)
 	close_button.name = "Close"
-	_head = HudStyle.window_head(title, close, [], close_button)
-	frame.add_child(_head)
+	frame.add_child(HudStyle.window_head(title, close, [], close_button))
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(scroll)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	scroll.add_child(rows)
 
-## Shows the dialog with the values as they stand, where it may stand.
 func open() -> void:
 	refresh()
-	visible = true
+	if visible:
+		DialogStack.raise(self)
+	else:
+		show()
 	place()
 
 func close() -> void:
-	if on_close.is_valid():
-		on_close.call()
-		return
 	visible = false
 
-## Stands as a tab of the Settings window (SettingsWindow.add_page(), FEAT.59): no frame or head of its own; `closing`
-## closes the window, which places itself.
-func embed(closing: Callable) -> void:
-	on_close = closing
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_head.visible = false
-	# FIX.678: the tab scrolls, not this page. A scrolling ScrollContainer asks for no height, so inside the tab's own scroll
-	# the page got 0 px and the tab looked empty; not scrolling, it asks for its rows' full height.
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_to_group(SettingsWindow.ROWS_PAGE)
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
 
-## Exactly `region`; the columns scroll where they do not fit.
 func place() -> void:
-	if not is_inside_tree() or on_close.is_valid():
+	if not is_inside_tree():
 		return
-	var area: Rect2 = region.call() if region.is_valid() else Rect2()
-	if area.size.x < 120.0 or area.size.y < 80.0:
-		area = get_viewport_rect()
+	var area: Rect2 = region.call() if region.is_valid() else get_viewport_rect()
 	position = area.position
 	size = area.size
 
-## Every row again from the stores: the groups change with the rules files.
 func refresh() -> void:
 	_filling = true
 	controls.clear()
@@ -120,6 +77,7 @@ func refresh() -> void:
 		fill_both()
 		fill_log()
 	fill_transcript()
+	HudStyle.window_type(self)
 	_filling = false
 
 func fill_both() -> void:
@@ -133,7 +91,6 @@ func fill_both() -> void:
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
-	# FEAT.485: the times at the lines' left show while Alt is held; ticked, always.
 	check("always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
 	choice("split_share", "Split scrollback", Array(SHARES), Array(SHARE_NAMES), console.split_share)
 
@@ -151,8 +108,6 @@ func fill_log() -> void:
 	check("echo_in_log", "Your own commands", console.echo_in_log, func(on: bool) -> void:
 		console.set_view_setting("echo_in_log", on))
 	var rules: CommandEngine = engine.call() if engine.is_valid() else null
-	# Gags and Highlights one subsection, its heading with their counts (FEAT.432, the dialogs review page 6), the
-	# rules files' Reload and folder with them.
 	if rules != null or highlights != null:
 		var counts: PackedStringArray = []
 		if rules != null:
@@ -178,7 +133,6 @@ func fill_transcript() -> void:
 		descriptions.set_descriptions_shown(on)
 		changed.emit())
 
-## The Gags (`#gag` actions): how many, and each labelled one a switch (`#action +label` / `-label`).
 func fill_gags(rules: CommandEngine) -> void:
 	column.add_child(HudStyle.text("Gags · #gag lists them", HudStyle.TINY_SIZE, &"text_dim"))
 	var all: Array[Dictionary] = rules.gags()
@@ -192,7 +146,6 @@ func fill_gags(rules: CommandEngine) -> void:
 	column.add_child(HudStyle.text("No Gags yet" if all.is_empty() else "%d Gags, %d hits this session" % [all.size(), hits],
 		HudStyle.SMALL_SIZE, &"text_dim"))
 
-## A list's groups as checks, each with its rules and hits.
 func groups(list: LineRuleList, kind: String, heading: String, none: String) -> void:
 	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, &"text_dim"))
 	var names: PackedStringArray = list.groups()
@@ -208,7 +161,6 @@ func groups(list: LineRuleList, kind: String, heading: String, none: String) -> 
 		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, &"text_dim")
 		column.add_child(empty)
 
-## Reload rules: both files read again, the count said (as the Log's menu said it).
 func reload() -> void:
 	if reload_rules.is_valid():
 		reload_rules.call()
@@ -222,7 +174,6 @@ func reload() -> void:
 	reported.emit(said)
 	refresh()
 
-## Starts the next section, headed `words` (HudStyle.group_heading()).
 func section(words: String) -> void:
 	column = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -230,7 +181,6 @@ func section(words: String) -> void:
 	rows.add_child(column)
 	HudStyle.group_heading(column, words)
 
-## A row with a drop-down of `values` named `names`, `current` chosen (the nearest where none is equal).
 func choice(key: String, words: String, values: Array, names: Array, current: Variant) -> OptionButton:
 	var picker := OptionButton.new()
 	picker.name = key.capitalize().replace(" ", "")
@@ -250,7 +200,6 @@ func choice(key: String, words: String, values: Array, names: Array, current: Va
 	controls[key] = picker
 	return picker
 
-## A check row; `indent` steps in under the row above.
 func check(key: String, words: String, on: bool, toggled: Callable, indent: int = 0) -> CheckBox:
 	var box := CheckBox.new()
 	box.button_pressed = on

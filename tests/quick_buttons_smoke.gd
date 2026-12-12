@@ -115,7 +115,7 @@ func run() -> void:
 	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "a newcomer lower than all that stand is not shown, and nothing leaves: %s" % [quick.labels()])
 	typed("#quick -pri 9 Top=look top")
 	check(quick.labels() == ["Top", "High", "Sixth", "Fifth", "Fourth", "Third"], "a higher newcomer stands first: %s" % [quick.labels()])
-	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() == hud.selected_row, "the band's own rows are not pushed out")
+	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() != hud.selected_row, "the target row stays in the band; the door actions are a popup outside it")
 
 	hud.fit_fight_row(4000.0)
 	check_eq(quick.drawn_labels(), quick.labels(), "a wide band draws them all")

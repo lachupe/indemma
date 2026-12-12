@@ -1,28 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The bottom bars (TODO 11.7, second pass; HUD v1, docs/specs/hud-v1.md §2), synthetic: the world scene with no
-# map and a link that says it is attached and driving and records what would have been sent, fed
-# MUME's GMCP and MMapper's packages by hand. That nothing shows while no character is in the game;
-# that in the game the twelve square skill and spell cells stand in the middle of the screen on the bottom inset,
-# between the log and the lower right, the fight line over them (HUD v1), with the group kept above them, the large
-# map centred at 85% of the screen, and in the lower right, right-aligned and bottom up, the system strip, the
-# settings' row, the stats and the effects, the switches being the prompt's flags in the console's command row
-# (tests/status_line_smoke.gd has the rows' own checks); that OB, DB and PB come from MMapper.Char.Stat, drawn fully
-# while fresh, with the mood, the spellcasting effort and the alertness on their own row under them (the wimpy has
-# no cell; TODO 8.5; each pill's clicks are tests/badges_smoke.gd's); that a switch is its bare word, the faintest until GMCP Char.Vitals says it and
-# then coloured by its state (on, blocked, off), and a click sends MUME's own command without flipping it,
-# faded until the next Char.Vitals carrying the key or five seconds; that Ride sends lead while riding
-# and bare ride once down; that a click on a figure sends `stat`, the effort's menu's choices send
-# `change spellcasting`, and a click on the mood or the effort swaps it (two clicks or a right click open a menu); that the effect bubbles come from the player's own Group member and the last
-# stat (hungry, thirsty, wounds counted); that the fight line comes up centred in a fight with the
-# opponent's name, what to type for it, MUME's word for its health and its state, with "Space: Flee"
-# and "F1: Hit" and no key list; that the skill and spell buttons (the character's own, from a `prac` table fed here) send `bash
-# 2.orc`, `cast 'magic missile' 2.orc` and `cast 'armour'`; that a tell received floats on the left
-# and the player's own does not; and that leaving the game hides the fight line, the switches and the effects (the
-# cells and the figures stand out of the game too, since HUD v1's second round) and forgets the modes.
-#
-#   ./run.sh --headless --script tests/bottom_bars_smoke.gd
 
 var failed: bool = false
 var app: Node3D
@@ -31,8 +9,6 @@ var link: OfflineLink
 func _initialize() -> void:
 	call_deferred("run")
 
-## A press and release in the middle of a control, as the mouse would give it.
-## A press on a control as the engine hands it to its gui_input.
 static func press(button: MouseButton, double: bool = false) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.button_index = button
@@ -41,7 +17,6 @@ static func press(button: MouseButton, double: bool = false) -> InputEventMouseB
 	return event
 
 func click(control: Control, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
-	# The containers sort their children a frame after a text changes: aim at where it stands now.
 	await settle(2)
 	var point: Vector2 = root.get_final_transform() * control.get_global_rect().get_center()
 	var down := InputEventMouseButton.new()
@@ -58,13 +33,10 @@ func click(control: Control, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
-## What was sent since `from`.
 func sent_since(from: int) -> Array[String]:
 	return link.sent.slice(from)
 
 func run() -> void:
-	# Wide enough for the action block with four skills and four spells to stand whole between the log and the lower
-	# right, and for the figures' row to keep its names (StatsBar.fit()); 1280 logical is measured further down.
 	root.size = Vector2i(2200, 800)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -80,15 +52,9 @@ func run() -> void:
 	var modes: ModeLetters = hud.modes
 	hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 
-	# -- Out of the game --
-	# HUD v1's second round (the user, 2026-10-10: "Do show skills, log window, stat window, buttons etc. ... default is
-	# as in the game"): the cells and the figures stand out of the game too; the fight line and the switches do not.
 	check(stats.visible and hud.skill_buttons.visible and not target.visible and not modes.visible,
 		"while MUME has sent nothing of a character the cells and the figures stand, as in the game; no fight line, no switches")
 
-	# -- In the game, no fight --
-	# The character's `prac` table, as MMapper publishes it: the slots show its skills and spells (four of each here,
-	# as wide as the placeholder's were, for the layout checks below).
 	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": true, "paged": false, "rows": [
 		{"name": "Bash", "knowledge": "Fair", "class": "Warrior"}, {"name": "Kick", "knowledge": "Good", "class": "Warrior"},
 		{"name": "Rescue", "knowledge": "Average", "class": "Warrior"}, {"name": "Escape", "knowledge": "Poor", "class": "Thief"},
@@ -108,8 +74,6 @@ func run() -> void:
 	check(absf(hud.bars.get_rect().end.y - (hud.screen.y - Hud.BOTTOM_INSET)) < 0.5 and hud.bars.position.x >= console.get_rect().end.x
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])
-	# HUD v1: bottom up, the system strip on the bottom inset, the settings' row (Hud.mode_row) over it, the figures over
-	# those; the switches are the prompt's flags in the console's command row (slice 5).
 	var settings_at: Rect2 = hud.mode_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
 	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(settings_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
@@ -129,8 +93,6 @@ func run() -> void:
 		"the group, right of the player's frame at the top, stops above them")
 	hud.set_map_large(true)
 	await settle(2)
-	# The large map no longer stops above the bars: the user asked for it at 85% of both viewport dimensions, centred,
-	# whatever panels are open (d4aff3d3, 2026-10-05), so it covers the bars while it is open.
 	var big := hud.minimap.get_rect()
 	check(absf(big.size.x - hud.screen.x * 0.85) < 1.0 and absf(big.size.y - hud.screen.y * 0.85) < 1.0
 		and absf(big.get_center().x - hud.screen.x * 0.5) < 1.0 and absf(big.get_center().y - hud.screen.y * 0.5) < 1.0,
@@ -138,16 +100,12 @@ func run() -> void:
 	hud.set_map_large(false)
 	await settle(2)
 
-	# -- The figures and the manner --
 	for figure: String in StatsBar.FIGURES:
 		var label: Button = stats.figure_cells[figure]
 		check(label.text == figure.to_upper() and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % figure.to_upper()
 			and is_equal_approx(label.modulate.a, StatsBar.ALPHA_OLD),
 			"%s unknown, faint, until a stat" % figure.to_upper())
 	var badges: ModeBadges = stats.badges
-	# Since abb2bbe40 (display defaults and mode colours, as tests/status_line_smoke.gd checks): before MUME says
-	# anything the mood reads aggressive and the casting normal. The alertness ("paranoid") is not drawn since the
-	# user's first live play-test (2026-10-16).
 	check(badges.mood.text == "aggressive" and stats.effort.text == "normal" and not badges.alertness.visible and not badges.wimpy.visible,
 		"the display defaults while nothing is said (bare words since round 3), no alertness: %s %s"
 		% [badges.mood.text, stats.effort.text])
@@ -181,12 +139,10 @@ func run() -> void:
 	await settle(3)
 	check(absf(stats.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5 and absf(stats.get_global_rect().end.x - right_edge) < 0.5,
 		"the row is still one line with every word said, right-aligned: %s" % stats.get_global_rect())
-	# HUD v1: the settings are their own row (StatsBar.split_modes()), the effort's cell among them.
 	check(badges == hud.mode_row and badges.get_global_rect().encloses(stats.effort.get_global_rect()) and badges.get_global_rect().encloses(badges.mood.get_global_rect())
 		and absf(badges.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5,
 		"the settings' cells inside their own one-line row: %s" % badges.get_global_rect())
 
-	# -- A figure reads them again; the menu: sent, not flipped --
 	var mark: int = link.sent.size()
 	await click(stats.figure_cells["ob"])
 	check(sent_since(mark) == ["stat"] and stats.waiting(StatsBar.STAT) and not stats.menu.visible,
@@ -236,7 +192,6 @@ func run() -> void:
 	check(sent_since(mark) == ["change wimpy 20"], "the hidden alertness takes no click, the wimpy goes by its press: %s" % [sent_since(mark)])
 	link.feed([ProtocolFrames.char_vitals({"alertness": "normal"})])
 
-	# -- The switches: unknown, then sent without flipping --
 	var sneak: Button = modes.buttons["S"]
 	var swim: Button = modes.buttons["W"]
 	var climb: Button = modes.buttons["C"]
@@ -306,16 +261,12 @@ func run() -> void:
 	await settle(3)
 	check(not target.visible, "riding alone does not bring up the fight line")
 
-	# -- Effects --
 	check(hud.effects.trouble_words().is_empty(), "no trouble on the status line while nothing troubles the character")
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": -5, "pb": 55, "condition": ["thirsty"], "affects": [],
 		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
 	hud.effects.refresh()
 	await settle(2)
-	# The troubles were bubbles in the band's right corner; since 2026-10-02 they are words at the right end of the
-	# effects strip (tests/effects_strip_smoke.gd), read from the same source (EffectBubbles); in HUD v1 the strip
-	# stands right-aligned above the figures.
 	var troubles: PackedStringArray = hud.effects.trouble_words()
 	var sources: Dictionary = hud.effects.flags.current()
 	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
@@ -324,20 +275,17 @@ func run() -> void:
 	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
 	check(hud.effects.get_parent() == hud.status_corner.rows
-		and absf(hud.effects.get_global_rect().end.y - (hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
+		and absf(hud.effects.get_global_rect().end.y - (hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
 		and absf(wounds_cell.get_global_rect().end.x - right_edge) < 1.0,
-		# (No longer "under the switches": since HUD v1 slice 5 they stand in the console's command row.)
-		"right-aligned above the figures; the band's right corner is empty: %s" % wounds_cell.get_global_rect())
+		"troubles are right-aligned above the Stats header: %s" % wounds_cell.get_global_rect())
 
-	# -- A fight --
 	link.feed([ProtocolFrames.room_chars_set([
 		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
 		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
 	])])
 	var occupants: RoomOccupants = app.occupants
 	if not occupants.views.has(8):
-		# No map, so no room for the crowd to stand in: build it where the viewer is.
 		occupants.set_viewer(Vector3.ZERO, Vector3(0.0, 0.0, -1.0), true, Rect2())
 		occupants.rebuild()
 	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
@@ -346,7 +294,6 @@ func run() -> void:
 	check(absf(hud.fight_row.get_global_rect().get_center().x - hud.screen.x * 0.5) < 2.0
 		and absf(hud.fight_row.get_global_rect().end.y - hud.bars.get_rect().end.y) < 1.0,
 		"in the middle of the screen, on the bottom line: %s" % hud.fight_row.get_global_rect())
-	# HUD v1: the fight line stands over the twelve cells, the skills' six first and the spells' six after them.
 	var cells_at: Rect2 = hud.cell_row.get_global_rect()
 	check(target.get_global_rect().end.y <= cells_at.position.y + 0.5 and (hud.skill_buttons.get_global_rect().end.y <= hud.spell_buttons.get_global_rect().position.y if hud.cell_row.vertical
 			else hud.skill_buttons.get_global_rect().end.x <= hud.spell_buttons.get_global_rect().position.x)
@@ -359,21 +306,16 @@ func run() -> void:
 		"Assist with nobody to name is disabled, and no buffer is said")
 	check(not target.row.get_children().any(func(child: Node) -> bool: return child is Label and (child as Label).text.contains("F10")),
 		"and no list of keys")
-	# Step 2b: beside Hit stand the very words a press sends.
 	check(target.target.text == "Big orc" and target.word.text == "kill 2.orc" and target.word.visible,
 		"naming the opponent and the words Hit sends: %s %s" % [target.target.text, target.word.text])
 	check(target.health.visible and target.health.known and target.health.word == "Hurt",
 		"its health as MUME's word: %s" % target.health.word)
-	# In steps (FIX.137): six red segments, Hurt filling four, not a hatched estimate in the danger colour.
 	check(not target.health.estimated and target.health.segments == TargetMarker.SEGMENTS
 		and is_equal_approx(target.health.target, 4.0 / 6.0) and not target.health.danger,
 		"in six steps, Hurt four of them: %.3f" % target.health.target)
 	check(target.state.text == "Fighting you" and target.fight.text == "Pinned",
 		"its state from Room.Chars, and the player pinned: %s / %s" % [target.state.text, target.fight.text])
 	mark = link.sent.size()
-	# Since TODO 8.13 step 2 the line asks the action model, and this target is the one already fought: the rules
-	# call a second `kill` useless ("You're already fighting!", kill.already). A useless answer is no block: the
-	# click sends as before, the button is drawn lighter and the line says the quiet reason.
 	await click(target.hit)
 	check(sent_since(mark) == ["kill 2.orc"] and sent_since(mark) == [app.combat.targets.command("kill")],
 		"Hit sends kill 2.orc: %s" % [sent_since(mark)])
@@ -382,7 +324,6 @@ func run() -> void:
 	mark = link.sent.size()
 	await click(target.flee)
 	check(sent_since(mark) == ["flee"], "Flee sends flee: %s" % [sent_since(mark)])
-	# The group's leader to assist, and whom the opponent is on (tests/badges_smoke.gd has the rest).
 	link.feed([ProtocolFrames.group_set([{"id": 2, "name": "Gandalf", "type": "ally"}, {"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_vitals({"buffer": "Gandalf", "buffer-hits": "wounded"})])
 	await settle(3)
@@ -395,9 +336,6 @@ func run() -> void:
 		and not fight_at.intersects(stats.get_global_rect()) and not fight_at.intersects(hud.effects.get_global_rect())
 		and not fight_at.intersects(hud.mode_row.get_global_rect()) and not fight_at.intersects(hud.system.get_global_rect()),
 		"the longer line still stands over the cells, inside the band, clear of the lower right: %s" % target.get_global_rect())
-	# HUD v1 slice 3: the skills and spells are square cells (ActionButtons.CELL_SIZE), no longer worded pills level with
-	# the line; the fight row is the line over the cells, no taller than the two ask. At 1280 logical, the default
-	# window, the row must still stand whole inside the band, clear of the log and the lower right.
 	var bash_cell: Button = hud.skill_buttons.buttons["bash"]
 	check(bash_cell.get_global_rect().size.is_equal_approx(Vector2(ActionButtons.CELL_SIZE, ActionButtons.CELL_SIZE))
 		and absf(hud.fight_row.size.y - hud.fight_row.get_combined_minimum_size().y) < 0.5
@@ -419,8 +357,6 @@ func run() -> void:
 	hud.layout()
 	await settle(2)
 	mark = link.sent.size()
-	# Assist in a fight of one's own is blocked by the rules ("No way! You are fighting for your life!", assist.fighting):
-	# the first click sends nothing, the second sends (TODO 8.13 step 2). The rescue of the buffer goes at once.
 	await click(target.assist)
 	check(sent_since(mark).is_empty() and not target.waiting("assist") and hud.notice().shown_text().begins_with("No way!"),
 		"Assist while fighting: nothing sent, and why: %s" % hud.notice().shown_text())
@@ -437,7 +373,6 @@ func run() -> void:
 	check(not target.waiting("assist") and not target.waiting("rescue") and not target.buffer.visible and target.assist.disabled,
 		"both answered, and gone with the group")
 
-	# -- Skill and spell buttons (the character's own) --
 	var bash: Button = hud.skill_buttons.buttons["bash"]
 	check(hud.skill_buttons.buttons.keys() == ["bash", "kick", "rescue", "escape"] and hud.spell_buttons.buttons.keys() == ["chill touch", "magic missile", "cure light", "armour"],
 		"the slots are the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.buttons.keys(), hud.spell_buttons.buttons.keys()])
@@ -458,17 +393,15 @@ func run() -> void:
 		and not target.health.known, "a picked figure is the target, with its own state and no health word: %s %s" % [target.word.text, target.state.text])
 	app.combat.targets.select(-1)
 
-	# -- No target --
 	link.feed([ProtocolFrames.room_chars_set([])])
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
 	await settle(3)
-	check(target.visible and target.pose.text == "Resting" and target.hit.disabled and not target.target.visible,
-		"with only the player's state to say, Hit is disabled: %s" % target.pose.text)
+	check(not target.visible and target.hit.disabled,
+		"resting alone leaves the fight row closed and Hit disabled")
 	link.feed([ProtocolFrames.char_vitals({"position": "standing", "ride": false, "hidden": false})])
 	await settle(3)
 	check(not target.visible and stats.visible, "no fight, no target, nothing to say: no fight line")
 
-	# -- Messages --
 	link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": "Gandalf tells you 'Fly, you fools!'"}]])
 	link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": "You tell Gandalf 'Coming.'"}]])
 	link.feed([["MMapper.Xml.Element", {"tag": "say", "category": "communication", "text": "Bob says 'hi'"}]])
@@ -487,7 +420,6 @@ func run() -> void:
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
 
-	# -- Out of the game again --
 	link.feed([ProtocolFrames.session_state({"role": "driving", "upstream": "connected", "game": "rented", "echo": true})])
 	await settle(3)
 	check(not target.visible and not modes.visible and not hud.effects.visible and stats.visible and hud.skill_buttons.visible,

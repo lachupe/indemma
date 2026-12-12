@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven categories in their
-# order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
-# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
-# its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
-# its entry does and every row then shows its value; a greyed entry's row is off (a drop-down too); a page stands as a
-# whole tab in place of rows; toggle() on the open tab closes, on another switches; the window takes the Workspace
-# class's width within the region given, from its top, no taller than its tallest page (the UX review's ST1), one size
-# whichever category shows; an entry registered after a tab was drawn is there the next time it opens.
-#
-#   ./run.sh --headless --script tests/settings_window_smoke.gd
 
 var failed: bool = false
 
@@ -68,13 +58,13 @@ func run() -> void:
 	var page := Label.new()
 	page.name = "GraphicsPage"
 	window.add_page(SettingsWindow.GRAPHICS, page)
-	var log_page := VBoxContainer.new()
-	log_page.name = "LogPage"
-	log_page.add_to_group(SettingsWindow.ROWS_PAGE)
-	var log_picker := OptionButton.new()
-	log_picker.add_item("Short")
-	log_page.add_child(SettingsWindow.row("Log length", log_picker, "A note"))
-	window.add_page(SettingsWindow.LOG, log_page)
+	var sound_page := VBoxContainer.new()
+	sound_page.name = "SoundPage"
+	sound_page.add_to_group(SettingsWindow.ROWS_PAGE)
+	var sound_picker := OptionButton.new()
+	sound_picker.add_item("Short")
+	sound_page.add_child(SettingsWindow.row("Volume", sound_picker, "A note"))
+	window.add_page(SettingsWindow.SOUND, sound_page)
 	root.add_child(window)
 	await process_frame
 
@@ -82,7 +72,7 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == Array(SettingsWindow.TABS) and names.size() == 7, "seven categories in the rail's order: %s" % [names])
+	check(names == Array(SettingsWindow.TABS) and names.size() == 6, "six categories in the rail's order: %s" % [names])
 	for tab: String in SettingsWindow.RAIL_GROUPS:
 		var heading: Node = window.rail.get_child(window.rail_buttons[tab].get_index() - 1)
 		check(heading.name.begins_with("Group"), "the rail group %s is headed right above %s" % [SettingsWindow.RAIL_GROUPS[tab], tab])
@@ -148,11 +138,11 @@ func run() -> void:
 	await process_frame
 	check(window.rail.visible and not window.selector.visible, "a 1280-wide screen's region shows the category rail")
 	var cell_x: Dictionary[String, float] = {}
-	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.LOG, &""]]:
+	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.SOUND, &""]]:
 		window.show_category(shown[0])
 		await process_frame
 		await process_frame
-		var control: Control = window.controls.get(shown[1]) if shown[1] != &"" else log_picker
+		var control: Control = window.controls.get(shown[1]) if shown[1] != &"" else sound_picker
 		var at_row: SettingsWindow.Row = SettingsWindow.row_of(control)
 		cell_x[shown[0]] = at_row.cell.global_position.x + at_row.cell.size.x if at_row != null else -1.0
 	check(cell_x.values().all(func(x: float) -> bool: return x > 0.0 and absf(x - float(cell_x.values()[0])) < 1.0),
@@ -224,7 +214,7 @@ func run() -> void:
 	window.refresh()
 	check(not panels.button_pressed, "a value changed elsewhere is shown on refresh")
 
-	window.toggle(SettingsWindow.DATA)
+	window.open(SettingsWindow.DATA)
 	await process_frame
 	var load := window.controls.get(&"map.load") as Button
 	var shown_picker := window.controls.get(&"data.shown.All") as OptionButton

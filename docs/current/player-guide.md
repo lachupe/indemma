@@ -58,7 +58,7 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+T** opens the full transcript as a large
 reader and closes it again. Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear left of the command line opens the Log and Transcript settings. A right click on a Log line offers to
+The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving
@@ -180,7 +180,7 @@ exports and reloads them; "Reset all keys to shipped" removes every Binding of y
 
 The button in the top-right corner is the game menu: Settings…, Keys and mouse…, Log off…, Exit client. **Settings** has
 the tabs Graphics, Interface (palette, panels, quick actions, group frames, room description, key hints and the
-views), Discovery, Keys and aliases, Log and Transcript, Comfort (lightning flashes, ground mist, spiders as
+views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, spiders as
 ladybirds) and Data and logs (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
 database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map

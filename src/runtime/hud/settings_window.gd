@@ -1,18 +1,18 @@
 class_name SettingsWindow
 extends PanelContainer
 
+
 signal tab_shown(tab: String)
 signal copy_reset_asked
 
 const PATH: String = "Settings"
 const INTERFACE: String = "Interface & HUD"
-const LOG: String = "Log & Transcript"
 const GRAPHICS: String = "Graphics & Camera"
 const SOUND: String = "Sound & Alerts"
 const GAMEPLAY: String = "Gameplay & Discovery"
 const CLIENT: String = "Client Settings"
 const DATA: String = "Profiles & Data"
-const TABS: PackedStringArray = [INTERFACE, LOG, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
+const TABS: PackedStringArray = [INTERFACE, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
 const RAIL_GROUPS: Dictionary[String, String] = {INTERFACE: "Look & Play", CLIENT: "Built-in client", DATA: "Account"}
 const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
 const ROW_MOST: float = 680.0
@@ -285,18 +285,16 @@ func current() -> String:
 func place() -> void:
 	if not is_inside_tree():
 		return
-	var area: Rect2 = region.call() if region.is_valid() else Rect2()
-	if area.size.x < 120.0 or area.size.y < 80.0:
-		area = get_viewport_rect()
+	var area: Rect2 = region.call() if region.is_valid() else get_viewport_rect()
 	fit_categories(area.size.x)
 	HudStyle.window_type(self)
 	var most_width: float = float(WindowPlace.CLASSES[SIZE_CLASS]["most"])
 	var width: float = minf(area.size.x, most_width)
 	fit_rows(width)
 	var most: float = area.size.y
-	position = area.position.round()
+	position = area.position.ceil()
 	var was: Vector2 = size
-	size = Vector2(width, minf(wanted_height(), most)).round()
+	size = Vector2(minf(width, area.end.x - position.x), minf(wanted_height(), most - (position.y - area.position.y))).max(Vector2.ZERO).floor()
 	if not size.is_equal_approx(was) and _settling < 3:
 		_settling += 1
 		place.call_deferred()
@@ -327,6 +325,7 @@ func show_tab_content() -> void:
 		build(tab)
 	tab_shown.emit(tab)
 	place.call_deferred()
+
 
 func build(tab: String) -> void:
 	var box: Container = _boxes.get(tab)
