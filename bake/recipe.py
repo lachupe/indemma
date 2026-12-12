@@ -52,6 +52,7 @@ class Code(NamedTuple):
     reads: tuple = ()
     writes: tuple = ()
     sources: bool = False
+    data: tuple = ()
 
 
 GODOT_RUN = "run.sh"
@@ -162,7 +163,7 @@ RELEASE_STEPS = {
                reads=tuple(read for read in RELEASE_FILES if read[0] != "8t"), writes=("room_tiles.bin",)),
     "9": Code(python=("bake.bake_inputs",), entry="bake.bake_inputs",
               reads=RELEASE_FILES, writes=("manifest.json",)),
-    "10": Code(python=("bake.tools.verify",), files=("tools/store_check.py",), entry="bake.tools.verify",
+    "10": Code(data=("data/count_bands.json", "data/world/mouths_hand.json"), python=("bake.tools.verify",), files=("tools/store_check.py",), entry="bake.tools.verify",
                reads=RELEASE_FILES + (("9", "*"),),
                writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify.sheet.code", "verify.sheet.window", "verify_verdict"))),
     "11": Code(python=("bake.place",), always="writes data/world, outside the release", reads=RELEASE_FILES + (("9", "*"), ("10", "verified.json"))),

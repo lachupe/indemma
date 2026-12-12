@@ -335,6 +335,20 @@ class Runner(unittest.TestCase):
         self.assertNotIn("dirty_step", names)
         self.assertIn("keepme", names)
 
+    def test_a_step_is_not_done_when_a_data_file_it_names_changed(self):
+        held = os.path.join(self.tmp, "bands.json")
+        with open(held, "w") as handle:
+            handle.write("1")
+        self.steps["a"] = recipe.Code(writes=("one.txt",), data=(held,))
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        self.run_all()
+        self.assertEqual(self.ran(), [])
+        with open(held, "w") as handle:
+            handle.write("2")
+        self.run_all()
+        self.assertEqual(self.ran(), ["a"])
+
     def test_a_step_is_not_done_when_a_kind_it_wrote_changed_in_the_store(self):
         writer = os.path.join(self.tmp, "writer.py")
         with open(writer, "w") as handle:
@@ -488,6 +502,11 @@ class NineWritesTheManifestOnly(unittest.TestCase):
                 json.dump({"people": {}}, handle)
             bake_inputs.write_release(release, out, project=project)
             self.assertEqual(os.listdir(out), ["manifest.json"])
+
+
+class VerifyDataFiles(unittest.TestCase):
+    def test_step_ten_names_the_data_files_verify_reads(self):
+        self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
 
 
 class GodotReadsTheFilesItNeeds(unittest.TestCase):

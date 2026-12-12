@@ -158,6 +158,7 @@ class Code(NamedTuple):
     reads: tuple = ()
     writes: tuple = ()
     sources: bool = False
+    data: tuple = ()
 MODULES = %r
 OUTSIDE = ("1", "1s", "11", "12")
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}

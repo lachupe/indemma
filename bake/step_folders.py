@@ -358,11 +358,17 @@ def step_names(work):
 
 def _sources(tag, argv):
     """One sum of the map and the data/ inputs a step with `Code.sources` reads outside the store and its in/ (None for the others)."""
-    if not _code(tag).sources:
+    code = _code(tag)
+    if not (code.sources or code.data):
         return None
-    from bake import bake_inputs
-    given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
-    sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
+    sums = {}
+    if code.sources:
+        from bake import bake_inputs
+        given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
+        sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
+    for rel in code.data:
+        path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
+        sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
