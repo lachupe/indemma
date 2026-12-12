@@ -223,7 +223,7 @@ func check_statics() -> void:
 		"either alone, or neither")
 	check(ShopWindowScript.clock(120.0) == "2:00" and ShopWindowScript.clock(119.2) == "2:00" and ShopWindowScript.clock(61.0) == "1:01"
 		and ShopWindowScript.clock(0.0) == "0:00" and ShopWindowScript.clock(599.5) == "10:00", "a countdown rounds up to the second")
-	check(not ShopWindowScript.damaged({}) and not ShopWindowScript.damaged({"condition": "flawless"})
+	check(not ShopWindowScript.damaged({"condition": "brand new"}) and not ShopWindowScript.damaged({}) and not ShopWindowScript.damaged({"condition": "flawless"})
 		and not ShopWindowScript.damaged({"condition": "New"}) and ShopWindowScript.damaged({"condition": "cracked"}),
 		"only a condition worse than flawless or new can be mended")
 	check(ShopWindowScript._worn_filters() == PackedStringArray(["worn on arms", "worn on back", "worn on body", "worn on feet",
