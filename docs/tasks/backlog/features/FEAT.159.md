@@ -1,7 +1,7 @@
 ---
 id: "FEAT.159"
 kind: "feature"
-status: "needs-decision"
+status: "open"
 priority: "P2"
 area: "geometry/height-field"
 legacy_id: "FEAT.159"
