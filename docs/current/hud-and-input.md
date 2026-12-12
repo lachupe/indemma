@@ -81,14 +81,15 @@ that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothi
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
 
-The fight line (`TargetBar`, `target_bar.gd`; FEAT.480) keeps its buttons (Flee, Hit, Assist, the rescue pill, Rescue,
-the moods, Calls) and, in a fight, reads like MUME's classic prompt, left to right: the player's own hit points (a small
-bar and "66/66", or MUME's word where it gave no figures; `CharVitals`), the target and its condition (Char.Vitals
-`opponent-hits`, the six-step bar and MUME's word), and the tank (`buffer`, `buffer-hits`): "→ Gandalf wounded", or
-"→ you" in the `danger` colour. The opponent's and the tank's health are MUME's words only; no figure is made up. In a
-fight the line's ground has a thin `danger` edge. Where the HUD gives it less than its
-one-line width (1280 wide), it folds `FOLD_ORDER` one by one (the player's pose, pinned, the target's own state), never a
-button or a prompt piece, and unfolds when the fight ends or the window is resized (`tests/fight_prompt_smoke.gd`).
+The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fight prompt and nothing else: in a fight it
+reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
+`CharVitals`), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
+(`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
+for a group member close to death) and Flee. The opponent's and the tank's health are MUME's words only; no figure is made
+up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
+(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. Hit, Assist, labelling and the group's calls are
+commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
+calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_smoke.gd`).
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
