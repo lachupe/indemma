@@ -192,7 +192,7 @@ func check_body_surface() -> void:
 		if sheet != null:
 			var material := sheet.material_override as ShaderMaterial
 			var body: Variant = material.get_shader_parameter("body") if material != null else null
-			var veil: bool = material != null and material.shader == FrameLand.WATER_SURFACE_SHADER and (body == null or float(body) < 0.5)
+			var veil: bool = material != null and WaterShaders.is_surface_shader(material.shader) and (body == null or float(body) < 0.5)
 			check(material != null and not veil, "a %s's sheet is the water's surface, not the see-through sheet over a room under water" % kind)
 		node.free()
 

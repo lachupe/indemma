@@ -259,14 +259,6 @@ float detail_noise(vec3 p) {
 	return mix(low, high, f.z);
 }
 
-// Grain on stone and on roofs, as light and dark in the colour rather than as geometry. Rock
-// gets small-scale mottling, faint strata along the height of what stands up, and a few thin
-// cracks, all of it gone by the time the camera has pulled back to where it would only be
-// noise: readability comes first. A roof gets its courses -- layered thatch, rows of shingles
-// or of slates, each a little lighter or darker than the next -- which fade into the mean as
-// they get too fine for the pixels rather than by distance, because a town from above is
-// roofs. Called at the top of fragment(), before any branch that is not uniform, since it
-// takes derivatives.
 vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	if (detail_kind <= 0) {
 		return albedo;
@@ -276,43 +268,44 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	if (detail_kind == 1) {
 		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye)))
 			* (1.0 - smoothstep(0.08, 0.3, pixel));
+		if (near <= 0.0) {
+			return albedo;
+		}
 		float fine = detail_noise(p * 3.1) * 0.6
 			+ mix(0.5, detail_noise(p * 8.3), 1.0 - smoothstep(0.03, 0.09, pixel)) * 0.4;
 		float broad = detail_noise(p * 0.55);
-		// Strata as soft bands of lighter and darker stone along the height, patchy, on faces that
-		// stand up; drawn as thin lines they read as a contour map.
 		float band = abs(fract(p.y * 1.3 + broad * 0.8) - 0.5);
 		float strata = (smoothstep(0.1, 0.4, band) - 0.5) * (1.0 - abs(face.y))
 			* smoothstep(0.35, 0.65, detail_noise(p * 0.35 + 2.0));
-		// A crack is a short stretch of a line, not the whole of it: the line where one noise field
-		// crosses its middle, shown only where a second, coarser one allows.
 		float crack = (1.0 - smoothstep(0.008, 0.024, abs(detail_noise(p * 1.9 + 7.3) - 0.5)))
 			* smoothstep(0.62, 0.8, detail_noise(p * 0.9 + 3.1));
 		float shade = 1.0 + (fine - 0.5) * 0.18 + (broad - 0.5) * 0.12 + strata * 0.1 - crack * 0.14;
 		return albedo * mix(1.0, shade, near);
 	}
 	if (detail_kind == 5) {
-		// Flagstones where the face looks up, a bridge's deck: courses along the world's east, each stone its own
-		// tone, the joints between them darker; the stone's grain everywhere, its sides included.
 		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.3, pixel));
-		float grain = 1.0 + ((detail_noise(p * 3.1) * 0.6 + detail_noise(p * 8.3) * 0.4) - 0.5) * 0.16 * near;
-		float course = floor(p.z / 0.9);
-		float slide = p.x / 1.25 + mod(course, 2.0) * 0.5 + detail_hash(ivec3(int(course), 5, 17)) * 0.35;
-		float tone = detail_hash(ivec3(int(floor(slide)), int(course), 23));
-		float edge = min(min(fract(slide), 1.0 - fract(slide)) * 1.25, min(fract(p.z / 0.9), 1.0 - fract(p.z / 0.9)) * 0.9);
-		float joint = 1.0 - smoothstep(0.0, 0.05, edge);
+		float grain = near > 0.0 ? 1.0 + ((detail_noise(p * 3.1) * 0.6 + detail_noise(p * 8.3) * 0.4) - 0.5) * 0.16 * near : 1.0;
 		float fade = 1.0 - smoothstep(0.05, 0.25, pixel);
-		float flags = 1.0 + ((tone - 0.5) * 0.14 - joint * 0.22) * fade;
+		float flags = 1.0;
+		if (fade > 0.0) {
+			float course = floor(p.z / 0.9);
+			float slide = p.x / 1.25 + mod(course, 2.0) * 0.5 + detail_hash(ivec3(int(course), 5, 17)) * 0.35;
+			float tone = detail_hash(ivec3(int(floor(slide)), int(course), 23));
+			float edge = min(min(fract(slide), 1.0 - fract(slide)) * 1.25, min(fract(p.z / 0.9), 1.0 - fract(p.z / 0.9)) * 0.9);
+			float joint = 1.0 - smoothstep(0.0, 0.05, edge);
+			flags = 1.0 + ((tone - 0.5) * 0.14 - joint * 0.22) * fade;
+		}
 		return albedo * grain * mix(1.0, flags, smoothstep(0.6, 0.9, face.y));
 	}
-	// A roof's courses run level, so rows are counted up the height and a course's pieces
-	// along the level line of the face they are on.
+	float h = p.y;
+	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
+	if (fade <= 0.0) {
+		return detail_kind == 2 ? albedo * 0.95 : albedo * 0.96;
+	}
 	vec3 level = cross(vec3(0.0, 1.0, 0.0), face);
 	float run = length(level);
 	vec3 along = run > 0.05 ? level / run : vec3(1.0, 0.0, 0.0);
 	float u = dot(p, along);
-	float h = p.y;
-	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
 	if (detail_kind == 2) {
 		float straw = detail_noise(vec3(u * 10.0, h * 1.3, 1.0)) * 0.6 + detail_noise(vec3(u * 26.0, h * 2.8, 5.0)) * 0.4;
 		float layer = fract(h / 0.8 + detail_noise(vec3(u * 0.7, 0.0, 9.0)) * 0.4);

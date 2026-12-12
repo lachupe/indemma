@@ -10062,6 +10062,44 @@
    "drawn_check": "tests/offline_wizard_smoke.gd: the offline window's drawn rows hold only offline characters, a nameless one labelled Nameless, and the MUME list none of them",
    "ticket": "FEAT.595",
    "state": "settled"
+  },
+  {
+   "id": "water.shader_variant",
+   "sees": "every water surface and water reach material uses the plain shader variant without hint_screen_texture when Graphics > Water is plain or on Compatibility, and swaps to the SSR variant when reflections are enabled",
+   "stage": "world rendering",
+   "owner": "src/runtime/render/water_shaders.gd:surface_shader",
+   "record": "",
+   "readers": [
+    "src/runtime/world/water_reaches.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/frame_land.gd",
+    "src/runtime/world/surround_sea.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "preload\\s*\\(\\s*\"res://src/runtime/world/shaders/water_(surface|reach)(_ssr)?\\.gdshader\"",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/water_shaders.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.50"
+    }
+   ],
+   "guards": [
+    "tests/test_shader_screen_copy.py",
+    "tests/test_shader_inputs.py",
+    "tests/water_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/water_shore_smoke.gd (swaps water_surface and water_reach materials between plain and SSR variants while preserving per-material parameters, and verifies Compatibility stays plain)",
+   "ticket": "PERF.50",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

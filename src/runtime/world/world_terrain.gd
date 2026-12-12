@@ -309,7 +309,10 @@ func process_frame_work(_delta: float) -> void:
 				each.set_shader_parameter("room_grid", grid)
 				each.set_shader_parameter("room_grid_soft", grid_soft)
 	GraphicsSettings.hand_ground_fine(materials)
-	_water_handed = GraphicsSettings.hand_water(_water_handed)
+	var next_water: int = GraphicsSettings.hand_water(_water_handed)
+	if next_water != _water_handed:
+		_water_handed = next_water
+		WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
 	if not _preparing.is_empty():
 		prepare_mask()
 	follow_way_holes()

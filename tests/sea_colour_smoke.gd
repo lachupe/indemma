@@ -55,7 +55,7 @@ func shader_checks() -> void:
 	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
 	var world: String = source("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc")
 	var land: String = source("res://src/runtime/world/shaders/land_vertex.gdshaderinc")
-	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
+	var sheet: String = source("res://src/runtime/world/shaders/water_surface_body.gdshaderinc")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")
 	check(cap.get_luminance() > GroundKinds.SEA_COLOUR.get_luminance() and cap.b >= cap.g and cap.g >= cap.r,
@@ -68,7 +68,7 @@ func shader_checks() -> void:
 	for each: Array in defaults:
 		var written: Color = vec3_of(each[0], each[1])
 		check(near(written, each[2]), "%s default is %s: %s" % [each[3], (each[2] as Color).to_html(false), written])
-	var reach: String = source("res://src/runtime/world/shaders/water_reach.gdshader")
+	var reach: String = source("res://src/runtime/world/shaders/water_reach_body.gdshaderinc")
 	var reach_sea: Color = vec3_of(reach, "uniform vec3 sea_color : source_color = vec3(")
 	check(near(reach_sea, GroundKinds.SEA_COLOUR), "water_reach's sea_color default is a room of the sea's: %s" % reach_sea)
 	var reaches: Node3D = WaterReachesScript.new()

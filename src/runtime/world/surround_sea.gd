@@ -64,8 +64,9 @@ func add_under_sea(under: Dictionary) -> void:
 	sheet.name = "UnderSea"
 	sheet.mesh = plane
 	sheet.position = Vector3(rect.get_center().x, float(under["y"]), rect.get_center().y)
-	sheet.material_override = MaterialLibrary.shaded_with(MapTerrain.WATER_SURFACE_SHADER,
-		{"map_origin": rect.get_center(), "daylight": 0.6})
+	WaterShaders.bind_surface(sheet,
+		MaterialLibrary.shaded_with(WaterShaders.surface_shader(),
+			{"map_origin": rect.get_center(), "daylight": 0.6}))
 	DrawReach.none(sheet)
 	sheet.set_meta("decorative", true)
 	surround.body.add_child(sheet)

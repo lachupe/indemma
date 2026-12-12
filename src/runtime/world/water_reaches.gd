@@ -1,7 +1,6 @@
 extends Node3D
 
 
-const SHADER: Shader = preload("res://src/runtime/world/shaders/water_reach.gdshader")
 const FALL_SHADER: Shader = preload("res://src/runtime/world/shaders/waterfall.gdshader")
 const CRASH_SHADER: Shader = preload("res://src/runtime/world/shaders/water_crash.gdshader")
 const REACH_TERRAINS: Array[String] = ["WATER", "RAPIDS", "SHALLOW"]
@@ -55,7 +54,7 @@ var stats: Dictionary = {"chunks": 0, "quads": 0, "falls": 0, "build_us": 0, "mo
 func _init() -> void:
 	name = "WaterReaches"
 	material = ShaderMaterial.new()
-	material.shader = SHADER
+	WaterShaders.bind_reach(self, material)
 	material.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
 	material.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
 	fall_material = MaterialLibrary.shaded(FALL_SHADER)

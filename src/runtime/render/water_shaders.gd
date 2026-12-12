@@ -1,0 +1,47 @@
+class_name WaterShaders
+extends RefCounted
+
+const SURFACE_PLAIN: Shader = preload("res://src/runtime/world/shaders/water_surface.gdshader")
+const SURFACE_SSR: Shader = preload("res://src/runtime/world/shaders/water_surface_ssr.gdshader")
+const REACH_PLAIN: Shader = preload("res://src/runtime/world/shaders/water_reach.gdshader")
+const REACH_SSR: Shader = preload("res://src/runtime/world/shaders/water_reach_ssr.gdshader")
+const SURFACE_GROUP: StringName = &"water_surface_meshes"
+const REACH_GROUP: StringName = &"water_reach_nodes"
+
+static func ssr_active() -> bool:
+	return GraphicsSettings.water_ssr_steps(GraphicsSettings.live_water(), RenderPath.method()) > 0
+
+static func surface_shader() -> Shader:
+	return SURFACE_SSR if ssr_active() else SURFACE_PLAIN
+
+static func reach_shader() -> Shader:
+	return REACH_SSR if ssr_active() else REACH_PLAIN
+
+static func is_surface_shader(shader: Shader) -> bool:
+	return shader == SURFACE_PLAIN or shader == SURFACE_SSR
+
+static func bind_surface(node: MeshInstance3D, material: ShaderMaterial) -> ShaderMaterial:
+	material.shader = surface_shader()
+	node.material_override = material
+	node.add_to_group(SURFACE_GROUP)
+	return material
+
+static func bind_reach(node: Node, material: ShaderMaterial) -> ShaderMaterial:
+	material.shader = reach_shader()
+	node.add_to_group(REACH_GROUP)
+	return material
+
+static func sync_tree(tree: SceneTree, ssr: bool) -> void:
+	if tree == null:
+		return
+	var surface: Shader = SURFACE_SSR if ssr else SURFACE_PLAIN
+	for node: Node in tree.get_nodes_in_group(SURFACE_GROUP):
+		var mesh := node as MeshInstance3D
+		var mat: ShaderMaterial = mesh.material_override as ShaderMaterial if mesh != null else null
+		if mat != null and mat.shader != surface:
+			mat.shader = surface
+	var reach: Shader = REACH_SSR if ssr else REACH_PLAIN
+	for node: Node in tree.get_nodes_in_group(REACH_GROUP):
+		var mat: ShaderMaterial = node.get("material") as ShaderMaterial
+		if mat != null and mat.shader != reach:
+			mat.shader = reach
