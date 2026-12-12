@@ -1,0 +1,285 @@
+# Indemma client manual: rules, layers and files
+
+This is the player's manual for the client's own rule language: the aliases, keys, variables, actions and buttons that
+you write in plain text files. Every example fenced as `client` (a file's lines) or `typed` (lines typed into the
+command line, followed by a `sent` fence with what goes to MUME) is run by a test of the game, so what you read here is
+what the client does. Fences marked `text` are notes, output or plans and are not run. In the game, `#help` lists the
+client commands and `#help GROUP` shows one group.
+
+## 1. Where the rules live
+
+Your rules are files in the config folder (Settings > Client Settings shows it):
+
+```text
+config/
+  system/            read-only copy of what the release ships (keys, shipped aliases): rewritten at each update
+  templates/         read-only copy of the starting files (core.txt, characters/warrior.txt ...)
+  core.txt           yours: what holds for all your characters
+  characters/NAME.txt  yours: one character's own lines
+  include/NAME.txt   yours: pieces you share between files, if any
+  MANUAL.md  CONVERT.md   this manual and the prompt that lets an AI convert another client's config
+```
+
+Three layers, later wins: **system** (always read, first), then **core**, then the **character**. A character's file
+is the root of what is read when that character plays, and it names core itself with a first line `#include core`:
+
+```client
+# characters/woland.txt
+#include core
+#bind F3=bash $target
+#bind F4=cast $spellcasting 'shocking grasp' $target
+```
+
+A file named by `#include NAME` is laid where that line stands, so the lines after it win over it and it wins over
+the lines before it. A cycle of includes, a missing file and a file more than eight includes deep are skipped with a
+notice. The files in `system/` and `templates/` are copies: an edit there is lost at the next update. A template is
+copied once when you set a character up, and from then on the copy is yours.
+
+## 2. The shape of a file
+
+- One rule a line, in the order you like. A rule starts with `#`, a verb, a space: `#alias`, `#bind`, `#var`,
+  `#action`, `#gag`, `#button`, `#list`, `#include`.
+- A comment is a line that starts with `# ` (hash, space) or is only `#`; a blank line is ignored. A rule line starts
+  `#` directly followed by the verb, so `#alias` is a rule and `# alias` is a comment.
+- Sections are comment headings you write yourself (`# --- Fight`). The client never reorders them.
+- When you change a rule in the game's editors, only that rule is written back, in the place it stands. Your
+  comments, blank lines and the order of everything else stay. A new rule goes to a last section, `# Added in the editor`.
+- A later line for the same name or key replaces an earlier one in the same file.
+
+```client
+# --- Talk
+#alias gt=tell group $0
+#var greeting=hello
+#alias hi=say $greeting
+```
+
+## 3. Commands, separators and braces
+
+A line you type, or the body of a rule, is a list of commands:
+
+- `;` separates commands: `say a;say b` sends two commands. `\;` is a literal semicolon.
+- A word that does not start with `#` is sent to MUME. A word that starts with `#` is a client command.
+- `{ ... }` groups text so that a `;` inside it does not split it, and so that a client command keeps what it was
+  given as written. Braces nest. `\{` and `\}` are literal braces.
+- A rule runs at most 64 commands from one line and nests at most 16 deep; more stops with a notice.
+
+```typed
+#alias two={say one;say two}
+two
+```
+
+```sent
+say one
+say two
+```
+
+## 4. Multi-line blocks
+
+A rule whose braces are not closed on its first row continues on the following rows until the brace that closes it.
+This is how to write a longer alias, key or action readably. The rows of the body run one after another, as if joined
+with `;`; a row that is a comment (`# ...`) is skipped when it runs. Braces inside the body nest as deep as you like.
+
+```client
+# --- Fight
+#alias fight={
+  # open with a bash, then the rest
+  bash $target
+  say done
+}
+#bind F5={
+  look
+  score
+}
+#action >hunger You are hungry.={
+  eat bread
+  drink water
+}
+#alias last=look
+```
+
+```typed
+#var target=orc
+#alias combo={
+  # a comment row is not sent
+  bash $target
+  kill $target
+}
+combo
+```
+
+```sent
+bash orc
+kill orc
+```
+
+A comment row inside a block may hold anything, including `;`, `{` and `}`: it is not read for braces and never runs.
+
+```typed
+#alias safe={
+  # then flee; the { here and the } there are only words
+  look
+}
+safe
+```
+
+```sent
+look
+```
+
+How the editors treat a block, and what the file keeps:
+
+- The block's first and last rows are remembered, so a change from the editor replaces those rows only. Your comments
+  above, between and below, the blank rows and the order of the rules are kept; a block you do not touch is kept
+  exactly as you wrote it.
+- A body that has several rows is written back as a `{ ... }` block; a body of one row is written as a single line.
+- A rule removed in the editor removes its whole block.
+- A `{` that is never closed is reported (`never closed`) with the row it starts on, and the file is read as before:
+  that row alone is the rule and the rows below it are read as their own rules.
+
+Conditions, loops and timers inside a block are planned (section 12); a block's body is passed on as written.
+
+## 5. Aliases
+
+`#alias NAME=COMMANDS` makes a word you type run COMMANDS. The name is letters, digits, `_`, `.` and `-`, not starting
+with a digit. `$0` is everything typed after the name; `$1` to `$9` are its words.
+
+```typed
+#alias gt=tell group $0
+#alias go=walk $1 then $2
+gt hello all
+go north east
+```
+
+```sent
+tell group hello all
+walk north then east
+```
+
+`#alias` alone lists them, `#unalias NAME` removes one. With `-char` the change goes to the character's file instead
+of core.txt. A client command inside the commands is run by the client (`#alias tt={#var target=$0;#print Target: $target}`).
+
+## 6. Variables
+
+`#var NAME=VALUE` sets a variable. Read it as `$NAME` or `${NAME}` (braces let the name end where you want:
+`${pack}s`). `$$` is a literal dollar sign. A value is filled in as data: a variable that holds `;` adds no command.
+
+```typed
+#var pack=backpack
+#alias lp=look in $pack
+lp
+```
+
+```sent
+look in backpack
+```
+
+`#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
+file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
+a click on a figure and `#target`. The game's own values are read-only names read as `$gmcp.<Package>.<field>` and
+`$map.*`; a read-only value never takes a name of your own.
+
+An unknown variable in a command you run stops that command with a notice (`$name is not set.`); in a file it stays
+as written until it is run.
+
+## 7. Keys and clicks
+
+`#bind INPUT=COMMAND` binds a key, a mouse button or a click to a command line. Every input in the game is a binding
+to a command; the shipped ones are in `config/system/keys.txt` and yours win over them.
+
+```client
+#bind F1=kill $target
+#bind Ctrl+T=#cycle view
+#bind Alt+Keypad Add={stand;ride my}
+#bind Double Left on mob=#target $mob
+```
+
+- An input is written as you say it: `F5`, `Ctrl+Keypad 8`, `Escape`, `Left`, `Right`, `Wheel Up`, `Double Left`,
+  each with `Ctrl`, `Alt`, `Shift`, `Meta`. A click on a thing is written `Left on mob` (also `player`, `item`,
+  `door`, `room`) and the command can read it as `$mob`, `$player`.
+- A context before the input says where it works: `dialog`, `text`, `play` (the default) or `global`.
+- `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. With none, a key runs on press, and on release when a
+  combo such as `W+E` names it.
+- An empty command unbinds a key a lower layer bound. `#unbind INPUT` removes your own line.
+- Keys for camera and windows may not stand on F1 to F12 (those are for play).
+
+## 8. Actions and gags
+
+`#action [>label] PATTERN={COMMANDS}` runs COMMANDS when a line of MUME's matches PATTERN.
+
+- `$1` to `$9` match one word; `&1` to `&9` match any text (several words, or none) and are kept as `$1`..`$9`.
+- `^` first in the pattern means the line must start with it; without it the pattern may stand anywhere in the line.
+- `\x` is the character x itself (`\$1`, `\&`, `\^`, `\\`, and `\=` for an equals sign in the pattern).
+- `$0` is the whole line. Everything else is the text itself, case and all.
+- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it.
+
+```client
+#action >hunger ^You are hungry.=eat bread
+#action >morgul ^&1 shivers as the chill of evil touches $2 soul.=#show notice $1: EVIL WOUND
+#action >-idle ^You have been idle, and are pulled into a void.=train all
+#gag >noise You hear a noise
+```
+
+`#gag [>label] PATTERN` keeps the matching lines out of the Log (the Transcript keeps them). `#action` alone and
+`#gag` alone list them; `#unaction LABEL|PATTERN` and `#ungag LABEL|PATTERN|N` remove them.
+
+An action never hears a line your own command produced, and one that fires more than ten times in two seconds is
+switched off for the session (a loop through MUME's reply). Actions and timers run only while you play.
+
+## 9. Buttons, lists and slots
+
+- `#button LABEL=COMMAND` puts a button on the action bar's free cells (a label of at most 16 letters); `#button
+  -icon NAME LABEL=COMMAND` names its icon; `#button |NAME` is a section heading.
+- `#list NAME=option, option, ...` gives a key a list to step through: `#bind Ctrl+T=#cycle NAME`.
+- `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
+  command line there; `#unslot N` empties it. A template binds `F1` to `#slot 1`, and your keys follow a cell's content.
+
+```client
+#button Flee=flee
+#button -icon none Look=look
+#list view=world, log, transcript
+#bind Ctrl+T=#cycle view
+#bind F6=#slot 6
+```
+
+## 10. Importing and exporting
+
+- `#export [FILE]` writes every rule of the character to one file (`export.txt` in the config folder).
+- `#import [-char] [FILE]` reads the `#alias`, `#bind`, `#var`, `#action` and `#gag` lines of FILE (`import.txt` in the
+  config folder) into core.txt, or with `-char` into the character's file; every line it cannot read is listed.
+- `#reload` reads the files again after you edit them in a text editor.
+
+## 11. What the game already does: do not write it again
+
+The client has these natively, so a converted setup leaves them out:
+
+- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, the action bar's
+  keys (1 to 4 and F1 to F12), the map and its automatic doors (`oe n`, `ce n`, `le n`, `ue n`, `pe n` and the
+  Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
+- Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
+  prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
+- The Log and the Transcript, the Log levels of the shipped messages, highlight colours of the shipped messages,
+  spell and ill timers, affect icons, sounds and the shipped notices.
+- Mapping and speedwalking: the map is MMapper's. A client-side `#path`, `#map`, `#speedwalk` or room-triggered mapper
+  script is not converted.
+- The shipped aliases of `config/system/aliases.txt` (`gt`, `x`, `oe`, `ce`, `le`, `ue`, `pe`).
+
+## 12. Planned, not built yet
+
+These are designed and not part of the client yet; do not rely on them, and do not write them in a file:
+
+```text
+#if (EXPR) COMMAND / #else COMMAND     conditions, and (EXPR) as a value: #var n=($n + 1)
+#in LABEL (MS) COMMAND, #at LABEL (HH:MM:SS) COMMAND     timers
+#event >label NAME=COMMANDS            rules for typed events and GMCP packages, fields as $event.FIELD
+#level PATTERN=N, #mark PATTERN=COLOUR, #reaction ID ...   Log levels, highlights, shipped reactions as rule lines
+```
+
+When they land, a block (section 4) will hold them; the multi-line reader already takes the braces of any such rule.
+Until then the way to say "only when" is a separate action or alias per case.
+
+## 13. Limits to remember
+
+- One rule a line, or one balanced `{ ... }` block.
+- Names: letters, digits, `_`, `.`, `-`; a label is at most 16 letters and has none of `= { } ;`.
+- Include file names are small letters, digits, `-` and `_`, and start with a letter.
+- The client never runs a script from a file: a file holds rules only.
