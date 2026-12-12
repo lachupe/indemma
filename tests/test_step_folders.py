@@ -1,6 +1,8 @@
 """One folder a release step (bake/step_folders.py): every step declares what it reads and writes, its command names only its own folder,
 the runner fails a step that writes or reads outside it, a done step is not run again, and a moved work folder still resolves."""
 import ast
+import contextlib
+import io
 import json
 import os
 import re
@@ -270,6 +272,55 @@ class Runner(unittest.TestCase):
         codes = self.run_all(a="echo one > %s/a/out/one.txt; PYTHONPATH=%s %s %s" % (self.work, ROOT, sys.executable, writer))
         self.assertEqual(codes["a"], 1)
         self.assertIn("stray_kind", self.log("a"))
+
+
+class TryAll(Runner):
+    def run_try_all(self, start=None, stop=None, scripts=None):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            code = step_folders.try_all(self.work, lambda tag: self.command(tag, (scripts or {}).get(tag)), start, stop)
+        return code, said.getvalue()
+
+    def test_the_steps_run_in_recipe_order_and_a_second_pass_keeps_them(self):
+        code, said = self.run_try_all()
+        self.assertEqual((code, self.ran()), (0, ["a", "b", "c"]))
+        self.assertEqual([line.split(",")[0] for line in said.splitlines() if line.startswith("step ")],
+                         ["step a: passed", "step b: passed", "step c: passed"])
+        self.assertIn("1 files", said)
+        code, said = self.run_try_all()
+        self.assertEqual((code, self.ran()), (0, []))
+        self.assertEqual(said.count("done, kept"), 3)
+
+    def test_a_deleted_step_runs_again_and_the_steps_around_it_stay_kept_when_it_makes_the_same_bytes(self):
+        self.run_try_all()
+        self.ran()
+        step_folders.remove(self.work, "b")
+        code, said = self.run_try_all()
+        self.assertEqual((code, self.ran()), (0, ["b"]))
+        self.assertIn("step a: done, kept", said)
+        self.assertIn("step c: done, kept", said)
+
+    def test_it_stops_at_the_first_failure_and_prints_the_checks_message(self):
+        code, said = self.run_try_all(scripts={"b": "echo b >> %s; echo x > %s/out/stray.txt" % (self.counter, os.path.join(self.work, "b"))})
+        self.assertEqual(code, 1)
+        self.assertEqual(self.ran(), ["a", "b"])
+        self.assertIn("step b: failed", said)
+        self.assertIn("stray.txt", said)
+        self.assertNotIn("step c", said)
+
+    def test_from_and_to_bound_the_steps(self):
+        self.run_try_all(stop="b")
+        self.assertEqual(self.ran(), ["a", "b"])
+        code, said = self.run_try_all(start="b")
+        self.assertEqual((code, self.ran()), (0, ["c"]))
+        self.assertNotIn("step a", said)
+
+    def test_a_step_without_reads_and_writes_stops_it(self):
+        self.steps["b"] = recipe.Code()
+        code, said = self.run_try_all()
+        self.assertEqual(code, 1)
+        self.assertIn("not converted: b", said)
+        self.assertEqual(self.ran(), ["a"])
 
 
 class Glob(unittest.TestCase):
