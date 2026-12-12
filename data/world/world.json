@@ -79,8 +79,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "fc2ff5d8464ffd0041698752fbb38dae3ae835a627268cc83744fc6ef904a0ad",
-		"bytes": 52361525
+		"sha256": "1cf82c9a0fface81a3ade3102f021abd2847db8d8a04c69f5566b48375b19c86",
+		"bytes": 52361158
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7470,8 +7470,8 @@
 		],
 		"held": {
 			"doors": 514,
-			"held": 443,
-			"points_moved": 6733,
+			"held": 442,
+			"points_moved": 6727,
 			"most": 45.43
 		}
 	},
@@ -7532,8 +7532,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "a51c45362badb9c67ba24b7d412608f6ffb629b3dc0c4662053b4a94162afff2",
-				"bytes": 217557
+				"sha256": "a12c961101424a8394f6dcd8a3f495edbb14275c338f9f00b1e7932ea28aee76",
+				"bytes": 217499
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7543,8 +7543,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "6a6888e19aecc69ca8a98fad62feef78809e3adfb7e0a261a2cff65d93cae9b8",
-				"bytes": 2748589
+				"sha256": "af59043dab29a22ce52d3ce6aecbf4fddf414065659e282de5d30c56460a0cd3",
+				"bytes": 2748595
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7552,22 +7552,22 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "507f9d0381f63990be1e2e7d6dda99f8ed40839ccfefe78005d1f1cf09284cc4",
-				"bytes": 4284909
+				"sha256": "2a2d51ea87dd24c0f8de65f5c2742785dddb6c6bfa4ba443fff7f600de192839",
+				"bytes": 4284973
 			},
 			"stats": {
-				"plate_affinity": 0.221,
-				"plate_edges": 356979,
+				"plate_affinity": 0.222,
+				"plate_edges": 356995,
 				"path_affinity": 0.679,
-				"path_edges": 420891
+				"path_edges": 420903
 			}
 		},
 		"water": {
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3746,
-			"runs_count": 13872,
+			"reaches": 3745,
+			"runs_count": 13850,
 			"steps": 1192
 		},
 		"document": "surface.json",
@@ -7575,18 +7575,18 @@
 		"tiles": 907,
 		"plates": 21058,
 		"corridor_count": 32104,
-		"steep_walks": 623,
+		"steep_walks": 629,
 		"cuts_made": {
-			"side": 2124,
+			"side": 2123,
 			"portal": 33,
 			"join": 473,
 			"lip": 179
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35264,
-			"points": 144517,
-			"falls": 119,
+			"runs_count": 35229,
+			"points": 144466,
+			"falls": 118,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -20707,25 +20707,6 @@
 					"max": 13.391
 				},
 				"rising": [
-					{
-						"from": "12359",
-						"to": "12354",
-						"names": [
-							"Glanduin River",
-							"Cascade of the River Glanduin"
-						],
-						"by": 2.724,
-						"cells": [
-							[
-								273,
-								-171
-							],
-							[
-								272,
-								-171
-							]
-						]
-					},
 					{
 						"from": "105839",
 						"to": "105759",
@@ -230504,8 +230485,8 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 48,
-		"planned": 48,
+		"count": 49,
+		"planned": 49,
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"
@@ -230514,7 +230495,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "de3d2ef4cd70d7870f2ee1f04621a6c88630d932952195c850cd3239ba804a7c",
-		"bytes": 10419
+		"sha256": "e82ac0e24a2125b538d466e183a50c9dd233975ca8d9f805bec8f50f621c5a6e",
+		"bytes": 10420
 	}
 }
