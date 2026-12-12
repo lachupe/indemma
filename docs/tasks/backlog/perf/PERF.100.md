@@ -48,3 +48,13 @@ Blockers / unverified: <explicit, or none>
 
 "over the next frames" is what the client says, yet one frame took the whole build: room.build ran without the fill's
 time slice. Split off PERF.99 (long frames on a play walk) at the coordinator's word, 2026-12-12.
+
+## Found 2026-12-12: the 7.5 s frame was release 0.0.1
+
+The user's zip holds two runs. The 7.5 s frame (room.build 4955 ms) is in `godot2026-12-12T11.03.45.log`, release 0.0.1
+(code of 2026-12-05), before PERF.88's room ladder (2026-12-10) built rooms in pieces and removed room.build. In the
+0.2.0 run (`godot.log`, code of 2026-12-12) the same entry has no such frame: its long frames are step.land 685 ms,
+view.minimap 175 ms, side_draw.index 524 ms (PERF.99, fixed), room.props 312 ms, kit.load 284 ms. What stays is the
+pace: "Built The Dwarven Halls of the Blue Mountains: 35 rooms in 17889 ms", "Built the land: 243 rooms in 24568 ms",
+at about 200 fps on an RTX 5060 Ti: the fill does not use what the machine has (the user's question of 2026-12-12,
+"Drawing the room fully takes about 10-15 seconds ... The machine at the same time pushes 200fps").
