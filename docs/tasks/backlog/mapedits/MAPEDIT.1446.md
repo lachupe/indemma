@@ -1,0 +1,123 @@
+---
+id: "MAPEDIT.1446"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "1eefc66a3b25d5b156472615fb4baa76"
+requested_at: "2026-12-12T02:17:52Z"
+---
+
+# MAPEDIT.1446 — The height is still wrong. eastern room must be raise, room E S lowered. They should be SAME HEIGHT
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "103154",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "103154"
+  },
+  "created_at": "2026-12-12T02:17:52Z",
+  "description": "The height is still wrong. eastern room must be raise, room E S lowered. They should be SAME HEIGHT",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "4379b54355cfab0849d82025f365675ff56024773ce1e650e7f08b1c4215bfae",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 146158,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 97,
+      "looking_down_degrees": 24.9,
+      "position": [
+        4727.02,
+        26.26,
+        618.63
+      ]
+    },
+    "format": "webp",
+    "height": 969,
+    "width": 1599
+  },
+  "request_id": "1eefc66a3b25d5b156472615fb4baa76",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          324,
+          -74
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          324,
+          -74,
+          1.08058762550354
+        ]
+      },
+      "key": "mume:4403180",
+      "map_id": "103154",
+      "mmapper_cell": [
+        324,
+        -74,
+        0
+      ],
+      "name": "Forest by the Temple Wall"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-12T02:17:58.468Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is elevated and tilted down about 25°, looking roughly east (heading 97°, slightly south of east). Its field of view is 40°. The player's figure, with a cyan ring under it, stands near the bottom centre of the picture. The viewed room is 103154 ("Forest by the Temple Wall"), and the context says the player is in it. Its display position (324, -74, 1.08) is far from the camera position (4727, 26, 618), so the frames may differ. Treat the room-to-picture match as uncertain.
+
+**2. What is drawn:**
+- **Ground:** Pale tan-brown dirt in the foreground and left. Green grass rises toward the right and back.
+- **Near the player (centre):** A grey stone ruin with a small tower and a dark doorway, to the north-east of the figure.
+- **Right of centre (east, mid-distance):** A raised mound with a sandy, orange-tan textured top and steep sides. A pale ramp-like strip runs from it up-left toward the stone ruin.
+- **Left (west):** A grey rocky slope and cliff band, with boulders and a stone path.
+- **Props:** Scattered trees and shrubs throughout, dark stumps or blocks near the player's feet, and a dark brown patch by a tree on the right-centre.
+- **Figures:** Only the player, at bottom centre.
+- **Labels:** None visible.
+
+**3. What looks wrong against the request:** The request says the eastern room should be raised and the room to the east-south lowered so they match. The sandy raised mound to the east sits visibly above the surrounding grass and the stone ruin's ground, which fits the "eastern room too low/high" complaint only loosely. Because only one room (103154) was captured, I cannot confirm which room is "E S" or what height each should have.
+- **Also seen:** A dithered, semi-transparent dark square near the centre-right tree (around the middle of the picture, right of the player), which looks like a rendering artifact or a missing tile. The sandy mound's edges look cut off or stepped, and it appears to float slightly above the grass.
+
+**4. Likely target:** The sandy raised mound to the east is the most likely piece the request points at, at about 40% confidence. The ruined stone building near the player, which belongs to the viewed room, is the other candidate. I cannot name the other room of the pair, since it is not in the context.
+
+_Read at intake on 2026-12-12 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1446.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
