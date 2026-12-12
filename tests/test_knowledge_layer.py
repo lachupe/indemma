@@ -30,7 +30,7 @@ class AreasAskedAreApplied(unittest.TestCase):
         self.map = self.root / "map"
         map_seed.write(self.map, map_seed.Seed([], rooms, []))
         self.rooms = {str(room_id): {} for room_id in range(4)}
-        self.paths = {name: str(self.root / f"{name}.json") for name in ("areas", "match", "facts", "hand")}
+        self.paths = {name: str(self.root / f"{name}.json") for name in ("areas", "match", "facts", "hand", "relief")}
         self.write("areas", {"areas": [{"name": "hills", "kind": "surface"}, {"name": "sketch", "kind": "surface", "draft": True}]})
         self.write("facts", {"map": {"sha1": sha1_of(str(self.map))}, "facts": []})
 

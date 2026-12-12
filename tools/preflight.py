@@ -17,11 +17,11 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
-  stamped with the map's sha1: data/world/pandora_match.json, data/world/terrain_facts.json (the bake's own refusals, bake/land/knowledge.py
-  and bake/land/readings.py, read the same field), data/world/relief.json (bake/knowledge.load_relief() itself: the map, bake.json's
-  relief_with, every room a room of this map);
+  the Pandora match and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading's map
+  stamp is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_area_problem() and relief_problem(): its area one of pandora_areas.json's,
+  bake.json's relief_with, every room a room of this map);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
-  checked by a test of the tier: the place readings' restamp (test_place_reading), the props registry (test_props_registry), barrier
+  checked by a test of the tier: the props registry (test_props_registry), barrier
   words as the tool builds them (test_barrier_words), the readings_places layers (test_readings_places). `map-bound` fails when one of
   those modules has left the tier.
 """
@@ -48,13 +48,12 @@ DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']"
 # The gate and landing machinery: a module that runs it tests the tools, not the package's data.
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
-STAMPED = (("data/world/pandora_match.json", ("map", "sha1"), "tools/pandora_match.py"),
-           ("data/world/terrain_facts.json", ("map", "sha1"), "python3 -m bake.facts.terrain_facts --all"))
 RELIEF = "data/world/relief.json"
+AREAS = "data/world/pandora_areas.json"
 KEYED = (("data/door_reads.json", "tools/readings_exits.py"),
          ("data/sides/barrier_words.json", "tools/barrier_words.py"),
          ("data/overlays/readings_places.json", "tools/readings_places.py"))
-COVERED = (("the place readings' restamp", "test_place_reading.py"), ("the props registry", "test_props_registry.py"),
+COVERED = (("the props registry", "test_props_registry.py"),
            ("barrier words", "test_barrier_words.py"), ("the readings_places layers", "test_readings_places.py"))
 
 
@@ -93,12 +92,6 @@ def modules(folder=TESTS, names=None):
     return [name for name, why in classes(folder, names).items() if why == "preflight"]
 
 
-def field(data, path):
-    for key in path:
-        data = data.get(key) if isinstance(data, dict) else None
-    return data
-
-
 def map_bound(map_path, root=ROOT, tier=None):
     """[(file, problem)] for every map-bound file not made from `map_path`; [] when all are."""
     from bake.shared import keys as room_keys
@@ -108,9 +101,7 @@ def map_bound(map_path, root=ROOT, tier=None):
         return [(room_keys.LINEAGE_PATH, str(refusal.code))]
     from bake.land import knowledge
     from bake.inputs import pandora_match
-    from bake.shared.common import sha1_of
     problems = []
-    sha1 = sha1_of(map_path)
 
     def load(rel):
         try:
@@ -120,20 +111,16 @@ def map_bound(map_path, root=ROOT, tier=None):
             problems.append((rel, "cannot be read: %s" % error))
             return None
 
-    for rel, path, tool in STAMPED:
-        data = load(rel)
-        if data is not None and field(data, path) != sha1:
-            problems.append((rel, "made from map sha1 %s, not this map's %s: run %s again" % (str(field(data, path))[:12], sha1[:12], tool)))
     mm = pandora_match.load_mmapper(map_path)
     keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
-    relief, recipe = load(RELIEF), load("data/world/bake.json")
-    if relief is not None and recipe is not None:
+    relief, recipe, areas = load(RELIEF), load("data/world/bake.json"), load(AREAS)
+    if relief is not None and recipe is not None and areas is not None:
         area = relief.get("area")
-        try:
-            knowledge.load_relief(os.path.join(root, RELIEF), area, sha1, id_of, knowledge.layer_settings(recipe, area)["relief_with"])
-        except SystemExit as refusal:   # the bake's own refusal, said here minutes before the bake would
-            problems.append((RELIEF, str(refusal.code)))
+        problem = (knowledge.relief_area_problem(relief, RELIEF, [config["name"] for config in areas.get("areas", [])], AREAS)
+                   or knowledge.relief_problem(relief, RELIEF, area, id_of, knowledge.layer_settings(recipe, area)["relief_with"]))
+        if problem:
+            problems.append((RELIEF, problem))
     for rel, tool in KEYED:
         data = load(rel)
         if data is None:
@@ -355,7 +342,7 @@ def main(argv=None):
     problems = map_bound(map_path)
     for rel, problem in problems:
         print("map-bound: STALE %s: %s" % (rel, problem))
-    count = len(STAMPED) + 1 + len(KEYED) + len(COVERED)
+    count = 1 + len(KEYED) + len(COVERED)
     print("map-bound: %s (%d checks against %s)" % ("ok" if not problems else "%d not made from this map" % len(problems), count,
                                                     os.path.basename(map_path)))
     return 1 if problems else 0

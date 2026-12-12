@@ -144,7 +144,8 @@ class Recipe(unittest.TestCase):
 
     def test_the_land_bake_is_given_the_front_stairs(self):
         argv = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", edges="/w/edges.json.gz",
-                              front_stairs="/w/no_land/front_stairs.json", people="/w/people.json", readings="/w/reading_facts.json", keep="/w/keep")
+                              front_stairs="/w/no_land/front_stairs.json", people="/w/people.json", readings="/w/reading_facts.json", keep="/w/keep",
+                              pandora_match="/w/pandora_match.json", facts="/w/terrain_facts.json", relief="/w/relief.json")
         self.assertEqual(argv[argv.index("--front-stairs") + 1], "/w/no_land/front_stairs.json")
 
 
@@ -152,7 +153,7 @@ class Read(unittest.TestCase):
     def test_the_bake_reads_the_front_stairs_where_the_layout_step_wrote_them_and_copies_none(self):
         import world_bake
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            world_bake.argument_parser().parse_args(["--edges=/e", "--people=/p", "--readings=/r"])
+            world_bake.argument_parser().parse_args(["--edges=/e", "--people=/p", "--readings=/r", "--pandora-match=/m", "--facts=/t", "--relief=/l"])
         self.assertFalse(hasattr(world_bake, "hold_front_stairs"))
         self.assertNotIn("front_stairs.json", recipe.RELEASE_STEPS["5"].writes + recipe.RELEASE_STEPS["7"].writes)
         self.assertIn(("3l", "front_stairs.json"), recipe.RELEASE_STEPS["5"].reads)

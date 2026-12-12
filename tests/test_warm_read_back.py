@@ -166,7 +166,9 @@ class Fixture:
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
-                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
+                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land"),
+                "--pandora-match", os.path.join(work, "pandora_match.json"), "--facts", os.path.join(work, "terrain_facts.json"),
+                "--relief", os.path.join(work, "relief.json")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         cls.recording_after_windows = []

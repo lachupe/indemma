@@ -169,7 +169,8 @@ bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
     "--census=$(in_of "$tag" census_storyoff.json)" "--edges=$(in_of "$tag" edges.json.gz)" "--people=$(in_of "$tag" people.json)" "--arda=$arda" \
-    "--front-stairs=$(in_of "$tag" front_stairs.json)" "--readings=$(in_of "$tag" reading_facts.json)" "$@")
+    "--front-stairs=$(in_of "$tag" front_stairs.json)" "--readings=$(in_of "$tag" reading_facts.json)" \
+    "--pandora-match=$(in_of "$tag" pandora_match.json)" "--facts=$(in_of "$tag" terrain_facts.json)" "--relief=$(in_of "$tag" relief.json)" "$@")
 }
 
 if (( run )); then
@@ -180,6 +181,10 @@ if (( found )); then
   step 1 "found pass 1" tools/found_refresh.sh "--map=$map"
   step 1s "found pass 1: the readings' sides on its layer" python3 tools/readings_sides.py "--map=$map"
 else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
+while IFS=$'\t' read -r tag title line; do
+  eval "words=($line)"
+  step "$tag" "$title" "${words[@]}"
+done < <(python3 bake/recipe.py stamps "--map=$map" "--work=$work")
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac

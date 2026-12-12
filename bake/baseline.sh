@@ -64,7 +64,7 @@ freeze() {
   say "freezing the bake's inputs at $sha8 into $dir"
   cp -r "$map" "$work/$(basename "$map")"
   local tag
-  for tag in 2 2p 3l 3 3r 4; do
+  for tag in 1m 1t 1r 2 2p 3l 3 3r 4; do
     nice -n "$NICE" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work/step$tag.try.log" 2>&1 \
       || { say "FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; return 1; }
   done
@@ -103,7 +103,8 @@ bake() {  # bake TIER OUT
   local -a command
   mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/4/out/settle_input.json" \
     "--census=$inputs/4/out/census_storyoff.json" "--readings=$inputs/2/out/reading_facts.json" "--edges=$inputs/3/out/edges.json.gz" \
-    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
+    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--pandora-match=$inputs/1m/out/pandora_match.json" \
+    "--facts=$inputs/1t/out/terrain_facts.json" "--relief=$inputs/1r/out/relief.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))

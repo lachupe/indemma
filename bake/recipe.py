@@ -16,6 +16,7 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
                                [--ledges L] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
+  python3 bake/recipe.py stamps --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND: steps 1m, 1t, 1r, the knowledge layer's map-bound files)
   python3 bake/recipe.py inputs --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND; steps 2, 2p, 3 write DIR/<tag>/out/; the people file is people_file(); all steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
@@ -68,7 +69,8 @@ FAR_READS = tuple(("7", name) for name in (
     "side_banks.json", "cuts.bin", "ledges.json", "ledges.var", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json",
     "surface.var"))
 FOUND_WRITES = "writes the found layer under data/, which has one writer"
-BAKE_READS = (("2", "reading_facts.json"), ("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"), ("4", "settle_input.json"),
+MAP_STAMPS = (("1m", "pandora_match.json"), ("1t", "terrain_facts.json"), ("1r", "relief.json"))
+BAKE_READS = MAP_STAMPS + (("2", "reading_facts.json"), ("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"), ("4", "settle_input.json"),
               ("4", "census_storyoff.json"))
 LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", "hand_receipts.json",
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
@@ -106,12 +108,19 @@ WORLD_KINDS = stage_kinds("world") + SIDE_KINDS + tuple("planes.world." + part f
     "%s.world.%s" % (field, part) for field in ("cover_field", "paint") for part in ("code", "ctx", "tile", "tile_in"))
 GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                              ("3l", "front_stairs.var"))
-RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
+RELEASE_FILES = (("1m", "pandora_match.json"), ("1t", "terrain_facts.json"), ("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
 RELEASE_STEPS = {
     "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
     "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
+    "1m": Code(python=("bake.inputs.pandora_match",), entry="bake.inputs.pandora_match", sources=True,
+               writes=("pandora_match.json",)),
+    "1t": Code(python=("bake.facts.terrain_facts",), godot=("tools/terrain_facts.gd",), files=(GODOT_RUN,), entry="bake.facts.terrain_facts",
+               sources=True, data=("data/world/terrain_facts_hand.json",),
+               reads=(("1m", "pandora_match.json"),), writes=("terrain_facts.json",)),
+    "1r": Code(python=("relief_read",), entry="relief_read", sources=True,
+               reads=(("1m", "pandora_match.json"),), writes=("relief.json",)),
     "2": Code(python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts",
               reads=(("store", "room.pm"), ("store", "reading")), writes=("reading_facts.json", ("store", "fact"), ("store", "facts.code"))),
     "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people",
@@ -181,17 +190,20 @@ RELEASE_STEPS = {
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, people=None, front_stairs=None, edge_land=None, shell_rooms=None, keep=None):
+            ways=None, people=None, front_stairs=None, edge_land=None, shell_rooms=None, keep=None,
+            pandora_match=None, facts=None, relief=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's). `keep`: the release stages' kept states, stage 1's out/ folder it
     writes them into, stage 2's in/ folder it reads them from."""
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
-    missing = [name for name, given in (("edges", edges), ("front_stairs", front_stairs), ("people", people), ("readings", readings)) if not given]
+    missing = [name for name, given in (("edges", edges), ("front_stairs", front_stairs), ("people", people), ("readings", readings),
+                                        ("pandora_match", pandora_match), ("facts", facts), ("relief", relief)) if not given]
     if missing:
         raise ValueError("tier %s: no %s (the steps' files the bake reads; no default)" % (tier, ", ".join(missing)))
     release = tier.startswith("release")
-    argv = [PYTHON, WORLD_BAKE, "--map", map, "--edges", edges, "--front-stairs", front_stairs, "--people", people]
+    argv = [PYTHON, WORLD_BAKE, "--map", map, "--edges", edges, "--front-stairs", front_stairs, "--people", people,
+            "--pandora-match", pandora_match, "--facts", facts, "--relief", relief]
     if tier.startswith("baseline"):
         argv += ["--arda", arda, "--settle", settle, "--census", census, "--readings", readings, "--surface-workers", str(workers)]
         argv += (["--surface", "quick", "--story-passes", "1", "--planes-faces", "off", "--surface-dump", dump] if tier == "baseline-fast"
@@ -227,6 +239,19 @@ def people_file(work):
 
 def step_in(work, tag, name):
     return os.path.join(work, tag, "in", name)
+
+
+def stamps(map, work):
+    """The steps that make the knowledge layer's map-bound files from this commit's sources, before every step that reads them:
+    [(tag, title, argv)]. Each writes its own `work`/<tag>/out/ and reads the match from its in/."""
+    match = [PYTHON, "-m", "bake.inputs.pandora_match", "--all", "--map=%s" % map, "--out=%s" % step_file(work, "1m", "pandora_match.json")]
+    facts = [PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map,
+             "--match=%s" % step_in(work, "1t", "pandora_match.json"), "--out=%s" % step_file(work, "1t", "terrain_facts.json")]
+    relief = [PYTHON, "tools/relief_read.py", "--restamp", "--map=%s" % map, "--match=%s" % step_in(work, "1r", "pandora_match.json"),
+              "--out=%s" % step_file(work, "1r", "relief.json")]
+    return [("1m", "the Pandora match of this map (bake/inputs/pandora_match.py)", match),
+            ("1t", "terrain facts of this map and match (bake/facts/terrain_facts.py)", facts),
+            ("1r", "the relief reading stamped with this map (tools/relief_read.py --restamp)", relief)]
 
 
 def inputs(map, work):
@@ -275,11 +300,14 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "people", "front-stairs", "edge-land", "shell-rooms", "keep"):
+                 "from-stage", "ways", "people", "front-stairs", "edge-land", "shell-rooms", "keep", "pandora-match", "facts", "relief"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work"):
         two.add_argument("--" + name)
+    stamped = sub.add_parser("stamps")
+    for name in ("map", "work"):
+        stamped.add_argument("--" + name)
     three = sub.add_parser("ledges")
     for name in ("map", "land", "out", "edges"):
         three.add_argument("--" + name)
@@ -294,10 +322,11 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
                         ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land, shell_rooms=a.shell_rooms, keep=a.keep)
+                        people=a.people, edge_land=a.edge_land, shell_rooms=a.shell_rooms, keep=a.keep,
+                        pandora_match=a.pandora_match, facts=a.facts, relief=a.relief)
         print("\n".join(lines))
-    elif a.what == "inputs":
-        for tag, name, line in inputs(a.map, a.work):
+    elif a.what in ("inputs", "stamps"):
+        for tag, name, line in (inputs if a.what == "inputs" else stamps)(a.map, a.work):
             print("%s\t%s\t%s" % (tag, name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))

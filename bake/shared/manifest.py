@@ -55,6 +55,7 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "terrain_facts_elevation": ("tools/terrain_facts.gd",),
     "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 
@@ -300,6 +301,8 @@ OUTPUTS = {
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
     "manifest.json": ("git", False),
+    "pandora_match.json": ("world", False),
+    "terrain_facts.json": ("world", False),
 }
 from bake.shared import godot_variant  # noqa: E402
 

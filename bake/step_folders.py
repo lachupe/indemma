@@ -11,7 +11,8 @@ prepare() empties the step's folder and links its in/; check() fails, naming the
 its folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare
 (the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
 folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
-its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read. A step done is not run
+its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
+(Code.sources: bake_inputs.INPUTS, the inputs its command names, the map and the Pandora map; Code.data: more files) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
 write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
 
@@ -458,9 +459,8 @@ def check(work, tag, record=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"]), "inputs": _inputs(work, tag),
-            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
-            "out": _tree_sums(out)}
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "inputs": _inputs(work, tag),
+            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"], "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
@@ -473,16 +473,40 @@ def step_names(work):
     return {os.path.realpath(work): "work", WORLD: "data/world"}
 
 
-def _sources(tag, argv):
-    """One sum of the map and the data/ inputs a step with `Code.sources` reads outside the store and its in/ (None for the others)."""
+def _command_arguments(argv, work):
+    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
+    --name VALUE, the last one given, relative to the project), the map (default paths.map_path()) and the Pandora map filled."""
+    from bake import bake_inputs
+    words = [word.replace("<work>", os.path.realpath(work)) for word in argv or ()]
+    given = {}
+    for at, word in enumerate(words):
+        if not word.startswith("--"):
+            continue
+        flag, equals, value = word[2:].partition("=")
+        name = flag.replace("-", "_")
+        if name not in bake_inputs.ARGUMENT_INPUTS:
+            continue
+        if not equals:
+            if at + 1 >= len(words):
+                continue
+            value = words[at + 1]
+        given[name] = value
+    out = bake_inputs.source_arguments(given.pop("map", None) or None)
+    out.update(given)
+    return {name: value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
+            for name, value in out.items() if value}
+
+
+def _sources(tag, argv, work):
+    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS) and of
+    its Code.data (None for a step with neither)."""
     code = _code(tag)
     if not (code.sources or code.data):
         return None
     sums = {}
     if code.sources:
         from bake import bake_inputs
-        given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
-        sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
+        sums = bake_inputs.input_sums(_command_arguments(argv, work))
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
         sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
@@ -517,7 +541,7 @@ def why_not(work, tag, argv=None):
         return "its arguments changed"
     if held["knobs"] != manifest.knobs():
         return "a knob changed"
-    if held.get("sources") != _sources(tag, argv if argv is not None else held["argv"]):
+    if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
         return "its sources changed (the map, data/ inputs or found.json)"
     sums = step_sums(tag)
     if held["code"] != sums:

@@ -110,6 +110,49 @@ class Declared(unittest.TestCase):
         self.assertEqual(problems, [])
 
 
+class MapStamps(unittest.TestCase):
+    """The knowledge layer's map-bound files (the Pandora match, the terrain facts, the relief reading's stamp) are steps of the bake made from
+    this commit's sources; the steps that read them take them from their in/, and none is committed or read from data/world."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.commands = dry_run()
+
+    def test_each_is_a_step_before_every_step_that_reads_it(self):
+        steps = step_folders.order()
+        for tag, name in recipe.MAP_STAMPS:
+            self.assertIn(name, step_folders.file_writes(tag))
+            self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+            for reader in ("5", "7"):
+                self.assertEqual(step_folders.links(reader).get(name), tag, (reader, name))
+                self.assertLess(steps.index(tag), steps.index(reader))
+
+    def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
+        flags = {"pandora_match.json": "--pandora-match", "terrain_facts.json": "--facts", "relief.json": "--relief"}
+        for reader in ("5", "7"):
+            words = self.commands[reader][0]
+            for name, flag in flags.items():
+                self.assertEqual(words[words.index(flag) + 1], "%s/%s/in/%s" % (WORK, reader, name), (reader, flag))
+        for reader in ("1t", "1r"):
+            self.assertIn("--match=%s/%s/in/pandora_match.json" % (WORK, reader), self.commands[reader][0])
+
+    def test_a_change_of_their_code_or_of_the_pandora_map_is_a_bake_change(self):
+        from bake import bake_inputs, needs
+        for tag, _name in recipe.MAP_STAMPS:
+            code = recipe.RELEASE_STEPS[tag]
+            files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"
+                                        for module in code.python]
+            for rel in files:
+                self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
+        self.assertIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
+        self.assertIn("pandora", needs.HELD_ARGUMENTS)
+
+    def test_no_release_output_is_committed(self):
+        tracked = set(subprocess.run(["git", "ls-files", "data/world"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
+        committed = sorted(name for name, (kept, _runtime) in manifest.OUTPUTS.items() if kept != "git" and "data/world/" + name in tracked)
+        self.assertEqual(committed, [], "a release output kept in the store's pack or the bake's folder is in git")
+
+
 class Runner(unittest.TestCase):
     """A made-up recipe of three steps with shell commands, in a work folder of its own and a piece store of its own."""
 
@@ -236,6 +279,79 @@ class Runner(unittest.TestCase):
         self.assertEqual(step_folders.forget(self.work, "b"), ["b", "c"])
         self.run_all()
         self.assertEqual(self.ran(), ["b", "c"])
+
+    def map_step(self, seed, form):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+        standard = "echo a >> %s; echo one > %s/a/out/one.txt" % (self.counter, self.work)
+        return {"a": ["bash", "-c", standard, "x"] + form(seed)}
+
+    def check_map_change(self, seed, form):
+        with open(os.path.join(seed, "map.txt"), "w") as handle:
+            handle.write("room 1\n")
+        first = self.map_step(seed, form)
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.ran()
+        self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
+        self.assertEqual(step_folders.why_not(self.work, "a"), "")
+        with open(os.path.join(seed, "map.txt"), "a") as handle:
+            handle.write("room 2\n")
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a"))
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.assertEqual(self.ran(), ["a"])
+
+    def test_a_changed_map_runs_the_step_and_the_same_output_leaves_the_later_steps_done(self):
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        self.check_map_change(seed, lambda path: ["--map=" + path])
+
+    def test_a_map_given_as_two_words_counts(self):
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        self.check_map_change(seed, lambda path: ["--map", path])
+
+    def test_a_map_under_the_work_folder_counts_and_a_done_step_stays_done(self):
+        seed = os.path.join(self.work, "seed-map")
+        os.makedirs(seed)
+        self.check_map_change(seed, lambda path: ["--map=" + path])
+
+    def test_a_map_relative_to_the_project_counts(self):
+        seed = tempfile.mkdtemp(dir=os.path.join(manifest.PROJECT, "data"), prefix="step-folders-map-")
+        self.addCleanup(shutil.rmtree, seed, True)
+        self.check_map_change(seed, lambda path: ["--map=" + os.path.relpath(path, manifest.PROJECT)])
+
+    def test_a_changed_arda_folder_its_command_names_runs_the_step(self):
+        arda = os.path.join(self.tmp, "arda")
+        os.makedirs(arda)
+        with open(os.path.join(arda, "dem.txt"), "w") as handle:
+            handle.write("1\n")
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        first = self.map_step(seed, lambda path: ["--map", path, "--arda", arda])
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
+        with open(os.path.join(arda, "dem.txt"), "a") as handle:
+            handle.write("2\n")
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a"))
+
+    def test_a_changed_pandora_map_runs_a_step_with_sources(self):
+        pandora = os.path.join(self.tmp, "pandora.xml")
+        with open(pandora, "w") as handle:
+            handle.write("<map/>\n")
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        first = self.map_step(seed, lambda path: ["--map=" + path])
+        with mock.patch.dict(os.environ, {"PANDORA_MAP": pandora}):
+            for tag in self.steps:
+                self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+            self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
+            with open(pandora, "a") as handle:
+                handle.write("<room/>\n")
+            self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
 
     def test_a_changed_code_sum_runs_the_step_and_every_step_reading_what_changed(self):
         self.run_all()

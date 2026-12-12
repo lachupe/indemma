@@ -6,8 +6,8 @@ The tool pairs rooms of the two maps over the whole world, then keeps the pairs 
 defined on MMapper's graph by data/world/pandora_areas.json (anchors, ways in, a traversal with stop rules, or a
 hand list), not by Pandora's region tags, which were made by hand.
 
-  tools/pandora_match.py --all                 every area of the config; writes data/world/pandora_match.json
-  tools/pandora_match.py --area=noc --report   one area (the others in the output are kept), with the report
+  tools/pandora_match.py --all --out=FILE      every area of the config (the bake's step 1m; a release ships data/world/pandora_match.json)
+  tools/pandora_match.py --area=noc --report --out=FILE   one area (the others in FILE are kept), with the report
   tools/pandora_match.py --all --holdout       the hold-out tests on the real maps (hide seeds, match them again)
   tools/pandora_match.py --selftest            a made-up pair of maps: a split, a merge, a moved room; needs no file
   options: --map=adra.xml --pandora=mume.xml --areas=... --out=... --dry (write nothing) --dump=FILE (every pair)
@@ -934,7 +934,7 @@ def main(argv=None):
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--pandora', default=store_paths.pandora())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--out', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
+    ap.add_argument('--out')
     ap.add_argument('--area')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--report', action='store_true')
@@ -947,6 +947,8 @@ def main(argv=None):
         return 1 if selftest() else 0
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
+    if not a.out and not a.dry:
+        ap.error('--out=<file> (the bake makes it as step 1m: python3 -m bake.step_folders try 1m)')
     for path in (a.map, a.pandora):
         if not os.path.exists(path):
             print('missing %s (the Pandora file: see the head of this script)' % path, file=sys.stderr)
@@ -967,7 +969,7 @@ def main(argv=None):
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),
             'map': {'file': map_seed.file_name(a.map), 'sha1': file_hash(a.map, 'sha1')}}
     previous = None
-    if a.area and os.path.exists(a.out):
+    if a.area and a.out and os.path.exists(a.out):
         with open(a.out, encoding='utf-8') as handle:
             previous = json.load(handle)
     data = build(match, areas, configs, keys, head, previous, names)
