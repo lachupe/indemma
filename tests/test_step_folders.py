@@ -309,6 +309,22 @@ class Runner(unittest.TestCase):
         self.addCleanup(shutil.rmtree, seed, True)
         self.check_map_change(seed, lambda path: ["--map=" + os.path.relpath(path, manifest.PROJECT)])
 
+    def test_a_changed_arda_folder_its_command_names_runs_the_step(self):
+        arda = os.path.join(self.tmp, "arda")
+        os.makedirs(arda)
+        with open(os.path.join(arda, "dem.txt"), "w") as handle:
+            handle.write("1\n")
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        first = self.map_step(seed, lambda path: ["--map", path, "--arda", arda])
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
+        with open(os.path.join(arda, "dem.txt"), "a") as handle:
+            handle.write("2\n")
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
+        self.assertIn("its sources changed", step_folders.why_not(self.work, "a"))
+
     def test_a_changed_pandora_map_runs_a_step_with_sources(self):
         pandora = os.path.join(self.tmp, "pandora.xml")
         with open(pandora, "w") as handle:

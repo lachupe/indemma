@@ -12,7 +12,7 @@ its folder or anything under data/, left an undeclared name in out/ or missed a 
 (the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
 folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
 its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
-(Code.sources: the map, the Pandora map and bake_inputs.INPUTS; Code.data: more files) the bytes it read. A step done is not run
+(Code.sources: bake_inputs.INPUTS, the inputs its command names, the map and the Pandora map; Code.data: more files) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
 write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
 
@@ -475,31 +475,40 @@ def step_names(work):
     return {os.path.realpath(work): "work", WORLD: "data/world"}
 
 
-def _command_map(argv, work):
-    """The map step `argv` (held, `<work>` for the work folder) names: its last --map=VALUE or --map VALUE, relative to the project; none
-    given, paths.map_path()."""
+def _command_arguments(argv, work):
+    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
+    --name VALUE, the last one given, relative to the project), the map (default paths.map_path()) and the Pandora map filled."""
+    from bake import bake_inputs
     words = [word.replace("<work>", os.path.realpath(work)) for word in argv or ()]
-    given = None
+    given = {}
     for at, word in enumerate(words):
-        if word.startswith("--map="):
-            given = word[len("--map="):]
-        elif word == "--map" and at + 1 < len(words):
-            given = words[at + 1]
-    if not given:
-        return paths.map_path()
-    return given if os.path.isabs(given) else os.path.join(manifest.PROJECT, given)
+        if not word.startswith("--"):
+            continue
+        flag, equals, value = word[2:].partition("=")
+        name = flag.replace("-", "_")
+        if name not in bake_inputs.ARGUMENT_INPUTS:
+            continue
+        if not equals:
+            if at + 1 >= len(words):
+                continue
+            value = words[at + 1]
+        given[name] = value
+    out = bake_inputs.source_arguments(given.pop("map", None) or None)
+    out.update(given)
+    return {name: value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
+            for name, value in out.items() if value}
 
 
 def _sources(tag, argv, work):
-    """One sum of the map, the Pandora map and the data/ inputs a step with `Code.sources` reads outside the store and its in/ (None for
-    the others)."""
+    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS) and of
+    its Code.data (None for a step with neither)."""
     code = _code(tag)
     if not (code.sources or code.data):
         return None
     sums = {}
     if code.sources:
         from bake import bake_inputs
-        sums = bake_inputs.input_sums(bake_inputs.source_arguments(_command_map(argv, work)))
+        sums = bake_inputs.input_sums(_command_arguments(argv, work))
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
         sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
