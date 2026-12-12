@@ -206,6 +206,8 @@ var _tile_base: float = 0.0
 var _settle: float = 0.0
 ## Whether tiles in sight are still to be made, NEW_TILES a frame.
 var _filling: bool = false
+var _looks: int = 0
+var tile_budget_usec: int = NEW_TILES_USEC
 ## Set while place() moves and sizes the map, so that the tiles are laid out once, for all of it.
 var _placing: bool = false
 ## Per level of the map, the cells its rooms stand in: a drag keeps the middle within them. Worked
@@ -712,17 +714,14 @@ func place_tiles() -> void:
 	var missing_behind: Array[Vector3i] = missing_tiles(_behind, wanted_behind, here)
 	var started: int = Time.get_ticks_usec()
 	var made: int = 0
+	_looks = 0
 	for index: int in range(missing.size() + missing_behind.size()):
-		if made >= NEW_TILES or (made > 0 and Time.get_ticks_usec() - started > NEW_TILES_USEC):
+		if made >= NEW_TILES:
 			break
 		var behind: bool = index >= missing.size()
 		var place: Vector3i = missing_behind[index - missing.size()] if behind else missing[index]
-		# Its rooms worked out here, where the time can be counted, rather than as it is drawn.
-		for y: int in range(place.y * TILE, (place.y + 1) * TILE):
-			for x: int in range(place.x * TILE, (place.x + 1) * TILE):
-				var id: String = drawn(Vector3i(x, y, place.z))
-				if not id.is_empty():
-					look(id)
+		if not look_tile(place, started):
+			break
 		make_tile(place, step, behind)
 		made += 1
 	_filling = made < missing.size() + missing_behind.size()
@@ -736,6 +735,18 @@ func place_tiles() -> void:
 		set_process(true)
 	let_go_tiles(_tiles, wanted, wanted.size() * TILES_KEPT, here, level)
 	let_go_tiles(_behind, wanted_behind, wanted.size() * TILES_KEPT, here, MAIN_LEVEL)
+
+func look_tile(place: Vector3i, started: int) -> bool:
+	for y: int in range(place.y * TILE, (place.y + 1) * TILE):
+		for x: int in range(place.x * TILE, (place.x + 1) * TILE):
+			var id: String = drawn(Vector3i(x, y, place.z))
+			if id.is_empty() or _cells.has(id):
+				continue
+			if _looks > 0 and Time.get_ticks_usec() - started > tile_budget_usec:
+				return false
+			look(id)
+			_looks += 1
+	return true
 
 ## The tiles wanted that `cache` has not made yet, the nearest the middle (`here`, in tiles) first
 ## when there are more than a frame makes.

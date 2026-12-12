@@ -89,6 +89,20 @@ index_rooms()). CaveFormationDraw makes its shapes itself on the main thread, a 
 (cave_formations.shapes), once a cave frame is drawn, and asks for formation tiles when all are made; shapes_of() is gone.
 SideKitDraw.build_looks() makes at least one mesh a frame, as make_shapes() does, so a spent budget cannot stall either.
 
+## Slice 5 (2026-12-12): the minimap worked out a whole tile of rooms in one frame
+
+Measured on the test machine, off screen on the real map (tools/perf_tour.sh --mode=gpu --preset=full --legs=road_bree_last_bridge,
+123 steps; warm caches): a step frame ran 250-330 ms with 127-177 ms in no scope. Timing each statement of the step found the
+minimap's place_tiles(): its loop made at least one tile a frame and worked out all 64 rooms of a tile before looking at the clock,
+10-30 ms a tile at 51 steps (959 ms over the walk), and view.minimap 150-270 ms on arriving. Now Minimap.look_tile() works the rooms
+out one at a time against the frame's 8 ms (tile_budget_usec) and the tile is made when its last room is; the next frame goes on.
+Same walk after, two runs: worst walk frame 216 and 228 ms (706 and 247 ms before), frames over 250 ms 0 (4-5 before), p99 74 and 71 ms
+(80-105 before). tests/minimap_smoke.gd: with no budget one frame works out one room of a tile and the tiles are all made in the end.
+Not done: the first frame after a relocation (step.land 530-740 ms, step.panel 70, other 190: PERF.68), a step's window refresh
+(step.surround 30-50 ms), render.shader_warmup 200-680 ms in a filling frame, room.attach 175 ms + room.ground 57 ms in the first
+fill after a relocation (PERF.36's stand-in renew). The 200-300 ms kit.swap/kit.mesh frames seen once were disk waits
+(folio_wait_bit_common) while other jobs ran, and did not come back.
+
 ## Covers
 
 | request | room | words | picture |
