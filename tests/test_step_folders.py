@@ -2,6 +2,7 @@
 the runner fails a step that writes or reads outside it, a done step is not run again, and a moved work folder still resolves."""
 import ast
 import contextlib
+import fcntl
 import io
 import json
 import os
@@ -109,7 +110,9 @@ class Runner(unittest.TestCase):
             "b": recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",)),
             "c": recipe.Code(reads=(("a", "*.txt"), ("b", "two.txt")), writes=("three.txt",)),
         }
-        patches = [mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite")}),
+        env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
+        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": os.path.join(self.tmp, "bake.lock")})
+        patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
                    mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag]))]
         for patch in patches:
@@ -591,6 +594,97 @@ class GodotReads(unittest.TestCase):
             code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.godot_caller", own_in, own_out, own_in])
         self.assertEqual(code, 0, self.log("b"))
         self.assertTrue(os.path.isfile(os.path.join(self.work, "b", step_folders.DONE)))
+
+
+class BakeLock(unittest.TestCase):
+    """try and try-all take the same bake lock release.sh takes (<storage>/bake.lock or BAKE_LOCK) and fail fast if held."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        self.work = os.path.join(self.tmp, "work")
+        os.makedirs(self.work)
+        self.lock = os.path.join(self.tmp, "bake.lock")
+        self.steps = {"a": recipe.Code(writes=("one.txt",))}
+        env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
+        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock})
+        patches = [mock.patch.dict(os.environ, env, clear=True),
+                   mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"})]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(self.writable)
+
+    def writable(self):
+        if os.path.isdir(self.tmp):
+            subprocess.run(["chmod", "-R", "u+w", self.tmp], check=False)
+
+    def _is_locked(self):
+        with open(self.lock, "a") as probe:
+            try:
+                fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(probe.fileno(), fcntl.LOCK_UN)
+            return False
+
+    def test_try_fails_fast_when_bake_lock_is_held(self):
+        with open(self.lock, "a") as holder:
+            fcntl.flock(holder.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            said = io.StringIO()
+            with mock.patch.object(step_folders, "_begin", side_effect=AssertionError("must not begin while locked")), \
+                    contextlib.redirect_stdout(said):
+                code = step_folders.try_step("a", self.work)
+        self.assertNotEqual(code, 0)
+        self.assertIn(self.lock, said.getvalue())
+
+    def test_try_all_fails_fast_when_bake_lock_is_held(self):
+        ran = []
+        with open(self.lock, "a") as holder:
+            fcntl.flock(holder.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                code = step_folders.try_all(self.work, lambda tag: ran.append(tag) or ["true"])
+            self.assertNotEqual(code, 0)
+            self.assertIn(self.lock, said.getvalue())
+            self.assertEqual(ran, [])
+            cli_said = io.StringIO()
+            with mock.patch.object(step_folders, "_begin", side_effect=AssertionError("must not begin while locked")), \
+                    contextlib.redirect_stdout(cli_said):
+                cli_code = step_folders.main(["try-all", "--work=" + self.work])
+            self.assertNotEqual(cli_code, 0)
+            self.assertIn(self.lock, cli_said.getvalue())
+
+    def test_try_and_try_all_hold_the_bake_lock_while_running_and_release_it(self):
+        seen = []
+
+        def cmd(tag):
+            seen.append((tag, self._is_locked(), os.environ.get("BAKE_LOCK_HELD")))
+            return ["bash", "-c", "echo one > %s/%s/out/one.txt" % (self.work, tag)]
+
+        code = step_folders.try_all(self.work, cmd)
+        self.assertEqual(code, 0)
+        self.assertEqual(seen, [("a", True, "1")])
+        self.assertFalse(self._is_locked())
+        self.assertNotIn("BAKE_LOCK_HELD", os.environ)
+        step_folders.remove(self.work, "a")
+        seen.clear()
+        with mock.patch.object(step_folders, "_begin"), \
+                mock.patch.object(step_folders, "release_command", side_effect=lambda tag, w, m: cmd(tag)):
+            code = step_folders.try_step("a", self.work)
+        self.assertEqual(code, 0)
+        self.assertEqual(seen, [("a", True, "1")])
+        self.assertFalse(self._is_locked())
+        self.assertNotIn("BAKE_LOCK_HELD", os.environ)
+
+    def test_try_honours_bake_lock_held_from_outer_caller(self):
+        with open(self.lock, "a") as holder:
+            fcntl.flock(holder.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with mock.patch.dict(os.environ, {"BAKE_LOCK_HELD": "1"}):
+                code = step_folders.try_all(self.work, lambda tag: ["bash", "-c", "echo one > %s/%s/out/one.txt" % (self.work, tag)])
+        self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":

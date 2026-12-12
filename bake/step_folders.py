@@ -27,6 +27,8 @@ from the files of the same name in a run kept in the old layout (KEPT/inputs, KE
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
 import fnmatch
 import glob
 import hashlib
@@ -718,43 +720,86 @@ def _out_size(work, tag):
     return files, size
 
 
+@contextlib.contextmanager
+def bake_lock():
+    """The shared bake lock release.sh takes (BAKE_LOCK, else <storage>/bake.lock), non-blocking: raises Broke when another bake holds it."""
+    if os.environ.get("BAKE_LOCK_HELD") == "1":
+        yield
+        return
+    lock_path = os.environ.get("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
+    parent = os.path.dirname(os.path.abspath(lock_path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    try:
+        handle = open(lock_path, "a")
+    except OSError as error:
+        raise Broke("cannot open bake lock %s: %s" % (lock_path, error))
+    try:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Broke("bake lock %s is held by another bake" % lock_path)
+        previous = os.environ.get("BAKE_LOCK_HELD")
+        os.environ["BAKE_LOCK_HELD"] = "1"
+        try:
+            yield
+        finally:
+            if previous is None:
+                os.environ.pop("BAKE_LOCK_HELD", None)
+            else:
+                os.environ["BAKE_LOCK_HELD"] = previous
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
+
+
 def try_all(work, command_of, start=None, stop=None):
     """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
     without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
-    work = os.path.abspath(work)
-    steps = order()
-    first = steps.index(start) if start else 0
-    last = steps.index(stop) + 1 if stop else len(steps)
-    for tag in steps[first:last]:
-        if tag in OUTSIDE:
-            say("step %s: outside the folder rule, not run" % tag)
-            continue
-        code = _code(tag)
-        if not (code.reads or code.writes):
-            say("not converted: %s" % tag)
-            return 1
-        command = command_of(tag)
-        began = time.time()
-        if done(work, tag, command):
-            result = "done, kept"
-            status = 0
-        else:
-            status = run(tag, work, command)
-            result = "passed" if status == 0 else "failed"
-        files, size = _out_size(work, tag)
-        say("step %s: %s, %.0f s, %d files, %d bytes" % (tag, result, time.time() - began, files, size))
-        if status:
-            return 1
-    return 0
+    try:
+        with bake_lock():
+            work = os.path.abspath(work)
+            steps = order()
+            first = steps.index(start) if start else 0
+            last = steps.index(stop) + 1 if stop else len(steps)
+            for tag in steps[first:last]:
+                if tag in OUTSIDE:
+                    say("step %s: outside the folder rule, not run" % tag)
+                    continue
+                code = _code(tag)
+                if not (code.reads or code.writes):
+                    say("not converted: %s" % tag)
+                    return 1
+                command = command_of(tag)
+                began = time.time()
+                if done(work, tag, command):
+                    result = "done, kept"
+                    status = 0
+                else:
+                    status = run(tag, work, command)
+                    result = "passed" if status == 0 else "failed"
+                files, size = _out_size(work, tag)
+                say("step %s: %s, %.0f s, %d files, %d bytes" % (tag, result, time.time() - began, files, size))
+                if status:
+                    return 1
+            return 0
+    except Broke as error:
+        say(str(error))
+        return 1
 
 
 def try_step(tag, work, from_run=None, map_path=None):
-    work = os.path.abspath(work)
-    _begin(work, map_path)
-    command = release_command(tag, work, map_path)
-    code = run(tag, work, command, from_run)
-    say("step %s: exit %d; its log: %s" % (tag, code, os.path.join(folder(work, tag), LOG)))
-    return code
+    try:
+        with bake_lock():
+            work = os.path.abspath(work)
+            _begin(work, map_path)
+            command = release_command(tag, work, map_path)
+            code = run(tag, work, command, from_run)
+            say("step %s: exit %d; its log: %s" % (tag, code, os.path.join(folder(work, tag), LOG)))
+            return code
+    except Broke as error:
+        say(str(error))
+        return 1
 
 
 def bake_failed(name=""):
@@ -846,8 +891,13 @@ def main(argv=None):
         return try_step(a.tag, a.work, a.from_run, a.map)
     if a.what == "try-all":
         work = os.path.abspath(a.work)
-        _begin(work, a.map)
-        return try_all(work, lambda tag: release_command(tag, work, a.map), a.start, a.stop)
+        try:
+            with bake_lock():
+                _begin(work, a.map)
+                return try_all(work, lambda tag: release_command(tag, work, a.map), a.start, a.stop)
+        except Broke as error:
+            say(str(error))
+            return 1
     if a.what == "forget":
         try:
             removed = forget(a.work, a.start)
