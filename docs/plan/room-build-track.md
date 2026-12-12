@@ -33,12 +33,12 @@ Each step is one ticket and one branch, handed to the coordinator before the nex
 | 6 | PERF.106 | The next place prepared before arrival | no |
 
 Step 2 is the large one and belongs to the bake split's piece store: placement becomes a bake step's output, kept per room and
-per edit (docs/plan/bake-track.md, section 1). Steps 3 and 4 shrink to what step 2 does not cover; read PERF.36's state before
+per edit ([the bake track, the goal](bake-track.md#1-the-goal)). Steps 3 and 4 shrink to what step 2 does not cover; read PERF.36's state before
 starting either, and never keep a run-time placement beside the baked one.
 
 ## When
 
-After the bake split is finished (docs/plan/bake-track.md, its work list). Until then nothing here touches bake inputs or the
+After the bake split is finished ([the bake track, work in order](bake-track.md#work-in-order)). Until then nothing here touches bake inputs or the
 store. Step 0 can run at any time: it needs only the user's run.
 
 ## Who
