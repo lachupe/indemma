@@ -313,8 +313,9 @@ func unwatch(way: WayObject, keys: PackedStringArray) -> void:
 			_ways.erase(key)
 
 func refresh_ways(key: String) -> void:
-	for way: WayObject in (_ways.get(key, {}) as Dictionary).values():
-		way.refresh()
+	for way: Variant in (_ways.get(key, {}) as Dictionary).values():
+		if is_instance_valid(way) and not (way as WayObject).is_queued_for_deletion():
+			(way as WayObject).refresh()
 
 func is_open(server_id: String, direction: String) -> bool:
 	return not room.is_empty() and server_id == room and bool(open.get(direction, false))
@@ -546,9 +547,9 @@ func forget() -> void:
 	waiting.clear()
 	_due.clear()
 	listed.clear()
-	refresh_ways(left)
 	update_openings()
 	if not left.is_empty():
+		refresh_ways(left)
 		refresh_panel(left)
 		changed.emit()
 

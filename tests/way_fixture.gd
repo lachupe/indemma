@@ -3,12 +3,13 @@ extends RefCounted
 # Made-up "sides" rows hung into a built room (FIX.794): what the leaf and cover smokes use now the one drawer is WayObject. A row has
 # the faces, the window and the leaf the way's door has; WayObject draws it as for a real map (WayLooks for its kind). No map state.
 
-## A catalogue's rooms keyed to a server id, and a DoorState stand-in: `opened` holds "key:direction" for each door that is open.
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+
 class FakeDoors extends Node:
 	var opened: Dictionary = {}
 	var ways: Dictionary = {}
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
-		return str(catalogue.rooms[id].get("server_id", id))
+		return DoorStateScript.key_of(catalogue, id)
 	func is_open(key: String, direction: String) -> bool:
 		return opened.has(key + ":" + direction)
 	func watch(way: WayObject, keys: PackedStringArray) -> void:

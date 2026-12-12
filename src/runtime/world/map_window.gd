@@ -527,10 +527,11 @@ func stream(delta: float) -> void:
 	if not layout_pending and catalogue != null:
 		plans.poll()
 		left = budget.take(FILL, PRIORITY_FILL)
+		var fill_at: int = Time.get_ticks_usec()
 		budget.open(&"fill.ladder")
 		changed.append_array(ladder.step(at + left))
 		budget.close(&"fill.ladder")
-		note_pace(at, left)
+		note_pace(fill_at, at + left - fill_at)
 		at = charge_split(FILL, at, left)
 		if changed.has(current):
 			welcome_body()
@@ -557,7 +558,7 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
-	if pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty():
+	if filled():
 		_filling = false
 		roofing.settle_stale_roofs()
 		note_built()
@@ -1198,18 +1199,21 @@ func note_built() -> void:
 		return
 	var took: int = Time.get_ticks_msec() - _building_started
 	print("Built %s: %d rooms in %d ms over %d frames; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
-		% [_building, _building_rooms, took, _pace_frames, _pace_used / 1000, _pace_allowed / 1000, _pace_short, _pace_waiting_most])
+		% [_building, _building_rooms, took, _pace_frames, roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
 	place_built.emit(_building, _building_rooms, took)
 	_building = ""
 
+func filled() -> bool:
+	return pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty()
+
 func note_pace(since: int, allowed: int) -> void:
-	if _building.is_empty():
+	if _building.is_empty() or allowed <= 0:
 		return
 	var used: int = Time.get_ticks_usec() - since
 	_pace_frames += 1
 	_pace_used += used
 	_pace_allowed += allowed
-	if used < allowed:
+	if used < allowed and not filled():
 		_pace_short += 1
 	_pace_waiting_most = maxi(_pace_waiting_most, plans.waiting.size())
 

@@ -26,7 +26,6 @@ var _materials: Dictionary[String, ShaderMaterial] = {}
 ## The room the body stands in, as SideDraw last gave it (follow_inside()): a building model's kit walls show while it is one of the building's.
 var here: String = ""
 
-## One per SideDraw: it keeps the kit meshes and materials it made (instance caches, not static: ARCH.27).
 
 ## Whether the file's mesh `mesh_name` is a kit module ("kit:<pack>/<file>").
 static func is_kit(mesh_name: String) -> bool:
@@ -45,6 +44,9 @@ static func built_meshes(pieces: SidePieces) -> Dictionary:
 	if not pieces.has_meta(BUILT_META):
 		pieces.set_meta(BUILT_META, {})
 	return pieces.get_meta(BUILT_META)
+
+func looks_waiting() -> bool:
+	return not _looks_done
 
 func build_looks(pieces: SidePieces, until: int) -> void:
 	if pieces == null or _looks_done:

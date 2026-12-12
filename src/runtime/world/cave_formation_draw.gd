@@ -21,6 +21,8 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 	if shells != file:
 		file = shells
 		_shapes = []
+		_jobs.bump(&"cave_formations")
+		_asked.clear()
 	if inside != _inside:
 		_inside = inside
 		for key: String in _built:
@@ -32,19 +34,21 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 			place(key)
 	if file == null or window == null or not file.frames.has(frame):
 		return
-	FrameBudget.begin(&"cave_formations.shapes")
-	var shaped: bool = make_shapes(Time.get_ticks_usec() + FrameBudget.left_now(&"cave_formations.shapes"))
-	FrameBudget.end(&"cave_formations.shapes")
-	if shaped:
+	if _shapes.size() < file.formation_kinds.size():
+		var started: int = Time.get_ticks_usec()
+		FrameBudget.begin(&"cave_formations.shapes")
+		make_shapes(started + FrameBudget.left_now(&"cave_formations.shapes"))
+		FrameBudget.end(&"cave_formations.shapes")
+		FrameBudget.charge(&"cave_formations.shapes", Time.get_ticks_usec() - started)
+	if _shapes.size() == file.formation_kinds.size():
 		ask_near(frame, storeys, at, window)
 
-func make_shapes(until: int) -> bool:
+func make_shapes(until: int) -> void:
 	var kinds: Array = file.formation_kinds
 	while _shapes.size() < kinds.size():
 		_shapes.append(CaveFormations.make(str(kinds[_shapes.size()])))
 		if Time.get_ticks_usec() >= until:
-			break
-	return _shapes.size() == kinds.size()
+			return
 
 func place(key: String) -> void:
 	var cut: PackedStringArray = key.split("|")

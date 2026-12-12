@@ -591,8 +591,6 @@ func same_material(one: ShaderMaterial, other: ShaderMaterial) -> bool:
 			return false
 	return true
 
-## FEAT.67 S4 B8: with the body a storey under the land (a cave) the window does not draw the land, so no storey-0 tile of the world shows; back on
-## storey 0 they show again, the tiles kept (none built or freed by the switch).
 func check_room_tiles(pieces: SidePieces) -> void:
 	var keys: Array[Vector4i] = []
 	for tile: Vector2i in pieces.tiles:
@@ -600,7 +598,7 @@ func check_room_tiles(pieces: SidePieces) -> void:
 	keys.append_array(pieces.frame_tiles.keys())
 	var missed: int = 0
 	var looked: int = 0
-	for k: int in range(0, keys.size(), maxi(1, keys.size() / 200)):
+	for k: int in range(0, keys.size(), maxi(1, roundi(keys.size() / 200.0))):
 		var key: Vector4i = keys[k]
 		var span: Vector2i = SideDraw.span_in(pieces, key)
 		for at: int in range(span.x, span.x + span.y):

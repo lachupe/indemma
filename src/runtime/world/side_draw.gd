@@ -135,8 +135,6 @@ var _shown: Dictionary[Vector4i, PackedInt32Array] = {}
 var _frame: int = 0
 var _storeys: Array[int] = [0]
 var _by_frame: Dictionary = {}   # frame index -> Array[Vector4i], the keys of pieces.frame_tiles
-## The tiles holding a piece on a room's edge, indexed once for each pieces table. Discovery and storey changes use it instead of
-## walking every record in every built tile.
 var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -216,9 +214,12 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
-			FrameBudget.begin(&"side_draw.looks")
-			_kits.build_looks(pieces, Time.get_ticks_usec() + FrameBudget.left_now(&"side_draw.looks"))
-			FrameBudget.end(&"side_draw.looks")
+			if _kits.looks_waiting():
+				var started: int = Time.get_ticks_usec()
+				FrameBudget.begin(&"side_draw.looks")
+				_kits.build_looks(pieces, started + FrameBudget.left_now(&"side_draw.looks"))
+				FrameBudget.end(&"side_draw.looks")
+				FrameBudget.charge(&"side_draw.looks", Time.get_ticks_usec() - started)
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade

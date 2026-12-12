@@ -114,7 +114,7 @@ func door_keys() -> PackedStringArray:
 		return keys
 	for f: String in faces():
 		var key: String = str(_doors.call(&"key_of", _catalogue, str((row["faces"][f] as Dictionary).get("room", ""))))
-		if not key in keys:
+		if not key.is_empty() and not key in keys:
 			keys.append(key)
 	return keys
 
