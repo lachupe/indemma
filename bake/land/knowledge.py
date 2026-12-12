@@ -287,6 +287,13 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
     return layer
 
 
+def relief_area_problem(data, path, areas, where):
+    """"" when the relief reading `data` (read from `path`) is of an area of `areas` (the areas `where` names), else why not."""
+    if not data.get("area") or data["area"] not in areas:
+        return "the relief reading %s is of %s, no area of %s" % (path, data.get("area") or "no area", where)
+    return ""
+
+
 def relief_problem(data, path, name, id_of, also=()):
     """Why the relief reading `data` (read from `path`) does not fit area `name` of this map, "" when it does: it is another area's, was
     read with other areas than `also` (bake.json's relief_with), or names a room this map has not (`id_of`, a rekey)."""

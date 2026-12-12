@@ -2789,13 +2789,15 @@ def take_readings(found, rooms, by_key):
     return kept, refused
 
 
-def restamp(reading, out, recipe, file, sha, known):
-    """The reading at `reading` written to `out` with the map digest `sha` of `file`, where knowledge.relief_problem() finds nothing
-    against `recipe`'s relief_with for its own area and this map's rooms `known`; None when written, else why not."""
+def restamp(reading, out, recipe, file, sha, known, match, match_file):
+    """The reading at `reading` written to `out` with the map digest `sha` of `file`, where its area is one of `match`'s (read from
+    `match_file`) and knowledge.relief_problem() finds nothing against `recipe`'s relief_with for it and this map's rooms `known`; None
+    when written, else why not."""
     with open(reading, encoding="utf-8") as handle:
         data = json.load(handle)
     area = data.get("area")
-    problem = knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"])
+    problem = (knowledge.relief_area_problem(data, reading, match["areas"], match_file)
+               or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
     if problem:
         return problem
     data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
@@ -2959,7 +2961,7 @@ def main(argv=None):
     if args.restamp:
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
-        sys.exit(restamp(args.reading, args.out, recipe, map_seed.file_name(map_path), map_sha, by_key))
+        sys.exit(restamp(args.reading, args.out, recipe, map_seed.file_name(map_path), map_sha, by_key, match, args.match))
     if args.area not in match["areas"]:
         sys.exit("no area %s in %s" % (args.area, args.match))
     # A draft area's reading and layers are dry runs; an area that is no draft ships them (the layers under

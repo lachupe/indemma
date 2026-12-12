@@ -18,7 +18,7 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
   the Pandora match and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading's map
-  stamp is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_problem(): its area,
+  stamp is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_area_problem() and relief_problem(): its area one of pandora_areas.json's,
   bake.json's relief_with, every room a room of this map);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
   checked by a test of the tier: the props registry (test_props_registry), barrier
@@ -49,6 +49,7 @@ DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']"
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
 RELIEF = "data/world/relief.json"
+AREAS = "data/world/pandora_areas.json"
 KEYED = (("data/door_reads.json", "tools/readings_exits.py"),
          ("data/sides/barrier_words.json", "tools/barrier_words.py"),
          ("data/overlays/readings_places.json", "tools/readings_places.py"))
@@ -113,10 +114,11 @@ def map_bound(map_path, root=ROOT, tier=None):
     mm = pandora_match.load_mmapper(map_path)
     keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
-    relief, recipe = load(RELIEF), load("data/world/bake.json")
-    if relief is not None and recipe is not None:
+    relief, recipe, areas = load(RELIEF), load("data/world/bake.json"), load(AREAS)
+    if relief is not None and recipe is not None and areas is not None:
         area = relief.get("area")
-        problem = knowledge.relief_problem(relief, RELIEF, area, id_of, knowledge.layer_settings(recipe, area)["relief_with"])
+        problem = (knowledge.relief_area_problem(relief, RELIEF, [config["name"] for config in areas.get("areas", [])], AREAS)
+                   or knowledge.relief_problem(relief, RELIEF, area, id_of, knowledge.layer_settings(recipe, area)["relief_with"]))
         if problem:
             problems.append((RELIEF, problem))
     for rel, tool in KEYED:

@@ -916,6 +916,9 @@ if __name__ == "__main__":
     unittest.main()
 
 
+MATCH = {"areas": {"a": {"mask": []}}}
+
+
 class Restamp(unittest.TestCase):
     def reading(self, folder, rooms, ring, with_=()):
         import json
@@ -933,7 +936,7 @@ class Restamp(unittest.TestCase):
             out = os.path.join(folder, "out.json")
             with open(path, encoding="utf-8") as handle:
                 before = handle.read()
-            self.assertIsNone(rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}))
+            self.assertIsNone(rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, MATCH, "match.json"))
             with open(out, encoding="utf-8") as handle:
                 data = json.load(handle)
             self.assertEqual(data["inputs"]["map"], {"file": "map", "sha1": "f" * 40})
@@ -947,7 +950,22 @@ class Restamp(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1"], ["mm:9"])
             out = os.path.join(folder, "out.json")
-            self.assertIn("names rooms this map has not", rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1}))
+            self.assertIn("names rooms this map has not", rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1}, MATCH, "match.json"))
             recipe = {"facts": {"areas": {"a": {"relief_with": ["b"]}}}}
-            self.assertIn("relief_with", rr.restamp(path, out, recipe, "map", "f" * 40, {"mm:1": 1, "mm:9": 9}))
+            self.assertIn("relief_with", rr.restamp(path, out, recipe, "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, MATCH, "match.json"))
+            self.assertFalse(os.path.exists(out))
+
+    def test_a_reading_of_an_area_the_match_has_not_or_of_none_is_not_written(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.reading(folder, ["mm:1"], [])
+            out = os.path.join(folder, "out.json")
+            for area in ("b", None):
+                with open(path, encoding="utf-8") as handle:
+                    data = json.load(handle)
+                data["area"] = area
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(data, handle)
+                self.assertIn("no area of match.json", rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1}, MATCH, "match.json") or "", area)
             self.assertFalse(os.path.exists(out))

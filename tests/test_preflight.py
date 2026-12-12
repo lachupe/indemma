@@ -141,7 +141,7 @@ class MapBound(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
-        for rel in [preflight.RELIEF, "data/world/bake.json"] + [rel for rel, _ in preflight.KEYED]:
+        for rel in [preflight.RELIEF, preflight.AREAS, "data/world/bake.json"] + [rel for rel, _ in preflight.KEYED]:
             os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), os.path.join(self.root, rel))
         self.tier = [module for _, module in preflight.COVERED]
@@ -168,6 +168,11 @@ class MapBound(unittest.TestCase):
     def test_a_relief_reading_read_with_other_areas_is_refused_as_the_bake_would(self):
         self.edit(preflight.RELIEF, lambda d: d.update({"with": sorted(d.get("with") or []) + ["no-such-area"]}))
         self.assertIn(preflight.RELIEF, self.problems())
+
+    def test_a_relief_reading_of_no_known_area_or_of_none_is_named(self):
+        for area in ("no-such-area", None):
+            self.edit(preflight.RELIEF, lambda d: d.update({"area": area}))
+            self.assertIn("no area of %s" % preflight.AREAS, self.problems().get(preflight.RELIEF, ""), area)
 
     def test_a_covering_module_out_of_the_tier_is_named(self):
         self.tier = self.tier[1:]
