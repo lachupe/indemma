@@ -103,6 +103,8 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	line_label.text = sample
 	pattern_field.text = "^" + LineFates.literal_text(sample) if not sample.is_empty() else ""
 	level_button.select(1 if gag else 0)
+	while colour_button.item_count > LineFates.PALETTE.size() + 1:
+		colour_button.remove_item(colour_button.item_count - 1)
 	colour_button.select(0)
 	bold_box.set_pressed_no_signal(false)
 	attention_button.select(0)
@@ -126,7 +128,11 @@ func open_rule(action: Dictionary) -> void:
 			level_button.select(int(action["level"]) + 1)
 		"mark":
 			level_button.select(0)
-			var colour: int = LineFates.PALETTE.keys().find(str(action.get("colour", "")))
+			var named: String = str(action.get("colour", ""))
+			var colour: int = LineFates.PALETTE.keys().find(named)
+			if colour < 0 and not named.is_empty():
+				colour_button.add_item(named)
+				colour = colour_button.item_count - 2
 			colour_button.select(colour + 1 if colour >= 0 else 0)
 			bold_box.set_pressed_no_signal(bool(action.get("bold", false)))
 			attention_button.select(clampi(int(action.get("attention", 1)) - 1, 0, 2))
@@ -172,12 +178,17 @@ func rule_lines() -> Array[Array]:
 	return lines
 
 func refresh() -> void:
+	var fates: LineFates = fates_source.call() if fates_source.is_valid() else null
 	var pattern: String = pattern_field.text.strip_edges()
-	var why: String = LineFates.pattern_error(pattern) if not pattern.is_empty() else "an empty pattern"
+	var why: String = "an empty pattern"
+	if not pattern.is_empty():
+		why = fates.error_of(pattern) if fates != null else ""
 	if not why.is_empty():
 		match_label.text = "Not a pattern: %s" % why
+	elif sample.is_empty():
+		match_label.text = "Pattern valid"
 	else:
-		match_label.text = "Matches this line" if LineFates.pattern_matches(pattern, sample) else "Does not match this line"
+		match_label.text = "Matches this line" if fates != null and fates.matches_in(pattern, sample) else "Does not match this line"
 	save_button.disabled = not why.is_empty() or rule_lines().is_empty()
 
 func show_error(text: String) -> void:
@@ -188,10 +199,17 @@ func save() -> void:
 	if not save_rule.is_valid():
 		show_error("No rules to save to.")
 		return
-	var written: PackedStringArray = []
+	var lines: Array[Array] = rule_lines()
+	for line: Array in lines:
+		var parsed: Dictionary = InputProfile.parse_rule(str(line[0]), str(line[1]))
+		if parsed.has("error"):
+			show_error("Not saved: %s" % parsed["error"])
+			return
 	if not editing.is_empty() and drop_rule.is_valid():
 		drop_rule.call(editing)
-	for line: Array in rule_lines():
+		editing = {}
+	var written: PackedStringArray = []
+	for line: Array in lines:
 		var why: String = str(save_rule.call(str(line[0]), str(line[1])))
 		if not why.is_empty():
 			show_error("Not saved: %s" % why)

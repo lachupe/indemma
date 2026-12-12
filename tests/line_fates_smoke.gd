@@ -222,6 +222,12 @@ func table_and_dialog() -> void:
 	dialog.save()
 	check(not made.core.actions.has("gag ^Quux") and made.core.actions.has("level ^Quux") and int(made.core.actions["level ^Quux"]["level"]) == 3,
 		"saving an edit replaces the rule: %s" % [made.core.actions.keys()])
+	made.run_client("mark", "^Hex=#ff8800 bold")
+	dialog.open_rule(made.core.actions["mark ^Hex"])
+	check(dialog.colour_choice() == "#ff8800" and dialog.match_label.text == "Pattern valid", "an edited mark keeps a custom colour, and no line is not a mismatch")
+	dialog.pattern_field.text = "$1 and $1"
+	dialog.save()
+	check(made.core.actions.has("mark ^Hex") and dialog.error_label.visible, "a save that cannot be parsed leaves the rule as it was")
 	dialog.open_for("")
 	check(dialog.pattern_field.text.is_empty() and dialog.save_button.disabled, "+ New opens empty and cannot be saved yet")
 	dialog.pattern_field.text = "^Hello"

@@ -55,6 +55,25 @@ static func literal_text(text: String) -> String:
 	var scratch: RefCounted = make_engine()
 	return str(scratch.call(&"literal_text", text)) if scratch != null else text
 
+var scratch: RefCounted
+
+func checker() -> RefCounted:
+	if scratch == null:
+		scratch = make_engine()
+	return scratch
+
+func error_of(pattern: String) -> String:
+	var engine_now: RefCounted = checker()
+	return str((engine_now.call(&"pattern_info", pattern) as Dictionary)["error"]) if engine_now != null else ""
+
+func matches_in(pattern: String, sample: String) -> bool:
+	var engine_now: RefCounted = checker()
+	if engine_now == null:
+		return false
+	engine_now.call(&"set_rules", [{"kind": "action", "id": "check", "pattern": pattern}])
+	var fate: Dictionary = engine_now.call(&"evaluate", {"plain": sample, "want_fate": false})
+	return not (fate.get("actions", []) as Array).is_empty()
+
 func available() -> bool:
 	return engine != null
 
