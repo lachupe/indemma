@@ -326,6 +326,23 @@ class TryAll(Runner):
         self.assertEqual(self.ran(), ["a"])
 
 
+class ToolsPassTheRequiredFlags(unittest.TestCase):
+    REQUIRED = ("--edges=", "--front-stairs=", "--people=", "--readings=")
+
+    def command_text(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+            text = handle.read().replace("\\\n", " ")
+        return [line for line in text.splitlines() if "recipe.py command" in line]
+
+    def test_the_tools_that_call_recipe_command_pass_what_it_requires(self):
+        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
+            lines = self.command_text(rel)
+            self.assertTrue(lines, rel)
+            for line in lines:
+                for flag in self.REQUIRED:
+                    self.assertIn(flag, line, "%s: recipe.py command without %s" % (rel, flag))
+
+
 class Glob(unittest.TestCase):
     def test_a_read_glob_matches_the_producers_declared_writes(self):
         steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}
