@@ -1,14 +1,11 @@
 ---
 id: "FEAT.360"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/batch-d@ed89f21c9"
-stage_note: "verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la"
 verified_before: "2026-12-02"
 ---
 

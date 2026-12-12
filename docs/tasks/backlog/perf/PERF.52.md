@@ -1,16 +1,13 @@
 ---
 id: "PERF.52"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "08f3d3ace770 2026-12-05"
 asked_user: "2026-12-08 08f3d3ace770 42f95cf857fef47f the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
-branch: "perf/warm-figures-1205"
-stage_note: "acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
