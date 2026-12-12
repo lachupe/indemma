@@ -523,6 +523,39 @@ class VerifyDataFiles(unittest.TestCase):
         self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
 
 
+class DataReads(unittest.TestCase):
+    def test_8i_and_8x_name_the_data_files_their_code_reads(self):
+        self.assertTrue(recipe.RELEASE_STEPS["8i"].sources)
+        for tag in ("8i", "8x"):
+            self.assertIn("data/world/map_lineage.json", recipe.RELEASE_STEPS[tag].data, tag)
+            self.assertIn("data/vocab/", recipe.RELEASE_STEPS[tag].data, tag)
+        self.assertIn("data/world/terrain_facts_hand.json", recipe.RELEASE_STEPS["8i"].data)
+
+    def test_a_data_read_a_step_does_not_name_is_listed(self):
+        record = {"reads": [["file", "data/vocab/x.json", None], ["file", "data/world/map_lineage.json", None],
+                            ["file", "data/overlays/regions.json", None], ["file", "work/8i/in/a", None]]}
+        steps = {"a": recipe.Code(data=("data/vocab/",)), "b": recipe.Code(sources=True, data=("data/world/map_lineage.json",)),
+                 "c": recipe.Code()}
+        with mock.patch.object(recipe, "RELEASE_STEPS", steps):
+            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/overlays/regions.json", "data/world/map_lineage.json"])
+            self.assertEqual(step_folders.undeclared_data_reads("b", record), ["data/vocab/x.json"])
+            self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
+
+
+class TwinsComeWithTheirJson(unittest.TestCase):
+    def test_a_twinned_file_in_a_steps_writes_has_its_twin_in_the_same_writes(self):
+        from bake.shared import godot_variant
+        missing = []
+        for tag, code in recipe.RELEASE_STEPS.items():
+            names = [entry for entry in code.writes if isinstance(entry, str)]
+            for name in names:
+                if name in godot_variant.TWINNED and godot_variant.twin_name(name) not in names:
+                    missing.append("%s writes %s without %s" % (tag, name, godot_variant.twin_name(name)))
+        self.assertEqual(sorted(missing), sorted(self.OWNED_ELSEWHERE))
+
+    OWNED_ELSEWHERE = ("6w writes ledges.json without ledges.var", "6w writes ways.json.gz without ways.var")
+
+
 class GodotReadsTheFilesItNeeds(unittest.TestCase):
     TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
 

@@ -408,6 +408,31 @@ def _moved(before, now):
     return sorted(path for path in set(before) | set(now) if before.get(path) != now.get(path))
 
 
+def _covered_by_inputs(rel):
+    from bake import bake_inputs
+    for held in bake_inputs.INPUTS:
+        if held.endswith("/") and rel.startswith(held):
+            return True
+        if "*" in held and fnmatch.fnmatchcase(rel, held):
+            return True
+        if rel == held:
+            return True
+    return False
+
+
+def undeclared_data_reads(tag, record):
+    """The data/ files the step's record says it read that neither its `Code.data` nor (with `Code.sources`) the bake's INPUTS name."""
+    code = _code(tag)
+    found = []
+    for _kind, name, _seen in record.get("reads", ()):
+        if not isinstance(name, str) or not name.startswith("data/") or name in found:
+            continue
+        named = any(name == held or (held.endswith("/") and name.startswith(held)) for held in code.data)
+        if not named and not (code.sources and _covered_by_inputs(name)):
+            found.append(name)
+    return sorted(found)
+
+
 def _record_problems(tag, record):
     problems = []
     for _kind, name, _seen in record.get("reads", ()):
@@ -456,11 +481,14 @@ def check(work, tag, record=None):
     if record is not None:
         problems += _record_problems(tag, record)
         read_kinds |= set(record.get("kinds", {})) - set(written)
+    loose = undeclared_data_reads(tag, record) if record is not None else []
+    if loose:
+        say("step %s read data files its Code.data and sources do not name: %s" % (tag, " ".join(loose[:12])))
     if problems:
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"]), "inputs": _inputs(work, tag),
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"]), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
@@ -487,7 +515,10 @@ def _sources(tag, argv):
         sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
-        sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
+        if os.path.isdir(path):
+            sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
+        else:
+            sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
