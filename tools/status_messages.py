@@ -10,6 +10,8 @@ import hashlib
 import status_store
 
 EVERYONE = "all"
+ANSWERS = ("answered", "delegated", "verdict")
+KINDS = ("message", *ANSWERS)
 UNANSWERED_MINUTES = 30
 WINDOW_DAYS = 7
 
@@ -37,7 +39,7 @@ def sender_of(event: dict) -> str:
 def folded(events: list[dict]) -> list[dict]:
     found = {}
     for event in events:
-        if event["kind"] == "message" and event.get("id"):
+        if event["kind"] in KINDS and event.get("id"):
             found[event["id"]] = {**event, "acks": []}
     for event in events:
         if event["kind"] == "ack":
@@ -68,7 +70,22 @@ def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNAN
     return [m for m in folded(events) if m.get("to", "").lower() != EVERYONE and not m["acks"] and status_store.moment(m["at"]) <= late]
 
 
+def post(to: str, text: str, about: str = "", root=status_store.ROOT) -> dict | None:
+    at = status_store.now()
+    sender = status_store.session()
+    fields = {"id": ident(status_store.stamp(at), sender["session"] or status_store.machine(), text), "to": to, "text": text, "about": about}
+    return status_store.append("message", fields, root=root, at=at)
+
+
+def answers_of(messages: list[dict]) -> list[dict]:
+    return [m for m in messages if m["kind"] in ANSWERS]
+
+
 def line(message: dict) -> str:
     about = f" [{message['about']}]" if message.get("about") else ""
     when = status_store.moment(message["at"]).astimezone().strftime("%m-%d %H:%M")
+    if message["kind"] in ANSWERS:
+        said = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT"}[message["kind"]]
+        what = f" ({message['verdict']})" if message.get("verdict") else ""
+        return f"{message['id']} {when} {said} {message.get('ticket', '')}{what}: {message.get('text', '')}"
     return f"{message['id']} {when} {sender_of(message)} -> {message.get('to', '')}{about}: {message.get('text', '')}"

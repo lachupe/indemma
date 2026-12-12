@@ -6,8 +6,11 @@
 import datetime
 import html
 import http.server
+import json
+import secrets
 import threading
 
+import status_accept
 import status_board
 import status_store
 
@@ -21,6 +24,7 @@ STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
           "for the user's look": ("user",)}
 FLIGHT_DAYS = 14
+MAX_BODY = 20000
 STYLE = """
 :root { color-scheme: light dark; --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7;
   --axis: #c2c2c2; --idle: #d4d4d4; --done: #0aac23; --warn: #dc3c3d; --caution: #f18a59; --bar: #257de0;
@@ -103,6 +107,7 @@ const bind = () => {
 let left = %d;
 const again = async (full) => {
   left = %d;
+  if (!full && window.typing && window.typing()) return;
   const reply = await fetch(full ? "/?now" : "/", { cache: "no-store" });
   if (!reply.ok) return;
   const fresh = new DOMParser().parseFromString(await reply.text(), "text/html");
@@ -322,9 +327,13 @@ def glass(board: dict, now: datetime.datetime) -> str:
     return "".join(out)
 
 
-def waits(board: dict) -> str:
+def waits(board: dict, live: bool = False) -> str:
     found = status_board.waits_on_user(board["records"])
     total = sum(len(v) for v in found.values())
+    if "accept" in board:
+        inside = status_accept.view(board["accept"], board["events"], live)
+        return (f'<section id="waits-on-you"><h2>Waits on you: {total}</h2><p class="dim">Click a picture to enlarge it (arrow keys move, Esc closes). '
+                f'Every click is an event the ticket\'s owner reads with tools/status.py answers.</p>{inside}</section>')
     out = [f'<section id="waits-on-you"><h2>Waits on you: {total}</h2>',
            '<p class="dim">Answer on the acceptance page (tools/accept.py on the test machine): it writes your words into the ticket, '
            'and the ticket\'s owner reads them there.</p>']
@@ -372,27 +381,30 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None) -> str:
+def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None, token: str = "") -> str:
     head = status_board.lines(board, now, rows)[:1 + len(board["notes"])]
     drawn = ("machines", "waits-on-you", "tickets", "landing", "sessions", "tracks", "landings")
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           "<title>Indemma status</title>", f"<style>{STYLE}</style></head><body>",
+           "<title>Indemma status</title>", f'<meta name="accept-token" content="{e(token)}">', f"<style>{STYLE}{status_accept.STYLE}</style></head><body>",
            f"<header><h1>{e(head[0])}</h1><nav>"]
     out += [f'<a href="#{name}">{name}</a>' for name in drawn]
     age = f"tickets and branches read {int((now - collected).total_seconds())} s ago; " if collected else ""
     out.append(f'</nav><span class="dim">{age}<span id="fresh">refreshes every {RELOAD_SECONDS} s</span></span> '
                '<button id="refresh" type="button">Refresh now</button></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
-    out += [machines(board, now), tiles(board, now), waits(board), tickets(board), glass(board, now), sessions(board, now), tracks(board, now),
+    out += [machines(board, now), tiles(board, now), waits(board, bool(token)), tickets(board), glass(board, now), sessions(board, now), tracks(board, now),
             landings(board, now, rows)]
-    out.append(f"<script>{SCRIPT % (RELOAD_SECONDS, RELOAD_SECONDS)}</script></body></html>")
+    out.append(f"<script>{SCRIPT % (RELOAD_SECONDS, RELOAD_SECONDS)}{status_accept.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
 class Source:
-    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS):
+    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
+                 act=None, pictures=None, writer=status_store.append):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
+        self.act, self.pictures, self.writer, self.token = act, pictures, writer, secrets.token_urlsafe(24)
+        self.extra: list[dict] = []
         self.lock = threading.Lock()
         self.board: tuple[datetime.datetime, dict] | None = None
         self.made: tuple[datetime.datetime, str] | None = None
@@ -404,24 +416,73 @@ class Source:
                 self.board, self.made = (now, self.collect()), None
             if not self.made or (now - self.made[0]).total_seconds() >= self.quick:
                 board = self.live(self.board[1]) if self.live else self.board[1]
-                self.made = (now, page(board, now, self.rows, collected=self.board[0]))
+                board = {**board, "events": [*board.get("events", []), *self.extra]} if self.extra else board
+                self.made = (now, page(board, now, self.rows, collected=self.board[0], token=self.token if self.act else ""))
             return self.made[1]
+
+    def write(self, kind: str, fields: dict) -> dict | None:
+        event = self.writer(kind, fields)
+        if event:
+            with self.lock:
+                self.extra.append(event)
+        return event
+
+    def forget(self) -> None:
+        with self.lock:
+            self.made = None
+
+    def accepted(self) -> dict:
+        if not self.board:
+            self.text()
+        with self.lock:
+            return (self.board[1] if self.board else {}).get("accept", {})
 
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):
-            path, _, query = self.path.partition("?")
-            if path != "/":
-                self.send_error(404)
-                return
-            body = source.text(force="now" in query.split("&")).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_GET(self):
+            path, _, query = self.path.partition("?")
+            if path.startswith("/pic/") and source.pictures:
+                parts = path.split("/")
+                name = status_accept.picture_name(source.accepted(), parts[2], parts[3]) if len(parts) == 4 else None
+                found = source.pictures(name) if name else None
+                if not found:
+                    self.send_error(404)
+                    return
+                self.reply(200, found[0], found[1])
+                return
+            if path != "/":
+                self.send_error(404)
+                return
+            self.reply(200, source.text(force="now" in query.split("&")).encode())
+
+        def do_POST(self):
+            origin, host, port = self.headers.get("Origin"), self.headers.get("Host", ""), self.server.server_address[1]
+            hosts = {f"{self.server.server_address[0]}:{port}", f"127.0.0.1:{port}", f"localhost:{port}"}
+            size = int(self.headers.get("Content-Length") or 0)
+            if (self.path != "/act" or not source.act or host not in hosts or (origin and origin != f"http://{host}")
+                    or self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not 0 < size <= MAX_BODY):
+                self.send_error(403)
+                return
+            try:
+                data = json.loads(self.rfile.read(size))
+            except ValueError:
+                self.send_error(400)
+                return
+            if not isinstance(data, dict) or not secrets.compare_digest(str(data.get("token", "")), source.token):
+                self.send_error(403)
+                return
+            code, said = source.act(data, source.accepted(), source.write)
+            source.forget()
+            self.reply(code, said.encode(), "text/plain; charset=utf-8")
 
         def log_message(self, *args):
             pass
@@ -430,4 +491,5 @@ def handler(source: Source) -> type:
 
 
 def server(source: Source, bind: str = BIND, port: int = PORT) -> http.server.ThreadingHTTPServer:
-    return http.server.ThreadingHTTPServer((bind, port), handler(source))
+    served = http.server.ThreadingHTTPServer((bind, port), handler(source))
+    return served

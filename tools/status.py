@@ -6,6 +6,11 @@
                                       machine, topic, ticket and backlog
     tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
                                       the board as a page: served on this machine (127.0.0.1:8583), or written once
+    tools/status.py open [--port=N] [--browser]
+                                      the page, served in the background when it is not running: prints the URL, and
+                                      opens a window only with --browser
+    tools/status.py answers           what the user answered, left to you or asked to talk about, and his verdicts, that
+                                      this session has not acknowledged
     tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
@@ -35,6 +40,7 @@ import json
 import os
 import select
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -280,14 +286,52 @@ def say(named: dict, rest: list[str]) -> int:
     if not text or not isinstance(named.get("to"), str):
         print(__doc__, file=sys.stderr)
         return 2
-    at = store.now()
-    sender = store.session()
-    fields = {"id": status_messages.ident(store.stamp(at), sender["session"] or store.machine(), text), "to": named["to"],
-              "text": text, "about": named.get("about", "") if isinstance(named.get("about"), str) else ""}
-    written = store.append("message", fields, root=ROOT, at=at)
+    written = status_messages.post(named["to"], text, named.get("about", "") if isinstance(named.get("about"), str) else "", ROOT)
     if not written:
         return 1
-    print(f"status: message {fields['id']} to {named['to']}")
+    print(f"status: message {written['id']} to {named['to']}")
+    return 0
+
+
+def answers(target: Path) -> int:
+    import status_messages
+    found = status_messages.answers_of(unread_here(target))
+    if not found:
+        print("status: no unread answer")
+        return 0
+    print(f"status: {len(found)} unread answer(s) of the user; act on them, then `tools/status.py ack ID...`")
+    for one in found:
+        print(f"  {status_messages.line(one)}")
+    return 0
+
+
+def reachable(bind: str, port: int) -> bool:
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex((bind, port)) == 0
+
+
+def open_page(named: dict) -> int:
+    import status_page
+    import time
+    port = int(named.get("port", status_page.PORT))
+    url = f"http://{status_page.BIND}:{port}/"
+    if not reachable(status_page.BIND, port):
+        log = store.storage() / "status-page.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "ab") as out:
+            subprocess.Popen([sys.executable, str(ROOT / "tools/status.py"), "page", f"--port={port}"], stdin=subprocess.DEVNULL,
+                             stdout=out, stderr=out, start_new_session=True)
+        for _ in range(40):
+            if reachable(status_page.BIND, port):
+                break
+            time.sleep(0.25)
+        else:
+            print(f"status: the page did not start; see {log}", file=sys.stderr)
+            return 1
+    print(url)
+    if named.get("browser"):
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0
 
 
@@ -384,12 +428,19 @@ def board(named: dict, only_lost: bool = False) -> int:
 
 
 def page(named: dict) -> int:
+    import status_accept
     import status_board
     import status_page
+    from bake.shared import paths
     rows = int(named.get("rows", 12))
+
+    def collected() -> dict:
+        board = status_board.collect(fetch=not named.get("no-fetch"))
+        return {**board, "accept": status_accept.collect(ROOT, board["records"])}
+
     if isinstance(named.get("out"), str):
         now = store.now()
-        text = status_page.page(status_board.collect(fetch=not named.get("no-fetch")), now, rows)
+        text = status_page.page(collected(), now, rows)
         Path(named["out"]).write_text(text)
         return 0
     bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))
@@ -399,7 +450,10 @@ def page(named: dict) -> int:
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
         return {**board, "machines": [mine, *(m for m in board["machines"] if m["machine"] != mine["machine"])]}
 
-    served = status_page.server(status_page.Source(rows=rows, live=live), bind, port)
+    cache = store.storage() / "status-pictures"
+    pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
+    acting = lambda data, accepted, write: status_accept.act(data, accepted, store.storage(), write=write)
+    served = status_page.server(status_page.Source(collect=collected, rows=rows, live=live, act=acting, pictures=pictures), bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
         served.serve_forever()
@@ -430,6 +484,11 @@ def main(argv: list[str]) -> int:
     if command == "inbox":
         store.sync()
         return inbox(store.store_root())
+    if command == "answers":
+        store.sync()
+        return answers(store.store_root())
+    if command == "open":
+        return open_page(named)
     if command == "ack":
         return ack(named, rest)
     if command == "beat":

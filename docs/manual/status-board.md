@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-10
+checked: 2026-12-12
 ---
 # The status board
 
@@ -57,8 +57,13 @@ Which sessions are listed: `beat` writes only the sessions whose working folder 
 
 ## The page
 
-    tools/status.py page [--port=N] [--bind=ADDRESS]    serve it; default 127.0.0.1:8583
-    tools/status.py page --out=FILE                     write it once
+    tools/status.py open [--browser]                    the one-liner: serve it in the background if it is not running, print the URL
+    tools/status.py page [--port=N] [--bind=ADDRESS]    serve it in the foreground; default 127.0.0.1:8583
+    tools/status.py page --out=FILE                     write it once (no buttons)
+
+On the laptop: `tools/status.py open --browser` (in any Indemma checkout) starts the server if nothing listens on port
+8583, prints http://127.0.0.1:8583/ and opens it in the default browser; without `--browser` it opens no window. The server
+keeps running after the command ends; its log is `<storage>/status-page.log`.
 
 Drawn, from the top: a strip per machine (its place, load, memory, disk and Godot slots, with an alert when memory or disk is short
 or the machine is silent, and what occupies it: each running Godot as tests, screenshots, bake, import or game, the
@@ -68,12 +73,40 @@ flight by kind and phase; landings and queue (waiting, in progress, the last
 purple, tests teal, other grey; waiting items in italics); the sessions as in the board block, each opening into
 its whole backlog; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, each
 ticket opening into its priority, stage, creation date, owner, slices and goal; the branches landed per day and the last landings, each opening into its
-changelog lines, branches and tickets, read from main's history. Read-only; it fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
+changelog lines, branches and tickets, read from main's history. It fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
 Refresh now reads everything again at once). The machine it runs on is read live at each reload; tickets, branches
 and the other machines are read at most once a minute and collects at most once
 a minute. It listens on this machine alone by default. From another device, forward the port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there); `--bind` opens it to a network and is
 for a private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
+
+## Acceptance on the page
+
+The block *waits on you* is the user's acceptance view ([ADR 0340](../adr/0340-the-status-page-takes-the-user-s-acceptance-clicks-are-events-records.md)):
+
+- **To look at and accept**: each ticket at stage `user`: title, the request's words, the last hand-over note (the record's
+  `stage_note`), the pictures kept with it (the player's request picture and the pictures a verifier passed) as thumbnails.
+  A click enlarges one; the arrow keys move between the ticket's pictures, Esc closes. Buttons *Accept* and *Not yet*
+  (the note is required for *Not yet*). Pictures are read from this machine's `keep/`; a name it lacks is fetched once over
+  `ssh TEST_HOST` (from `../keep/` beside the test machine's checkout) and cached in `<storage>/status-pictures`.
+- **Questions and decisions**: each open question of a record (`## Question for the user`), and each ticket blocked on a
+  decision: the text, the recommended option (the sentence that says *recommend*), an input and the buttons *You decide*,
+  *Submit* and *Do not understand, let's talk*.
+- The page does not reload while an input holds text or a picture is open. A click already made shows in place of its buttons.
+
+What a click writes (an event of the state store, addressed to the ticket's owner, else `coordinator`):
+
+| Click | Event | Also |
+|---|---|---|
+| Submit | `answered` (ticket, question, text, who=user) | |
+| You decide | `delegated` | a message to the coordinator: decide it and record it as the coordinator's call |
+| Do not understand | `talk` | a message to the owner and to the coordinator: explain it in plain words in the chat |
+| Accept, Not yet | `verdict` (`accepted`, `not yet`) | a results file `<storage>/acceptance/DAY-HHMM.json` for `tools/accept.py apply` (Done, Broken with the note) |
+
+A session reads them with `tools/status.py answers` (unread ones; `ack ID` when acted on); they also show in the inbox and
+in the hook's output. A record changes only through `tools/accept.py apply` on a branch the coordinator lands (skill
+indemma-acceptance): the page never edits a record. Safety: the server is bound to 127.0.0.1; a post needs the token the
+page carries, a Host and Origin of this server and a JSON body; pictures are asked for by ticket and number.
 
 ## The lost items
 
@@ -89,6 +122,7 @@ for a private one only, since the page has no login. Long runs go through `tools
 
     tools/status.py say --to=WHO [--about=ID] TEXT    WHO: a session's name, a role, a machine or `all`
     tools/status.py inbox                             what this session has not acknowledged
+    tools/status.py answers                           the user's unread answers, decisions left to you and verdicts
     tools/status.py ack ID... | --all                 read; answer with `say` where an answer is due
 
 A session answers to its name, the role of its last `hello`, its machine and `all`. A message to one receiver is read
@@ -133,6 +167,7 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `message` | `tools/status.py say --to=WHO TEXT` | the receiver, the words, an id |
 | `ack` | `tools/status.py ack ID...` | the messages its session has read |
 | `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
+| `answered`, `delegated`, `talk`, `verdict` | the status page, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it
