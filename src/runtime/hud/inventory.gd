@@ -394,7 +394,9 @@ func bind(items: CharItemsScript) -> void:
 		refresh_if_open())
 	items.item_event.connect(on_item_event)
 	items.command_observed.connect(on_command_observed)
-	window.feedback.open_requested.connect(open_closed_container)
+	window.feedback.can_open = func() -> bool: return confirmed_mode and not operations.active
+	if not window.feedback.open_requested.is_connected(open_closed_container):
+		window.feedback.open_requested.connect(open_closed_container)
 	if items.equipment_known:
 		model.set_equipment(items.equipment)
 		_equipment_dirty = false
@@ -474,7 +476,7 @@ func enter_give(id: int) -> bool:
 	return true
 
 func can_give_to(person: String) -> bool:
-	if ctx == null or not person.is_valid_int() or not driving() or window.give_receipt.is_pending():
+	if ctx == null or not person.is_valid_int() or not may_send() or operations.active or not _queued_move.is_empty() or window.give_receipt.is_pending():
 		return false
 	return not ctx.session.room_chars.exact_for(int(person)).is_empty() and ctx.session.room_chars.occupants.has(int(person))
 

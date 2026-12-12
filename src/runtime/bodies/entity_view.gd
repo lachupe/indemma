@@ -699,7 +699,7 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	# Props a caller hung on the old body, rather than the appearance, go on the new one too.
 	for entry: Dictionary in was_worn:
 		if TypedRead.flag(TypedRead.dict(entry, "params"), "carried") or not _worn.any(func(on: Dictionary) -> bool: return str(on.get("kind", "")) == str(entry.get("kind", ""))):
-			attach_accessory(str(entry.get("kind", "")), TypedRead.dict(entry, "params"))
+			hang_accessory(str(entry.get("kind", "")), TypedRead.dict(entry, "params"))
 	# And what it holds: weapons.
 	weapons.hang_weapons()
 	if was_spirit:
@@ -1115,14 +1115,18 @@ func set_seat(on: bool) -> void:
 ## as fractions of the figure's height. Returns the prop, or null where the body has no bone for it.
 ## Props are kept through rebody().
 func attach_accessory(kind: String, params: Dictionary = {}) -> Node3D:
+	var prop: Node3D = hang_accessory(kind, params)
+	if prop != null and kind == "light":
+		replay_pose()
+	return prop
+
+func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 	if kind.is_empty() or skeleton == null:
 		return null
 	var prop: Node3D = BodyProps.attach(self, skeleton, kind, params, _height, func() -> bool:
-		return actions.acting.is_empty() and target() == "idle" and not moving())
+		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
-		if kind == "light":
-			replay_pose()
 	return prop
 
 func holds_torch_up() -> bool:
@@ -1132,7 +1136,7 @@ func holds_torch_up() -> bool:
 
 func replay_pose() -> void:
 	if actions.acting.is_empty() and not moving():
-		actions.resume(0.0)
+		actions.resume()
 
 ## Puts the light the character carries in its hand or on its belt (`look` from CarriedLight.of(): kind and params), in
 ## place of the one it carried, or none for {}. Kept through rebody() as any prop.

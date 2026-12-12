@@ -10560,6 +10560,35 @@
    "drawn_check": "tests/free_travel_smoke.gd (travel: one step sent per arrival over three rooms; a refusal, Escape, a fight and a step by hand stop it)",
    "ticket": "FEAT.596",
    "state": "settled"
+  },
+  {
+   "id": "item.replies",
+   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (×N), a refusal's colour, and the Open offer for a closed container",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/item_feedback.gd:add",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd:report"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "seems to be closed",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.593 (the client matches no MUME prose, review of the UX track 4)",
+     "paths": [
+      "src/runtime/hud/inventory*.gd",
+      "src/runtime/hud/item_feedback.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/inventory_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd (twelve Ok. collapse to one line, a refusal is its own line, a closed listing offers Open, Clear hides the box)",
+   "ticket": "FEAT.593",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -1009,11 +1009,11 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 	selected_source.clear()
 	actions_button.disabled = true
 
-func give_dropped(data: Dictionary, target: Dictionary) -> void:
+func give_dropped(data: Dictionary, target: Dictionary, amount: int = 0) -> void:
 	if not bool(controller.call("begin_give", str(target.get("tab", "")))):
 		return
-	var whole: int = maxi(1, int(data.get("count", 1)))
-	if whole > 1 and bool(data.get("ask_amount", false)):
+	var whole: int = amount if amount > 0 else maxi(1, int(data.get("count", 1)))
+	if amount <= 0 and whole > 1 and bool(data.get("ask_amount", false)):
 		ask_amount(data, {"role": "give"})
 	else:
 		move_copies(data, {"role": "give"}, whole)
@@ -1023,7 +1023,7 @@ func give_dropped(data: Dictionary, target: Dictionary) -> void:
 func moves_stack(data: Dictionary, target: Dictionary) -> bool:
 	if int(data.get("count", 1)) <= 1 or str(data.get("role", "")) == "equipment":
 		return false
-	return str(target.get("role", "")) in ["drop", "ground", "container", "inventory", "sell", "give"]
+	return str(target.get("role", "")) in ["drop", "ground", "container", "inventory", "sell", "give", "recipient"]
 
 ## `amount` copies of the stack `source` moved to `target`: each copy its own command (Inventory.commands_for()), a
 ## sale one shop.sell of them all (Inventory.sell_item()).
@@ -1367,7 +1367,7 @@ func collect_actions() -> void:
 	if role in ["inventory", "container"]:
 		context_menu.add_item("Choose wear slot…", 1)
 	# Live giving is not implemented; do not offer an empty destination chooser.
-	if controller != null and controller.has_method("demo_drop"):
+	if controller != null and (controller.has_method("demo_drop") or controller.has_method("begin_give")) and role == "inventory":
 		context_menu.add_item("Give to…", 2)
 
 func build_action_bar(column: VBoxContainer) -> void:
@@ -1665,6 +1665,10 @@ func commit_destination() -> void:
 	var amount: int = int(destination_amount.value) if (destination_amount.get_parent() as Control).visible else 0
 	if _destination_kind == "pour":
 		controller.call("pour_liquid", _menu_source, target)
+	elif target.get("role") == "recipient" and amount > 0 and can_transfer(_menu_source, target) and controller.has_method("begin_give"):
+		give_dropped(_menu_source, target, amount)
+		selected_source.clear()
+		actions_button.disabled = true
 	elif amount > 0 and amount < int(_menu_source.get("count", 1)) and can_transfer(_menu_source, target) \
 			and not controller.has_method("demo_drop") and moves_stack(_menu_source, command_target(target)):
 		# Part of a stack: that many copies, each its own command (move_copies()).

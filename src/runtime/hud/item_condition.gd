@@ -22,6 +22,9 @@ static func tier(word: String) -> int:
 			return at
 	return -1
 
+static func pristine(word: String) -> bool:
+	return tier(word) == 0
+
 static func torn(word: String) -> bool:
 	return word.strip_edges().to_lower() in TORN
 

@@ -10,6 +10,7 @@ const REFUSED: StringName = &"refused"
 const CLOSED: StringName = &"closed"
 const TOKENS: Dictionary[StringName, StringName] = {INFO: &"text_dim", REFUSED: &"warning", CLOSED: &"warning"}
 
+var can_open: Callable
 var lines: Array[Dictionary] = []
 var rows := VBoxContainer.new()
 var heading := HudStyle.label("Item replies", HudStyle.TINY_SIZE, &"text_dim")
@@ -63,6 +64,8 @@ func render() -> void:
 			var open := Button.new()
 			HudStyle.soft_button(open, "Open", HudStyle.TINY_SIZE)
 			HudStyle.keep_keys_away(open)
+			HudStyle.hit_floor(open)
+			open.disabled = can_open.is_valid() and not bool(can_open.call())
 			open.pressed.connect(open_requested.emit.bind(str(line["container"])))
 			row.add_child(open)
 		rows.add_child(row)
