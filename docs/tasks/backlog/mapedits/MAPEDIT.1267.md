@@ -133,3 +133,5 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1267.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+Waits on model: prop:wooden-throne (FIX.797 slice 6b: the default throne draws it; the chair stays until it is installed)
