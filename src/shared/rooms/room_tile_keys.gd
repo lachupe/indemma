@@ -15,5 +15,5 @@ static func overlay_digest(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 static func dial_digest(catalogue: MapCatalogue) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
-	context.update(var_to_bytes(DistanceDial.numbers(catalogue)))
+	context.update(var_to_bytes([DistanceDial.numbers(catalogue), NatureKit.tree_trial()]))
 	return context.finish().hex_encode()
