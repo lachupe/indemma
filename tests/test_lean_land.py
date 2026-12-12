@@ -18,7 +18,8 @@ MAP = "/nowhere/map.xml"
 
 
 def context(lean, finished=None):
-    args = world_bake.argument_parser().parse_args(["--map", MAP, "--out", "/nowhere/out", "--edges", "/nowhere/edges.json.gz", "--planes-faces", "off"]
+    args = world_bake.argument_parser().parse_args(["--map", MAP, "--out", "/nowhere/out", "--edges", "/nowhere/edges.json.gz", "--people", "/nowhere/people.json",
+                                                      "--front-stairs", "/nowhere/front_stairs.json", "--readings", "/nowhere/reading_facts.json", "--planes-faces", "off"]
                                                    + (["--lean-land"] if lean else []))
     return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={}, finished=finished)
 
@@ -79,8 +80,8 @@ class AfterPlanes(unittest.TestCase):
 
 class Recipe(unittest.TestCase):
     def test_only_stage_one_is_lean(self):
-        common = dict(arda="/a", settle="/s", census="/c")
-        self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", **common))
+        common = dict(arda="/a", settle="/s", census="/c", edges="/e", front_stairs="/f", people="/p")
+        self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", readings="/r", **common))
         for tier in ("release-world", "baseline-full", "quick"):
             self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", snapshot_run="/r", workers=1, dump="/d", readings="/r", **common))
 

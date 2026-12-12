@@ -102,7 +102,8 @@ bake() {  # bake TIER OUT
   began=$(date +%s)
   local -a command
   mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/4/out/settle_input.json" \
-    "--census=$inputs/4/out/census_storyoff.json" "--readings=$inputs/2/out/reading_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
+    "--census=$inputs/4/out/census_storyoff.json" "--readings=$inputs/2/out/reading_facts.json" "--edges=$inputs/3/out/edges.json.gz" \
+    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))

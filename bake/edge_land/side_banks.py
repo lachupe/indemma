@@ -1,8 +1,9 @@
 """The river's bank on each side of a room (FEAT.586): the rule is bank() (the room's own row of the land's `borders.banks`, else the back
 row of the first room beside that side), resolved once with the rooms beside each side as the layout holds them (the `layout_room` pieces,
 bake/room_rules/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
-(the planes stage's own file), and puts one piece of kind `side_bank` a room keyed `<stage>:room` (stage `land`, `world`, or `bake` for the
-tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece keyed `<stage>` saying the stage was made. The edge step reads those pieces; the world
+(the planes stage's own file), and puts one piece of kind `side_bank.<stage>` (kind()) a room keyed by the room (stage `land`, `world`, or `bake` for the
+tiers with no tile pieces, bake/shared/tile_keep.py stage_name(): each stage writes its own kind), only rooms with a bank on some side, and one piece
+keyed MADE saying the stage was made. The edge step reads those pieces; the world
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
 
@@ -19,6 +20,7 @@ from bake.shared.world_io import as_folder
 
 NAME = "side_bank"
 KIND = "side_bank"
+MADE = "made"
 LAYOUT = "layout_room"
 META = "meta"
 INPUTS = (LAYOUT,)
@@ -102,32 +104,34 @@ def run(folder, map_path, stage, store=None, say=print, export=True):
     return len(made)
 
 
+def kind(stage):
+    return "%s.%s" % (KIND, stage)
+
+
 def put(stage, made, d, say):
-    prefix = stage + ":"
-    held = {key for key in d.held(KIND) if key.startswith(prefix)}
-    d.put(KIND, stage, {"rooms": len(made)})
+    held = set(d.held(kind(stage))) - {MADE}
+    d.put(kind(stage), MADE, {"rooms": len(made)})
     for rid, row in sorted(made.items()):
-        d.put(KIND, prefix + rid, row)
-    for key in sorted(held - {prefix + rid for rid in made}):
-        d.remove(KIND, key)
+        d.put(kind(stage), rid, row)
+    for key in sorted(held - set(made)):
+        d.remove(kind(stage), key)
     counts = d.done()
-    out = rows_of(stage, d.all_bytes(KIND))
+    out = rows_of(d.all_bytes(kind(stage)))
     say("side_banks (%s): %d rooms, %d changed, %d removed" % (stage, len(out), counts.get("changed", 0), counts.get("removed", 0)))
     return out
 
 
-def rows_of(stage, pieces):
-    """{room id: [w, n, e, s]} of the stage's `side_bank` pieces `pieces` {key: bytes}."""
+def rows_of(pieces):
+    """{room id: [w, n, e, s]} of a stage's `side_bank` pieces `pieces` {key: bytes}."""
     from bake.shared.store import load as parse
-    prefix = stage + ":"
-    return {key[len(prefix):]: parse(data) for key, data in pieces.items() if key.startswith(prefix)}
+    return {key: parse(data) for key, data in pieces.items() if key != MADE}
 
 
 def read_rows(stage, pieces):
-    """rows_of() of a stage that holds some, else NoBanks."""
-    if stage not in pieces:
-        raise NoBanks("no %s pieces of stage %s (bake/edge_land/side_banks.py puts them)" % (KIND, stage))
-    return rows_of(stage, pieces)
+    """rows_of() of the stage's pieces (d.all_bytes(kind(stage))) when the stage was made, else NoBanks."""
+    if MADE not in pieces:
+        raise NoBanks("no %s pieces (bake/edge_land/side_banks.py puts them)" % kind(stage))
+    return rows_of(pieces)
 
 
 def write(world, made):

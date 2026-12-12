@@ -103,6 +103,7 @@ class TileReport(unittest.TestCase):
         folder.dump("world.json", meta)
         folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": {}})
         folder.dump("front_stairs.json", {})
+        folder.dump("people.json", {"schema": 1, "people": {}})
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
         knobs = {"PF_OUT": str(scratch), "PF_LAND_FEATURES": "off", "PF_SIDE_FACTS": "off", "PF_MASSIFS": "off",
                  "MUME_BAKE_JOIN_CASE": "", "MUME_BAKE_SNAPSHOT_RUN": ""}
@@ -117,7 +118,8 @@ class TileReport(unittest.TestCase):
               mock.patch.object(land_cells_step, "run", return_value={}),
               mock.patch.object(side_banks, "run", return_value=0)):
             planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
-                                       str(root / "readings.json"), str(scratch), statements=str(statements))
+                                       str(root / "readings.json"), str(scratch), statements=str(statements),
+                                       people=str(root / "people.json"), front_stairs=str(root / "front_stairs.json"))
         return (root / "planes_faces.json").read_bytes(), logs
 
     def test_the_written_report_is_equal_when_the_clock_ticks_at_different_rates(self):

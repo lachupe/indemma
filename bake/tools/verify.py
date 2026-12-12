@@ -1216,7 +1216,8 @@ def main(argv=None):
         return 1
     if args.out:
         import subprocess
-        subprocess.run([sys.executable, os.path.join(PROJECT, "tools", "store_check.py"), "verified", args.folder, "--out", args.out], check=True)
+        from bake.shared import step_record
+        subprocess.run(step_record.command("store_check", "verified", args.folder, "--out", args.out), check=True, cwd=PROJECT)
     return 0
 
 
@@ -1224,7 +1225,7 @@ if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0" or "OMP_NUM_THREADS" not in os.environ:
         os.environ["PYTHONHASHSEED"] = "0"
         os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.execv(sys.executable, [sys.executable, "-m", "bake.tools.verify"] + sys.argv[1:])
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
     try:
         sys.exit(main())
     finally:

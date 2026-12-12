@@ -753,6 +753,7 @@
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
+      "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json"
      ]
     },
@@ -769,6 +770,7 @@
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
+      "data/overlays/space_ids.json",
       "tests/way_plate_ratchet.json"
      ]
     }

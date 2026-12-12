@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -58,6 +58,20 @@ class Declared(unittest.TestCase):
             except step_folders.Broke as error:
                 problems.append(str(error))
         self.assertEqual(problems, [])
+
+    def test_every_store_kind_has_one_writing_step(self):
+        writers = {}
+        for tag in step_folders.order():
+            for kind in step_folders.kind_writes(tag):
+                writers.setdefault(kind, []).append(tag)
+        shared = {kind: tags for kind, tags in writers.items() if len(tags) > 1}
+        self.assertEqual(shared, {}, "a later step writes a kind an earlier step owns: its readers run again whenever it runs")
+
+    def test_the_manifest_step_runs_again_when_any_steps_code_changes(self):
+        sums = step_folders.step_sums("9")
+        for step, files in manifest.code_file_sums().items():
+            for rel, sha in files.items():
+                self.assertEqual(sums.get("%s:%s" % (step, rel)), sha, (step, rel))
 
     def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
         steps = [tag for tag in recipe.RELEASE_STEPS if tag != "11"]
@@ -130,9 +144,9 @@ class Declared(unittest.TestCase):
                         with open(path, "w") as handle:
                             handle.write(name + "\n")
                 with open(os.path.join(work, tag, step_folders.DONE), "w") as handle:
-                    json.dump({"key": "k-" + tag, "seq": seq}, handle)
+                    json.dump({"key": "k-" + tag, "seq": seq, "transformers": []}, handle)
 
-            for tag in ("2p", "3l", "5", "6e"):
+            for tag in ("2p", "3l", "3r", "5", "6e"):
                 seed(tag, 0)
             writer = os.path.join(tmp, "stub_put.py")
             with open(writer, "w") as handle:
@@ -158,6 +172,7 @@ class Declared(unittest.TestCase):
             env["PYTHONPATH"] = os.path.abspath(ROOT)
             with mock.patch.dict(os.environ, env, clear=True), \
                     mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
+                    mock.patch.object(step_folders, "_sources", return_value="src-1"), \
                     mock.patch.object(step_folders, "uses_godot", return_value=False):
                 for tag in ("6c", "6w", "8s", "8w"):
                     if tag == "8s":
@@ -176,7 +191,9 @@ class Declared(unittest.TestCase):
                         self.assertEqual(rc, 0, log_handle.read())
                     self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
                 self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("rooms.var", os.listdir(os.path.join(work, "6w", "in")))
                 self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertIn("rooms.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")
                 self.assertEqual(removed, ["6w", "7", "8s", "8w"])
@@ -373,6 +390,127 @@ class Runner(unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("stray_kind", self.log("a"))
 
+    def test_a_step_with_sources_runs_again_when_a_source_changed_and_not_otherwise(self):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+        sums = {"map": "1"}
+        with mock.patch("bake.bake_inputs.input_sums", side_effect=lambda *args, **kwargs: dict(sums)):
+            self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+            self.ran()
+            self.run_all()
+            self.assertEqual(self.ran(), [])
+            sums["map"] = "2"
+            self.run_all()
+            self.assertEqual(self.ran(), ["a"])
+
+    def test_a_failed_exit_still_reports_what_it_wrote_outside_its_folder(self):
+        elsewhere = os.path.join(self.work, "c", "stray.txt")
+        os.makedirs(os.path.dirname(elsewhere), exist_ok=True)
+        code = step_folders.run("a", self.work, self.command("a", "echo x > %s; exit 3" % elsewhere))
+        self.assertEqual(code, 3)
+        self.assertIn("stray.txt", self.log("a"))
+        self.assertIn("outside its folder", self.log("a"))
+
+    def test_a_kind_the_record_says_was_written_counts_though_the_journal_saw_no_change(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
+        self.assertIn("undeclared_same_value", str(caught.exception))
+
+    def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('keepme', 'c', 0)")
+                seq = tx.seq
+        finally:
+            held.close()
+        for tag, names in (("a", []), ("b", ["dirty_step"])):
+            self.assertEqual(self.run_all().get(tag, 0), 0)
+        with open(os.path.join(self.work, "b", step_folders.DONE)) as handle:
+            record = json.load(handle)
+        record["transformers"] = ["dirty_step"]
+        record["seq"] = seq
+        with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
+            json.dump(record, handle)
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
+        finally:
+            held.close()
+        step_folders.forget(self.work, "b")
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
+        finally:
+            held.close()
+        self.assertNotIn("dirty_step", names)
+        self.assertIn("keepme", names)
+
+    def test_a_step_is_not_done_when_a_data_file_it_names_changed(self):
+        held = os.path.join(self.tmp, "bands.json")
+        with open(held, "w") as handle:
+            handle.write("1")
+        self.steps["a"] = recipe.Code(writes=("one.txt",), data=(held,))
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        self.run_all()
+        self.assertEqual(self.ran(), [])
+        with open(held, "w") as handle:
+            handle.write("2")
+        self.run_all()
+        self.assertEqual(self.ran(), ["a"])
+
+    def test_a_step_is_not_done_when_a_kind_it_wrote_changed_in_the_store(self):
+        writer = os.path.join(self.tmp, "writer.py")
+        with open(writer, "w") as handle:
+            handle.write("import sys\nfrom bake.shared import paths, store\nheld = store.Store(paths.bake_store())\n"
+                         "with held.tx() as tx:\n    tx.put('made_kind', 'k', sys.argv[1], 'x')\n")
+        self.steps["a"] = recipe.Code(writes=("one.txt", ("store", "made_kind")))
+        command = ["bash", "-c", "echo one > %s/a/out/one.txt; PYTHONPATH=%s %s %s first" % (self.work, ROOT, sys.executable, writer)]
+        self.assertEqual(step_folders.run("a", self.work, command), 0, self.log("a"))
+        self.assertEqual(step_folders.why_not(self.work, "a", command), "")
+        subprocess.run([sys.executable, writer, "second"], env=dict(os.environ, PYTHONPATH=ROOT), check=True)
+        self.assertIn("wrote changed", step_folders.why_not(self.work, "a", command))
+
+    def test_the_names_the_read_check_maps_use_the_real_path_of_a_symlinked_work_folder(self):
+        link = os.path.join(self.tmp, "linked")
+        os.symlink(self.work, link)
+        self.assertIn(os.path.realpath(self.work), step_folders.step_names(link))
+        self.assertNotIn(os.path.abspath(link), step_folders.step_names(link))
+
+    def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            kept = step_folders.keep_good(self.work, "label")
+            self.assertTrue(os.path.isdir(kept))
+            self.assertFalse(os.path.exists(self.work))
+            self.assertTrue(kept.startswith(os.path.join(scratch, "bake-kept")))
+        self.work = kept
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), [])
+        step_folders.forget(self.work, "b")
+        self.run_all()
+        self.assertEqual(self.ran(), ["b", "c"])
+
+    def test_the_sweep_keeps_only_the_newest_good_run(self):
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            first = os.path.join(self.tmp, "w1")
+            second = os.path.join(self.tmp, "w2")
+            for work in (first, second):
+                os.makedirs(os.path.join(work, "a"))
+            one = step_folders.keep_good(first, "x")
+            os.utime(one, (1, 1))
+            two = step_folders.keep_good(second, "x")
+            step_folders.sweep()
+            self.assertFalse(os.path.exists(one))
+            self.assertTrue(os.path.exists(two))
+
 
 class TryAll(Runner):
     def run_try_all(self, start=None, stop=None, scripts=None):
@@ -412,8 +550,15 @@ class TryAll(Runner):
         self.run_try_all(stop="b")
         self.assertEqual(self.ran(), ["a", "b"])
         code, said = self.run_try_all(start="b")
-        self.assertEqual((code, self.ran()), (0, ["c"]))
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
         self.assertNotIn("step a", said)
+
+    def test_from_forgets_that_step_and_the_later_ones_so_they_run_again(self):
+        self.run_try_all()
+        self.ran()
+        code, said = self.run_try_all(start="b")
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
+        self.assertIn("step a", self.run_try_all()[1])
 
     def test_a_step_without_reads_and_writes_stops_it(self):
         self.steps["b"] = recipe.Code()
@@ -421,6 +566,102 @@ class TryAll(Runner):
         self.assertEqual(code, 1)
         self.assertIn("not converted: b", said)
         self.assertEqual(self.ran(), ["a"])
+
+
+class ToolsPassTheRequiredFlags(unittest.TestCase):
+    REQUIRED = ("--edges=", "--front-stairs=", "--people=", "--readings=")
+
+    def command_text(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+            text = handle.read().replace("\\\n", " ")
+        return [line for line in text.splitlines() if "recipe.py command" in line]
+
+    def test_the_tools_that_call_recipe_command_pass_what_it_requires(self):
+        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
+            lines = self.command_text(rel)
+            self.assertTrue(lines, rel)
+            for line in lines:
+                for flag in self.REQUIRED:
+                    self.assertIn(flag, line, "%s: recipe.py command without %s" % (rel, flag))
+
+
+class Ingest(unittest.TestCase):
+    def test_every_store_transformer_step_leaves_the_ingest_to_the_run(self):
+        commands = dry_run()
+        for tag in ("2", "2p", "3l", "3", "3r"):
+            self.assertIn("--no-ingest", commands[tag][0], tag)
+
+    def test_the_ingest_runs_at_every_start_of_a_try(self):
+        with tempfile.TemporaryDirectory() as work:
+            with mock.patch("bake.bake_store_driver.begin") as begin:
+                step_folders._begin(work, "/nowhere/map")
+                os.makedirs(os.path.join(work, ".store"), exist_ok=True)
+                with open(os.path.join(work, ".store", "begin.json"), "w") as handle:
+                    handle.write("{}")
+                step_folders._begin(work, "/nowhere/map")
+            self.assertEqual(begin.call_count, 2)
+
+
+class NineWritesTheManifestOnly(unittest.TestCase):
+    def test_step_nine_declares_and_writes_manifest_json_alone(self):
+        self.assertEqual(recipe.RELEASE_STEPS["9"].writes, ("manifest.json",))
+        from bake import bake_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            release, out, project = (os.path.join(tmp, name) for name in ("release", "out", "project"))
+            for folder in (release, out, project):
+                os.makedirs(folder)
+            with open(os.path.join(release, "manifest.json"), "w") as handle:
+                json.dump({"inputs": {}}, handle)
+            with open(os.path.join(release, "people.json"), "w") as handle:
+                json.dump({"people": {}}, handle)
+            bake_inputs.write_release(release, out, project=project)
+            self.assertEqual(os.listdir(out), ["manifest.json"])
+
+
+class VerifyDataFiles(unittest.TestCase):
+    def test_step_ten_names_the_data_files_verify_reads(self):
+        self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
+
+
+class GodotReadsTheFilesItNeeds(unittest.TestCase):
+    TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+
+    def test_6e_6w_8s_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+        for tag in ("6e", "6w", "8s", "8"):
+            linked = step_folders.links(tag)
+            for name, producer in self.TWINS.items():
+                self.assertEqual(linked.get(name), producer, "%s: %s" % (tag, name))
+
+    def test_8_takes_its_ways_and_their_twin_from_8w_not_7(self):
+        linked = step_folders.links("8")
+        self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8w", "8w"))
+
+    def test_6e_and_6w_link_no_runs_folder_and_name_their_land_files(self):
+        for tag in ("6e", "6w"):
+            self.assertNotIn("runs", step_folders.links(tag), tag)
+            self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS[tag].reads, tag)
+
+    def test_every_twinned_json_step_declares_its_var_twin_in_its_own_writes(self):
+        from bake.shared import godot_variant
+        missing = []
+        for tag, code in recipe.RELEASE_STEPS.items():
+            written = set(step_folders.file_writes(tag))
+            for name in written:
+                if name in godot_variant.TWINNED and godot_variant.twin_name(name) not in written:
+                    missing.append((tag, name))
+        self.assertEqual(missing, [])
+
+    def test_ways_steps_declare_sources_and_external_data_files(self):
+        for tag in ("6c", "6w", "8s"):
+            code = recipe.RELEASE_STEPS[tag]
+            self.assertTrue(code.sources, tag)
+            self.assertTrue(code.data, tag)
+        self.assertIn("data/cave_shell_waves.json", recipe.RELEASE_STEPS["6c"].data)
+        self.assertIn("data/cave_shell_pilot.json", recipe.RELEASE_STEPS["6c"].data)
+        for tag in ("6w", "8s"):
+            self.assertIn("data/props/ways.json", recipe.RELEASE_STEPS[tag].data, tag)
+            self.assertIn("data/overlays/space_ids.json", recipe.RELEASE_STEPS[tag].data, tag)
+            self.assertIn("tests/way_plate_ratchet.json", recipe.RELEASE_STEPS[tag].data, tag)
 
 
 class Glob(unittest.TestCase):
@@ -490,10 +731,15 @@ class GodotDetection(unittest.TestCase):
 
     def test_missing_bwrap_fails_loudly(self):
         with tempfile.TemporaryDirectory() as tmp:
+            project = os.path.join(tmp, "project")
+            os.makedirs(project)
             work = os.path.join(tmp, "work")
             os.makedirs(work)
-            steps = {"a": recipe.Code(writes=("one.txt",), files=(recipe.GODOT_RUN,))}
+            cache = os.path.join(tmp, "cache")
+            steps = {"a": recipe.Code(writes=("one.txt",), files=(recipe.GODOT_RUN,), entry="bake.demo")}
             with mock.patch.object(recipe, "RELEASE_STEPS", steps), \
+                    mock.patch.object(manifest, "PROJECT", project), \
+                    mock.patch.dict(os.environ, {"MUME_CACHE": cache}), \
                     mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"}), \
                     mock.patch.object(shutil, "which", return_value=None):
                 code = step_folders.run("a", work, ["./run.sh"])
@@ -501,6 +747,8 @@ class GodotDetection(unittest.TestCase):
             with open(os.path.join(work, "a", step_folders.LOG)) as handle:
                 self.assertIn("bwrap", handle.read())
             self.assertFalse(os.path.exists(os.path.join(work, "a", step_folders.DONE)))
+            self.assertFalse(os.path.exists(os.path.join(project, ".godot")))
+            self.assertFalse(os.path.exists(cache))
 
     @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
     def test_isolated_binds_gpu_devices_and_slot_folder_when_present(self):
@@ -529,9 +777,10 @@ class GodotDetection(unittest.TestCase):
                 "XDG_CONFIG_HOME": os.path.join(tmp, "no-config"),
                 "INDEMMA_TOOL_LOGS": os.path.join(tmp, "no-logs"),
                 "GODOT_SLOT_DIR": os.path.join(tmp, "no-slots"),
+                "MUME_CACHE": os.path.join(tmp, "no-mume-cache"),
             }
             env = dict(os.environ, **missing)
-            step_folders.isolated("a", work, ["./run.sh"], recipe.Code(files=(recipe.GODOT_RUN,)), env=env)
+            step_folders.isolated("a", work, ["./run.sh"], recipe.Code(files=(recipe.GODOT_RUN,), entry="bake.demo"), env=env)
             for path in missing.values():
                 self.assertFalse(os.path.exists(path), path)
 
@@ -551,6 +800,7 @@ class GodotReads(unittest.TestCase):
         self.sibling = os.path.join(self.root, "sibling")
         self.work = os.path.join(self.root, "storage", "work")
         self.store_dir = os.path.join(self.root, "storage", "bake-store")
+        self.cache_dir = os.path.join(self.root, "storage", "cache")
         self.map_dir = os.path.join(self.root, "maps")
         self.arda_dir = os.path.join(self.root, "arda")
         self.world = os.path.join(self.project, "data", "world")
@@ -572,6 +822,7 @@ class GodotReads(unittest.TestCase):
             "b": recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",)),
         }
         patches = [mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.store_dir, "pieces.sqlite"),
+                                                "MUME_CACHE": self.cache_dir,
                                                 "MUME_MAP": self.map_dir}),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
                    mock.patch.object(manifest, "PROJECT", self.project),
@@ -689,6 +940,236 @@ class GodotReads(unittest.TestCase):
             code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.godot_caller", own_in, own_out, own_in])
         self.assertEqual(code, 0, self.log("b"))
         self.assertTrue(os.path.isfile(os.path.join(self.work, "b", step_folders.DONE)))
+
+    def test_cold_native_and_call_caches_work_under_bwrap_and_stray_files_fail_check(self):
+        module = os.path.join(self.project, "code", "foldtest", "cold_cache.py")
+        os.makedirs(os.path.dirname(module))
+        open(os.path.join(os.path.dirname(module), "__init__.py"), "w").close()
+        src = os.path.join(self.project, "code", "foldtest", "tiny.c")
+        with open(src, "w") as handle:
+            handle.write("int add_one(int x) { return x + 1; }\n")
+        with open(module, "w") as handle:
+            handle.write(
+                "import ctypes, os, sys\n"
+                "from bake.shared import call_cache, native_cache\n"
+                "so = native_cache.library('tiny_b6', [sys.argv[1]], kind='c')\n"
+                "assert so and ctypes.CDLL(so).add_one(41) == 42, (so, native_cache.status('tiny_b6'))\n"
+                "def compute():\n"
+                "    with open(sys.argv[2], 'w') as out:\n"
+                "        out.write(open(sys.argv[3]).read())\n"
+                "    return 42\n"
+                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[3]], [sys.argv[2]], compute) == 42\n"
+                "tasks = call_cache.TaskStore.open('b6_tasks', [sys.argv[3]])\n"
+                "assert tasks is not None\n"
+                "tasks.save(tasks.key('t', [b'a']), {'v': 1}, [])\n"
+                "if len(sys.argv) > 5:\n"
+                "    mode, target = sys.argv[4], sys.argv[5]\n"
+                "    if mode == 'file':\n"
+                "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
+                "        with open(target, 'w') as stray:\n"
+                "            stray.write('nope')\n"
+                "    elif mode == 'dir':\n"
+                "        os.makedirs(target, exist_ok=True)\n"
+                "    elif mode == 'link':\n"
+                "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
+                "        os.symlink(sys.argv[3], target)\n"
+            )
+        self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
+                                      files=(recipe.GODOT_RUN,), entry="foldtest.cold_cache")
+        py_path = os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT
+        own_in = os.path.join(self.work, "b", "in", "one.txt")
+        own_out = os.path.join(self.work, "b", "out", "two.txt")
+        self.assertFalse(os.path.exists(self.cache_dir))
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertTrue(any(name.endswith(".so") for name in os.listdir(os.path.join(self.cache_dir, "native"))))
+        self.assertTrue(any(name.endswith(".pkl") for name in os.listdir(os.path.join(self.cache_dir, "bake-calls", "b6_demo"))))
+        self.assertTrue(any(name.endswith(".pkl") for name in os.listdir(os.path.join(self.cache_dir, "bake-tasks", "b6_tasks"))))
+        cases = (
+            ("file", os.path.join(self.cache_dir, "native", "stray.txt")),
+            ("dir", os.path.join(self.cache_dir, "native", "sub")),
+            ("link", os.path.join(self.cache_dir, "native", "fake.so")),
+            ("file", os.path.join(self.cache_dir, "bake-calls", "stray.json")),
+            ("file", os.path.join(self.cache_dir, "bake-calls", "b6_demo", "people.json")),
+            ("dir", os.path.join(self.cache_dir, "bake-calls", "b6_demo", "nested")),
+            ("link", os.path.join(self.cache_dir, "bake-calls", "b6_demo", "fake.pkl")),
+            ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "people.json")),
+            ("dir", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "nested")),
+            ("link", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "fake.pkl")),
+        )
+        for mode, target in cases:
+            step_folders.remove(self.work, "b")
+            with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
+                code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in, mode, target])
+            self.assertEqual(code, 1, (mode, target))
+            self.assertIn(target, self.log("b"))
+            if os.path.islink(target) or os.path.isfile(target):
+                os.remove(target)
+            elif os.path.isdir(target):
+                shutil.rmtree(target)
+
+    def test_symlinked_cache_dir_under_parent_works_inside_bwrap(self):
+        real_cache = os.path.join(self.tmp, "real-cache")
+        os.makedirs(real_cache)
+        linked_cache = os.path.join(self.root, "linked-cache")
+        os.symlink(real_cache, linked_cache)
+        module = os.path.join(self.project, "code", "foldtest", "link_cache.py")
+        os.makedirs(os.path.dirname(module))
+        open(os.path.join(os.path.dirname(module), "__init__.py"), "w").close()
+        with open(module, "w") as handle:
+            handle.write(
+                "import sys\n"
+                "from bake.shared import call_cache\n"
+                "def compute():\n"
+                "    with open(sys.argv[1], 'w') as out:\n"
+                "        out.write(open(sys.argv[2]).read())\n"
+                "    return 1\n"
+                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[2]], [sys.argv[1]], compute) == 1\n"
+            )
+        self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
+                                      files=(recipe.GODOT_RUN,), entry="foldtest.link_cache")
+        py_path = os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT
+        own_in = os.path.join(self.work, "b", "in", "one.txt")
+        own_out = os.path.join(self.work, "b", "out", "two.txt")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_CACHE": linked_cache, "MUME_BAKE_CALL_CACHE": "on"}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.link_cache", own_out, own_in])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertTrue(any(name.endswith(".pkl") for name in os.listdir(os.path.join(real_cache, "bake-calls", "sym_demo"))))
+
+    def test_cold_dot_godot_is_writable_and_stray_files_or_symlinks_fail_check(self):
+        dot_godot = os.path.join(self.project, ".godot")
+        self.assertFalse(os.path.exists(dot_godot))
+        valid_imported = "hero.png-0123456789abcdef0123456789abcdef.ctex"
+        script = (
+            "touch %s/import.lock && echo ok > %s/global_script_class_cache.cfg && "
+            "mkdir -p %s/imported %s/editor && echo x > %s/imported/%s && echo y > %s/editor/filesystem_cache10 && "
+            "cat %s/b/in/one.txt > %s/b/out/two.txt"
+        ) % (dot_godot, dot_godot, dot_godot, dot_godot, dot_godot, valid_imported, dot_godot, self.work, self.work)
+        code = step_folders.run("b", self.work, [self.run_sh, script])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertTrue(os.path.isfile(os.path.join(dot_godot, "global_script_class_cache.cfg")))
+        for cmd, target in (
+            ("echo leak > %s", os.path.join(dot_godot, "people.json")),
+            ("echo leak > %s", os.path.join(dot_godot, "imported", "people.json")),
+            ("ln -s %s/b/in/one.txt %%s" % self.work, os.path.join(dot_godot, "editor", "link")),
+            ("ln -s %s/b/in/one.txt %%s" % self.work, os.path.join(dot_godot, "imported", "a-0123456789abcdef0123456789abcdef.ctex")),
+        ):
+            step_folders.remove(self.work, "b")
+            code = step_folders.run("b", self.work, [self.run_sh, (cmd % target) + " && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work)])
+            self.assertEqual(code, 1, target)
+            self.assertIn(target, self.log("b"))
+            os.remove(target)
+
+    def test_xdg_tmpdir_scratch_are_isolated_and_shared_slot_dir_is_created_and_bound(self):
+        host_xdg = {
+            "XDG_DATA_HOME": os.path.join(self.tmp, "host-data"),
+            "XDG_CONFIG_HOME": os.path.join(self.tmp, "host-config"),
+            "XDG_CACHE_HOME": os.path.join(self.tmp, "host-cache"),
+            "INDEMMA_TOOL_LOGS": os.path.join(self.tmp, "host-logs"),
+        }
+        for path in host_xdg.values():
+            os.makedirs(path)
+        shared_slots = os.path.join(self.tmp, "shared-slots")
+        self.assertFalse(os.path.exists(shared_slots))
+        host_scratch = os.path.join(self.root, "host-scratch")
+        os.makedirs(host_scratch)
+        expected_tmp = os.path.join(self.work, "b", "tmp")
+        script = (
+            'test "$TMPDIR" = "%s" && test "$SCRATCH" = "%s" && '
+            'test "$XDG_DATA_HOME" = "%s/xdg/data" && test "$XDG_CONFIG_HOME" = "%s/xdg/config" && '
+            'test "$XDG_CACHE_HOME" = "%s/xdg/cache" && test "$INDEMMA_TOOL_LOGS" = "%s/xdg/logs" && '
+            'test "$GODOT_SLOT_DIR" = "%s" && touch "$GODOT_SLOT_DIR/slot.0" && '
+            'touch "$XDG_DATA_HOME/d" "$XDG_CONFIG_HOME/c" "$XDG_CACHE_HOME/k" "$INDEMMA_TOOL_LOGS/l" && '
+            'source %s/tools/machine.sh && test "$TMPDIR" = "%s" && test "$SCRATCH" = "%s" && '
+            'cat %s/b/in/one.txt > %s/b/out/two.txt'
+        ) % (expected_tmp, expected_tmp, expected_tmp, expected_tmp, expected_tmp, expected_tmp,
+             shared_slots, shlex.quote(ROOT), expected_tmp, expected_tmp, self.work, self.work)
+        env = dict(host_xdg, GODOT_SLOT_DIR=shared_slots, SCRATCH=host_scratch, TMPDIR=host_scratch)
+        with mock.patch.dict(os.environ, env):
+            code = step_folders.run("b", self.work, [self.run_sh, script])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertTrue(os.path.isfile(os.path.join(shared_slots, "slot.0")))
+        for path in host_xdg.values():
+            self.assertEqual(os.listdir(path), [], path)
+
+    def test_gpu_shader_caches_are_isolated_and_host_home_gpu_dirs_stay_readonly(self):
+        fake_home = os.path.join(self.tmp, "fake-home")
+        gpu_dirs = [os.path.join(fake_home, *rel) for rel in ((".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",))]
+        for path in gpu_dirs:
+            os.makedirs(path)
+        expected_tmp = os.path.join(self.work, "b", "tmp")
+        checks = " && ".join('! touch %s/probe 2>/dev/null' % shlex.quote(path) for path in gpu_dirs)
+        script = (
+            'test "$MESA_SHADER_CACHE_DIR" = "%s/xdg/cache/mesa" && '
+            'test "$__GL_SHADER_DISK_CACHE_PATH" = "%s/xdg/cache/nv" && '
+            'touch "$MESA_SHADER_CACHE_DIR/m" "$__GL_SHADER_DISK_CACHE_PATH/n" && '
+            '%s && cat %s/b/in/one.txt > %s/b/out/two.txt'
+        ) % (expected_tmp, expected_tmp, checks, self.work, self.work)
+        with mock.patch.dict(os.environ, {"HOME": fake_home}):
+            code = step_folders.run("b", self.work, [self.run_sh, script])
+        self.assertEqual(code, 0, self.log("b"))
+        for path in gpu_dirs:
+            self.assertEqual(os.listdir(path), [], path)
+
+    def test_writable_binds_blocks_under_project_and_lexical_symlink_targets(self):
+        outside = os.path.join(self.tmp, "outside-dir")
+        os.makedirs(outside)
+        src_dir = os.path.join(self.project, "src")
+        os.makedirs(src_dir)
+        project_link = os.path.join(self.project, "linked-slot")
+        os.symlink(outside, project_link)
+        dot_godot = os.path.join(self.project, ".godot")
+        os.makedirs(dot_godot)
+        common_git = os.path.join(self.project, ".git")
+        common_slots = os.path.join(common_git, "godot-slots")
+        os.makedirs(common_slots)
+        with mock.patch.object(step_folders.paths, "common_dir", return_value=common_git):
+            binds_src = step_folders._writable_binds(
+                os.path.realpath(self.work), os.path.realpath(self.world),
+                os.path.realpath(self.project), os.path.realpath(self.root),
+                None, {"GODOT_SLOT_DIR": src_dir},
+            )
+            binds_link = step_folders._writable_binds(
+                os.path.realpath(self.work), os.path.realpath(self.world),
+                os.path.realpath(self.project), os.path.realpath(self.root),
+                None, {"GODOT_SLOT_DIR": project_link},
+            )
+        dsts_src = {dst for _src, dst in binds_src}
+        dsts_link = {dst for _src, dst in binds_link}
+        self.assertIn(os.path.realpath(dot_godot), dsts_src)
+        self.assertIn(os.path.realpath(common_slots), dsts_src)
+        self.assertNotIn(os.path.realpath(src_dir), dsts_src)
+        self.assertNotIn(os.path.abspath(project_link), dsts_link)
+
+    def test_non_godot_step_cannot_change_dot_godot_or_create_file_or_symlink_at_missing_roots(self):
+        dot_godot = os.path.join(self.project, ".godot")
+        native_dir = os.path.join(self.cache_dir, "native")
+        for kind, target in (("file", dot_godot), ("link", dot_godot), ("file", native_dir), ("link", native_dir)):
+            if os.path.lexists(target):
+                os.remove(target)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            cmd = ("echo x > %s" if kind == "file" else "ln -s /nonexistent %s") % shlex.quote(target)
+            step_folders.remove(self.work, "b")
+            code = step_folders.run("b", self.work, ["bash", "-c", "%s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (cmd, self.work, self.work)])
+            self.assertEqual(code, 1, (kind, target))
+            self.assertIn(target, self.log("b"))
+            os.remove(target)
+        os.makedirs(os.path.join(dot_godot, "imported"))
+        os.makedirs(os.path.join(dot_godot, "editor"))
+        os.makedirs(native_dir)
+        valid_imported = os.path.join(dot_godot, "imported", "hero.png-0123456789abcdef0123456789abcdef.ctex")
+        for target, expect in (
+            (os.path.join(dot_godot, "global_script_class_cache.cfg"), os.path.join(dot_godot, "global_script_class_cache.cfg")),
+            (valid_imported, os.path.join(dot_godot, "imported")),
+            (os.path.join(dot_godot, "editor", "filesystem_cache10"), os.path.join(dot_godot, "editor", "filesystem_cache10")),
+            (os.path.join(native_dir, "stray.txt"), os.path.join(native_dir, "stray.txt")),
+        ):
+            step_folders.remove(self.work, "b")
+            code = step_folders.run("b", self.work, ["bash", "-c", "echo x > %s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (target, self.work, self.work)])
+            self.assertEqual(code, 1, target)
+            self.assertIn(expect, self.log("b"))
+            os.remove(target)
 
 
 class BakeLock(unittest.TestCase):

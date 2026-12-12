@@ -106,3 +106,15 @@ class Contract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Reexec(unittest.TestCase):
+    def test_verify_keeps_its_record_across_its_thread_reexec(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            os.makedirs(os.path.join(folder, "world"))
+            env = {k: v for k, v in os.environ.items() if k not in ("OMP_NUM_THREADS", "PYTHONHASHSEED")}
+            env.update(MUME_STEP_RECORD=os.path.join(folder, "record.json"), BAKE_STEP_SCRATCH=os.path.join(folder, "tmp"))
+            subprocess.run([sys.executable, "-m", "bake.shared.step_record", "bake.tools.verify", os.path.join(folder, "world")],
+                           cwd=ROOT, env=env, capture_output=True, timeout=300)
+            self.assertTrue(os.path.isfile(os.path.join(folder, "record.json")))
