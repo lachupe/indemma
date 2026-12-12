@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 #   wielded weapon's grip `wield 2` / `wield 1` (MUME's help wield.txt).
 # - A plain drag moves a whole stack, one command per copy named by its own place, last first; Shift+drag asks how
 #   many in a small field, Enter sends, Escape and a wrong number send nothing (decision 30). Give mode gives a stack
-#   whole the same way (decision 31 stays a proposal: no world drop target).
+#   whole the same way; a carried thing dragged onto a person of the Room drawer begins the same give (MAPEDIT.1439).
 # - The dark coloured flask is oil: no Drink or Sip; dropped on a lantern, worn or carried, it sends
 #   `fill <N.lantern> <flask>` numbered worn and then carried; from its menu, or onto one of several lanterns alike in
 #   one row, the chooser lists `1.lantern (worn on belt)`, `2.lantern (carried)` (FEAT.31).
@@ -111,6 +111,7 @@ func run() -> void:
 	check_hands()
 	check_stacks()
 	check_give()
+	check_give_by_drop()
 	check_oil()
 	check_shop()
 	check_more_actions()
@@ -306,6 +307,32 @@ func check_give() -> void:
 	inventory.operations.cancel()
 	state(0)
 	window.give_item.disconnect(inventory.give_item)
+	window.leave_give()
+
+func check_give_by_drop() -> void:
+	var window: Variant = inventory.window
+	var chars: RoomChars = inventory.ctx.session.room_chars
+	chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}])
+	inventory.refresh_room_people()
+	state(0)
+	carry([thing("a wooden torch"), thing("a loaf of bread", 2)])
+	inventory.open()
+	var guard: Dictionary = {"role": "recipient", "tab": "10"}
+	check(window.can_transfer(drag_of("inventory", 0), guard), "a carried torch may be dropped on a person of the room")
+	check(not window.can_transfer(drag_of("inventory", 0), {"role": "recipient", "tab": "99"}), "not on a person who is not here")
+	var mark: int = link.sent.size()
+	window.transfer(drag_of("inventory", 0), guard)
+	check(since(mark) == ["give torch guard"], "dropped on a person it is given: %s" % [since(mark)])
+	check(window.give_mode() and str(window.give_to.get("name")).to_lower() == "a guard", "the window shows the gift's recipient")
+	window.leave_give()
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 1), guard)
+	check(since(mark) == ["give bread guard", "give bread guard"], "a stack is given whole: %s" % [since(mark)])
+	window.leave_give()
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 1, true), guard)
+	check(window.amount_bar.visible and since(mark).is_empty(), "Shift asks how many first")
+	window.cancel_amount()
 	window.leave_give()
 
 # -- FEAT.31: the oil flask fills the lantern ---------------------------------------------------------

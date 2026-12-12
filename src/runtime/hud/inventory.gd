@@ -459,7 +459,8 @@ func enter_give(id: int) -> bool:
 	var word: String = ctx.session.room_chars.exact_for(id)
 	if word.is_empty():
 		return false
-	open()
+	if not window.visible:
+		open()
 	var purse: Dictionary = {}
 	if ctx.session.char_sheet != null:
 		for coin: String in window.COINS:
@@ -469,6 +470,14 @@ func enter_give(id: int) -> bool:
 		window.give_item.connect(give_item)
 		window.give_coins.connect(give_coins)
 	return true
+
+func can_give_to(person: String) -> bool:
+	if ctx == null or not person.is_valid_int() or not driving() or window.give_receipt.is_pending():
+		return false
+	return not ctx.session.room_chars.exact_for(int(person)).is_empty() and ctx.session.room_chars.occupants.has(int(person))
+
+func begin_give(person: String) -> bool:
+	return can_give_to(person) and enter_give(int(person))
 
 ## Whether give mode is on, and for whom: the figure's id, or -1.
 func give_active() -> int:
