@@ -1,14 +1,15 @@
 ---
 id: "FIX.1108"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "6fd5a91f2586 2026-12-12"
+stage: "shots"
 branch: "fix/release-ci-1108"
-stage_note: "Local Python validation passed. Worktree changes ready for handover."
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1108 — Release CI: native_store.py imports bake.shared.gzip_io but the store-libraries job checks out only tools/release (ModuleNotFoundError since c40ec2979d)
