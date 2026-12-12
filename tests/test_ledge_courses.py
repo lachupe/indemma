@@ -28,7 +28,7 @@ class Laid:
     def paths_touching(self, rid):
         return land_layout.LandLayout({}, {}, self.fields, None, {}).paths_touching(rid)
 
-    def edge_point(self, rid, side, target=""):
+    def edge_point(self, rid, side):
         return (16.0, 2.0, -8.0)
 
     def rect_of(self, rid):

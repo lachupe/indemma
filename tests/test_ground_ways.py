@@ -207,8 +207,16 @@ class Ends(unittest.TestCase):
     def test_an_end_on_a_wide_plate_is_kept_off_the_rooms_edge(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}, held=("1",))
         laid.land.plates = {"1": {"c": [0.0, 0.0], "rim": [8.0] * plate_rim.BEARINGS}}
-        self.assertEqual(laid.edge_point("1", 2, "2")[0], 7.7)
+        self.assertAlmostEqual(ground_ends.way_end(laid, "1", "2")[0], 7.7, 5)
         self.assertAlmostEqual(ground_ends.end_of(laid, "1", "2")[0], ground_ends.CELL * 0.5 - ground_ends.EDGE_KEEP, 5)
+
+    def test_an_end_leaves_its_rooms_middle_toward_the_other_wherever_its_plate_stands(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}, held=("1",))
+        laid.land.plates = {"1": {"c": [0.0, 0.25], "rim": [8.0] * plate_rim.BEARINGS}}
+        end = ground_ends.way_end(laid, "1", "2")
+        self.assertAlmostEqual(end[2], 0.0, 5)
+        self.assertAlmostEqual(end[0], (7.7 ** 2 - 4.0 ** 2) ** 0.5, 3)
+        self.assertAlmostEqual(ground_ends.end_of(laid, "1", "2")[2], 0.0, 5)
 
     def test_an_end_on_the_land_walks_in_to_where_the_land_meets_the_floor(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}}, height=lambda x, z: 0.0 if x < 2.0 else 5.0, held=("1",))
