@@ -6,6 +6,8 @@ priority: "P2"
 area: "gameplay/fight"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/483-rescue-call-ux"
 ---
 
 # FEAT.483 — Rescue from a heard call: a 'Rescue X' pill when a group member or ally says or tells resc, kept within MUME's PK rules
@@ -93,6 +95,9 @@ look in a group fight.
 The user: "Why is FEAT 483 still not gone from acceptance? My point was - implement it. Do it." Built on
 land/ux-1212 (Track 3a's fight bar) as ADR 0347. The Acceptance line on PK ("With a player enemy in the fight, neither
 ... offers a computed target") is superseded by the 2026-12-03 answer until FEAT.490.
+
+Asked whether a click takes the asked button away and whether Save stays on the fight bar: "Keep the button, if
+it is a fight, the person is low, you might need the button a lot." Both stay; a click removes nothing.
 
 ## Handoff / resume
 

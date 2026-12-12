@@ -10,6 +10,9 @@ Tags: hud, input, ui   Tickets: FEAT.483, FEAT.490
 
 And on 2026-12-12: "Why is FEAT 483 still not gone from acceptance? My point was - implement it. Do it."
 
+Asked whether a click should take the asked button away, and whether Save stays on the fight bar too:
+> Keep the button, if it is a fight, the person is low, you might need the button a lot.
+
 ## Context
 GroupCalls already heard "resc"/"rescue" from a member and showed a banner, and the fight bar's Save named the member
 worst off (GroupState.endangered()). MUME's rules forbid computer-enhanced reaction in PK (FEAT.483's study).
@@ -19,7 +22,8 @@ worst off (GroupState.endangered()). MUME's rules forbid computer-enhanced react
   names, and "Rescue Sam · hurt" for Save's pick. Both are presses the player makes; nothing is sent by hearing.
 - An asked button comes from a group member's call, or a same-side player's in the room; "resc", "rescue me" name the
   speaker, "resc Tipp" names Tipp. The one named must be in the room and an ally; anyone else gets nothing. It stands
-  the banner's seconds (GroupCalls.BANNER_SECONDS).
+  the banner's seconds (GroupCalls.BANNER_SECONDS); a click does not take it away.
+- The fight bar keeps its own Save beside the quick panel's hurt button.
 - A click runs `#rescue WORD` (asked) or `#rescue worst` (hurt); both share the fight bar's one rescue wait.
 - No PK gate now: the switch that turns these off in PK is FEAT.490.
 
