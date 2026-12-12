@@ -161,11 +161,12 @@ class Verdicts:
         return name
 
     def digest(self, kind, name):
-        """What a read saw, now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is."""
+        """What a read saw, now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is; "foreign" for a path a
+        bake step may not read (reads.foreign), which no kept verdict matches."""
         if (kind, name) in self.digests:
             return self.digests[(kind, name)]
         path = self._path(name)
-        out = "none" if path is None else reads.digest(kind, path)
+        out = "none" if path is None else "foreign" if reads.foreign(path) else reads.digest(kind, path)
         self.digests[(kind, name)] = out
         return out
 
