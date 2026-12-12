@@ -1,7 +1,7 @@
 ---
 id: "FEAT.8"
 kind: "feature"
-status: "blocked"
+status: "done"
 priority: "P3"
 area: "FEAT items (features found behind map requests)"
 legacy_id: "FEAT.8"
@@ -49,3 +49,9 @@ The following is dated source material; the triage above and current decisions/c
   **Landed 2026-10-09** (Game > Mobs where they belong, `--theory-mobs`; 0b1c955a). Follow-ups, **left for later by
   the user (2026-10-09)**: a full-map check of where they stand (headless), frame times with the layer on (needs
   rendering, the user's yes), the switch while a character is logged in.
+
+## The user's verdict (2026-12-12)
+
+> "close, done"
+
+Closed as done.

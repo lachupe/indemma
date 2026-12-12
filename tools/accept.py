@@ -232,7 +232,9 @@ def questions_of(text: str) -> dict:
             intro.append(line.strip())
     if items:
         return {"intro": " ".join(intro), "items": [" ".join(i) for i in items], "pictures": pictures}
-    return {"intro": "", "items": [" ".join(intro)] if intro else [], "pictures": pictures}
+    question = " ".join(intro)
+    return {"intro": "", "items": [question] if question and question.casefold().rstrip(".") != "none" else [],
+            "pictures": pictures}
 
 
 QUESTION_ROOM = re.compile(NO_ROOM_BEFORE + r"(\d{3,6})\b(?!,-?\d|\.\d)")
@@ -419,16 +421,22 @@ def tally(results: list[dict]) -> dict[str, int]:
     return {v: sum(1 for r in results if r["verdict"] == v) for v in VERDICTS}
 
 
-def results_path(storage: Path, now: datetime.datetime) -> Path:
-    """<storage>/acceptance/YYYY-MM-DD-HHMM.json, with -2, -3 ... when that minute already has a file."""
+def write_results(storage: Path, now: datetime.datetime, results: list[dict], answers: list[dict]) -> Path:
+    """The one writer of a results file: <storage>/acceptance/YYYY-MM-DD-HHMM.json, with -2, -3 ... when that minute
+    already has one; created exclusively, so two writers at once never share a name."""
     folder = storage / "acceptance"
     folder.mkdir(parents=True, exist_ok=True)
     stem, n = now.strftime("%Y-%m-%d-%H%M"), 1
-    path = folder / f"{stem}.json"
-    while path.exists():
-        n += 1
-        path = folder / f"{stem}-{n}.json"
-    return path
+    text = json.dumps({"schema": 1, "by": "user", "created_at": now.isoformat(timespec="seconds"),
+                       "results": results, "answers": answers}, indent=2, ensure_ascii=False) + "\n"
+    while True:
+        path = folder / (f"{stem}.json" if n == 1 else f"{stem}-{n}.json")
+        try:
+            with path.open("x") as out:
+                out.write(text)
+            return path
+        except FileExistsError:
+            n += 1
 
 
 def summary_page(results: list[dict], path: Path, answers: list[dict] | None = None) -> str:
@@ -456,9 +464,7 @@ def handle_post(body: bytes, rows: list[dict], token: str, storage: Path,
         answers = parse_answers(body, questions or [])
     except Refused as error:
         return 400, f"<p>Refused: {html.escape(str(error))}</p>", None
-    path = results_path(storage, now)
-    path.write_text(json.dumps({"schema": 1, "by": "user", "created_at": now.isoformat(timespec="seconds"),
-                                "results": results, "answers": answers}, indent=2, ensure_ascii=False) + "\n")
+    path = write_results(storage, now, results, answers)
     counts = tally(results)
     channel = storage / "laptop-channel" / "FROM-LAPTOP.md"
     if channel.is_file():

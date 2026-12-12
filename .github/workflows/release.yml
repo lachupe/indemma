@@ -468,7 +468,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: tools/release
+          sparse-checkout: |
+            tools/release
+            bake/shared
       - uses: actions/download-artifact@v4
         with:
           path: native

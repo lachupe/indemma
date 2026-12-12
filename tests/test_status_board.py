@@ -1,15 +1,19 @@
 """The board's rules (tools/status_board.py, FEAT.583): where a ticket is counted, how events fold into slices, and
 each rule of the lost-items report."""
 import datetime
+import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
+import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -43,9 +47,19 @@ class Counts(unittest.TestCase):
 
     def test_what_waits_on_the_user_leaves_closed_tickets_out(self):
         waits = status_board.waits_on_user([record("FIX.1", questions=2), record("FIX.2", "done", questions=1),
-                                            record("FIX.3", stage="user"), record("FIX.4", "needs-decision")])
+                                            record("FIX.3", stage="user"), record("FIX.4", "needs-decision"),
+                                            record("FIX.5", "blocked", blocked_on="user"), record("FIX.6", "blocked")])
         self.assertEqual({k: [r["id"] for r in v] for k, v in waits.items()},
-                         {"questions": ["FIX.1"], "to check": ["FIX.3"], "to decide": ["FIX.4"]})
+                         {"questions": ["FIX.1"], "to check": ["FIX.3"], "to decide": ["FIX.4", "FIX.5"]})
+
+    def test_waits_on_you_excludes_questions_the_user_asked(self):
+        events = [event("message", 1, id="first", type="question", to="all", actor="user", text="From the user?"),
+                  event("message", 1, id="second", type="question", to="all", session="s1", text="From a session?")]
+        board = {"main": "abc", "notes": [], "records": [], "branches": [], "events": events, "machines": []}
+        rendered = status_board.render(board, NOW)
+        self.assertIn("communication questions: 1", rendered)
+        self.assertIn("From a session?", rendered)
+        self.assertNotIn("From the user?", rendered)
 
 
 class Slices(unittest.TestCase):
@@ -123,8 +137,9 @@ class InFlight(unittest.TestCase):
         self.assertTrue(status_board.in_flight(record("MAPEDIT.3", stage="fixing")))
         records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing")]
         text = status_page.page({"main": "abc", "notes": [], "records": records, "branches": [], "machines": [], "events": []}, NOW)
-        row = text[text.index("<span>map edits</span>"):].split("</div></div>", 1)[0]
-        self.assertIn('<span class="dim">1</span>', row)
+        row = text.split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
+        self.assertIn('<td class="number">1</td>', row)
+        self.assertIn('<div class="phase-bar"><span>1</span>', row)
 
 
 class Topics(unittest.TestCase):
@@ -145,11 +160,11 @@ class Sessions(unittest.TestCase):
         return [record(f"FIX.{n}", owner="Caves session", priority=f"P{n % 3}") for n in range(10, 10 + count)]
 
     def test_the_machine_is_shown_by_its_place(self):
-        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], []))[0]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], []), NOW)[0]
         self.assertEqual((one["machine"], one["place"]), ("one", "the test machine"))
         self.assertIn("on the test machine (one)", status_board.session_lines(one)[0])
         bare = {**self.board([{"id": "s1", "name": "Caves"}], []), "machines": [{"machine": "two", "at": ago(0), "sessions": [{"id": "s1"}]}]}
-        self.assertEqual(status_board.sessions_of(bare)[0]["place"], "unknown")
+        self.assertEqual(status_board.sessions_of(bare, NOW)[0]["place"], "unknown")
 
     def test_only_sessions_in_the_project_folders_are_ours(self):
         for folder in ("/srv/x/mume", "/srv/x/mume/mume3d-caves", "/srv/x/mume3d", "/srv/x/indemma-knowledge", "/srv/x/mume/storage"):
@@ -158,7 +173,7 @@ class Sessions(unittest.TestCase):
             self.assertFalse(status_store.ours(folder), folder)
 
     def test_the_backlog_shows_three_and_counts_the_rest(self):
-        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], self.records(5)))[0]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], self.records(5)), NOW)[0]
         self.assertEqual([t["priority"] for t in one["backlog"]], sorted(t["priority"] for t in one["backlog"]))
         text = status_board.session_lines(one)
         self.assertEqual(sum(1 for line in text if line.startswith("    FIX.")), status_board.BACKLOG_SHOWN)
@@ -166,18 +181,29 @@ class Sessions(unittest.TestCase):
 
     def test_closed_tickets_are_not_in_the_backlog_and_the_goals_who_links_a_track(self):
         records = [record("FIX.5"), record("FIX.6", status="done"), record("FIX.7", owner="Caves", status="done")]
-        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], records))[0]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], records), NOW)[0]
         self.assertEqual(([t["id"] for t in one["backlog"]], one["link"], one["topic"]), (["FIX.5"], "goals Who", "Caves"))
-        fixes = status_board.sessions_of(self.board([{"id": "s1", "name": "UI Fixes"}], records))[0]
+        fixes = status_board.sessions_of(self.board([{"id": "s1", "name": "UI Fixes"}], records), NOW)[0]
         self.assertEqual([t["id"] for t in fixes["backlog"]], ["FIX.5"])
 
     def test_the_current_ticket_comes_from_the_sessions_last_event(self):
-        events = [event("gate", 1, session="s1", branch="fix/FIX.5-door", result="passed")]
-        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], [record("FIX.5")], events))[0]
-        self.assertEqual(one["current"], "FIX.5 FIX.5 — a title")
+        events = [event("gate", 1, session="s1", branch="fix/5-door", result="passed")]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], [record("FIX.5")], events), NOW)[0]
+        self.assertEqual(one["current"], "FIX.5 — a title")
+
+    def test_gate_and_handover_events_inherit_the_ticket_from_the_branchs_stage_event(self):
+        branch_name = "feat/status-board"
+        for kind in ("gate", "handover"):
+            with self.subTest(kind=kind):
+                events = [event("stage", 2, session="s1", branch=branch_name, ticket="FEAT.583", stage="gate"),
+                          event(kind, 1, session="s1", branch=branch_name, result="ok")]
+                board = self.board([{"id": "s1", "name": "Tools"}], [record("FEAT.583")], events)
+                one = status_board.sessions_of(board, NOW)[0]
+                self.assertEqual(one["current"], "FEAT.583 — a title")
+                self.assertEqual(one["last"]["kind"], kind)
 
     def test_unknown_when_nothing_is_recorded(self):
-        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Nobody"}], [], place=""))[0]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Nobody"}], [], place=""), NOW)[0]
         self.assertEqual((one["place"], one["topic"], one["current"], one["backlog"], one["link"]),
                          ("unknown", "unknown", "unknown", [], "unknown"))
         self.assertIn("  backlog: unknown", status_board.session_lines(one))
@@ -196,17 +222,15 @@ class Records(unittest.TestCase):
             folder.mkdir(parents=True)
             front = '---\nid: "FIX.7"\nkind: "fix"\nstatus: "open"\npriority: "P1"\nstage: "gate"\n---\n\n'
             (folder / "FIX.7.md").write_text(front + "# FIX.7 — a door\n\n## Question for the user\n\n- Left or right?\n- Oak or iron?\n")
+            (folder / "FIX.8.md").write_text(front.replace("FIX.7", "FIX.8") + "# FIX.8 — a wall\n\n## Question for the user\n\nNone.\n")
             (folder / "README.md").write_text("generated\n")
             git("add", ".")
             git("commit", "-qm", "one")
             git("update-ref", "refs/remotes/origin/main", "HEAD")
             (folder / "FIX.7.md").write_text(front.replace("gate", "user") + "# FIX.7 — a door\n")
             rows = status_board.records_at(root)
-        self.assertEqual([(r["id"], r["stage"], r["questions"], r["title"]) for r in rows], [("FIX.7", "gate", 2, "FIX.7 — a door")])
-
-
-if __name__ == "__main__":
-    unittest.main()
+        self.assertEqual([(r["id"], r["stage"], r["questions"], r["title"]) for r in rows],
+                         [("FIX.7", "gate", 2, "FIX.7 — a door"), ("FIX.8", "gate", 0, "FIX.8 — a wall")])
 
 
 class Queue(unittest.TestCase):
@@ -235,8 +259,101 @@ class Queue(unittest.TestCase):
         self.assertEqual([(i["kind"], i["track"]) for i in found["waiting"]], [("bake", "bake track")])
 
     def test_only_the_last_landings_are_shown_newest_first(self):
-        events = [event("landed", 10 - n, branch=f"fix/FIX.{n}", landed="b" * 40) for n in range(8)]
+        events = [event("landed", 10 - n, branch=f"fix/FIX.{n}", landed=f"{n:010x}") for n in range(8)]
         found = status_board.queue(self.board(events, []), NOW)["landed"]
         self.assertEqual(len(found), status_board.LANDED_SHOWN)
         self.assertEqual(found[0]["tickets"], ["FIX.7"])
         self.assertEqual([i["hours"] for i in found], sorted(i["hours"] for i in found))
+
+    def test_a_packages_landing_is_counted_once_and_excludes_dropped_branches(self):
+        events = [event("landed", 2, branch="land/p", landed="da34561"),
+                  event("package", 1, package="p", branch="land/p", branches=["fix/1", "fix/2"], step="LANDED da34561; dropped: fix/2")]
+        found = status_board.queue(self.board(events, []), NOW)["landed"]
+        self.assertEqual([(entry["what"], entry["tickets"]) for entry in found], [("package p", ["FIX.1"])])
+
+    def test_silent_machines_do_not_supply_live_jobs_or_sessions(self):
+        board = self.board([], [{"name": "stopped", "minutes": 2}])
+        board["machines"][0]["at"] = ago(3)
+        self.assertEqual(status_board.queue(board, NOW)["in progress"], [])
+        self.assertEqual(status_board.sessions_of(board, NOW), [])
+        self.assertEqual(status_board.silent_machines(board["machines"], NOW)[0]["machine"], "one")
+
+    def test_job_snapshot_reads_attribution_and_wait_state_for_the_current_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            jobs = Path(tmp)
+            (jobs / "queue").mkdir()
+            began = int(NOW.timestamp()) - 120
+            command = "tools/quick_gate.sh " + "x" * 100
+            (jobs / "fresh.job").write_text(f"42 100 {began} - {command}")
+            (jobs / "fresh.who").write_text(f"42 100 {began}\ns1\nfix-worktree\n")
+            os.utime(jobs / "fresh.who", (began - 1, began - 1))
+            (jobs / "queue" / "fresh").write_text("1000 42 100 waiting")
+            (jobs / "reused.job").write_text(f"43 200 {began} - tools/run_all.sh")
+            (jobs / "reused.who").write_text(f"43 199 {began}\nold\nold-worktree\n")
+            os.utime(jobs / "reused.who", (began + 1, began + 1))
+            (jobs / "queue" / "reused").write_text("1001 43 199 waiting")
+            with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(
+                status, "started", side_effect={"42": "100", "43": "200"}.get
+            ), mock.patch.object(status_store, "now", return_value=NOW):
+                found = status.jobs_here()
+        self.assertEqual(found[0], {"name": "fresh", "minutes": 2, "what": command, "session": "s1",
+                                    "folder": "fix-worktree", "waiting": True})
+        self.assertNotIn("session", found[1])
+        self.assertFalse(found[1]["waiting"])
+
+    def test_a_job_snapshot_skips_invalid_queue_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            jobs = Path(tmp)
+            queue = jobs / "queue"
+            queue.mkdir()
+            (jobs / "example.job").write_text(f"42 100 {int(NOW.timestamp())} - probe\n")
+            with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(status, "started", return_value="100"):
+                for bad in (b"", b"short", b"bad 42 100 waiting", b"1 42 100 waiting extra", b"\xff"):
+                    with self.subTest(record=bad):
+                        (queue / "example").write_bytes(bad)
+                        job, = status.jobs_here()
+                        self.assertFalse(job["waiting"])
+
+    def test_the_job_runner_records_the_session_and_cleans_the_owner_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "JOBS_DIR": tmp, "WORK_SLICE": "0", "NICE": "0", "GODOT_SLOT_PLAYER": "0",
+                   "CODEX_THREAD_ID": "thread", "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "outer",
+                   "PYTHONPATH": str(ROOT / "tools")}
+            probe = 'import json, status; print(json.dumps(status.jobs_here()))'
+            run = ["bash", "tools/job.sh", "run", "example", "--", sys.executable, "-B", "-c", probe]
+            done = subprocess.run(run, env=env, cwd=ROOT, capture_output=True, text=True, timeout=10, check=True)
+            job, = json.loads(done.stdout)
+            self.assertEqual((job["session"], job["folder"]), ("thread", ROOT.name))
+
+            env.update(CODEX_THREAD_ID="", CLAUDE_CODE_SESSION_ID="")
+            done = subprocess.run(run, env=env, cwd=ROOT, capture_output=True, text=True, timeout=10, check=True)
+            job, = json.loads(done.stdout)
+            self.assertNotIn("session", job)
+            owner = Path(tmp) / "example.who"
+            self.assertEqual(owner.read_bytes(), b"")
+            subprocess.run(["bash", "tools/job.sh", "clean", "--older=0"], env=env, cwd=ROOT, capture_output=True,
+                           timeout=10, check=True)
+            self.assertFalse(owner.exists())
+            self.assertTrue((Path(tmp) / "old" / owner.name).is_file())
+
+    def test_slots_count_held_work_locks_and_exclude_waiters_and_other_locks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("slot.1", "slot.2", "start.lock"):
+                (folder / name).touch()
+            (folder / "slot.3").symlink_to(folder / "gone")
+
+            def device(name):
+                file = (folder / name).stat()
+                return f"{os.major(file.st_dev):02x}:{os.minor(file.st_dev):02x}:{file.st_ino}"
+
+            locks = "\n".join(["", "1:", "1: FLOCK", "1: FLOCK ADVISORY WRITE 42 invalid 0 EOF",
+                               f"1: FLOCK ADVISORY WRITE 42 {device('slot.1')} 0 EOF",
+                               f"1: -> FLOCK ADVISORY WRITE 43 {device('slot.1')} 0 EOF",
+                               f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
+                               f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])
+            self.assertEqual(status.slot_occupancy(folder, locks), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
