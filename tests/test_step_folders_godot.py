@@ -3,6 +3,7 @@
 import os
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -90,8 +91,12 @@ class ColdGodotUnderBwrap(unittest.TestCase):
         common = step_folders.paths.common_dir()
         if not env.get("GODOT_SLOT_DIR") and common:
             env["GODOT_SLOT_DIR"] = os.path.join(common, "godot-slots")
-        with mock.patch.dict(os.environ, env, clear=True):
-            code = step_folders.run("b", self.work, [self.run_sh, script])
+        remaining, _ = signal.setitimer(signal.ITIMER_REAL, 0)
+        try:
+            with mock.patch.dict(os.environ, env, clear=True):
+                code = step_folders.run("b", self.work, [self.run_sh, script])
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, remaining)
         self.assertEqual(code, 0, self.log("b"))
         self.assertTrue(os.path.isfile(os.path.join(self.project, ".godot", "global_script_class_cache.cfg")))
         with open(os.path.join(self.work, "b", "out", "two.txt")) as handle:

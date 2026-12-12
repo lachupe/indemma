@@ -260,34 +260,63 @@ def _store_listing(store_file, skip=None):
     return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
 
 
-def _godot_listing(godot_dir):
-    if not godot_dir or not os.path.isdir(godot_dir):
+def _tree_digest(folder_path):
+    hasher = hashlib.sha256()
+    for base, dirs, files in os.walk(folder_path):
+        dirs.sort()
+        files.sort()
+        rel_base = os.path.relpath(base, folder_path)
+        for name in dirs:
+            full = os.path.join(base, name)
+            rel = name if rel_base == "." else os.path.join(rel_base, name)
+            kind = _entry(full) if os.path.islink(full) else ["d"]
+            hasher.update(("%s\0%s\n" % (rel, json.dumps(kind))).encode())
+        for name in files:
+            full = os.path.join(base, name)
+            rel = name if rel_base == "." else os.path.join(rel_base, name)
+            hasher.update(("%s\0%s\n" % (rel, json.dumps(_entry(full)))).encode())
+    return ["tree", hasher.hexdigest()]
+
+
+def _godot_listing(godot_dir, strict=False):
+    if not godot_dir or not os.path.lexists(godot_dir):
         return {}
-    out = {}
-    for entry in sorted(os.scandir(godot_dir), key=lambda e: e.name):
+    if os.path.islink(godot_dir) or not os.path.isdir(godot_dir):
+        return {godot_dir: _entry(godot_dir)}
+    out = {godot_dir: ["d"]} if strict else {}
+    with os.scandir(godot_dir) as entries:
+        sorted_entries = sorted(entries, key=lambda e: e.name)
+    for entry in sorted_entries:
         name, full = entry.name, entry.path
         if entry.is_symlink():
             out[full] = _entry(full)
         elif entry.is_dir(follow_symlinks=False):
-            if name not in GODOT_CACHE_DIRS:
+            if strict:
+                if name == "imported":
+                    out[full] = _tree_digest(full)
+                else:
+                    out[full] = ["d"]
+                    out.update(_listing(full))
+            elif name not in GODOT_CACHE_DIRS:
                 out[full] = ["d"]
                 out.update(_listing(full))
             elif name == "imported":
-                for sub in os.scandir(full):
-                    if sub.is_symlink():
-                        out[sub.path] = _entry(sub.path)
-                    elif sub.is_dir(follow_symlinks=False):
-                        out[sub.path] = ["d"]
-                        out.update(_listing(sub.path))
-                    elif not GODOT_IMPORTED_FILE.match(sub.name):
-                        out[sub.path] = _entry(sub.path)
+                with os.scandir(full) as sub_entries:
+                    for sub in sub_entries:
+                        if sub.is_symlink():
+                            out[sub.path] = _entry(sub.path)
+                        elif sub.is_dir(follow_symlinks=False):
+                            out[sub.path] = ["d"]
+                            out.update(_listing(sub.path))
+                        elif not GODOT_IMPORTED_FILE.match(sub.name):
+                            out[sub.path] = _entry(sub.path)
             else:
                 for base, dirs, files in os.walk(full):
                     for child in dirs + files:
                         path = os.path.join(base, child)
                         if os.path.islink(path):
                             out[path] = _entry(path)
-        elif name not in GODOT_CACHE_FILES:
+        elif strict or name not in GODOT_CACHE_FILES:
             out[full] = _entry(full)
     return out
 
@@ -295,7 +324,10 @@ def _godot_listing(godot_dir):
 def _cache_listing(cache_dirs):
     out = {}
     for kind, folder_path in cache_dirs:
-        if not os.path.isdir(folder_path):
+        if not os.path.lexists(folder_path):
+            continue
+        if os.path.islink(folder_path) or not os.path.isdir(folder_path):
+            out[folder_path] = _entry(folder_path)
             continue
         for base, dirs, files in os.walk(folder_path):
             rel = os.path.relpath(base, folder_path)
@@ -356,12 +388,12 @@ def prepare(work, tag, argv=(), from_run=None):
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
     listing.update(_store_listing(store_file, skip=store_skip))
-    listing.update(_godot_listing(godot_dir))
+    listing.update(_godot_listing(godot_dir, strict=not godot))
     listing.update(_cache_listing(cache_dirs))
     for path in watched:
         listing.update(_listing(path))
     before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched,
-              "store": [store_file, store_skip], "godot": godot_dir, "caches": cache_dirs}
+              "store": [store_file, store_skip], "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -393,7 +425,7 @@ def check(work, tag, record=None):
     store_file, store_skip = before.get("store", (None, None))
     if store_file:
         now.update(_store_listing(store_file, skip=store_skip))
-    now.update(_godot_listing(before.get("godot")))
+    now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
     now.update(_cache_listing(before.get("caches", ())))
     for path in before["watched"]:
         now.update(_listing(path))
@@ -548,6 +580,11 @@ def _under(path, root):
     return path == root or path.startswith(root + os.sep)
 
 
+def _lexical_under(path, root):
+    path, root = os.path.abspath(path), os.path.abspath(root)
+    return path == root or path.startswith(root + os.sep)
+
+
 def _map_paths(command, project_real):
     found = []
     take = False
@@ -610,34 +647,40 @@ def _readonly_binds(command, project_real, parent_real, work_real, world_real):
 def _writable_binds(work_real, world_real, project_real, parent_real, code, env):
     seen = []
 
-    def add(path):
+    def blocked(candidate, check, allow_project):
+        if check(work_real, candidate) or check(world_real, candidate) or check(candidate, work_real) or check(candidate, world_real):
+            return True
+        if check(project_real, candidate) or (not allow_project and check(candidate, project_real)):
+            return True
+        if parent_real and check(parent_real, candidate):
+            return True
+        return False
+
+    def add(path, allow_project=False):
         if not path:
             return
         real = os.path.realpath(path)
         if not os.path.exists(real):
             return
-        if _under(work_real, real) or _under(world_real, real) or _under(real, work_real) or _under(real, world_real):
-            return
-        if _under(project_real, real) or (parent_real and _under(parent_real, real)):
+        if blocked(real, _under, allow_project):
             return
         if (real, real) not in seen:
             seen.append((real, real))
         target = os.path.abspath(path)
-        if target != real and not (_under(work_real, target) or _under(world_real, target) or _under(target, work_real) or _under(target, world_real)):
-            if not (_under(project_real, target) or (parent_real and _under(parent_real, target))) and (real, target) not in seen:
-                seen.append((real, target))
+        if target != real and not blocked(target, _lexical_under, allow_project) and (real, target) not in seen:
+            seen.append((real, target))
 
     godot_dir = os.path.join(project_real, ".godot")
     if os.path.isdir(godot_dir) and not os.path.islink(godot_dir):
-        add(godot_dir)
-    home = env.get("HOME") or os.path.expanduser("~")
-    for rel in ((".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
-        add(os.path.join(home, *rel))
-    if env.get("GODOT_SLOT_DIR"):
-        add(env["GODOT_SLOT_DIR"])
+        add(godot_dir, allow_project=True)
     common = paths.common_dir()
-    if common:
-        add(os.path.join(common, "godot-slots"))
+    common_slots = os.path.join(common, "godot-slots") if common else ""
+    slot_dir = env.get("GODOT_SLOT_DIR")
+    if slot_dir:
+        allow_slot = bool(common_slots) and os.path.abspath(slot_dir) == os.path.abspath(common_slots)
+        add(slot_dir, allow_project=allow_slot)
+    if common_slots:
+        add(common_slots, allow_project=True)
     if code is not None:
         reads_store = any(source == STORE for source, _name in code.reads)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)
@@ -744,7 +787,9 @@ def run(tag, work, command, from_run=None, manual_from=None):
     env.pop(step_record.PARENT, None)
     if godot:
         xdg = os.path.join(tmp, "xdg")
-        for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"), ("INDEMMA_TOOL_LOGS", "logs")):
+        for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
+                         ("INDEMMA_TOOL_LOGS", "logs"), ("MESA_SHADER_CACHE_DIR", os.path.join("cache", "mesa")),
+                         ("__GL_SHADER_DISK_CACHE_PATH", os.path.join("cache", "nv"))):
             target = os.path.join(xdg, sub)
             os.makedirs(target, exist_ok=True)
             env[var] = target

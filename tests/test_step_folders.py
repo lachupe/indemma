@@ -757,16 +757,82 @@ class GodotReads(unittest.TestCase):
         for path in host_xdg.values():
             self.assertEqual(os.listdir(path), [], path)
 
-    def test_non_godot_step_stray_write_into_existing_cache_or_dot_godot_fails_check(self):
+    def test_gpu_shader_caches_are_isolated_and_host_home_gpu_dirs_stay_readonly(self):
+        fake_home = os.path.join(self.tmp, "fake-home")
+        gpu_dirs = [os.path.join(fake_home, *rel) for rel in ((".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",))]
+        for path in gpu_dirs:
+            os.makedirs(path)
+        expected_tmp = os.path.join(self.work, "b", "tmp")
+        checks = " && ".join('! touch %s/probe 2>/dev/null' % shlex.quote(path) for path in gpu_dirs)
+        script = (
+            'test "$MESA_SHADER_CACHE_DIR" = "%s/xdg/cache/mesa" && '
+            'test "$__GL_SHADER_DISK_CACHE_PATH" = "%s/xdg/cache/nv" && '
+            'touch "$MESA_SHADER_CACHE_DIR/m" "$__GL_SHADER_DISK_CACHE_PATH/n" && '
+            '%s && cat %s/b/in/one.txt > %s/b/out/two.txt'
+        ) % (expected_tmp, expected_tmp, checks, self.work, self.work)
+        with mock.patch.dict(os.environ, {"HOME": fake_home}):
+            code = step_folders.run("b", self.work, [self.run_sh, script])
+        self.assertEqual(code, 0, self.log("b"))
+        for path in gpu_dirs:
+            self.assertEqual(os.listdir(path), [], path)
+
+    def test_writable_binds_blocks_under_project_and_lexical_symlink_targets(self):
+        outside = os.path.join(self.tmp, "outside-dir")
+        os.makedirs(outside)
+        src_dir = os.path.join(self.project, "src")
+        os.makedirs(src_dir)
+        project_link = os.path.join(self.project, "linked-slot")
+        os.symlink(outside, project_link)
+        dot_godot = os.path.join(self.project, ".godot")
+        os.makedirs(dot_godot)
+        common_git = os.path.join(self.project, ".git")
+        common_slots = os.path.join(common_git, "godot-slots")
+        os.makedirs(common_slots)
+        with mock.patch.object(step_folders.paths, "common_dir", return_value=common_git):
+            binds_src = step_folders._writable_binds(
+                os.path.realpath(self.work), os.path.realpath(self.world),
+                os.path.realpath(self.project), os.path.realpath(self.root),
+                None, {"GODOT_SLOT_DIR": src_dir},
+            )
+            binds_link = step_folders._writable_binds(
+                os.path.realpath(self.work), os.path.realpath(self.world),
+                os.path.realpath(self.project), os.path.realpath(self.root),
+                None, {"GODOT_SLOT_DIR": project_link},
+            )
+        dsts_src = {dst for _src, dst in binds_src}
+        dsts_link = {dst for _src, dst in binds_link}
+        self.assertIn(os.path.realpath(dot_godot), dsts_src)
+        self.assertIn(os.path.realpath(common_slots), dsts_src)
+        self.assertNotIn(os.path.realpath(src_dir), dsts_src)
+        self.assertNotIn(os.path.abspath(project_link), dsts_link)
+
+    def test_non_godot_step_cannot_change_dot_godot_or_create_file_or_symlink_at_missing_roots(self):
         dot_godot = os.path.join(self.project, ".godot")
         native_dir = os.path.join(self.cache_dir, "native")
-        os.makedirs(dot_godot, exist_ok=True)
-        os.makedirs(native_dir, exist_ok=True)
-        for target in (os.path.join(dot_godot, "stray.txt"), os.path.join(native_dir, "stray.txt")):
+        for kind, target in (("file", dot_godot), ("link", dot_godot), ("file", native_dir), ("link", native_dir)):
+            if os.path.lexists(target):
+                os.remove(target)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            cmd = ("echo x > %s" if kind == "file" else "ln -s /nonexistent %s") % shlex.quote(target)
+            step_folders.remove(self.work, "b")
+            code = step_folders.run("b", self.work, ["bash", "-c", "%s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (cmd, self.work, self.work)])
+            self.assertEqual(code, 1, (kind, target))
+            self.assertIn(target, self.log("b"))
+            os.remove(target)
+        os.makedirs(os.path.join(dot_godot, "imported"))
+        os.makedirs(os.path.join(dot_godot, "editor"))
+        os.makedirs(native_dir)
+        valid_imported = os.path.join(dot_godot, "imported", "hero.png-0123456789abcdef0123456789abcdef.ctex")
+        for target, expect in (
+            (os.path.join(dot_godot, "global_script_class_cache.cfg"), os.path.join(dot_godot, "global_script_class_cache.cfg")),
+            (valid_imported, os.path.join(dot_godot, "imported")),
+            (os.path.join(dot_godot, "editor", "filesystem_cache10"), os.path.join(dot_godot, "editor", "filesystem_cache10")),
+            (os.path.join(native_dir, "stray.txt"), os.path.join(native_dir, "stray.txt")),
+        ):
             step_folders.remove(self.work, "b")
             code = step_folders.run("b", self.work, ["bash", "-c", "echo x > %s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (target, self.work, self.work)])
             self.assertEqual(code, 1, target)
-            self.assertIn(target, self.log("b"))
+            self.assertIn(expect, self.log("b"))
             os.remove(target)
 
 
