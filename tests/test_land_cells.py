@@ -100,6 +100,10 @@ class File(unittest.TestCase):
             keys = store.db.execute("SELECT key FROM piece WHERE kind=?", (land_cells_step.kind(stage),)).fetchall()
             self.assertEqual(len(keys), len(LandCells(self.folder).tiles()))
         self.assertEqual(store.db.execute("SELECT count(*) FROM piece WHERE kind=?", (land_cells_step.KIND,)).fetchone()[0], 0)
+        kinds = {kind for (kind,) in store.db.execute("SELECT DISTINCT kind FROM piece")}
+        self.assertEqual({kind for kind in kinds if kind.endswith(".code")}, {"land_cells.land.code", "land_cells.world.code"})
+        steps = {name for (name,) in store.db.execute("SELECT name FROM step")}
+        self.assertTrue({"land_cells.land", "land_cells.world"} <= steps and "land_cells" not in steps, steps)
 
     def test_a_tile_the_box_meets_and_the_pieces_lack_is_refused(self):
         cells = LandCells(self.folder)
@@ -125,11 +129,13 @@ class Banks(unittest.TestCase):
         self.addCleanup(store.close)
 
         def put(stage, made):
-            return side_banks.put(stage, made, Dirty(side_banks.NAME, side_banks.INPUTS, store=store), say=lambda *_: None)
+            return side_banks.put(stage, made, side_banks.pieces(stage, store), say=lambda *_: None)
 
         land = put("land", {"1": ["", "", "cut", ""], "2": ["bar", "", "", ""]})
         world = put("world", {"1": ["", "", "bar", ""]})
         self.assertEqual((sorted(land), sorted(world)), (["1", "2"], ["1"]))
+        kinds = {kind for (kind,) in store.db.execute("SELECT DISTINCT kind FROM piece")}
+        self.assertEqual({kind for kind in kinds if kind.endswith(".code")}, {"side_bank.land.code", "side_bank.world.code"})
         again = put("land", {"2": ["bar", "", "", ""]})
         self.assertEqual(sorted(again), ["2"])
         folder = os.path.join(self.tmp.name, "w")
@@ -173,7 +179,7 @@ class BankStep(unittest.TestCase):
         return side_banks.run(self.land, self.map, "land", self.store, say=lambda *_: None, **kw)
 
     def rows(self):
-        return side_banks.rows_of(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).all_bytes(side_banks.kind("land")))
+        return side_banks.rows_of(side_banks.pieces("land", self.store).all_bytes(side_banks.kind("land")))
 
     def test_the_banks_follow_the_layout_pieces_beside_lists(self):
         self.layout({"1": [[], [], ["2"], []], "2": [["1"], [], ["3"], []], "3": [["2"], [], [], []]})
@@ -185,12 +191,12 @@ class BankStep(unittest.TestCase):
 
     def test_a_changed_layout_wakes_the_step_and_a_second_run_does_not(self):
         self.layout({"1": [[], [], ["2"], []]})
-        d = Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store)
+        d = side_banks.pieces("land", self.store)
         self.assertFalse(d.skip)
         self.run_step(export=False)
-        self.assertTrue(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).skip)
+        self.assertTrue(side_banks.pieces("land", self.store).skip)
         self.layout({"1": [[], [], ["3"], []]})
-        self.assertFalse(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).skip)
+        self.assertFalse(side_banks.pieces("land", self.store).skip)
 
     def test_no_layout_and_a_room_the_map_lacks_are_refused(self):
         with self.assertRaises(side_banks.NoLayout):

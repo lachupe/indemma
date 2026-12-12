@@ -18,7 +18,6 @@ import sys
 
 from bake.shared.world_io import as_folder
 
-NAME = "side_bank"
 KIND = "side_bank"
 MADE = "made"
 LAYOUT = "layout_room"
@@ -91,10 +90,15 @@ def beside_of(d, map_path):
     return {ids[key]: [[str(n) for n in side] for side in view.get("beside") or NO_SIDES] for key, view in views.items()}
 
 
-def run(folder, map_path, stage, store=None, say=print, export=True):
+def pieces(stage, store=None):
+    """The stage's Dirty: its own step kind(stage), whose code kind is kind(stage).code; one stage never moves another's."""
     from bake.shared.dirty import Dirty
+    return Dirty(kind(stage), INPUTS, store=store)
+
+
+def run(folder, map_path, stage, store=None, say=print, export=True):
     world = as_folder(folder)
-    d = Dirty(NAME, INPUTS, store=store)
+    d = pieces(stage, store)
     try:
         made = put(stage, table(banks_of(world), beside_of(d, map_path)), d, say)
     finally:
