@@ -185,12 +185,14 @@ stage again (264 s). Then the steps only stage 2 runs:
   class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
   their own in the same file. A worker reads and unpacks a tile (`CaveShellDraw.batches_of()`); its meshes are made on
   the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
-- **The room tiles** (`room_tiles.bin`, PERF.36 slice 3; facts row `room.static_geometry`): the room producer's output
-  (`RoomSink.dump_line()`, a JSON line a room: its batches' part, material key, record and arrays) packed by
-  `bake/room_tiles/rooms.py` into tiles of 8 x 8 cells of one frame and storey; the header adds `rooms` {id: [frame, storey,
-  tile, index in the tile]}. `RoomTiles.sink_of()` gives a room's sink from it, and the game draws it as it draws the
-  producer's own (`RoomAttach`). Written by the bake step of PERF.36 session 5; until then no file, every room from the
-  producer.
+- **The room tiles** (`room_tiles.bin`, PERF.36; facts row `room.static_geometry`): RTL1, binary sorted tables then the
+  tiles' zstd blocks (`bake/tiles/pack.py write_rooms_file()`, read by `TileStore.read_rooms()`): a string table, the stamps
+  (each producer script's sha256 and the distance dial's), tiles sorted by (frame, storey, tx, ty) with offset and sizes,
+  rooms sorted by id (tile row, index in the tile, families: ground, trees full, trees light; 8 bytes of the room's overlay
+  digest; its questions), and the questions (way unknown, way shown, sees room: the answer the bake's knowledge gave). A
+  tile holds a **K** section (its own material and placement kind keys), G (each room's record: Variant bytes, one slot a
+  family) and P (the trees). `RoomTiles.usable_row()` reads a room when the code stamp holds, its overlay digest is the
+  game's and the player's knowledge answers its questions alike.
 - **Why two stages:** the ledges are planned on the finished land of stage 1, and their notches change that land.
 
 ## Found land
@@ -201,13 +203,19 @@ stage again (264 s). Then the steps only stage 2 runs:
 
 ## Room tiles
 
-- **Reads:** the release's baked world as the game reads it (BakedWorld: the map, the compiled overlay, the land, the
-  exported layout). **Writes:** `room_tiles.bin`: every drawn room's ground as the game's producer makes it, with each
-  room's input stamp and the producer's code stamp.
-- **How:** step 8t, `python3 -m bake.room_tiles.step`: up to three headless Godot shards, every K-th room each, packed by
-  `bake/room_tiles/rooms.py`. **Time:** 29 s (2026-12-11, whole map).
-- **Why:** the game reads a room's ground instead of making it while both stamps match; a room whose input differs (a
-  player's knowledge, an overlay edit) is made by the producer as before.
+Three steps, one owner each (PERF.36 session 7, the piece store):
+- **8t produce** (`python3 -m bake.room_tiles.produce WORLD --map=MAP`): headless shards (`bake/room_tiles/produce.gd`,
+  `RoomEmit`) read the release's baked world as the game does (BakedWorld) and gather every drawn room's ground and trees
+  inputs; a room family is produced only when its stamp differs from its `room_tiles.in` piece (or the producer's code
+  changed). Hand-over through `paths.handover("room_tiles")` (Variant bytes, chunks of 256 rooms put as they come: a kill
+  loses at most the chunks in flight). **Writes:** pieces `room_tiles.in` (`<room>|<family>`: stamp, code, frame, storey,
+  cell, overlay digest, questions), `room_tiles.ground` (`<room>`), `room_tiles.trees` (`<room>|<kit>`), `room_tiles.file`.
+- **8tp packed** (`python3 -m bake.room_tiles.packed`): a Dirty over those kinds; redoes only the tiles holding a changed room
+  (and a moved room's old tile). **Writes:** `room_tiles.tile` (`<frame>|<storey>|<tx>,<ty>`), `room_tiles.tile_of`.
+- **8te export** (`python3 -m bake.room_tiles.export WORLD`): `room_tiles.bin` from the pieces; nothing written when the
+  pieces' digest and the file are as recorded (`room_tiles.export`).
+- **Why:** the game reads a room's ground and trees instead of making them; a room the player knows otherwise, or whose
+  overlay entry changed, is made by the producer as before.
 
 ## Manifest, verify, store push
 

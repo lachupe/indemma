@@ -71,7 +71,7 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 	return everything or DiscoveryPolicy.of(_seed).space_drawn(_seed, space)
 
 func exit_shown(id: String, side: String) -> bool:
-	return has(id) and KnownExits.shown(_seed, id, side)
+	return has(id) and KnownWays.shown(_seed, id, side, DiscoveryPolicy.of(_seed))
 
 ## The exits of room `id` as the minimap draws them, by direction.
 func exits_of(id: String) -> Dictionary:

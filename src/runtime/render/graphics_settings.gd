@@ -1,32 +1,13 @@
 class_name GraphicsSettings
 extends RefCounted
 
-# The stored values of Game > Graphics… (TODO P.17; src/runtime/hud/graphics_dialog.gd shows them) that RendererChoice does
-# not already own. The user, 2026-10-09: "We need some kind of graphics settings dialog": the renderer, the perf
-# knobs, the window, and the tree trial's two sets.
-#
-# One store for all of it: the project settings override user://renderer.cfg (RendererChoice.CFG), where the
-# renderer, the frame cap and the render scale already are. So:
-#   - the window: the engine's own [display] window/size/mode and window/size/window_width_override / _height_override,
-#     which the engine reads before it opens the window, so a start opens as it was left;
-#   - the rest in the file's [indemma] section, beside the frame cap's and the render scale's automatic marks:
-#     warm_up ("auto", "on", "off"), shadows (bool), prop_detail ("near", "normal", "far"), tree_kit ("light", "full";
-#     the classic, 2k and high of before PERF.35 read as light, full, full), tree_shadows ("off", "near", "all"),
-#     water ("plain", "low", "high").
-#     ProjectSettings reads that section at the start as settings "indemma/<key>" (stray ones to the engine), so a
-#     running game reads them there (live_*()) without a file read and without a static var; a write to the game's own
-#     file sets the setting too.
-# What reads them: ShaderWarmup.wanted() (warm_up, at the start; `--warm-up=` on the command line wins), MapLighting
-# (the sun's shadow), DrawReach (how far props and small pieces are drawn, pieces built from then on), ModelSet.light() (the models' level, pieces
-# built from then on), DrawReach.tree() and MapFiller (every tree's shadow, trees built from then on). The
-# presets (PRESETS) are not stored: the dialog names the one the rows match, or Custom.
 
 const CFG: String = RendererChoice.CFG
 const SECTION: String = RendererChoice.AUTO_SECTION
 const WARM_KEY: String = "warm_up"
 const SHADOWS_KEY: String = "shadows"
-const PROPS_KEY: String = "prop_detail"
-const TREES_KEY: String = "tree_kit"
+const PROPS_KEY: String = GraphicsWords.DETAIL_KEY
+const TREES_KEY: String = GraphicsWords.KIT_KEY
 const TREE_SHADOWS_KEY: String = "tree_shadows"
 ## Graphics > Shadow cascades (PERF.40): how many slices the sun's shadow map is split into along the view. Four keep the
 ## shadows near the figure sharpest; two draw every caster into half as many maps (on the tour's Mirkwood leg 20 % fewer
@@ -140,20 +121,15 @@ const CHARACTER_TEXTURE_CHOICES: Array[String] = ["low", "medium", "high"]
 const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
 const WARM_CHOICES: Array[String] = ["auto", "on", "off"]
-const PROP_CHOICES: Array[String] = ["near", "normal", "far"]
-## Trees, the models' level (PERF.34 "Two levels", PERF.35, 2026-11-21): the full models of the tree trial and the model set of
-## 2026-11-21, or each family's light model (ModelSet.LIGHT_OF: the laptop preset, about a tenth of the faces, 512 px textures). The
-## Nature Kit's classic trees and the Evolution kit's 2k set are retired.
-const TREE_CHOICES: Array[String] = ["light", "full"]
-## The words stored before PERF.35: classic (the low-poly trees) reads as light, 2k and high as full.
-const TREE_WORDS_BEFORE: Dictionary[String, String] = {"classic": "light", "2k": "full", "high": "full"}
+const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
+const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 ## Tree shadows, every tree's, kit or classic, apart from the Shadows row (which, off, still turns every shadow off):
 ## none, only the trees near the body (DrawReach.TREE_SHADOW_NEAR), or all.
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 ## What a missing or unreadable value is.
 const WARM_DEFAULT: String = "auto"
 const SHADOWS_DEFAULT: bool = true
-const PROPS_DEFAULT: String = "normal"
+const PROPS_DEFAULT: String = GraphicsWords.DETAIL_DEFAULT
 const TREES_DEFAULT: String = "full"
 const TREE_SHADOWS_DEFAULT: String = "all"
 
@@ -275,13 +251,11 @@ static func prop_detail_in(path: String = CFG) -> String:
 	return _word(stored(PROPS_KEY, PROPS_DEFAULT, path), PROP_CHOICES, PROPS_DEFAULT)
 
 static func live_prop_detail() -> String:
-	return _word(live(PROPS_KEY, PROPS_DEFAULT), PROP_CHOICES, PROPS_DEFAULT)
+	return GraphicsWords.live_detail()
 
 static func write_prop_detail(word: String, path: String = CFG) -> bool:
 	return word in PROP_CHOICES and store(PROPS_KEY, word, path)
 
-## The trees stored ("light" or "full"; the older words as TREE_WORDS_BEFORE reads them), "" where none was ever chosen (then
-## TREES_DEFAULT, full).
 static func tree_kit_in(path: String = CFG) -> String:
 	return tree_word(stored(TREES_KEY, "", path))
 
@@ -292,7 +266,7 @@ static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)
 
 static func tree_word(value: Variant) -> String:
-	return _word(TREE_WORDS_BEFORE.get(str(value), value), TREE_CHOICES, "")
+	return GraphicsWords.kit_word(value)
 
 ## The tree shadows stored ("off", "near", "all"). Where none is (a file of before 2026-10-21), what the rows then
 ## stood for: off with the Shadows row off, near for Kit (light) (its kit trees cast none), else all -- so a stored

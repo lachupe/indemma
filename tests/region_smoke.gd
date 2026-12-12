@@ -79,16 +79,16 @@ func run() -> void:
 	var seen: Dictionary[int, int] = {}
 	for id: String in forests:
 		var patch: Dictionary = overlay.resolve(catalogue, id)
-		var variant: int = TerrainDressing.variant_of(catalogue, id, "FOREST", patch)
+		var variant: int = TerrainPlacing.variant_of(catalogue, id, "FOREST", patch)
 		seen[variant] = int(seen.get(variant, 0)) + 1
-		check(variant == TerrainDressing.variant_of(catalogue, id, "FOREST", patch), "A room's variant is stable")
+		check(variant == TerrainPlacing.variant_of(catalogue, id, "FOREST", patch), "A room's variant is stable")
 	print("forest variants: ", seen)
 	check(seen.size() >= 3, "Forest rooms use several of the available looks")
 
 	# An authored variant overrides the derived one, which is what makes a landmark room
 	# possible at all.
 	var forced: Dictionary = {"variant": 2}
-	check(TerrainDressing.variant_of(catalogue, forests[0], "FOREST", forced) == 2, "An authored variant wins")
+	check(TerrainPlacing.variant_of(catalogue, forests[0], "FOREST", forced) == 2, "An authored variant wins")
 
 	# Ordinary country is one country: its regions share the terrain's ground and the country's
 	# palette within a shade, and differ in what grows there. This used to demand that the Shire
@@ -127,14 +127,12 @@ func run() -> void:
 	# The active area (FEAT.303) is where the player, mobs and any fight between them are staged, so nothing taller than
 	# ActiveArea.LOW scattered may reach onto it or a way -- including a large tree planted beside it, whose canopy intrudes.
 	var active: ActiveArea = RoomArea.plain()
-	check(TerrainDressing.fits(active, Vector3(6.0, 0, 6.0), 1.0), "A small object near the corner is fine")
-	check(not TerrainDressing.fits(active, Vector3(6.0, 0, 6.0), 4.5), "A wide canopy at the same spot is not")
-	check(not TerrainDressing.fits(active, Vector3(0.5, 0, 6.0), 0.2), "Nothing tall stands on a way")
-	check(not TerrainDressing.fits(active, Vector3(2.0, 0, -1.5), 0.2), "Nothing tall stands on the active area")
+	check(TerrainPlacing.fits(active, Vector3(6.0, 0, 6.0), 1.0), "A small object near the corner is fine")
+	check(not TerrainPlacing.fits(active, Vector3(6.0, 0, 6.0), 4.5), "A wide canopy at the same spot is not")
+	check(not TerrainPlacing.fits(active, Vector3(0.5, 0, 6.0), 0.2), "Nothing tall stands on a way")
+	check(not TerrainPlacing.fits(active, Vector3(2.0, 0, -1.5), 0.2), "Nothing tall stands on the active area")
 
 	var densest: Dictionary = {"variant": 3, "tree_scale": 2.0, "vegetation": 4.0}
-	# What TerrainDressing.add() promises (fits()): an instance keeps the footprint the dressing counts for it off the active area
-	# and its ways, which for a piece wider than MAX_FOOTPRINT is none: it is not placed.
 	var placed: int = 0
 	var onto: int = 0
 	for id: String in forests.slice(0, 120):
@@ -143,7 +141,7 @@ func run() -> void:
 		rng.seed = (OverlayKeys.stable_key(catalogue, id) + ":terrain-v1").hash()
 		for i: int in range(64):
 			var point := Vector3(rng.randf_range(-6.7, 6.7), 0, rng.randf_range(-6.7, 6.7))
-			TerrainDressing.add(groups, "dark_canopy", point, Vector3(2.0, 3.0, 2.0), 0.0)
+			TerrainPlacing.add(groups, DressingSite.warm(), "dark_canopy", point, Vector3(2.0, 3.0, 2.0), 0.0)
 		for kind: String in groups:
 			for placement: Transform3D in groups[kind]:
 				placed += 1
@@ -177,7 +175,7 @@ func run() -> void:
 		var heights: Array[float] = []
 		for placement: Transform3D in columns:
 			heights.append(placement.basis.get_scale().y)
-			check(TerrainDressing.fits(RoomArea.plain(), placement.origin, 1.3), "A column stands clear of the active area and the ways")
+			check(TerrainPlacing.fits(RoomArea.plain(), placement.origin, 1.3), "A column stands clear of the active area and the ways")
 		check(heights.min() == heights.max(), "Columns of one height, because someone cut them")
 		room.free()
 	if not tunnel.is_empty():
@@ -272,4 +270,4 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 		check(bool(shot["ok"]), "The console took region-%s: %s" % [label, shot.get("error", shot.get("path", ""))])
 		print("captured %s in %s (%s, variant %d)" % [
 			catalogue.rooms[target]["name"], area, terrain,
-			TerrainDressing.variant_of(catalogue, target, terrain, app.overlay.resolve(catalogue, target))])
+			TerrainPlacing.variant_of(catalogue, target, terrain, app.overlay.resolve(catalogue, target))])

@@ -53,7 +53,7 @@ func run() -> void:
 		for i: int in range(120):
 			var at := Vector3(rng.randf_range(20.0, 100.0), 0.0, rng.randf_range(-100.0, -20.0))
 			placements.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.6, 2.7)), at))
-		placements = DressingPlan.settle(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, Placement.each_point(ground))
+		placements = DressingPlan.settle(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, LandPoints.each_point(ground))
 		for pose: Transform3D in placements:
 			var box: AABB = pose * mesh.get_aabb()
 			if box.size.y < 0.3:
@@ -75,8 +75,8 @@ func check_batched() -> void:
 	ground.attach_sampler(func(i: int, j: int) -> float: return 3.0 * sin(i * 0.7) + 2.0 * cos(j * 1.3) + 0.5 * i)
 	var placed := Transform3D(Basis(Vector3.UP, 0.6), Vector3(37.0, 4.0, -21.0))
 	var origin := Vector3i(2, -3, 0)
-	var single: Callable = Placement.land_through(ground, origin, placed)
-	var batched: Callable = Placement.land_heights(ground, origin, placed)
+	var single: Callable = LandPoints.land_through(ground, origin, placed)
+	var batched: Callable = LandPoints.land_heights(ground, origin, placed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var points := PackedVector3Array()

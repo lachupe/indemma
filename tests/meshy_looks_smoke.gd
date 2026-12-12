@@ -25,7 +25,7 @@ func pieces_of(holder: Node3D, among: Array[String]) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		for piece: String in among:
-			if (node as MeshInstance3D).mesh == NatureKit.mesh(piece):
+			if (node as MeshInstance3D).mesh == NatureMeshes.mesh(piece):
 				found.append(piece)
 	return found
 
@@ -35,11 +35,11 @@ func stood(kind: String, appearance: String, at: Vector3 = Vector3.ZERO) -> Node
 	return MapProps.place(group, PropNames.kinds()[kind], appearance, {"position": at, "yaw": 0.0}, null)
 
 func run() -> void:
-	if not NatureKit.available() or NatureKit.mesh("single_pickaxe_dwarven") == null:
+	if not NatureKit.available() or NatureMeshes.mesh("single_pickaxe_dwarven") == null:
 		skip("the nature kit or the Meshy singles are not installed")
 		return
-	var pick: Mesh = NatureKit.mesh("single_pickaxe_dwarven")
-	var plain: Mesh = NatureKit.mesh("pickaxe")
+	var pick: Mesh = NatureMeshes.mesh("single_pickaxe_dwarven")
+	var plain: Mesh = NatureMeshes.mesh("pickaxe")
 	for kind: String in ["mineworks", "tool_rack"]:
 		var counts: Dictionary = {}
 		for appearance: String in ["", "dwarven"]:
@@ -51,7 +51,7 @@ func run() -> void:
 			check((pick in meshes) == (appearance == "dwarven") and (plain in meshes) == (appearance == ""),
 				"%s%s stands %s pickaxe" % [kind, ":" + appearance if not appearance.is_empty() else "", "the dwarven" if appearance == "dwarven" else "the plain"])
 			if kind == "mineworks":
-				check(NatureKit.mesh("timbering") in meshes, "and its timbering stays (%s)" % appearance)
+				check(NatureMeshes.mesh("timbering") in meshes, "and its timbering stays (%s)" % appearance)
 			else:
 				check(not holder.find_children("*", "RoomObjectView", true, false).is_empty(), "and its built rack stays (%s)" % appearance)
 			holder.get_parent().free()
@@ -63,7 +63,7 @@ func run() -> void:
 	var hearth: Node3D = stood("hearth", "")
 	var body: MeshInstance3D = null
 	for node: Node in hearth.get_children():
-		if node is MeshInstance3D and (node as MeshInstance3D).mesh == NatureKit.mesh("single_hearth_stone"):
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh == NatureMeshes.mesh("single_hearth_stone"):
 			body = node
 	check(body != null, "The hearth is the stone hearth model")
 	var fires: Array[Node] = hearth.find_children("Fire", "FireView", true, false)
@@ -74,7 +74,7 @@ func run() -> void:
 		check(absf(box.size.y - 1.6) < 0.02 and box.size.x > 1.8 and box.size.x < 2.0, "the model 1.6 tall and about 1.9 wide: %s" % str(box.size))
 		check(absf(box.position.z + 0.47) < 0.03, "its back where the built hearth's is, at -0.47: %.2f" % box.position.z)
 		var fire: Node3D = fires[0]
-		var at: Vector3 = NatureKit.relative_transform(fire, hearth).origin
+		var at: Vector3 = NatureMeshes.relative_transform(fire, hearth).origin
 		var size: float = body.scale.y
 		# The firebox as measured in the model (tools' ray casts, 2026-10-07): floor 0.165, arch 0.67, cheeks at
 		# +-0.32, back -0.30, front +0.18, in the model's own units about its middle.
@@ -89,7 +89,7 @@ func run() -> void:
 			for node: Node in bed[0].find_children("*", "MeshInstance3D", true, false):
 				if node.get_parent() is FireView or node is FireView:
 					continue
-				var one: AABB = NatureKit.relative_transform(node as MeshInstance3D, hearth) * (node as MeshInstance3D).get_aabb()
+				var one: AABB = NatureMeshes.relative_transform(node as MeshInstance3D, hearth) * (node as MeshInstance3D).get_aabb()
 				bed_box = one if first else bed_box.merge(one)
 				first = false
 			check(not first and bed_box.position.x > -0.32 * size and bed_box.end.x < 0.32 * size,
@@ -137,7 +137,7 @@ func box_of(holder: Node3D) -> AABB:
 	var first: bool = true
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var to_holder: Transform3D = NatureKit.relative_transform(drawn, holder)
+		var to_holder: Transform3D = NatureMeshes.relative_transform(drawn, holder)
 		for surface: int in range(drawn.mesh.get_surface_count()):
 			for vertex: Vector3 in drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 				var at: Vector3 = to_holder * vertex
@@ -203,7 +203,7 @@ func check_put_to_use() -> void:
 	for row: Array in [["crate", 0, "arcane_crates_pair"], ["bones", 0, "dungeon_rib_bones_b"], ["ruins", 2, "decor_pedestal_mossy"],
 			["graves", 1, "temple_headstone_rubble"]]:
 		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]
-		check(row[2] in (piece.get("any", []) as Array) and NatureKit.mesh(row[2]) != null,
+		check(row[2] in (piece.get("any", []) as Array) and NatureMeshes.mesh(row[2]) != null,
 			"%s's piece %d may be %s" % [row[0], row[1], row[2]])
 	# A grave's three stones: the first and the last stay headstones, so no grave is three steles.
 	var graves: Array = PropNames.kinds()["graves"]["pieces"]
@@ -215,7 +215,7 @@ func check_put_to_use() -> void:
 	pair.free()
 	# Chests likewise within their kind's footprint (FIX.86): the iron-bound crate among them stood 1.31 across.
 	for model: String in (PropNames.kinds()["chest"]["pieces"][0]["any"] as Array):
-		if NatureKit.mesh(model) == null:
+		if NatureMeshes.mesh(model) == null:
 			continue
 		var chest: MeshInstance3D = MapProps.kit_piece(PropNames.kinds()["chest"]["pieces"][0].merged({"piece": model}, true), null)
 		var chest_box: AABB = chest.transform * chest.mesh.get_aabb()
@@ -236,8 +236,8 @@ func check_put_to_use() -> void:
 ## The box of the piece `model` a prop stands, in the prop's frame; a negative size when it stands none.
 func model_box(holder: Node3D, model: String) -> AABB:
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
-		if (node as MeshInstance3D).mesh == NatureKit.mesh(model):
-			return NatureKit.relative_transform(node as MeshInstance3D, holder) * (node as MeshInstance3D).get_aabb()
+		if (node as MeshInstance3D).mesh == NatureMeshes.mesh(model):
+			return NatureMeshes.relative_transform(node as MeshInstance3D, holder) * (node as MeshInstance3D).get_aabb()
 	return AABB(Vector3.ZERO, Vector3(-1, -1, -1))
 
 ## FEAT.28 (2026-10-15, data/props/meshy_kits/props-from-images.json): the crude kinds most drawn, redone with models
@@ -246,7 +246,7 @@ func model_box(holder: Node3D, model: String) -> AABB:
 func check_from_images() -> void:
 	var made: Array[String] = ["img_pool_rock_rim", "img_mailbox_pigeonholes", "img_crops_wheat_patch", "img_chair_plain_oak", "img_counter_plank"]
 	for model: String in made:
-		check(NatureKit.has(model) and NatureKit.mesh(model) != null, "The model %s is installed and loads" % model)
+		check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "The model %s is installed and loads" % model)
 	# The pool: the rock-rimmed water 2.2 across, its rocks about half a metre over the ground and its water at it,
 	# two reed clumps, a grass tuft and two lily pads; murky the same, frozen the built ice alone.
 	var pool: Node3D = stood("pool", "")
@@ -372,7 +372,7 @@ func check_batch_three() -> void:
 	check(wells.size() == 3, "A well is one of three: %s" % str(wells.keys()))
 	for row: Array in [["cart", 0, "single_cart_weathered"], ["table", 0, "single_table_plank_stools"]]:
 		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]
-		check(row[2] in (piece.get("any", []) as Array) and NatureKit.mesh(row[2]) != null, "%s may be %s" % [row[0], row[2]])
+		check(row[2] in (piece.get("any", []) as Array) and NatureMeshes.mesh(row[2]) != null, "%s may be %s" % [row[0], row[2]])
 	# The arch of slabs is NOT an archway: at the kind's height its opening is under 0.9 wide below head height (0.67
 	# as measured here), too tight for a figure, so it stays an installed piece without a kind.
 	var arch: MeshInstance3D = MapProps.kit_piece(PropNames.kinds()["archway"]["pieces"][0].merged({"piece": "single_archway_mossy_slabs"}, true), null)
@@ -419,9 +419,9 @@ func check_batch_three() -> void:
 	check(flames.size() == 1 and (flames[0] as FireView).kind == "torch", "burning one torch's flame: %d" % flames.size())
 	var bracket: MeshInstance3D = null
 	for node: Node in torch.find_children("*", "MeshInstance3D", true, false):
-		if (node as MeshInstance3D).mesh == NatureKit.mesh("made_torch_sconce"):
+		if (node as MeshInstance3D).mesh == NatureMeshes.mesh("made_torch_sconce"):
 			bracket = node
-	var torch_box: AABB = NatureKit.relative_transform(bracket, torch) * bracket.get_aabb()
+	var torch_box: AABB = NatureMeshes.relative_transform(bracket, torch) * bracket.get_aabb()
 	check(absf(torch_box.end.y - 2.6) < 0.05 and torch_box.position.y >= PropSlots.HEAD_HEIGHT - 0.01, "its top 2.6 up the wall and its foot over head height: %s" % str(torch_box))
 	torch.get_parent().free()
 	# The Dunlendings' round hut is their round house (FEAT.200 slice 2), a house of its own beside the room.
@@ -522,10 +522,10 @@ func check_memorials(map_path: String) -> void:
 				var statue: AABB = AABB()
 				for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 					var drawn := node as MeshInstance3D
-					var its: AABB = NatureKit.relative_transform(drawn, holder) * drawn.mesh.get_aabb()
-					if drawn.mesh == NatureKit.mesh(str(want["on"])):
+					var its: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.mesh.get_aabb()
+					if drawn.mesh == NatureMeshes.mesh(str(want["on"])):
 						basin = its
-					elif drawn.mesh == NatureKit.mesh(str(want["model"])):
+					elif drawn.mesh == NatureMeshes.mesh(str(want["model"])):
 						statue = its
 				check(basin.size.x > 4.0 and statue.size.x < basin.size.x - 0.8 and statue.size.z < basin.size.z - 0.8
 					and Vector2(statue.get_center().x - basin.get_center().x, statue.get_center().z - basin.get_center().z).length() < 0.2
@@ -591,7 +591,7 @@ func check_way_through(view: MapRoomView, statue: Node3D, label: String) -> void
 	var lowest_over: float = INF
 	for node: Node in statue.find_children("*", "MeshInstance3D", true, false):
 		var drawn := node as MeshInstance3D
-		var to_room: Transform3D = statue.transform * NatureKit.relative_transform(drawn, statue)
+		var to_room: Transform3D = statue.transform * NatureMeshes.relative_transform(drawn, statue)
 		for surface: int in range(drawn.mesh.get_surface_count()):
 			for vertex: Vector3 in drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 				var at: Vector3 = to_room * vertex
@@ -676,7 +676,7 @@ func check_downloads_1011() -> void:
 			"single_wagon_stones", "entrance_medieval_cottage", "entrance_tudor_cottage", "entrance_stonewatch_tower",
 			"single_signboard_rustic", "single_chandelier_candlelit", "single_trapdoor_hatch", "entrance_gabled_timber_house",
 			"single_rope_bridge_mossy", "single_rope_bridge_long"]:
-		check(NatureKit.mesh(piece) != null, "%s loads" % piece)
+		check(NatureMeshes.mesh(piece) != null, "%s loads" % piece)
 	for row: Array in [["shelf", 0, "single_shelf_weathered_timber"], ["ladder", 0, "single_ladder_leaning"], ["ruins", 1, "single_wall_crenellated_mossy"],
 			["notice", 0, "single_signboard_rustic"]]:
 		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]

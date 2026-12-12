@@ -5,31 +5,29 @@ extends "res://tests/test_support.gd"
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	var room := MapRoomView.new()
-	room.set_meta(TerrainDressing.BORDER_OPEN, [])
+	var site: DressingSite = DressingSite.warm()
 	var counts: Array[int] = []
 	for seed: int in [11, 12]:
 		var groups: Dictionary[String, Array] = {}
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
-		TerrainDressing.reed_beds(groups, room, rng, 1.0)
+		TerrainPlacing.reed_beds(groups, site, rng, 1.0)
 		var reeds: Array = groups.get("reed", [])
 		counts.append(reeds.size())
 		var inside: bool = true
 		for pose: Variant in reeds:
 			var at: Vector3 = (pose as Transform3D).origin
 			inside = inside and absf(at.x) <= Grid.SIZE * 0.5 and absf(at.z) <= Grid.SIZE * 0.5
-		check(reeds.size() >= TerrainDressing.REED_CLUMP.x and reeds.size() <= TerrainDressing.REED_MOST,
-			"seed %d: a marsh's beds hold %d reeds (a clump %d at the least, at most %d)" % [seed, reeds.size(), TerrainDressing.REED_CLUMP.x,
-			TerrainDressing.REED_MOST])
+		check(reeds.size() >= TerrainPlacing.REED_CLUMP.x and reeds.size() <= TerrainPlacing.REED_MOST,
+			"seed %d: a marsh's beds hold %d reeds (a clump %d at the least, at most %d)" % [seed, reeds.size(), TerrainPlacing.REED_CLUMP.x,
+			TerrainPlacing.REED_MOST])
 		check(inside, "seed %d: every reed stands in the room" % seed)
 	var again: Dictionary[String, Array] = {}
 	var rng_again := RandomNumberGenerator.new()
 	rng_again.seed = 11
-	TerrainDressing.reed_beds(again, room, rng_again, 1.0)
+	TerrainPlacing.reed_beds(again, site, rng_again, 1.0)
 	check((again.get("reed", []) as Array).size() == counts[0], "the same seed lays the same beds")
-	check(TerrainDressing.REED_BED_TALL >= 1.2, "a bed's reeds stand about chest high: %.1f" % TerrainDressing.REED_BED_TALL)
-	room.free()
+	check(TerrainPlacing.REED_BED_TALL >= 1.2, "a bed's reeds stand about chest high: %.1f" % TerrainPlacing.REED_BED_TALL)
 	var layout := MapLayout.new(MapCatalogue.new())
 	var flat: Callable = func(_x: int, _y: int) -> float: return 1.0
 	BakedFixture.land(layout, flat, [], {"10": ["", "", "cut", ""], "11": ["cut", "", "", ""], "20": ["", "", "", "bar"]})

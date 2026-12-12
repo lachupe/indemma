@@ -48,7 +48,7 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 ## (refused with one error, nothing drawn in its place).
 static func bank_of(map: MapCatalogue, entry: Dictionary) -> Dictionary:
 	var room: String = str(entry.get("room", ""))
-	var seats: Variant = CaveMouth.seats_of(map)
+	var seats: Variant = KeptClear.mouth_seats(map)
 	if not (seats is Dictionary and (seats as Dictionary).get(BANKS) is Dictionary):
 		_refuse_old_world()
 		return {}
@@ -145,7 +145,7 @@ static func build(icon: PortalIcon, look: Dictionary, sill: float, whole: bool =
 
 ## One boulder `piece` of the kit stretched to `size` (across, high, deep), its foot's middle at `foot`, turned `turn` about the vertical.
 static func rock(icon: PortalIcon, piece: String, foot: Vector3, size: Vector3, turn: float, tone: Color, saturation: float, label: String) -> void:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()

@@ -511,7 +511,7 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 	var meshes: Dictionary[String, Mesh] = {}
 	for slot: String in ["span", "end", "single"]:
 		var piece: String = str((slots.get(slot, {}) as Dictionary).get("piece", ""))
-		var found: Mesh = NatureKit.mesh(piece) if not piece.is_empty() else null
+		var found: Mesh = NatureMeshes.mesh(piece) if not piece.is_empty() else null
 		if found == null:
 			return false
 		meshes[piece] = found

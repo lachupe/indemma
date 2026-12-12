@@ -65,9 +65,9 @@ func run() -> void:
 			if piece.has("piece"):
 				check(NatureKit.has(str(piece["piece"])), "Kind %s names unknown piece %s" % [kind, piece["piece"]])
 				if NatureKit.available():
-					check(NatureKit.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
+					check(NatureMeshes.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
 				for entry: Variant in piece.get("any", []):
-					check(NatureKit.has(PropLooks.model_name(entry)) and NatureKit.mesh(PropLooks.model_name(entry)) != null,
+					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
 						"Kind %s's piece may be %s, a piece with a mesh" % [kind, entry])
 				if piece.get("any") is Array and (piece["any"] as Array).size() > 1:
 					var picks: Dictionary = {}
@@ -86,7 +86,7 @@ func run() -> void:
 				check(piece.has("procedural"), "Kind %s has a piece that is neither pack nor procedural" % kind)
 		for look: String in kinds[kind].get("appearances", {}):
 			for model: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
-				check(NatureKit.has(str(model)) and NatureKit.mesh(str(model)) != null,
+				check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null,
 					"Kind %s's %s appearance may be %s, a piece with a mesh" % [kind, look, model])
 	check_hang_data(kinds)
 	check_tree_trial(kinds)
@@ -490,7 +490,7 @@ func check_stone_tables() -> void:
 	check(seen.size() == 1 and PropNames.name_of(seen[0]) == "table:stone", "What the map lists of stone is the stone table: " + str(seen))
 	var spec: Dictionary = PropNames.kinds()["table"]
 	for look: String in ["stone", "marble", "granite", "rock"]:
-		check(str(spec["appearances"][look]["piece"]) == "stone_feast_table" and NatureKit.mesh("stone_feast_table") != null,
+		check(str(spec["appearances"][look]["piece"]) == "stone_feast_table" and NatureMeshes.mesh("stone_feast_table") != null,
 			"The %s table is the stone feast table, a piece with a mesh" % look)
 	check(PropLooks.culture_appearance(spec, "stone", "dwarven") == "stone", "A dwarf's stone table is the stone table")
 	check(PropLooks.culture_appearance(spec, "", "dwarven") == "dwarven", "A dwarf's plain table is the dwarven one, as before")
@@ -1192,7 +1192,7 @@ func check_cauldron_placement() -> void:
 		if child.get_parent() is FireView:
 			continue
 		var drawn := child as MeshInstance3D
-		var local: AABB = NatureKit.relative_transform(drawn, holder) * drawn.get_aabb()
+		var local: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
 		extent = local if first else extent.merge(local)
 		first = false
 	check(absf(extent.position.y) < 0.06, "The cauldron stands on the ground: its underside at %.3f" % extent.position.y)
@@ -1236,7 +1236,7 @@ func check_cocoon_placement() -> void:
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		if drawn.mesh is SphereMesh:
-			lowest = minf(lowest, (NatureKit.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
+			lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
 	check(lowest > 1.0 and lowest < 2.0, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
 	check(extent.end.y > 2.8 and extent.end.y < 3.3, "The web the cocoons hang from is overhead: %.2f" % extent.end.y)
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
@@ -1252,7 +1252,7 @@ func check_hang_data(kinds: Dictionary) -> void:
 			specs.append(inside)
 			for piece: Dictionary in (kinds[kind]["indoor"] as Dictionary).get("pieces", []):
 				for model: Variant in piece.get("any", [piece.get("piece", "")]):
-					check(NatureKit.has(str(model)) and NatureKit.mesh(str(model)) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
+					check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
 		for spec: Dictionary in specs:
 			var entries: Array = []
 			for piece: Dictionary in spec.get("pieces", []):
@@ -1306,7 +1306,7 @@ func check_tree_trial(kinds: Dictionary) -> void:
 		for model: Variant in trial.get("prop", []):
 			models[str(model)] = true
 		for model: String in models:
-			check(NatureKit.is_kit_tree(model) and NatureKit.mesh(model) != null and NatureKit.mesh(model).get_surface_count() == 1,
+			check(NatureKit.is_kit_tree(model) and NatureMeshes.mesh(model) != null and NatureMeshes.mesh(model).get_surface_count() == 1,
 				"The trial's %s is a tree of the kit, one textured surface" % model)
 		check(models.size() >= 8, "The trial tries the kit's trees: %d" % models.size())
 		var mixed: Array = NatureKit.trial_trees(room, 0, own)
@@ -1389,7 +1389,7 @@ func check_trial_woods(trial: Dictionary, kinds: Dictionary) -> void:
 		print("    %s: %d rooms, by what their descriptions say of their trees %s" % [name, rooms.size(), str(counts)])
 		for mood: String in moods:
 			for model: Variant in moods[mood]:
-				check(NatureKit.is_kit_tree(str(model)) and NatureKit.mesh(str(model)) != null, "The %s rooms' %s is a tree of the kit" % [mood, model])
+				check(NatureKit.is_kit_tree(str(model)) and NatureMeshes.mesh(str(model)) != null, "The %s rooms' %s is a tree of the kit" % [mood, model])
 			var room: String = str(rooms.find_key(mood))
 			if not rooms.values().has(mood):
 				continue
@@ -1516,7 +1516,7 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		if not drawn.has_meta("hung"):
 			continue
 		found += 1
-		var box: AABB = NatureKit.relative_transform(drawn, view) * drawn.get_aabb()
+		var box: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
 		check(CaveRoomField.of(view) != null or (box.position.x >= -half and box.end.x <= half and box.position.z >= -half and box.end.z <= half),
 			"%s hangs inside the room (a shell room's rock may stand past the cell: its wall check below): %s" % [label, str(box)])
 		if top >= 0.0:
@@ -1617,7 +1617,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					for drawn: Node in child.find_children("*", "MeshInstance3D", true, false):
 						if drawn.has_meta("hung"):
 							for model: String in HUNG_MODELS:
-								if NatureKit.mesh(model) == (drawn as MeshInstance3D).mesh:
+								if NatureMeshes.mesh(model) == (drawn as MeshInstance3D).mesh:
 									models[model] = int(models.get(model, 0)) + 1
 			view.free()
 	print("hung at a wall, sample: %d rooms built, %d pieces hung, %d of their props found no wall; models seen: %s" % [built, hung, unplaced, JSON.stringify(models)])
@@ -1867,7 +1867,7 @@ const HUNG_MODELS: Array[String] = ["arcane_lantern_hanging_a", "arcane_lantern_
 
 func of_dungeon_kit(mesh: Mesh) -> bool:
 	for model: String in ["dungeon_hanging_lantern_chain_a", "dungeon_hanging_lantern_chain_b", "dungeon_hook_chain_a", "dungeon_hook_chain_b"]:
-		if NatureKit.mesh(model) == mesh:
+		if NatureMeshes.mesh(model) == mesh:
 			return true
 	return false
 
@@ -1960,7 +1960,7 @@ func check_drawbridge_placement() -> void:
 	var plank_top: float = -INF
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var box: AABB = NatureKit.relative_transform(drawn, holder) * drawn.get_aabb()
+		var box: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
 		highest = maxf(highest, box.end.y)
 		var over_walk: bool = box.position.z < inner and box.end.z > -inner
 		if over_walk and box.end.y > 0.05:

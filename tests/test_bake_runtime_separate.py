@@ -41,6 +41,12 @@ DECIDING_LEFT = {
     "room.drawn_scale": "MapLayout.scale_of: to become a baked room field",
     "room.static_geometry": "the room producer: the bake's room_tiles step stores it, the game runs it for a room the store does not hold",
     "ground.drawn_relief": "ReliefHeight.drawn_height: the room producer draws the ground from the record's relief; the bake's ways read the same rows through its declared mirror",
+    "room.dressing_rows": "DressingSite.place: the bake's room_tiles step stores each room's trees and plants, the game places a room the store does not hold",
+    "dressing.player_area": "ActiveArea.allows: the walking area the placement keeps clear, read by DressingSite.place in the bake and the game",
+    "dial.budget": "DistanceDial: the placement ranks every tier at once, the dial picks the tier at lay time",
+    "building.far_size": "DistanceDial: one table of the dial's numbers, read by the placement and the game's far buildings",
+    "prop.amount_dial": "PiecePlacer.thinning: the ranks the placement keeps per kind, read by the placement and the game's props",
+    "edges.baked_in_use": "BakedEdges: the edge files' reader, read by the placement's side facts in the bake and the game",
 }
 
 

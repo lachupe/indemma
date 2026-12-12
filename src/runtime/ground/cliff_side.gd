@@ -84,7 +84,7 @@ static func _read(catalogue: MapCatalogue, id: String, side: int) -> CliffSide:
 
 static func top_of(catalogue: MapCatalogue, id: String, side: int) -> Kind:
 	var layout: MapLayout = catalogue.layout
-	var ground: Callable = Placement.land_through(layout.ground, Vector3i.ZERO, RectIndex.room_transform(layout, id))
+	var ground: Callable = LandPoints.land_through(layout.ground, Vector3i.ZERO, RectIndex.room_transform(layout, id))
 	var normal: Vector3 = NORMALS[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var line: Vector3 = normal * Grid.SIZE * 0.5

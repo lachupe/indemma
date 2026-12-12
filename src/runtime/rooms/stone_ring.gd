@@ -56,7 +56,7 @@ static func build(icon: PortalIcon, hole: Rect2, look: Dictionary, open_front: b
 		if open_front and absf(angle_difference(angle, -PI * 0.5)) < PI * OPEN_SHARE:
 			continue
 		var name: String = pool[rng.randi() % pool.size()]
-		var mesh: Mesh = NatureKit.mesh(name)
+		var mesh: Mesh = NatureMeshes.mesh(name)
 		if mesh == null:
 			continue
 		var wide: float = rng.randf_range(WIDE.x, WIDE.y)

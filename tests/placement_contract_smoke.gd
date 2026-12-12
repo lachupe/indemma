@@ -159,7 +159,7 @@ func judge_piece(piece: Dictionary, label: String) -> void:
 	counts["SLOPE"] = int(counts.get("SLOPE", 0)) + 1
 	var window: MapWindow = app.window
 	var to_window: Transform3D = window.global_transform.affine_inverse() * batch.global_transform
-	var ground: Callable = Placement.ground_through(app.catalogue.layout, window.origin, to_window)
+	var ground: Callable = LandPoints.ground_through(app.catalogue.layout, window.origin, to_window)
 	var expected: float = float(ground.call(at)) + float(piece["lift"])
 	if absf(at.y - expected) > TOLERANCE:
 		off.append("%s SLOPE: y %.3f, at() + lift %.3f" % [label, at.y, expected])
@@ -179,7 +179,7 @@ func judge(node: Node3D, label: String) -> void:
 	if parent == null:
 		return
 	var to_window: Transform3D = window.global_transform.affine_inverse() * parent.global_transform
-	var ground: Callable = Placement.ground_through(layout, window.origin, to_window)
+	var ground: Callable = LandPoints.ground_through(layout, window.origin, to_window)
 	var lift: float = float(meta.get("lift", 0.0))
 	match footing:
 		Placement.Footing.SLOPE, Placement.Footing.STAND, Placement.Footing.EDGE:

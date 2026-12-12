@@ -43,7 +43,7 @@ func kit_paths() -> Array[String]:
 	var found: Array[String] = []
 	for piece: String in NatureKit.PIECES:
 		var path: String = NatureKit.path_of(piece)
-		if not path.is_empty() and ResourceLoader.exists(path) and not path in found and not NatureKit.cached(piece):
+		if not path.is_empty() and ResourceLoader.exists(path) and not path in found and not NatureMeshes.cached(piece):
 			found.append(path)
 	return found
 

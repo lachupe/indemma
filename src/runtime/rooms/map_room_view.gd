@@ -139,7 +139,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
-	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
+	variant = TerrainPlacing.variant_of(catalogue, id, terrain, patch)
 	_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, RoomFloor.COLOUR_NONE))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)
@@ -302,7 +302,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var arrow: Label3D = way_arrow(direction)
 			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
-		if KnownExits.shown(catalogue, id, direction):
+		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
 	PathClimbs.build(self, catalogue)
@@ -709,7 +709,7 @@ func buried_way(frame: Node3D) -> bool:
 const TREE_CROWN: float = 4.4
 
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
-	var stone: Mesh = NatureKit.mesh(NatureKit.BANK_ROCKS[0]) if not leaves and NatureKit.available() else null
+	var stone: Mesh = NatureMeshes.mesh(NatureKit.BANK_ROCKS[0]) if not leaves and NatureKit.available() else null
 	if stone != null:
 		return shaded_material(stone, 2, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 	return Palette.shade(null, kit_tint * (FACE_LEAVES if leaves else FACE_ROCK), kit_saturation, 0.0,

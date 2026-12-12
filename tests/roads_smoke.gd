@@ -727,7 +727,7 @@ func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Arr
 				if not child is MultiMeshInstance3D or not str(child.name).begins_with("Terrain_") or str(child.name).begins_with("Terrain_skirt_"):
 					continue
 				var kind: String = str(child.name).trim_prefix("Terrain_")
-				if kind in TerrainDressing.GROUND_PIECES or child.has_meta("overhead"):
+				if kind in TerrainPlacing.GROUND_PIECES or child.has_meta("overhead"):
 					continue
 				for pose: Variant in BatchPoses.of(child):
 					placed += 1
@@ -753,8 +753,8 @@ func roads_handed(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> v
 		for x: int in range(-70, 71, 2):
 			for z: int in range(-70, 71, 2):
 				var point := Vector3(x / 10.0, 0.0, z / 10.0)
-				if TerrainDressing.fits(RoomArea.plain(), point, 0.3) and not RoadLines.clear_of_roads(record, point, 0.3):
-					check(not TerrainDressing.fits(RoomArea.plain(), point, 0.3, -1.0, record) and TerrainDressing.fits(RoomArea.plain(), point, 0.3, -1.0, TerrainDressing.NO_ROADS),
+				if TerrainPlacing.fits(RoomArea.plain(), point, 0.3) and not RoadLines.clear_of_roads(record, point, 0.3):
+					check(not TerrainPlacing.fits(RoomArea.plain(), point, 0.3, -1.0, record) and TerrainPlacing.fits(RoomArea.plain(), point, 0.3, -1.0, TerrainPlacing.NO_ROADS),
 						"fits() keeps off the roads handed to it and no others, in room %s at %s" % [id, point])
 					return
 	check(false, "a room with a road off its active area, to try fits() with roads on")

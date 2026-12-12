@@ -1,34 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.287 step 1: a gem stands where the bake's record says, on no ground read (GemStand, WorldSurface.sockets):
-#   - only drawn rows reach the game: a row the fit check failed is not drawn, a row with no bed is not either; a failed row that keeps the
-#     old drawing (`fallback` "old") stands its model alone, its floor at its room's floor (GemStand.old_spot());
-#   - a room ATOP a drawn gem stands on the gem's floor (GroundHeight's baked floor: WorldSurface.atop_floor());
-#   - the gem's model stands with its bottom at the bed less its sink, so its floor meets the atop room's floor within 0.05, in that
-#     room's own frame (its flagstones at the room's 0);
-#   - every installed gem piece's marked floor is its model's: the upward faces between its middle's clutter and its rim lie most at
-#     that height over its bottom, within 0.05 (read from the model itself, NatureKit.mesh(); skipped where the model is not installed);
-#   - a part stands on the bed, at its place in the gem's frame;
-#   - an instance front AWAY from the room it is entered from is drawn by that room (the row's `carrier`) and is its space's outside
-#     (WorldSurface.socket_of_space()); its palisade ring is the bake's, its gate on the side the row names, on the bed;
-#   - FIX.604: a gate of a gem's ring whose way in has a door hangs the ring gate's leaf in the view of the room it is entered from, a hidden
-#     door's too (shut until opened), at the gate, where that room's door state turns it (WayLid.door_leaves()); it opens outward,
-#     away from the gem, whichever way the body pushes it (Door.fixed); a way in with no door hangs none.
-#
-#   - a gate's leaf stands in its gate whichever room's view hangs it: for a turned, scaled gem whose carrier is not the entering room, and
-#     entering rooms drawn sized and off their cell's middle, each leaf's middle is on its gate's side line within the gate's width
-#     (GemStand.spot_in(), the one placement); the room's own side hangs no second leaf where the gate holds the door (PalisadeRing.holds_door()).
-#
-#   - MAPEDIT.1089: no way-in model (the instance-front hut LocalSpaceRoot.configure_portal() stands for a piece "") at a way into a space
-#     whose drawn gem is entered from that way's room, whatever its edge record holds (a live record made again after the overlay moved
-#     lost the bake's `gem` mark); a plain space's way keeps its piece, a failed gem's its old one.
-#
-#   - FIX.603: every run piece of a ring stands within PalisadeRing.RUN_STRETCH of its own length, and the pieces of a span cover it end to
-#     end, never into a gate's opening (a short span beside a gate: its one piece reaches into the corner piece);
-#   - a gem's part darker than GemStand.LEAST_BRIGHTNESS on the mean is drawn lifted to it (black tents read as holes from above).
-#
-#   ./run.sh --headless --script tests/gem_stand_smoke.gd
 
 const TOLERANCE: float = 0.05
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -363,7 +335,7 @@ func _model_floors() -> void:
 		var gem: Variant = (NatureKit.imported_pieces()[piece] as Dictionary).get("gem")
 		if not gem is Dictionary or float((gem as Dictionary).get("floor", 0.0)) <= 0.0:
 			continue
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		seen += 1

@@ -39,7 +39,7 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 	var feet := PackedVector3Array()
 	var leaves: Dictionary[String, Color] = {}
 	for i: int in range(placements.size()):
-		var shade: Color = TerrainDressing.weathered(rng)
+		var shade: Color = TerrainPlacing.weathered(rng)
 		var tree: Dictionary = trunk_under(trees, placements[i].origin)
 		if tree.is_empty():
 			continue

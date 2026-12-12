@@ -139,7 +139,7 @@ static func build_tower(found: Dictionary, origin: Vector3i) -> Node3D:
 	node.name = "Tower"
 	var floor_y: float = float(found["floor"])
 	node.position = in_window(found["middle"], 0.0, origin)
-	var mesh: Mesh = NatureKit.mesh(TOWER_PIECE)
+	var mesh: Mesh = NatureMeshes.mesh(TOWER_PIECE)
 	if mesh == null:
 		return node
 	var scale: float = NatureKit.scale_for(TOWER_PIECE, SECTION)

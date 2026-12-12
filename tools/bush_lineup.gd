@@ -1,19 +1,5 @@
 extends SceneTree
 
-# Stands every bush model side by side at eye level and photographs it: the Meshy rustic set and the Quaternius Stylized
-# Nature MegaKit's flowering bush (FEAT bushes record; the Kenney bushes and the other MegaKit plants it stood here once
-# were deleted by FEAT.399), each at a real height beside a 1.7 m figure, with its triangles (and its import LODs' where the renderer reports them) in the
-# caption. Drawn through the palette as rooms draw a kit piece (Palette.shade, ordinary country), under a sun and sky
-# light like the game's day.
-#
-#     xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
-#         --rendering-method mobile --script tools/bush_lineup.gd -- --out=DIR [--set=after|all] [--raw]
-#
-# --set=all (the default) every model; after, NatureKit's bush roles as
-# they are now (BUSH_ROLES). --raw draws each in its own imported materials instead of the palette. Writes
-# bush-lineup-<set>.png and prints one "LINEUP" line a model (name, triangles, LOD triangles, size). --lod instead stands
-# one "plant" 1.2 m high and prints the triangles drawn ("LOD <distance> <triangles>") as the camera backs away: where the
-# renderer changes to the reduced copy (NatureKit.with_lod(), BUSH_LOD_ERROR). A headless run draws nothing.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 ## [label, path, height drawn in metres].
@@ -76,10 +62,10 @@ func run() -> void:
 ## The model of an entry: a NatureKit role's mesh (no path), else the file's meshes merged as the kit merges them.
 func mesh_of(entry: Array) -> Mesh:
 	if str(entry[1]).is_empty():
-		return NatureKit.hedge_mesh(str(entry[0])) if NatureKit.HEDGE_MASSES.has(str(entry[0])) else NatureKit.mesh(str(entry[0]))
+		return NatureMeshes.hedge_mesh(str(entry[0])) if NatureKit.HEDGE_MASSES.has(str(entry[0])) else NatureMeshes.mesh(str(entry[0]))
 	var found: Mesh = file_mesh(str(entry[1]))
 	if found != null and entry.size() > 4 and not str(entry[4]).is_empty():
-		var source: Mesh = NatureKit.mesh(str(entry[4]).trim_prefix("role:")) if str(entry[4]).begins_with("role:") else file_mesh(str(entry[4]))
+		var source: Mesh = NatureMeshes.mesh(str(entry[4]).trim_prefix("role:")) if str(entry[4]).begins_with("role:") else file_mesh(str(entry[4]))
 		if source != null:
 			found = found.duplicate()
 			found.surface_set_material(0, source.surface_get_material(0))
@@ -99,7 +85,7 @@ func file_mesh(path: String) -> Mesh:
 		if document.append_from_file(path, state) != OK:
 			return null
 		node = document.generate_scene(state)
-	var found: Mesh = NatureKit.merged_mesh(node)
+	var found: Mesh = NatureMeshes.merged_mesh(node)
 	node.free()
 	return found
 
@@ -233,7 +219,7 @@ func photograph(items: Array, path: String) -> void:
 func lod_probe() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
-	var mesh: Mesh = NatureKit.mesh("plant")
+	var mesh: Mesh = NatureMeshes.mesh("plant")
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.scale = Vector3.ONE * NatureKit.scale_for("plant", 1.2)

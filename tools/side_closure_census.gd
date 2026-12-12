@@ -71,7 +71,7 @@ func run() -> void:
 ## At how many of CLIFF_ALONG's points the land's steep part across side `side` of room `id` exceeds LAND_STEP.
 func land_steps(catalogue: MapCatalogue, id: String, side: int) -> int:
 	var layout: MapLayout = catalogue.layout
-	var ground: Callable = Placement.land_through(layout.ground, Vector3i.ZERO, RectIndex.room_transform(layout, id))
+	var ground: Callable = LandPoints.land_through(layout.ground, Vector3i.ZERO, RectIndex.room_transform(layout, id))
 	var normal: Vector3 = CliffSide.NORMALS[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var line: Vector3 = normal * Grid.SIZE * 0.5

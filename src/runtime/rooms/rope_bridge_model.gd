@@ -12,7 +12,7 @@ const HEIGHT: float = 1.6
 const SINK: float = 0.06
 
 static func make() -> Node3D:
-	var mesh: Mesh = NatureKit.mesh(PIECE)
+	var mesh: Mesh = NatureMeshes.mesh(PIECE)
 	if mesh == null:
 		return null
 	var box: AABB = mesh.get_aabb()

@@ -80,7 +80,7 @@ func box_of(holder: Node3D) -> AABB:
 	var first: bool = true
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var to_holder: Transform3D = NatureKit.relative_transform(drawn, holder)
+		var to_holder: Transform3D = NatureMeshes.relative_transform(drawn, holder)
 		box = to_holder * drawn.mesh.get_aabb() if first else box.merge(to_holder * drawn.mesh.get_aabb())
 		first = false
 	return box
@@ -118,7 +118,7 @@ func orcish_pieces(kind: String, fallback: Array) -> Array:
 
 func draws(holder: Node3D, piece: String) -> bool:
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
-		if (node as MeshInstance3D).mesh == NatureKit.mesh(piece):
+		if (node as MeshInstance3D).mesh == NatureMeshes.mesh(piece):
 			return true
 	return false
 
@@ -148,7 +148,7 @@ func check_props() -> void:
 		var drawn: bool = false
 		for piece: String in pieces:
 			drawn = drawn or draws(thing, piece)
-		check(drawn and NatureKit.mesh(pieces[0]) != null, "An orc hold's %s is %s" % [row[0], pieces[0]])
+		check(drawn and NatureMeshes.mesh(pieces[0]) != null, "An orc hold's %s is %s" % [row[0], pieces[0]])
 		check(maxf(size.x, size.z) <= float(row[2]) + 0.05 and size.y <= float(row[3]) + 0.05 and size.y > 0.3,
 			"%s at most %.1f across and %.1f high: %s" % [row[0], row[2], row[3], size])
 		check(thing.find_children("*", "RoomObjectView", true, false).is_empty(), "and no built shape beside it (%s)" % row[0])
@@ -197,12 +197,12 @@ func check_props() -> void:
 	var feet: float = INF
 	for node: Node in hanging.find_children("*", "MeshInstance3D", true, false):
 		var drawn := node as MeshInstance3D
-		if drawn.mesh == NatureKit.mesh("mapedit_hanged_corpse"):
-			feet = minf(feet, (NatureKit.relative_transform(drawn, hanging) * drawn.mesh.get_aabb()).position.y)
+		if drawn.mesh == NatureMeshes.mesh("mapedit_hanged_corpse"):
+			feet = minf(feet, (NatureMeshes.relative_transform(drawn, hanging) * drawn.mesh.get_aabb()).position.y)
 	check(feet > 0.196 * 4.6 + 0.03 and feet < 0.196 * 4.6 + 0.4 and absf(box_of(hanging).size.y - 4.6) < 0.05,
 		"The gallows' corpse hangs with its feet just clear of the platform (%.2f over %.2f)" % [feet, 0.196 * 4.6])
 	carrier_group.free()
-	check(NatureKit.mesh("night_crag_foot") != null and NatureKit.height_of("night_crag_foot") > 0.5, "The crag foot is installed (a tower's standing is to take it)")
+	check(NatureMeshes.mesh("night_crag_foot") != null and NatureKit.height_of("night_crag_foot") > 0.5, "The crag foot is installed (a tower's standing is to take it)")
 	var brazier: Node3D = stood("torch", "brazier")
 	check(draws(brazier, "night_brazier") or not brazier.find_children("*", "MeshInstance3D", true, false).is_empty(), "A brazier is the large ground brazier or a hanging basket")
 	brazier.get_parent().free()

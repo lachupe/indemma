@@ -73,7 +73,7 @@ static func small_piece(piece: MeshInstance3D, holder: Node3D) -> bool:
 
 ## A piece's largest extent in the prop's frame (its scale counted).
 static func piece_size(piece: MeshInstance3D, holder: Node3D) -> float:
-	var size: Vector3 = (NatureKit.relative_transform(piece, holder) * piece.get_aabb()).size
+	var size: Vector3 = (NatureMeshes.relative_transform(piece, holder) * piece.get_aabb()).size
 	return maxf(size.x, maxf(size.y, size.z))
 
 ## Whether `piece` is part of a fire, which keeps its own ranges (FireView).

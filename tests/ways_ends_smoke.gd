@@ -250,7 +250,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 				model = str(node.get_meta("model", ""))
 				for foot_node: Node in node.find_children("GroundStair", "Node3D", false, false):
 					for stair: Node in foot_node.find_children("StairModel", "MeshInstance3D", false, false):
-						if (stair as MeshInstance3D).mesh == NatureKit.mesh(model):
+						if (stair as MeshInstance3D).mesh == NatureMeshes.mesh(model):
 							found = stair
 							holder = foot_node
 			if piece == "model" and model != str(way.get("model", "")):

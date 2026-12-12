@@ -302,7 +302,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":leaf").hash()
 	var piece: String = pool[rng.randi() % pool.size()]
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return
 	# Fitted by the piece's own bounds, which reach under its foot and past its nominal width.

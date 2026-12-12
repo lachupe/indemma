@@ -58,33 +58,47 @@ func begin_view(id: String) -> MapRoomView:
 	view.begin_build(catalogue, overlay, id)
 	return view
 
+class Contrary extends WayKnowledge:
+	func way_unknown(_map: MapCatalogue, _id: String, _direction: String) -> bool:
+		return true
+
+	func way_shown(_map: MapCatalogue, _from: String, _to: String, _direction: String) -> bool:
+		return false
+
+	func sees_room(_map: MapCatalogue, _id: String) -> bool:
+		return false
+
 func round_trip(chosen: Dictionary, name: String) -> void:
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 	var made: Dictionary = {}
 	var folder: String = ProjectSettings.globalize_path(test_path(name))
 	DirAccess.make_dir_recursive_absolute(folder)
-	var lines: PackedStringArray = []
+	for stale: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(stale))
+	var rooms: Array = []
+	var knowledge := RecordingKnowledge.new()
 	for id: String in chosen:
-		var built: Dictionary = ground_of(id)
-		made[id] = built
-		var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, WayKnowledge.new())
-		var produced: RoomSink = ground.produce()
-		produced.stamp = ground.stamp()
-		check(JSON.stringify(produced.to_dump()["batches"]) == JSON.stringify((built["sink"] as RoomSink).to_dump()["batches"]),
-			"%s (%s): the bake's producer makes the game's ground" % [id, chosen[id]])
-		lines.append(produced.dump_line())
-	var dumps: String = folder.path_join("rooms.jsonl")
-	var handle: FileAccess = FileAccess.open(dumps, FileAccess.WRITE)
-	handle.store_string("\n".join(lines) + "\n")
-	handle.close()
+		made[id] = ground_of(id)
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
+		rooms.append(room)
+	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
+	emit.store_buffer(var_to_bytes(rooms))
+	emit.close()
+	var dial: FileAccess = FileAccess.open(folder.path_join("shard_0.dial"), FileAccess.WRITE)
+	dial.store_string(RoomTileKeys.dial_digest(catalogue))
+	dial.close()
 	var output: Array = []
-	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), dumps, folder.path_join("room_tiles.bin")], output, true)
-	check_eq(code, 0, "bake/room_tiles/rooms.py packs the producer's rooms: %s" % str(output))
-	catalogue.set_meta(RoomTiles.META, TileStore.read(folder.path_join("room_tiles.bin")))
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), folder], output, true)
+	check_eq(code, 0, "the room tiles steps put, pack and export the producer's rooms: %s" % str(output))
+	var store: TileStore = TileStore.read(folder.path_join("room_tiles.bin"))
+	catalogue.set_meta(RoomTiles.META, store)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	for id: String in chosen:
-		var stamp: String = RoomFloor.of(catalogue, overlay, id, DiscoveryPolicy.of(catalogue)).stamp()
-		check(RoomTiles.sink_of(catalogue, id, stamp) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
-		check(RoomTiles.sink_of(catalogue, id, "0" + stamp) == null, "%s (%s): a room whose inputs changed is produced, not read" % [id, chosen[id]])
+		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
+		var row: int = store.room_row(id)
+		if row >= 0 and not store.room_asks(row).is_empty():
+			check(RoomTiles.sink_of(catalogue, id, overlay, Contrary.new()) == null, "%s (%s): a player who knows otherwise produces the room" % [id, chosen[id]])
 		same_ground(id, chosen[id], made[id], ground_of(id))
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 

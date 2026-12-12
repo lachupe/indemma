@@ -50,7 +50,7 @@ func clear() -> void:
 func add_cover(cover: Dictionary) -> void:
 	for piece: String in cover:
 		var places: Array = cover[piece]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null or places.is_empty():
 			continue
 		var size: float = NatureKit.scale_for(piece, 0.7 if piece in TUFTS else 0.35)

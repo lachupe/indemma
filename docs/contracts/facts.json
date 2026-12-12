@@ -510,7 +510,7 @@
    "id": "edges.baked_in_use",
    "sees": "whether the bake's edge table (edges.json.gz) answers EdgeWays' records and doors, and under which map state: the stamp (RoomDataCache.stamp_of(): layout versions, overlay, Discovery) taken when the table is adopted at the first EdgeWays.of() ask, as before PERF.54; the loader's thread only reads and parses the file (EdgeWays.read_ahead()), so a table read before commit() is never stamped with the loader's state and dropped for computed records (FIX.947)",
    "stage": "game runtime",
-   "owner": "src/runtime/map/baked_edges.gd:of",
+   "owner": "src/shared/map/baked_edges.gd:of",
    "record": "",
    "readers": [
     "src/runtime/app/startup_watch.gd",
@@ -1424,7 +1424,7 @@
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
      "allow": [
-      "src/runtime/ground/room_ground.gd",
+      "src/shared/map/height/room_ground.gd",
       "bake/shared/plate_rim.py"
      ],
      "known": [
@@ -1787,7 +1787,7 @@
    "readers": [
     "bake/edges/edge_ways.gd",
     "bake/edges/edge_table.gd",
-    "src/runtime/map/baked_edges.gd",
+    "src/shared/map/baked_edges.gd",
     "src/runtime/rooms/room_bands.gd",
     "src/runtime/rooms/room_borders.gd"
    ],
@@ -1814,7 +1814,7 @@
    "owner": "bake/edges/runs.py:segments",
    "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: the whole side's `hidden`, a run's `hidden` and `hidden_still`)",
    "readers": [
-    "src/runtime/map/baked_edges.gd"
+    "src/shared/map/baked_edges.gd"
    ],
    "mirrors": [
     {
@@ -2351,7 +2351,7 @@
     "bake/planes/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
-    "src/runtime/rooms/room_exits.gd:mouth_approaches",
+    "src/shared/rooms/kept_clear.gd:mouth_approaches",
     "bake/tools/seat_census.py:census",
     "tools/entrance_report.py:census"
    ],
@@ -3555,13 +3555,13 @@
    "id": "dial.budget",
    "sees": "how many extra trees, undergrowth and small stones the distance dial adds as the view zooms out, and how much ground cover a chunk lays, by the Graphics preset's quality tier: none added on Minimum and Laptop, fewer on Balanced than on Full",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/distance_dial.gd:budget",
+   "owner": "src/shared/rooms/distance_dial.gd:budget",
    "record": "data/render/distance_dial.json",
    "readers": [
-    "src/runtime/rooms/piece_placer.gd",
+    "src/shared/rooms/piece_placer.gd",
     "src/runtime/world/map_filler.gd",
     "src/runtime/world/cover_clutter.gd",
-    "src/runtime/rooms/dressing_rows.gd"
+    "src/shared/rooms/dressing_rows.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -3576,13 +3576,13 @@
    "id": "dressing.player_area",
    "sees": "where a room's trees, rocks, shrubs and grass may stand: nothing taller than 0.3 on the walking area (the circle round the stand point, or the floor indoors, or the play zone), its ways to the exits and the doors at their ends, at any Graphics preset and any rank; grass and flowers up to 0.3 never on the ways and doors, and only a thinned share on the walking area",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/active_area.gd:allows",
+   "owner": "src/shared/rooms/active_area.gd:allows",
    "record": "",
    "readers": [
-    "src/runtime/rooms/terrain_dressing.gd",
-    "src/runtime/rooms/dressing_plan.gd",
-    "src/runtime/rooms/canopy_wood.gd",
-    "src/runtime/rooms/piece_placer.gd"
+    "src/shared/rooms/terrain_placing.gd",
+    "src/shared/rooms/dressing_plan.gd",
+    "src/shared/rooms/canopy_stand.gd",
+    "src/shared/rooms/piece_placer.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -3605,7 +3605,7 @@
       "src/shared/rooms/*.gd"
      ],
      "allow": [
-      "src/runtime/rooms/terrain_dressing.gd"
+      "src/shared/rooms/terrain_placing.gd"
      ],
      "known": [],
      "removed_by": "PERF.36 slice 2 (a dressing piece appended past the area test: stand_tall(edge), stand_named)"
@@ -3622,15 +3622,21 @@
   {
    "id": "room.dressing_rows",
    "sees": "where each tree, rock, shrub and grass piece of a room stands, its size, turn, colour, distance-dial class, rank and start: placed once for the richest preset (the room's own pieces, then the extra ranks), each on the ground under it; a preset shows the own rows and a prefix of the extras",
-   "stage": "game runtime",
-   "owner": "src/runtime/rooms/dressing_plan.gd:of",
+   "stage": "bake (room tiles step) and the game",
+   "owner": "src/shared/rooms/dressing_site.gd:place",
    "record": "",
    "readers": [
+    "src/shared/rooms/dressing_plan.gd",
     "src/runtime/rooms/dressing_job.gd",
-    "src/runtime/rooms/dressing_rows.gd",
+    "src/shared/rooms/dressing_rows.gd",
+    "src/shared/rooms/dressing_store.gd",
+    "src/runtime/rooms/room_tiles.gd:dressing_of",
+    "bake/room_tiles/produce.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/dial_follow.gd",
-    "bake/tiles/pack.py"
+    "bake/tiles/pack.py",
+    "bake/room_tiles/room_emit.gd",
+    "bake/room_tiles/packed.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -3650,12 +3656,24 @@
      "pattern": "set_instance_(transform|color|custom_data)\\(",
      "paths": [
       "src/runtime/rooms/dressing_job.gd",
-      "src/runtime/rooms/dressing_plan.gd",
-      "src/runtime/rooms/dressing_rows.gd"
+      "src/shared/rooms/dressing_plan.gd",
+      "src/shared/rooms/dressing_rows.gd"
      ],
      "allow": [],
      "known": [],
      "removed_by": "PERF.36 slice 2b (a room's dressing batches take their rows as one buffer)"
+    },
+    {
+     "pattern": "\\bRoomDressingFacts\\b|\\bTerrainDressing\\.(dress_|plant|strew|thicket|scatter|reed_beds)",
+     "paths": [
+      "src/*",
+      "bake/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 6a (a room's trees and plants are placed once, by DressingSite.place, in the room tiles step; the game reads them by the room's input stamp and kit, and places only a room whose stamp differs)"
     }
    ],
    "guards": [
@@ -3697,7 +3715,7 @@
       "src/*"
      ],
      "allow": [
-      "src/runtime/rooms/nature_kit.gd",
+      "src/runtime/rooms/nature_meshes.gd",
       "src/runtime/rooms/town_kit.gd",
       "src/runtime/rooms/cave_kit.gd",
       "src/runtime/rooms/wall_pieces.gd",
@@ -4115,11 +4133,11 @@
    "owner": "planned: one table per growth class beside NatureKit's catalogue",
    "record": "",
    "readers": [
-    "src/runtime/rooms/terrain_dressing.gd",
-    "src/runtime/rooms/canopy_wood.gd",
+    "src/shared/rooms/terrain_placing.gd",
+    "src/shared/rooms/canopy_stand.gd",
     "src/runtime/rooms/band_growth.gd",
-    "src/runtime/rooms/side_dressing.gd",
-    "src/runtime/rooms/feature_dressing.gd",
+    "src/shared/rooms/side_dressing.gd",
+    "src/shared/rooms/feature_dressing.gd",
     "bake/side_pieces/side_pieces.py"
    ],
    "mirrors": [],
@@ -4132,8 +4150,8 @@
       "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_pieces.py",
       "src/runtime/rooms/band_growth.gd",
-      "src/runtime/rooms/canopy_wood.gd",
-      "src/runtime/rooms/terrain_dressing.gd",
+      "src/shared/rooms/canopy_stand.gd",
+      "src/shared/rooms/terrain_placing.gd",
       "tools/feature_catalogue.py"
      ],
      "removed_by": "FIX.810 (a step of FIX.798: the size half of its tree tables)"
@@ -4203,7 +4221,7 @@
    "id": "building.far_size",
    "sees": "how small a building is drawn far off or zoomed out (it follows the trees)",
    "stage": "6 game",
-   "owner": "src/runtime/rooms/distance_dial.gd:size_far",
+   "owner": "src/shared/rooms/distance_dial.gd:size_far",
    "record": "data/render/distance_dial.json#classes.structure.follows",
    "readers": [
     "src/runtime/world/building_front.gd:structure_t",
@@ -5304,14 +5322,14 @@
    "id": "prop.amount_dial",
    "sees": "how many of a scattered or littered prop's pieces show as the camera draws back: all near, 1/near of them far; a counted prop never changes",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/piece_placer.gd:thinning",
+   "owner": "src/shared/rooms/piece_placer.gd:thinning",
    "record": "",
    "readers": [
     "src/runtime/rooms/prop_amounts.gd",
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/dial_ranks.gd",
     "src/runtime/world/dial_follow.gd",
-    "src/runtime/rooms/distance_dial.gd"
+    "src/shared/rooms/distance_dial.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -7543,7 +7561,7 @@
    "readers": [
     "src/shared/map/world_rows.gd",
     "src/shared/map/baked_rooms.gd",
-    "src/runtime/map/baked_edges.gd"
+    "src/shared/map/baked_edges.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -7562,7 +7580,7 @@
      "pattern": "^[^#]*WorldPack\\.(read|cached)\\(",
      "paths": [
       "src/shared/map/baked_rooms.gd",
-      "src/runtime/map/baked_edges.gd",
+      "src/shared/map/baked_edges.gd",
       "src/shared/map/edge_way.gd"
      ],
      "allow": [],
@@ -7573,7 +7591,7 @@
      "pattern": "^[^#]*const (PLAIN|NO_EXIT|NO_DOOR)\\b",
      "paths": [
       "src/shared/map/baked_rooms.gd",
-      "src/runtime/map/baked_edges.gd"
+      "src/shared/map/baked_edges.gd"
      ],
      "allow": [],
      "known": [],
@@ -7603,11 +7621,11 @@
     "src/runtime/rooms/room_floors.gd",
     "src/shared/map/frame_land_file.gd",
     "bake/rooms/place_people.gd",
-    "src/runtime/map/baked_edges.gd",
+    "src/shared/map/baked_edges.gd",
     "src/runtime/rooms/side_pieces.gd",
     "src/shared/map/baked_rooms.gd",
-    "src/runtime/map/play_zone.gd",
-    "src/runtime/rooms/feature_layer.gd",
+    "src/shared/map/play_zone.gd",
+    "src/shared/rooms/feature_layer.gd",
     "src/runtime/features/room_notes.gd",
     "src/runtime/app/baked_map_load.gd"
    ],
@@ -9601,9 +9619,9 @@
    "owner": "bake/surface/cover_field.py:edge_pull",
    "record": "ground_field.bin (the field's pull picture, FIELD_PULL_AT)",
    "readers": [
-    "src/runtime/world/ground_field_file.gd",
-    "src/runtime/world/side_falloff.gd",
-    "src/runtime/rooms/side_dressing.gd"
+    "src/shared/map/ground_field_file.gd",
+    "src/shared/map/side_falloff.gd",
+    "src/shared/rooms/side_dressing.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9676,10 +9694,9 @@
    "sees": "how every baked tile is stored and read (the cave shell now; the rooms' static geometry, instances and placements as PERF.36 moves them): one file format (magic TIL1, a JSON header, tiles of 128 units packed alone with zstd 19, each a run of sections G geometry, I instance rows, P placement rows, byte planes delta-coded, positions in 1/64 unit so seams share points) and one reader that seeks and unpacks a tile on any thread",
    "stage": "shared map",
    "owner": "src/shared/map/tile_store.gd:decode_tile",
-   "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
+   "record": "cave_shell.bin (bake/tiles/pack.py write_store(), a TIL1 JSON header until PERF.97); room_tiles.bin (bake/tiles/pack.py write_rooms_file(): RTL1 binary sorted tables, read by TileStore.read_rooms())",
    "readers": [
     "bake/cave_shell/checks.py",
-    "bake/room_tiles/rooms.py",
     "bake/tools/cave_shell_census.py",
     "src/runtime/ground/cave_room_field.gd",
     "src/runtime/world/cave_formation_draw.gd",
@@ -9687,7 +9704,9 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/rooms/room_tiles.gd",
     "tools/cave_shell_identity.py",
-    "tools/side_closers_census.py"
+    "tools/side_closers_census.py",
+    "bake/room_tiles/export.py",
+    "tests/test_room_tiles.py"
    ],
    "mirrors": [
     {
@@ -9750,14 +9769,18 @@
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",
    "owner": "src/shared/rooms/room_sink.gd:add",
-   "record": "room_tiles.bin, written by the room tiles step (bake/room_tiles/step.py, release step 8t: headless shards run the game's own RoomFloor and GroundProducer over the release's baked world read by BakedWorld, packed by rooms.py pack_rooms()): G batches per room with each room's input stamp, material keys and the producer's code stamp in the header; the game reads a room only while both stamps match (RoomTiles.sink_of)",
+   "record": "room_tiles.bin from the piece store (PERF.36 session 7): step 8t (bake/room_tiles/produce.py + produce.gd/RoomEmit: headless shards run RoomFloor/GroundProducer and DressingSite over the release's baked world, produce only rooms whose stamp differs from room_tiles.in, hand over Variant bytes through paths.handover) puts room_tiles.in/.ground/.trees; 8tp (packed.py) packs only changed tiles into room_tiles.tile; 8te (export.py) writes RTL1: binary tables of tiles, rooms (overlay digest, families), the rooms' knowledge questions and the code and dial stamps. The game reads a room when the code stamp holds, its overlay digest is equal and the player's knowledge answers its questions alike (RoomTiles.usable_row)",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
-    "src/runtime/rooms/room_tiles.gd:sink_of",
     "src/shared/rooms/room_floor.gd:stamp",
     "bake/room_tiles/produce.gd",
     "src/runtime/render/material_library.gd:of_shader",
-    "bake/room_tiles/rooms.py"
+    "src/runtime/rooms/room_tiles.gd:usable_row",
+    "bake/room_tiles/room_emit.gd",
+    "bake/room_tiles/packed.py",
+    "bake/room_tiles/export.py",
+    "src/shared/map/recording_knowledge.gd",
+    "src/shared/rooms/room_tile_keys.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9813,6 +9836,37 @@
       "src/runtime/world/ground_cover.gd"
      ],
      "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
+    },
+    {
+     "pattern": "\\b(to_dump|dump_line|read_dumps|pack_rooms)\\(|rooms_[^ ]*\\.jsonl|bake\\.room_tiles\\.(step|rooms)\\b",
+     "paths": [
+      "bake/*",
+      "src/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (room tiles on the piece store: Variant hand-over, no JSON lines, no whole-map path)"
+    },
+    {
+     "pattern": "\\bwrite_store\\(",
+     "paths": [
+      "bake/room_tiles/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (room_tiles.bin is RTL1, written by pack.write_rooms_file)"
+    },
+    {
+     "pattern": "Marshalls\\.raw_to_base64",
+     "paths": [
+      "src/shared/rooms/*",
+      "bake/room_tiles/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 7 (the producer hands Variant bytes over, never base64)"
     }
    ],
    "guards": [
@@ -9820,7 +9874,7 @@
     "tests/room_tiles_smoke.gd",
     "tests/room_tiles_map_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/room_tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
   },

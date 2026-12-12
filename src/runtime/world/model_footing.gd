@@ -64,7 +64,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		# (the stones: a built place's flat border is a box, level on its room's floor)
 		var stones: Array[MeshInstance3D] = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.mesh is ArrayMesh)
 		if not stones.is_empty():
-			Placement.drape(icon, stones, Placement.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
+			Placement.drape(icon, stones, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
 		return
 	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
 		return      # (a knob in a room of a miniature stands on that room's floor, as seat() left it)
@@ -80,7 +80,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 			icon.pieces.erase(piece)
 			icon.remove_child(piece)
 			piece.queue_free()
-	var where: Placement.Spot = Placement.spot(Placement.ground_through(root.catalogue.layout, origin, root.transform))
+	var where: Placement.Spot = Placement.spot(LandPoints.ground_through(root.catalogue.layout, origin, root.transform))
 	where.box = box
 	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
 	if not is_nan(water):
@@ -626,7 +626,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	elif not stood and not bool(root.record.get("inside", false)) and not icon.has_meta(CaveMouth.WATER):
 		off_water(root, origin)     # (never the free rock in a room of water: it stands in the water at its side, knob_on_land())
 	var layout: MapLayout = root.catalogue.layout
-	var where: Placement.Spot = Placement.spot(Placement.ground_through(layout, origin, root.transform))
+	var where: Placement.Spot = Placement.spot(LandPoints.ground_through(layout, origin, root.transform))
 	where.box = box
 	var footing: Placement.Footing = Placement.Footing.INTO_FACE if stood or set_in or str(icon.get_meta("entrance_look", "")) in CaveMouth.DRESSED \
 		else footing_of(root, origin)
@@ -750,7 +750,7 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 	var low := Vector2(box.position.x - FOOT_OUTSET, box.position.z - FOOT_OUTSET)
 	var high := Vector2(box.end.x + FOOT_OUTSET, box.end.z + FOOT_OUTSET)
 	var top: float = box.position.y + 0.05
-	var crag: Mesh = NatureKit.mesh(FOOT_PIECE)
+	var crag: Mesh = NatureMeshes.mesh(FOOT_PIECE)
 	var tint: Color = look.get("tint", Palette.COUNTRY)
 	var rock: Material = Palette.shade(crag.surface_get_material(0) as StandardMaterial3D, tint, float(look.get("saturation", Palette.SATURATION))) \
 		if crag != null else PortalIcon.plain_material(tint * RockMass.ROCK_TONE)

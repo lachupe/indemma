@@ -1,7 +1,6 @@
 class_name Canopy
 extends RefCounted
 
-
 const NONE: StringName = &""
 const CLOSED: StringName = &"closed"
 const SHADED: StringName = &"shaded"

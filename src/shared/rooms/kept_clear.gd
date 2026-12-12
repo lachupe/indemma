@@ -1,0 +1,182 @@
+class_name KeptClear
+extends RefCounted
+
+static func mouth_seats(catalogue: Object) -> Variant:
+	return WorldPack.cached(BakeFolder.in_map(catalogue, BakeFolder.MOUTH_SEATS))
+
+static func front_no_ground(front: Dictionary) -> String:
+	return str(front.get("no_ground", ""))
+
+static func in_wells(wells: Array[Rect2], point: Vector3, radius: float) -> bool:
+	for rect: Rect2 in wells:
+		if rect.grow(radius).has_point(Vector2(point.x, point.z)):
+			return true
+	return false
+
+const WAY_APPROACH: float = 2.0
+
+static func wells(vertical_exits: Array[String], anchors: Dictionary, kept: Array[Rect2]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for direction: String in vertical_exits:
+		var anchor: Dictionary = anchors.get("exit:" + direction, {})
+		if anchor.is_empty():
+			continue
+		var well: Rect2 = WayShape.stairwell_rect(direction, anchor)
+		if anchor.has("border"):
+			var normal: Vector3 = RectIndex.side_normal(int(anchor["border"]))
+			var inward: Vector2 = -Vector2(normal.x, normal.z) * WAY_APPROACH
+			well = well.merge(Rect2(well.position + inward, well.size))
+		out.append(well)
+	out.append_array(kept)
+	return out
+
+const CUT_MARGIN: float = 3.0
+
+static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	if miniature:
+		return of_buildings(catalogue, id)
+	kept.append_array(of_ways(vertical_exits, anchors))
+	for side: int in range(4):
+		var inner: Dictionary = SpaceRead.inner_footprint(catalogue.layout, id, side)
+		if inner.is_empty():
+			continue
+		var at: Vector2 = inner["at"]
+		var size: Vector2 = inner["size"]
+		kept.append(Rect2(Vector2(at.x - size.x * 0.5, -at.y - size.y * 0.5), size))
+	kept.append_array(inside_fronts(catalogue.layout, id))
+	kept.append_array(mouth_approaches(catalogue.layout, id))
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
+	var cell := Rect2(Vector2(-Grid.SIZE * 0.5, -Grid.SIZE * 0.5), Vector2(Grid.SIZE, Grid.SIZE))
+	for space: StringName in grown_models(layout):
+		var parent: StringName = StringName(str(layout.space(space).get("parent", "")))
+		if parent.is_empty():
+			parent = MapLayout.WORLD
+		var reach: Rect2 = grown_model_rect(layout, space, placed.affine_inverse() * RectIndex.frame_in(layout, parent, frame))
+		if reach.has_area() and reach.intersects(cell):
+			kept.append(reach)
+	if frame == MapLayout.WORLD:
+		var home: Vector3i = layout.cell_of(id)
+		for foot: Rect2 in FootRead.cut_feet_near(layout, home):
+			var near := Rect2(Vector2((foot.position.x - home.x) * Grid.SIZE, -(foot.end.y - home.y) * Grid.SIZE), foot.size * Grid.SIZE)
+			kept.append(near.grow(CUT_MARGIN))
+	return kept
+
+static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var seats: Variant = mouth_seats(layout.catalogue())
+	if not seats is Dictionary:
+		return found
+	for side: int in range(4):
+		var front: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [room, Grid.SIDES[side]])
+		if front is Dictionary and bool((front as Dictionary).get("inside", false)) and (front as Dictionary).has("width") \
+				and front_no_ground(front as Dictionary).is_empty():
+			var row: Dictionary = front
+			found.append_array(side_strip(layout, room, side, float(row.get("along", 0.0)), float(row.get("back", 0.0)), float(row["depth"]), float(row["width"])))
+	return found
+
+const MOUTH_CLEAR: float = 7.0
+const MOUTH_APPROACH: float = 4.0
+
+static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var seats: Variant = mouth_seats(layout.catalogue())
+	if not seats is Dictionary:
+		return found
+	for side: int in range(4):
+		var key: String = "%s:%s" % [room, Grid.SIDES[side]]
+		var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get(key)
+		var unlaid: String = str(((seats as Dictionary).get("unlaid", {}) as Dictionary).get(key, ""))
+		if seat is Array and (seat as Array).size() >= 2:
+			var inside: float = maxf(-float((seat as Array)[0]), 0.0)
+			found.append_array(side_strip(layout, room, side, float((seat as Array)[1]), 0.0, inside + MOUTH_APPROACH, MOUTH_CLEAR))
+		elif not unlaid.is_empty():
+			found.append_array(side_strip(layout, room, side, 0.0, 0.0, MOUTH_APPROACH, MOUTH_CLEAR))
+	return found
+
+static func side_strip(layout: MapLayout, room: String, side: int, along: float, back: float, depth: float, width: float) -> Array[Rect2]:
+	if not layout.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+		return []
+	return [strip_in(RectIndex.room_transform(layout, room, MapLayout.WORLD), side, along, back, depth, width)]
+
+static func strip_in(placed: Transform3D, side: int, along: float, back: float, depth: float, width: float) -> Rect2:
+	var half := Vector2(placed.basis.x.length(), placed.basis.z.length()) * Grid.SIZE * 0.5
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var tangent := Vector3(absf(normal.z), 0.0, -absf(normal.x))
+	var line: Vector3 = placed.origin + normal * (half.x if absf(normal.x) > 0.5 else half.y) + tangent * along
+	var low := Vector2(INF, INF)
+	var high := Vector2(-INF, -INF)
+	for corner: Vector2 in [Vector2(-0.5, back), Vector2(0.5, back), Vector2(-0.5, back + depth), Vector2(0.5, back + depth)]:
+		var at: Vector3 = placed.affine_inverse() * (line + tangent * corner.x * width - normal * corner.y)
+		low = low.min(Vector2(at.x, at.z))
+		high = high.max(Vector2(at.x, at.z))
+	return Rect2(low, high - low)
+
+static func of_buildings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	var layout: MapLayout = catalogue.layout
+	if not layout.rooms.has(id) or not layout.realised(id) or GroundHeight.building(layout, id):
+		return kept
+	var frame: StringName = layout.frame_of(id)
+	var inverse: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()
+	for other: String in layout.taken_by(layout.rect_of(id).grow(0.5), frame, layout.storey_of(id), [id]):
+		if not layout.realised(other) or not GroundHeight.building(layout, other):
+			continue
+		var rect: Rect2 = layout.rect_of(other)
+		var low := Vector2(INF, INF)
+		var high := Vector2(-INF, -INF)
+		for corner: Vector2 in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
+			var at: Vector3 = inverse * Vector3(corner.x * Grid.SIZE, 0.0, -corner.y * Grid.SIZE)
+			low = low.min(Vector2(at.x, at.z))
+			high = high.max(Vector2(at.x, at.z))
+		kept.append(Rect2(low, high - low))
+	return kept
+
+static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	for direction: String in vertical_exits:
+		var anchor: Dictionary = anchors.get("exit:" + direction, {})
+		if anchor.is_empty():
+			continue
+		if anchor.has("ground_route"):
+			kept.append_array(RoomSpots.route_kept(anchor))
+			continue
+		if not anchor.has("way") or WayShape.arrow_only(anchor):
+			continue
+		kept.append(WayShape.stairwell_rect(direction, anchor))
+	return kept
+
+const GROWN: StringName = &"grown_models"
+
+static func grown_models(layout: MapLayout) -> Array[StringName]:
+	var kept: Dictionary = layout.get_meta(GROWN, {})
+	if int(kept.get("count", -1)) == layout.frames.spaces.size():
+		return kept["spaces"]
+	var ids: Array[StringName] = SpaceRead.space_ids(layout)
+	var found: Array[StringName] = []
+	for space: StringName in ids:
+		var record: Dictionary = layout.space(space)
+		if not str(record.get("model", "")).is_empty() and float(record.get("model_scale", 1.0)) > 1.0 + 0.001:
+			found.append(space)
+	layout.set_meta(GROWN, {"count": ids.size(), "spaces": found})
+	return found
+
+static func grown_model_rect(layout: MapLayout, space: StringName, into: Transform3D) -> Rect2:
+	var record: Dictionary = layout.space(space)
+	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
+	var wide: float = size.y if quarter else size.x
+	var deep: float = size.x if quarter else size.y
+	var grown: float = float(record.get("model_scale", 1.0))
+	var to_room: Transform3D = into * RectIndex.footprint_transform(layout, space)
+	var result := Rect2()
+	var first: bool = true
+	for corner: Vector2 in [Vector2(-wide * grown * 0.5, -deep * 0.5), Vector2(wide * grown * 0.5, -deep * 0.5),
+			Vector2(-wide * grown * 0.5, -deep * 0.5 + deep * grown), Vector2(wide * grown * 0.5, -deep * 0.5 + deep * grown)]:
+		var at: Vector3 = to_room * Vector3(corner.x, 0.0, corner.y)
+		var point := Vector2(at.x, at.z)
+		result = Rect2(point, Vector2.ZERO) if first else result.expand(point)
+		first = false
+	return result

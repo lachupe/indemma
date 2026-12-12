@@ -46,7 +46,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if not catalogue.rooms.has(outside):
 		return ""
 	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
-	return laid_value(mouth, seats_of(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
+	return laid_value(mouth, KeptClear.mouth_seats(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
 ## (bake/planes/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
@@ -81,23 +81,13 @@ const SEAT_FRONT: float = -0.2
 
 const SEATS: String = BakeFolder.MOUTH_SEATS
 
-static func seats_of(catalogue: Object) -> Variant:
-	return WorldPack.cached(BakeFolder.in_map(catalogue, SEATS))
-
-## Why the bake's building front `front` (a SEATS `buildings` row) has no ground for its model, "" where it has (bake/planes/building_fronts.py
-## ground_of(), the row's `no_ground`: its box on water, or nothing levelled under it and it would hang in the air; FIX.659: Shelter 1152 off
-## the lake at 1151 E): the one reader of that rule, for BuildingFront.stand_front(), RoomExits.inside_fronts() and rules_build_smoke alike.
-## It lives here, with the owner of the SEATS file in the rooms layer, so the rooms layer reads it without naming the world layer.
-static func front_no_ground(front: Dictionary) -> String:
-	return str(front.get("no_ground", ""))
-
 ## The baked seat of the mouth of the cave `record` (the bake folder's SEATS, by the room outside and its side): Vector2(out, along), units past
 ## the room's side and along it from its middle, where the opening's front stands, at the face's foot. NAN where the bake set none.
 static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, _overlay: MapOverlay = null) -> Vector2:
 	if catalogue == null:
 		return Vector2(NAN, NAN)
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return Vector2(NAN, NAN)
 	var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], [])
@@ -137,7 +127,7 @@ const SETTLEMENTS: Array[String] = ["town", "village"]
 ## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
 static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
@@ -276,7 +266,7 @@ static func build_knob(icon: PortalIcon, look: Dictionary, free: bool = false) -
 	var heap: Array[Array] = [["boulder_round_b", 0.0, 1.0, 1.0, 0.5], ["boulder_round_a", -0.8, 0.6, 0.8, 0.42], ["boulder_round_c", 0.8, 0.7, 0.72, 0.42]]
 	for i: int in range(heap.size()):
 		var entry: Array = heap[i]
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var wide: float = KNOB_ROCK.x * float(entry[4])
@@ -299,7 +289,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return false
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return false
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
@@ -312,7 +302,7 @@ static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return {}
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var room: String = str(way.get("room", ""))
@@ -371,7 +361,7 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 			if ramp and absf(wrapf(angle + PI * 0.5, -PI, PI)) < HOLE_RAMP_GAP:
 				continue   # the ring is open where the ramp comes in (the front is -Z, angle -PI/2)
 			var name: String = HOLE_BOULDERS[(k + ring + (seed >> 3)) % HOLE_BOULDERS.size()]
-			var mesh: Mesh = NatureKit.mesh(name)
+			var mesh: Mesh = NatureMeshes.mesh(name)
 			if mesh == null:
 				continue
 			var far: float = radius + (0.35 if ring == 0 else 1.5)
@@ -383,7 +373,7 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 				Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK), "Rim")
 	if ramp:
 		build_hole_ramp(icon, centre, radius, rock)
-	var flat: Mesh = NatureKit.mesh("rock_small_flat")
+	var flat: Mesh = NatureMeshes.mesh("rock_small_flat")
 	if flat == null:
 		return
 	var material: ShaderMaterial = Palette.shade(flat.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK)

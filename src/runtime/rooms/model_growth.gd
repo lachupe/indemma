@@ -1,0 +1,36 @@
+class_name ModelGrowth
+extends RefCounted
+
+const GROWTH_STEMS: Array[String] = ["m1121_barrier_thorn_hedge", "m1121_barrier_undergrowth"]
+const GROWTH_BRAMBLE: String = "m1121_barrier_bramble"
+const GROWTH_LOG: String = "m1121_log_fallen"
+const WALL_SHARE: float = 0.65
+const WALL_TALL := Vector2(2.2, 3.2)
+const BRAMBLE_RISE: float = 1.3
+const BRAMBLE_TALL := Vector2(1.2, 2.2)
+const WALL_TURN: float = 0.35
+
+static func add_growth(site: BorderSite) -> void:
+	for model: String in GROWTH_STEMS + [GROWTH_BRAMBLE, GROWTH_LOG]:
+		if NatureKit.has(model):
+			site.meshes["model:" + model] = NatureMeshes.mesh(model)
+
+static func growth_mesh(site: BorderSite, layer: String, pick: float) -> Mesh:
+	match layer:
+		"stem", "snag":
+			return site.mesh("model:" + GROWTH_STEMS[int(pick * 997.0) % GROWTH_STEMS.size()])
+		"bramble":
+			return site.mesh("model:" + GROWTH_BRAMBLE)
+		"log":
+			return site.mesh("model:" + GROWTH_LOG)
+	return null
+
+static func growth_basis(model: Mesh, layer: String, size: float, pick: float, line_turn: float, dir: Vector3) -> Basis:
+	var box: AABB = model.get_aabb()
+	var crosswise: float = PI * 0.5 if box.size.z > box.size.x else 0.0
+	if layer == "log":
+		return Basis(Vector3.UP, atan2(-dir.z, dir.x) + crosswise).scaled(Vector3.ONE * size / maxf(maxf(box.size.x, box.size.z), 0.01))
+	var tall: float = clampf(size * BRAMBLE_RISE, BRAMBLE_TALL.x, BRAMBLE_TALL.y) if layer == "bramble" \
+		else clampf(size * WALL_SHARE, WALL_TALL.x, WALL_TALL.y)
+	var wobble: float = (pick - 0.5) * 2.0 * WALL_TURN + (PI if fmod(pick * 7.0, 1.0) < 0.5 else 0.0)
+	return Basis(Vector3.UP, line_turn + wobble + crosswise).scaled(Vector3.ONE * tall / maxf(box.size.y, 0.01))

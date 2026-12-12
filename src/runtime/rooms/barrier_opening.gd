@@ -123,7 +123,7 @@ static func opening_site(view: MapRoomView, site: BorderSite, kind: String) -> v
 	site.meshes["opening:gate"] = made_mesh("gate", 2.0 * way.y - 0.1)
 	for name: String in KIT_PIECES:
 		if not site.meshes.has(name):
-			site.meshes[name] = NatureKit.mesh(name)
+			site.meshes[name] = NatureMeshes.mesh(name)
 			site.sizes[name] = [NatureKit.height_of(name), NatureKit.radius_of(name)]
 
 static func plan_site(site: BorderSite) -> int:

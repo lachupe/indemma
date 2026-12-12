@@ -1,6 +1,9 @@
 class_name GroundFieldFile
 extends RefCounted
 
+const CORNER: float = -7.5
+const UNIT: float = 1.0
+
 const MAGIC: String = "GFLD"
 const VERSION: int = 3
 const TILES_KEPT: int = 16
@@ -99,7 +102,7 @@ func point(at: Vector2i) -> PackedByteArray:
 	return out
 
 static func corners_of(p: Vector2) -> Array:
-	var at: Vector2 = (p - Vector2(GroundFieldWindow.CORNER, GroundFieldWindow.CORNER)) / GroundFieldWindow.UNIT
+	var at: Vector2 = (p - Vector2(CORNER, CORNER)) / UNIT
 	var n := Vector2i(floori(at.x), floori(at.y))
 	var f: Vector2 = at - Vector2(n)
 	var out: Array = []

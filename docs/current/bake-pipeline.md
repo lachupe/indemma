@@ -482,17 +482,14 @@ data/world. DIR is a complete bake as `world_bake.py --out` writes it; a file it
 `INDEMMA_HEIGHTS=off` is the story off (the Godot inputs of a bake); it names no other file. `tests/bake_folder_smoke.gd` holds
 the readers to the folder, `tests/architecture_smoke.gd` (`bake_read`) every bake file name to `BakeFolder`.
 
-### The room tiles step
+### The room tiles steps
 
-`python3 -m bake.room_tiles.step WORLD --map=MAP [--shards=N]` (release step 8t, after the far levels): headless Godot shards
-(`bake/room_tiles/produce.gd`, at most three, by `GODOT_SLOTS`) read WORLD's baked map as the game does (MUME_WORLD_FINE,
-`src/shared/map/baked_world.gd`, the stages BakedMapLoad runs) and run the room
-producer (`src/shared/rooms`: RoomFloor gathers a room's ground inputs from the catalogue, GroundProducer makes its arrays) for
-every drawn room, with every way known (WayKnowledge, the Discovery-off answers). `bake/room_tiles/rooms.py` packs the dumps into
-`WORLD/room_tiles.bin` (TIL1 tiles of 8 x 8 cells, `bake/tiles/pack.py`). Each room carries a stamp (sha256 of the producer's
-input); the header carries the producer's code stamp (sha256 of each script it reaches). The game (RoomTiles.sink_of()) reads a
-stored room only while both match what it has now, so a changed overlay, a player's knowledge or a code edit falls back to the
-producer for that room, never draws a stale one.
+Release steps 8t (produce), 8tp (packed) and 8te (export), after the far levels; see `docs/current/bake-steps.md`, "Room tiles".
+The producer is the game's own (`src/shared/rooms`: RoomFloor, GroundProducer, DressingSite) run in headless shards over the
+release's baked world, with a RecordingKnowledge (every way known, each question it was asked kept with its answer). The
+per-room dirty set is the `room_tiles.in` pieces compared read-on-write; Godot gets the stored stamps and produces only the
+rooms whose stamp differs. No JSON between the stages: the stamps go in and the rooms come out as Variant bytes in the
+step's hand-over home (ADR 0328).
 
 ## Steps start clean
 
