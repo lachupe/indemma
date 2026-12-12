@@ -506,8 +506,10 @@ func zoom_checks(minimap: Minimap) -> void:
 ## Lets the minimap make, over a few frames, the tiles NEW_TILES a frame leaves for later: one of
 ## another level and z 0's behind it are twice as many as a frame makes.
 func fill(minimap: Minimap) -> void:
-	for frame: int in range(8):
+	for frame: int in range(2000):
 		minimap._process(0.016)
+		if not minimap.get("_filling"):
+			return
 
 ## Where a cell's square is on the minimap, in its own coordinates, whatever level it is on.
 func cell_point(minimap: Minimap, cell: Vector2i) -> Vector2:
