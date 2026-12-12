@@ -894,3 +894,4 @@ character_sheet_layout_smoke fast
 known_route_smoke fast
 client_blocks_smoke fast
 client_manual_smoke fast
+drift_toasts_smoke fast

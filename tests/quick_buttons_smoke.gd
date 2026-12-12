@@ -92,6 +92,12 @@ func run() -> void:
 	typed("#quick -room 5 Lever=pull lever")
 	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number and the saved forms put no button")
 
+	typed("#quick Aa=look a")
+	typed("#quick Bb=look b")
+	check(typed("#quick 1") == ["look b"] and typed("#quick 2") == ["look a"], "#quick N presses the Nth standing button, as a click does: %s" % [quick.labels()])
+	check(typed("#quick 3").is_empty() and typed("#quick 7").is_empty() and typed("#quick 0").is_empty(), "a slot with no button, or past the sixth, sends nothing")
+	typed("#unquick Aa")
+	typed("#unquick Bb")
 	typed("#quick -pri 3 -for 60 Low=look low")
 	typed("#quick First=look first")
 	typed("#quick -for 60 -pri 8 High=look high")

@@ -6,6 +6,8 @@ signal happened(key: String, phase: String, words: String, at: float)
 const DEATH: String = "death"
 const LEVEL: String = "level"
 const EXPERIENCE: String = "experience"
+const ACHIEVEMENT: String = "achievement"
+const SECRET: String = "secret"
 
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall

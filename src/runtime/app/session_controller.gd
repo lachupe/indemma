@@ -341,7 +341,8 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_rooms_known(on_rooms_known)
 	xml_stream.movement_seen.connect(func(element: Dictionary) -> void: RoomOccupantsHints.movement_seen(occupants, element))
 	xml_stream.achievement_earned.connect(func(element: Dictionary) -> void:
-		console.write_to("info", XmlStream.text(element), "#c4a000"))
+		console.write_to("info", XmlStream.text(element), "#c4a000")
+		readers.char_moments.say(CharMoments.ACHIEVEMENT, MessagePlaces.GOT, XmlStream.text(element)))
 	ports.ui.add_node(combat_feed)
 	combat_feed.listen(ports.session.link_now())
 	if room_event_feed != null:
