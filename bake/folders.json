@@ -186,6 +186,21 @@
      "python": [
       "bake.facts.transform_facts"
      ]
+    },
+    "pandora_match": {
+     "python": [
+      "bake.inputs.pandora_match"
+     ]
+    },
+    "terrain_facts": {
+     "python": [
+      "bake.facts.terrain_facts"
+     ]
+    },
+    "relief": {
+     "python": [
+      "relief_read"
+     ]
     }
    },
    "rows": {
@@ -198,7 +213,11 @@
       "data/world/bake.json"
      ]
     }
-   }
+   },
+   "entry": [
+    "bake.inputs.pandora_match",
+    "relief_read"
+   ]
   },
   "people": {
    "modules": [

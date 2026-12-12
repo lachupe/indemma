@@ -134,6 +134,17 @@ class MapStamps(unittest.TestCase):
         for reader in ("1t", "1r"):
             self.assertIn("--match=%s/%s/in/pandora_match.json" % (WORK, reader), self.commands[reader][0])
 
+    def test_a_change_of_their_code_or_of_the_pandora_map_is_a_bake_change(self):
+        from bake import bake_inputs, needs
+        for tag, _name in recipe.MAP_STAMPS:
+            code = recipe.RELEASE_STEPS[tag]
+            files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"
+                                        for module in code.python]
+            for rel in files:
+                self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
+        self.assertIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
+        self.assertIn("pandora", needs.HELD_ARGUMENTS)
+
     def test_no_release_output_is_committed(self):
         tracked = set(subprocess.run(["git", "ls-files", "data/world"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
         committed = sorted(name for name, (kept, _runtime) in manifest.OUTPUTS.items() if kept != "git" and "data/world/" + name in tracked)

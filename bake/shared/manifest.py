@@ -55,6 +55,7 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "terrain_facts_elevation": ("tools/terrain_facts.gd",),
     "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 
