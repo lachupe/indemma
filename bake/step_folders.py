@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import glob
 import hashlib
 import json
 import os
@@ -51,6 +52,7 @@ LAUNCHER = ["-m", "bake.shared.step_record"]
 KEEP_DAYS = 3
 KEEP_RUNS = 3
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
+GODOT_RUN = "run.sh"
 
 
 class Broke(RuntimeError):
@@ -415,6 +417,125 @@ def launched(words, entry):
     raise ValueError("no Python process of `%s` runs the step's entry %s" % (" ".join(words[:6]), entry))
 
 
+def _starts_godot(command):
+    skip = False
+    for word in command:
+        if skip:
+            skip = False
+            continue
+        if word == "--":
+            return False
+        if word in ("env", "-i", "--ignore-environment") or ("=" in word and not word.startswith("/")):
+            continue
+        if word in ("-u", "--unset"):
+            skip = True
+            continue
+        if word.startswith("-") or os.path.basename(word) == "godot_slot.sh":
+            continue
+        return os.path.basename(word) == GODOT_RUN
+    return False
+
+
+def uses_godot(code, command):
+    """Whether `command` or `code` runs Godot (run.sh in Code.files, or a command starting run.sh)."""
+    return GODOT_RUN in code.files or _starts_godot(command)
+
+
+def _under(path, root):
+    path, root = os.path.realpath(path), os.path.realpath(root)
+    return path == root or path.startswith(root + os.sep)
+
+
+def _writable_binds(tag, work_real, world_real, code, env):
+    seen = []
+
+    def add(path, create=False):
+        if not path:
+            return
+        real = os.path.realpath(path)
+        if _under(work_real, real) or _under(world_real, real) or _under(real, work_real) or _under(real, world_real):
+            return
+        if create and not os.path.exists(real):
+            try:
+                os.makedirs(real, exist_ok=True)
+            except OSError:
+                return
+        if os.path.exists(real) and real not in seen:
+            seen.append(real)
+
+    home = os.path.expanduser("~")
+    if env.get("XDG_DATA_HOME"):
+        add(env["XDG_DATA_HOME"], create=True)
+    else:
+        add(os.path.join(home, ".local", "share", "godot"), create=True)
+    add(env.get("INDEMMA_TOOL_LOGS") or os.path.join(home, ".local", "share", "indemma-tools"), create=True)
+    if env.get("XDG_CACHE_HOME"):
+        add(env["XDG_CACHE_HOME"], create=True)
+    else:
+        for rel in ((".cache", "godot"), (".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
+            add(os.path.join(home, *rel))
+    if env.get("XDG_CONFIG_HOME"):
+        add(env["XDG_CONFIG_HOME"], create=True)
+    else:
+        add(os.path.join(home, ".config", "godot"), create=True)
+    if env.get("XDG_RUNTIME_DIR"):
+        add(env["XDG_RUNTIME_DIR"])
+    if env.get("GODOT_SLOT_DIR"):
+        add(env["GODOT_SLOT_DIR"], create=True)
+    common = paths.common_dir()
+    if common:
+        add(os.path.join(common, "godot-slots"), create=True)
+    machine_scratch = paths.machine("SCRATCH")
+    if machine_scratch:
+        add(os.path.join(machine_scratch, "godot-slots"), create=not common)
+        add(os.path.join(machine_scratch, "capture-mesa-cache"))
+    if code is not None:
+        reads_store = any(source == STORE for source, _name in code.reads)
+        writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)
+        if code.entry or reads_store or writes_store:
+            add(os.path.dirname(os.path.abspath(paths.bake_store())), create=writes_store)
+    add(os.path.join(os.sep, "tmp"))
+    return seen
+
+
+def isolated(tag, work, command, code=None, env=None):
+    """`command` wrapped in `bwrap`: filesystem read-only, `<work>` hidden except `<work>/<tag>/` (`in/` read-only from its resolved link
+    targets, `out/` and `tmp/` writable), and `data/world` without the release outputs of manifest.OUTPUTS."""
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        raise Broke("step %s needs bwrap to isolate Godot reads (not on PATH)" % tag)
+    env = os.environ if env is None else env
+    work_real = os.path.realpath(work)
+    base = folder(work_real, tag)
+    into = os.path.join(base, "in")
+    out = os.path.join(base, "out")
+    tmp = os.path.join(base, "tmp")
+    world_real = os.path.realpath(WORLD)
+    args = [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm"]
+    for dev in (["/dev/dri"] if os.path.exists("/dev/dri") else []) + sorted(glob.glob("/dev/nvidia*")):
+        args += ["--dev-bind", dev, dev]
+    for path in _writable_binds(tag, work_real, world_real, code, env):
+        args += ["--bind", path, path]
+    args += ["--tmpfs", work_real, "--bind", out, out, "--bind", tmp, tmp, "--tmpfs", into]
+    if os.path.isdir(into):
+        for name in sorted(os.listdir(into)):
+            dst = os.path.join(into, name)
+            src = os.path.realpath(dst)
+            if os.path.exists(src):
+                args += ["--ro-bind", src, dst]
+    args += ["--remount-ro", into, "--remount-ro", work_real]
+    if os.path.isdir(world_real):
+        args += ["--tmpfs", world_real]
+        for name in sorted(os.listdir(world_real)):
+            if name in manifest.OUTPUTS:
+                continue
+            full = os.path.join(world_real, name)
+            if os.path.exists(full):
+                args += ["--ro-bind", full, full]
+        args += ["--remount-ro", world_real]
+    return args + ["--"] + list(command)
+
+
 def say(text):
     print(text, flush=True)
 
@@ -442,10 +563,19 @@ def run(tag, work, command, from_run=None, manual_from=None):
     record_file = os.path.join(base, "tmp", RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
+    godot = tag not in OUTSIDE and uses_godot(code, command)
     if code.entry and tag not in OUTSIDE:
         command = launched(command, code.entry)
         env[step_record.ENV] = record_file
         env[step_record.NAMES] = json.dumps({work: "work", WORLD: "data/world"})
+    if godot:
+        try:
+            command = isolated(tag, work, command, code, env)
+        except Broke as error:
+            with open(os.path.join(base, LOG), "w") as log:
+                log.write(str(error) + "\n")
+            say(str(error))
+            return 1
     say("runs: %s" % why)
     began = time.time()
     with open(os.path.join(base, LOG), "w") as log:
