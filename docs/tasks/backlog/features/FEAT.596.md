@@ -1,14 +1,15 @@
 ---
 id: "FEAT.596"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "e8c86636d2e1 2026-12-13"
+stage: "shots"
 branch: "feat/ux-track3b-highview-walk"
-stage_note: "quick_gate waits for the machine (release landing)"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.596 — High View: double-click a room to walk there by a discovery-safe path

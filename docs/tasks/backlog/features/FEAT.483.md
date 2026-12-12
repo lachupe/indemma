@@ -1,13 +1,15 @@
 ---
 id: "FEAT.483"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "gameplay/fight"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "f1e828f546a7 2026-12-13"
+stage: "shots"
 branch: "feat/483-rescue-call-ux"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.483 — Rescue from a heard call: a 'Rescue X' pill when a group member or ally says or tells resc, kept within MUME's PK rules
