@@ -79,8 +79,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "59fe115116e8638a94295afef3c1e0b1a46810a0a19a95177893fe5e77c8b1b9",
-		"bytes": 52356256
+		"sha256": "575b143f004b69eef5529792fefbcea89a863e0ad4e6ac63fa5d468135f82abb",
+		"bytes": 52356275
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -230485,8 +230485,8 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 48,
-		"planned": 48,
+		"count": 49,
+		"planned": 49,
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
 		"from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"
