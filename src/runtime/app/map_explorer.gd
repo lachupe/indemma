@@ -240,7 +240,6 @@ func _ready() -> void:
 	ui._command_pending = console.has_unsent_text
 	ui.host_keepers = func() -> NotableMobsScript: return keepers
 	ui.host_profile_screen = func() -> ProfileScreen: return profile_screen
-	ui.host_update_status = update_status
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
@@ -368,7 +367,6 @@ func _ready() -> void:
 	lighting.settings_changed.connect(remember_settings)
 	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
-	update_status()
 
 func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_catalogue = func() -> MapCatalogue: return catalogue
@@ -395,7 +393,6 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_notice = func() -> String: return contexts.ui.notice()
 	ed.host_set_notice = func(text: String) -> void:
 		contexts.ui.tell(text)
-		update_status()
 	ed.host_disk_changed = func() -> Dictionary: return document.disk_changed if document != null else {}
 	ed.host_save_overlay = func(path: String) -> bool: return document.save_overlay(path)
 	ed.host_room_changed = func(id: String) -> void: document.room_changed(id)
@@ -459,7 +456,6 @@ var document: OverlayDocument = OverlayDocument.new(contexts)
 func flash(text: String) -> void:
 	contexts.ui.tell(text)
 	hud.info.show_notice(text)
-	update_status()
 
 func update_room_details(away_first: bool = false) -> void:
 	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
@@ -557,7 +553,6 @@ func update_room_details(away_first: bool = false) -> void:
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
 	refresh_present()
-	update_status()
 
 func mume_room() -> Dictionary:
 	if body_view.body_placed() or body_view.peeking or not game_away.is_empty():
@@ -594,7 +589,6 @@ func show_mume_room(told: Dictionary) -> void:
 	hud.info.show_exits(exits)
 	main_menu.exit_entries = []
 	refresh_present()
-	update_status()
 
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
@@ -680,20 +674,6 @@ func room_contents() -> Node:
 
 func trade_running() -> bool:
 	return trade_windows != null and trade_windows.state.busy()
-
-func update_status() -> void:
-	if catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current):
-		hud.menu.set_status(contexts.ui.notice())
-		return
-	if DiscoveryPolicy.of(catalogue).enabled:
-		hud.menu.set_status("%s · %d rooms discovered · %s" % [str(catalogue.rooms[body_view.current]["name"]) if catalogue.mapped(body_view.current)
-			else "Undiscovered", DiscoveryPolicy.of(catalogue).visited.size(), contexts.ui.notice()])
-		return
-	var room: Dictionary = catalogue.rooms[body_view.current]
-	hud.menu.set_status("%s · remote %s · local %s · %s · %d rooms · %d detailed, %d pending · %s" % [
-		room["name"], room["server_id"] if not str(room["server_id"]).is_empty() else "unknown",
-		body_view.current, catalogue.field(body_view.current, "terrain", "unknown"), catalogue.rooms.size(),
-		window.views.size(), window.pending.size(), contexts.ui.notice()])
 
 var underfoot_rock: bool = false
 var rock_sweep: float = 0.0
@@ -784,7 +764,6 @@ func process_frame_work(delta: float) -> void:
 		horizon_view.update_light(lighting)
 		weather_view.follow(actor.global_position if actor.visible else focus)
 		FrameBudget.end(&"explorer.sight")
-		update_status()
 
 var _quitting: bool = false
 

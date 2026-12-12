@@ -36,11 +36,10 @@ static func template_path(class_id: String) -> String:
 	return TEMPLATES.path_join(CHARACTERS).path_join(class_id + ".txt")
 
 static func has(path: String) -> bool:
-	IoQueue.settle()
-	return FileAccess.file_exists(path)
+	return IoQueue.has_file(path)
 
 static func text_at(path: String) -> String:
-	return FileAccess.get_file_as_string(path) if has(path) else ""
+	return IoQueue.read_text(path)
 
 func include_path(name: String) -> String:
 	if not valid(name):
