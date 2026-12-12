@@ -514,8 +514,9 @@ def _gd_autoloads(root):
 
 def _gd_boot(root, classes):
     """What the engine reads at the start of any script run besides the autoloads: (scripts, files). The class_name scripts that extend
-    ResourceFormatLoader or ResourceFormatSaver (the engine registers every such global class), project.godot's boot splash and theme,
-    and the extensions the engine's extension list names."""
+    ResourceFormatLoader or ResourceFormatSaver (the engine registers every such global class), the scripts project.godot's boot
+    resources (its splash, its theme) carry, and the extensions the engine's extension list names. A boot resource itself is no code
+    of a step: a headless step draws no splash and no control, so a picture, a font or a theme's colours never change what it writes."""
     scripts = []
     for rel in sorted(set(classes.values())):
         with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
@@ -524,15 +525,19 @@ def _gd_boot(root, classes):
     files = []
     try:
         with open(os.path.join(root, GODOT_PROJECT), encoding="utf-8") as handle:
-            files += _GD_BOOT_SETTING.findall(handle.read())
+            boot = _GD_BOOT_SETTING.findall(handle.read())
     except OSError:
-        pass
+        boot = []
+    for rel in boot:
+        if rel.endswith((".tres", ".tscn")) and os.path.isfile(os.path.join(root, rel)):
+            with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
+                scripts += [named for named in _GD_RES.findall(handle.read()) if named.endswith(".gd")]
     try:
         with open(os.path.join(root, GODOT_EXTENSION_LIST), encoding="utf-8") as handle:
             files += [line.strip()[len("res://"):] for line in handle if line.strip().startswith("res://")]
     except OSError:
         pass
-    return scripts + [rel for rel in files if rel.endswith(".tres")], [rel for rel in files if not rel.endswith(".tres")]
+    return scripts, files
 
 
 def gd_files(*scripts, root=PROJECT):
