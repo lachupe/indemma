@@ -887,3 +887,4 @@ held_nodes_smoke fast own
 char_moments_smoke fast
 offline_kind_contract_smoke fast
 offline_wizard_smoke fast
+client_blocks_smoke fast

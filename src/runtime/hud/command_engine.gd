@@ -191,21 +191,56 @@ static func arguments(text: String) -> PackedStringArray:
 		at = end
 	return out
 
-static func matching_brace(text: String, at: int) -> int:
+const ESCAPED: PackedStringArray = [";", "{", "}", "\\"]
+const PLAIN: int = 0
+const COMMENT: int = 1
+const ESCAPE: int = 2
+
+static func nesting(text: String) -> Dictionary:
+	var length: int = text.length()
+	var depth_at := PackedInt32Array()
+	depth_at.resize(length + 1)
+	var kind := PackedByteArray()
+	kind.resize(length)
+	var multi_row: bool = "\n" in text
+	var comment_row: bool = false
 	var depth: int = 0
-	var i: int = at
-	while i < text.length():
-		var c: String = text[i]
-		if c == "\\":
-			i += 2
-			continue
-		if c == "{":
+	var at: int = 0
+	var row_start: bool = true
+	while at < length:
+		if row_start:
+			var end: int = text.find("\n", at)
+			comment_row = multi_row and InputProfile.is_comment(text.substr(at, (length if end < 0 else end) - at).strip_edges())
+			row_start = false
+		var c: String = text[at]
+		depth_at[at] = depth
+		if c == "\n":
+			row_start = true
+			comment_row = false
+		elif comment_row:
+			kind[at] = COMMENT
+		elif c == "\\" and at + 1 < length and text[at + 1] in ESCAPED:
+			kind[at] = ESCAPE
+			kind[at + 1] = ESCAPE
+			depth_at[at + 1] = depth
+			at += 1
+		elif c == "{":
 			depth += 1
-		elif c == "}":
+		elif c == "}" and depth > 0:
 			depth -= 1
-			if depth == 0:
-				return i
-		i += 1
+		at += 1
+	depth_at[length] = depth
+	return {"depth": depth_at, "kind": kind}
+
+static func matching_brace(text: String, at: int) -> int:
+	if at < 0 or at >= text.length() or text[at] != "{":
+		return -1
+	var scan: Dictionary = nesting(text)
+	var depth_at: PackedInt32Array = scan["depth"]
+	var kind: PackedByteArray = scan["kind"]
+	for i: int in range(at + 1, text.length()):
+		if text[i] == "}" and kind[i] == PLAIN and depth_at[i] == depth_at[at] + 1:
+			return i
 	return -1
 
 static func valid_name(text: String) -> bool:
@@ -218,28 +253,34 @@ static func valid_name(text: String) -> bool:
 
 ## A line split into its Commands at the top-level semicolons: not inside braces, not escaped. The escapes of `;`
 ## are undone here; braces stay for the Client command that reads them.
-static func split_commands(line: String) -> PackedStringArray:
+static func split_commands(line: String, keep_escapes: bool = false) -> PackedStringArray:
+	var scan: Dictionary = nesting(line)
+	var depth_at: PackedInt32Array = scan["depth"]
+	var kind: PackedByteArray = scan["kind"]
 	var parts: PackedStringArray = []
 	var current: String = ""
-	var depth: int = 0
+	var rows: bool = false
 	var i: int = 0
 	while i < line.length():
 		var c: String = line[i]
-		if c == "\\" and i + 1 < line.length() and line[i + 1] in [";", "{", "}", "\\"]:
-			current += line[i + 1] if depth == 0 else c + line[i + 1]
+		if kind[i] == ESCAPE:
+			current += line[i + 1] if depth_at[i] == 0 and not keep_escapes else c + line[i + 1]
 			i += 2
 			continue
-		if c == "{":
-			depth += 1
-		elif c == "}" and depth > 0:
-			depth -= 1
-		if c == ";" and depth == 0:
+		if (c == ";" or c == "\n") and kind[i] == PLAIN and depth_at[i] == 0:
+			rows = rows or c == "\n"
 			parts.append(current)
 			current = ""
 		else:
 			current += c
 		i += 1
 	parts.append(current)
+	if rows:
+		var commands: PackedStringArray = []
+		for part: String in parts:
+			if not InputProfile.is_comment(part.strip_edges()):
+				commands.append(part)
+		return commands
 	return parts
 
 ## The words of an Alias's argument, for $1, $2 ...

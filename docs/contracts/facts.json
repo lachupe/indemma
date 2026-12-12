@@ -5037,10 +5037,37 @@
    "guards": [
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
-    "tests/command_engine_smoke.gd"
+    "tests/command_engine_smoke.gd",
+    "tests/client_blocks_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
+   "state": "settled"
+  },
+  {
+   "id": "client.brace_scan",
+   "sees": "where a { } block of a client rule opens and closes, and where a command line splits at ; and at the end of a row: one scan that skips escaped characters and comment rows, shared by the rules-file reader, the unbracing of a rule's body and the splitting of a command line",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/command_engine.gd:nesting",
+   "record": "data/config/system/",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "brace_balance",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.579: the row-by-row brace count of the rules-file reader is deleted; CommandEngine.nesting is the one scan"
+    }
+   ],
+   "guards": [
+    "tests/client_blocks_smoke.gd"
+   ],
+   "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
+   "ticket": "FEAT.579",
    "state": "settled"
   },
   {
