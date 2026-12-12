@@ -41,10 +41,6 @@ var list_mode: bool = false
 var row_name: Label
 var row_detail: Label
 var row_count: Label
-## On the Equipment doll (FEAT.25): the faint outline of what goes in an empty cell, a pack picture or a glyph id; the
-## Hand's mark ("R", "L": the character's right and left, not the screen's); whether this cell shows the second Hand
-## of a two-handed wield, drawn fainter, as one weapon in both Hands; whether a condition dot is drawn where MUME
-## gave the condition.
 var outline_texture: Texture2D
 var outline_glyph: String = ""
 var mark: String = ""
@@ -114,7 +110,7 @@ func show_item(entry: Dictionary, at: int, about: Dictionary = {}, icon: Texture
 		row_detail.position = Vector2(size.x - detail_width - count_width + 6, 0)
 		row_detail.size = Vector2(maxf(0, detail_width - 6), size.y)
 		row_count.position = Vector2(size.x - count_width, 0)
-		row_count.size = Vector2(maxf(0, count_width - 6), size.y)
+		row_count.size = Vector2(maxf(0, count_width - DOT_ROOM - 6), size.y)
 	queue_redraw()
 
 func is_empty() -> bool:

@@ -1,12 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# MUME's item condition words fall in four steps, new, well-maintained, used and worn, the worst of the worn drawn as
-# torn; the dot's colour and the card's meaning follow the step, and a word MUME never gave has none.
-#
-#   ./run.sh --headless --script tests/item_condition_smoke.gd
 
 const ItemCondition = preload("res://src/runtime/hud/item_condition.gd")
+const ItemSlot = preload("res://src/runtime/hud/item_slot.gd")
 
 func run() -> void:
 	var host := Control.new()
@@ -27,5 +24,11 @@ func run() -> void:
 	check(seen.size() == 5, "five looks, four steps and the torn")
 	check(ItemCondition.meaning("used").find("weaken") >= 0 and ItemCondition.meaning("ruined") != ItemCondition.meaning("worn"), "the card says what each step costs")
 	check(ItemCondition.is_poor("worn") and not ItemCondition.is_poor("used"), "only the worn step is poor")
+	var row := ItemSlot.new(28.0)
+	host.add_child(row)
+	row.size = Vector2(300.0, 28.0)
+	row.set_list_mode(true)
+	row.show_item({"name": "a loaf of bread", "count": 5, "condition": "worn"}, 0)
+	check(row.row_count.position.x + row.row_count.size.x <= row.size.x - ItemSlot.DOT_ROOM, "the count stops short of the condition dot")
 	host.free()
 	end_test(0 if checks_run > 0 else 1)
