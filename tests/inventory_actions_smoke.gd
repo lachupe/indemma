@@ -37,6 +37,7 @@ var inventory: InventoryScript
 var catalogue := MapCatalogue.new()
 var body_room: String = "street"
 var serial: int = 0
+var ran: Array[String] = []
 
 func feed(package: String, payload: Variant) -> void:
 	link.feed([[package, payload]])
@@ -113,6 +114,7 @@ func run() -> void:
 	check_give()
 	check_give_by_drop()
 	check_containers_and_feedback()
+	check_action_bar()
 	check_oil()
 	check_shop()
 	check_more_actions()
@@ -164,6 +166,7 @@ func build() -> void:
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.ui.features = features
 	contexts.commands._send_to_mume = func(text: String, _echo: bool) -> bool: return link.send_command(text)
+	contexts.commands.run_through(func(line: String) -> void: ran.append(line))
 	trade = TradeWindowsScript.new()
 	trade.use_state(TradeState.new())
 	trade.bind_contexts(contexts)
@@ -335,6 +338,48 @@ func check_give_by_drop() -> void:
 	check(window.amount_bar.visible and since(mark).is_empty(), "Shift asks how many first")
 	window.cancel_amount()
 	window.leave_give()
+
+func bar_labels() -> Array[String]:
+	var labels: Array[String] = []
+	for child: Node in inventory.window.action_bar.get_children():
+		if child is Button and child.visible and child != inventory.window.more_button:
+			labels.append((child as Button).text)
+	return labels
+
+func check_action_bar() -> void:
+	var window: Variant = inventory.window
+	state(5)
+	wear([])
+	carry([thing("a black parchment scroll of teleport"), thing("a leather waterskin of fresh water")])
+	inventory.open()
+	window.selected_source.clear()
+	window.refresh_action_bar()
+	check(not window.action_bar.visible and not window.custom_row.visible, "no item picked, no bar")
+	window.select_item(window.cell_for("inventory", 0))
+	check(window.action_bar.visible and window.custom_row.visible, "a picked item shows its bar and the custom command")
+	var scroll: Array[String] = bar_labels()
+	check("Read" in scroll or "Recite" in scroll, "a scroll offers Read or Recite: %s" % [scroll])
+	check(window.more_button.is_inside_tree() and window.more_button.get_parent() == window.action_bar, "More is the bar's last button")
+	window.select_item(window.cell_for("inventory", 1))
+	var skin: Array[String] = bar_labels()
+	check(("Drink" in skin or "Sip" in skin) and skin != scroll, "a waterskin offers its own verbs: %s vs %s" % [skin, scroll])
+	state(0)
+	window.select_item(window.cell_for("inventory", 0))
+	var mark: int = link.sent.size()
+	window.custom_field.text = "examine $item"
+	window.run_custom()
+	check(ran == ["examine 1.scroll"] or (ran.size() == 1 and ran[0].begins_with("examine ")), "$item is the picked item's name for the command: %s" % [ran])
+	check(window.custom_field.text.is_empty(), "the field empties after Run")
+	ran.clear()
+	window.selected_source.clear()
+	window.custom_field.text = "examine $item"
+	window.run_custom()
+	check(ran.is_empty() and since(mark).is_empty(), "no item picked: $item sends nothing")
+	window.selected_source.clear()
+	window.refresh_action_bar()
+	check(not window.action_bar.visible, "clearing the pick hides the bar")
+	inventory.operations.cancel()
+	state(0)
 
 func check_containers_and_feedback() -> void:
 	var window: Variant = inventory.window

@@ -1225,6 +1225,19 @@ func get_all(tab_id: String, keyword: String = "") -> bool:
 			return false
 	return perform(SubjectVerbs.get_all_from(into, word), {"role": "container", "tab": tab_id}, {"role": "inventory"})
 
+func run_custom(text: String, source: Dictionary) -> bool:
+	var line: String = text.strip_edges()
+	if line.is_empty() or ctx == null or not may_speak():
+		return false
+	if "$item" in line:
+		var selector: String = model.selector_of(source) if str(source.get("role", "")) != "ground" else command_for(source, {"role": "inventory"}, true).trim_prefix("get ")
+		if selector.is_empty():
+			window.say("Select an item first: $item names it.", HudStyle.ink(null, &"warning"))
+			return false
+		line = line.replace("$item", selector)
+	ctx.commands.run(line)
+	return true
+
 func cancel_operation() -> void:
 	operations.cancel()
 

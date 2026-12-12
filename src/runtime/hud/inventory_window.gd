@@ -131,6 +131,12 @@ var _menu_source: Dictionary = {}
 var _prefs := ConfigFile.new()
 var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var feedback := ItemFeedback.new()
+const BAR_SHOWN: int = 5
+var action_bar := HBoxContainer.new()
+var more_button := Button.new()
+var custom_row := HBoxContainer.new()
+var custom_field := LineEdit.new()
+var custom_run := Button.new()
 ## Shift+drag's question (FEAT.25 decision 30): how many of a stack, a number and Enter; Escape puts it away.
 var amount_bar := HBoxContainer.new()
 var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
@@ -212,6 +218,7 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
 		grows.resized.connect(_fit_doll.request)
+	build_action_bar(column)
 	column.add_child(feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
@@ -1297,6 +1304,7 @@ func select_item(cell: Control) -> void:
 	actions_button.disabled = false
 	for cell_view: Control in equipment_cells + storage.pool + ground_browser.pool:
 		cell_view.queue_redraw()
+	refresh_action_bar()
 	if cell.role == "ground" and controller != null and controller.has_method("pickup_hint"):
 		say(str(controller.call("pickup_hint", selected_source)))
 	else:
@@ -1309,6 +1317,10 @@ func context_for(cell: Control) -> void:
 	show_actions_menu()
 
 func show_actions_menu() -> void:
+	collect_actions()
+	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+func collect_actions() -> void:
 	_menu_source = selected_source.duplicate(true)
 	quick_actions.clear()
 	context_menu.clear()
@@ -1347,7 +1359,69 @@ func show_actions_menu() -> void:
 	# Live giving is not implemented; do not offer an empty destination chooser.
 	if controller != null and controller.has_method("demo_drop"):
 		context_menu.add_item("Give to…", 2)
-	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+func build_action_bar(column: VBoxContainer) -> void:
+	action_bar.name = "ActionBar"
+	action_bar.add_theme_constant_override("separation", 8)
+	action_bar.visible = false
+	column.add_child(action_bar)
+	custom_row.name = "CustomCommand"
+	custom_row.visible = false
+	custom_field.placeholder_text = "Custom cmd: $item, $target"
+	custom_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_field.text_submitted.connect(func(_text: String) -> void: run_custom())
+	custom_row.add_child(custom_field)
+	HudStyle.soft_button(custom_run, "Run")
+	HudStyle.keep_keys_away(custom_run)
+	custom_run.pressed.connect(run_custom)
+	custom_row.add_child(custom_run)
+	column.add_child(custom_row)
+	HudStyle.soft_button(more_button, "More ▾")
+	HudStyle.keep_keys_away(more_button)
+	more_button.pressed.connect(show_actions_menu)
+
+func refresh_action_bar() -> void:
+	for child: Node in action_bar.get_children():
+		action_bar.remove_child(child)
+		if child != more_button:
+			child.queue_free()
+	var chosen: bool = not selected_source.is_empty() and not give_mode()
+	action_bar.visible = chosen
+	custom_row.visible = chosen and controller != null and controller.has_method("run_custom")
+	if not chosen:
+		return
+	collect_actions()
+	var ranked: Array[Dictionary] = []
+	for at: int in range(context_menu.item_count):
+		var id: int = context_menu.get_item_id(at)
+		if id >= 100 and not context_menu.is_item_disabled(at):
+			ranked.append({"id": id, "text": context_menu.get_item_text(at), "rank": action_rank(quick_actions[id - 100])})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["rank"] < b["rank"] or (a["rank"] == b["rank"] and a["id"] < b["id"]))
+	for entry: Dictionary in ranked.slice(0, BAR_SHOWN):
+		var button := Button.new()
+		HudStyle.soft_button(button, str(entry["text"]))
+		HudStyle.keep_keys_away(button)
+		button.pressed.connect(run_quick_action.bind(int(entry["id"]) - 100))
+		action_bar.add_child(button)
+	action_bar.add_child(more_button)
+	more_button.visible = true
+
+func action_rank(action: Dictionary) -> int:
+	if action.has("shop"):
+		return 0
+	if action.has("verb"):
+		return 4 if action["verb"] == "consider" else 1
+	if action.has("room_container") or action.has("grip"):
+		return 1
+	if action.get("use", false):
+		return 3
+	return 2
+
+func run_custom() -> void:
+	if controller == null or not controller.has_method("run_custom") or custom_field.text.strip_edges().is_empty():
+		return
+	if bool(controller.call("run_custom", custom_field.text, selected_source.duplicate(true))):
+		custom_field.text = ""
 
 ## A corpse or a container lying on the ground: Look in opens its tab here, Get all takes everything out (FIX.819; the
 ## room menu's Look in and Get everything, SubjectVerbs.container()).
