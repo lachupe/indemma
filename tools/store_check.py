@@ -30,9 +30,9 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              it records it, 3 when data/world is not one world, 4 when it is one
                                              unpublished world no passed release verify stamped (FIX.686); 3 and 4:
                                              nothing may be published
-    tools/store.sh verified [FOLDER]         FIX.686 (bake/release.sh after step 10 passes): stamp the folder's world
-                                             (default data/world) as verified: verified.json names its manifest.json,
-                                             its world.json and the verifier's code key
+    tools/store.sh verified [FOLDER] [--out DIR]  FIX.686 (release step 10 once its checks pass): stamp the folder's
+                                             world (default data/world) as verified: verified.json (in DIR, else FOLDER)
+                                             names its manifest.json, its world.json and the verifier's code key
     tools/store.sh record                    only rewrite data/store.json from the store checkout's HEAD (and each pack
                                              where the store holds this checkout's version as its current one)
     tools/store.sh restore [NAME]            the sets a pull kept (none named), or put set NAME's files back
@@ -1727,7 +1727,7 @@ def world_ready(root=ROOT):
             f'({", ".join(off[:4])}): tools/store.sh pull')
 
 
-# FIX.686: bake/release.sh writes it when step 10 (verify) passes. The manifest is written at step 9, before verify; only this
+# FIX.686: release step 10 (bake/tools/verify.py --out) writes it when its checks pass. The manifest is written at step 9, before verify; only this
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
 # not an output the manifest names) and the verifier's code, by the bake's own code key (bake/shared/manifest.py code_key()).
 VERIFIED = 'verified.json'
@@ -1749,11 +1749,12 @@ def verified_stamp(folder, root):
             'verifier_key': verifier_key(root)}
 
 
-def mark_verified(folder, root=ROOT):
-    """Stamp FOLDER's world as verified (bake/release.sh, after step 10 passed): VERIFIED (verified_stamp())."""
+def mark_verified(folder, root=ROOT, into=None):
+    """Stamp FOLDER's world as verified (release step 10, bake/tools/verify.py --out, once every check held): VERIFIED (verified_stamp()),
+    in FOLDER or in the folder `into` (the step's out/; the place step puts it beside the world)."""
     if not os.path.isfile(os.path.join(folder, 'manifest.json')):
         raise Stop(f'{folder} has no manifest.json to stamp as verified')
-    with open(os.path.join(folder, VERIFIED), 'w') as out:
+    with open(os.path.join(into or folder, VERIFIED), 'w') as out:
         json.dump(dict(verified_stamp(folder, root), verified=datetime.datetime.now().isoformat(timespec='seconds')), out)
         out.write('\n')
 
@@ -1868,6 +1869,7 @@ def main(argv=None):
         ap.add_argument('name', nargs='?', default='')
     elif command == 'verified':
         ap.add_argument('folder', nargs='?', default=os.path.join(ROOT, 'data/world'))
+        ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
     elif command not in ('gitignore', 'record', 'world-ready', 'world-pending'):
         print(__doc__.split('\n\n')[1], file=sys.stderr); return 2
     a = ap.parse_args(argv)
@@ -1890,7 +1892,7 @@ def main(argv=None):
                 code, line = world_pending()
                 print(line)
                 return code
-            if command == 'verified': mark_verified(a.folder); return 0
+            if command == 'verified': mark_verified(a.folder, into=a.out); return 0
             if command == 'restore':
                 if not a.name:
                     for k in kept_sets(): print(f'{k["name"]}  {len(k["files"])} files  {k.get("made", "")}')

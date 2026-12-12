@@ -192,7 +192,7 @@ which check reads it.
 ## Stage snapshots
 
 `bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
-`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: a release keeps its runs in its own scratch folder and removes them with it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
+`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: release step 5 keeps its run in `5/out/runs/`, step 7 starts from it through its in/, and the release removes them with its folder), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
 `height.npz` and `ctx.pkl` (the `BakeContext`, a plain pickle: a local function in it is refused); the `fine_field` snapshot keeps the
 surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
@@ -347,7 +347,9 @@ push); `--no-found` and `--no-push` leave steps out.
    (`bake/layout/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
    bake.layout.transform_layout export --out=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout/layout_rows.py`, native values, binary only, no JSON beside
    it) whose ground records the game reads a room at a time (`MapLayout.ground_record()`),
-   and the manifest again (`--manifest-only`) names the files. Each of the two can be run alone again by that command. found.json holds
+   and step 9 (`python3 -m bake.bake_inputs release 9/in --out=9/out`) writes the release's manifest and the game's twins of its JSON files
+   into its own out/ (its inputs the world bake's manifest's). Step 10 verifies 10/in and stamps it into 10/out/verified.json; step 11
+   places 11/in (every release file linked from its last writer) into data/world. Each can be run alone again by that command. found.json holds
    nothing of the land: there is no found refresh after the bake.
 7. `tools/store.sh push` stores the new world pack (`packs/world-<id8>`) and the grid, and rewrites `data/store.json`;
    commit it with the files `python3 -m bake.bake_inputs commits` names (`world.json`, `massifs.json`, `steps.json`, `manifest.json`, ...).

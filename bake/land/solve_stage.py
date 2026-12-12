@@ -107,10 +107,10 @@ def solve_stage(ctx, region=None):
     reading_options = readings_settings(heights, overrides)
     readings = None
     if args.readings != "off":
-        if args.readings is not None and reading_options["mode"] == "off" and "mode" not in overrides:
+        if reading_options["mode"] == "off" and "mode" not in overrides:
             reading_options["mode"] = "soft"
         if reading_options["mode"] != "off":
-            path = args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json")
+            path = args.readings
             readings = gem_nodes.rekey_facts(load_reading_facts(rooms, args.map, path, args.facts_hand, reading_options), stand_in)
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],

@@ -61,14 +61,20 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=into(tag, "settle_input.json"), census=into(tag, "census_storyoff.json"),
                               edges=into(tag, "edges.json.gz"), readings=into(tag, "reading_facts.json"), people=into(tag, "people.json"),
-                              front_stairs=into(tag, "front_stairs.json"), rooms=into(tag, "rooms.json.gz"), **more)
+                              front_stairs=into(tag, "front_stairs.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
+        self.assertEqual(self.steps[5][:2], ["env", "MUME_BAKE_RUNS=" + out_of("5", "runs")])
         two = self.recipe_of("7", "release-world", out_of("7"), ledges=into("7", "ledges.json"), snapshot_run=into("7", "runs") + "/<stage 1's run>",
                              ways=into("7", "ways.json.gz"), edge_land=into("7", "edges_land.json.gz"), shell_rooms=into("7", "shell_rooms.json"))
         self.assertEqual(after(self.steps[7], "python3"), two)
-        self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + out_of("7", "runs")])
+        self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
+
+    def test_the_manifest_the_verify_and_the_place_read_their_in(self):
+        self.assertEqual(self.steps[9], ["python3", "-m", "bake.bake_inputs", "release", into("9"), "--out=" + out_of("9")])
+        self.assertEqual(self.steps[10], ["python3", "-m", "bake.tools.verify", into("10"), "--layout-exported", "--out=" + out_of("10")])
+        self.assertEqual(self.steps[11][:4], ["python3", "-m", "bake.place", into("11")])
 
     def test_no_step_before_the_place_names_data_world(self):
         world = os.path.realpath(os.path.join(ROOT, "data", "world"))
@@ -131,13 +137,11 @@ class ReleaseDryRun(unittest.TestCase):
 
 STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f", "8t", "9", "10", "11", "12")
 STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6c": "bake.cave_shell.shell_members", "8r": "bake.ways.way_records", "8": "bake.layout.transform_layout",
-                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
+                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.step", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
-    if "--machine" in sys.argv:
+    if "--machine" in sys.argv or "commits" in sys.argv:
         sys.exit(0)
-    if name == "7" and "--manifest-only" in sys.argv:
-        name = "9"
     with open(os.environ["STUB_TRACE"], "a") as handle:
         handle.write(name + "\\n")
     sys.exit(1 if name == os.environ.get("STUB_FAIL") else 0)
@@ -210,7 +214,7 @@ class StubRelease(unittest.TestCase):
         })
         for tag in STUB_TAGS:
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
-            if tag not in ("9", "12", "1", "1s", "8x"):
+            if tag not in ("12", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
         for name, text in files.items():
             path = os.path.join(self.project, name)
@@ -386,13 +390,14 @@ class OneCleanupPath(unittest.TestCase):
 
 
 class Tiers(unittest.TestCase):
-    paths = dict(arda="/a", settle="/s", census="/c", readings="/r", workers=8, dump="/d/inputs.pkl")
+    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r")
+    paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run")
+        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run", **self.steps)
         self.assertIn("--ledges", two)
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c")
+        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", **self.steps)
         self.assertNotIn("--ledges", one)
 
     def test_baseline_tiers_keep_their_flags(self):
@@ -405,9 +410,17 @@ class Tiers(unittest.TestCase):
         self.assertNotIn("--ledges", full)   # written down: the baseline's reference is one stage (docs/current/bake-pipeline.md)
 
     def test_quick_reads_the_readings_it_is_given(self):
-        quick = recipe.command("quick", MAP, "/o", arda="/a", settle="/s", census="/c", readings="/r")
+        quick = recipe.command("quick", MAP, "/o", arda="/a", settle="/s", census="/c", **self.steps)
         self.assertEqual(quick[quick.index("--readings") + 1], "/r")
         self.assertEqual(quick[quick.index("--surface") + 1], "quick")
+
+    def test_every_tier_takes_the_steps_files_and_has_no_default(self):
+        for tier in recipe.TIERS:
+            argv = recipe.command(tier, MAP, "/o", **self.paths)
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings")], ["/e", "/p", "/f", "/r"])
+            for left in self.steps:
+                with self.assertRaises(ValueError, msg=(tier, left)):
+                    recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))
 
     def test_an_unknown_tier_is_refused(self):
         with self.assertRaises(ValueError):

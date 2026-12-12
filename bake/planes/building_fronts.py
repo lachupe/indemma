@@ -1106,14 +1106,15 @@ def mark_on_water(fronts, texts=None):
             f["on_water"] = True
 
 
-def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
+def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say=print):
     """The land stage's pass (bake/planes/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
     laid land, the other portals' door thresholds (`doors`, bake/edges/door_sites.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
     checked_mask(): no pad raises land over a room's water along its open side or over the sea's apron past the rooms' ground), written into the
-    SEATS file. Returns the rows."""
+    SEATS file. `people`: {MMapper id: people} of the people step's file (bake/inputs/folk.py ids_of()). Returns the rows."""
+    if people is None:
+        raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
     from bake.planes import entrance_fronts
-    people = folk.ids_of(world.load(folk.PEOPLE_FILE))
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")  # noqa: E731
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}

@@ -68,7 +68,8 @@ def main(argv=None):
     try:
         world = os.path.join(scratch, "world")
         shutil.copytree(world_src[0], world)
-        rep = planes_faces_stage.run(world, args.inputs, map_path, cells, cells[1] - cells[0] + 1, readings=readings)
+        rep = planes_faces_stage.run(world, args.inputs, map_path, cells, cells[1] - cells[0] + 1, readings=readings,
+                                     people=argv0[argv0.index("--people") + 1], front_stairs=argv0[argv0.index("--front-stairs") + 1])
         print("planes_tile_replay: tiles %s, failed %s; arrays in %s" % (len(rep.get("tiles", [])), rep.get("failed"), args.dump))
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
