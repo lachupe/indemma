@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1096"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ The question: 111837's west side is already drawn as rock and its words' log pil
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > I think this may be closed
+
+## Closed 2026-12-11 (mapedit close pass)
+
+The user's answer of 2026-12-08 above: 'I think this may be closed'. Closed on the user's word.
