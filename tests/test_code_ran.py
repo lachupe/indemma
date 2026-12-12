@@ -357,6 +357,41 @@ class Record(Fixture):
         self.assertEqual(self.names(record), ["uses.py"])
         self.assertIn(self.pkg + "/tables.py", held)
 
+    def test_a_class_read_only_for_its_values_holds_its_module(self):
+        write(self.path("kinds"), "import dataclasses\n\n\n@dataclasses.dataclass\nclass Limits:\n    top: int = 5\n")
+        write(self.path("reads"), "from . import kinds\n\n\ndef top():\n    return kinds.Limits().top\n")
+        reads = __import__(self.pkg + ".reads", fromlist=["top"])
+        with self.step():
+            reads.top()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/kinds.py", held)
+        self.rewrite("kinds", "top: int = 5", "top: int = 6")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_value_a_module_re_exports_holds_the_module_that_made_it(self):
+        write(self.path("relay"), "from .tables import TABLE\n")
+        write(self.path("reader"), "from . import relay\n\n\ndef rate():\n    return relay.TABLE['up']\n")
+        reader = __import__(self.pkg + ".reader", fromlist=["rate"])
+        with self.step():
+            reader.rate()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+        self.rewrite("tables", "2.0", "3.0")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_function_a_module_level_makers_call_runs_at_import_holds_what_it_calls(self):
+        write(self.path("fourth"), "def deep():\n    return {'up': 1}\n")
+        write(self.path("third"), "from . import fourth\n\n\ndef inner():\n    return fourth.deep()\n\n\ndef make():\n    return inner()\n")
+        write(self.path("user"), "from . import third\n\nBUILT = third.make()\n")
+        write(self.path("consumer"), "from . import user\n\n\ndef rate():\n    return user.BUILT['up']\n")
+        consumer = __import__(self.pkg + ".consumer", fromlist=["rate"])
+        with self.step():
+            consumer.rate()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/fourth.py", held)
+        self.rewrite("fourth", "'up': 1", "'up': 2")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_close_kept_from_before_an_import_sees_the_new_module(self):
         write(self.path("lazy"), "def rate():\n    from . import later\n    return later.TABLE['up']\n")
         write(self.path("later"), "TABLE = {'up': 1.0}\n")
