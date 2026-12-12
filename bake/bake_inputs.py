@@ -50,9 +50,7 @@ INPUTS = {
     "data/folk_sizes.json": "read",                        # bake/inputs/folk.py: the people rows (the people step, before Godot) and their sizes
     "data/overlays/regions.json": "read",                  # bake/inputs/regions.py; bake/inputs/folk.py's people step (a room's area's and region's people), before Godot
     "data/world/pandora_areas.json": "solve",
-    "data/world/pandora_match.json": "solve",
-    "data/world/terrain_facts.json": "solve",
-    "data/world/relief.json": "solve",                     # bake/land/knowledge.py (an area's relief reading)
+    "data/world/relief.json": "solve",
     "data/world/readings/": "read",                        # land_compile (the bake's start), the side kinds' readings, and the reading facts
                                                            # step (bake/facts/transform_facts.py) before the bake -> reading_facts.json (arg:readings)
     "data/overlays/*.json": "planes",                      # the side kinds' hand sides: every overlay's rooms' `boundaries` but

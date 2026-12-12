@@ -25,6 +25,8 @@ FOLDERS = ("data/overlays", "data/sides")
 PROSE_PATHS = {
     "data/overlays/heights_hand.json": "BAKE.16 (a comment names data/world/heights.json)",
     "data/overlays/layout_hand.json": "BAKE.16 (a comment names data/world/height.bin)",
+    "data/overlays/drafts/misty-block-outdoor-grown.json": "a draft's comment names data/world/pandora_match.json, release step 1m's since 12-12",
+    "data/overlays/drafts/misty-block-outdoor-today-hand.json": "a draft's comment names data/world/pandora_match.json, release step 1m's since 12-12",
 }
 # file -> (the ticket that removes it, a probe that is true while it is still derived from the shipped land)
 def _source(rel):

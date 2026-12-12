@@ -172,7 +172,6 @@ KNOWN_MAP_HASH_CODE = {
     "tools/map_report.gd",
     "tools/migrate_tasks.py",
     "tools/pandora_place.py",
-    "tools/preflight.py",
     "tools/relief_reading_sides.py",
     "tools/room_mobs.gd",
     "tools/room_scout.py",
@@ -186,9 +185,7 @@ KNOWN_MAP_HASH_DATA = {
     "data/overlays/props.json.gz",
     "data/overlays/readings_light.json",
     "data/overlays/readings_materials.json",
-    "data/world/pandora_match.json",
     "data/world/relief.json",
-    "data/world/terrain_facts.json",
     "data/world/world.json",
 }
 NOT_A_STAMP = ("data/store.json",)

@@ -90,9 +90,10 @@ class BakeLineage(unittest.TestCase):
         with mock.patch.object(keys, "LINEAGE_FILE", self.root / keys.LINEAGE_PATH), \
                 mock.patch.object(world_bake.land_compile, "compile_into", side_effect=AssertionError("started the bake")), \
                 mock.patch.object(world_bake, "write_twins", side_effect=AssertionError("wrote bake outputs")):
-            for mode in ([], ["--from-stage=planes"], ["--manifest-only"]):
+            for mode in ([], ["--from-stage=planes"]):
                 with self.subTest(mode=mode), self.assertRaisesRegex(SystemExit, "the map is of another lineage"):
-                    world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *mode])
+                    given = [f"--{name}={self.root / 'none'}" for name in ("edges", "people", "front-stairs", "pandora-match", "facts", "relief", "readings")]
+                    world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *given, *mode])
 
 
 class Tier(unittest.TestCase):
@@ -140,7 +141,7 @@ class MapBound(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
-        for rel in [rel for rel, _, _ in preflight.STAMPED] + [preflight.RELIEF, "data/world/bake.json"] + [rel for rel, _ in preflight.KEYED]:
+        for rel in [preflight.RELIEF, "data/world/bake.json"] + [rel for rel, _ in preflight.KEYED]:
             os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), os.path.join(self.root, rel))
         self.tier = [module for _, module in preflight.COVERED]
@@ -156,9 +157,9 @@ class MapBound(unittest.TestCase):
     def problems(self):
         return {rel: text for rel, text in preflight.map_bound(MAP, self.root, self.tier)}
 
-    def test_a_file_stamped_with_another_map_is_named(self):
-        self.edit("data/world/pandora_match.json", lambda d: d["map"].update(sha1="0" * 40))
-        self.assertIn("data/world/pandora_match.json", self.problems())
+    def test_a_relief_reading_stamped_with_another_map_is_not_named(self):
+        self.edit(preflight.RELIEF, lambda d: d["inputs"]["map"].update(sha1="0" * 40))
+        self.assertNotIn(preflight.RELIEF, self.problems())
 
     def test_a_room_key_of_no_room_is_named(self):
         self.edit("data/door_reads.json", lambda d: d["rooms"].update({"fp:000000000000": {"east": ["door", "", ""]}}))

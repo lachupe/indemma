@@ -94,6 +94,38 @@ class Declared(unittest.TestCase):
         self.assertEqual(problems, [])
 
 
+class MapStamps(unittest.TestCase):
+    """The knowledge layer's map-bound files (the Pandora match, the terrain facts, the relief reading's stamp) are steps of the bake made from
+    this commit's sources; the steps that read them take them from their in/, and none is committed or read from data/world."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.commands = dry_run()
+
+    def test_each_is_a_step_before_every_step_that_reads_it(self):
+        steps = step_folders.order()
+        for tag, name in recipe.MAP_STAMPS:
+            self.assertIn(name, step_folders.file_writes(tag))
+            self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+            for reader in ("5", "7"):
+                self.assertEqual(step_folders.links(reader).get(name), tag, (reader, name))
+                self.assertLess(steps.index(tag), steps.index(reader))
+
+    def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
+        flags = {"pandora_match.json": "--pandora-match", "terrain_facts.json": "--facts", "relief.json": "--relief"}
+        for reader in ("5", "7"):
+            words = self.commands[reader][0]
+            for name, flag in flags.items():
+                self.assertEqual(words[words.index(flag) + 1], "%s/%s/in/%s" % (WORK, reader, name), (reader, flag))
+        for reader in ("1t", "1r"):
+            self.assertIn("--match=%s/%s/in/pandora_match.json" % (WORK, reader), self.commands[reader][0])
+
+    def test_no_release_output_is_committed(self):
+        tracked = set(subprocess.run(["git", "ls-files", "data/world"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
+        committed = sorted(name for name, (kept, _runtime) in manifest.OUTPUTS.items() if kept != "git" and "data/world/" + name in tracked)
+        self.assertEqual(committed, [], "a release output kept in the store's pack or the bake's folder is in git")
+
+
 class Runner(unittest.TestCase):
     """A made-up recipe of three steps with shell commands, in a work folder of its own and a piece store of its own."""
 
@@ -220,6 +252,25 @@ class Runner(unittest.TestCase):
         self.assertEqual(step_folders.forget(self.work, "b"), ["b", "c"])
         self.run_all()
         self.assertEqual(self.ran(), ["b", "c"])
+
+    def test_a_changed_source_runs_the_step_and_the_same_output_leaves_the_later_steps_done(self):
+        seed = os.path.join(self.tmp, "map")
+        os.makedirs(seed)
+        with open(os.path.join(seed, "map.txt"), "w") as handle:
+            handle.write("room 1\n")
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=("map",))
+        standard = "echo a >> %s; echo one > %s/a/out/one.txt" % (self.counter, self.work)
+        first = {"a": ["bash", "-c", standard, "--map=" + seed]}
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.ran()
+        self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
+        with open(os.path.join(seed, "map.txt"), "a") as handle:
+            handle.write("room 2\n")
+        self.assertIn("a source it reads changed: map", step_folders.why_not(self.work, "a", first["a"]))
+        for tag in self.steps:
+            self.assertEqual(step_folders.run(tag, self.work, first.get(tag) or self.command(tag)), 0)
+        self.assertEqual(self.ran(), ["a"])
 
     def test_a_changed_code_sum_runs_the_step_and_every_step_reading_what_changed(self):
         self.run_all()

@@ -251,7 +251,7 @@ store (`tools/store.sh pull`). Every step is a command:
 2. **Room reading.** One room or a list: `room_reading.py prepare --map=MAP --keys=mume:ID,... --out=b.json`. An area:
    `prepare --map=MAP --area=AREA --all --out-dir=DIR --skip-done=data/world/readings`, then
    `room_reading.py runner-args DIR` and the Workflow runner `tools/room_reading_workflow.js` with those args.
-   For a block, `room_reading.py keys --block=NAME --only=outdoor --out=FILE` and `--keys-file=FILE`.
+   For a block, `room_reading.py keys --block=NAME --match=data/world/pandora_match.json --only=outdoor --out=FILE` and `--keys-file=FILE`.
 3. **Check and store.** `room_reading.py check --map=MAP DIR/out [--failed=again.txt]`, then
    `store --map=MAP --out-dir=data/world/readings DIR/out`.
 4. **Sides.** `prepare --map=MAP --sides --area=all --keys-file=FILE --out-dir=DIR --skip-done=data/world/readings/sides`, run, check, store.

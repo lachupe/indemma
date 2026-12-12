@@ -11,7 +11,8 @@ prepare() empties the step's folder and links its in/; check() fails, naming the
 its folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare
 (the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
 folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
-its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read. A step done is not run
+its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, the sources it declares
+(Code.sources: the map, the Pandora map, files and folders under the project) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
 write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
 
@@ -127,6 +128,34 @@ def step_sums(tag, python=True):
         full = os.path.join(manifest.PROJECT, rel)
         sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
     return sums
+
+
+def _source_paths(tag, argv):
+    """{label: path} of step `tag`'s declared sources (recipe Code.sources): "map" the --map of its command, "pandora" the store's Pandora
+    map, else a path under the project."""
+    out = {}
+    for source in _code(tag).sources:
+        if source == "map":
+            given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
+            out[source] = given[-1] if given else paths.map_path()
+        elif source == "pandora":
+            out[source] = paths.pandora()
+        else:
+            out[source] = os.path.join(manifest.PROJECT, source)
+    return out
+
+
+def source_sums(tag, argv):
+    """{label: sha256} of step `tag`'s declared sources as they are now ("missing" for one that is not there)."""
+    out = {}
+    for label, path in sorted(_source_paths(tag, argv).items()):
+        if os.path.isdir(path):
+            out[label] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
+        elif os.path.isfile(path):
+            out[label] = file_sha(path)
+        else:
+            out[label] = "missing"
+    return out
 
 
 def _tree_sums(root):
@@ -280,7 +309,8 @@ def prepare(work, tag, argv=(), from_run=None):
     listing.update(_store_listing(store_file, skip=store_skip))
     for path in watched:
         listing.update(_listing(path))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched, "store": [store_file, store_skip]}
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched, "store": [store_file, store_skip],
+              "sources": source_sums(tag, argv)}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -332,7 +362,7 @@ def check(work, tag, record=None):
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
     done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
-            "out": _tree_sums(out)}
+            "sources": before["sources"], "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
@@ -374,6 +404,9 @@ def why_not(work, tag, argv=None):
     now = _inputs(work, tag)
     if held["inputs"] != now:
         return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
+    sources = source_sums(tag, held["argv"])
+    if held.get("sources", {}) != sources:
+        return "a source it reads changed: %s" % ", ".join(sorted(k for k in sources if sources[k] != held.get("sources", {}).get(k)))
     seqs = _seqs(sorted(held["kinds"]))
     if held["kinds"] != seqs:
         return "piece kinds it read changed: %s" % ", ".join(sorted(k for k in seqs if seqs[k] != held["kinds"][k])[:4])

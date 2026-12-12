@@ -925,26 +925,29 @@ class Restamp(unittest.TestCase):
                        "rooms": {key: {"height": 1.0} for key in rooms}, "ring": [{"room": key, "height": 2.0} for key in ring]}, handle)
         return path
 
-    def test_a_reading_of_this_maps_rooms_takes_the_digest_and_keeps_its_content(self):
+    def test_a_reading_of_this_maps_rooms_is_written_out_with_the_digest_and_its_content(self):
         import json
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1", "mume:2"], ["mm:3"])
-            self.assertIsNone(rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, []))
+            out = os.path.join(folder, "out.json")
             with open(path, encoding="utf-8") as handle:
+                before = handle.read()
+            self.assertIsNone(rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}))
+            with open(out, encoding="utf-8") as handle:
                 data = json.load(handle)
             self.assertEqual(data["inputs"]["map"], {"file": "map", "sha1": "f" * 40})
             self.assertEqual(sorted(data["rooms"]), ["mm:1", "mume:2"])
             self.assertEqual(data["ring"], [{"room": "mm:3", "height": 2.0}])
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), before)
 
-    def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_left(self):
+    def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_not_written(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1"], ["mm:9"])
-            with open(path, encoding="utf-8") as handle:
-                before = handle.read()
-            self.assertIn("names rooms this map has not", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1}, []))
-            self.assertIn("relief_with", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, ["b"]))
-            self.assertIn("not of b", rr.restamp(path, "b", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, []))
-            with open(path, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), before)
+            out = os.path.join(folder, "out.json")
+            self.assertIn("names rooms this map has not", rr.restamp(path, out, {}, "map", "f" * 40, {"mm:1": 1}))
+            recipe = {"facts": {"areas": {"a": {"relief_with": ["b"]}}}}
+            self.assertIn("relief_with", rr.restamp(path, out, recipe, "map", "f" * 40, {"mm:1": 1, "mm:9": 9}))
+            self.assertFalse(os.path.exists(out))

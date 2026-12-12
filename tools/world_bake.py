@@ -257,10 +257,10 @@ def argument_parser():
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
-    parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
-    parser.add_argument("--facts", default=os.path.join(PROJECT, "data", "world", "terrain_facts.json"))
+    parser.add_argument("--pandora-match", required=True, help="the Pandora match of this map (release step 1m)")
+    parser.add_argument("--facts", required=True, help="the terrain facts of this map (release step 1t)")
     parser.add_argument("--facts-hand", default=hand_layer_files.path_of("facts"))
-    parser.add_argument("--relief", default=None, help="the relief reading an area with \"prior\": \"relief\" takes its rooms' heights from (default: the area's relief_file, data/world/relief.json)")
+    parser.add_argument("--relief", required=True, help="the relief reading an area with \"prior\": \"relief\" takes its rooms' heights from, stamped with this map (release step 1r)")
     parser.add_argument("--set", action="append", default=[], metavar="AREA.KEY=VALUE",
                         help="a setting of the knowledge layer for one area, for this run only (as bake.json's facts.areas.<area>.<key>): --set misty-block.prior=relief")
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")

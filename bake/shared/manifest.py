@@ -300,6 +300,8 @@ OUTPUTS = {
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
     "manifest.json": ("git", False),
+    "pandora_match.json": ("world", False),
+    "terrain_facts.json": ("world", False),
 }
 from bake.shared import godot_variant  # noqa: E402
 

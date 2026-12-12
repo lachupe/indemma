@@ -61,7 +61,8 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=into(tag, "settle_input.json"), census=into(tag, "census_storyoff.json"),
                               edges=into(tag, "edges.json.gz"), readings=into(tag, "reading_facts.json"), people=into(tag, "people.json"),
-                              front_stairs=into(tag, "front_stairs.json"), **more)
+                              front_stairs=into(tag, "front_stairs.json"), pandora_match=into(tag, "pandora_match.json"),
+                              facts=into(tag, "terrain_facts.json"), relief=into(tag, "relief.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
@@ -122,7 +123,8 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_every_step_runs_under_its_tag_in_the_tables_order(self):
         self.assertEqual(self.tags, [tag for tag in recipe.RELEASE_STEPS if tag not in ("1", "1s", "12")])
-        self.assertEqual([tag for tag, _, _ in recipe.inputs(MAP, WORK)], [tag for tag in recipe.RELEASE_STEPS if tag in self.tags[:6]])
+        made = [tag for tag, _, _ in recipe.stamps(MAP, WORK) + recipe.inputs(MAP, WORK)]
+        self.assertEqual(made, [tag for tag in recipe.RELEASE_STEPS if tag in self.tags[:len(made)]])
 
     def test_every_steps_code_is_there(self):
         from bake.shared import manifest
@@ -157,6 +159,7 @@ class Code(NamedTuple):
     always: str = ""
     reads: tuple = ()
     writes: tuple = ()
+    sources: tuple = ()
 MODULES = %r
 OUTSIDE = ("1", "1s", "11", "12")
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
@@ -390,7 +393,7 @@ class OneCleanupPath(unittest.TestCase):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r")
+    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r", pandora_match="/m", facts="/t", relief="/l")
     paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
@@ -417,7 +420,8 @@ class Tiers(unittest.TestCase):
     def test_every_tier_takes_the_steps_files_and_has_no_default(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings")], ["/e", "/p", "/f", "/r"])
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings", "--pandora-match", "--facts", "--relief")],
+                             ["/e", "/p", "/f", "/r", "/m", "/t", "/l"])
             for left in self.steps:
                 with self.assertRaises(ValueError, msg=(tier, left)):
                     recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))

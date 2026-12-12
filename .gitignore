@@ -89,6 +89,7 @@ data/mapedit_requests/
 /data/world/paint.bin
 /data/world/paint_classes.bin
 /data/world/paint_ways.bin
+/data/world/pandora_match.json
 /data/world/people.var
 /data/world/planes_faces.json
 /data/world/play_zones.var
@@ -110,6 +111,7 @@ data/mapedit_requests/
 /data/world/surface.json
 /data/world/surface.var
 /data/world/surface_mask.bin
+/data/world/terrain_facts.json
 /data/world/unstacked_ups.json
 /data/world/water.bin
 /data/world/water.json

@@ -215,7 +215,7 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | Layout census | `tools/found.gd bake-input --census=FILE` (story off, the same start), as `--census` | heights.json `parity` |
 | Ledge courses | `bake/steps/ledge_input.gd`, as `--ledges` (optional) | `surface_bake.notch_ledges()` |
 | Reading facts | `data/world/reading_facts.json` from `bake/facts/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
-| Knowledge layer | `data/world/{pandora_areas,pandora_match,terrain_facts,terrain_facts_hand,relief}.json`; `bake.json` `facts.areas` | `load_layer()`. Pandora's two files give only the areas' room masks (where the hand's `terrain_facts_hand` lines attach) and no height; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
+| Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (`pandora_match.json`), 1t (`terrain_facts.json`) and 1r (the stamped `relief.json`); `bake.json` `facts.areas` | `load_layer()`. Pandora's two files give only the areas' room masks (where the hand's `terrain_facts_hand` lines attach) and no height; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
 | Hand statements | `data/overlays/heights_hand.json` (`--statements`) | `story_begin()`, `pf.HOLD` |
 | Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py` |
 | Feature catalogue | `data/world/features.json.gz` | `land_features.py` |
@@ -370,7 +370,12 @@ step's folder or a release output under `data/world`. Steps 1, 1s, 11 and 12 are
 the release (11 copies from its `in/`, the one copy) or push. Nothing under `data/world` is written while the bake runs; after the
 verify, `bake/place.py` copies the release's files into a `.next` folder inside `data/world` (emptied first) and renames them in one by
 one, `manifest.json` and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
-`tools/store_check.py world-pending` refuses. A run that ends well removes its scratch folder; a failed one is kept for its resume
+`tools/store_check.py world-pending` refuses. No derived file is made outside a step (the user, 12-12: "You have a slice in time ... you
+check it out and build baked world out of it"): the knowledge layer's map-bound files are steps 1m (the Pandora match), 1t (the terrain
+facts, their Godot on the step's own `in/`, so of this commit and not of the last release) and 1r (the relief reading, a committed reading,
+stamped with this map), each declaring its sources (`Code.sources`: the map, the Pandora map, files under the project; their bytes are part
+of `done.json`, so a map edit runs them again); steps 5 and 7 read the three from their `in/`. The match and the facts ship in the store's
+world pack and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
 and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 

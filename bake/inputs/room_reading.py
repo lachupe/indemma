@@ -57,7 +57,7 @@ Usage:
   python3 tools/room_reading.py store --map=... --out-dir=data/world/readings DIR/out
   python3 tools/room_reading.py stale --map=... data/world/readings/
   python3 tools/room_reading.py runner-args DIR [--areas=bree,shire] [--kinds=o] [--limit=40] [--width=2] [--model-id=...]
-  python3 tools/room_reading.py keys --map=... --block=misty-block --only=outdoor [--skip-done=data/world/readings] --out=FILE
+  python3 tools/room_reading.py keys --map=... --block=misty-block --match=data/world/pandora_match.json --only=outdoor [--skip-done=data/world/readings] --out=FILE
   python3 tools/room_reading.py prepare --map=... --sides [--area=all] [--keys-file=FILE] --out-dir=DIR [--batch-sides=80]
           [--skip-done=data/world/readings/sides]        then runner-args, check and store as for any run folder
 
@@ -120,7 +120,6 @@ SINCE = 'rr-4'
 # The sides supplement (docs/current/map-knowledge.md, "Room readings"): a prompt, a record and a store of its own.
 SIDES_PROMPT = os.path.join(READINGS, 'sides_prompt.md')
 SIDES_DIR = 'sides'             # under the readings directory: sides/<area>.jsonl.gz, sides/index.json
-MATCH_FILE = os.path.join(ROOT, 'data', 'world', 'pandora_match.json')
 BATCH_SIDES = 80
 READER_MODEL = 'claude-sonnet-5-5'
 
@@ -2032,7 +2031,7 @@ def main(argv=None):
     k = sub.add_parser('keys')
     k.add_argument('--map', required=True)
     k.add_argument('--block', required=True, help='an area of data/world/pandora_areas.json, e.g. misty-block')
-    k.add_argument('--match', default=MATCH_FILE, help="the matcher's output, which holds the block's mask")
+    k.add_argument('--match', required=True, help="the matcher's output, which holds the block's mask (a release's data/world/pandora_match.json)")
     k.add_argument('--only', choices=('all', 'outdoor', 'indoor'), default='all')
     k.add_argument('--skip-done', action='append', default=[],
                    help='leave out the rooms a stored room reading in this directory covers')

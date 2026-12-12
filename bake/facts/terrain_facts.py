@@ -3,13 +3,13 @@
 Not the TerrainFacts class of bake/ground/terrain_facts.gd.
 
 An AREA is a parameter: one entry of data/world/pandora_areas.json, matched by tools/pandora_match.py into
-data/world/pandora_match.json (the mask only: Pandora seeds positions, it gives no fact; the user, 2026-11-01).
+the match (release step 1m; the mask only: Pandora seeds positions, it gives no fact; the user, 2026-11-01).
 The tool turns what its sources know into
-facts about MMapper's rooms and writes data/world/terrain_facts.json (generated, never edited by hand); the user's
+facts about MMapper's rooms and writes terrain_facts.json (release step 1t; generated, never edited by hand); the user's
 file data/world/terrain_facts_hand.json is only read, never written.
 
-  python3 -m bake.facts.terrain_facts --area=noc            one area; the other areas already in the output are kept
-  python3 -m bake.facts.terrain_facts --all                 every area of pandora_areas.json that pandora_match.json holds
+  python3 -m bake.facts.terrain_facts --area=noc --match=M --out=F    one area; the other areas already in F are kept
+  python3 -m bake.facts.terrain_facts --all --match=M --out=F         every area of pandora_areas.json that the match holds (the bake's step 1t)
   python3 -m bake.facts.terrain_facts --area=noc --report   also print the counts, the sign conflicts and the validation
   python3 -m bake.facts.terrain_facts --selftest            a made-up map and match; needs no file
   The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
@@ -1066,8 +1066,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
-    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json')
+    ap.add_argument('--match')
+    ap.add_argument('--out')
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.inputs.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
     ap.add_argument('--elevation', default='run')
@@ -1081,10 +1081,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.selftest:
         return 1 if selftest() else 0
-    if a.out is None:
-        a.out = os.path.join(ROOT, 'data/world/terrain_facts.json')
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
+    if not a.match or not a.out:
+        ap.error('--match=<file> --out=<file> (the bake makes it as step 1t: python3 -m bake.step_folders try 1t)')
     if not os.path.exists(a.map):
         print('missing map %s' % a.map, file=sys.stderr)
         return 2
