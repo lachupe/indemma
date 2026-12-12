@@ -478,8 +478,8 @@ comment no longer calls every elven house two storeys (78b494474).
 Slice 6a (2026-12-12, branch fix/chooser-types, session fix797): a prop in a broken or ruined state draws no fire. A procedural fire part
 (`hearth_fire`, `cauldron_fire`) in data/props/rules.json carries `unless_state: ["broken", "ruined"]` (the states props_reread.py writes; "cold"
 is no state of the bake); MapProps.place() skips a piece whose `unless_state` holds the item's baked `state` (PropLooks.unlit()).
-tests/test_props_unlit.py: every fire part names the states, only states of the bake. Closes MAPEDIT.1302 (9188 N) once the room's
-picture shows a cold fireplace (needs the package bake: the item's `state` is read at draw time from the baked props).
+tests/test_props_unlit.py: every fire part names the states, only states of the bake. Half of MAPEDIT.1302 (9188 N): no fire in a broken hearth, held by
+tests/props_unlit_drawn_smoke.gd. The other half, a broken hearth model (the whole stone hearth still stands), waits on the request prop:fireplace-ruined-broken.
 Plan for the rest (cause -> slice -> mapedits), 2026-12-12: causes 1, 2, 3 (partly), 5 landed in slices 3a-7 and wait for pictures
 (MAPEDIT.1114, 1116, 1129, 1273; REQ-51, REQ-23 closed by their pictures, not by new code). Still to do, smallest first:
 6b throne default of a throne's own kind (needs a generic throne piece: model request, question to the user is on the board), closes MAPEDIT.1267;
