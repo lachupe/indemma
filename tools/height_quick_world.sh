@@ -52,7 +52,7 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
 # stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
-for tag in 2 2p 3l 3 4; do
+for tag in 1m 1t 1r 2 2p 3l 3 4; do
   python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work/step$tag.try.log" 2>&1 \
     || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; exit 1; }
 done
@@ -60,7 +60,8 @@ done
 arda="$(python3 tools/store_paths.py arda)"
 mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/4/out/settle_input.json" \
   "--census=$work/4/out/census_storyoff.json" "--readings=$work/2/out/reading_facts.json" "--people=$work/2p/out/people.json" \
-  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--out=$work/world")
+  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--pandora-match=$work/1m/out/pandora_match.json" \
+  "--facts=$work/1t/out/terrain_facts.json" "--relief=$work/1r/out/relief.json" "--out=$work/world")
 "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve

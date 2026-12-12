@@ -388,6 +388,19 @@ class ReleaseResume(StubRelease):
         self.assertFalse(os.path.exists(record))
 
 
+class ShellCallers(unittest.TestCase):
+    """The scripts outside release.sh that build a bake from recipe.py command try the steps whose files the bake reads and hand each."""
+
+    def test_every_caller_makes_and_hands_the_stamps(self):
+        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+                text = handle.read()
+            loop = re.search(r"for tag in ([^;]+); do", text).group(1).split()
+            for tag, name in recipe.MAP_STAMPS:
+                self.assertIn(tag, loop, rel)
+                self.assertRegex(text, r'"--[a-z-]+=\$[a-z]+/%s/out/%s"' % (tag, re.escape(name)), rel)
+
+
 class OneCleanupPath(unittest.TestCase):
     def test_release_sh_cleans_up_in_one_place(self):
         text = Path(ROOT, "bake/release.sh").read_text()
