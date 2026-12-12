@@ -34,7 +34,6 @@ const UNSURE_ALPHA: float = 0.62
 const PLACE_MOST: int = 2
 const WARM := Color(0.93, 0.66, 0.36)
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
-static var _direction_letters: Dictionary[String, String] = Vocab.letters()
 
 var chars: RoomChars = null
 var model: ActionModel
@@ -55,6 +54,7 @@ var sends: int = 0
 var _room: String = ""
 var _shown: String = ""
 var _styles: Dictionary = {}
+var _direction_letters: Dictionary[String, String] = Vocab.letters()
 
 func _init() -> void:
 	name = "DoorActions"

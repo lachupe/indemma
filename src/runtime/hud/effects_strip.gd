@@ -287,7 +287,7 @@ func now() -> float:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		arrange()
+		arrange(true)
 
 func remeasure() -> void:
 	_arranged = ""
@@ -782,7 +782,7 @@ func refresh() -> void:
 	_was_shown = show
 	if visible != show:
 		visible = show
-	arrange(names)
+	arrange()
 
 ## The troubles the column holds, oldest first (ADR 0191): a new one comes in at the foot and those already there move
 ## up. Those there when the column first showed stand in RANK order before any that came later. A class the place
@@ -809,10 +809,7 @@ func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 		return rank_a < rank_b)
 	return kept
 
-## Gives every trouble its row in the column (ADR 0191), the newest at the foot, right-aligned; where they are more
-## than max_rows the oldest fold into a "+N" at the top. The good spells are not drawn here: the row under the
-## portrait shows them (CharacterEffects reads their state from this strip).
-func arrange(_names: Array = []) -> void:
+func arrange(resizing: bool = false) -> void:
 	var signature: String = "%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
 		troubles.map(shown_word), max_rows, affects != null and affects.known]
 	if signature == _arranged:
@@ -821,8 +818,6 @@ func arrange(_names: Array = []) -> void:
 	for cell: Button in cells.values():
 		cell.visible = false
 	unknown.visible = false
-	# The resting colours again, so that they follow a palette switch (arrange() runs on every theme change); paint()
-	# writes only where a colour differs.
 	paint(unknown, ModeLetters.colour(self, ""))
 	for each: Label in _dots:
 		each.visible = false
@@ -839,7 +834,6 @@ func arrange(_names: Array = []) -> void:
 	folded_troubles.clear()
 	for index: int in range(count - fit):
 		folded_troubles.append(str(troubles[index]["word"]))
-	# A word wider than the column gives way: every trouble then stands as its icon alone.
 	terse = false
 	for trouble: Dictionary in troubles:
 		if Mark.width_for(trouble_cells[trouble["key"]], shown_word(trouble)) > size.x:
@@ -851,7 +845,7 @@ func arrange(_names: Array = []) -> void:
 		var mark: Mark = trouble_marks[trouble["key"]]
 		mark.word = "" if terse else shown_word(trouble)
 		mark.queue_redraw()
-		place_row(cell, row, Mark.width_for(cell, mark.word))
+		place_row(cell, row, Mark.width_for(cell, mark.word), resizing)
 		row += 1
 	for index: int in range(count - fit):
 		(trouble_cells[troubles[index]["key"]] as Button).visible = false
@@ -860,7 +854,7 @@ func arrange(_names: Array = []) -> void:
 		more.text = "+%d" % folded_troubles.size()
 		KeyHints.set_hint(more, ", ".join(folded_troubles))
 		paint(more, trouble_colour(str(troubles[0]["key"])))
-		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])))
+		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])), resizing)
 		row += 1
 	else:
 		paint(more, ModeLetters.colour(self, "off"))
@@ -872,16 +866,14 @@ func arrange(_names: Array = []) -> void:
 func column_height() -> float:
 	return rows_used * HudStyle.HIT + maxi(rows_used - 1, 0) * ROW_GAP
 
-## Puts a control on row `row` from the column's foot, right-aligned. A row that was showing moves to its new place
-## over SLIDE_SECONDS (the column moves up as a trouble comes in); a new one appears in place.
-func place_row(control: Control, row: int, width: float) -> void:
+func place_row(control: Control, row: int, width: float, resizing: bool) -> void:
 	var target := Vector2(size.x - width, size.y - HudStyle.HIT - row * (HudStyle.HIT + ROW_GAP))
 	control.size = Vector2(width, HudStyle.HIT)
 	_targets[control] = Rect2(target, control.size)
 	var slide: Tween = _slides.get(control)
 	if slide != null and slide.is_valid():
 		slide.kill()
-	if not control.visible or not is_inside_tree() or is_equal_approx(control.position.y, target.y):
+	if resizing or not control.visible or not is_inside_tree() or is_equal_approx(control.position.y, target.y):
 		control.position = target
 	else:
 		control.position.x = target.x

@@ -193,8 +193,9 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		and (not hud.mode_row.visible or hud.stats.get_rect().end.y <= hud.mode_row.position.y + 0.5)
 		and hud.bars.get_rect().end.x <= hud.stats.position.x,
 		"the figures' place right-aligned in the lower right corner, over the system buttons and the modes, right of the bars: %s" % hud.stats.get_rect())
-	check(near(hud.minimap.get_rect().end.x, screen.x - Hud.INSET, 0.5) and near(hud.minimap.position.y, Hud.GAME_TIME_HEIGHT + 4.0, 0.5)
-		and hud.minimap.position.x > screen.x * 0.5, "the minimap in the top right")
+	check(near(hud.minimap.get_rect().end.x, screen.x, 0.5)
+		and near(hud.minimap.position.y, hud.menu_back.get_rect().end.y + Hud.GAP_BELOW_MENU, 0.5)
+		and hud.minimap.position.x > screen.x * 0.5, "the minimap anchors to the right edge below the Menu block")
 	check(hud.minimap.get_parent() == hud.top and hud.top.layer > hud.base.layer and hud.top.layer > hud.menu_layer.layer,
 		"on the highest layer, above the transcript and the menu")
 	check(hud.free_rect.end.y <= (hud.bars.position.y if hud.bars.visible else hud.dock_bottom()) - Hud.MARGIN + 0.5

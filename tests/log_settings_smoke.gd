@@ -68,11 +68,11 @@ func gear_and_dialog() -> void:
 	check(not window.visible, "the Settings window is shut at the start")
 	console.gear.pressed.emit()
 	await settle(3)
-	check(dialog.is_visible_in_tree() and not window.visible and DialogStack.top(self) == dialog,
+	check(dialog.is_visible_in_tree() and not window.visible,
 		"the gear opens only the Log & Transcript dialog")
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
-		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [dialog.get_global_rect(), hp])
+		"it stands clear of the player's frame (ADR 0343): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
@@ -90,7 +90,7 @@ func gear_and_dialog() -> void:
 	var reload: Control = dialog.controls.get("reload")
 	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
 	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")
-	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
+	check(DialogStack.top(app.get_tree()) == dialog, "Log & Transcript is the top-most dialog Escape closes")
 
 	var settings: Dictionary = app.settings.saved().get("log_view", {})
 	check(settings.get("always_times") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE

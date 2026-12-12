@@ -96,12 +96,13 @@ func place_rows(area: Rect2) -> void:
 func place_upper(top_edge: float) -> void:
 	var right: float = _area.end.x
 	var width: float = _area.size.x
-	var foot: float = minf(_area.end.y, _rest_top - GROUP_GAP)
+	var foot: float = trouble_foot()
 	_area = Rect2(Vector2(_area.position.x, top_edge), Vector2(width, maxf(_area.end.y - top_edge, 0.0)))
 	var column_top: float = _area.position.y
-	troubles.size = Vector2(width, maxf(foot - column_top, ROW))
-	troubles.position = Vector2(right - width, foot - troubles.size.y)
-	troubles.max_rows = maxi(1, int((troubles.size.y + EffectsStrip.ROW_GAP) / (ROW + EffectsStrip.ROW_GAP)))
+	var column_height: float = maxf(foot - column_top, ROW)
+	troubles.max_rows = maxi(1, int((column_height + EffectsStrip.ROW_GAP) / (ROW + EffectsStrip.ROW_GAP)))
+	troubles.position = Vector2(right - width, foot - column_height)
+	troubles.size = Vector2(width, column_height)
 	if troubles.visible and troubles.rows_used > 0:
 		foot -= troubles.column_height() + ROW_GAP
 	if letters != null and letters.get_parent() == rows:
@@ -136,11 +137,14 @@ func top() -> float:
 func rest_top() -> float:
 	return _rest_top
 
+func trouble_foot() -> float:
+	return minf(_area.end.y, _rest_top - GROUP_GAP)
+
 func minimap_floor() -> float:
-	var foot: float = _area.end.y
+	var floor_y: float = trouble_foot() - ROW
 	if stat.visible:
-		foot -= stat.get_combined_minimum_size().y
-	return minf(foot, _rest_top)
+		floor_y = minf(floor_y, _area.end.y - stat.get_combined_minimum_size().y)
+	return floor_y
 
 func left() -> float:
 	return _left

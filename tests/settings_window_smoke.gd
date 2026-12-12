@@ -210,7 +210,7 @@ func run() -> void:
 	window.refresh()
 	check(not panels.button_pressed, "a value changed elsewhere is shown on refresh")
 
-	window.toggle(SettingsWindow.DATA)
+	window.open(SettingsWindow.DATA)
 	await process_frame
 	var load := window.controls.get(&"map.load") as Button
 	var shown_picker := window.controls.get(&"data.shown.All") as OptionButton
@@ -230,10 +230,10 @@ func run() -> void:
 	await process_frame
 	var lines := window.controls.get(&"view.exit_lines") as CheckBox
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
-	window.toggle(SettingsWindow.INTERFACE)
-	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.COMFORT)
-	check(window.visible and window.current() == SettingsWindow.COMFORT, "and on another tab opens it")
+	window.close()
+	check(not window.visible, "the open Settings window closes")
+	window.open(SettingsWindow.COMFORT)
+	check(window.visible and window.current() == SettingsWindow.COMFORT, "Settings reopens on the requested tab")
 	window.close()
 	check(not window.visible, "close() closes")
 

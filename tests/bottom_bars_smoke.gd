@@ -275,10 +275,10 @@ func run() -> void:
 	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
 	check(hud.effects.get_parent() == hud.status_corner.rows
-		and absf(hud.effects.get_global_rect().end.y - (hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
+		and absf(hud.effects.get_global_rect().end.y - (hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
 		and absf(wounds_cell.get_global_rect().end.x - right_edge) < 1.0,
-		"right-aligned above the figures; the band's right corner is empty: %s" % wounds_cell.get_global_rect())
+		"troubles are right-aligned above the Stats header: %s" % wounds_cell.get_global_rect())
 
 	link.feed([ProtocolFrames.room_chars_set([
 		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},

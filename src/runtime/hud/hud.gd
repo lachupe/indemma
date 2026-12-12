@@ -870,9 +870,9 @@ func place_transcript(screen_rect: Rect2, left: float, right: float, top: float,
 	console.size = Vector2(maxf(right - left, 240.0), maxf(bottom - top, console.get_combined_minimum_size().y))
 
 static func sheet_region(size: Vector2, left_edge: float, top: float) -> Rect2:
-	var start := Vector2(left_edge + MARGIN, top).ceil()
-	var finish: Vector2 = (size - Vector2.ONE * MARGIN).floor()
-	return Rect2(start, (finish - start).max(Vector2.ZERO))
+	var finish: Vector2 = (size - Vector2.ONE * MARGIN).floor().max(Vector2.ZERO)
+	var start: Vector2 = Vector2(left_edge + MARGIN, top).ceil().clamp(Vector2.ZERO, finish)
+	return Rect2(start, finish - start)
 
 func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
@@ -960,12 +960,13 @@ func place_door_actions() -> void:
 	if not doors.visible:
 		return
 	var area: Rect2 = full_dialog_region()
-	var right: float = variables.get_global_rect().end.x
+	var anchor: Rect2 = variables.get_global_rect()
+	var right: float = minf(anchor.end.x, area.end.x)
 	var wanted: Vector2 = doors.get_combined_minimum_size()
 	var width: float = minf(maxf(wanted.x, variables.size.x), area.size.x)
 	doors.size = Vector2(width, wanted.y)
-	var above: float = minf(area.end.y, variables.get_global_rect().position.y - EDGE_PAD)
-	doors.position = Vector2(maxf(area.position.x, right - doors.size.x), above - doors.size.y)
+	var above: float = minf(area.end.y, anchor.position.y - EDGE_PAD)
+	doors.position = Vector2(maxf(area.position.x, right - doors.size.x), maxf(area.position.y, above - doors.size.y))
 
 func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 100) -> void:
 	if sheet == null:

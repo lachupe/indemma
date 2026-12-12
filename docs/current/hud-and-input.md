@@ -55,6 +55,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 bottom panel ([HUD v1 §2](../specs/hud-v1.md#2-approved-screen-geography)). `layout()` owns the geometry; it runs again
 on every resize or shown/hidden panel and emits `laid_out`.
 The shared dialog area begins to the right of the Avatar, Room Info and Log and ends above the action and Stats bars.
+It uses the width remaining between the protected left column and the right inset, including at 1280×720.
 [ADR 0343](../adr/0343-core-hud-keeps-room-awareness-visible.md) records the rule.
 
 | Where | Region |
@@ -121,7 +122,8 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 |---|---|
 | `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
 | `Settings/<tab>` | `SettingsWindow` tabs for Graphics, Interface, Sound, Discovery, Keys and aliases, Comfort, and Data and logs |
-| `Settings/Log & Transcript` | The dedicated dialog and shortcuts to the shared Log and Transcript settings |
+| `Settings › Log & Transcript` | Opens the same dedicated dialog as the prompt gear. The entry follows Graphics and Keys and aliases and precedes Interface. |
+| `Settings/Log & Transcript` | After Data and logs, in order: Room descriptions in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
@@ -509,10 +511,11 @@ blocked press is said by `ActionNotice` above the action block.
 
 The effects are split by the place table ([ADR 0191](../adr/0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md)):
 the good ones (spells, boons, states of being) stand in the row under the portrait (`CharacterEffects`; a click casts
-a good spell again), the troubles in a column up the right edge over the figures (`EffectsStrip`): one a row, its
+a good spell again), the troubles in a column up the right edge above the Stats header (`EffectsStrip`): one a row, its
 icon at the edge and, for the important ones (the table's `word`, `MessagePlaces`), its word left of it; a new trouble
 comes in bright at the column's foot and the rows over it move up; past the room under the minimap the oldest fold
-into a "+N" at the top. The icons are the generated pictures, or a lettered mark where none exists yet; spells that
+into a "+N" at the top. The minimap's resize limit leaves space for at least one row. The icons are the generated pictures,
+or a lettered mark where none exists yet; spells that
 last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
 spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
 troubles' column (lying over its top rows where the column is full: the column never gives up rows for it), and a

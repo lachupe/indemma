@@ -11,6 +11,7 @@ var link: OfflineLink
 var failed: bool = false
 
 func run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = SIZES[0]
 	app = (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
 	app.auto_load = false
@@ -77,7 +78,6 @@ func safe_layout() -> void:
 	for resolution: Vector2i in SIZES:
 		root.size = resolution
 		await settle(3)
-		hud.layout(Vector2(resolution))
 		var log: LogSettingsDialog = app.session_controller.log_settings
 		var settings: SettingsWindow = app.main_menu.settings
 		log.open()
@@ -89,7 +89,14 @@ func safe_layout() -> void:
 			and roster.position.x >= room.end.x, "%s: group frames stand to the right of the Avatar and Room Info" % resolution)
 		var protected: Array[Rect2] = [hud.frame.get_global_rect(), room, app.console.get_global_rect(),
 			hud.bars.get_global_rect(), hud.stats.get_global_rect(), hud.variables.get_global_rect()]
-		for area: Rect2 in [hud.full_dialog_region(), hud.settings_region(), log.get_global_rect(), settings.get_global_rect()]:
+		var dialog_area: Rect2 = hud.full_dialog_region()
+		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, maxf(room.end.x, app.console.get_global_rect().end.x))
+		check(is_equal_approx(dialog_area.position.x, ceilf(protected_right + Hud.MARGIN))
+			and is_equal_approx(dialog_area.end.x, float(resolution.x) - Hud.MARGIN),
+			"%s: the dialog gets the width between the protected column and right inset: %s" % [resolution, dialog_area])
+		check(dialog_area.encloses(log.get_global_rect()) and dialog_area.encloses(settings.get_global_rect()),
+			"%s: both open windows fit the shared dialog area" % resolution)
+		for area: Rect2 in [dialog_area, hud.settings_region(), log.get_global_rect(), settings.get_global_rect()]:
 			check(area.has_area() and Rect2(Vector2.ZERO, Vector2(resolution)).encloses(area),
 				"%s: the dialog area fits the viewport: %s" % [resolution, area])
 			for block: Rect2 in protected:
@@ -146,10 +153,12 @@ func resize_and_reload() -> void:
 
 	root.size = SIZES[0]
 	await settle(3)
-	hud.layout(Vector2(SIZES[0]))
 	await drag_resize(Vector2(-700.0, 180.0))
 	check_map_bounds()
 	var largest: Rect2 = minimap.get_global_rect()
+	var column: Rect2 = hud.effects.get_global_rect()
+	check(column.position.y >= largest.end.y + Hud.MARGIN - 0.5 and column.size.y >= StatusCorner.ROW,
+		"at maximum minimap size, a full trouble row still fits below the map")
 	await drag_resize(Vector2(-500.0, 80.0))
 	check(minimap.get_global_rect() == largest, "dragging past the available space stops at its upper bound")
 	var stat: StatPeek = hud.status_corner.stat

@@ -480,11 +480,11 @@ func run() -> void:
 	var right_edge: float = hud.screen.x - Hud.EDGE_PAD
 	var column_top: float = at.end.y - effects.column_height()
 	check(effects.get_parent() == hud.status_corner.rows and is_equal_approx(at.end.x, right_edge)
-		and is_equal_approx(at.end.y, hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)
+		and is_equal_approx(at.end.y, hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)
 		and is_equal_approx(hud.stats.get_global_rect().end.x, right_edge) and at.position.y >= hud.map_corner.end.y + Hud.MARGIN - 0.5
 		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
-		"the troubles' column stands right-aligned, its foot four gutters over the figures, reaching up no further than the minimap's foot; the notices over its two rows: %s" % at)
+		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows: %s" % at)
 	var console_at: Rect2 = console.get_global_rect()
 	var in_row := func() -> bool:
 		var flags: Rect2 = modes.get_global_rect()
