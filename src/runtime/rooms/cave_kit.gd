@@ -26,7 +26,6 @@ const STAIRS_DEPTH: float = 8.0
 const SEGMENT: float = 4.0
 
 static var _cache: Dictionary[String, Mesh] = {}
-static var _file_owner: Dictionary[String, String] = {}
 const FILE_KEY: String = "cave_file:"
 const OPEN_KEY: String = "cave_open:"
 const LEAF_KEY: String = "cave_leaf"
@@ -57,13 +56,12 @@ static func loaded(key: String, path: String) -> Mesh:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	var owner: String = key.get_slice("/", 0)
-	var first: String = _file_owner.get(path, owner)
+	var first: String = owner_of(ModelMeshes.found(FILE_KEY + path)) if ModelMeshes.has(FILE_KEY + path) else owner
 	var open: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
 	var made: String = (OPEN_KEY if open else FILE_KEY) + ("" if first == owner else owner + "|") + path
 	var found: Mesh = ModelMeshes.of(made, _file_mesh.bind(path, open or first != owner))
 	if found == null or ModelMeshes.is_stand_in(found):
 		return found
-	_file_owner[path] = first
 	_cache[key] = found
 	return found
 
