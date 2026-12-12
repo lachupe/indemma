@@ -335,6 +335,24 @@ class Runner(unittest.TestCase):
         self.assertNotIn("dirty_step", names)
         self.assertIn("keepme", names)
 
+    def test_a_step_is_not_done_when_a_kind_it_wrote_changed_in_the_store(self):
+        writer = os.path.join(self.tmp, "writer.py")
+        with open(writer, "w") as handle:
+            handle.write("import sys\nfrom bake.shared import paths, store\nheld = store.Store(paths.bake_store())\n"
+                         "with held.tx() as tx:\n    tx.put('made_kind', 'k', sys.argv[1], 'x')\n")
+        self.steps["a"] = recipe.Code(writes=("one.txt", ("store", "made_kind")))
+        command = ["bash", "-c", "echo one > %s/a/out/one.txt; PYTHONPATH=%s %s %s first" % (self.work, ROOT, sys.executable, writer)]
+        self.assertEqual(step_folders.run("a", self.work, command), 0, self.log("a"))
+        self.assertEqual(step_folders.why_not(self.work, "a", command), "")
+        subprocess.run([sys.executable, writer, "second"], env=dict(os.environ, PYTHONPATH=ROOT), check=True)
+        self.assertIn("wrote changed", step_folders.why_not(self.work, "a", command))
+
+    def test_the_names_the_read_check_maps_use_the_real_path_of_a_symlinked_work_folder(self):
+        link = os.path.join(self.tmp, "linked")
+        os.symlink(self.work, link)
+        self.assertIn(os.path.realpath(self.work), step_folders.step_names(link))
+        self.assertNotIn(os.path.abspath(link), step_folders.step_names(link))
+
     def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.ran()

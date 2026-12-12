@@ -317,7 +317,7 @@ def _outside_problems(work, tag, record=None):
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
     written, _transformers = _store_since(before["seq"])
     wrote = set(written) | set((record or {}).get("written", ()))
-    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if not _kind_declared(tag, kind)]
+    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
     return problems, before
 
 
@@ -348,6 +348,12 @@ def check(work, tag, record=None):
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
     return done
+
+
+def step_names(work):
+    """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
+    check) and the release folder of data/world."""
+    return {os.path.realpath(work): "work", WORLD: "data/world"}
 
 
 def _sources(tag, argv):
@@ -397,6 +403,9 @@ def why_not(work, tag, argv=None):
     now = _inputs(work, tag)
     if held["inputs"] != now:
         return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
+    wrote = _seqs(sorted(held["written"]))
+    if held["written"] != wrote:
+        return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
     seqs = _seqs(sorted(held["kinds"]))
     if held["kinds"] != seqs:
         return "piece kinds it read changed: %s" % ", ".join(sorted(k for k in seqs if seqs[k] != held["kinds"][k])[:4])
@@ -680,7 +689,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
     if code.entry and tag not in OUTSIDE:
         command = launched(command, code.entry)
         env[step_record.ENV] = record_file
-        env[step_record.NAMES] = json.dumps({work: "work", WORLD: "data/world"})
+        env[step_record.NAMES] = json.dumps(step_names(work))
     if godot:
         try:
             command = isolated(tag, work, command, code, env)
