@@ -25,8 +25,10 @@ Each step is one ticket and one branch, handed to the coordinator before the nex
 | # | Ticket | What | Needs a bake |
 |---|---|---|---|
 | 0 | PERF.107 | One run on the Windows machine with the new Built line; name the cause there | no (the user's run) |
-| 1 | PERF.102 | Props one item per ladder piece: no piece outlasts the slice | no |
+| 1 | PERF.109 | The first place built at full speed behind the start view | no |
+| 1b | PERF.102 | Props one item per ladder piece: no piece outlasts the slice | no |
 | 2 | PERF.89 in PERF.36 | Prop placement baked into the room tiles: the game only makes nodes | yes (owned by the perf session on perf/36-tiles-store) |
+| 2b | PERF.108 | Ground and side layouts baked (with PERF.36's owner) | yes |
 | 3 | PERF.103 | What is still placed at run time computed on the plan workers | no; only for what step 2 leaves to the game |
 | 4 | PERF.104 | Hanging props and wall art without whole-floor fields | no; a look (torches move) |
 | 5 | PERF.105 | Repeated props as one batch per kind and room | no |
