@@ -969,7 +969,7 @@ def main(argv=None):
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),
             'map': {'file': map_seed.file_name(a.map), 'sha1': file_hash(a.map, 'sha1')}}
     previous = None
-    if a.area and os.path.exists(a.out):
+    if a.area and a.out and os.path.exists(a.out):
         with open(a.out, encoding='utf-8') as handle:
             previous = json.load(handle)
     data = build(match, areas, configs, keys, head, previous, names)
