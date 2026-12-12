@@ -186,7 +186,7 @@ def _store_since(seq):
     held = store.Store(paths.bake_store(), create=False)
     try:
         reader = held.reader()
-        return reader.kinds_since(seq), reader.steps_since(seq)
+        return reader.kinds_since(seq), reader.steps_since(seq - 1)
     finally:
         held.close()
 
@@ -301,10 +301,9 @@ def _record_problems(tag, record):
     return problems
 
 
-def check(work, tag, record=None):
-    """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
-    `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
-    work = os.path.abspath(work)
+def _outside_problems(work, tag, record=None):
+    """([problems], the step's BEFORE record): what changed outside the step's folder and the piece kinds written without a declaration;
+    the kinds the step's record says it wrote count whether or not the journal saw a change."""
     base = folder(work, tag)
     with open(os.path.join(base, BEFORE)) as handle:
         before = json.load(handle)
@@ -316,13 +315,24 @@ def check(work, tag, record=None):
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
+    written, _transformers = _store_since(before["seq"])
+    wrote = set(written) | set((record or {}).get("written", ()))
+    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if not _kind_declared(tag, kind)]
+    return problems, before
+
+
+def check(work, tag, record=None):
+    """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
+    `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
+    work = os.path.abspath(work)
+    base = folder(work, tag)
+    problems, before = _outside_problems(work, tag, record)
     out = os.path.join(base, "out")
     left = set(os.listdir(out))
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
     written, transformers = _store_since(before["seq"])
-    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in written if kind not in kind_writes(tag)]
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
@@ -408,22 +418,24 @@ def forget(work, start):
     if start not in steps:
         raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
     later = steps[steps.index(start):]
-    seqs = []
+    names, unfinished = set(), []
     for tag in later:
         held = _done_record(work, tag)
         if held is not None:
-            seqs.append(held["seq"])
+            names.update(held["transformers"])
         else:
             try:
                 with open(os.path.join(folder(work, tag), BEFORE)) as handle:
-                    seqs.append(json.load(handle)["seq"])
+                    unfinished.append(json.load(handle)["seq"])
             except (OSError, ValueError):
                 pass
-    if seqs and os.path.isfile(paths.bake_store()):
+    if (names or unfinished) and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                tx.forget(tx.steps_since(min(seqs)))
+                if unfinished:
+                    names.update(tx.steps_since(min(unfinished) - 1))
+                tx.forget(sorted(names))
         finally:
             held.close()
     removed = [tag for tag in later if os.path.lexists(folder(work, tag))]
@@ -682,6 +694,13 @@ def run(tag, work, command, from_run=None, manual_from=None):
     with open(os.path.join(base, LOG), "w") as log:
         result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT)
     if result.returncode != 0:
+        if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
+            problems, _before = _outside_problems(work, tag)
+            if problems:
+                text = "step %s failed (exit %d) and also broke its folder rule:\n  %s" % (tag, result.returncode, "\n  ".join(problems))
+                with open(os.path.join(base, LOG), "a") as log:
+                    log.write(text + "\n")
+                say(text)
         return result.returncode
     if tag in OUTSIDE:
         shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
@@ -771,6 +790,8 @@ def try_all(work, command_of, start=None, stop=None):
     try:
         with bake_lock():
             work = os.path.abspath(work)
+            if start:
+                forget(work, start)
             steps = order()
             first = steps.index(start) if start else 0
             last = steps.index(stop) + 1 if stop else len(steps)

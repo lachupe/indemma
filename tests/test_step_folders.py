@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -288,6 +288,53 @@ class Runner(unittest.TestCase):
             self.run_all()
             self.assertEqual(self.ran(), ["a"])
 
+    def test_a_failed_exit_still_reports_what_it_wrote_outside_its_folder(self):
+        elsewhere = os.path.join(self.work, "c", "stray.txt")
+        os.makedirs(os.path.dirname(elsewhere), exist_ok=True)
+        code = step_folders.run("a", self.work, self.command("a", "echo x > %s; exit 3" % elsewhere))
+        self.assertEqual(code, 3)
+        self.assertIn("stray.txt", self.log("a"))
+        self.assertIn("outside its folder", self.log("a"))
+
+    def test_a_kind_the_record_says_was_written_counts_though_the_journal_saw_no_change(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
+        self.assertIn("undeclared_same_value", str(caught.exception))
+
+    def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('keepme', 'c', 0)")
+                seq = tx.seq
+        finally:
+            held.close()
+        for tag, names in (("a", []), ("b", ["dirty_step"])):
+            self.assertEqual(self.run_all().get(tag, 0), 0)
+        with open(os.path.join(self.work, "b", step_folders.DONE)) as handle:
+            record = json.load(handle)
+        record["transformers"] = ["dirty_step"]
+        record["seq"] = seq
+        with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
+            json.dump(record, handle)
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
+        finally:
+            held.close()
+        step_folders.forget(self.work, "b")
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
+        finally:
+            held.close()
+        self.assertNotIn("dirty_step", names)
+        self.assertIn("keepme", names)
+
     def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.ran()
@@ -357,8 +404,15 @@ class TryAll(Runner):
         self.run_try_all(stop="b")
         self.assertEqual(self.ran(), ["a", "b"])
         code, said = self.run_try_all(start="b")
-        self.assertEqual((code, self.ran()), (0, ["c"]))
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
         self.assertNotIn("step a", said)
+
+    def test_from_forgets_that_step_and_the_later_ones_so_they_run_again(self):
+        self.run_try_all()
+        self.ran()
+        code, said = self.run_try_all(start="b")
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
+        self.assertIn("step a", self.run_try_all()[1])
 
     def test_a_step_without_reads_and_writes_stops_it(self):
         self.steps["b"] = recipe.Code()
