@@ -102,6 +102,68 @@ class Page(unittest.TestCase):
         self.assertIn("A question from the user?", communications)
 
 
+class TicketsAndSessions(unittest.TestCase):
+    PICTURE = [{"name": "finds/after-pictures/FIX.2/a.webp", "label": "after the fix"}]
+
+    def test_a_ticket_naming_a_room_shows_a_goto_chip_and_its_pictures_wherever_it_is_listed(self):
+        goals = "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FIX.2, FIX.3 | Caves |\n"
+        records = [{"id": "FIX.2", "kind": "fix", "status": "open", "stage": "gate", "priority": "P1", "owner": "Caves",
+                    "title": "FIX.2 — two", "rooms": ["105752", "105754"], "pictures": self.PICTURE},
+                   {"id": "FIX.3", "kind": "fix", "status": "open", "priority": "P1", "owner": "Caves", "title": "FIX.3 — no room"}]
+        machines = [{"machine": "one", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves"}]}]
+        text = status_page.page({**board(), "records": records, "goals": goals, "machines": machines}, NOW)
+        for part in ('<section id="tracks"', '<section id="sessions"'):
+            section = text[text.index(part):].split("</section>", 1)[0]
+            self.assertIn('data-copy="#goto 105752"', section)
+            self.assertIn('data-copy="#goto 105754"', section)
+            self.assertIn('src="/pic/FIX.2/0"', section)
+            self.assertEqual(section.count('data-copy="#goto'), 2 * section.count('data-copy="#goto 105752"'))
+        self.assertNotIn("/pic/FIX.3/", text)
+
+    def test_many_rooms_show_the_first_few_and_a_count(self):
+        chips = status_page.status_accept.goto([str(n) for n in range(100, 106)])
+        self.assertEqual(chips.count("data-copy="), status_page.status_accept.GOTO_SHOWN)
+        self.assertIn(f"+{6 - status_page.status_accept.GOTO_SHOWN}", chips)
+        self.assertEqual(status_page.status_accept.goto([]), "")
+
+    def test_a_session_silent_past_the_offline_threshold_is_left_out_and_its_messages_stay(self):
+        hours = lambda n: int(NOW.timestamp() - n * 3600)
+        sessions = [{"id": "s-old", "name": "Oldie", "updated": hours(status_board.OFFLINE_HOURS + 4)},
+                    {"id": "s-new", "name": "Fresh", "updated": hours(10)},
+                    {"id": "s-woke", "name": "Woke", "updated": hours(status_board.OFFLINE_HOURS + 4)}]
+        machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z", "sessions": sessions}]
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-07T08:00:00Z", "id": "m1", "session": "s-old", "name": "Oldie",
+                   "to": "all", "text": "from long ago"},
+                  {"kind": "note", "machine": "one", "at": "2026-12-09T09:00:00Z", "session": "s-woke", "name": "Woke", "text": "back"},
+                  {"kind": "hello", "machine": "one", "at": "2026-12-07T08:00:00Z", "session": "s-old", "role": "gone-role"}]
+        full = {**board(), "machines": machines, "events": events}
+        listed = [one["name"] for one in status_board.sessions_of(full, NOW)]
+        self.assertEqual(sorted(listed), ["Fresh", "Woke"])
+        receivers = [name for name, _ in status_page.receivers_of(full, NOW)]
+        self.assertIn("Fresh", receivers)
+        self.assertNotIn("Oldie", receivers)
+        self.assertNotIn("gone-role", receivers)
+        text = status_page.page(full, NOW)
+        self.assertIn("from long ago", text)
+        self.assertNotIn("Oldie</b>", text[text.index('<section id="sessions"'):])
+
+    def test_sessions_and_senders_carry_their_machine_tag_and_the_user_is_you(self):
+        machines = [{"machine": "lap", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves"}]},
+                    {"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s2", "name": "Bake"}]}]
+        events = [{"kind": "message", "machine": "box", "at": "2026-12-09T11:10:00Z", "id": "m1", "session": "s2", "name": "Bake",
+                   "to": "Caves", "text": "from the bake"},
+                  {"kind": "message", "machine": "lap", "at": "2026-12-09T11:20:00Z", "id": "m2", "actor": "user", "name": "someone",
+                   "to": "Bake", "text": "from the user"}]
+        text = status_page.page({**board(), "machines": machines, "events": events}, NOW, token="t")
+        cards = text[text.index('<section id="sessions"'):]
+        self.assertIn('<span class="tag">laptop</span> <b>Caves</b>', cards)
+        self.assertIn('<span class="tag">arch</span> <b>Bake</b>', cards)
+        comms = text[text.index('<section id="comms"'):]
+        self.assertIn('<span><span class="tag">arch</span> Bake → Caves</span>', comms)
+        self.assertIn("<span>you → Bake</span>", comms)
+        self.assertIn('label="laptop · Caves"', comms)
+
+
 def panels(text: str) -> dict:
     found = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"( hidden)?>', text)
     starts = [text.index(f'<div class="tab-panel" id="panel-{name}"') for name, _ in found] + [text.index("</main>")]

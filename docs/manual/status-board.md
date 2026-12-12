@@ -62,6 +62,9 @@ the backlog. Clicking on session opens up complete backlog." Each fact is read w
 
 Which sessions are listed: `beat` writes only the sessions whose working folder lies under a folder named `mume`,
 `mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
+A session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
+hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
+days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
 
 ## The page
 
@@ -73,6 +76,14 @@ Which sessions are listed: `beat` writes only the sessions whose working folder 
 it in the default browser; the server keeps running after the command ends (its log is `<storage>/status-page.log`).
 
 The page is in tabs; the address keeps the tab (`/#communication`), and a reload stays on it.
+
+Wherever a ticket is listed (Acceptance, the ticket rows of waits on you, the session backlogs, the tickets of a track)
+it shows a `#goto ROOM` chip for each room it names, the first 3 and a count (a click copies the command for the game;
+the rooms are `tools/verify_tickets.py` `rooms_of`'s: the captured request's room, then the rooms of the title), and
+the ticket's pictures as thumbnails that open the same enlarged view (the request picture and the latest passed
+verification's, `finds.kept_names`). A session and the author of a message carry a tag for their machine, **laptop**
+for the edit machine and **arch** for the test machine (`status_board.MACHINE_TAGS`, by the machine's role); what you
+sent reads **you**.
 
 | Tab | Shows |
 |---|---|
