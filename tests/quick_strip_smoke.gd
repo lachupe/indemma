@@ -509,7 +509,7 @@ func the_menu() -> void:
 	root.add_child(app)
 	await settle(4)
 	var entry: MenuRegistry.Entry = app.hud.menu.registry.find(&"view.quick_actions")
-	check(entry != null and entry.label == "Quick actions" and entry.path == "Settings/Interface" and entry.kind == MenuRegistry.Kind.CHECK
+	check(entry != null and entry.label == "Quick actions" and entry.path == SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE and entry.kind == MenuRegistry.Kind.CHECK
 		and entry.key.is_empty(), "Settings › Interface › Quick actions is a tick, with no key")
 	if entry != null:
 		check(bool(entry.state.call()) and app.hud.quick_actions_shown() and app.hud.strip.wanted and app.hud.smart.wanted and not app.hud.smart.band

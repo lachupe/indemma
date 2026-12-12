@@ -236,6 +236,7 @@ hud_on_change_smoke fast
 skill_slots_smoke fast
 effect_bubbles_smoke fast
 char_affects_smoke fast
+char_copy_reset_smoke fast
 effects_strip_smoke fast
 mob_panel_smoke fast
 # Off-screen runs (TODO T.2): `name@variant capture xvfb <engine arguments> -- <test arguments>` is one more run of
@@ -887,3 +888,4 @@ held_nodes_smoke fast own
 char_moments_smoke fast
 offline_kind_contract_smoke fast
 offline_wizard_smoke fast
+client_settings_smoke fast

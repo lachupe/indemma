@@ -89,7 +89,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
 	var headings: PackedStringArray = []
@@ -177,12 +177,12 @@ func full_size() -> void:
 			var want: Rect2 = hud.settings_region()
 			var got: Rect2 = dialog.get_global_rect()
 			var label: String = "%s, panels %s: %s vs %s" % [window, shown, got, want]
-			var width: float = minf(WindowPlace.class_width(&"workspace", want.size), want.size.x)
+			var width: float = minf(float(WindowPlace.CLASSES[&"workspace"]["most"]), want.size.x)
 			check(want.has_area() and got.position.is_equal_approx(want.position) and is_equal_approx(got.size.x, width),
 				"the dialog stands in the Settings region at the Workspace width, %s" % label)
 			check(got.end.x <= window.x - Hud.MARGIN + 0.5 and got.end.y <= want.end.y + 0.5
-				and got.size.y <= want.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
-				"inside it, at most its share of the height, %s" % label)
+				and got.size.y <= want.size.y + 0.5,
+				"inside it, up to the Settings region height, %s" % label)
 			if hud.frame.visible:
 				# ADR 0235: the window area begins right of the player's frame (its HP bars), not of the room panel.
 				check(got.position.x >= hud.frame.get_rect().end.x and not got.intersects(hud.frame.get_global_rect()),

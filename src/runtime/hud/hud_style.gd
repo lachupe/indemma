@@ -82,19 +82,82 @@ const WINDOW_GROUP: StringName = &"hud_window"
 ## Gives `window` its ground: the palette's `surface_window` with an `outline` edge, `margin` inside (FEAT.232). The
 ## one way a window gets its ground; no window colours its own. The box follows a palette change: on the window's
 ## theme_changed its colours are written again where they differ (a changed box gives theme_changed once more).
+static func ornament_kind(control: Control) -> int:
+	if control != null and control.has_theme_constant(UiTheme.ORNAMENT_CONSTANT, UiTheme.TOKEN_TYPE):
+		return control.get_theme_constant(UiTheme.ORNAMENT_CONSTANT, UiTheme.TOKEN_TYPE)
+	return UiTheme.live_ornament()
+
 static func window_ground(window: Control, margin: float) -> StyleBoxFlat:
 	var box := panel(ink(window, &"surface_window"), margin, true)
 	box.border_color = ink(window, &"outline")
+	var kind_now: int = ornament_kind(window)
+	box.set_corner_radius_all(2 if kind_now == UiTheme.ORNAMENT_SHADOW else 4)
 	window.add_theme_stylebox_override("panel", box)
 	window.add_to_group(WINDOW_GROUP)
+	window.draw.connect(func() -> void: _draw_window_ornaments(window))
 	on_theme(window, func() -> void:
 		var ground: Color = ink(window, &"surface_window")
 		var edge: Color = ink(window, &"outline")
+		var kind: int = ornament_kind(window)
+		var corner_radius: int = 2 if kind == UiTheme.ORNAMENT_SHADOW else 4
 		if box.bg_color != ground:
 			box.bg_color = ground
 		if box.border_color != edge:
-			box.border_color = edge)
+			box.border_color = edge
+		if box.corner_radius_top_left != corner_radius:
+			box.set_corner_radius_all(corner_radius)
+		window.queue_redraw())
 	return box
+
+static func _draw_window_ornaments(window: Control) -> void:
+	var kind: int = ornament_kind(window)
+	if kind == UiTheme.ORNAMENT_OFF:
+		return
+	var w: float = window.size.x
+	var h: float = window.size.y
+	if w < 48.0 or h < 48.0:
+		return
+	var inset: float = 4.5
+	var inner := Rect2(inset, inset, w - inset * 2.0, h - inset * 2.0)
+	if kind == UiTheme.ORNAMENT_SHADOW:
+		var iron: Color = ink(window, &"ornament_dark")
+		window.draw_rect(inner, Color(iron, iron.a * 0.30), false, 1.0)
+		var stroke: Color = Color(iron, iron.a * 0.72)
+		var rivet: Color = Color(iron, iron.a * 0.65)
+		for corner: Array in [
+			[Vector2(inset, inset), Vector2(1.0, 1.0)],
+			[Vector2(w - inset, inset), Vector2(-1.0, 1.0)],
+			[Vector2(inset, h - inset), Vector2(1.0, -1.0)],
+			[Vector2(w - inset, h - inset), Vector2(-1.0, -1.0)],
+		]:
+			var o: Vector2 = corner[0]
+			var s: Vector2 = corner[1]
+			window.draw_polyline(PackedVector2Array([
+				o + Vector2(0.0, 9.5 * s.y),
+				o + Vector2(0.0, 3.5 * s.y),
+				o + Vector2(3.5 * s.x, 0.0),
+				o + Vector2(9.5 * s.x, 0.0),
+			]), stroke, 1.2, true)
+			window.draw_circle(o + Vector2(3.5 * s.x, 3.5 * s.y), 1.2, rivet)
+	else:
+		var metal: Color = ink(window, &"outline").lerp(ink(window, &"accent"), 0.35)
+		window.draw_rect(inner, Color(metal, metal.a * 0.28), false, 1.0)
+		var stroke: Color = Color(metal, metal.a * 0.72)
+		var dot: Color = Color(metal, metal.a * 0.78)
+		for corner: Array in [
+			[Vector2(inset, inset), Vector2(1.0, 1.0)],
+			[Vector2(w - inset, inset), Vector2(-1.0, 1.0)],
+			[Vector2(inset, h - inset), Vector2(1.0, -1.0)],
+			[Vector2(w - inset, h - inset), Vector2(-1.0, -1.0)],
+		]:
+			var o: Vector2 = corner[0]
+			var s: Vector2 = corner[1]
+			window.draw_polyline(PackedVector2Array([
+				o + Vector2(0.0, 9.5 * s.y),
+				o,
+				o + Vector2(9.5 * s.x, 0.0),
+			]), stroke, 1.1, true)
+			window.draw_rect(Rect2(o - Vector2(1.1, 1.1), Vector2(2.2, 2.2)), dot)
 
 # -- The window frame (FEAT.234, FIX.452, FEAT.239; docs/current/ui-style.md: window frame, button order, targets) --
 
@@ -214,7 +277,35 @@ static func draw_rule_beside(part: Control, above: bool) -> void:
 		var holder := part.get_parent() as VBoxContainer
 		var gap: float = float(holder.get_theme_constant(&"separation")) if holder != null else float(GAP)
 		var y: float = -roundf(gap * 0.5) - 1.0 if above else part.size.y + roundf(gap * 0.5)
-		part.draw_rect(Rect2(0.0, y, part.size.x, 1.0), ink(part, &"rule")))
+		var rule_col: Color = ink(part, &"rule")
+		var kind: int = ornament_kind(part)
+		if above or kind == UiTheme.ORNAMENT_OFF or part.size.x < 120.0:
+			part.draw_rect(Rect2(0.0, y, part.size.x, 1.0), rule_col)
+			return
+		var mid: float = roundf(part.size.x * 0.5)
+		var cy: float = y + 0.5
+		if kind == UiTheme.ORNAMENT_SHADOW:
+			var clear: float = 11.0
+			part.draw_rect(Rect2(0.0, y, maxf(mid - clear, 0.0), 1.0), rule_col)
+			part.draw_rect(Rect2(mid + clear, y, maxf(part.size.x - mid - clear, 0.0), 1.0), rule_col)
+			var core: Color = ink(part, &"ornament_dark").lerp(ink(part, &"danger"), 0.22)
+			part.draw_colored_polygon(PackedVector2Array([
+				Vector2(mid, cy - 2.5),
+				Vector2(mid + 8.0, cy),
+				Vector2(mid, cy + 2.5),
+				Vector2(mid - 8.0, cy),
+			]), Color(core, 0.80))
+		else:
+			var clear: float = 8.0
+			part.draw_rect(Rect2(0.0, y, maxf(mid - clear, 0.0), 1.0), rule_col)
+			part.draw_rect(Rect2(mid + clear, y, maxf(part.size.x - mid - clear, 0.0), 1.0), rule_col)
+			var metal: Color = ink(part, &"outline").lerp(ink(part, &"accent"), 0.35)
+			part.draw_colored_polygon(PackedVector2Array([
+				Vector2(mid, cy - 3.0),
+				Vector2(mid + 4.0, cy),
+				Vector2(mid, cy + 3.0),
+				Vector2(mid - 4.0, cy),
+			]), Color(metal, 0.78)))
 
 ## A window's button (FEAT.239): `role` &"" a plain one, &"primary" the window's main action (the `focus` edge,
 ## rightmost in its foot), &"danger" a destructive one (Quit, Delete, Reset: `danger` words, apart at the foot's left).
@@ -635,9 +726,15 @@ static func markup_colour(token: StringName) -> String:
 ## Draws `control`'s words bold (a call's banner; FEAT.235): on the shipped fixed-width face its Bold cut (FEAT.238),
 ## on any other face that face emboldened.
 static func embolden(control: Control) -> void:
-	var base: Font = control.get_theme_default_font()
-	if base == monospace():
-		control.add_theme_font_override("font", monospace(true))
+	var base: Font = control.get_theme_font("font") if control.has_theme_font("font") else control.get_theme_default_font()
+	if base == ShippedFonts.BOOK:
+		control.add_theme_font_override("font", ShippedFonts.BOLD)
+		return
+	if base == ShippedFonts.UI:
+		control.add_theme_font_override("font", ShippedFonts.UI_BOLD)
+		return
+	if base == ShippedFonts.TITLE:
+		control.add_theme_font_override("font", ShippedFonts.TITLE_BOLD)
 		return
 	var bold := FontVariation.new()
 	bold.base_font = base
