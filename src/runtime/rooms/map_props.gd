@@ -782,6 +782,8 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		var piece: Dictionary = (entry as Dictionary).duplicate()
 		piece.merge(swaps, true)
 		piece.erase("add")
+		if PropLooks.unlit(piece, str(slot.get("item_state", ""))):
+			continue
 		if swaps.get("of") is Dictionary:
 			piece.erase("of")
 			piece.merge((swaps["of"] as Dictionary).get(str((entry as Dictionary).get("piece", "")), {}), true)

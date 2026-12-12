@@ -1537,6 +1537,7 @@
 				},
 				{
 					"procedural": "hearth_fire",
+					"unless_state": ["broken", "ruined"],
 					"scale": 0.5,
 					"dy": 0.156,
 					"dz": -0.125
@@ -1553,6 +1554,7 @@
 						},
 						{
 							"procedural": "hearth_fire",
+							"unless_state": ["broken", "ruined"],
 							"scale": 0.5,
 							"dy": 0.05
 						}
@@ -1567,6 +1569,7 @@
 						},
 						{
 							"procedural": "hearth_fire",
+							"unless_state": ["broken", "ruined"],
 							"scale": 0.7,
 							"dy": 0.25
 						}
@@ -2607,7 +2610,8 @@
 			"footprint": 0.75,
 			"pieces": [
 				{
-					"procedural": "cauldron_fire"
+					"procedural": "cauldron_fire",
+					"unless_state": ["broken", "ruined"]
 				},
 				{
 					"town": "cauldron",
