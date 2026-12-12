@@ -96,10 +96,10 @@ class File(unittest.TestCase):
         first = land_cells_step.run(self.folder, "land", store, say=lambda *_: None)
         second = land_cells_step.run(self.folder, "world", store, say=lambda *_: None)
         self.assertEqual(first["sha256"], second["sha256"])
-        keys = store.db.execute("SELECT key FROM piece WHERE kind=?", (land_cells_step.KIND,)).fetchall()
-        stages = {key.split(":", 1)[0] for (key,) in keys}
-        self.assertEqual(stages, {"land", "world"})
-        self.assertEqual(len(keys), 2 * len(LandCells(self.folder).tiles()))
+        for stage in ("land", "world"):
+            keys = store.db.execute("SELECT key FROM piece WHERE kind=?", (land_cells_step.kind(stage),)).fetchall()
+            self.assertEqual(len(keys), len(LandCells(self.folder).tiles()))
+        self.assertEqual(store.db.execute("SELECT count(*) FROM piece WHERE kind=?", (land_cells_step.KIND,)).fetchone()[0], 0)
 
     def test_a_tile_the_box_meets_and_the_pieces_lack_is_refused(self):
         cells = LandCells(self.folder)
@@ -140,9 +140,9 @@ class Banks(unittest.TestCase):
 
     def test_a_stage_without_pieces_is_refused(self):
         with self.assertRaises(side_banks.NoBanks):
-            side_banks.read_rows("land", {"world": b"{}", "world:1": b"[]"})
+            side_banks.read_rows("land", {"1": b"[]"})
         with self.assertRaises(NoLand):
-            land_cells_step.read_tiles("land", {"world:0,0": b""})
+            land_cells_step.read_tiles("land", {})
 
     def test_the_tiers_with_no_tile_pieces_have_a_stage_of_their_own(self):
         self.assertEqual(tile_keep.stage_name(None), tile_keep.PLAIN)
@@ -173,7 +173,7 @@ class BankStep(unittest.TestCase):
         return side_banks.run(self.land, self.map, "land", self.store, say=lambda *_: None, **kw)
 
     def rows(self):
-        return side_banks.rows_of("land", Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).all_bytes(side_banks.KIND))
+        return side_banks.rows_of(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).all_bytes(side_banks.kind("land")))
 
     def test_the_banks_follow_the_layout_pieces_beside_lists(self):
         self.layout({"1": [[], [], ["2"], []], "2": [["1"], [], ["3"], []], "3": [["2"], [], [], []]})
@@ -217,9 +217,9 @@ class Answers(unittest.TestCase):
         self.folder = write_land(os.path.join(self.tmp.name, "land"), BOX, heights={(2, 0): 2.0}, water={(3, 0): 255},
                                  banks={"7": {"e": "cut"}, "9": {"w": "bar"}}, beside={"8": [["9"], [], ["9", "7"], []]}, store=store,
                                  stage="land")
-        pieces = Dirty("edge_land", [land_cells_step.KIND, side_banks.KIND], store=store)
-        self.tiles = land_cells_step.read_tiles("land", pieces.all_bytes(land_cells_step.KIND))
-        self.banks = side_banks.read_rows("land", pieces.all_bytes(side_banks.KIND))
+        pieces = Dirty("edge_land", [land_cells_step.kind("land"), side_banks.kind("land")], store=store)
+        self.tiles = land_cells_step.read_tiles("land", pieces.all_bytes(land_cells_step.kind("land")))
+        self.banks = side_banks.read_rows("land", pieces.all_bytes(side_banks.kind("land")))
         self.box = as_folder(self.folder).meta["box"]
 
     def of_land(self, questions):

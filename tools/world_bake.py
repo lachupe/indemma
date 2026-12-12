@@ -360,9 +360,10 @@ def shipped_edges(args):
 
 
 def manifest_arguments(args):
-    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's default (Arda) filled."""
+    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's default (Arda) and the Pandora
+    map its pandora_match was made from filled."""
     named = {name: getattr(args, name, None) for name in bake_inputs.ARGUMENT_INPUTS}
-    return dict(named, arda=named.get("arda") or store_paths.arda())
+    return dict(named, arda=named.get("arda") or store_paths.arda(), pandora=store_paths.pandora())
 
 
 def run_stages(ctx, stages, run):

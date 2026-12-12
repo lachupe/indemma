@@ -115,8 +115,14 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": 
                    "front_stairs": "planes",
                    "people": "read",       # O1: the people step's record (bake/inputs/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
-                   "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
+                   "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve", "pandora": "read",
 }
+
+
+def source_arguments(map_path=None):
+    """The arguments every step reads outside the project: the map (default paths.map_path()) and the store's Pandora map."""
+    from bake.shared import paths
+    return {"map": map_path or paths.map_path(), "pandora": paths.pandora()}
 
 
 @reads.for_caller
@@ -211,12 +217,8 @@ def write(out, arguments, say=None, project=PROJECT):
 @reads.for_caller
 def write_release(release, out, say=None, project=PROJECT):
     """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
-    among them) and OUT holds (the files the game reads for RELEASE's JSON files, written here first: game_rows.write_all()). Its inputs
+    among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
     are the world bake's manifest's, the bake that read them; the code, the knobs and every output's sum are this run's."""
-    from bake.shared import game_rows
-    written = game_rows.write_all(release, into=out)
-    if say:
-        say("  twins: %d files the game reads for the release's JSON files (bake/shared/game_rows.py)" % len(written))
     path = os.path.join(release, "manifest.json")
     if not os.path.isfile(path):
         raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
@@ -225,6 +227,7 @@ def write_release(release, out, say=None, project=PROJECT):
     return _write(out, inputs, [release, out], say, project)
 
 
+@reads.for_caller
 def _write(out, inputs, folders, say, project):
     outputs, undeclared = {}, []
     beside = os.path.realpath(out) == os.path.realpath(os.path.join(project, "data", "world"))

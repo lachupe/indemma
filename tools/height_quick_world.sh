@@ -59,7 +59,8 @@ done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
 mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/4/out/settle_input.json" \
-  "--census=$work/4/out/census_storyoff.json" "--readings=$work/2/out/reading_facts.json" "--people=$work/2p/out/people.json" "--out=$work/world")
+  "--census=$work/4/out/census_storyoff.json" "--readings=$work/2/out/reading_facts.json" "--people=$work/2p/out/people.json" \
+  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--out=$work/world")
 "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve

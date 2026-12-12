@@ -19,7 +19,7 @@ from bake import bake_inputs
 
 PROJECT = manifest.PROJECT
 
-HELD_ARGUMENTS = ("map",)
+HELD_ARGUMENTS = ("map", "pandora")
 PINNED_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
 
 
@@ -32,9 +32,7 @@ def record(world):
 
 
 def now(map_path=None, project=PROJECT):
-    from bake.shared import paths
-    arguments = {"map": map_path or paths.map_path()}
-    return {"inputs": bake_inputs.input_sums(arguments, project), "code": manifest.code_keys(), "code_files": manifest.code_file_sums(),
+    return {"inputs": bake_inputs.input_sums(bake_inputs.source_arguments(map_path), project), "code": manifest.code_keys(), "code_files": manifest.code_file_sums(),
             "knobs": manifest.knobs()}
 
 
@@ -44,7 +42,7 @@ def _held(name, recorded):
 
 def readers(name):
     """The steps that read input `name`."""
-    if name == "arg:map":
+    if name in ("arg:map", "arg:pandora"):
         return ["every step"]
     from bake.inputs import folk
     steps = ["world"]

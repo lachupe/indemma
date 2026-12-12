@@ -62,7 +62,7 @@ if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; th
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
 [[ -z "$resume" ]] || (( run )) || { echo "release.sh: --resume=DIR goes with --run" >&2; exit 5; }
 [[ -z "$dry_work" ]] || (( ! run )) || { echo "release.sh: --work=DIR is for a dry run; a run makes its own folder or resumes one" >&2; exit 5; }
-[[ -z "$resume" || -f "$resume/failed.json" ]] || { echo "release.sh: --resume=$resume holds no failed.json (a failed run release.sh kept)" >&2; exit 5; }
+[[ -z "$resume" || -f "$resume/failed.json" ]] || compgen -G "$resume/*/done.json" > /dev/null || { echo "release.sh: --resume=$resume holds no failed.json and no step done.json (a run release.sh kept)" >&2; exit 5; }
 if (( run )); then
   python3 tools/preflight.py map-lineage "--map=$map" || exit 1
 fi
@@ -87,8 +87,11 @@ finish() {
   local code=$? kept
   keep_logs
   if (( code == 0 )); then
-    chmod -R u+w -- "$work"
-    rm -rf -- "$work"
+    if kept="$(python3 -m bake.step_folders keep-good "--work=$work" "--label=$(basename "$(realpath -m "$target")")")"; then
+      echo "release bake: the finished run is kept in $kept; restart any step: bake/release.sh --run --resume=$kept --from=TAG" >&2
+    else
+      echo "release bake: the finished run could not be kept; its folder is $work" >&2
+    fi
     [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     return
   fi
@@ -121,7 +124,7 @@ if (( run )); then
   logs="$(python3 tools/store_paths.py storage)/bake-logs" stamp="$(date +%Y%m%d-%H%M%S)"
   if [[ -n "$resume" ]]; then
     work="$(realpath "$resume")"
-    echo "release bake: resuming the failed run in $work"
+    echo "release bake: resuming the kept run in $work"
     if [[ -n "$from" ]]; then python3 -m bake.step_folders forget "--work=$work" "--from=$from" || exit 5; fi
   else
     work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
@@ -171,7 +174,7 @@ bake_command() {
 }
 
 if (( run )); then
-  [[ -f "$work/.store/begin.json" ]] || python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
+  python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
 fi
 echo "release bake of $target from $map$( (( run )) || echo ' (a dry run: --run runs it)'), in $work"
 if (( found )); then
@@ -184,7 +187,7 @@ while IFS=$'\t' read -r tag title line; do
 done < <(python3 bake/recipe.py stamps "--map=$map" "--work=$work")
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
-  case "$tag" in 2|2p|3l|3r) words+=(--no-ingest) ;; esac
+  case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)"

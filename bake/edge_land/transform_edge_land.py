@@ -30,7 +30,8 @@ NAME = "edge_land"
 ANSWER = "land_answer"
 ASKED = "land_asked"
 FACES = "faces"
-INPUTS = edge_pieces.KINDS + (land_cells_step.KIND, side_banks.KIND)
+def inputs(stage):
+    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage))
 PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
 
@@ -141,7 +142,7 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
-    d = Dirty(NAME, INPUTS, store=store)
+    d = Dirty(NAME, inputs(stage), store=store)
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:
         raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
@@ -151,8 +152,8 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     asked_of_land = [q for q in questions if land_answers.kind_of(q) != land_ask.FACE]
     if asked_of_land:
         box = as_folder(land).meta["box"]
-        answers = land_answers.of_land(asked_of_land, box, land_cells_step.read_tiles(stage, d.all_bytes(land_cells_step.KIND)),
-                                       side_banks.read_rows(stage, d.all_bytes(side_banks.KIND)))
+        answers = land_answers.of_land(asked_of_land, box, land_cells_step.read_tiles(stage, d.all_bytes(land_cells_step.kind(stage))),
+                                       side_banks.read_rows(stage, d.all_bytes(side_banks.kind(stage))))
     else:
         answers = {}
     held = d.all_bytes(ANSWER)

@@ -348,12 +348,37 @@ def process():
 def data_fingerprint(*recordings):
     """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
     process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
-    ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
+    ignored() names. A path of the checkout or a fixed folder goes by its path; in a bake step a path of the step's own folder goes by
+    STEP (step_names()), so a later step checks its own in/ and out/, and the folders above the step's are left out."""
     merged = Recording()
     for rec in (process(),) + recordings:
         if rec is not None:
             merged.merge(rec.reads)
-    return fingerprint(merged.reads, leave=[paths.scratch(create=False)])
+    rows = fingerprint(merged.reads, names=step_names(), leave=[paths.scratch(create=False)])
+    return [row for row in rows if row[1] != STEP + "/.." and not row[1].startswith(STEP + "/../")]
+
+
+STEP = "step"
+
+
+def step_names():
+    """{a bake step's folder: STEP} while the process runs as a step (BAKE_STEP_SCRATCH, its tmp/), else {}: a kept fingerprint names the
+    step's in/ and out/ as STEP/in and STEP/out, and a later step that reads it back checks them in its own folder, never in the step's
+    that made it."""
+    scratch = os.environ.get("BAKE_STEP_SCRATCH")
+    return {os.path.dirname(os.path.abspath(scratch)): STEP} if scratch else {}
+
+
+WORLD_OUTPUTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world")
+
+
+def _foreign(name):
+    """Whether a kept read's `name` is a path a bake step may not read: another step's folder (under the work folder holding this step's)
+    or the last release's data/world. A state kept by a run outside the steps names those, and a step does not take it."""
+    if not os.path.isabs(name):
+        return False
+    roots = [os.path.dirname(folder) for folder in step_names()]
+    return bool(roots) and _under(name, roots + [WORLD_OUTPUTS])
 
 
 def stop(rec):
@@ -446,7 +471,7 @@ def _path_of(name, paths):
     root, slash, rest = name.partition("/")
     if slash and root in paths:
         return None if paths[root] is None else os.path.normpath(os.path.join(paths[root], rest))
-    return name
+    return name if os.path.isabs(name) else None
 
 
 def fingerprint(reads, names=None, leave=()):
@@ -470,8 +495,10 @@ def fingerprint(reads, names=None, leave=()):
 
 def unchanged(fingerprint_, paths=None):
     """Whether every read of a fingerprint sees what it saw; `paths` ({name: path}) resolves the reads fingerprint() named."""
-    paths = paths or {}
+    paths = dict({name: path for path, name in step_names().items()}, **(paths or {}))
     for kind, name, seen in fingerprint_:
+        if _foreign(name):
+            return False
         path = _path_of(name, paths)
         if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:
             return False
