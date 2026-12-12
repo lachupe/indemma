@@ -796,13 +796,22 @@
      ]
     },
     "way_gates": {
-     "code": "way_gates"
+     "code": "way_gates",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "side_walls": {
-     "code": "side_walls"
+     "code": "side_walls",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "cave_shell_ways": {
-     "code": "cave_shell_ways"
+     "code": "cave_shell_ways",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     }
    }
   },
