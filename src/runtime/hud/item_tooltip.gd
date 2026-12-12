@@ -18,12 +18,11 @@ extends PanelContainer
 # worn, since MUME cannot examine it where it lies.
 
 
+const ItemCondition = preload("res://src/runtime/hud/item_condition.gd")
+
 const WIDTH: float = 250.0
 ## How many of the sentences written about an item a card shows; the rest are counted.
 const NOTES_SHOWN: int = 4
-## Conditions MUME gives, from the worst up; the worse half are drawn as a warning.
-const POOR: PackedStringArray = ["worn out", "worn", "neglected", "marred", "dirty", "deteriorating", "dented",
-	"ragged", "tattered", "battered", "rusted", "cracked", "broken", "falling apart"]
 ## A magic item's words: the palette's `accent`, the one warm "special" tone that is no state (FIX.453; decided by
 ## Fable, 2026-11-12, user asleep).
 const MAGIC: StringName = &"accent"
@@ -90,7 +89,13 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 	if condition != null and not str(condition).is_empty():
 		var said: String = str(condition)
 		column.add_child(HudStyle.label(first_up(said), HudStyle.SMALL_SIZE,
-			&"warning" if said.to_lower() in POOR else &"text"))
+			&"warning" if ItemCondition.is_poor(said) else &"text"))
+		var meaning: String = ItemCondition.meaning(said)
+		if not meaning.is_empty():
+			var meant := HudStyle.text(meaning, HudStyle.TINY_SIZE, &"text_dim")
+			meant.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			meant.custom_minimum_size.x = WIDTH - 14.0
+			column.add_child(meant)
 	var flags: Variant = item.get("flags", [])
 	if flags is PackedStringArray or flags is Array:
 		for flag: Variant in flags:

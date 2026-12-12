@@ -10465,6 +10465,33 @@
    "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
    "ticket": "FIX.1110",
    "state": "settled"
+  },
+  {
+   "id": "item.condition",
+   "sees": "which of the four steps (new, well-maintained, used, worn, the worst worn drawn as torn) an item's condition word is, its dot colour and its card line",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/item_condition.gd:tier",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/item_slot.gd:_draw",
+    "src/runtime/hud/item_tooltip.gd:build"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bCONDITION_(GOOD|FAIR)\\b|\\bPOOR\\s*:\\s*PackedStringArray",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.434 4.1"
+    }
+   ],
+   "guards": [
+    "tests/item_condition_smoke.gd",
+    "tests/equipment_doll_smoke.gd"
+   ],
+   "ticket": "FEAT.434",
+   "state": "settled",
+   "drawn_check": "tests/item_condition_smoke.gd (tier, torn and colour: four steps and the torn look; the card line says what each step costs)"
   }
  ],
  "mirror_phrases": {

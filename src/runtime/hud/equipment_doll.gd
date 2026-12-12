@@ -19,7 +19,7 @@ extends Control
 # (offer_both_hands()): a drop there is `wield X 2`, a drop on one Hand `wield X`.
 #
 # The largest slots are the Hands, the body armour, the helmet, the vambraces and the greaves; the rest are smaller
-# (decision 11). A thin condition bar is drawn only where MUME gave the condition, an empty slot shows a faint outline
+# (decision 11). A condition dot is drawn only where MUME gave the condition, an empty slot shows a faint outline
 # of what goes there, and there are no rarity colours.
 #
 # The layout after the user's look (2026-10-16): the helm, the breastplate, the belt, the greaves and the boots stand in
@@ -235,7 +235,7 @@ func add_cell(slot: String, place: int, side: float, outline: String) -> Control
 	cell.slot = slot
 	cell.place = place
 	cell.caption = ""
-	cell.condition_bar = true
+	cell.condition_dot = true
 	cell.clip_contents = slot == "hand"
 	cell.name = "Slot_%s_%d" % [slot, place]
 	cell.set_meta(&"side", side)
