@@ -198,7 +198,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   tree, each original kept as `NAME.bak` (`NAME.moved.bak` where an older `.bak` stands); the shipped include files of
   before (`aza`, `doors`, `gear`) become the player's own `config/include/azazello.txt`; a `key_preset` setting becomes
   an `#include keys-NAME` line in core. Nothing reads the old places afterwards. `highlights.txt` and `log-rules.json`
-  stay where they are until the line engine (FEAT.456).
+  became `#mark` and `#level` lines in core.txt with the line engine (FEAT.456), each file kept as `.bak`.
 
 - `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
   (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `escape`,

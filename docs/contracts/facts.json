@@ -5075,7 +5075,6 @@
       "src/runtime/hud/fight_keys.gd",
       "src/runtime/hud/inventory_window.gd",
       "src/runtime/hud/item_slot.gd",
-      "src/runtime/hud/log_rule_editor.gd",
       "src/runtime/hud/room_details_window.gd",
       "src/runtime/hud/thing_card.gd"
      ],

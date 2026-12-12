@@ -8,8 +8,7 @@ extends "res://tests/test_support.gd"
 #     on the "log" tab), in MUME's colours, and the full transcript stays in Main: Ctrl+T's reader shows Main, closing
 #     it brings the Log back; the command line's history stays Main's;
 #   - a line routed `screen` (a group tell, "That really HURT!") floats over the world as well; a tell does not twice;
-#   - a right click on a Log line opens the Log's menu, whose "Rank this line in MMapper…" opens LogRuleEditor for that
-#     line's entry, which asks MMapper to explain it;
+#   - a right click on a Log line opens the Log's menu, whose "Edit Line Fate…" opens the dialog for that line's entry;
 #   - the Log going away (the link lost) brings the full stream back.
 #
 #   ./run.sh --headless --script tests/log_hookup_smoke.gd
@@ -41,7 +40,6 @@ func run() -> void:
 	# The client's own "(auto: ...)" lines (the level check's as the character comes in, FIX.213) are
 	# quiet_looks_smoke's; here the Log holds MMapper's ranked lines only.
 	app.session_controller.auto_commands.write = Callable()
-	var editor: LogRuleEditor = app.session_controller.log_rules
 
 	# -- No Log: the full stream --
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
@@ -88,17 +86,17 @@ func run() -> void:
 	press.position = Vector2(4.0, 2.0)
 	label.gui_input.emit(press)
 	await settle(1)
-	# The right click opens the Log's menu (FEAT.34); its "Rank this line in MMapper…" opens the rule editor.
 	var menu: LogMenu = app.session_controller.log_menu
-	check(menu.visible and menu.entry.get("seq") == 1 and menu.get_item_index(LogMenu.RANK_LINE) >= 0
-		and menu.get_item_index(LogMenu.EDIT_FATE) >= 0, "a right click opens the Log's menu on that line")
+	check(menu.visible and menu.entry.get("seq") == 1 and menu.get_item_index(LogMenu.EDIT_FATE) >= 0 and menu.item_count == 1,
+		"a right click opens the Log's menu on that line, with Edit Line Fate")
 	menu.hide()
-	menu.choose(LogMenu.RANK_LINE)
+	menu.choose(LogMenu.EDIT_FATE)
 	await settle(1)
-	check(editor.visible and editor.sample == "Kili tells the group 'heal'" and editor.priority == 10 and editor.screen_box.button_pressed,
-		"a right click opens the rule editor on that line, its priority and route: %s" % editor.sample)
-	check(link.packages.any(func(one: Array) -> bool: return one[0] == "MMapper.Log.Explain"), "and asks MMapper to explain it: %s" % [link.packages])
-	editor.close()
+	var dialog: LineFateDialog = app.session_controller.fate_dialog
+	check(dialog.visible and dialog.sample == "Kili tells the group 'heal'", "which opens the dialog on that line: %s" % dialog.sample)
+	check(not link.packages.any(func(one: Array) -> bool: return str(one[0]).begins_with("MMapper.Log.") and one[0] != "MMapper.Log.Line"),
+		"and sends MMapper nothing about Log rules")
+	dialog.close()
 
 	# -- The Log gone --
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])

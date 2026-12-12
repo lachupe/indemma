@@ -315,7 +315,6 @@ important_log_smoke fast
 line_assembly_smoke fast
 client_actions_smoke fast
 line_fates_smoke fast
-log_rule_editor_smoke fast
 # (Lines asked for by other sessions on 2026-10-08 go here, each with its reason.)
 # The room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): synthetic, a small catalogue of its own.
 room_card_smoke fast

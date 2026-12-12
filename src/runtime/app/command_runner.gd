@@ -402,7 +402,6 @@ func join_known() -> void:
 	# The examine card, over the thing card it was examined from: closed first (FIX.233).
 	if examine_popup != null:
 		DialogStack.join(examine_popup, examine_popup.close, examine_popup.up)
-	DialogStack.join(session_controller.log_rules, session_controller.log_rules.close)
 	DialogStack.join(session_controller.fate_dialog, session_controller.fate_dialog.close)
 	DialogStack.join(main_menu.settings, main_menu.settings.close)
 	var login: LoginDialog = ports.ui.login_dialog()

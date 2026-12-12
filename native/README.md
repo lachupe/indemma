@@ -55,22 +55,12 @@ Compare `--no-fast-rooms` against the default on the same route, with the power 
 
 The bodies are identical bit for bit in the tests, so any visible difference is a bug.
 
-# The Gag matcher (FEAT.34)
+# The line engine (FEAT.456)
 
-`NativeGagIndex` (`native/gags/`, `native/bin/libgag_index.so`, loaded by `native/gag_index.gdextension`) matches the
-Log's lines against the Gag list (docs/adr/0001-gags-in-a-client-engine.md). Its surface is `add_rule(id, regex)`,
-`remove_rule(id)`, `match_line(line)` (the smallest matching id, or -1), `clear()`, `rule_count()`, and the static
-`analyse(regex)` the tests compare.
-
-- GDScript's `GagIndex` (src/runtime/session/gags/gag_index.gd) is its reference, line for line; `tests/gag_engine_smoke.gd`
-  holds the two to the same answers on 5000 rules and a captured session (tests/fixtures/gags/, tools/gag_fixture.py)
-  and prints the time per line.
-- `GagList` loads it on first use (GDExtensionManager); where it does not load (no `.so`, another OS, the web export)
-  or `INDEMMA_NATIVE_GAGS=0` says off, the list uses `GagIndex`. The game's start log says which:
-  `gags: 12 rules, native engine`.
-- Build: `tools/build_native.sh --only=gag_index` (or with no `--only`, both libraries); its build folder is
-  `native/build-gags/`. The `.so` is not in git; rebuild (`tools/native_libs.py` does it when needed) after changing
-  `native/gags/src/`.
+`LineEngineNode` (`native/mumecore_godot/src/line_engine_node.*`, in `libmumecore_godot`) is the GDExtension class over
+indemma-libs' `mumeproto::LineEngine`: the player's gags, levels, marks, reactions and actions in one matcher. It replaced the
+Gag matcher (`NativeGagIndex`, `native/gags/`) and its GDScript twin; there is no fallback where the library does not load.
+`src/runtime/session/line_fates.gd` (`LineFates`) is the client's side; `tests/line_fates_smoke.gd` holds the behaviours.
 
 # The MMapper core (ADRs 0170 and 0188)
 

@@ -37,7 +37,7 @@ space's held evidence, every other key stays. A line that must replace the whole
 that would drop a space's display or front or shorten its evidence without it exits 1 naming the space.
 
 **Traps**
-- Needs a ready worktree (`tools/worktree_setup.sh`), else "geo failed (2)" or a missing libgag_index.so.
+- Needs a ready worktree (`tools/worktree_setup.sh`), else "geo failed (2)" or a missing native library.
 - Re-apply is safe: it replaces its own lines and keeps newer hand work (the "refused" list); `--force` takes those too,
   but only older work: a line of another spec or a hand note dated the spec's `who` day or later stays, listed
   "(newer: DATE)" (FIX.560). To take such a line, the spec's `who` must carry the newer request's date.

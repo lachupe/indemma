@@ -128,8 +128,6 @@ var sink := CommandSink.new()
 var verbs := ClientVerbs.new()
 ## `#createticket TEXT`: a bug or a request for the room viewed, sent to the project's Worker (FEAT.280).
 var mapedit_requests := MapeditRequest.new()
-## The Log's rule editor (MMapper's ranking), opened from the Log's menu on a line (LogMenu).
-var log_rules := LogRuleEditor.new()
 ## A Log line's short menu: Gag, Highlight, Rank (FEAT.57).
 var log_menu := LogMenu.new()
 ## The Log & Transcript settings (FEAT.57), opened by the gear on the prompt line.
@@ -250,11 +248,7 @@ func setup_link() -> void:
 	if not readers.viewed.viewed.is_connected(console.write_viewed):
 		readers.viewed.viewed.connect(console.write_viewed)
 	readers.viewed.listen(ports.session.link_now())
-	# The prioritised Log (ImportantLog): MMapper's ranked lines and rules; the rule editor sends through it.
 	ports.ui.add_node(important_log)
-	important_log.send_package = sink.send_package
-	# The user's Log rules are kept here and given again to a fresh MMapper (ADR 0170: MMapper saves nothing); a test keeps none.
-	important_log.rules_path = ImportantLog.RULES_FILE if ports.persist() else ""
 	important_log.listen(ports.session.link_now())
 	ports.ui.add_node(auto_commands)
 	auto_commands.write = console.write_log_note
@@ -278,8 +272,6 @@ func setup_link() -> void:
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
 	important_log.line_added.connect(on_log_line)
-	log_rules.bind(important_log)
-	hud.add_popup(log_rules)
 	setup_gags()
 	level_request.name = "CharLevelRequest"
 	ports.ui.add_node(level_request)
@@ -441,7 +433,6 @@ func setup_gags() -> void:
 		return commands.engine.fate_of_entry(entry) if commands != null else {}
 	important_log.noticed = func(line: String, style: Dictionary) -> void:
 		hud.highlight_notice.add(line, str(style.get("colour", "")))
-	log_menu.rank_line = log_rules.open_for
 	fate_dialog.fates_source = func() -> LineFates: return commands.engine.rule_fates() if commands != null else null
 	fate_dialog.save_rule = func(verb: String, args: String) -> String:
 		if commands == null:

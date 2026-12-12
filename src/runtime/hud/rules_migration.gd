@@ -15,6 +15,10 @@ const HIGHLIGHTS_STATE: String = "highlights-state.json"
 const MARK_MARKS: String = "rules-migrated-feat456-marks"
 const MARKS_REPORT: String = "highlights-migration-report.txt"
 const MARKS_HEADING: String = "# Marks, from highlights.txt (FEAT.456): the last matching mark wins, so these stand in the opposite order"
+const LOG_RULES: String = "log-rules.json"
+const MARK_LEVELS: String = "rules-migrated-feat456-levels"
+const LEVELS_REPORT: String = "log-rules-migration-report.txt"
+const LEVELS_HEADING: String = "# Log levels, from log-rules.json (FEAT.456): the last matching rule wins"
 const MOST_CHOICES: int = 16
 const HIGHLIGHT_SEPARATOR: String = " => "
 const CONDITION_SEPARATOR: String = " @ "
@@ -123,6 +127,7 @@ static func run(root: String) -> PackedStringArray:
 		said.append_array(ConfigMove.run(root))
 	said.append_array(migrate_tell_notice(root))
 	said.append_array(migrate_highlights(root))
+	said.append_array(migrate_log_rules(root))
 	return said
 
 static func flat_passes(root: String) -> PackedStringArray:
@@ -425,3 +430,93 @@ static func migrate_highlights(root: String) -> PackedStringArray:
 
 static func put(path: String, text: String) -> void:
 	AtomicFile.write_text(path, text)
+
+static func pattern_of_template(template: String) -> String:
+	var out: String = "^"
+	var slot: int = 0
+	var at: int = 0
+	while at < template.length():
+		var c: String = template[at]
+		var named: String = template.substr(at, 3)
+		if c == "\\" and at + 1 < template.length():
+			out += literal_piece(template[at + 1])
+			at += 2
+		elif named in ["<N>", "<O>", "<Q>", "<#>"] or c == "*":
+			slot += 1
+			if slot > 9:
+				return ""
+			out += ("$%d" if named == "<#>" else "&%d") % slot
+			at += 1 if c == "*" else 3
+		else:
+			out += literal_piece(c)
+			at += 1
+	return out
+
+static func level_lines_of(kept: Dictionary) -> Dictionary:
+	var lines: PackedStringArray = []
+	var report: PackedStringArray = []
+	for rule: Variant in kept.get("user", []):
+		if not rule is Dictionary:
+			continue
+		var fields: Dictionary = rule
+		var shown: String = JSON.stringify(fields)
+		var priority: int = TypedRead.int_of(fields, "priority", -1)
+		var tags: Array = fields.get("tags", []) if fields.get("tags") is Array else []
+		var why: String = ""
+		if priority < 0 or priority > 10:
+			why = "no level from 0 to 10"
+		elif not str(fields.get("regex", "")).is_empty():
+			why = "it was a regular expression"
+		elif not (fields.get("when", {}) as Dictionary).is_empty() or not (fields.get("notTags", []) as Array).is_empty():
+			why = "it had a condition (in a fight, in a group, the race, the hit points, tags that must be absent)"
+		elif str(fields.get("route", "log")) != "log":
+			why = "it showed the line on the screen as well, which a level cannot say"
+		elif not str(fields.get("text", "")).strip_edges().is_empty() and not tags.is_empty():
+			why = "it asked for both words and tags"
+		if why.is_empty():
+			var text: String = str(fields.get("text", "")).strip_edges()
+			if not text.is_empty():
+				var pattern: String = pattern_of_template(text)
+				if pattern.is_empty():
+					why = "it had more than nine placeholders"
+				else:
+					lines.append(InputProfile.action_line({"label": "", "pattern": pattern, "commands": "", "on": true, "gag": false,
+						"rule": "gag" if priority == 0 else "level", "level": priority}))
+			elif tags.size() == 1 and LineFates.is_kind_id(str(tags[0])):
+				lines.append(InputProfile.action_line({"label": "", "pattern": str(tags[0]), "commands": "", "on": true, "gag": false,
+					"rule": "level", "level": priority}))
+			else:
+				why = "it named tags that are no kind of line the engine knows"
+		if not why.is_empty():
+			report.append("not migrated, %s: %s" % [why, shown])
+	for id: Variant in kept.get("disabled", []):
+		report.append("not migrated, a shipped rule you switched off (%s): #level KIND=N sets a kind of line again" % str(id))
+	return {"lines": lines, "report": report}
+
+static func migrate_log_rules(root: String) -> PackedStringArray:
+	var said: PackedStringArray = []
+	var mark: String = root.path_join(MARK_LEVELS)
+	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
+		return said
+	var old: String = root.path_join(LOG_RULES)
+	if FileAccess.file_exists(old):
+		var data: Variant = JsonFile.read(old)
+		var made: Dictionary = level_lines_of(data if data is Dictionary else {})
+		var lines: PackedStringArray = made["lines"]
+		var report: PackedStringArray = made["report"]
+		if not lines.is_empty():
+			var into: String = ConfigTree.core_path(root)
+			var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
+			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
+				put(into + ".bak", before)
+			if not before.is_empty() and not before.ends_with("\n"):
+				before += "\n"
+			DirAccess.make_dir_recursive_absolute(into.get_base_dir())
+			put(into, before + "\n" + LEVELS_HEADING + "\n" + "\n".join(lines) + "\n")
+			said.append("%s: its %d Log rules are #level lines in %s now (the file before: %s.bak)" % [LOG_RULES, lines.size(), into.get_file(), LOG_RULES])
+		if not report.is_empty():
+			put(root.path_join(LEVELS_REPORT), "Log rules that could not become #level lines (the file before: %s.bak):\n%s\n" % [LOG_RULES, "\n".join(report)])
+			said.append("%s: %d Log rules were not migrated, they are listed in %s" % [LOG_RULES, report.size(), LEVELS_REPORT])
+		DirAccess.rename_absolute(old, old + ".bak")
+	put(mark, "Rules rewritten once: log-rules.json became #level lines.\n")
+	return said

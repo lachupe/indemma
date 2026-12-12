@@ -40,6 +40,7 @@ func run() -> void:
 	await log_feed()
 	table_and_dialog()
 	migration()
+	log_rules_migration()
 	if not failed:
 		print("PASS: the line engine in the client")
 	end_test(1 if failed else 0)
@@ -263,3 +264,38 @@ func migration() -> void:
 	var profile := InputProfile.new()
 	var errors: PackedStringArray = profile.read_text(written)
 	check(errors.is_empty() and profile.actions.size() == 4, "the written lines read back: %s" % [errors])
+
+func log_rules_migration() -> void:
+	var kept: Dictionary = {"user": [
+		{"text": "<N> pats you on the head.", "priority": 1},
+		{"text": "The sun slowly disappears in the west.", "priority": 0},
+		{"tags": ["comm.say"], "priority": 6},
+		{"text": "<N> hits you", "priority": 9, "when": {"inFight": true}},
+		{"text": "<N> yells *", "priority": 8, "route": "screen"},
+		{"regex": "^x", "priority": 3},
+		{"tags": ["combat"], "priority": 4},
+		{"text": "<#> gold coins for <Q>", "priority": 5},
+	], "disabled": ["d.t.g12"]}
+	var made: Dictionary = RulesMigration.level_lines_of(kept)
+	check(made["lines"] == PackedStringArray([
+		"#level ^&1 pats you on the head.=1",
+		"#gag ^The sun slowly disappears in the west.",
+		"#level comm.say=6",
+		"#level ^$1 gold coins for &2=5",
+	]), "Log rules a level can say became #level lines, a priority 0 a #gag: %s" % [made["lines"]])
+	var report: PackedStringArray = made["report"]
+	check(report.size() == 5 and "condition" in report[0] and "screen" in report[1] and "regular" in report[2] and "kind of line" in report[3] and "switched off" in report[4],
+		"a condition, the screen route, a regex, an unknown tag and a switched off default are listed: %s" % [report])
+	var root_path: String = test_path("levels-migration")
+	DirAccess.make_dir_recursive_absolute(root_path)
+	AtomicFile.write_text(root_path.path_join("log-rules.json"), JSON.stringify(kept))
+	var said: PackedStringArray = RulesMigration.migrate_log_rules(root_path)
+	var written: String = FileAccess.get_file_as_string(ConfigTree.core_path(root_path))
+	check(written.contains("#level comm.say=6") and FileAccess.file_exists(root_path.path_join("log-rules.json.bak"))
+		and not FileAccess.file_exists(root_path.path_join("log-rules.json")) and FileAccess.file_exists(root_path.path_join(RulesMigration.LEVELS_REPORT)),
+		"the levels are in core.txt, the file is .bak, the report beside it: %s" % [said])
+	var model := engine()
+	model.core.read_text(written)
+	check(level_of(model, entry("Kili pats you on the head.", 5)) == 1 and level_of(model, entry("The sun slowly disappears in the west.", 5)) == 0
+		and level_of(model, entry("Kili says 'hi'", 2, "d.tag.comm.say")) == 6, "and they rank lines as the rules did")
+	check(RulesMigration.migrate_log_rules(root_path).is_empty(), "once")

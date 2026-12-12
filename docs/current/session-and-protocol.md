@@ -24,7 +24,6 @@ not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-cl
 | `src/runtime/session/important_log.gd`, `auto_commands.gd` | MMapper's ranked Log lines and rules; the Log line for each command the client sends itself |
 | `src/runtime/session/line_fates.gd`, `src/runtime/session/gags/` | `LineFates` (the client's side of indemma-libs' `LineEngine`), `HighlightStyle`, `HighlightPulse` |
 | `native/mumecore_godot/src/line_engine_node.*` | `LineEngineNode`, the GDExtension class over `mumeproto::LineEngine` (FEAT.456) |
-| `native/gags/`, `native/gag_index.gdextension` | `NativeGagIndex`, no longer loaded by anything; removed with the release tooling that still builds it (FEAT.456 slice 4) |
 | `src/runtime/session/combat_feed.gd` | `CombatFeed`: `MMapper.Combat.Event` routed to typed signals |
 | `src/runtime/world/combat_director.gd` | `CombatDirector`: the fight on the figures; helpers `combat_blows.gd`, `combat_states.gd`, `combat_group.gd`, `combat_targets.gd` (the nameplates' labels), `combat_tethers.gd`, `combat_camera.gd`, `cast_ring.gd`; `TargetState` (`target_state.gd`, `combat.targets`) owns the pick (`selected`, `own_pick`, `lost`), the opponent and the target's words, and is what the HUD binds instead of the director (lint `hud_director`: 0) |
 | `src/runtime/session/group_state.gd`, `followers_state.gd`, `src/runtime/hud/order_bar.gd`, `group_calls.gd` | The group from GMCP; followers as one list; their orders (keys: plain `order $follower ...` bindings); the calls |
@@ -99,10 +98,12 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   "disconnected" with the reason; the start window comes back and Log in (or Game > Play online) opens it again on the
   same core, which connects afresh. The core's close request (`take_close_request()`) ends the stream the same way.
 - **What the client keeps now that MMapper keeps nothing** (MMapper's CORE-BACKEND.md, "What Indemma has to take over"):
-  the user's Log rules, in `user://log-rules.json` (`ImportantLog.RULES_FILE`: the user layer without ids and the
-  defaults switched off), written whenever MMapper sends them while this client drives, and sent again
-  (`SetRule`/`DeleteRule`) once per connection to an MMapper whose user layer is empty; an MMapper with rules of its
-  own is not overwritten. The remembered login stays MMapper's: a separate MMapper saves it as its auto-login (its
+  the player's Log rules are the client's own now (`#level`, `#gag`, `#mark`, `#reaction` in the layer files, the line
+  engine; `MMapper.Log.{SetRule,DeleteRule,Explain}` are not sent, and Rules, Explained and RuleSaved are read and dropped);
+  `user://log-rules.json` was moved once into `#level` lines in the Core file (`RulesMigration.migrate_log_rules`, marker
+  `rules-migrated-feat456-levels`, the file kept as `.bak`, a report beside it of the rules a level cannot say: a condition, the
+  screen route, a regular expression, a switched off shipped rule). A separate MMapper keeps its own Log rules for its own
+  GUI. The remembered login stays MMapper's: a separate MMapper saves it as its auto-login (its
   settings and the system keychain); the embedded core keeps it in memory while it runs: the embedded core lives as
   long as the game, so a reconnect in one run logs in by itself and the next start asks again; the client writes no
   pass phrase anywhere.

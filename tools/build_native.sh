@@ -3,14 +3,13 @@
 # native/bin/libband_body.so, which native/band_body.gdextension loads. Release, at most four jobs (the ThinkPad shut
 # down under heavy load), at NICE (machine.conf):
 #
-#   tools/build_native.sh [--clean] [--only=band_body|gag_index|mumecore_godot]
+#   tools/build_native.sh [--clean] [--only=band_body|mumecore_godot]
 #
 # Needs g++ and cmake; godot-cpp 10.0.0-stable (its API JSON for 4.7 equals the one 4.7.2 dumps) is cloned into
 # native/godot-cpp from github.com/godotengine/godot-cpp on the first run, or taken from GODOT_CPP_DIR. The libraries
 # are not in the repository (S1, 2026-10-21): each build is kept in a cache in the git common dir under its sources'
 # key (tools/native_libs.py save, below), and tools/worktree_setup.sh (tools/native_libs.py) puts the cached one in
 # native/bin; a checkout without one uses the GDScript fallback. Build again after changing native/band_body/src or
-# native/gags/src (the Gag matcher, libgag_index.so, built into native/build-gags).
 #
 # mumecore_godot (native/mumecore_godot/, ADRs 0170 and 0188, libmumecore_godot.so, built into native/build-mumecore)
 # links mumecore, MMapper's core, from the indemma-libs checkout INDEMMA_LIBS_DIR (default: indemma-libs beside the main
@@ -27,12 +26,11 @@ if [[ ! -f "$cpp/CMakeLists.txt" ]]; then
 fi
 # Godot's importer leaves the sources alone.
 touch "$cpp/.gdignore"
-# Each library: its sources' folder under native/, its build folder, the library it writes. The Gag matcher
-# (native/gags/, FEAT.34) builds beside the bands' bodies; `--only=band_body|gag_index` builds one.
+# Each library: its sources' folder under native/, its build folder, the library it writes; `--only=NAME` builds one.
 only=""
 for arg in "$@"; do [[ "$arg" == --only=* ]] && only="${arg#--only=}"; done
 libs_dir="$(python3 "$root/tools/native_libs.py" libs-dir)"
-for spec in "band_body:band_body:build" "gags:gag_index:build-gags" "mumecore_godot:mumecore_godot:build-mumecore"; do
+for spec in "band_body:band_body:build" "mumecore_godot:mumecore_godot:build-mumecore"; do
   IFS=: read -r src name dir <<<"$spec"
   [[ -n "$only" && "$only" != "$name" ]] && continue
   extra=()
