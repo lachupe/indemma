@@ -196,6 +196,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0216 — A hand-chosen model is never dropped by a rule; the seat moves it, only a hand drops it](0216-a-hand-chosen-model-is-never-dropped-by-a-rule.md) · accepted · houses, models, bake, verify
 - [0220 — No addons in what the game runs or ships; a tool that helps debug or test may be added](0220-addons-only-for-debugging-and-testing.md) · accepted · tools, verify, release
 - [0221 — A delta carries each changed pack as unpacking instructions; the launcher rebuilds the pack](0221-a-delta-carries-each-changed-pack-as-unpacking-instructions-the-launch.md) · accepted · release, launcher
+- [0339 — Low grass may stand on a room's ways; only a walled room's door stays clear](0339-low-grass-may-stand-on-a-room-s-ways-only-a-walled-room-s-door-stays-c.md) · accepted · dial, land-cover, perf
 
 ## Places: entrances, instances, caves and doors
 
@@ -371,7 +372,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0013, 0081, 0142
-- **dial**: 0068, 0069
+- **dial**: 0068, 0069, 0339
 - **directions**: 0014, 0098
 - **discovery**: 0011, 0039, 0145, 0162, 0164, 0297, 0327
 - **distance**: 0215
@@ -404,7 +405,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288
-- **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
+- **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211, 0339
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323
 - **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300
@@ -427,7 +428,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0325, 0328, 0329
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0325, 0328, 0329, 0339
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210

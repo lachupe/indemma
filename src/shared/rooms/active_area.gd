@@ -148,11 +148,20 @@ func keeps_clear(point: Vector3, radius: float) -> bool:
 
 func allows(point: Vector3, radius: float, height: float, trunk: float = -1.0) -> bool:
 	var tree: bool = trunk >= 0.0
-	if on_way(point, trunk if tree else radius):
+	if at_door(point, trunk if tree else radius):
 		return false
-	if not on_area(point, radius * 0.5 if tree else radius):
+	if not on_way(point, trunk if tree else radius) and not on_area(point, radius * 0.5 if tree else radius):
 		return true
 	return not tree and height <= LOW and low_kept(point)
+
+func at_door(point: Vector3, radius: float = 0.0) -> bool:
+	if not indoor:
+		return false
+	var at := Vector2(point.x, point.z)
+	for way: PackedVector3Array in ways:
+		if at.distance_to(Vector2(way[1].x, way[1].z)) < WAY_HALF * play_scale + radius:
+			return true
+	return false
 
 static func low_kept(point: Vector3) -> bool:
 	var key: int = hash(Vector2i(roundi(point.x * 40.0), roundi(point.z * 40.0)))
