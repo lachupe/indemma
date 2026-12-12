@@ -1,14 +1,15 @@
 ---
 id: "FIX.990"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "8772ee5218da 2026-12-12"
+stage: "shots"
 branch: "fix/990-codex"
-stage_note: "pkg29: redone on pkg28 to the one-owner design; Bake reshaping checks the merge diff"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns

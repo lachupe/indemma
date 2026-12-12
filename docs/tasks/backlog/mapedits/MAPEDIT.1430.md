@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1430"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a62a9393a32d28a8f3e77780903f8f2b"
 requested_at: "2026-12-11T12:17:31Z"
+landed: "f5a82fefba79 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1430 — I thought we rendered a metal stair

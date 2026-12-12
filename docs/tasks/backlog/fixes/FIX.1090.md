@@ -1,13 +1,15 @@
 ---
 id: "FIX.1090"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "622ea7723c0f 2026-12-12"
+stage: "shots"
 branch: "fix/release-map-shape"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1090 — place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear.py's one-wear vote (5594)

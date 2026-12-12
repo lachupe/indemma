@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1433"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b5bd06eed75777e93f663f65e9f18507"
 requested_at: "2026-12-11T12:19:35Z"
+landed: "f5a82fefba79 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1433 — there is a winding stair up and also this pathway saying winding stair

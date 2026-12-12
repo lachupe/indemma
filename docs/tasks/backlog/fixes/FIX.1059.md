@@ -1,14 +1,15 @@
 ---
 id: "FIX.1059"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "cc0092f9cd0d 2026-12-12"
+stage: "shots"
 branch: "fix/1059-codex"
-stage_note: "Local changes ready for the user's Godot smokes and gate. The Git index is read-only."
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1059 — One owner of 'this cell touches the true sea': the sea mask's three cell reductions beside land.cell's sea

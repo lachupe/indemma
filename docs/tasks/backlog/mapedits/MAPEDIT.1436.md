@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1436"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "28f1c68841bbe01cc83ced89227e9715"
 requested_at: "2026-12-11T12:21:06Z"
+landed: "f9544b372113 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1436 — floot tiles?

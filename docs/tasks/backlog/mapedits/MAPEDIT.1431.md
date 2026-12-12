@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1431"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "bb66b295b384ca31a19199b891d559bd"
 requested_at: "2026-12-11T12:18:09Z"
+landed: "008a9fd767e4 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1431 — The ceiling is lost, but not quite in the dark

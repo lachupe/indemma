@@ -1,13 +1,15 @@
 ---
 id: "FIX.1042"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "a1c6f4414b4b 2026-12-12"
+stage: "shots"
 branch: "fix/1042-codex"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1042 — way_placement_smoke red on main: a stale stacked-pair check and default ways in the south half

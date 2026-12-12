@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1435"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8888b909358bf9c16411cf8b0aacc180"
 requested_at: "2026-12-11T12:20:47Z"
+landed: "2e79e0e140bb 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1435 — hmm, i think i didn't get all the models. No windows

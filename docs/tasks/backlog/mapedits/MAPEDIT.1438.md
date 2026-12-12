@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1438"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4045e5125adc3b7097d9ca5fc4f8dcbc"
 requested_at: "2026-12-11T12:21:57Z"
+landed: "24d2ebd8d58d 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1438 — and PLEASE remove the archway standing at the side. It is either an archweay in the WALL to the sout
