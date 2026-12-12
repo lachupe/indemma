@@ -17,6 +17,7 @@ write committed files under data/, the store push, or place the release (11, the
 
     python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
     python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
+    python3 -m bake.step_folders try-all --work=DIR [--map=MAP] [--from=TAG] [--to=TAG]    the steps in recipe order, done ones kept, stop at the first failure
     python3 -m bake.step_folders forget --work=DIR --from=TAG                         TAG's folder and every later one removed
     python3 -m bake.step_folders keep --work=DIR --tag=T --title=S --label=L [--record=FILE] -- ARGV...
     python3 -m bake.step_folders sweep [--except=DIR]
@@ -484,12 +485,57 @@ def release_command(tag, work, map_path=None):
     raise Broke("bake/release.sh --dry-run prints no command for step %s" % tag)
 
 
-def try_step(tag, work, from_run=None, map_path=None):
-    work = os.path.abspath(work)
+def _begin(work, map_path=None):
     os.makedirs(work, exist_ok=True)
     if not os.path.isfile(os.path.join(work, ".store", "begin.json")):
         from bake import bake_store_driver
         bake_store_driver.begin(map_path or paths.map_path(), work, work)
+
+
+def _out_size(work, tag):
+    files, size = 0, 0
+    for here, _dirs, names in os.walk(os.path.join(folder(work, tag), "out")):
+        for name in names:
+            path = os.path.join(here, name)
+            if not os.path.islink(path):
+                files += 1
+                size += os.path.getsize(path)
+    return files, size
+
+
+def try_all(work, command_of, start=None, stop=None):
+    """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
+    without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
+    work = os.path.abspath(work)
+    steps = order()
+    first = steps.index(start) if start else 0
+    last = steps.index(stop) + 1 if stop else len(steps)
+    for tag in steps[first:last]:
+        if tag in OUTSIDE:
+            say("step %s: outside the folder rule, not run" % tag)
+            continue
+        code = _code(tag)
+        if not (code.reads or code.writes):
+            say("not converted: %s" % tag)
+            return 1
+        command = command_of(tag)
+        began = time.time()
+        if done(work, tag, command):
+            result = "done, kept"
+            status = 0
+        else:
+            status = run(tag, work, command)
+            result = "passed" if status == 0 else "failed"
+        files, size = _out_size(work, tag)
+        say("step %s: %s, %.0f s, %d files, %d bytes" % (tag, result, time.time() - began, files, size))
+        if status:
+            return 1
+    return 0
+
+
+def try_step(tag, work, from_run=None, map_path=None):
+    work = os.path.abspath(work)
+    _begin(work, map_path)
     command = release_command(tag, work, map_path)
     code = run(tag, work, command, from_run)
     say("step %s: exit %d; its log: %s" % (tag, code, os.path.join(folder(work, tag), LOG)))
@@ -565,6 +611,11 @@ def main(argv=None):
         one.add_argument("--from-run", default=None)
         one.add_argument("--map", default=None)
         one.add_argument("--manual-from", default=None)
+    every = sub.add_parser("try-all")
+    every.add_argument("--work", required=True)
+    every.add_argument("--map", default=None)
+    every.add_argument("--from", dest="start", default=None, choices=order())
+    every.add_argument("--to", dest="stop", default=None, choices=order())
     two = sub.add_parser("forget")
     two.add_argument("--work", required=True)
     two.add_argument("--from", dest="start", required=True)
@@ -578,6 +629,10 @@ def main(argv=None):
         return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":
         return try_step(a.tag, a.work, a.from_run, a.map)
+    if a.what == "try-all":
+        work = os.path.abspath(a.work)
+        _begin(work, a.map)
+        return try_all(work, lambda tag: release_command(tag, work, a.map), a.start, a.stop)
     if a.what == "forget":
         try:
             removed = forget(a.work, a.start)
