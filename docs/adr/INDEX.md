@@ -61,6 +61,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted · process, tickets, landing, sessions
 - [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
 - [0323 — A package is one record and one code: its held lock, the merged tree's own tools, phases resumed where they stopped](0323-a-package-is-one-record-and-one-code-its-held-lock-the-merged-tree-s-o.md) · accepted · landing, process, tooling
+- [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
 
 ## Bake, data and map truth
 
@@ -434,7 +435,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340
 - **profile**: 0307, 0309, 0319, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
@@ -452,7 +453,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306
+- **sessions**: 0306, 0340
 - **settings**: 0301
 - **shaders**: 0293, 0312
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331

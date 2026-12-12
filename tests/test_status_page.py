@@ -1,10 +1,8 @@
 """The board as a page (tools/status_page.py, FEAT.583): its sections, what the events say shown as text, and the
 server answering with the page."""
+import io
 import sys
-import threading
 import unittest
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +53,32 @@ class Page(unittest.TestCase):
         self.assertNotIn("<script>alert", text)
         self.assertIn("&lt;script&gt;", text)
 
+    def test_open_questions_are_first_and_answers_and_replies_remain_in_their_threads(self):
+        def message(ident, at, **fields):
+            return {"kind": "message", "machine": "one", "at": f"2026-12-09T11:{at}:00Z", "id": ident, **fields}
+
+        events = [
+            message("earlier", "31", type="question", to="user", name="Tools", text="Earlier question?"),
+            message("open", "38", type="question", to="user", name="Tools", text="Open question?", options=["First <pick>", "Second"]),
+            message("clarification", "40", type="reply", parent="open", name="Sounds", text="More context"),
+            message("answer", "42", type="answer", parent="earlier", to="s-tools", name="Operator", text="An answer"),
+            {"kind": "note", "at": "2026-12-09T11:46:00Z", "machine": "one", "name": "Tools", "topic": "Board", "text": "Note for board"},
+            message("news", "48", to="all", name="Sounds", topic="Release", text="Latest <broadcast>"),
+            message("reaction", "50", type="reply", parent="news", name="Tools", text="Following up"),
+        ]
+        text = status_page.page({**board(), "events": events}, NOW)
+        waiting, history = text.split('<section id="comms">', 1)
+        self.assertLess(waiting.index("Open question?"), waiting.index("More context"))
+        self.assertLess(waiting.index("First &lt;pick&gt; <b>Recommended"), waiting.index("Second"))
+        self.assertNotIn("Earlier question?", waiting)
+        self.assertLess(history.index("Latest &lt;broadcast&gt;"), history.index("Note for board"))
+        self.assertLess(history.index("Latest &lt;broadcast&gt;"), history.index("Following up"))
+        self.assertLess(history.index("Earlier question?"), history.index("An answer"))
+        self.assertIn("Operator", history)
+        self.assertIn(">12 min ago</time>", history)
+        self.assertNotIn('<meta http-equiv="refresh"', text)
+        self.assertNotIn('id="refresh"', text)
+
 
 class Drawn(unittest.TestCase):
     def test_a_track_shows_its_tickets_by_their_stage(self):
@@ -82,6 +106,15 @@ class Drawn(unittest.TestCase):
         self.assertIn("fix/a, fix/b", text)
         self.assertIn("2 branch(es) landed", text)
 
+    def test_only_named_work_merges_are_counted(self):
+        log = "\n".join(["c6\t600\tPipeline: landed tickets to shots (FIX.1)",
+                         "c5\t550\tv0.2.1: merge a1b2c3d4",
+                         "c4\t500\tv0.2.1: merge fix/release abc123",
+                         "c3\t350\tMerge main into land/one",
+                         "c2\t300\tMerge fix/another into land/one",
+                         "c1\t200\tMerge remote-tracking branch 'origin/fix/quoted' into land/one"])
+        self.assertEqual([(p["package"], p["branches"]) for p in status_board.landings_of(log)],
+                         [("one", ["fix/quoted", "fix/another"]), ("v0.2.1", ["fix/release"])])
 
     def test_a_range_of_tickets_on_the_goals_page_names_each_of_them(self):
         goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.7-9 | all |\n"
@@ -115,8 +148,10 @@ class Drawn(unittest.TestCase):
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
-                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}],
-                     "slots": {"limit": 2, "waiting": 3, "longest_wait": 11, "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
+                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}] * 2,
+                     "slots": {"limit": 2, "occupied": 1, "waiting": 3, "longest_wait": 11,
+                               "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]},
+                     "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.queue(full, NOW)
         self.assertEqual(([i["what"] for i in found["in progress"]], [i["what"] for i in found["waiting"]]),
@@ -124,8 +159,20 @@ class Drawn(unittest.TestCase):
         text = status_page.page(full, NOW)
         for expected in ("tests · Caves", "queued package q fix/c", "landing · Caves", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
                          "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
-                         "3 wait for a slot, the longest 11 min, while 1 of 2 are free", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
+                         "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
             self.assertIn(expected, text)
+
+
+class Connection:
+    def __init__(self, path):
+        self.request = io.BytesIO(f"GET {path} HTTP/1.0\r\n\r\n".encode())
+        self.response = io.BytesIO()
+
+    def makefile(self, mode, buffering):
+        return self.request
+
+    def sendall(self, data):
+        self.response.write(data)
 
 
 class Served(unittest.TestCase):
@@ -136,28 +183,38 @@ class Served(unittest.TestCase):
             self.calls += 1
             return board()
 
-        self.served = status_page.server(status_page.Source(collect=collect), "127.0.0.1", 0)
-        self.addCleanup(self.served.server_close)
-        self.addCleanup(self.served.shutdown)
-        threading.Thread(target=self.served.serve_forever, daemon=True).start()
-        self.url = f"http://127.0.0.1:{self.served.server_address[1]}"
+        self.handler = status_page.handler(status_page.Source(collect=collect))
+
+    def get(self, path, status=200):
+        connection = Connection(path)
+        self.handler(connection, ("127.0.0.1", 0), None)
+        head, body = connection.response.getvalue().split(b"\r\n\r\n", 1)
+        self.assertEqual(int(head.split()[1]), status)
+        if status == 200:
+            self.assertIn(b"Content-Type: text/html; charset=utf-8", head)
+            self.assertIn(f"Content-Length: {len(body)}".encode(), head)
+        return body.decode()
 
     def test_the_server_answers_with_the_page_and_collects_once_while_it_is_fresh(self):
         for _ in range(2):
-            with urllib.request.urlopen(self.url + "/", timeout=10) as answer:
-                self.assertIn("Indemma status", answer.read().decode())
+            page = self.get("/")
+            self.assertIn("Indemma status", page)
+            self.assertIn('<meta http-equiv="refresh"', page)
         self.assertEqual(self.calls, 1)
 
     def test_the_refresh_button_collects_again_at_once(self):
-        for path in ("/", "/?now"):
-            with urllib.request.urlopen(self.url + path, timeout=10) as answer:
-                self.assertIn('id="refresh"', answer.read().decode())
+        for path in ("/", "/?now="):
+            self.assertIn('id="refresh"', self.get(path))
         self.assertEqual(self.calls, 2)
 
+    def test_the_reader_can_pause_refresh_and_refresh_once_while_paused(self):
+        page = self.get("/?pause=&now=")
+        self.assertNotIn('<meta http-equiv="refresh"', page)
+        self.assertIn('name="pause"', page)
+        self.assertIn("Resume", page)
+
     def test_any_other_path_is_not_found(self):
-        with self.assertRaises(urllib.error.HTTPError) as refused:
-            urllib.request.urlopen(self.url + "/events", timeout=10)
-        self.assertEqual(refused.exception.code, 404)
+        self.get("/events", status=404)
 
 
 if __name__ == "__main__":

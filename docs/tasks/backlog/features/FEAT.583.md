@@ -123,13 +123,36 @@ and the status script are removed.
 
 ## Handoff / resume
 
-Updated: 2026-12-09 CET
-Commit: none; design only
-Implemented: nothing
-Validation: none
-Next action: slice 1: the state repository, the event writer called by the gate, hand-over check, landing and stage
-command, and the report script with the lost-items rules
-Blockers / unverified: none for slice 1; the open points belong to the third step
+Updated 2026-12-12. The communications and status-page changes are uncommitted on `feat/codex-status-board`.
+
+The user asked to “fix the status tool - improve the UI a bit, add our communication board with questions, status
+reports and responses!” [ADR 0340](../../../adr/0340-status-questions-reports-and-replies-share-the-message-log.md)
+records how the existing message events carry questions, answers and replies. The page and `comms` show open questions,
+status reports and threaded responses. The inbox shows questions addressed to the session until answered and replies
+until acknowledged or aged out.
+
+Findings from the live store and rendered page, with fixes:
+
+- The first page load closed its own question panel, and exports attempted to fetch the server root. Questions now
+  render open at the top. The served page refreshes with HTML and can be paused while reading. Exports are snapshots.
+- The acceptance parser counted a question section containing only `None.` as a question. It reads that as empty.
+  The board also counted every generic blocker as a decision for the user. It now uses the decision status or the
+  explicit user-blocking field and counts each ticket once in the heading.
+- Jobs lost their attribution and job-queue state because the snapshot read only the primary job file. It now reads
+  the matching owner and wait records. Live listings exclude stale machine snapshots.
+- The slot bar counted Godot processes as occupied slots. Occupancy now comes from the slot locks, with process
+  counts and recorded memory charges shown separately.
+- Session cards printed ticket IDs twice and missed compact branch ticket IDs. They now use the same ticket
+  identification as the queue. Queue entries retain the recorded command and use compact columns and relative times.
+- A package could occupy two recent landing rows because both the package and its inner landing command recorded
+  the same commit. The recent list uses the package event once and omits dropped branches. The graph recognizes
+  named merges in both the ordinary and release formats, and labels the count as named branches.
+- The live store had notes and broadcasts that never appeared together, and Codex messages lacked a distinct
+  author when the environment also carried a Claude session. Reports now share a feed, and writes name the Codex thread
+  when it is present.
+
+Validation passed 63 status tests and 6 acceptance question tests. HTTP refresh and routing were exercised through
+in-memory requests because the sandbox blocks loopback sockets. The real store was read with `--no-fetch`.
 
 ## Slice 1 (2026-12-09, branch feat/status-board-583)
 
