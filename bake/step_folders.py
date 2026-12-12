@@ -130,13 +130,13 @@ def step_sums(tag, python=True):
     rows = [manifest.step_row(name) for name in code.rows]
     entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
     godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
-    sums = manifest.python_file_sums(*entries, stop=manifest.STOP) if entries and python else {}
+    sums = manifest.python_file_sums(*entries, stop=tuple(m for m in manifest.STOP if m not in entries)) if entries and python else {}
     if godot:
         sums.update(manifest.godot_sums(godot))
     for rel in code.files:
         full = os.path.join(manifest.PROJECT, rel)
         sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
-    if code.all_code:
+    if code.all_code and python:
         for step, files in manifest.code_file_sums().items():
             sums.update(("%s:%s" % (step, rel), sha) for rel, sha in files.items())
     return sums
@@ -257,12 +257,12 @@ def _old_file(from_run, name):
     return None
 
 
-def _store_listing(store_file, skip=None):
+def _store_listing(store_file):
     store_dir = os.path.dirname(store_file)
     if not os.path.isdir(store_dir):
         return {}
     ignored = {store_file, store_file + "-wal", store_file + "-shm", store_file + "-journal"}
-    return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
+    return {path: entry for path, entry in _listing(store_dir).items() if path not in ignored}
 
 
 def _tree_digest(folder_path):
@@ -389,16 +389,15 @@ def prepare(work, tag, argv=(), from_run=None):
     elif tag not in OUTSIDE:
         cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in CACHE_KINDS]
     store_file = os.path.abspath(paths.bake_store())
-    store_skip = None if godot else os.path.abspath(paths.bake_keep())
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
-    listing.update(_store_listing(store_file, skip=store_skip))
+    listing.update(_store_listing(store_file))
     listing.update(_godot_listing(godot_dir, strict=not godot))
     listing.update(_cache_listing(cache_dirs))
     for path in watched:
         listing.update(_listing(path))
     before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched,
-              "store": [store_file, store_skip], "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
+              "store": store_file, "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -426,9 +425,8 @@ def _outside_problems(work, tag, record=None):
         before = json.load(handle)
     now = _listing(work, skip=base)
     now.update(_listing(os.path.join(manifest.PROJECT, "data")))
-    store_file, store_skip = before.get("store", (None, None))
-    if store_file:
-        now.update(_store_listing(store_file, skip=store_skip))
+    if before.get("store"):
+        now.update(_store_listing(before["store"]))
     now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
     now.update(_cache_listing(before.get("caches", ())))
     for path in before["watched"]:

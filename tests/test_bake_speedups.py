@@ -685,15 +685,17 @@ class SurfaceResume(unittest.TestCase):
         whole = pickle.dumps(sb.build(self.inputs(ledges), "quick", 2, quiet)["fine"])
         with tempfile.TemporaryDirectory() as folder:
             said = []
-            first = sb.build(self.inputs([]), "quick", 2, said.append, resume=folder)
+            from bake.shared.surface_resume import Keep, NotKept
+            first = sb.build(self.inputs([]), "quick", 2, said.append, resume=Keep(folder))
             self.assertTrue(any("kept for stage 2" in m for m in said))
             self.assertNotEqual(pickle.dumps(first["fine"]), whole)          # the notch cuts: the ledges count after the state
             said.clear()
-            again = sb.build(self.inputs(ledges), "quick", 2, said.append, resume=folder)
+            again = sb.build(self.inputs(ledges), "quick", 2, said.append, resume=Keep(folder, fixed=True))
             self.assertTrue(any("read back" in m for m in said))
             self.assertEqual(pickle.dumps(again["fine"]), whole)
             said.clear()
-            sb.build(self.inputs(ledges, land=33.0), "quick", 2, said.append, resume=folder)
+            with self.assertRaises(NotKept):
+                sb.build(self.inputs(ledges, land=33.0), "quick", 2, said.append, resume=Keep(folder, fixed=True))
             self.assertFalse(any("read back" in m for m in said))
 
 
@@ -769,7 +771,7 @@ class StampResume(unittest.TestCase):
         args, solved = self.inputs()
         if in_spaces is not None:
             args[5] = in_spaces
-        solved["resume"] = folder
+        solved["resume"] = surface_resume.Keep(folder)
         said = []
         with mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)

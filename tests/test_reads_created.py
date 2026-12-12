@@ -8,7 +8,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.shared import reads  # noqa: E402
+from unittest import mock  # noqa: E402
+
+from bake.shared import paths, reads  # noqa: E402
 
 
 class Created(unittest.TestCase):
@@ -155,3 +157,22 @@ class StepNames(unittest.TestCase):
         kept = [["f", os.path.join(self.work, "5", "in", "a.json"), reads.digest("f", os.path.join(self.work, "5", "in", "a.json"))]]
         self.as_step("7")
         self.assertFalse(reads.unchanged(kept))
+
+    def kept(self, path):
+        return [["f", path, reads.digest("f", path)]]
+
+    def test_a_step_reuses_a_state_naming_a_committed_input_of_data_world_not_a_release_output(self):
+        self.as_step("7")
+        self.assertTrue(reads.unchanged(self.kept(os.path.join(reads.WORLD, "bake.json"))))
+        self.assertFalse(reads.unchanged(self.kept(os.path.join(reads.WORLD, "world.json"))))
+
+    def test_a_step_does_not_reuse_a_state_naming_another_runs_work_folder(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            scratch = os.path.realpath(scratch)
+            other = os.path.join(scratch, "release-bake.old", "5", "in")
+            os.makedirs(other)
+            with open(os.path.join(other, "a.json"), "w") as handle:
+                handle.write("1")
+            self.as_step("7")
+            with mock.patch.object(paths, "machine_scratch", return_value=scratch):
+                self.assertFalse(reads.unchanged(self.kept(os.path.join(other, "a.json"))))

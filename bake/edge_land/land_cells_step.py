@@ -1,7 +1,7 @@
 """The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/edge_land/land_cells.py, one piece of kind `land_cells.<stage>` (kind())
 a world tile keyed `tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
 bake/shared/tile_keep.py stage_name(): each stage writes its own kind), and land_cells.bin exported from the stage's pieces. The land is the folder's own
-rasters (the planes stage's files, read in place); the steps after read the pieces (tiles_of()).
+rasters (the planes stage's files, read in place); the steps after read the pieces (read_tiles()).
 
     run(folder, stage, store=None) -> world.json's `land_cells` spec
 """
@@ -10,7 +10,6 @@ from __future__ import annotations
 from bake.edge_land import land_cells
 from bake.shared.world_io import as_folder
 
-NAME = "land_cells"
 KIND = "land_cells"
 
 
@@ -27,7 +26,7 @@ def run(folder, stage, store=None, say=print):
 
 def put(stage, tiles, store, say):
     from bake.shared.dirty import Dirty
-    d = Dirty(NAME, [], store=store)
+    d = Dirty(kind(stage), [], store=store)
     try:
         held = set(d.held(kind(stage)))
         for key, data in sorted(tiles.items()):

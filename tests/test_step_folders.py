@@ -69,6 +69,8 @@ class Declared(unittest.TestCase):
 
     def test_the_manifest_step_runs_again_when_any_steps_code_changes(self):
         sums = step_folders.step_sums("9")
+        self.assertIn("bake/bake_inputs.py", sums)
+        self.assertIn("bake/shared/manifest.py", sums)
         for step, files in manifest.code_file_sums().items():
             for rel, sha in files.items():
                 self.assertEqual(sums.get("%s:%s" % (step, rel)), sha, (step, rel))

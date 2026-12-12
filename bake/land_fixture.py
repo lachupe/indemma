@@ -31,7 +31,6 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None, s
     and side_banks.json (with `beside` {room: [rooms beside each side]}) written by bake/edge_land/land_cells_step.py and bake/edge_land/side_banks.py, as
     the planes stage writes them; their pieces of `stage` are put in `store` (a throwaway store without one)."""
     from bake.edge_land import land_cells_step, side_banks
-    from bake.shared.dirty import Dirty
     from bake.shared.store import Store
     from bake.shared.world_io import as_folder
     west, east, south, north = box
@@ -62,7 +61,7 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None, s
             meta["land_cells"] = land_cells_step.run(folder, stage, held, say=quiet)
             with open(os.path.join(folder, "world.json"), "w") as handle:
                 json.dump(meta, handle)
-            d = Dirty(side_banks.NAME, side_banks.INPUTS, store=held)
+            d = side_banks.pieces(stage, held)
             side_banks.write(as_folder(folder), side_banks.put(stage, side_banks.table(banks or {}, beside or {}), d, quiet))
         finally:
             if store is None:

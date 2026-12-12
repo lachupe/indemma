@@ -197,12 +197,11 @@ def _stamp(path):
 
 def machinery():
     """The paths whose files are no input of what reads them: the keyed caches (bake/shared/paths.py cache()), the piece store (bake_store(),
-    with its journal files), the states kept beside it (bake_keep()) and the runs' snapshots (bake_runs()). Each holds results keyed by
+    with its journal files) and the runs' snapshots (bake_runs()). Each holds results keyed by
     their own inputs or a run's own record; a lookup's listing or a read of an entry is the machinery, and a folder a run makes for
     itself would else move every result whose run looked."""
     store = os.path.abspath(paths.bake_store())
-    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep(),
-            os.path.abspath(paths.bake_runs()))
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", os.path.abspath(paths.bake_runs()))
 
 
 def _imports_from(path):
@@ -369,16 +368,20 @@ def step_names():
     return {os.path.dirname(os.path.abspath(scratch)): STEP} if scratch else {}
 
 
-WORLD_OUTPUTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world")
+WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world")
 
 
-def _foreign(name):
-    """Whether a kept read's `name` is a path a bake step may not read: another step's folder (under the work folder holding this step's)
-    or the last release's data/world. A state kept by a run outside the steps names those, and a step does not take it."""
-    if not os.path.isabs(name):
+def foreign(name):
+    """Whether a kept read's `name` is a path this bake step may not read: a folder of another step or of another run's work folder (under the
+    work folder holding this step's, or the machine's scratch folder) or a release output of data/world (manifest.OUTPUTS, the same
+    rule as bake/step_folders.py's check). A state kept by a run outside the steps names those, and a step does not take it."""
+    if not os.path.isabs(name) or not step_names() or _under(name, tuple(step_names())):
         return False
-    roots = [os.path.dirname(folder) for folder in step_names()]
-    return bool(roots) and _under(name, roots + [WORLD_OUTPUTS])
+    from bake.shared import manifest
+    if _under(name, (WORLD,)):
+        return os.path.relpath(name, WORLD).replace(os.sep, "/") in manifest.OUTPUTS
+    roots = [os.path.dirname(folder) for folder in step_names()] + [os.path.abspath(paths.machine_scratch())]
+    return _under(name, roots)
 
 
 def stop(rec):
@@ -497,7 +500,7 @@ def unchanged(fingerprint_, paths=None):
     """Whether every read of a fingerprint sees what it saw; `paths` ({name: path}) resolves the reads fingerprint() named."""
     paths = dict({name: path for path, name in step_names().items()}, **(paths or {}))
     for kind, name, seen in fingerprint_:
-        if _foreign(name):
+        if foreign(name):
             return False
         path = _path_of(name, paths)
         if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:

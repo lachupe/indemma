@@ -4,10 +4,10 @@ The surface's tiles and their after-passes (bake/shared/surface_pieces.py, B1), 
 (bake/paint/paint_tiles.py, B2), the side pieces' keys (bake/side_pieces/side_keys.py, A) are read
 back where the hash of what they read is unchanged, and computed again where it changed: no tolerance compare, no touched area, no seal by a
 file's hash. Both release stages pass the flag (bake/recipe.py); without it (the baseline and quick tiers) every tile is computed. With it
-the release's kept states (the stamp, the surface before the notch, the constraints) are read back from paths.bake_keep()
-(resume_of()). docs/current/bake-pipeline.md, "Steps start clean", says why a read back is no warm start.
+the release's kept states (the stamp, the surface before the notch) go where --keep names (stage 1, its out/) and are read back from where
+--kept names (stage 2, its in/: a miss fails, stage 2 never makes stage 1's state again) (resume_of()). docs/current/bake-pipeline.md,
+"Steps start clean", says why a read back is no warm start.
 """
-from bake.shared import paths
 
 
 def add_arguments(parser):
@@ -16,6 +16,9 @@ def add_arguments(parser):
                         "(bake/shared/store.py store_path()): the surface's tiles (stage land), the planes and paint tiles (steps planes.STAGE, "
                         "paint.STAGE; world reads planes.land's where it has none), the side pieces' keys; "
                         "STAGE land or world (bake/recipe.py, both release stages)")
+    kept = parser.add_mutually_exclusive_group()
+    kept.add_argument("--keep", default=None, metavar="DIR", help="stage 1: keep the stamp and the surface before the notch in DIR (its out/)")
+    kept.add_argument("--kept", default=None, metavar="DIR", help="stage 2: read them from DIR (its in/) only; a state DIR lacks fails the bake")
 
 
 def tile_keep_of(args):
@@ -27,11 +30,16 @@ def tile_keep_of(args):
 
 
 def resume_of(args):
-    """The folder the surface, the stamp and the constraints keep their states in (bake/shared/paths.py bake_keep()), or None: a real
-    pass with the tiled steps as pieces only (a story pass stamps the floors alone and solves no surface)."""
+    """The surface_resume.Keep of the stamp and the surface before the notch (--keep, --kept), or None: a story pass (it stamps the floors
+    alone and solves no surface), a tier without tile pieces, a run that names neither."""
+    from bake.shared.surface_resume import Keep
     if not getattr(args, "tile_pieces", None) or args.story_shifts_only:
         return None
-    return paths.bake_keep()
+    if getattr(args, "kept", None):
+        return Keep(args.kept, fixed=True)
+    if getattr(args, "keep", None):
+        return Keep(args.keep)
+    return None
 
 
 def planes_keep_of(args):

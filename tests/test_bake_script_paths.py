@@ -77,9 +77,9 @@ class BakeScriptPaths(unittest.TestCase):
         missing = ["%s:%d builds %s" % (rel(f), line, rel(p)) for f in python_files() for line, p in joined_scripts(f) if not os.path.exists(p)]
         self.assertEqual(missing, [], "script paths built from parts that name no file (moved by the folder split?)")
 
-    def test_a_missing_join_is_seen(self):   # the checker itself: today's fault, tools/bake/paint/paint_stage.py, is caught
-        scratch = os.path.join(ROOT, "tools", "planes_faces_stage.py")   # its in_a_process() joins its own path
-        self.assertTrue(joined_scripts(scratch), "no join in planes_faces_stage.py evaluates to a script: the checker reads nothing")
+    def test_a_missing_join_is_seen(self):
+        scratch = os.path.join(ROOT, "tools", "gate_auto.py")
+        self.assertTrue(joined_scripts(scratch), "no join in gate_auto.py evaluates to a script: the checker reads nothing")
         self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "bake", "paint", "paint_stage.py")))
         self.assertTrue(os.path.exists(os.path.join(ROOT, "bake", "paint", "paint_stage.py")))
 
