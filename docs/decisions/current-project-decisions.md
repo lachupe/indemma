@@ -179,8 +179,8 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   user, 2026-10-16, FEAT.25). Combat never interrupts a dialog; being attacked is
   shown in the room info panel instead. The one exception: the large map (M) may
   cover it (the user, 2026-11-12, FIX.451).
-- HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Older
-  direct-combat bindings belong to the shipped include file `keys-classic`, not the current default.
+- HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Only these shipped keys exist: no other
+  key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
 - Mobile is the automatic renderer on integrated GPUs, Forward+ on discrete GPUs;
   Compatibility remains a fallback and the web renderer, but is not a target (the user, 2026-11-01: "we want the
   best and quickest results on normal systems"): a feature that does not work on it gets a switch to disable it and

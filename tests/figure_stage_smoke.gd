@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const Screen = preload("res://src/runtime/hud/profile_screen.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
+const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
 var failed: bool = false
 
@@ -59,15 +60,10 @@ func check_previews() -> void:
 
 
 func check_bodies_held() -> void:
-	var races := Races.new()
 	var warm := ShaderWarmup.new()
 	warm.read_kinds()
-	var bodies: Array[String] = []
-	for entry: Dictionary in races.races:
-		for body: String in races.bodies(str(entry.get("id", ""))):
-			if not bodies.has(body):
-				bodies.append(body)
-	check(not bodies.is_empty(), "the race table lists player bodies")
+	var bodies: PackedStringArray = Avatars.new().bodies()
+	check(not bodies.is_empty(), "the portraits give player bodies")
 	for body: String in bodies:
 		var figure := EntityView.new()
 		figure.high_quality_preview = true

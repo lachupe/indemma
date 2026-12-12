@@ -53,3 +53,16 @@ Discovery options below it are confusing."
 1. The profile selector below the character: labelled for what it brings (aliases, bindings), as "Import from:" with the first choice "Built-in templates".
 2. Keys layout: only "default" offered.
 3. The discovery options: worded so a new player understands what each does (wording to the user before landing).
+
+## The user's answer on the draft wording (2026-12-12, relayed by the Coordinator)
+
+"No, every character has existing selector, either he imports from other profile or he imports built ins. There is an
+additional selector here though - with default some keypad F3 or something. This one is unnecessary, we only have
+default shipped settings and shouldnt have more"
+
+Done on fix/char-setup-1112: "Import from" has two choices, "Built-in templates" (the default for every new character,
+online too) and "Another profile"; "My profile" and "Nothing (as shipped)" are gone with their code (START_MINE,
+START_DEFAULTS). The keys layout selector is gone, and with it ConfigTree.key_layouts() and start_character()'s
+includes: a new character's file is #include core and its class template. The Discovery wording stands (no objection).
+The include files keys-classic and keys-f3-target stay in data/config/system/include for a hand-written #include.
+

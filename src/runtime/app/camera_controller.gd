@@ -16,10 +16,9 @@ var discovery: DiscoveryController
 
 ## The walking letters in third person, and the quarter turns of the orbit camera (FEAT.292).
 var third_keys: ThirdPersonKeys
-## Settings > Interface > "Mouse turns the camera in third person" (FEAT.307): in third person the pointer is held and the
-## mouse turns the camera, as in first person (MouseLook; Escape frees it). On as shipped (the user, 2026-12-05: "TPS
-## default should be follow the mouse"); unticked, the right button turns it.
 var third_mouse_look: bool = true
+var third_mouse_chosen: bool = false
+const THIRD_MOUSE_KEY: String = "third_person_mouse"
 ## The pointer held for looking (FEAT.307), the body's (BodyContext.look): first person's eyes and third person's camera
 ## turn with the mouse while it looks.
 var look := MouseLook.new()
@@ -267,16 +266,17 @@ static func third_walk_most(base: float, walking: StringName = WALK_CAMERA_DEFAU
 	var normal: float = clampf(remap(base, OrbitRig.CLOSEST, made, THIRD_WALK_NEAR, THIRD_WALK_MADE), 1.0, THIRD_WALK_NEAR)
 	return base * (1.0 + (normal - 1.0) * TypedRead.num_of(WALK_CAMERA.get(walking, 1.0)))
 
-## The camera's section of the user settings (Settings, section "camera"): the letters (FEAT.292), the walking camera
-## (FEAT.309), the mouse in third person (FEAT.307).
 func saved_settings() -> Dictionary:
-	return {"relative_keys": third_keys.on, "walking_camera": String(walk_camera), "third_mouse_look": third_mouse_look}.merged(LabelKinds.saved())
+	var saved: Dictionary = {"relative_keys": third_keys.on, "walking_camera": String(walk_camera)}
+	if third_mouse_chosen:
+		saved[THIRD_MOUSE_KEY] = third_mouse_look
+	return saved.merged(LabelKinds.saved())
 
-## Reads them back, each as shipped where the file says nothing.
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
-	third_mouse_look = TypedRead.flag(settings, "third_mouse_look", true)
+	third_mouse_chosen = settings.has(THIRD_MOUSE_KEY)
+	third_mouse_look = TypedRead.flag(settings, THIRD_MOUSE_KEY, true)
 	LabelKinds.load_settings(settings)
 
 ## The walking camera a settings file keeps ("walking_camera"), normal where it names none of WALK_CAMERA's.
@@ -325,9 +325,9 @@ func set_view_mode(which: StringName, as_made: bool = false) -> void:
 func mouse_looks() -> bool:
 	return third_mouse_look and mode() == THIRD_PERSON
 
-## Ticks or unticks "Mouse turns the camera in third person", and holds or frees the pointer as the view shown now wants.
 func set_third_mouse_look(on: bool) -> void:
 	third_mouse_look = on
+	third_mouse_chosen = true
 	keep_looking()
 
 ## The pointer held where the view shown looks with the mouse and nothing else has it (the large map), freed in an

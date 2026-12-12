@@ -18,7 +18,6 @@ func run() -> void:
 	check(choices[0]["subrace"] == "sindarin", "Sinda prefers Sindarin artwork")
 	var zaugurz: Array[Dictionary] = catalogue.choices({"race": "orc", "subrace": "zaugurz", "sex": "male"})
 	check(not zaugurz.is_empty() and zaugurz.all(func(item: Dictionary) -> bool: return item["race"] == "zaugurz"), "Zaugurz selects its delivered subrace artwork instead of generic orcs")
-	# A body made from a portrait brings it along (FEAT.110); a portrait picked by hand stays.
 	var linked: Array = catalogue.entries.filter(func(item: Dictionary) -> bool: return not str(item.get("body", "")).is_empty())
 	for item: Dictionary in linked:
 		check(catalogue.for_body(str(item["body"]), {"race": item["race"], "subrace": item.get("subrace", ""), "sex": item["sex"]}) == str(item["id"]), "%s is the portrait of its body (the shared bear: by sex)" % item["id"])
@@ -43,10 +42,10 @@ func run() -> void:
 	var thumbnail: Control = picker._buttons[0].get_child(0)
 	check(thumbnail._image.size == Vector2(76, 76), "picker thumbnails receive a visible image rectangle when entering the tree")
 	picker.configure({"race": "elf", "sex": "female"}, id)
-	check(picker.selected_id.is_empty(), "changing sex clears incompatible selection")
-	picker.configure(identity, id)
-	picker.choose("")
-	check(picker.selected_id.is_empty(), "silhouette remains an explicit choice")
+	check(picker.selected_id == picker.card_ids()[0] and catalogue.compatible(catalogue.entry(picker.selected_id), {"race": "elf", "sex": "female"}),
+		"changing sex selects that sex's first portrait")
+	picker.configure(identity)
+	check(not picker.selected_id.is_empty() and picker.selected_id == picker.card_ids()[0], "with no saved portrait the first one is selected")
 	var at: String = "user://avatar-profile-smoke-%d" % OS.get_process_id()
 	var store := Store.new(at)
 	var profile: Dictionary = store.create({"name": "Avatartest", "race": "elf", "sex": "male", "class": "healer", "avatar_id": id})
@@ -86,7 +85,8 @@ func run() -> void:
 	check(memory_store.load_profile(str(editable["slug"]))["avatar_id"] == id, "cancelled edit does not save changes")
 	screen.edit_selected()
 	screen.visible = true
-	screen.avatar_picker.choose("")
+	screen.avatar_picker.browse(1)
+	var browsed: String = screen.avatar_picker.selected_id
 	var edits: Array[Dictionary] = []
 	var switches: Array[Dictionary] = []
 	screen.edited.connect(func(value: Dictionary) -> void: edits.append(value))
@@ -94,8 +94,8 @@ func run() -> void:
 	screen.create_profile()
 	check(edits.size() == 1 and switches.is_empty(), "Save emits an edit rather than switching the played profile")
 	var changed: Dictionary = memory_store.load_profile(str(editable["slug"]))
-	check(not screen.name_field.editable and changed["name"] == editable["name"] and changed["avatar_id"] == "",
-		"the edit form keeps the name and saves the explicit silhouette choice")
+	check(not screen.name_field.editable and changed["name"] == editable["name"] and changed["avatar_id"] == browsed and browsed != id
+		and changed["model"] == str(catalogue.entry(browsed).get("body", "")), "the edit form keeps the name and saves the portrait browsed to, with its body")
 	body_portraits(linked)
 	screen.queue_free()
 	picker.queue_free()
@@ -104,52 +104,46 @@ func run() -> void:
 	remove_tree(at)
 	end_test(1 if failed else 0)
 
-## In the creation form a body and its portrait are one choice (FEAT.110 review, 2026-10-25): choosing either one
-## selects the other. A portrait without a body leaves the body alone; a body without a portrait leaves a portrait picked
-## by hand alone. Class filtering is hidden for now.
 func body_portraits(linked: Array) -> void:
 	var screen := Screen.new()
 	root.add_child(screen)
 	screen.bind(Store.new(test_path("avatar-body-unused"), false), Races.new())
 	check(not Catalogue.CLASS_FILTERS and not screen.avatar_picker._filter.visible, "the portrait class filter is hidden")
-	var tried: int = 0
-	var reverse: int = 0
-	for item: Dictionary in linked:
-		screen.show_creation()
-		var race: String = "orc" if str(item["race"]) == "zaugurz" else str(item["race"])
-		var side: String = str(screen.races.race(race).get("side", ""))
-		if not (screen.pick("side", side) and screen.pick("race", race) and screen.pick("sex", str(item["sex"]))):
-			continue
-		if str(item["race"]) == "zaugurz":
-			screen.pick("subrace", "zaugurz")
-		var at: int = screen.bodies.find(str(item["body"]))
-		if at < 0:
-			continue
-		screen.body_index = at
-		screen.show_body()
-		tried += 1
-		check(screen.avatar_picker.selected_id == str(item["id"]), "choosing %s selects its portrait" % str(item["body"]).get_file())
-		# The other way: another body's portrait, picked in the picker, selects that body; then this one's selects it back.
-		for choice: Dictionary in screen.avatar_picker.catalogue.choices(screen.values()):
-			var other_at: int = screen.bodies.find(str(choice.get("body", "")))
-			if choice["id"] == item["id"] or other_at < 0 or other_at == at:
-				continue
-			screen.avatar_picker.choose(str(choice["id"]))
-			check(screen.body_index == other_at and screen.avatar_picker.selected_id == str(choice["id"]),
-				"choosing portrait %s selects its body" % choice["id"])
-			screen.avatar_picker.choose(str(item["id"]))
-			check(screen.body_index == at and screen.values()["model"] == str(item["body"]), "and %s selects %s back" % [item["id"], str(item["body"]).get_file()])
-			reverse += 1
-			break
-		# Stepping to a body with a portrait of its own always brings that portrait, even over one picked by hand.
-		screen.step_body(1)
-		var own: String = screen.avatar_picker.catalogue.for_body(screen.chosen_body(), screen.values())
-		if not own.is_empty() and screen.avatar_picker.catalogue.compatible(screen.avatar_picker.catalogue.entry(own), screen.values()):
-			check(screen.avatar_picker.selected_id == own, "the next body %s brings its portrait" % screen.chosen_body().get_file())
-	check(tried >= 6, "every body with a portrait was tried in the creation form (%d)" % tried)
-	check(reverse >= 3, "a portrait picked selects its body, in several races (%d)" % reverse)
-	# A class change neither re-sorts the bodies nor moves the selection while class filtering is hidden.
+	var offered: int = 0
+	var strays: Array[String] = []
+	for entry: Dictionary in screen.races.races:
+		var race: String = str(entry.get("id", ""))
+		var subraces: Array[String] = [""]
+		for sub: Dictionary in screen.races.subraces(race):
+			subraces.append(str(sub.get("id", "")))
+		for sex: String in ["male", "female"]:
+			for sub: String in subraces:
+				screen.show_creation()
+				if not (screen.pick("side", str(entry.get("side", ""))) and screen.pick("race", race) and screen.pick("sex", sex)):
+					continue
+				if not sub.is_empty() and not screen.pick("subrace", sub):
+					continue
+				var picker: Picker = screen.avatar_picker
+				var cards: int = picker.card_ids().size()
+				for step: int in cards:
+					if step > 0:
+						picker.browse(1)
+					var shown: Dictionary = picker.catalogue.entry(picker.shown_id())
+					if picker.selected_id != str(shown.get("id", "")):
+						strays.append("%s %s %s: browsing did not select %s" % [race, sub, sex, shown.get("id", "")])
+					var body: String = screen.chosen_body()
+					offered += 1
+					if body != str(shown.get("body", "")) or not ResourceLoader.exists(body) or not picker.catalogue.compatible(shown, screen.values()) \
+							or screen.values()["model"] != body:
+						strays.append("%s %s %s: %s" % [race, sub, sex, body.get_file()])
+	check(offered >= linked.size(), "every portrait of every race, subrace and sex was browsed (%d)" % offered)
+	check(strays.is_empty(), "browsing the portraits selects each one and the body drawn from it, an installed body of that race: %s" % [strays.slice(0, 8)])
 	screen.show_creation()
+	var first: String = screen.avatar_picker.selected_id
+	screen.avatar_picker.browse(1)
+	screen.show_creation()
+	check(not first.is_empty() and screen.avatar_picker.selected_id == first and screen.values()["avatar_id"] == first,
+		"a new profile opens on the first portrait, selected, whatever the last one browsed")
 	var before: String = screen.chosen_body()
 	var portrait_before: String = screen.avatar_picker.selected_id
 	screen.pick("class", "mage")

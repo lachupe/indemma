@@ -30,6 +30,7 @@ func run() -> void:
 # -- The pose table --------------------------------------------------------------------
 
 ## Word, pose key and clip, in an order that goes through every transition once.
+const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const TABLE: Array[Array] = [
 	["sitting", "sit", "Pose_Sit"],
 	["resting", "rest", "Pose_Rest"],
@@ -50,9 +51,8 @@ const TABLE: Array[Array] = [
 
 func pose_table_checks() -> void:
 	var races := ProfileRaces.new()
-	var hobbit: PackedStringArray = races.bodies("hobbit", "warrior")
-	check(not hobbit.is_empty(), "the race table gives the hobbit a body")
-	# The player's figure, as map_explorer builds it and then gives it the profile's body.
+	var hobbit: PackedStringArray = AvatarCatalogueScript.new().bodies({"race": "hobbit", "sex": "male"})
+	check(not hobbit.is_empty(), "the portraits give the hobbit a body")
 	var player := EntityView.new()
 	root.add_child(player)
 	player.configure(Color(0.24, 0.8, 0.82), "")

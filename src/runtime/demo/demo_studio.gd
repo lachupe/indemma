@@ -27,7 +27,7 @@ static func load_result(path: String = OVERLAY) -> Dictionary:
 
 const PROPOSALS: String = "res://data/demo/smob_proposals.json"
 const SPECIALS: String = "res://data/demo/specials.json"
-const RACES: String = "res://data/races.json"
+const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const FIRST_ID: int = 100
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 const TELL_AFTER: float = 0.35
@@ -186,17 +186,9 @@ func game_bodies() -> Array[Array]:
 			note_use(uses, heights, str(look.get("model", "")), "named " + key, TypedRead.num(look, "height"))
 	for key: String in app.mob_db.made_for.by_mob:
 		note_use(uses, heights, str(app.mob_db.made_for.by_mob[key]), "made for " + key, 0.0)
-	var races: Variant = JsonFile.read(RACES)
-	if races is Dictionary:
-		var race_table: Dictionary = races
-		for race: Variant in race_table.get("races", []):
-			if not race is Dictionary:
-				continue
-			var player: Dictionary = race
-			for field: String in ["bodies", "female_bodies"]:
-				for path: Variant in player.get(field, []):
-					note_use(uses, heights, str(path), "player " + str(player.get("id", "")),
-						TypedRead.num(player, "height"))
+	var race_table := ProfileRaces.new()
+	for item: Dictionary in AvatarCatalogue.new().entries:
+		note_use(uses, heights, str(item.get("body", "")), "player " + str(item.get("race", "")), race_table.height(str(item.get("race", ""))))
 	var found: Array[Array] = []
 	for path: String in uses:
 		var used: Array = uses[path]

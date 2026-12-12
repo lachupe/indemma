@@ -160,7 +160,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   F2 to F4; another class starts with `#include core` alone); both are yours
   to change. `config/system/` and
   `config/templates/` are copies of what the release ships, to read: an edit there is lost. A file may take in another
-  with `#include NAME` (`config/include/NAME.txt`, or a shipped one: `keys-classic`, `keys-f3-target`); the lines after
+  with `#include NAME` (`config/include/NAME.txt`); the lines after
   an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`
   alone lists the files in effect, lowest first.
 - Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **R** reply,
@@ -196,9 +196,10 @@ only rooms your character has entered while connected. A room joins the map when
 until then it is on no map, menu, search or exit line, and nothing names it. A secret door becomes a door once MUME
 shows it open where you stand or you walk through it. In first person you also see up to three rooms ahead along
 open ways; those are never saved. Turning the mode off shows the whole map and forgets nothing. The Discovery tab
-sets whether deathtraps show anyway, what the minimap shows (off, discovered rooms, everything), whether secrets are
-named early, whether exit signs show before you use an exit, and the door names in commands: *Found doors* puts a
-door's name (a secret door's once found) into `$map.door`, the door row and the keys, *Never* puts `exit` and leaves the
+sets whether deadly exits are warned of before you find them, what the minimap shows (off, rooms you have been in, the
+whole map), whether hidden exits and doors show before you find them, whether exit warnings (climb, fall, no riding) show
+before you use an exit, and what door commands use the door's name for: *Doors I have found* puts a door's name (a
+secret door's once found) into `$map.door`, the door row and the keys, *Never, always 'exit'* puts `exit` and leaves the
 name to you. With Discovery mode off the map's name is used, secret doors too. Entering a new Zone shows a notice; a click on it
 opens the Zone card.
 
