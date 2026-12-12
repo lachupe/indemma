@@ -89,6 +89,13 @@ STORY_PASSES_NAMED = ("trial-a", "trial-b", "real")
 LAND_KINDS = BAKE_KINDS + tuple("planes.land." + part for part in PLANES_KINDS) + tuple(
     "%s.land.%s.%s" % (step, story, part) for story in STORY_PASSES_NAMED for step, parts in (("land", ("area", "code")), ("solve_regions", ("code", "window")))
     for part in parts)
+SIDE_KINDS = ("frame_land.code", "frame_land:out", "frame_land_view.code", "frame_land_view:common", "frame_land_view:in", "frame_storeys.code",
+              "frame_storeys:out", "frame_storeys_view.code", "frame_storeys_view:common", "frame_storeys_view:in", "side_census.code",
+              "side_census:out", "side_census_view.code", "side_census_view:common", "side_census_view:in", "side_first.code", "side_first:cand",
+              "side_laid.code", "side_laid:cand", "side_models.code", "side_models:size", "side_plan.code", "side_plan:given", "side_view.code",
+              "side_view:global", "side_view:key", "side_view:land", "side_view:world")
+WORLD_KINDS = BAKE_KINDS + SIDE_KINDS + tuple("planes.world." + part for part in PLANES_KINDS) + tuple(
+    "%s.world.%s" % (field, part) for field in ("cover_field", "paint") for part in ("code", "ctx", "tile", "tile_in"))
 RELEASE_FILES = (("2p", "people.json"), ("3r", "rooms.json.gz"), ("3l", "front_stairs.json"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
 RELEASE_STEPS = {
@@ -121,7 +128,7 @@ RELEASE_STEPS = {
                writes=(WAYS_RECORDS, "ledges.json")),
     "7": Code(python=("world_bake",), entry="world_bake",
               reads=BAKE_READS + (("5", "runs"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("6w", "ledges.json"), ("6w", WAYS_RECORDS)),
-              writes=WORLD_FILES),
+              writes=WORLD_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
     "8s": Code(godot=WAYS, files=(GODOT_RUN,),
                reads=(("7", "*"), ("6c", "shell_rooms.json"), ("6e", "edges_land.json.gz"), ("2p", "people.json"), ("2p", "people.var")),
                writes=("ways_seated.json.gz",)),
