@@ -58,6 +58,11 @@ const FIGHT: String = "a fight"
 const ESCAPE: String = "Escape"
 const BLOCKED: String = "the way is shut"
 const OBSERVING: String = "another client drives"
+const LINK_DOWN: String = "the link went down"
+const LEFT_GAME: String = "the character left the game"
+const DIED: String = "the character died"
+const RELOADED: String = "the map was loaded again"
+const RELOCATED: String = "the body was put in another room"
 
 func travel_command(args: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -208,7 +213,10 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	var from: String = ports.body_view.body_room
 	ports.body_view.stand(id)
 	moves.arrived(ports.map.catalogue(), from, id, Time.get_ticks_msec())
-	route_arrived(id)
+	if relocate:
+		stop_route(RELOCATED)
+	else:
+		route_arrived(id)
 	ports.map.window().hint_line(moves.line(ports.map.catalogue(), id, Time.get_ticks_msec()))
 	ports.ui.ground_cover.body_room = id
 	ports.ui.lighting.stepped()

@@ -121,6 +121,35 @@ func shut_door_checks(goal: String) -> void:
 	app.navigator.doors_block = false
 	app.session_controller.offline_doors = real
 
+func cancel_checks(map_path: String) -> void:
+	var goal: String = three_away(app.catalogue, "1")
+	await travel(goal)
+	check(app.navigator.route.active(), "a walk is armed")
+	app.session_controller.on_you_died()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.DIED, "a death ends it")
+	await travel(goal)
+	var next: String = app.navigator.route.rooms[0]
+	app.navigator.request_room(next, true)
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOCATED, "a room chosen by hand ends it, though it is the walk's next room")
+	await travel(goal)
+	state("rented")
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.LEFT_GAME, "leaving the game ends it")
+	state("playing")
+	link.feed([["Char.Name", {"name": "Idwar", "fullname": "Idwar"}]])
+	await settle()
+	await travel(goal)
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	var deadline: int = Time.get_ticks_msec() + 60000
+	while app.navigator.route.stopped.is_empty() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await settle(5)
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOADED, "a map loaded again ends it")
+	await travel(goal)
+	app.session_controller.on_link_state("disconnected")
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.LINK_DOWN, "a link that goes down ends it")
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -280,4 +309,5 @@ func run() -> void:
 	app.navigator.move_key("south", false)
 	await settle()
 	check(moves_sent(before) == ["south"], "the key is MUME's again: %s" % [link.sent.slice(before)])
+	await cancel_checks(map_path)
 	end_test(0)

@@ -1077,6 +1077,7 @@ func on_link_state(state: String) -> void:
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		navigator.end_peek()
+		navigator.stop_route(Navigator.LINK_DOWN)
 		ports.body_view.confirm_body(false)
 		update_body_look()
 		lifecycle.forget(SessionReaders.LINK_DOWN)
@@ -1133,6 +1134,7 @@ func leave_game(why: String) -> void:
 		return
 	var was: String = ports.session.game_away()
 	ports.session.set_game_away(why)
+	navigator.stop_route(Navigator.LEFT_GAME)
 	if was.is_empty():
 		navigator.end_peek()
 		ports.body_view.confirm_body(false)
@@ -1227,6 +1229,7 @@ func on_remote_position(payload: Dictionary) -> void:
 
 ## The player died (G.14): the room the body stood in is where the corpse lies, until the body stands there again.
 func on_you_died() -> void:
+	navigator.stop_route(Navigator.DIED)
 	if ports.body_view.body_confirmed and not ports.body_view.body_room.is_empty():
 		_corpse_room = ports.body_view.body_room
 
