@@ -950,6 +950,8 @@ func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -
 		return data.get("role") == "inventory" and controller.has_method("sell_item") and bool(controller.call("driving"))
 	if controller.has_method("demo_can_drop"):
 		return controller.call("demo_can_drop", data, target)
+	if target.get("role") == "recipient" and controller.has_method("can_give_to"):
+		return data.get("role") == "inventory" and bool(controller.call("can_give_to", str(target.get("tab", ""))))
 	if not bool(controller.call("driving")):
 		return false
 	if preview and controller.has_method("preview_command_for"):
@@ -974,6 +976,8 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 		fill_onto(data, target)
 	elif controller.has_method("demo_drop"):
 		controller.call("demo_drop", data, target)
+	elif target.get("role") == "recipient" and controller.has_method("begin_give"):
+		give_dropped(data, target)
 	else:
 		var actual: Dictionary = command_target(target)
 		if moves_stack(data, actual) and bool(data.get("ask_amount", false)):
@@ -984,6 +988,15 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 			controller.call("perform", transfer_command(data, actual), data, actual)
 	selected_source.clear()
 	actions_button.disabled = true
+
+func give_dropped(data: Dictionary, target: Dictionary) -> void:
+	if not bool(controller.call("begin_give", str(target.get("tab", "")))):
+		return
+	var whole: int = maxi(1, int(data.get("count", 1)))
+	if whole > 1 and bool(data.get("ask_amount", false)):
+		ask_amount(data, {"role": "give"})
+	else:
+		move_copies(data, {"role": "give"}, whole)
 
 ## Whether a drop of `data` on `target` moves a whole stack (FEAT.25 decision 30): a row of more than one put, got,
 ## dropped, picked up, given or sold. Wearing, wielding and removing are of one thing.
