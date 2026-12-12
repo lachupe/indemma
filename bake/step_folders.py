@@ -54,6 +54,7 @@ OLD_LAYOUT = ("inputs", "land", "world")
 LAUNCHER = ["-m", "bake.shared.step_record"]
 KEEP_DAYS = 3
 KEEP_RUNS = 3
+KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 GODOT_RUN = "run.sh"
 
@@ -185,7 +186,7 @@ def _store_since(seq):
     held = store.Store(paths.bake_store(), create=False)
     try:
         reader = held.reader()
-        return reader.kinds_since(seq), reader.steps_since(seq)
+        return reader.kinds_since(seq), reader.steps_since(seq - 1)
     finally:
         held.close()
 
@@ -300,10 +301,9 @@ def _record_problems(tag, record):
     return problems
 
 
-def check(work, tag, record=None):
-    """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
-    `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
-    work = os.path.abspath(work)
+def _outside_problems(work, tag, record=None):
+    """([problems], the step's BEFORE record): what changed outside the step's folder and the piece kinds written without a declaration;
+    the kinds the step's record says it wrote count whether or not the journal saw a change."""
     base = folder(work, tag)
     with open(os.path.join(base, BEFORE)) as handle:
         before = json.load(handle)
@@ -315,13 +315,24 @@ def check(work, tag, record=None):
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
+    written, _transformers = _store_since(before["seq"])
+    wrote = set(written) | set((record or {}).get("written", ()))
+    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
+    return problems, before
+
+
+def check(work, tag, record=None):
+    """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
+    `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
+    work = os.path.abspath(work)
+    base = folder(work, tag)
+    problems, before = _outside_problems(work, tag, record)
     out = os.path.join(base, "out")
     left = set(os.listdir(out))
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
     written, transformers = _store_since(before["seq"])
-    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in written if kind not in kind_writes(tag)]
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
@@ -330,13 +341,35 @@ def check(work, tag, record=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "inputs": _inputs(work, tag),
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"]), "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
     return done
+
+
+def step_names(work):
+    """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
+    check) and the release folder of data/world."""
+    return {os.path.realpath(work): "work", WORLD: "data/world"}
+
+
+def _sources(tag, argv):
+    """One sum of the map and the data/ inputs a step with `Code.sources` reads outside the store and its in/ (None for the others)."""
+    code = _code(tag)
+    if not (code.sources or code.data):
+        return None
+    sums = {}
+    if code.sources:
+        from bake import bake_inputs
+        given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
+        sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
+    for rel in code.data:
+        path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
+        sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
+    return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
 def _done_record(work, tag):
@@ -367,6 +400,8 @@ def why_not(work, tag, argv=None):
         return "its arguments changed"
     if held["knobs"] != manifest.knobs():
         return "a knob changed"
+    if held.get("sources") != _sources(tag, argv if argv is not None else held["argv"]):
+        return "its sources changed (the map, data/ inputs or found.json)"
     sums = step_sums(tag)
     if held["code"] != sums:
         moved = sorted(name for name in set(sums) | set(held["code"]) if sums.get(name) != held["code"].get(name))
@@ -374,6 +409,9 @@ def why_not(work, tag, argv=None):
     now = _inputs(work, tag)
     if held["inputs"] != now:
         return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
+    wrote = _seqs(sorted(held["written"]))
+    if held["written"] != wrote:
+        return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
     seqs = _seqs(sorted(held["kinds"]))
     if held["kinds"] != seqs:
         return "piece kinds it read changed: %s" % ", ".join(sorted(k for k in seqs if seqs[k] != held["kinds"][k])[:4])
@@ -395,22 +433,24 @@ def forget(work, start):
     if start not in steps:
         raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
     later = steps[steps.index(start):]
-    seqs = []
+    names, unfinished = set(), []
     for tag in later:
         held = _done_record(work, tag)
         if held is not None:
-            seqs.append(held["seq"])
+            names.update(held["transformers"])
         else:
             try:
                 with open(os.path.join(folder(work, tag), BEFORE)) as handle:
-                    seqs.append(json.load(handle)["seq"])
+                    unfinished.append(json.load(handle)["seq"])
             except (OSError, ValueError):
                 pass
-    if seqs and os.path.isfile(paths.bake_store()):
+    if (names or unfinished) and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                tx.forget(tx.steps_since(min(seqs)))
+                if unfinished:
+                    names.update(tx.steps_since(min(unfinished) - 1))
+                tx.forget(sorted(names))
         finally:
             held.close()
     removed = [tag for tag in later if os.path.lexists(folder(work, tag))]
@@ -655,7 +695,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
     if code.entry and tag not in OUTSIDE:
         command = launched(command, code.entry)
         env[step_record.ENV] = record_file
-        env[step_record.NAMES] = json.dumps({work: "work", WORLD: "data/world"})
+        env[step_record.NAMES] = json.dumps(step_names(work))
     if godot:
         try:
             command = isolated(tag, work, command, code, env)
@@ -669,6 +709,13 @@ def run(tag, work, command, from_run=None, manual_from=None):
     with open(os.path.join(base, LOG), "w") as log:
         result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT)
     if result.returncode != 0:
+        if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
+            problems, _before = _outside_problems(work, tag)
+            if problems:
+                text = "step %s failed (exit %d) and also broke its folder rule:\n  %s" % (tag, result.returncode, "\n  ".join(problems))
+                with open(os.path.join(base, LOG), "a") as log:
+                    log.write(text + "\n")
+                say(text)
         return result.returncode
     if tag in OUTSIDE:
         shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
@@ -704,9 +751,8 @@ def release_command(tag, work, map_path=None):
 
 def _begin(work, map_path=None):
     os.makedirs(work, exist_ok=True)
-    if not os.path.isfile(os.path.join(work, ".store", "begin.json")):
-        from bake import bake_store_driver
-        bake_store_driver.begin(map_path or paths.map_path(), work, work)
+    from bake import bake_store_driver
+    bake_store_driver.begin(map_path or paths.map_path(), work, work)
 
 
 def _out_size(work, tag):
@@ -759,6 +805,8 @@ def try_all(work, command_of, start=None, stop=None):
     try:
         with bake_lock():
             work = os.path.abspath(work)
+            if start:
+                forget(work, start)
             steps = order()
             first = steps.index(start) if start else 0
             last = steps.index(stop) + 1 if stop else len(steps)
@@ -810,6 +858,25 @@ def bake_failed(name=""):
     return os.path.join(base, name) if name else base
 
 
+def bake_kept(name=""):
+    """Where a finished release bake's work folder is kept so any of its steps can restart: <scratch>/bake-kept[/<name>]."""
+    base = os.path.join(paths.scratch(), "bake-kept")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, name) if name else base
+
+
+def keep_good(work, label):
+    """The finished run `work` moved (a rename: its in/ links are relative) to bake_kept(); its new path."""
+    work = os.path.realpath(work)
+    dest = bake_kept("%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label))
+    count = 1
+    while os.path.exists(dest):
+        count += 1
+        dest = "%s-%d" % (dest.rsplit("-", 1)[0] if count > 2 else dest, count)
+    shutil.move(work, dest)
+    return dest
+
+
 def _commit():
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.strip()
@@ -837,10 +904,7 @@ def keep(work, tag, title, label, argv, record=None):
     return dest
 
 
-def sweep(spared=None):
-    """Remove the kept runs older than KEEP_DAYS and all but the newest KEEP_RUNS (never `spared`); the removed folders."""
-    root = bake_failed()
-    spared = os.path.realpath(spared) if spared else ""
+def _sweep_folder(root, spared, most):
     runs = []
     for name in os.listdir(root):
         path = os.path.join(root, name)
@@ -849,11 +913,18 @@ def sweep(spared=None):
     runs.sort(reverse=True)
     removed = []
     for at, (when, path) in enumerate(runs):
-        if at >= KEEP_RUNS or time.time() - when > KEEP_DAYS * 86400:
+        if at >= most or time.time() - when > KEEP_DAYS * 86400:
             _writable(path)
             shutil.rmtree(path, ignore_errors=True)
             removed.append(path)
     return removed
+
+
+def sweep(spared=None):
+    """Remove the kept failed runs older than KEEP_DAYS and all but the newest KEEP_RUNS, the kept good runs all but the newest KEEP_GOOD
+    (never `spared`); the removed folders."""
+    spared = os.path.realpath(spared) if spared else ""
+    return _sweep_folder(bake_failed(), spared, KEEP_RUNS) + _sweep_folder(bake_kept(), spared, KEEP_GOOD)
 
 
 def main(argv=None):
@@ -882,6 +953,9 @@ def main(argv=None):
     three = sub.add_parser("keep")
     for name in ("work", "tag", "title", "label", "record"):
         three.add_argument("--" + name, default="")
+    five = sub.add_parser("keep-good")
+    five.add_argument("--work", required=True)
+    five.add_argument("--label", required=True)
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -905,6 +979,9 @@ def main(argv=None):
             print("release.sh: %s" % error, file=sys.stderr)
             return 5
         print("release bake: from step %s: removed %s" % (a.start, " ".join(removed) or "nothing"))
+        return 0
+    if a.what == "keep-good":
+        print(keep_good(a.work, a.label))
         return 0
     if a.what == "keep":
         print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))

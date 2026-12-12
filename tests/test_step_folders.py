@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -276,6 +276,127 @@ class Runner(unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("stray_kind", self.log("a"))
 
+    def test_a_step_with_sources_runs_again_when_a_source_changed_and_not_otherwise(self):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+        sums = {"map": "1"}
+        with mock.patch("bake.bake_inputs.input_sums", side_effect=lambda *args, **kwargs: dict(sums)):
+            self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+            self.ran()
+            self.run_all()
+            self.assertEqual(self.ran(), [])
+            sums["map"] = "2"
+            self.run_all()
+            self.assertEqual(self.ran(), ["a"])
+
+    def test_a_failed_exit_still_reports_what_it_wrote_outside_its_folder(self):
+        elsewhere = os.path.join(self.work, "c", "stray.txt")
+        os.makedirs(os.path.dirname(elsewhere), exist_ok=True)
+        code = step_folders.run("a", self.work, self.command("a", "echo x > %s; exit 3" % elsewhere))
+        self.assertEqual(code, 3)
+        self.assertIn("stray.txt", self.log("a"))
+        self.assertIn("outside its folder", self.log("a"))
+
+    def test_a_kind_the_record_says_was_written_counts_though_the_journal_saw_no_change(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
+        self.assertIn("undeclared_same_value", str(caught.exception))
+
+    def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('keepme', 'c', 0)")
+                seq = tx.seq
+        finally:
+            held.close()
+        for tag, names in (("a", []), ("b", ["dirty_step"])):
+            self.assertEqual(self.run_all().get(tag, 0), 0)
+        with open(os.path.join(self.work, "b", step_folders.DONE)) as handle:
+            record = json.load(handle)
+        record["transformers"] = ["dirty_step"]
+        record["seq"] = seq
+        with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
+            json.dump(record, handle)
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
+        finally:
+            held.close()
+        step_folders.forget(self.work, "b")
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
+        finally:
+            held.close()
+        self.assertNotIn("dirty_step", names)
+        self.assertIn("keepme", names)
+
+    def test_a_step_is_not_done_when_a_data_file_it_names_changed(self):
+        held = os.path.join(self.tmp, "bands.json")
+        with open(held, "w") as handle:
+            handle.write("1")
+        self.steps["a"] = recipe.Code(writes=("one.txt",), data=(held,))
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        self.run_all()
+        self.assertEqual(self.ran(), [])
+        with open(held, "w") as handle:
+            handle.write("2")
+        self.run_all()
+        self.assertEqual(self.ran(), ["a"])
+
+    def test_a_step_is_not_done_when_a_kind_it_wrote_changed_in_the_store(self):
+        writer = os.path.join(self.tmp, "writer.py")
+        with open(writer, "w") as handle:
+            handle.write("import sys\nfrom bake.shared import paths, store\nheld = store.Store(paths.bake_store())\n"
+                         "with held.tx() as tx:\n    tx.put('made_kind', 'k', sys.argv[1], 'x')\n")
+        self.steps["a"] = recipe.Code(writes=("one.txt", ("store", "made_kind")))
+        command = ["bash", "-c", "echo one > %s/a/out/one.txt; PYTHONPATH=%s %s %s first" % (self.work, ROOT, sys.executable, writer)]
+        self.assertEqual(step_folders.run("a", self.work, command), 0, self.log("a"))
+        self.assertEqual(step_folders.why_not(self.work, "a", command), "")
+        subprocess.run([sys.executable, writer, "second"], env=dict(os.environ, PYTHONPATH=ROOT), check=True)
+        self.assertIn("wrote changed", step_folders.why_not(self.work, "a", command))
+
+    def test_the_names_the_read_check_maps_use_the_real_path_of_a_symlinked_work_folder(self):
+        link = os.path.join(self.tmp, "linked")
+        os.symlink(self.work, link)
+        self.assertIn(os.path.realpath(self.work), step_folders.step_names(link))
+        self.assertNotIn(os.path.abspath(link), step_folders.step_names(link))
+
+    def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            kept = step_folders.keep_good(self.work, "label")
+            self.assertTrue(os.path.isdir(kept))
+            self.assertFalse(os.path.exists(self.work))
+            self.assertTrue(kept.startswith(os.path.join(scratch, "bake-kept")))
+        self.work = kept
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), [])
+        step_folders.forget(self.work, "b")
+        self.run_all()
+        self.assertEqual(self.ran(), ["b", "c"])
+
+    def test_the_sweep_keeps_only_the_newest_good_run(self):
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            first = os.path.join(self.tmp, "w1")
+            second = os.path.join(self.tmp, "w2")
+            for work in (first, second):
+                os.makedirs(os.path.join(work, "a"))
+            one = step_folders.keep_good(first, "x")
+            os.utime(one, (1, 1))
+            two = step_folders.keep_good(second, "x")
+            step_folders.sweep()
+            self.assertFalse(os.path.exists(one))
+            self.assertTrue(os.path.exists(two))
+
 
 class TryAll(Runner):
     def run_try_all(self, start=None, stop=None, scripts=None):
@@ -315,8 +436,15 @@ class TryAll(Runner):
         self.run_try_all(stop="b")
         self.assertEqual(self.ran(), ["a", "b"])
         code, said = self.run_try_all(start="b")
-        self.assertEqual((code, self.ran()), (0, ["c"]))
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
         self.assertNotIn("step a", said)
+
+    def test_from_forgets_that_step_and_the_later_ones_so_they_run_again(self):
+        self.run_try_all()
+        self.ran()
+        code, said = self.run_try_all(start="b")
+        self.assertEqual((code, self.ran()), (0, ["b", "c"]))
+        self.assertIn("step a", self.run_try_all()[1])
 
     def test_a_step_without_reads_and_writes_stops_it(self):
         self.steps["b"] = recipe.Code()
@@ -324,6 +452,79 @@ class TryAll(Runner):
         self.assertEqual(code, 1)
         self.assertIn("not converted: b", said)
         self.assertEqual(self.ran(), ["a"])
+
+
+class ToolsPassTheRequiredFlags(unittest.TestCase):
+    REQUIRED = ("--edges=", "--front-stairs=", "--people=", "--readings=")
+
+    def command_text(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+            text = handle.read().replace("\\\n", " ")
+        return [line for line in text.splitlines() if "recipe.py command" in line]
+
+    def test_the_tools_that_call_recipe_command_pass_what_it_requires(self):
+        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
+            lines = self.command_text(rel)
+            self.assertTrue(lines, rel)
+            for line in lines:
+                for flag in self.REQUIRED:
+                    self.assertIn(flag, line, "%s: recipe.py command without %s" % (rel, flag))
+
+
+class Ingest(unittest.TestCase):
+    def test_every_store_transformer_step_leaves_the_ingest_to_the_run(self):
+        commands = dry_run()
+        for tag in ("2", "2p", "3l", "3", "3r"):
+            self.assertIn("--no-ingest", commands[tag][0], tag)
+
+    def test_the_ingest_runs_at_every_start_of_a_try(self):
+        with tempfile.TemporaryDirectory() as work:
+            with mock.patch("bake.bake_store_driver.begin") as begin:
+                step_folders._begin(work, "/nowhere/map")
+                os.makedirs(os.path.join(work, ".store"), exist_ok=True)
+                with open(os.path.join(work, ".store", "begin.json"), "w") as handle:
+                    handle.write("{}")
+                step_folders._begin(work, "/nowhere/map")
+            self.assertEqual(begin.call_count, 2)
+
+
+class NineWritesTheManifestOnly(unittest.TestCase):
+    def test_step_nine_declares_and_writes_manifest_json_alone(self):
+        self.assertEqual(recipe.RELEASE_STEPS["9"].writes, ("manifest.json",))
+        from bake import bake_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            release, out, project = (os.path.join(tmp, name) for name in ("release", "out", "project"))
+            for folder in (release, out, project):
+                os.makedirs(folder)
+            with open(os.path.join(release, "manifest.json"), "w") as handle:
+                json.dump({"inputs": {}}, handle)
+            with open(os.path.join(release, "people.json"), "w") as handle:
+                json.dump({"people": {}}, handle)
+            bake_inputs.write_release(release, out, project=project)
+            self.assertEqual(os.listdir(out), ["manifest.json"])
+
+
+class VerifyDataFiles(unittest.TestCase):
+    def test_step_ten_names_the_data_files_verify_reads(self):
+        self.assertEqual(sorted(recipe.RELEASE_STEPS["10"].data), ["data/count_bands.json", "data/world/mouths_hand.json"])
+
+
+class GodotReadsTheFilesItNeeds(unittest.TestCase):
+    TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+
+    def test_6e_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+        for tag in ("6e", "8"):
+            linked = step_folders.links(tag)
+            for name, producer in self.TWINS.items():
+                self.assertEqual(linked.get(name), producer, "%s: %s" % (tag, name))
+
+    def test_8_takes_its_ways_and_their_twin_from_8r_not_7(self):
+        linked = step_folders.links("8")
+        self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8r", "8r"))
+
+    def test_6e_links_no_runs_folder_and_names_its_land_files(self):
+        self.assertNotIn("runs", step_folders.links("6e"))
+        self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS["6e"].reads)
 
 
 class Glob(unittest.TestCase):

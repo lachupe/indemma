@@ -157,6 +157,8 @@ class Code(NamedTuple):
     always: str = ""
     reads: tuple = ()
     writes: tuple = ()
+    sources: bool = False
+    data: tuple = ()
 MODULES = %r
 OUTSIDE = ("1", "1s", "11", "12")
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
@@ -326,7 +328,7 @@ class ReleaseResume(StubRelease):
         self.assertNotIn("11", self.traced())
         self.assertNotIn("12", self.traced())
 
-    def test_resume_runs_from_the_failed_step_and_success_removes_the_folder(self):
+    def test_resume_runs_from_the_failed_step_and_success_keeps_the_folder_in_bake_kept(self):
         folder, record = self.fail_at_8o()
         done = self.release("--resume=" + folder)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -370,7 +372,7 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
 
-    def test_success_removes_the_folder(self):
+    def test_success_keeps_the_folder_in_bake_kept(self):
         record = os.path.join(self.tmp, "bake-kept")
         with open(record, "w") as handle:
             handle.write("an old run\n")
@@ -379,6 +381,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.traced()[-2:], ["11", "12"])
         self.assertEqual(self.scratch_left(), [])
         self.assertEqual(self.kept(), [])
+        self.assertEqual(len(os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))), 1)
         self.assertFalse(os.path.exists(record))
 
 
@@ -386,7 +389,8 @@ class OneCleanupPath(unittest.TestCase):
     def test_release_sh_cleans_up_in_one_place(self):
         text = Path(ROOT, "bake/release.sh").read_text()
         self.assertEqual(re.findall(r"\btrap\b.*", text), ["trap finish EXIT"])
-        self.assertEqual(len(re.findall(r'rm -rf -- "\$work"', text)), 1)
+        self.assertEqual(len(re.findall(r'rm -rf -- "\$work"', text)), 0)
+        self.assertEqual(len(re.findall(r"step_folders keep-good", text)), 1)
 
 
 class Tiers(unittest.TestCase):
