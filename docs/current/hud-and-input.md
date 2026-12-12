@@ -119,7 +119,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | Path | Shown by |
 |---|---|
 | `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
-| `Settings/<tab>` | `SettingsWindow` tabs: Graphics, Interface, Discovery, Keys and aliases, Log and Transcript, Comfort, Data and logs |
+| `Settings/<tab>` | `SettingsWindow` categories, in three rail groups: Look & Play (Interface & HUD, Log & Transcript, Graphics & Camera, Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Built-in client (Client Settings), Account (Profiles & Data) |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
@@ -133,7 +133,7 @@ and logs holds Capture, Open session logs, Picture with map requests, Mobs where
 `SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
 drop-down, a labelled separator a new column; a lone check of a submenu stands beside its drop-down, and a submenu
 named after its column's heading drops it: "Labels in third person: Place names" is "Place names" there) or from a page
-(`add_page()`: Graphics, Keys and aliases, Log & Transcript, each filling the tab's height). The columns flow: one that
+(`add_page()`: Graphics & Camera, Client Settings, Log & Transcript, Sound & Alerts, each filling the tab's height). The columns flow: one that
 does not fit beside the others goes under them, never sideways (FEAT.367). It fills the free area right of the room card
 and every change applies at once. A check box's off mark is an outline (`UiTheme.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
 so tests can press any path (`popup_of()`); entries show their key in the label, never as a menu accelerator.
@@ -333,9 +333,9 @@ runs dialog and text bindings, global bindings, the play keypad keys and Tab ahe
 ahead of the view; the other play keys in `_unhandled_key_input()`. The keypad keys work while typing and with a menu
 open. Escape is three Commands: `#dismiss` (Close dialog), `#leave` (Leave field; the draft stays) and `#back` (Play
 escape: close the large map, free or retake the first-person pointer, then return the map camera and minimap to the
-character). The Locked fallback is Ctrl+Shift+Esc and Game › Keys and mouse… / Settings › Keys and aliases: both always
+character). The Locked fallback is Ctrl+Shift+Esc and Game › Keys and mouse… / Settings › Client Settings: both always
 open `KeysDialog`, which cannot rebind Ctrl+Shift+Esc and offers "Reset all keys to shipped". `KeysDialog` is the
-Settings window's Keys and aliases tab (FIX.458): Ctrl+Shift+Esc, `#window keys` and the menu open Settings on that tab.
+Settings window's Client Settings category (FIX.458): Ctrl+Shift+Esc, `#window keys` and the menu open Settings on that tab.
 FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables, Actions, Gags and Buttons, each a table
 of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, include:NAME, Core,
 Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
@@ -543,7 +543,7 @@ character walks through it. A door's word in a command (`$map.door.<dir>`, `$map
 completion) follows the option "Door commands use the door's name for" (`door_names`): *Doors I have found* names a secret door once
 found, *Never, always 'exit'* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
 
-The switch is the profile's `mode` ("explorer" for on), set in Settings › Discovery, the minimap's Map › Discovery
+The switch is the profile's `mode` ("explorer" for on), set in Settings › Gameplay & Discovery, the minimap's Map › Discovery
 mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
 `minimap` (`off`, `discovered`, `everything`), `secrets_early` (off), `signs_early` (off), `door_names` (`found`,
 `never`; found). While on, the overlay and

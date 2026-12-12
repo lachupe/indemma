@@ -760,7 +760,7 @@ func _bind(args: String) -> void:
 			if not str(all[key][0]).is_empty():
 				lines.append("%s=%s (%s)" % [InputBindings.shown_key(key), all[key][0], all[key][1]])
 		lines.sort()
-		said.emit("Bindings (Settings › Keys and aliases): " + ("none" if lines.is_empty() else "\n".join(lines)), false)
+		said.emit("Bindings (Settings › Client Settings): " + ("none" if lines.is_empty() else "\n".join(lines)), false)
 		return
 	var key: String = InputBindings.key_of(parts[0])
 	if key.is_empty():
@@ -777,7 +777,7 @@ func _bind(args: String) -> void:
 			return
 	if parts[1].strip_edges().begins_with("#") and groups.get(InputBindings.first_word(parts[1]).trim_prefix("#"), "") == "Developer" \
 			and developer.is_valid() and not developer.call():
-		_fail("#bind: %s is a developer command; tick Settings › Data and logs › Developer menu first." % InputBindings.first_word(parts[1]))
+		_fail("#bind: %s is a developer command; tick Settings › Profiles & Data › Developer menu first." % InputBindings.first_word(parts[1]))
 		return
 	var held: String = binding(key.get_slice("|", 0), key.substr(key.find("|") + 1))
 	layer.bindings[key] = parts[1]

@@ -224,12 +224,12 @@ func run() -> void:
 	var settings: SettingsWindow = app.main_menu.settings
 	var dialog: Control = app.commands.dialog
 	# FIX.458: the keys editor is the Settings window's Keys and aliases tab, not a window of its own.
-	check(settings.visible and settings.current() == SettingsWindow.KEYS and dialog.is_visible_in_tree()
+	check(settings.visible and settings.current() == SettingsWindow.CLIENT and dialog.is_visible_in_tree()
 		and DialogStack.top(app.get_tree()) == settings, "the keys editor opens as the Settings window's Keys and aliases tab")
 	await press("Escape")
 	check(not settings.visible and not dialog.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.KEYS, "Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
+	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT, "Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
 	await press("Escape")
 	typed("#bind dialog:Escape=")
 	await press("Ctrl+Shift+Escape")

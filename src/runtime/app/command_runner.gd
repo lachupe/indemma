@@ -142,7 +142,7 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst]: rescue the ally picked (worst: the member worst off)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args.strip_edges() == "worst"), "Things", "Rescue")
-	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Data and logs › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
+	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Profiles & Data › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")

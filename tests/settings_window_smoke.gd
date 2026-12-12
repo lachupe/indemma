@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
+# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven categories in their
 # order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
 # submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
 # its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
@@ -82,14 +82,18 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == ["Graphics", "Interface", "Sound", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"eight tabs in their order: %s" % [names])
+	check(names == Array(SettingsWindow.TABS) and names.size() == 7, "seven categories in the rail's order: %s" % [names])
+	for tab: String in SettingsWindow.RAIL_GROUPS:
+		var heading: Node = window.rail.get_child(window.rail_buttons[tab].get_index() - 1)
+		check(heading.name.begins_with("Group"), "the rail group %s is headed right above %s" % [SettingsWindow.RAIL_GROUPS[tab], tab])
 
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
 	check(window.visible and window.current() == SettingsWindow.INTERFACE, "opens on the tab asked for")
 	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
-		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
+		and window.rail_buttons.size() == SettingsWindow.TABS.size()
+		and window.rail_buttons.values().all(func(button: Button) -> bool: return button.get_parent() == window.rail),
+		"a wide window shows the category rail, not tabs")
 	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
 	var pressed_now: Array = []
 	for key: String in window.rail_buttons:
@@ -98,18 +102,18 @@ func run() -> void:
 	check(pressed_now == [SettingsWindow.INTERFACE], "exactly one rail category is marked at a time: %s" % [pressed_now])
 	await process_frame
 	var interface_rect: Rect2 = window.get_rect()
-	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
+	window.rail_buttons[SettingsWindow.GAMEPLAY].pressed.emit()
 	await process_frame
 	await process_frame
 	check(window.get_rect().is_equal_approx(interface_rect), "the window keeps its size and place across categories: %s, was %s"
 		% [window.get_rect(), interface_rect])
-	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
+	check(window.current() == SettingsWindow.GAMEPLAY and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.GAMEPLAY),
 		"a rail button shows its category, and the selector follows")
 	pressed_now.clear()
 	for key: String in window.rail_buttons:
 		if window.rail_buttons[key].button_pressed:
 			pressed_now.append(key)
-	check(pressed_now == [SettingsWindow.COMFORT], "switching category clears the previous rail highlight: %s" % [pressed_now])
+	check(pressed_now == [SettingsWindow.GAMEPLAY], "switching category clears the previous rail highlight: %s" % [pressed_now])
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	var rect: Rect2 = window.get_rect()
@@ -242,8 +246,8 @@ func run() -> void:
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
 	window.toggle(SettingsWindow.INTERFACE)
 	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.COMFORT)
-	check(window.visible and window.current() == SettingsWindow.COMFORT, "and on another tab opens it")
+	window.toggle(SettingsWindow.GAMEPLAY)
+	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "and on another tab opens it")
 	window.close()
 	check(not window.visible, "close() closes")
 
@@ -252,6 +256,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: eight tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: seven categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)
