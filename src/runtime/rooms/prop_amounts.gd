@@ -76,12 +76,6 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 			result.append(twin)
 	return result
 
-## A free place for a littered copy (`strewn`) of a kind of `spec` in `room`: the next of its item's darts over the whole floor that
-## the room's clear places (its active area and ways, PiecePlacer.Clear) and what stands already (`taken`, PropSlots.usable(); of a
-## crown wider than PropSlots.CROWN only its trunk, TerrainDressing.TRUNK_SHARE: litter lies under the crowns) leave free for the copy's footprint at its size
-## (`spec` is the copy's, scaled by MapProps.build()); {} when they are spent. The darts are laid once per item (`memo`, the room's build) by PiecePlacer.place() at the
-## littered amount, `spread` times the kind's footprint apart before its `near`, taken in the order of their hash so they fall all
-## over the room.
 static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary) -> Dictionary:
 	var base: String = str(item["id"]).get_slice("~", 0)
 	var memo_key: String = "strewn:" + base
@@ -98,7 +92,7 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 	var poses: Array = held[0]
 	var under: Array[Vector3] = []   # a crown wider than PropSlots.CROWN keeps only its trunk clear, as between the trees (find_slot())
 	for circle: Vector3 in taken:
-		under.append(Vector3(circle.x, circle.y, circle.z * TerrainDressing.TRUNK_SHARE) if circle.z > PropSlots.CROWN else circle)
+		under.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE) if circle.z > PropSlots.CROWN else circle)
 	while int(held[1]) < poses.size():
 		var pose: Array = poses[int(held[1])]
 		held[1] = int(held[1]) + 1

@@ -16,7 +16,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/ground/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
 | `src/runtime/rooms/ground_field.gd` | `GroundField`: the one surface query (`surface()`, `stand_y()`): ground y, water y, kind, room |
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
-| `src/runtime/ground/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
+| `src/shared/map/height/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
 | `bake/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
 | `bake/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
 | `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
@@ -42,7 +42,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/rooms/soil_skirt.gd` | `SoilSkirt`: the curtain of soil under a plate's edge |
 | `data/world/` | Inputs: `world.json`, `height_fine.bin`, `height.bin`, `classes.bin`, `heights.json`, `surface.json`, `water.json`, `ledges.json`, `paint*.bin`, `sea_mask.bin` ([bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers)) |
 | `data/props/ways.json` | The rules that read a way's kind from the rooms' words |
-| `bake/steps/ledge_input.gd` | Dumps the client's ledge courses for the bake's notch |
+| `bake/ways/ledge_courses.py` | The ledges' courses planned on stage 1's land (release step 6w), put as `ledge_course` pieces for the bake's notch |
 | `tools/capture_console.gd`, `tools/terrain_faults_probe.gd`, `tools/path_rules_report.gd` | Pictures of the land; the ground audit; what the path rules make of a map |
 
 ## One ground
@@ -240,7 +240,7 @@ room's own way). A deck's edge down to the room under it is a `rope`; a hand's s
 A ledge's course (lanes zigzagging up the face, `LEDGE_LANE_GRADE`, `LEDGE_LANE_LONG`) is the bake's, read from
 `ledges.json` (`WorldSurface.ledges`, keyed by the pair) and seated on the notched land; a ledge the bake did not plan is
 drawn as a ladder. A layout loaded with `plan_ledges` (`BakeLoad.load()`, `MapLayout.plan_ledges`) plans the courses in the client
-instead: `bake/steps/ledge_input.gd`, the bake's planner, alone. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
+instead. The bake's planner is Python: `bake/ways/ledge_courses.py` (release step 6w) puts every course as a `ledge_course` piece with its verdict `whole`. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
 piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks `GroundWays.route()`:
 the profile, with a ledge's face walked by its course.
 

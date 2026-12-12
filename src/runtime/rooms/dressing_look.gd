@@ -5,7 +5,7 @@ extends RefCounted
 ## crown's). `toned`: drawn by TerrainDressing.toned_mesh(); `crown`: a dark wood's tree, its crown opening from above;
 ## `deep`: in a dark wood.
 static func material_of(room: MapRoomView, kind: String, mesh: Mesh, toned: bool, crown: bool, deep: bool, ground_tint: Color) -> Material:
-	if kind in TerrainDressing.GROUND_PIECES:
+	if kind in TerrainPlacing.GROUND_PIECES:
 		return TerrainDressing.ground_material(room, mesh, ground_tint)
 	if crown:
 		return null

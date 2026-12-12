@@ -194,6 +194,9 @@ var _history: Dictionary[String, PackedStringArray] = {}
 var _recall_tab: String = ""
 var _recall_at: int = 0
 var _typed: String = ""
+var _render_queued: bool = false
+var _history_dirty: bool = false
+var _history_save_queued: bool = false
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -422,15 +425,13 @@ func line_height() -> int:
 	return int(font.get_height(size)) + 2
 
 func submit(text: String) -> void:
-	# A pass phrase (the field is secret while MUME has echo off) is wiped with the field's undo history, which
-	# clear() keeps: Ctrl+Z would bring it back, readable once MUME echoes again.
-	if input.secret:
+	var secret: bool = input.secret
+	if secret:
 		input.text = ""
 	else:
 		input.clear()
-	remember(text)
-	# An empty line is meaningful to a MUD: it repeats the prompt.
 	command_submitted.emit(text)
+	remember(text, secret)
 
 ## True while the command line holds text not yet sent: the player is in the middle of a command (FIX.43: the
 ## collector's looks wait for it).
@@ -555,19 +556,16 @@ func fitting(prefix: String) -> PackedStringArray:
 			found.append(word)
 	return found
 
-## Keeps a line sent from the tab being read as the newest of its history, and ends any going back
-## through it. Not an empty line, nor a repeat of the newest, nor a password: while MUME has echo
-## off the field hides what is typed, and its history must not show it again.
-func remember(text: String) -> void:
+func remember(text: String, secret: bool = input.secret) -> void:
 	_recall_tab = ""
-	if text.strip_edges().is_empty() or input.secret:
+	if text.strip_edges().is_empty() or secret:
 		return
 	var lines: PackedStringArray = history_of(history_tab())
 	if not lines.is_empty() and lines[-1] == text:
 		return
 	lines.append(text)
 	_history[history_tab()] = lines.slice(maxi(0, lines.size() - HISTORY_LINES))
-	save_history()
+	queue_save_history()
 
 ## Up (-1) and Down (1): the line one further back in the history of the tab being read, or one
 ## nearer the line being typed, which comes back as it was typed. A line from the history is put
@@ -622,9 +620,11 @@ func load_history(path: String) -> void:
 	history_path = path
 	_history.clear()
 	_recall_tab = ""
-	# A history still waiting for the writer is written before it is read.
-	IoQueue.settle()
-	var data: Variant = JsonFile.read_if_exists(path)
+	_history_dirty = false
+	_history_save_queued = false
+	if path.is_empty() or not IoQueue.has_file(path):
+		return
+	var data: Variant = IoQueue.read_json(path)
 	var kept: Variant = (data as Dictionary).get("tabs") if data is Dictionary else null
 	if not kept is Dictionary:
 		return
@@ -638,15 +638,33 @@ func load_history(path: String) -> void:
 				lines.append(line)
 		_history[tab] = lines.slice(maxi(0, lines.size() - HISTORY_LINES))
 
-## Writes the history to its file, whole or not at all: by the writer (IoQueue.replace()), off the main thread, the
-## writes of a batch's lines sent made one.
+func queue_save_history() -> void:
+	if history_path.is_empty():
+		return
+	_history_dirty = true
+	if _history_save_queued:
+		return
+	_history_save_queued = true
+	call_deferred(&"_flush_history")
+
+func _flush_history() -> void:
+	_history_save_queued = false
+	if _history_dirty:
+		save_history()
+
 func save_history() -> void:
+	_history_dirty = false
+	_history_save_queued = false
 	if history_path.is_empty():
 		return
 	var kept: Dictionary = {}
 	for tab: String in _history:
 		kept[tab] = Array(_history[tab])
 	IoQueue.replace(history_path, JsonFile.text({"schema": 1, "tabs": kept}, JsonFile.Style.TAB))
+
+func _exit_tree() -> void:
+	if _history_dirty:
+		save_history()
 
 ## Writes a chunk of terminal output to Main, continuing the line in progress. A chunk that ends at a go-ahead (a
 ## prompt, MUME's pager) ends its line there (FIX.215), so the next text starts a line of its own whether or not the
@@ -671,10 +689,9 @@ func write(text: String, go_ahead: bool = false) -> void:
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
 		commit_line()
 		_ended_at_ga = true
-	# Once a chunk, not once a line: each trim copies the scrollback (FEAT.485 keeps the flood's cost where it was).
 	_main.trim(scrollback_lines)
 	if channel == "main":
-		render()
+		queue_render()
 
 ## Writes a line produced by this client rather than by the game: to Main, where it belongs in
 ## the conversation, and to Info, where the client's own notes are kept together.
@@ -687,7 +704,7 @@ func write_notice(text: String, color: String = "") -> void:
 	_main.trim(scrollback_lines)
 	append_to("info", line, -1.0, "notice")
 	if channel == "main":
-		render()
+		queue_render()
 	notice_written.emit()
 
 ## A text MUME sent to its viewer (ViewedTexts.viewed: `view <n>` at a board, `help -v`, a book, a mail; FIX.847), written
@@ -709,7 +726,7 @@ func write_viewed(title: String, text: String) -> void:
 		_main.add(colours.to_bbcode(line), time, "viewed")
 	_main.trim(scrollback_lines)
 	if channel == "main":
-		render()
+		queue_render()
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
@@ -731,7 +748,7 @@ func echo(text: String, color: String = "") -> void:
 	_main.add(line, now(), "echo")
 	_main.trim(scrollback_lines)
 	if channel == "main":
-		render()
+		queue_render()
 	write_log(line, {"plain": text, "text": text, "local": true, "route": "log", "source": "echo", "tags": [ECHO_TAG]})
 
 ## Writes one whole line to one of the sorted tabs, in MUME's colours as Main shows them: the text
@@ -880,7 +897,7 @@ func write_log(line: String, entry: Dictionary) -> void:
 		return
 	append_to("log", line, time, str(entry.get("source", "")))
 	log_entries.append(entry)
-	var kept: int = lines_of("log").size()
+	var kept: int = _store["log"].size()
 	if log_entries.size() > kept:
 		log_entries = log_entries.slice(log_entries.size() - kept)
 
@@ -917,15 +934,15 @@ func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
 			break
 	if paragraph < 0:
 		return {}
-	# Paragraphs to lines: a line with newlines inside takes several (TabView.paragraphs; the live part's from its first).
-	var lines: int = lines_of("log").size()
+	var log_store: ConsoleLines = _store["log"]
+	var lines: int = log_store.size()
 	var counts: PackedInt32Array = view.paragraphs
 	var first: int = 0
 	if label == live:
 		first = _live_first
 		counts = PackedInt32Array()
 		for index: int in range(first, lines):
-			counts.append(lines_of("log")[index].count("\n") + 1)
+			counts.append(log_store.line_at(index).count("\n") + 1)
 	var line: int = 0
 	var counted: int = 0
 	for index: int in range(counts.size()):
@@ -989,13 +1006,12 @@ func highlighted_line(text: String, style: Dictionary) -> String:
 		return ""
 	return HighlightStyle.bbcode(text, style, Time.get_ticks_msec())
 
-## Keeps one whole line in a sorted tab or the Log, with its arrival (now where none is given) and kind, and shows it.
 func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mud") -> void:
 	var store: ConsoleLines = _store[tab]
 	store.add(line, time if time >= 0.0 else now(), kind)
 	store.trim(scrollback_lines)
 	if channel == tab:
-		render()
+		queue_render()
 	else:
 		mark_unread(tab, true)
 
@@ -1055,7 +1071,7 @@ func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloa
 		single = false
 		counts = PackedInt32Array()
 		for index: int in range(_live_first, store.size()):
-			counts.append(store.lines[index].count("\n") + 1)
+			counts.append(store.line_at(index).count("\n") + 1)
 	else:
 		var view: TabView = _views[channel]
 		if label != view.label:
@@ -1083,9 +1099,20 @@ func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloa
 		out[paragraph - first] = _pending_time
 	return out
 
-## Shows the tab being read as it is now: by adding to what its label already shows where it can,
-## and otherwise by writing the whole tab into it again.
+func queue_render() -> void:
+	if _render_queued:
+		return
+	_render_queued = true
+	call_deferred(&"_flush_render")
+
+func _flush_render() -> void:
+	if not _render_queued:
+		return
+	_render_queued = false
+	render()
+
 func render() -> void:
+	_render_queued = false
 	var view: TabView = _views[channel]
 	if not render_new(view):
 		render_all(view)
@@ -1126,17 +1153,16 @@ func render_all(view: TabView) -> void:
 ## which a player selecting for that long no longer has in view.
 func render_new(view: TabView) -> bool:
 	var label: RichTextLabel = view.label
-	var lines: PackedStringArray = lines_of(channel)
-	var first: int = _store[channel].dropped
-	var last: int = first + lines.size()
+	var store: ConsoleLines = _store[channel]
+	var line_count: int = store.size()
+	var first: int = store.dropped
+	var last: int = first + line_count
 	var pending: String = shown_pending()
 	var shown: int = view.to - view.from
 	var drop: int = first - view.from
 	var add: int = last - view.to
 	var open: bool = not view.pending.is_empty()
 	var keep: bool = drop < scrollback_lines and label.get_selection_from() >= 0
-	# Nothing to add to, or a burst that is cheaper to write whole: both go the long way. Not with
-	# a selection to keep, which writing it whole would end.
 	if not view.written or shown <= 0 or shown != view.paragraphs.size() or drop < 0 or add < 0 \
 			or drop >= shown or (not keep and drop + add > scrollback_lines / 2):
 		return false
@@ -1144,25 +1170,21 @@ func render_new(view: TabView) -> bool:
 	var dropped_paragraphs: int = 0
 	for index: int in drop:
 		dropped_paragraphs += view.paragraphs[index]
-	# A line with a newline inside it spans paragraphs, and its markup with them, so it cannot be
-	# taken off the top one paragraph at a time.
 	if label.get_paragraph_count() != paragraphs or (not keep and dropped_paragraphs != drop):
 		return false
-	# The line in progress only ever grows until it is committed, so whatever continues it must
-	# begin with what is already shown of it.
 	if open:
-		var continued: String = lines[view.to - first] if add > 0 else pending
+		var continued: String = store.line_at(view.to - first) if add > 0 else pending
 		if not continued.begins_with(view.pending):
 			return false
 	var text: String = ""
-	for index: int in range(view.to - first, lines.size()):
-		var line: String = lines[index]
+	for index: int in range(view.to - first, line_count):
+		var line: String = store.line_at(index)
 		if open:
 			text += line.substr(view.pending.length())
 			open = false
 		else:
 			text += "\n" + line
-		view.paragraphs.append(lines[index].count("\n") + 1)
+		view.paragraphs.append(line.count("\n") + 1)
 		view.total += view.paragraphs[-1]
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
@@ -1465,16 +1487,16 @@ func close_split() -> bool:
 	set_split(false)
 	return true
 
-## The live part again from the shown tab's newest lines: as many as it has rows for, and a few more.
 func refresh_live() -> void:
 	if not split:
 		return
-	var lines: PackedStringArray = lines_of(channel)
+	var store: ConsoleLines = _store[channel]
+	var count: int = store.size()
 	var wanted: int = clampi(int(live.size.y / float(line_height())) + 2, VISIBLE_LINES, 80)
-	_live_first = maxi(0, lines.size() - wanted)
+	_live_first = maxi(0, count - wanted)
 	var shown := PackedStringArray()
-	for index: int in range(_live_first, lines.size()):
-		shown.append(lines[index])
+	for index: int in range(_live_first, count):
+		shown.append(store.line_at(index))
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)

@@ -25,13 +25,13 @@ func capture(path: String) -> void:
 
 func run() -> void:
 	var sized: Dictionary[String, Array] = {}
-	TerrainDressing.strew(sized, "outcrop", Vector3(6.0, 0, 6.0), 2.0, 0.0)
+	TerrainPlacing.strew(sized, DressingSite.warm(), "outcrop", Vector3(6.0, 0, 6.0), 2.0, 0.0)
 	check(sized.has("outcrop") and sized["outcrop"].size() == 1, "A rock is placed by width")
 	var width: Vector3 = (sized["outcrop"][0] as Transform3D).basis.get_scale()
 	check(is_equal_approx(width.x * NatureKit.radius_of("outcrop") * 2.0, 2.0), "and comes out the width asked for")
 
 	var tall: Dictionary[String, Array] = {}
-	TerrainDressing.plant(tall, "tree_conifer", Vector3(6.0, 0, 6.0), 4.0, 0.0)
+	TerrainPlacing.plant(tall, DressingSite.warm(), "tree_conifer", Vector3(6.0, 0, 6.0), 4.0, 0.0)
 	check(tall.has("tree_conifer"), "A tree is placed by height")
 	var grown: Vector3 = (tall["tree_conifer"][0] as Transform3D).basis.get_scale()
 	check(is_equal_approx(grown.y * NatureKit.height_of("tree_conifer"), 4.0), "and stands the height asked for")

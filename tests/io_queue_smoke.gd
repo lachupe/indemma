@@ -106,6 +106,23 @@ func run() -> void:
 	check(slow.wait_to_finish() == 7, "the job's answer comes back")
 	check(slow_thread.size() == 1 and slow_thread[0] != OS.get_main_thread_id(), "the job ran on the writer's thread, not the main thread")
 
+	var busy_path: String = scratch("busy-db")
+	var fast_path: String = scratch("fast-read")
+	var idle_path: String = scratch("idle-read")
+	var busy_job: IoJob = IoQueue.run(func() -> int:
+		OS.delay_msec(350)
+		return 1, busy_path)
+	IoQueue.replace(fast_path, "from-memory")
+	var read_began: int = Time.get_ticks_usec()
+	var fast_exists: bool = IoQueue.has_file(fast_path)
+	var fast_text: String = IoQueue.read_text(fast_path)
+	IoQueue.settle(idle_path)
+	var read_ms: float = (Time.get_ticks_usec() - read_began) / 1000.0
+	check(fast_exists and fast_text == "from-memory" and read_ms < 100.0,
+		"path-scoped read_text and settle do not wait on unrelated slow jobs (%.1f ms)" % read_ms)
+	check(busy_job.wait_to_finish() == 1, "the slow job finishes on its own")
+	queue.flush_and_wait()
+
 	# (c) A database's saves: two changes in the window make one save; a quiet moment saves sooner; freeing saves.
 	var db_file: String = scratch("db").get_basename() + ".json"
 	files.append(db_file)

@@ -1,11 +1,14 @@
 ---
 id: "FIX.1112"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "e14b7eb3093d 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1112 — Character creation: the body is chosen by the avatar picture only; drop the separate body arrows (old low-poly kit and other races' bodies show)

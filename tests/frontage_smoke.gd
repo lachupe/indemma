@@ -47,7 +47,7 @@ func extent_of(view: Node3D) -> AABB:
 	var first: bool = true
 	for child: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var local: AABB = NatureKit.relative_transform(drawn, view) * drawn.get_aabb()
+		var local: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
 		extent = local if first else extent.merge(local)
 		first = false
 	return extent

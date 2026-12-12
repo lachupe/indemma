@@ -4,14 +4,11 @@ extends RefCounted
 static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction)
 
-static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedRooms.visible(catalogue, id, direction) and not _unknown(catalogue, id, direction)
-
 static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
 
 static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return shown(catalogue, id, direction) or covered(catalogue, id, direction)
+	return KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)) or covered(catalogue, id, direction)
 
 static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if covered(catalogue, id, direction):
@@ -37,9 +34,6 @@ static func label(catalogue: MapCatalogue, id: String, direction: String) -> Str
 
 static func course_shown(catalogue: MapCatalogue, from: String, to: String, direction: String) -> bool:
 	return DiscoveryPolicy.of(catalogue).way_shown(catalogue, from, to, direction)
-
-static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return "" if _unknown(catalogue, id, direction) else BakedRooms.exit_word(catalogue, id, direction, "far_end")
 
 static func road(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return {} if _unknown(catalogue, id, direction) else BakedRooms.exit_record(catalogue, id, direction, "road")

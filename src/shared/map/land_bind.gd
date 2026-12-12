@@ -86,9 +86,16 @@ static func sight(materials: Array[ShaderMaterial], on: bool, box: Vector4i) -> 
 		each.set_shader_parameter("sight_box", box)
 
 
-static func detail_mask(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
+static func land_window(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
 	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("detail_mask", texture)
+		each.set_shader_parameter("land_window", texture)
+
+
+static func land_cuts(materials: Array[ShaderMaterial], shape: Vector4i, box: Vector4) -> void:
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("land_cut_shape", shape)
+		each.set_shader_parameter("land_cut_box", box)
+		each.set_shader_parameter("land_cut_count", shape.w)
 
 
 static func detail_box(materials: Array[ShaderMaterial], box: Vector4i) -> void:

@@ -55,8 +55,11 @@ static func loaded(key: String, path: String) -> Mesh:
 		return _cache[key]
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	var shared: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
-	var found: Mesh = ModelMeshes.of((OPEN_KEY if shared else FILE_KEY) + path, _file_mesh.bind(path, shared))
+	var owner: String = key.get_slice("/", 0)
+	var first: String = owner_of(ModelMeshes.found(FILE_KEY + path)) if ModelMeshes.has(FILE_KEY + path) else owner
+	var open: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
+	var made: String = (OPEN_KEY if open else FILE_KEY) + ("" if first == owner else owner + "|") + path
+	var found: Mesh = ModelMeshes.of(made, _file_mesh.bind(path, open or first != owner))
 	if found == null or ModelMeshes.is_stand_in(found):
 		return found
 	_cache[key] = found

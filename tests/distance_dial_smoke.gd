@@ -117,7 +117,7 @@ func run() -> void:
 					var tree: bool = NatureKit.is_tree(kind)
 					var area: ActiveArea = RoomArea.of(after)
 					var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y * most if NatureKit.has(kind) else INF
-					if not TerrainDressing.fits(area, pose.origin, foot, foot * TerrainDressing.TRUNK_SHARE if tree else -1.0, after.ground_facts.road_lines, tall) \
+					if not TerrainPlacing.fits(area, pose.origin, foot, foot * TerrainPlacing.TRUNK_SHARE if tree else -1.0, after.ground_facts.road_lines, tall) \
 							or RoomExits.in_stairwell(after, pose.origin, 0.3):
 						kept_out.append("%s %s #%d at (%.1f, %.1f) reaching %.2f" % [id, name, i, pose.origin.x, pose.origin.z, foot])
 		for k: int in range(1, counts.size()):

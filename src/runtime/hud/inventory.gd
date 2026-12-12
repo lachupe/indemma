@@ -34,7 +34,7 @@ const Operations = preload("res://src/runtime/hud/inventory_operations.gd")
 const Model = preload("res://src/runtime/hud/inventory_model.gd")
 const ItemExamine = preload("res://src/runtime/hud/item_examine.gd")
 const InventoryWindowScript = preload("res://src/runtime/hud/inventory_window.gd")
-const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
+const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 ## Where the replies MMapper could not read are kept, one per line: the command, a tab, the game's line.
 const UNREAD_PATH: String = UnreadLines.PATH
 ## The most of them kept in memory.
@@ -110,8 +110,7 @@ var sent: Array[String] = []
 var unread_lines: Array[Dictionary] = []
 ## Whether unread lines are also written to UNREAD_PATH; the tests turn it off.
 var keep_unread_file: bool = true
-## The race table, for the race's body where the profile names none; read when the doll first wants a body.
-var _races: ProfileRacesScript = null
+var _avatars: AvatarCatalogueScript = null
 var _last_command_ms: int = -1000000
 var _refresh_due_ms: int = 0
 var _asked_equipment_ms: int = -1000000
@@ -640,21 +639,14 @@ func close() -> void:
 	_queued_look = ""
 	_refresh_due_ms = 0
 
-## The doll's figure is the player's own body: the profile's model, or the race's first body for the class and sex
-## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()); with no
-## profile or race, a stand-in body (ProfileRaces.stand_in_body()), so the silhouette always stands behind the slots
-## (the user, 2026-12-03: "Can we restore the silhouette behind?").
 func show_body() -> void:
 	window.doll.set_body(body_model(ctx.session.profile() if ctx != null else {}))
 
 func body_model(profile: Dictionary) -> String:
-	var model: String = str(profile.get("model", ""))
-	if not model.is_empty() and ResourceLoader.exists(model):
-		return model
-	if _races == null:
-		_races = ProfileRacesScript.new()
-	var bodies: PackedStringArray = _races.bodies(str(profile.get("race", "")), str(profile.get("class", "")), str(profile.get("sex", "")))
-	return bodies[0] if not bodies.is_empty() else _races.stand_in_body()
+	if _avatars == null:
+		_avatars = AvatarCatalogueScript.new()
+	var body: String = _avatars.body_for(profile)
+	return body if not body.is_empty() else _avatars.stand_in_body()
 
 func refresh_if_open() -> void:
 	if window.visible:

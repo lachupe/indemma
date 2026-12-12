@@ -153,12 +153,11 @@ func console_checks() -> void:
 	console.write("ee\n")
 	check(console.all_lines().size() == 3 and console.all_lines()[2] == "three", "a split line is reassembled")
 
-	# A prompt has no trailing newline and stays visible as the last line.
 	console.write("HP:Fine> ")
 	check(console._pending == "HP:Fine> ", "a prompt is shown without being committed")
+	await process_frame
 	check(console.transcript.get_parsed_text().ends_with("HP:Fine> "), "the prompt is rendered")
 
-	await process_frame
 	console.transcript.select_all()
 	var selected: String = console.transcript.get_selected_text()
 	console.write_notice("connected")
@@ -360,6 +359,17 @@ func history_checks() -> void:
 		console.submit("say %d" % index)
 	check(console.history_of("main").size() == ConsolePanel.HISTORY_LINES, "the history is capped at HISTORY_LINES")
 	check(console.history_of("main")[-1] == "say %d" % (ConsolePanel.HISTORY_LINES + 19), "and keeps the newest")
+	await process_frame
+
+	var emit_order: Array[String] = []
+	var check_order: Callable = func(_t: String) -> void:
+		emit_order.append("before" if console.history_of("main")[-1] != "order-probe" else "after")
+	console.command_submitted.connect(check_order)
+	console.submit("order-probe")
+	console.command_submitted.disconnect(check_order)
+	check(emit_order == ["before"] and console.history_of("main")[-1] == "order-probe",
+		"command_submitted emits before history remember/save")
+	await process_frame
 
 	var reread := ConsolePanel.new()
 	reread.load_history(path)

@@ -82,7 +82,7 @@ static func measure(job: Dictionary, missing: Dictionary) -> Array:
 			var at: Vector3 = piece[1]
 			var local := Vector3((at.x - corner.x) * Grid.SIZE, at.y, -(at.z - corner.z) * Grid.SIZE)
 			var rise: float = rise_by(kind, float(piece[2]), float(fact["height"]))
-			var spread: float = rise / (TerrainDressing.DEEP_STRETCH if canopy and kind != DEAD else 1.0)
+			var spread: float = rise / (TerrainPlacing.DEEP_STRETCH if canopy and kind != DEAD else 1.0)
 			var basis := Basis(Vector3.UP, float(piece[3])).scaled(Vector3(spread, rise, spread))
 			var start: float = float(piece[5]) if piece.size() > 5 else 0.0
 			var custom: Color = PiecePlacer.tree_custom(dial, start, DistanceDial.BEYOND if beyond else 0.0)

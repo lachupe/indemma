@@ -1,11 +1,14 @@
 ---
 id: "FIX.1107"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "fc5dee4fbdce 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1107 — town_sides red on main ca67ec5aba (release map tier)
@@ -27,19 +30,16 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+104483/1638/3883 lie in instances drawn at full scale (scale_of rule, temple batch 24d2ebd8d5), so the fixed room ids and counts (>=50 sides, >=300 lids) were map state. The smoke now asserts rules: sides and lids exist, and lids over rooms drawn smaller than their cell (found by rect size) are measured.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: town_sides_smoke as rules, no fixed ids or counts.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: none.
+Blockers / unverified: none
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 

@@ -205,7 +205,6 @@ func show(args: String, context: Dictionary) -> void:
 		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
 	zones.status = func(text: String) -> void:
 		ports.ui.status.say(text)
-		ports.ui.update_status()
 	var why: String = zones.run(args, context)
 	if not why.is_empty():
 		engine.said.emit("#show: " + why + ".", true)
@@ -968,12 +967,6 @@ func lay_bindings() -> PackedStringArray:
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
 	return resolver.lay(engine.own_layers())
-
-func take_preset(preset: String) -> void:
-	var named: String = "keys-" + preset
-	if preset.is_empty() or engine.tree.include_path(named).is_empty() or engine.core.includes.has(named):
-		return
-	engine.run_client("include", named)
 
 func on_changed(_kind: String, layer: InputProfile) -> void:
 	save(layer)

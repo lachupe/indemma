@@ -10,7 +10,7 @@ Decimates the model (collapse, its UVs kept) to about --tris triangles and write
 and texture coordinates, in exactly the frame of the source (no node moved or scaled, nothing re-centred), and no
 image (export_image_format NONE). NatureKit draws a reduced copy in its source's own material, read from the source,
 so the copy carries no texture of its own and lines up with its source vertex for vertex where the game appends it to
-the source as its level of detail (NatureKit.with_lod()).
+the source as its level of detail (NatureMeshes.with_lod()).
 
 Prints one line starting "BUSH " with a JSON object: input, output, triangles before and after, the bounds of each.
 """

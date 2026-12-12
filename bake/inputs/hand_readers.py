@@ -77,27 +77,6 @@ def read_hand_summits(path=None):
     return summits
 
 
-def planned_ledges(path):
-    """The courses a bake/steps/ledge_input.gd file holds, broken ones too ([] without one): what the planner found, before read_ledges()
-    leaves the broken ones to ladders."""
-    if not path:
-        return []
-    with open(path) as handle:
-        return json.load(handle).get("ledges", [])
-
-
-def read_ledges(path):
-    """The ledges' courses of a bake/steps/ledge_input.gd file ([] without one): [{"rooms", "course": [[x, y, z], ...]}], world units."""
-    ledges = planned_ledges(path)
-    for ledge in ledges:
-        if "whole" not in ledge:
-            raise ValueError("a ledge_input.gd file with no `whole` on a course: planned by an older ledge_input.gd, plan the ledges again")
-    kept = [{"rooms": ledge["rooms"], "course": ledge["course"]} for ledge in ledges if ledge["whole"]]
-    if len(kept) < len(ledges):
-        log("  ledges: %d of %d courses kept, %d with a stretch steeper than a lane left to ladders" % (len(kept), len(ledges), len(ledges) - len(kept)))
-    return kept
-
-
 def read_land_extras(path=None):
     """land_hand.json's other lists: `lakes` ({id, rooms, shore, step, reason, ...}: a lake raised as high as its neighbours allow, review 22),
     `open_water_sides` ({room: [sides]}: sides that open on water, D3) and `ridges` ({id, rooms, toward, cells, grade, reason}: land raised behind

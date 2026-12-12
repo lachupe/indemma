@@ -1,13 +1,6 @@
 class_name BakeLoad
 extends RefCounted
 
-# The one load of the map for a Godot step of the bake (BAKE.19): tools/arrow_census.gd,
-# bake/steps/ledge_input.gd and tools/terrain_facts.gd lay the map out here, the way the game loads it but with the bake's
-# choices as parameters, not environment: the shipped layers alone (MapOverlay.DEFAULTS, the user's overlay never, no layer
-# edited), the bake's story (heights.json's storeys) on or off, the ledges planned on the land or read from the bake.
-# The land is BakeFolder's (data/world, or the trial bake MUME_WORLD_FINE names). A bake step preloads nothing under
-# res://tests/ (tests/architecture_smoke.gd holds the scripts release.sh, baseline.sh and found_refresh.sh run to it).
-
 ## The map the command line names (`-- --map=PATH`), "" with an error pushed where none is named or it is not there. No
 ## default: exports differ between machines and MMapper versions, so a built-in one would bake the wrong world.
 static func map_argument() -> String:

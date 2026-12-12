@@ -2,7 +2,7 @@ class_name MainMenu
 extends RefCounted
 
 # The explorer's (src/runtime/app/map_explorer.gd) menus and settings and what goes with them: the entries (build_menu(),
-# through the menu registry), the Settings window, the key table loaded from the settings (load_keys()), the
+# through the menu registry), the Settings window, the key table loaded from the settings (load_key_layers()), the
 # Developer switch and full screen, the command line's completion words, the exits' entries, and the room search
 # with its results and Go. Since FEAT.59 there is no menu bar (EdgeMenu is the corner game menu). Moved out of the explorer as it was (docs/current/architecture.md, "Split files"). The menu is built once and
 # changes for other reasons than the key routing (src/runtime/app/input_controller.gd); what an item does belongs to whoever
@@ -90,7 +90,6 @@ func find_rooms() -> void:
 			if ports.ui.results.item_count >= 50: break
 	# Show moves the view, never the character (navigator.request_room(): nothing is sent to MUME).
 	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
-	ports.ui.update_status()
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
@@ -526,13 +525,6 @@ func open_map_requests() -> void:
 ## Opens the Settings window on `tab` ("" for the one last shown).
 func open_settings(tab: String) -> void:
 	settings.open(tab)
-
-func key_settings() -> Dictionary:
-	return {}
-
-func load_keys(kept: Dictionary) -> void:
-	load_key_layers()
-	commands.take_preset(str(kept.get("key_preset", "")))
 
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()

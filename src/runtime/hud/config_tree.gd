@@ -36,19 +36,17 @@ static func template_path(class_id: String) -> String:
 	return TEMPLATES.path_join(CHARACTERS).path_join(class_id + ".txt")
 
 static func has(path: String) -> bool:
-	IoQueue.settle()
-	return FileAccess.file_exists(path)
+	return IoQueue.has_file(path)
 
 static func text_at(path: String) -> String:
-	return FileAccess.get_file_as_string(path) if has(path) else ""
+	return IoQueue.read_text(path)
 
 func include_path(name: String) -> String:
 	if not valid(name):
 		return ""
 	if not root.is_empty() and has(own_include_path(root, name)):
 		return own_include_path(root, name)
-	var shipped: String = SYSTEM.path_join(INCLUDES).path_join(name + ".txt")
-	return shipped if FileAccess.file_exists(shipped) else ""
+	return ""
 
 static func files_under(base: String, inside: String = "") -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -149,8 +147,8 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 		return core
 	var path: String = include_path(name)
 	if path.is_empty():
-		notices.append("%s: #include %s: no include file of that name (%s, %s), skipped" % [file.name, name,
-			own_include_path(root, name) if not root.is_empty() else "-", SYSTEM.path_join(INCLUDES).path_join(name + ".txt")])
+		notices.append("%s: #include %s: no include file of that name (%s), skipped" % [file.name, name,
+			own_include_path(root, name) if not root.is_empty() else "-"])
 		return null
 	seen[name] = true
 	var made := InputProfile.new()
@@ -197,16 +195,8 @@ static func template_classes() -> PackedStringArray:
 		out.append(file.get_file().get_basename())
 	return out
 
-static func key_layouts() -> PackedStringArray:
-	var out: PackedStringArray = []
-	for file: String in files_under(SYSTEM, INCLUDES):
-		var name: String = file.get_file().get_basename()
-		if name.begins_with("keys-"):
-			out.append(name)
-	return out
-
 static func start_character(user_root: String, character: String, class_id: String, kinds: Array[String] = InputProfile.KINDS,
-		from_character: String = "", includes: PackedStringArray = []) -> PackedStringArray:
+		from_character: String = "") -> PackedStringArray:
 	var written: PackedStringArray = []
 	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
 		return written
@@ -221,10 +211,6 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	if from.is_empty() or from == into or not has(from):
 		from = template_path(class_id) if valid(class_id) else ""
 	var body: String = InputProfile.only_kinds(FileAccess.get_file_as_string(from), kinds) if not from.is_empty() and has(from) else ""
-	var head: String = "#include %s\n" % CORE
-	for name: String in includes:
-		if valid(name):
-			head += "#include %s\n" % name
-	IoQueue.replace(into, head + body)
+	IoQueue.replace(into, "#include %s\n" % CORE + body)
 	written.append(into)
 	return written

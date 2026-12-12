@@ -169,7 +169,7 @@ static func view_ground(view: MapRoomView) -> Callable:
 		return DrawnGround.in_room(view, RoomGroundFrame.from_ground(view, Vector3(at.x, 0.0, at.y)))
 
 static func head_model(view: MapRoomView, piece: String, direction: String, anchor: Dictionary) -> MeshInstance3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return null
 	var box: AABB = mesh.get_aabb()
@@ -280,7 +280,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
-		node.mesh = NatureKit.mesh(piece)
+		node.mesh = NatureMeshes.mesh(piece)
 		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run * (1.0 if up else -1.0))) \
 			* Basis(Vector3.UP, deg_to_rad(turn))
 		return node
@@ -294,7 +294,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s" % [piece, up]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror))
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
 

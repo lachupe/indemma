@@ -511,7 +511,7 @@ func check_accent_draws() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var state: int = rng.state
-	check(TerrainDressing.accent_draws({}, rng, RoomArea.plain()).is_empty() and TerrainDressing.accent_draws({"accents": []}, rng, RoomArea.plain()).is_empty() and rng.state == state,
+	check(TerrainPlacing.accent_draws({}, rng, RoomArea.plain()).is_empty() and TerrainPlacing.accent_draws({"accents": []}, rng, RoomArea.plain()).is_empty() and rng.state == state,
 		"A patch with no accents gives no draws and takes none from the generator")
 	var pieces: Array = []
 	for piece: String in NatureKit.PIECES:
@@ -530,9 +530,9 @@ func check_accent_draws() -> void:
 	var repeat: bool = true
 	for room_seed: int in range(600):
 		rng.seed = room_seed
-		var draws: Array[Dictionary] = TerrainDressing.accent_draws(patch, rng, RoomArea.plain())
+		var draws: Array[Dictionary] = TerrainPlacing.accent_draws(patch, rng, RoomArea.plain())
 		rng.seed = room_seed
-		repeat = repeat and str(TerrainDressing.accent_draws(patch, rng, RoomArea.plain())) == str(draws)
+		repeat = repeat and str(TerrainPlacing.accent_draws(patch, rng, RoomArea.plain())) == str(draws)
 		total += draws.size()
 		most = maxi(most, draws.size())
 		rooms_with += 1 if not draws.is_empty() else 0
@@ -541,7 +541,7 @@ func check_accent_draws() -> void:
 			var height: float = draw["height"]
 			var radius: float = NatureKit.radius_of(draw["piece"]) * NatureKit.scale_for(draw["piece"], height)
 			if not draw["piece"] in pieces or point.y != 0.0 or absf(point.x) > 6.4 or absf(point.z) > 6.4 or height < 0.7 or height > 1.2 \
-					or float(draw["yaw"]) < 0.0 or float(draw["yaw"]) > TAU or radius > TerrainDressing.MAX_FOOTPRINT \
+					or float(draw["yaw"]) < 0.0 or float(draw["yaw"]) > TAU or radius > TerrainPlacing.MAX_FOOTPRINT \
 					or not RoomArea.plain().keeps_clear(point, radius):
 				faults.append([room_seed, draw])
 	check(most <= 2 and total > 0, "A room gets at most two accents: %d in 600 rooms, at most %d in one" % [total, most])
@@ -552,9 +552,9 @@ func check_accent_draws() -> void:
 	var unknown: int = 0
 	for room_seed: int in range(200):
 		rng.seed = room_seed
-		suppressed += TerrainDressing.accent_draws({"accents": pieces, "suppress": pieces}, rng, RoomArea.plain()).size()
+		suppressed += TerrainPlacing.accent_draws({"accents": pieces, "suppress": pieces}, rng, RoomArea.plain()).size()
 		rng.seed = room_seed
-		unknown += TerrainDressing.accent_draws({"accents": ["no_such_piece_of_the_kit"]}, rng, RoomArea.plain()).size()
+		unknown += TerrainPlacing.accent_draws({"accents": ["no_such_piece_of_the_kit"]}, rng, RoomArea.plain()).size()
 	check(suppressed == 0 and unknown == 0, "Pieces the patch suppresses, and pieces the kit does not have, are never drawn: %d, %d" % [suppressed, unknown])
 
 

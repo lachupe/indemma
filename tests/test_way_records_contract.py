@@ -74,17 +74,51 @@ class OnePlacer(unittest.TestCase):
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/ways/way_records.py read the records (by NAME, path_in())")
 
-    def test_python_places_no_way(self):
-        mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
-                            r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over)\b")
-        self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
+    def test_the_records_are_refused_and_put_in_python_only(self):
+        gone = re.compile(r"\b(refused_ends|unfitted|unfit_ceiling|way_plate_ratchet)\b|\.ways\.json\.gz")
+        self.assertEqual(hits("bake", ".gd", gone) + hits("tools", ".gd", gone) + hits("src", ".gd", gone), [])
+        handed = re.compile(r"\.ways\.json\.gz|--ways=|\b6m\b")
+        self.assertEqual(hits("bake", ".sh", handed) + hits("bake", ".py", re.compile(r"\.ways\.json\.gz|add_argument\(\"--ways\""), ("bake/tools/room_facts_fixture.py",)), [])
 
-    def test_one_margin_each_and_no_python_copy_of_the_opening(self):
+    def test_the_fixtures_ways_are_the_python_steps(self):
+        step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
+        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith((BAKE_STEP + ":", "bake/ways/way_heights.gd:"))], [])
+        called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
+        self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
+        given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")
+        self.assertEqual(hits("bake", ".py", given) + hits("tools", ".py", given), [])
+
+    def test_the_python_placement_lives_in_the_ways_step(self):
+        mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
+                            r"shorter_walk|turned_toward|nearest_opening|fit_on_plate|hole_on_plate|hole_of|opening_local|to_room|stacked_over|crossed_rooms|"
+                            r"shell_placed|moved_against|stand_free|placed_own|one_drawer|drawer_rank|column_under)\b")
+        found = hits("bake", ".py", mirror) + hits("tools", ".py", mirror)
+        self.assertEqual([hit for hit in found if not hit.startswith("bake/ways/")], [])
+        owners = {"place_in_corner": "bake/ways/room_slots.py", "place_against": "bake/ways/room_slots.py", "place_in_slot": "bake/ways/room_slots.py",
+                  "nearest_opening": "bake/ways/plate_fit.py", "fit_on_plate": "bake/ways/plate_fit.py",
+                  "inside_stand": "bake/ways/inside_stand.py", "shorter_walk": "bake/ways/inside_stand.py", "crossed_rooms": "bake/ways/room_clear.py",
+                  "clear_of_rooms": "bake/ways/room_clear.py", "shell_placed": "bake/ways/shell_ways.py", "moved_against": "bake/ways/way_lean.py",
+                  "stand_free": "bake/ways/way_lean.py", "wall_depths": "bake/ways/wall_depths.py", "placed_own": "bake/ways/placed_ways.py",
+                  "one_drawer": "bake/ways/placed_ways.py", "drawer_rank": "bake/ways/placed_ways.py", "column_under": "bake/ways/way_columns.py",
+                  "lean": "bake/ways/way_lean.py", "ledge_course": "bake/ways/ledge_course.py",
+                  "zigzag": "bake/ways/ledge_course.py", "land_stages": "bake/ways/ground_between.py",
+                  "model_ends": "bake/ways/ground_ends.py", "deck_ladder": "bake/ways/deck_ends.py",
+                  "beside_ends": "bake/ways/deck_ends.py", "bank_side": "bake/ways/deck_ends.py", "deck_mode": "bake/ways/deck_ends.py",
+                  "passage_open": "bake/ways/ground_passage.py", "passage_landing": "bake/ways/ground_passage.py",
+                  "anchor_for": "bake/ways/ground_anchor.py", "ground_support": "bake/ways/ground_anchor.py",
+                  "ground_route": "bake/ways/ground_anchor.py", "climb_at_side": "bake/ways/ground_placed.py",
+                  "pair_words": "bake/ways/ground_placed.py", "fall_aside": "bake/ways/ground_placed.py"}
+        for name, owner in owners.items():
+            defined = hits("bake", ".py", re.compile(r"\bdef %s\b" % name))
+            self.assertEqual([hit.split(":")[0] for hit in defined], [owner], name)
+
+    def test_one_margin_each_and_one_python_owner_of_the_opening(self):
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
         self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 1)
-        python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
-        self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
+        python = re.compile(r"\bdef (opening_on|radius_toward|plate_from)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
+        owner = os.path.join("bake", "shared", "plate_rim.py")
+        self.assertEqual([hit for hit in hits("bake", ".py", python) + hits("tools", ".py", python) if not hit.startswith(owner + ":")], [])
 
     @staticmethod
     def lines(rel, pattern):
@@ -99,7 +133,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd", "bake/ground/ground_ways.gd")) \
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/ground/ground_ways.gd",)) \
             + hits("tools", ".gd", whole)
         self.assertEqual(found, [])
 
@@ -128,65 +162,61 @@ class Records(unittest.TestCase):
         Python readers lay a shape in plan only through bake/ways/way_records.py (RoomFrame, placed()). No other module reads the shape's
         offsets (the old `cx + x0` reading, unstretched, cut 104839's opening 4.1 off its rope)."""
         keys = re.compile(r"[\"'](footprint_off|opening_off|arrow_off)[\"']")
-        skip = ("bake/ways/way_records.py",)
+        skip = ("bake/ways/way_records.py", "bake/ways/way_encode.py")
         self.assertEqual(hits("bake", ".py", keys, skip) + hits("tools", ".py", keys, skip), [])
 
-    def folder(self, ends, seated, heights=None):
+    def seat(self, ends, seated, heights=None):
         import gzip
         import tempfile
+        from bake.shared.store import Store
+        from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        for name, doc in ((way_records.NAME, {"schema": way_records.SCHEMA, "ends": ends, "sides": {"rows": {"a|b": {"drawer": "kit"}}}}),
-                          ("seated.json.gz", {"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}})):
-            with gzip.open(os.path.join(folder.name, name), "wt", encoding="utf-8") as handle:
-                json.dump(doc, handle)
-        return folder.name
+        seated_path = os.path.join(folder.name, "seated.json.gz")
+        with gzip.open(seated_path, "wt", encoding="utf-8") as handle:
+            json.dump({"schema": way_records.SCHEMA, "ends": seated, "heights": heights or {}}, handle)
+        store = Store(os.path.join(folder.name, "pieces.sqlite"))
+        self.addCleanup(store.close)
+        with store.tx() as tx:
+            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
+            tx.set_step(way_pieces.BY, "ran")
+        given = way_records.read(seated_path)
+        shell = way_records.taken(store, "shell")
+        with store.tx() as tx:
+            count = len(seat_pieces.put(tx, shell["ends"], seat_pieces.Seated(given["ends"], given["heights"], set(), {})))
+        out = way_export.export(store, way_records.path_in(os.path.join(folder.name, "world")), say=lambda _m: None)
+        return way_records.read(out), count, out
 
     def test_the_ground_ends_seated_on_the_final_land_replace_only_theirs(self):
         cave = {"at": [1.0, 1.0], "way": "hole", "ground": False, "plate_fit": "moved"}
         ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True, "stage": "first land"}, "down": cave},
                 "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
         seated = {"1": {"up": {"at": [0.0, 0.0], "way": "ledge", "ground": True}}, "2": {"down": {"at": [0.5, 0.5], "way": "ladder", "ground": True}}}
-        folder = self.folder(ends, seated)
-
-        def kept(doc):
-            return json.dumps([doc.get("sides"), {k: {d: e for d, e in room.items() if not e.get("ground")} for k, room in doc["ends"].items()}],
-                              sort_keys=True)
-
-        before = kept(way_records.read(way_records.path_in(folder)))
-        said = []
-        self.assertEqual(way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), said.append), 2)
-        doc = way_records.read(way_records.path_in(folder))
+        doc, count, out = self.seat(ends, seated)
+        self.assertEqual(count, 2)
         self.assertEqual(doc["ends"]["1"]["up"], seated["1"]["up"])
         self.assertEqual(doc["ends"]["1"]["down"], cave)
-        self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}})
-        self.assertEqual(kept(doc), before)
-        self.assertEqual(said, ["way records: 2 ends over the ground seated on the final land (ladder 1, ledge 1)"])
+        self.assertEqual(doc["sides"], {"rows": {"a|b": {"drawer": "kit"}}, "schema": way_records.SCHEMA})
         from bake.shared import godot_variant
-        self.assertTrue(godot_variant.twin_holds(way_records.path_in(folder)))
+        self.assertTrue(godot_variant.twin_holds(out))
 
     def test_every_drawn_end_takes_its_height_from_the_final_land(self):
         stale = {"at": [1.0, 1.0], "way": "hole", "ground": False, "floor_rise": -0.5, "reach": 4.6, "reach_by": "storey", "foot_by": "land"}
         kept = {"at": [2.0, 2.0], "way": "ladder", "ground": False, "floor_rise": 0.2}
-        ends = {"1": {"down": stale}, "2": {"up": kept}}
         heights = {"1": {"down": {"reach": 5.12, "reach_by": "pair", "foot_by": "plane"}}}
-        folder = self.folder(ends, {}, heights)
-        way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
-        doc = way_records.read(way_records.path_in(folder))
+        doc, _count, _out = self.seat({"1": {"down": stale}, "2": {"up": kept}}, {}, heights)
         self.assertEqual(doc["ends"]["1"]["down"], {"at": [1.0, 1.0], "way": "hole", "ground": False, "reach": 5.12, "reach_by": "pair",
                                                     "foot_by": "plane"})
         self.assertEqual(doc["ends"]["2"]["up"], kept)
 
     def test_a_height_for_an_end_that_is_not_there_is_an_error(self):
-        folder = self.folder({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {"1": {"down": {"reach": 4.0}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            self.seat({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {"1": {"down": {"reach": 4.0}}})
 
     def test_a_way_over_the_ground_on_one_land_only_is_an_error(self):
-        ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}}
-        folder = self.folder(ends, {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            self.seat({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}},
+                      {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
 
 
 class StoredEnds(unittest.TestCase):
