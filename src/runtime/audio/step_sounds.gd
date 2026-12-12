@@ -33,8 +33,10 @@ func _init(voices: ShotVoices, contexts: Contexts) -> void:
 	shots.warm(ids)
 
 static func contacts(before: float, now: float, beats: int) -> int:
-	if before < 0.0 or now < 0.0:
+	if now < 0.0:
 		return 0
+	if before < 0.0:
+		return 1 + floori(now * beats)
 	var from: int = floori(before * beats)
 	var to: int = floori(now * beats)
 	return to - from if now >= before else to + beats - from
