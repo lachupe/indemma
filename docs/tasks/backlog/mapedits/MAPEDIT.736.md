@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.736"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -85,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Off-screen picture (`storage/tmp/brokenground/a5/f5405.png`): the Hollowed-out Ridge has a dark cave floor (FIX.480).
 Looks fixed; a pale sloped wedge shows at its south-west corner (not traced). Waits for the user's look.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

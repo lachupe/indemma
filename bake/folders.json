@@ -37,6 +37,7 @@
     "bake.shared.piece_runner",
     "bake.shared.reads",
     "bake.shared.rect_index",
+    "bake.shared.sea_cells",
     "bake.shared.shapefile",
     "bake.shared.slope_words",
     "bake.shared.snapshots",
@@ -757,7 +758,10 @@
    },
    "rows": {
     "way_export": {
-     "code": "way_export"
+     "code": "way_export",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "way_land": {
      "code": "way_land",
@@ -834,7 +838,8 @@
      ],
      "data": [
       "data/cave_shell_waves.json",
-      "data/cave_shell_pilot.json"
+      "data/cave_shell_pilot.json",
+      "data/props/way_shapes.json"
      ]
     }
    }
@@ -1225,14 +1230,26 @@
   "room_tiles": {
    "modules": [
     "bake.room_tiles",
-    "bake.room_tiles.rooms",
-    "bake.room_tiles.step"
+    "bake.room_tiles.export",
+    "bake.room_tiles.kinds",
+    "bake.room_tiles.packed",
+    "bake.room_tiles.produce"
    ],
    "imports": {},
    "code": {
     "room_tiles": {
      "python": [
-      "bake.room_tiles.step"
+      "bake.room_tiles.produce"
+     ]
+    },
+    "room_tiles_packed": {
+     "python": [
+      "bake.room_tiles.packed"
+     ]
+    },
+    "room_tiles_export": {
+     "python": [
+      "bake.room_tiles.export"
      ]
     }
    },
@@ -1242,6 +1259,12 @@
      "godot": [
       "bake/room_tiles/produce.gd"
      ]
+    },
+    "room_tiles_packed": {
+     "code": "room_tiles_packed"
+    },
+    "room_tiles_export": {
+     "code": "room_tiles_export"
     }
    }
   }

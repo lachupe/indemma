@@ -1,7 +1,7 @@
 ---
 id: "FIX.325"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "review/bake"
 legacy_id: "FIX.325"
@@ -52,3 +52,7 @@ Updated: 2026-10-29 (Europe)
 Validation: room_fingerprint --kit 0 of 3005 rooms differ against main 7a9e0526f; space_dump --all 0 differences;
 settle_input, arrow_census and ledge_input byte-identical to main's; the bake's Python code keys equal main's (no trial
 bake needed: no bake code changed). quick_gate with the touched tests: see the report.
+
+## Closed 2026-12-11 (Track C triage)
+
+Verified on origin/main: GroundHeight.Source is {NONE, SAMPLER, FINE} (src/shared/map/height/ground_height.gd:7), no Source.COARSE; world_surface.gd requires detail_baked (acceptance 1). The ticket's own record lists the deletions as done; bake/arda.py's second lattice stays a release-batch matter named in its Left section.

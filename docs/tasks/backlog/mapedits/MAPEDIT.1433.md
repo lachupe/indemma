@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1433"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b5bd06eed75777e93f663f65e9f18507"
 requested_at: "2026-12-11T12:19:35Z"
+landed: "f5a82fefba79 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1433 — there is a winding stair up and also this pathway saying winding stair
@@ -121,3 +124,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1433.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Handoff
+
+Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1433).
+- 2026-12-11 the user's decision (asked in the session, recommended option): "5619 over 5613": move the Narrow Winding Stair 5619 straight above 5613 so the iron spiral IS the way up; one stair, no stone side passage. This reverses the 2026-12-08 "two cells off" placement of MAPEDIT.1179.
+- Branch temple/job-e-stairs (2026-12-11): 5619 hand line at (329,-67,-1), straight over 5613 (tools/place_by_hand/east_temple_iron_stair.json); the way 5613 up / 5619 down reads "iron" from 5613's "A narrow cast-iron stair winds around an iron pole" (ADR 0330) and draws the iron spiral model (its imported piece now carries `way` winding/iron); the floor gems gem.temple-iron-stair-5613/-5619 dropped; rule test tests/test_gems.py (no floor gem stands a way's model). Open: 5619's trapdoor up to 5620 no longer stands over 5619 (5620 stays east of the Dark Hallway 5621; the cell over 5613 at the temple's storey is the Domed Chamber 103161's). Needs the bake and a look.
+- 2026-12-11 the user's decision on the trapdoor 5619↔5620 (asked in the session, recommended option): "Keep the ground floor". 5620 and the Domed Chamber 103161 stay where they are; the trapdoor way from 5619 up to 5620 runs as a short shaft two cells east. No hand move for 5620.

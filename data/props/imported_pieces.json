@@ -12355,6 +12355,14 @@
 			"kit": "east-temple-1210",
 			"item": 7,
 			"what": "a narrow cast-iron spiral stair round an iron pole, its steps cast like lace (5619, 5613 \"A narrow cast-iron stair winds around an iron pole\")",
+			"way": {
+				"kind": "winding",
+				"materials": [
+					"iron"
+				],
+				"bottom_angle": 163.7,
+				"turn": -454.7
+			},
 			"gem": {
 				"size": [
 					1.73,

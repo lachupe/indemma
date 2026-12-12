@@ -477,7 +477,7 @@ func check_road(loaded: BakedMapLoad.Loaded) -> void:
 		"The terrain's near mesh uses the land shader")
 	land.free()
 	check_road_paint(loaded.surface, cell)
-	var leaf: Mesh = NatureKit.mesh("tree_broadleaf")
+	var leaf: Mesh = NatureMeshes.mesh("tree_broadleaf")
 	check(leaf != null, "The broadleaf tree has a material to shade")
 	if leaf != null:
 		var tree: ShaderMaterial = Palette.shade(leaf.surface_get_material(0) as StandardMaterial3D, Color.WHITE)
@@ -531,7 +531,7 @@ func check_rocks() -> void:
 	for piece: String in pieces:
 		var entry: Dictionary = NatureKit.PIECES.get(piece, {})
 		check(not entry.is_empty(), "Rock %s is a piece" % piece)
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if str(entry.get("pack", "")) == "emaceart" and not TownKit.available():
 			continue
 		check(mesh != null, "Rock %s loads" % piece)
@@ -600,7 +600,7 @@ func rock_albedo(mesh: Mesh) -> float:
 			break
 	var material: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Palette.COUNTRY,
 		Palette.SATURATION)
-	if mesh == NatureKit.mesh("grey_boulder"):
+	if mesh == NatureMeshes.mesh("grey_boulder"):
 		check(int(material.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
 		check(int(Palette.faded(material).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
@@ -714,7 +714,7 @@ func check_lid(key: String, roof: MapRoof) -> bool:
 	check(box.position.y >= wall_top + MapRoof.CLEARANCE - 0.01 and absf(box.position.y - roof.base) < 0.01,
 		"The lid of %s starts clear of the walls (eave %.2f, wall %.2f)" % [key, box.position.y, wall_top])
 	check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "The lid of %s reaches its own ridge (%.2f)" % [key, box.end.y])
-	if NatureKit.mesh("roof_gable") != null:
+	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial
 		check(material != null and int(material.get_shader_parameter("detail_kind")) == int(MapRoof.COVERINGS[roof.covering]["detail"]),
 			"The lid is drawn with its covering's grain (%s)" % roof.covering)

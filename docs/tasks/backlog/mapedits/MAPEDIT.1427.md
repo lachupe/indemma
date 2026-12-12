@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1427"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "db85897bcb9f71d979396a66250d2467"
 requested_at: "2026-12-11T12:15:29Z"
+landed: "24d2ebd8d58d 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1427 — why is this an extra room? It should be in the same space as rooms north

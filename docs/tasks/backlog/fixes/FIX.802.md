@@ -1,11 +1,11 @@
 ---
 id: "FIX.802"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "release-build"
+owner: "unassigned"
 stage: "gate"
 branch: "fix/repro-builds-802"
 ---
@@ -73,3 +73,7 @@ lands sees every pack's content sum change once (the definition changed), so pac
   build, its bytes kept") and the rest were byte-identical, so merge.py accepted them (0.0.1-test.1 and v0.0.1).
 - Not run yet: build.sh twice for one platform at one commit and tools/release/same_build.py A B (the Linux A2 build
   was stopped for a package and then gave way to the public release). Next action unchanged.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 582fabb150 and 42d374c250 landed; v0.0.1 slice 2 evidence; build-twice check still owed

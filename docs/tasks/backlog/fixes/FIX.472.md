@@ -1,7 +1,7 @@
 ---
 id: "FIX.472"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,11 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 
 - the stage note was: landed on main: 6960254d8 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
 - its live check is still to do: landed on main: 6960254d8 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: sweep: 6960254d8 (2026-11-12) names it, live check still to do; docs/manual/live-play.md

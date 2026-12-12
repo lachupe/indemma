@@ -1,7 +1,7 @@
 ---
 id: "FIX.829"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -93,3 +93,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-r0/FIX.829/118630-up.png
 - <storage>/ticket-shots/shots1207-r0/FIX.829/118630-overview.png
 - <storage>/ticket-shots/shots1207-r0/FIX.829/118630-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (c06568b7c6 2026-12-11 Lying items stand on the drawn ground: corpses and containers seat on ); not re-verified by picture.

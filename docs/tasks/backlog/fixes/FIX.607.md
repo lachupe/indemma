@@ -1,7 +1,7 @@
 ---
 id: "FIX.607"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -66,3 +66,7 @@ Blockers / unverified: the census reads the shipped land, not the planes stage's
 ## Under FIX.365 (2026-12-03)
 
 Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.
+
+## Decision 2026-12-11: closed
+
+The user, 2026-12-11 (trackc-decide-1211): "Close, finished i am quite sure." The one real defect (38005) was fixed by hand (MS.2); the standing rule stays hand lines for single odd places, no broad rule. The census stays as evidence (the FIX.365 guarantee_faults kind holds any later case).

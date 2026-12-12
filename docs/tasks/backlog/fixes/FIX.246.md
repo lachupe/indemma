@@ -1,10 +1,11 @@
 ---
 id: "FIX.246"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.246"
+superseded_by: "FEAT.272"
 owner: "unassigned"
 ---
 
@@ -267,3 +268,7 @@ Commands (fix10 worktree, nice 19, T=/home/aza/mume/storage/height-field/fix10):
   is building a hand "ledge" way kind on branch `fix/zigzag-ledges`. FIX.246 is in progress (the tracker has no in-progress status: status open, owner set to the branch).
 
 Stale 2026-11-29: written before the ground rewrite and the openings work; what it names may no longer happen. FEAT.272 S1 (the census of every way up and down) re-checks it; not deleted.
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: ticket says "Stale 2026-11-29: written before the ground rewrite"; analysis only, no code; re-check via FEAT.272 S1.

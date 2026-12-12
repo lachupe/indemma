@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.235"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "09551089bd340845f7d07f250fa64b03"
 requested_at: "2026-10-31T14:47:56Z"
+superseded_by: "FIX.795"
 ---
 
 # MAPEDIT.235 — my read or this room and rooms W W S is that the climb always leads up a bit and then you jump down 
@@ -107,3 +108,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e2_harlond.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119
+
+## Superseded 2026-12-11 by FIX.795
+
+The way up or down in room 113715 (climb up then jump down) is a case FIX.795 lists (landed 2026-12-10, one record per way decided once in the bake). Recheck this room in FIX.795's shots; reopen with that evidence if it still fails. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.795.

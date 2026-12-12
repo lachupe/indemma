@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1432"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "72df291a6cec94e7c07e89dbc150e44e"
 requested_at: "2026-12-11T12:18:43Z"
+landed: "b9f1482552ae 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1432 — What is it with the exit west? WHy is there no opening or something?

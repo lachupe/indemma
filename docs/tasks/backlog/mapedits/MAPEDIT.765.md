@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.765"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,17 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: the outer walls of the Dunlending village's hut rooms (round houses with the palisade ring) are the village model's (MAPEDIT.552, FIX.440; the user's 764 argues against a second line); no hand line.
+
+## Picture check 2026-12-11
+
+Room 13228, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.764/13228-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.
+
+Missing view: Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Palisade and huts show in this room, but the neighbouring west/east rooms' outer walls are not seen. Need a village overview.)

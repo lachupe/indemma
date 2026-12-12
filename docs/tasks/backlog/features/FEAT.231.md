@@ -118,3 +118,5 @@ Next action: land with an edges+sides release bake (one --verify first, per Vali
 ## Update 2026-11-13 (ThinkPad worker, tickets from the user walk)
 
 2026-11-13: floorless instance rooms (12815 and the room south) are FIX.480; check there whether instance land is the cause.
+
+Related 2026-12-11: MAPEDIT.1395 (Under the Bridge 11595) asks to be reminded to work on the instance terrain, including the wall at an instance entrance that "looks silly".

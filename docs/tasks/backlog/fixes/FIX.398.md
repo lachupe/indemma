@@ -1,7 +1,7 @@
 ---
 id: "FIX.398"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -77,3 +77,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Leaves and plank deck landed (f473b769f, fe93ab584, 2e09dcb7a); verified 2026-11-22 failed: two or three long straight brown limb poles run over the deck ending in leaf blobs, canopy edges dithered, does not match the wood. Owner: other: tree rooms (limbs, canopy). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: f473b769f, fe93ab584, 2e09dcb7a landed deck+leaves; verify 11-22 failed on limb poles

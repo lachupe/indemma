@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.821"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
 - the branch field was: mapedit/batch-1115@17695259f
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

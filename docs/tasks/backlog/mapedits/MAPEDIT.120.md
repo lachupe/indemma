@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.120"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.120"
@@ -116,3 +116,7 @@ Round 2026-10-26, branch claude/mapedit-120-124-floors-f4c9d5 (worker for MAPEDI
 ## Review 2026-11-02
 
 The user's look (tools/verify_tickets.py review page): reject. got to check, screenshot doesnt show it
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

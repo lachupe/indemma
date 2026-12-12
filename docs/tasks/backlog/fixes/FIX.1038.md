@@ -1,7 +1,7 @@
 ---
 id: "FIX.1038"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -63,3 +63,7 @@ Validation: `tests.test_gate_results`, `tests.test_handover_check`, `tests.test_
 repositories, stored results made for the tests, and a stand-in engine.
 Next action: run a full gate in the coordinator's landing window. Older records without gate scope require a fresh gate.
 Blockers / unverified: the real gate, Godot, bakes, and real landings were outside this worker's validation scope.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (96fe53bab9 2026-12-10 FIX.1038: a red is shared only when main's result for the branch base ); not re-verified by picture.

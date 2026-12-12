@@ -1,7 +1,7 @@
 ---
 id: "FIX.299"
 kind: "fix"
-status: "needs-review"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "FIX.299"
@@ -64,3 +64,7 @@ Blockers / unverified: the user's eye on 261 in the game; growth barriers, fence
   left, not stones: a follow-up if wanted.
 Proposed TODO / changelog text: FIX.299: border stones no longer stand stuck on cliff faces (261 Nan Duin): a face rising
   through a rock's footprint, not only its middle, moves it off the face or leaves it out; map-wide 1272 stones -> 1.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: handoff: stones off faces, map-wide 1272 -> 1; tests/floating_stones_smoke.gd exists; waits for user look at 261

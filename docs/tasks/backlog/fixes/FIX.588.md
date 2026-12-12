@@ -1,7 +1,7 @@
 ---
 id: "FIX.588"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,7 @@ Look at: python3 -m unittest tests.test_procedural_standins
 Pictures:
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/verifier-ui gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11 (Track C triage)
+
+tests.test_texture_imports (0 model pictures break the rule) and tests.test_procedural_standins (3 tests) pass on this tree, which is origin/main plus ticket records only; the standin catalogue no longer names build_viaduct. Tools-only (ADR 0222).

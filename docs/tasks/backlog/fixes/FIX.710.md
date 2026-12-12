@@ -1,11 +1,12 @@
 ---
 id: "FIX.710"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Cities Icons session"
+owner: "unassigned"
+superseded_by: "FIX.1087"
 ---
 
 # FIX.710 — A squeezed house's lid floats over its walls: the lid keeps the row's eave height while its scaled walls stand lower
@@ -72,3 +73,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/rivendell-house-kit@f86f5f9de
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Superseded 2026-12-11 by FIX.1087
+
+FIX.1087 states the same defect with probe numbers (5 town lids, town_sides_smoke). Closed 2026-12-11 in the Track C triage: duplicate of FIX.1087.

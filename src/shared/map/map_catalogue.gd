@@ -15,6 +15,7 @@ var place_floors: Variant = null
 var open_skies: Dictionary = {}
 var house_floors: Dictionary = {}
 var rock_floors: Dictionary = {}
+var laid_floors: Dictionary = {}
 var place_floor_lock := Mutex.new()
 var _city_streets: Variant = null
 var _city_lock := Mutex.new()

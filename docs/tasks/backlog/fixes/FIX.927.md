@@ -1,11 +1,12 @@
 ---
 id: "FIX.927"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
+superseded_by: "FIX.925"
 ---
 
 # FIX.927 — Exit corrections in one language only: drop_no_exits() is GDScript; one corrections table for both (seeding step 2)
@@ -54,3 +55,7 @@ Validation: none
 Next action: after FIX.925, FIX.928, FIX.926 and FIX.924 (the last of the exits round): agree the corrections table's file and shape with Bake
 reshaping (a bake input), then the one corrected-exits step both languages read (exit_rule.gd / bake/exit_rule.py, FIX.925), drop_no_exits() deleted
 Blockers / unverified: none
+
+## Superseded 2026-12-11 by FIX.925
+
+drop_no_exits() no longer exists in src or bake (git grep: only a hand spec's evidence text and docs name it); the one exit rule is ExitRule (src/shared/map/exit_rule.gd) mirrored by bake/shared/exit_rule.py with a parity test (tests/test_exit_rule.py, tests/exit_rule_smoke.gd), done under FIX.925; the map is now its own text seed (ADR 0265), so no separate corrections table is needed. Not checked: the report of a correction whose raw value no longer matches. Closed 2026-12-11 in the Track C triage.

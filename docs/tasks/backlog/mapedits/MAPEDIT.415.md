@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.415"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.376"
+owner: "unassigned"
 request_id: "0be5b3cd1bbd797019ef0d5f654fa40d"
 requested_at: "2026-11-07T01:21:08Z"
 ---
@@ -102,3 +102,7 @@ The question: The words "western room should have a \"drawn on its western side"
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Entrance i guess. i think this ticket is done
+
+## Closed 2026-12-11 (mapedit close pass)
+
+The user's answer of 2026-12-08 above: 'i think this ticket is done'. The hill half of the ask (Small Hill 11781 should be a hill) stays with FIX.798, the land-follows-words root cause. Closed on the user's word.

@@ -18,7 +18,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
 	if ground.laid:
-		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, ground.stamp())
+		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
 		if sink == null:
 			sink = ground.produce()
 		room.room_sink = sink

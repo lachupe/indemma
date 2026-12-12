@@ -16,7 +16,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/ground/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
 | `src/runtime/rooms/ground_field.gd` | `GroundField`: the one surface query (`surface()`, `stand_y()`): ground y, water y, kind, room |
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
-| `src/runtime/ground/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
+| `src/shared/map/height/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
 | `bake/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
 | `bake/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
 | `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |

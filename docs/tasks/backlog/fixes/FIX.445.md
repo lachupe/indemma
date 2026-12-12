@@ -1,11 +1,12 @@
 ---
 id: "FIX.445"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "bake/process"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "ADR 0273"
 ---
 
 # FIX.445 — Bake process: data files the Godot steps read are not stale inputs, and baked portal fields are dropped
@@ -35,3 +36,7 @@ Implemented: nothing
 Validation: none
 Next action: P2.2 stale inputs and portal keys; add the fast-path note to FEAT.223
 Blockers / unverified: none
+
+## Superseded 2026-12-11 by ADR 0273
+
+Part 1 (stale.py not seeing data files the Godot steps read) is gone with stale.py (6826788b6d, ADR 0273; bake/needs.py is the one detector); part 2 (portal keys carried whole) is done: DoorLook.PORTAL_KEYS in bake/edges/door_look.gd. Closed 2026-12-11 in the Track C triage.

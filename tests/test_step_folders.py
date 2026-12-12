@@ -844,6 +844,38 @@ class FarTilesReach(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class RoomTilesSteps(unittest.TestCase):
+    def test_8t_links_the_files_its_producer_reads_and_the_committed_features(self):
+        linked = step_folders.links("8t")
+        self.assertEqual(len(linked), 30)
+        self.assertEqual(linked["features.json.gz"], step_folders.DATA)
+        self.assertEqual((linked["layout.var"], linked["overlay.var"], linked["ways.var"], linked["rooms.var"]), ("8x", "8", "8w", "3r"))
+        self.assertNotIn("room_tiles.bin", linked)
+        self.assertEqual(step_folders.data_links("8t")["features.json.gz"],
+                         os.path.join(manifest.PROJECT, "data", "world", "features.json.gz"))
+
+    def test_the_tile_steps_hand_over_through_the_store_and_8te_writes_the_games_file(self):
+        self.assertEqual(step_folders.file_writes("8t"), [])
+        self.assertEqual(step_folders.file_writes("8tp"), [])
+        self.assertEqual(step_folders.file_writes("8te"), ["room_tiles.bin"])
+        self.assertIn(("8te", "room_tiles.bin"), recipe.RELEASE_FILES)
+
+    def test_a_committed_file_is_linked_into_in_and_its_sum_is_in_the_done_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = os.path.join(tmp, "project")
+            os.makedirs(os.path.join(project, "data", "world"))
+            committed = os.path.join(project, "data", "world", "f.json")
+            with open(committed, "w") as handle:
+                handle.write("one")
+            steps = {"a": recipe.Code(python=("x",), reads=(("data", "data/world/f.json"),))}
+            with mock.patch.object(recipe, "RELEASE_STEPS", steps), mock.patch.object(manifest, "PROJECT", project):
+                first = step_folders._inputs(tmp, "a")
+                with open(committed, "w") as handle:
+                    handle.write("two")
+                self.assertNotEqual(step_folders._inputs(tmp, "a"), first)
+                self.assertEqual(step_folders.links("a"), {"f.json": step_folders.DATA})
+
+
 class GodotReadsTheFilesItNeeds(unittest.TestCase):
     TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
 

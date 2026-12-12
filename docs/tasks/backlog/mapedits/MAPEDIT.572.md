@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.572"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,17 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/me1115a@5d6522a92
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Picture check 2026-12-11
+
+Room 12856, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.572/12856-play-south.png (one orbit view, laptop).
+
+Verdict: retake. Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.
+
+Missing view: Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Corral stands isolated like an instance, but whether it and the southern rooms sit where they belong needs a wider view of the village.)

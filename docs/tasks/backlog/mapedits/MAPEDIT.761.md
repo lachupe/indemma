@@ -88,3 +88,14 @@ Waits on model: building:dwarven-causeway-whole (docs/model-requests.md). The in
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `building:dwarven-causeway-whole`
+- Classification: ALREADY-WANTED
+- Place: map room 12133 On the Great Causeway (Eregion), with 12139, 12138, 12132 and the rooms under them
+- Culture: dwarven (built by the dwarves of Khazad-dum for Eregion, under the elven lords of Ost-in-Edhil)
+- Tone: ancient, battered but strong, monumental
+- Existing models checked: request list row building:dwarven-causeway-whole; installed pieces prop:dwarven-causeway-span and -corner (they do not fit the grid, FEAT.120); not checked in keep/
+- Verdict: Row exists (requested, picture prompt 31 of kits study 2); MAPEDIT.761 added to its ticket cell. 12133 keeps the built stone L until the whole-causeway model is made (FEAT.255). Place study first: it is a landmark gem.
+- Importance: P2

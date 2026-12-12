@@ -1,7 +1,7 @@
 ---
 id: "FIX.1009"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -43,3 +43,7 @@ that proves it is on disk.
 ## Acceptance
 
 - On a fresh install, the player never stands in the real game with nothing drawn because the warm-up is still running.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (6b1a84a80d 2026-12-09 FIX.1009: changelog); not re-verified by picture.

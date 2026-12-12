@@ -35,6 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from bake.layout import baked_layout  # noqa: E402
+from bake.room_tiles import kinds as room_tiles_kinds  # noqa: E402
 from bake.shared import code_ran  # noqa: E402
 from bake.shared.manifest import WAYS_RECORDS  # noqa: E402
 from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces, way_pieces  # noqa: E402
@@ -125,7 +126,13 @@ GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r",
                              ("3l", "front_stairs.var"))
 RELEASE_FILES = (("1m", "pandora_match.json"), ("1t", "terrain_facts.json"), ("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var"), ("7", "*"), ("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
-                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
+                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"))
+ROOM_TILES_READS = tuple(("7", name) for name in (
+    "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "ground_field.bin", "height.bin",
+    "height_fine.bin", "heights.var", "land_cells.bin", "ledges.var", "massifs.var", "mouth_seats.var", "play_zones.var", "sea_mask.bin",
+    "sea_mask.var", "side_banks.var", "surface_mask.bin", "surface.var", "water.bin", "water_sheet.bin", "water.var", "world.var")) + (
+    ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"),
+    ("data", "data/world/features.json.gz"))
 RELEASE_STEPS = {
     "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
     "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
@@ -202,8 +209,14 @@ RELEASE_STEPS = {
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",)),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
                + (("store", "far_levels." + "drawn_by"),)),
-    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.step",
-               reads=tuple(read for read in RELEASE_FILES if read[0] != "8t"), writes=("room_tiles.bin",)),
+    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
+               reads=ROOM_TILES_READS, writes=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES, room_tiles_kinds.FILE))),
+    "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",
+                reads=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES)),
+                writes=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF))),
+    "8te": Code(rows=("room_tiles_export",), entry="bake.room_tiles.export",
+                reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.IN, room_tiles_kinds.FILE)),
+                writes=(room_tiles_kinds.OUT, ("store", room_tiles_kinds.EXPORT))),
     "9": Code(python=("bake.bake_inputs",), files=("bake/shared/manifest.py",), entry="bake.bake_inputs", all_code=True,
               reads=RELEASE_FILES, writes=("manifest.json",)),
     "10": Code(data=("data/count_bands.json", "data/world/mouths_hand.json"), python=("bake.tools.verify",), files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",

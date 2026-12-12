@@ -55,6 +55,8 @@ var windows: TradeWindows
 var people: RoomList
 ## The card's clock, which the test moves by hand.
 var clock_now: float = 100.0
+var presses: Array[StringName] = []
+var model_press: Callable
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -292,6 +294,7 @@ func run() -> void:
 	await discovery()
 	link.feed([ProtocolFrames.room_chars_set([])])
 	await settle(2)
+	app.contexts.commands._press = model_press
 	print("keeper card smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -368,7 +371,12 @@ func begin() -> void:
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
 	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, app.overlay), "", "the made-up map's edges and ways are baked")
 	app.window.configure(map, app.overlay, "1")
+	model_press = app.contexts.commands._press
+	app.contexts.commands._press = func(action: StringName, about: Dictionary) -> bool:
+		presses.append(action)
+		return bool(model_press.call(action, about))
 	card = app.thing_card
 	keepers = app.keepers
 	windows = app.trade_windows
@@ -520,11 +528,12 @@ func shop_and_guild() -> void:
 	await click_at(row_point(11))
 	check(card.up() and card.key == 11, "his card, from his row")
 	trade_button = card.button_of(&"trade")
+	presses.clear()
 	trade_button.pressed.emit()
 	await settle(2)
 	check(windows.shop.visible and windows.shop.keeper == "Plump potter" and asked(before) == PackedStringArray(["shop.list"]) and not card.up(),
 		"Trade opens the shop of the keeper clicked, which asks for the list as it always did; the card goes: %s, %s" % [windows.shop.keeper, asked(before)])
-	check(app.session_controller.actions._last_press.get("action") == &"list", "once the action model was asked, as a list")
+	check(presses == [&"list"], "once the action model was asked, as a list: %s" % [presses])
 	finish()
 	windows.close_all()
 	await click_at(row_point(13))
@@ -608,9 +617,10 @@ func the_inn() -> void:
 	check(asked(before).is_empty(), "nothing was asked of the keeper by any of it (the dialog's own examines aside)")
 
 	# -- A direct click: the price is asked, once --
+	presses.clear()
 	await click_at(figure_point(51))
 	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "a click on the innkeeper opens his card and asks the price: %s" % [asked(before)])
-	check(app.session_controller.actions._last_press.get("action") == &"offer", "once the action model was asked, as an offer")
+	check(presses.count(&"offer") == 1, "once the action model was asked, as an offer: %s" % [presses])
 	check(ThingCard.ASKING in card.text() and card.text().split("\n")[-1] == ThingCard.ASKING and read(card.verbs) == PackedStringArray(["(Rent)"]) + CREATURE + marks_of(51),
 		"while the answer is awaited the card says so, dim, and Rent is off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var asking: Label = null
@@ -716,8 +726,9 @@ func the_inn() -> void:
 	card.button_of(&"rent").pressed.emit()
 	check(asked(before) == PackedStringArray(["inn.offer"]) and card.button_of(&"rent").text == "Rent now", "where the action model says no, nothing is rented")
 	app.contexts.commands._press = real_press
+	presses.clear()
 	card.button_of(&"rent").pressed.emit()
-	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]) and app.session_controller.actions._last_press.get("action") == &"rent",
+	check(asked(before) == PackedStringArray(["inn.offer", "inn.rent"]) and presses == [&"rent"],
 		"a press after that rents: `inn.rent`, once, once the action model was asked: %s" % [asked(before)])
 	check(windows.inn.mine.has(trade.current), "asked as the inn's dialog asks it once confirmed (its own ask())")
 	check(ThingCard.RENTING in card.text() and read(card.verbs).slice(0, 1) == PackedStringArray(["(Rent)"]),

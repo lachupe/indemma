@@ -82,3 +82,16 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the Ettenmoors rim): asks for better inner kits for a barn (space:house-120206 draws Barn.glb as an instance): the inside kit is code or models. Left open.
+
+## Model plan (2026-12-11)
+
+- Thing: `module:barn-wall-timber-interior`
+- Classification: NEW
+- Place: map room 120206 Old Barn (the Ettenmoors, space:house-120206); other barn insides (Inside the Barn 11404)
+- Culture: Men of the North / Eriador farm timber (neutral for any Mannish barn)
+- Tone: worn, dusty, abandoned, muted
+- Existing models checked: assets.py find barn, timber, plank: only outsides (barn-intact-mannish, farm-frontage-barn-stable requested) and stone ruin walls; the inside is drawn with the city kit
+- Verdict: No inner timber wall for a barn exists. New wall-module row written; the room-kind rule that picks it is code (FIX.797 / room kinds).
+- Importance: P2
+
+Waits on model: module:barn-wall-timber-interior

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.468"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,17 @@ Done already (outcome 2026-11-07, checked again on today's edges.json): Glanduin
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done on main, see the worker note 2026-12-01
+
+## Picture check 2026-12-11
+
+Room 12365, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.468/12365-play-north.png (one orbit view, laptop).
+
+Verdict: retake. River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.
+
+Missing view: River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (River room is in the water, but its parent rooms are not identifiable here. Need a wider top view with neighbouring rooms marked.)

@@ -1,0 +1,692 @@
+{
+ "cases": [
+  {
+   "name": "a built name with no sky stated is a built floor",
+   "rooms": [
+    {
+     "id": "10",
+     "terrain": "INDOORS",
+     "name": "Animal Pen",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "20"
+     }
+    },
+    {
+     "id": "20",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "10"
+     }
+    },
+    {
+     "id": "11",
+     "terrain": "INDOORS",
+     "name": "Ruined Farmhouse",
+     "at": [
+      2,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "21"
+     }
+    },
+    {
+     "id": "21",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      2,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "11"
+     }
+    },
+    {
+     "id": "12",
+     "terrain": "INDOORS",
+     "name": "Top of the Tower",
+     "at": [
+      4,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "22"
+     }
+    },
+    {
+     "id": "22",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      4,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "12"
+     }
+    },
+    {
+     "id": "13",
+     "terrain": "INDOORS",
+     "name": "Ferry in the Anduin",
+     "at": [
+      6,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "23"
+     }
+    },
+    {
+     "id": "23",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      6,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "13"
+     }
+    },
+    {
+     "id": "14",
+     "terrain": "INDOORS",
+     "name": "On the Battlements",
+     "at": [
+      8,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "24"
+     }
+    },
+    {
+     "id": "24",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      8,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "14"
+     }
+    },
+    {
+     "id": "15",
+     "terrain": "INDOORS",
+     "name": "Before the Castle Gate",
+     "at": [
+      10,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "25"
+     }
+    },
+    {
+     "id": "25",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      10,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "15"
+     }
+    }
+   ],
+   "spaces": [],
+   "overlay": {},
+   "expect": {
+    "10": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "11": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "12": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "13": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "14": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "15": {
+     "natural": "",
+     "terrain": "INDOORS"
+    }
+   }
+  },
+  {
+   "name": "under the open sky a built name on the ground is the land, one off the ground keeps its floor",
+   "rooms": [
+    {
+     "id": "10",
+     "terrain": "INDOORS",
+     "name": "Animal Pen",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "20"
+     }
+    },
+    {
+     "id": "20",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "10"
+     }
+    },
+    {
+     "id": "11",
+     "terrain": "INDOORS",
+     "name": "Ruined Farmhouse",
+     "at": [
+      2,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "21"
+     }
+    },
+    {
+     "id": "21",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      2,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "11"
+     }
+    },
+    {
+     "id": "12",
+     "terrain": "INDOORS",
+     "name": "Top of the Tower",
+     "at": [
+      4,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "22"
+     }
+    },
+    {
+     "id": "22",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      4,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "12"
+     }
+    },
+    {
+     "id": "13",
+     "terrain": "INDOORS",
+     "name": "Ferry in the Anduin",
+     "at": [
+      6,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "23"
+     }
+    },
+    {
+     "id": "23",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      6,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "13"
+     }
+    },
+    {
+     "id": "14",
+     "terrain": "INDOORS",
+     "name": "On the Battlements",
+     "at": [
+      8,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "24"
+     }
+    },
+    {
+     "id": "24",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      8,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "14"
+     }
+    },
+    {
+     "id": "15",
+     "terrain": "INDOORS",
+     "name": "Before the Castle Gate",
+     "at": [
+      10,
+      0,
+      0
+     ],
+     "exits": {
+      "north": "25"
+     }
+    },
+    {
+     "id": "25",
+     "terrain": "HILLS",
+     "name": "Rocky Hills",
+     "at": [
+      10,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "15"
+     }
+    }
+   ],
+   "spaces": [],
+   "overlay": {
+    "10": {
+     "sky": "open"
+    },
+    "11": {
+     "sky": "open"
+    },
+    "12": {
+     "sky": "open"
+    },
+    "13": {
+     "sky": "open"
+    },
+    "14": {
+     "sky": "open"
+    },
+    "15": {
+     "sky": "open"
+    },
+    "20": {
+     "sky": "roofed"
+    }
+   },
+   "expect": {
+    "10": {
+     "natural": "HILLS",
+     "terrain": "HILLS"
+    },
+    "11": {
+     "natural": "HILLS"
+    },
+    "12": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "13": {
+     "natural": ""
+    },
+    "14": {
+     "natural": ""
+    },
+    "15": {
+     "natural": "HILLS"
+    }
+   }
+  },
+  {
+   "name": "a cave space keeps the room by room rule",
+   "rooms": [
+    {
+     "id": "90",
+     "terrain": "INDOORS",
+     "name": "A Damp Passage",
+     "at": [
+      10,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "91",
+      "north": "99"
+     }
+    },
+    {
+     "id": "91",
+     "terrain": "INDOORS",
+     "name": "A Small Chamber",
+     "at": [
+      11,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "90"
+     }
+    },
+    {
+     "id": "99",
+     "terrain": "FIELD",
+     "name": "A Hillside",
+     "at": [
+      10,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "90"
+     }
+    }
+   ],
+   "spaces": [
+    {
+     "family": "cave",
+     "rooms": [
+      "90",
+      "91"
+     ],
+     "front": "99 south"
+    }
+   ],
+   "overlay": {},
+   "expect": {
+    "90": {
+     "natural": "*"
+    },
+    "91": {
+     "natural": ""
+    }
+   }
+  },
+  {
+   "name": "a room whose materials name a floor look is a laid floor, never the land",
+   "rooms": [
+    {
+     "id": "90",
+     "terrain": "INDOORS",
+     "name": "A Damp Passage",
+     "at": [
+      10,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "91",
+      "north": "99"
+     }
+    },
+    {
+     "id": "91",
+     "terrain": "INDOORS",
+     "name": "A Small Chamber",
+     "at": [
+      11,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "90"
+     }
+    },
+    {
+     "id": "99",
+     "terrain": "FIELD",
+     "name": "A Hillside",
+     "at": [
+      10,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "90"
+     }
+    }
+   ],
+   "spaces": [
+    {
+     "family": "cave",
+     "rooms": [
+      "90",
+      "91"
+     ],
+     "front": "99 south"
+    }
+   ],
+   "overlay": {
+    "90": {
+     "materials": {
+      "floor_look": "temple"
+     }
+    },
+    "91": {
+     "materials": {
+      "roof": "stone"
+     }
+    }
+   },
+   "expect": {
+    "90": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "91": {
+     "natural": ""
+    }
+   }
+  },
+  {
+   "name": "a house space with a built room makes every room built, one with none keeps its rooms natural",
+   "rooms": [
+    {
+     "id": "70",
+     "terrain": "INDOORS",
+     "name": "A Musty Old Room",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "71",
+      "north": "79"
+     }
+    },
+    {
+     "id": "71",
+     "terrain": "INDOORS",
+     "name": "A Dusty Hallway",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "70",
+      "north": "78"
+     }
+    },
+    {
+     "id": "72",
+     "terrain": "INDOORS",
+     "name": "At a Caravanserai",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "exits": {
+      "north": "70"
+     }
+    },
+    {
+     "id": "78",
+     "terrain": "FIELD",
+     "name": "A Concealed Enclosure",
+     "at": [
+      1,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "71"
+     }
+    },
+    {
+     "id": "79",
+     "terrain": "FIELD",
+     "name": "A Wide Clearing",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "70"
+     }
+    },
+    {
+     "id": "80",
+     "terrain": "INDOORS",
+     "name": "Mossy Den",
+     "at": [
+      5,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "81",
+      "north": "89"
+     }
+    },
+    {
+     "id": "81",
+     "terrain": "INDOORS",
+     "name": "Under the Mound",
+     "at": [
+      6,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "80"
+     }
+    },
+    {
+     "id": "89",
+     "terrain": "FIELD",
+     "name": "A Meadow",
+     "at": [
+      5,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "80"
+     }
+    }
+   ],
+   "spaces": [
+    {
+     "family": "house",
+     "rooms": [
+      "70",
+      "71",
+      "72"
+     ],
+     "front": "79 south"
+    },
+    {
+     "family": "house",
+     "rooms": [
+      "80",
+      "81"
+     ],
+     "front": "89 south"
+    }
+   ],
+   "overlay": {},
+   "expect": {
+    "70": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "71": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "72": {
+     "natural": "",
+     "terrain": "INDOORS"
+    },
+    "80": {
+     "natural": "*"
+    },
+    "81": {
+     "natural": "*"
+    }
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1085"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ the room's view up when called.
 Validation: instance_cache_smoke passed alone; the gate on the branch head.
 Next action: land.
 Blockers / unverified: the exit report's 1 RID / 16 resources is unchanged and within tests/leaks.txt.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (3067ef0c5b 2026-12-11 instance_cache_smoke: settle waits for the window's hooks; the heap's ); not re-verified by picture.

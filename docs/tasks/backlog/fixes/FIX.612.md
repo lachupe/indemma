@@ -1,11 +1,12 @@
 ---
 id: "FIX.612"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 side_dial_smoke"
 ---
 
 # FIX.612 — Verifier red side_dial_smoke: the 2026-11-21 side models stand at full height on the distance dial

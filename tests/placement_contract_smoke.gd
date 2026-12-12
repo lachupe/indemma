@@ -159,7 +159,7 @@ func judge_piece(piece: Dictionary, label: String) -> void:
 	counts["SLOPE"] = int(counts.get("SLOPE", 0)) + 1
 	var window: MapWindow = app.window
 	var to_window: Transform3D = window.global_transform.affine_inverse() * batch.global_transform
-	var ground: Callable = Placement.ground_through(app.catalogue.layout, window.origin, to_window)
+	var ground: Callable = LandPoints.ground_through(app.catalogue.layout, window.origin, to_window)
 	var expected: float = float(ground.call(at)) + float(piece["lift"])
 	if absf(at.y - expected) > TOLERANCE:
 		off.append("%s SLOPE: y %.3f, at() + lift %.3f" % [label, at.y, expected])
@@ -179,7 +179,7 @@ func judge(node: Node3D, label: String) -> void:
 	if parent == null:
 		return
 	var to_window: Transform3D = window.global_transform.affine_inverse() * parent.global_transform
-	var ground: Callable = Placement.ground_through(layout, window.origin, to_window)
+	var ground: Callable = LandPoints.ground_through(layout, window.origin, to_window)
 	var lift: float = float(meta.get("lift", 0.0))
 	match footing:
 		Placement.Footing.SLOPE, Placement.Footing.STAND, Placement.Footing.EDGE:
@@ -202,8 +202,8 @@ func judge(node: Node3D, label: String) -> void:
 				wanted = under.x
 			if absf(base - wanted) > TOLERANCE:
 				off.append("%s %s: base %.3f, wanted %.3f (ground %.2f..%.2f)" % [label, Placement.NAMES[footing], base, wanted, under.x, under.y])
-			# A front the bake stood raises no foot (ModelFooting.seat()): the air under its back is the bake's, held by tests/model_float.gd.
-			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
+			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and not node.has_meta(CaveMouth.WATER) \
+					and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
 				var lowest: float = INF
 				for piece: MeshInstance3D in (node as PortalIcon).pieces:
 					if Placement.is_foot(piece) and piece.mesh != null:

@@ -21,7 +21,7 @@
   "src/runtime/render/weather_view.gd": 4,
   "src/runtime/rooms/cave_kit.gd": 2,
   "src/runtime/rooms/far_tree.gd": 1,
-  "src/runtime/rooms/nature_kit.gd": 104,
+  "src/shared/rooms/nature_kit.gd": 102,
   "src/runtime/rooms/ship_model.gd": 2,
   "src/runtime/rooms/wall_pieces.gd": 1,
   "data/props/wall_kits.json": 1,

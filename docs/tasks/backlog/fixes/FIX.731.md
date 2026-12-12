@@ -1,7 +1,7 @@
 ---
 id: "FIX.731"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -34,3 +34,11 @@ python3 tools/vertical_ways_census.py; the verify's ground lines on a world bake
 ## Decisions and evidence
 
 Caves, 2026-11-30. Block B10 (docs/tasks/blocks/BLOCKS.md). Parent: FIX.606.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: b8fef2dfd1 (12-04) way down core grows to hold opening; a13f4ceebc ratchet 10 after FIX.731

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.900"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,15 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 Already fixed on main by earlier landings: 13234 is walled on all sides from inside, arch south (o900; the hut walls since 7793f3940, shown from inside only). Pictures: ../storage/tmp/walls (arch)/before1, before2. No change on fix/miniature-walls; for the verifier's and the user's look.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01); back to the open pool.
+
+## Picture check 2026-12-11
+
+Room 13234, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.900/13234-play-south.png (one orbit view, laptop).
+
+Verdict: pass. Walls now stand on north (arched door), west, east and a low south wall around the cobbled floor.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: pass (Walls now stand on north (arched door), west, east and a low south wall around the cobbled floor.)

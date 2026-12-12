@@ -1062,6 +1062,16 @@ class WaterMouths(unittest.TestCase):
         rows, laid = ml.lay_all([m], {"100": PLATE}, fine, BOX, wet, [], [])
         self.assertEqual((rows[0].get("unlaid"), laid), (ml.UNLAID["water"], 0), "a dry room's pocket is never cut across water")
 
+    def test_a_dry_rooms_water_far_under_its_floor_is_a_dip_not_the_rock_at_the_water(self):
+        ex, ny = grid()
+        out = (ny - 5.5) * ml.CELL
+        wet = out < 3.0
+        fine = np.where(wet, 5.0, np.where(out < 8.0, 6.0, 17.0)).astype(np.float32)
+        m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": "outcrop", "ground": "land"}
+        rows, laid = ml.lay_all([m], {"100": PLATE}, fine, BOX, wet, [], [])
+        self.assertEqual(laid, 0)
+        self.assertEqual(rows[0].get("unlaid"), ml.UNLAID["dip"], "a valley's water 9 under the path is no bank at its floor (8466 N)")
+
     def test_the_falls_sides_are_read_from_the_overlays_by_server_id(self):
         import json
         import tempfile

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1363"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - 2026-12-05, the user: the seek transfers are "no exits" movement the map recorded as exits; corrected as transfer links in FIX.927's corrections table (see there, with the user's words and the 8 exits).
 
 - 2026-12-05, Bake reshaping: 7491's north exit is the Rivendell transfer (17786, 48 cells away); the room in the next cell north, 7488 High Moors, leads in by a one-way (south -> 7491). The bake draws 7491:north as a Portal's way in and 7488:south as a portal with no partner. Map-wide 210 such sides (111 with a far exit). Audit of the exit reading: storage `exits-audit/FINDINGS.md`.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

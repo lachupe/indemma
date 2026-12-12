@@ -91,3 +91,14 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/batch-mreq-1114
+
+## Model plan (2026-12-11)
+
+- Thing: `module:numenorean-battlement-ruined (installed, pack mapedit-models-1115, 3,124 triangles)`
+- Classification: READY
+- Place: map room 17856 Tower at the Gate (Fornost, storey 2, the top of the tower)
+- Culture: Dunedain / Numenorean (Fornost, Arnor)
+- Tone: ancient, ruined, weathered grey stone, muted
+- Existing models checked: request list row module:numenorean-battlement-ruined (status modelled and INSTALLED 2026-11-15, waiting to be placed); also module:battlement-crown-numenorean and -corner-numenorean installed, not placed; not checked in keep/
+- Verdict: READY: the model exists. What is missing is the room kind that places it along a tower top (code, FEAT.322 rule); the ticket becomes: place the existing battlement.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

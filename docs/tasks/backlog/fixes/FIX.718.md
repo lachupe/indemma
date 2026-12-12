@@ -1,11 +1,12 @@
 ---
 id: "FIX.718"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.812"
 ---
 
 # FIX.718 — MMapper TestClient::defaultCharacterEncodingIsUtf8 reads the user's real config
@@ -39,3 +40,7 @@ Implemented: nothing; filed from the coordinator's landing note.
 Validation: none
 Next action: make TestClient (and the shared test setup) use a test config.
 Blockers / unverified: whether other MMapper tests read getConfig() too.
+
+## Superseded 2026-12-11 by FIX.812
+
+The same ctest, TestClient::defaultCharacterEncodingIsUtf8 reading the real user config; FIX.812 owns the isolation fix. Closed 2026-12-11 in the Track C triage: duplicate of FIX.812.

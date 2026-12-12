@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.770"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,7 @@ The question: The map has no south exit at 120584 - does the game show a way sou
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Yes, this is my wierd way of saying - there is no exit south, so it should be blocked by some side, or cliff etc. And in fact - it is, so close the ticket
+
+## Closed 2026-12-11 (mapedit close pass)
+
+The user's answer of 2026-12-08 above: south of Hills before a Gate 120584 is already blocked by a side, 'so close the ticket'. Closed on the user's word.

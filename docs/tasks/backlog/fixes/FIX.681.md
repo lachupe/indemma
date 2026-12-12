@@ -1,7 +1,7 @@
 ---
 id: "FIX.681"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -39,3 +39,7 @@ Implemented: tools/place_by_hand.py: a spec's space line is merged over the held
 Validation: unit tests green. Dry run over all 215 specs, `apply --force`, old (origin/main) against new, scratch copies, Godot probes stubbed (report: scratchpad fix681/dry-report.md): 44 spaces differ, none in rooms, all only by keys the old code dropped from own records (frame 27, parent 27, model 16, house_apart 14, house_model 14, icon 13, add 2, house_join 2); no evidence or value differs. Fornost Erain's old spec replayed: old 588 characters of evidence, new keeps 3709 and appends.
 Next action: land with the next package; specs that state a key a hand later changed still overwrite that key (the spec names it).
 Blockers / unverified: none
+
+## Closed 2026-12-11 (Track C triage)
+
+tools/place_by_hand.py merged_space() is on main (a spec's space line merges over the held record); tests.test_place_by_hand passes (41 tests). Tools-only (ADR 0222).

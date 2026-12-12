@@ -90,3 +90,14 @@ The Carrock, option 1 (one room, 9601 moved beside it) or option 2 (1.5 rooms, 9
 the model. I don't know. Try option 1 first."
 
 Waits on model: building:carrock-great-rock (docs/model-requests.md: made, not installed; it needs a bed of several cells and `gem_fit.py` stops on its atop room). Worker me-1201d, 2026-12-01: the user's option 1 is placing that model with 9601 beside it, a place-assets job once it is installed; no hand edit here.
+
+## Model plan (2026-12-11)
+
+- Thing: `building:carrock-great-rock`
+- Classification: ALREADY-WANTED
+- Place: map room 9606 Atop the Carrock and 9601 beside it (the Northern Anduin Vale)
+- Culture: Eriador / Anduin vale (a great natural rock, Beorn's landmark)
+- Tone: massive, natural, lone, windswept
+- Existing models checked: request list row building:carrock-great-rock (made, keep/meshy/places-1/carrock.glb, 19,782 triangles, not installed: 27 x 28 m at the approved 24 m height on a one-cell bed); gem study the-carrock
+- Verdict: Row exists (made, place study already done); the user chose option 1 on 2026-11-27. A bed of several cells and a decision are needed: asked in QA-ASK-USER.
+- Importance: P1

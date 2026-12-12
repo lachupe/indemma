@@ -1,7 +1,7 @@
 ---
 id: "FIX.621"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,11 @@ Cause: palette.gdshaderinc dusting(), roof branch (detail thatch/shingles/slate:
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 26159349d (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Cause fixed in palette.gdshaderinc dusting(), landed 26159349d (2026-11-22) per the record; nothing reopened it; a picture of the terrain bands and snow is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: Cause fixed in palette.gdshaderinc dusting(); landed 26159349d 2026-11-22 per record; nothing reopened.

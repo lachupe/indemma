@@ -129,11 +129,11 @@ func run() -> void:
 		"the Threshold's way up is a way over the ground to the terrace with the marble stair laid on it, drawn here: %s %s, to %s" % [
 			planned.get("piece", ""), planned.get("model", ""), up.get("to", "")])
 	var laid: Array[Node] = laid_stairs(stair_room)
-	check(laid.size() == 1 and (laid[0] as MeshInstance3D).mesh == NatureKit.mesh("moria_marble_stair"),
+	check(laid.size() == 1 and (laid[0] as MeshInstance3D).mesh == NatureMeshes.mesh("moria_marble_stair"),
 		"with the marble stair's model laid on it: %d" % laid.size())
 	if laid.size() == 1:
 		var stair := laid[0] as MeshInstance3D
-		var box: AABB = NatureKit.relative_transform(stair, stair_room) * stair.mesh.get_aabb()
+		var box: AABB = NatureMeshes.relative_transform(stair, stair_room) * stair.mesh.get_aabb()
 		print("the marble stair in the Threshold: ", box)
 		square_to_edge(layout, planned, stair, GATES, THRESHOLD, "in the Threshold")
 		check(absf(box.end.y - rise) < 0.3, "from the Threshold's ground up to the terrace: top %.2f, rise %.2f" % [box.end.y, rise])

@@ -1,0 +1,95 @@
+"""MAPEDIT.1432: a hand placement never separates two rooms whose exit met on the map (tools/hand_exits_meet.py). Made maps hold the
+rule; the shipped hand layer stays under tests/hand_exits_meet_ratchet.json (only falls)."""
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from tools import hand_exits_meet as meet  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SPACE = "space:made"
+
+
+def room(id, x, y, z=0, **exits):
+    return meet.Room(str(id), "mm:%d" % id, x, y, z, tuple((direction, (str(to),)) for direction, to in exits.items()))
+
+
+def rooms(*made):
+    return {each.id: each for each in made}
+
+
+def line(at, was, size=None, origin="hand", frame=SPACE):
+    entry = {"local" if frame else "position": {"at": list(at), "was": list(was), "origin": origin, "evidence": "made"}}
+    if frame:
+        entry["local"]["space"] = frame
+    if size:
+        entry["size"] = {"cells": list(size), "origin": origin}
+    return entry
+
+
+def layer(**lines):
+    return {"rooms": {"mm:%s" % key[1:]: value for key, value in lines.items()}}
+
+
+MEMBERS = {"mm:1": {SPACE}, "mm:2": {SPACE}, "mm:3": {SPACE}}
+PAIR = rooms(room(1, 10, 10, east=2), room(2, 11, 10, west=1))
+
+
+class Rule(unittest.TestCase):
+    def test_a_room_moved_from_its_neighbour_separates_them(self):
+        found = meet.separated(PAIR, layer(r1=line((7, 14, -2), (10, 10, -2))), MEMBERS)
+        self.assertEqual(found, [("1", "2", "east")])
+
+    def test_the_neighbour_moved_with_it_keeps_them_together(self):
+        moved = layer(r1=line((7, 14, -2), (10, 10, -2)), r2=line((8, 14, -2), (11, 10, -2)))
+        self.assertEqual(meet.separated(PAIR, moved, MEMBERS), [])
+
+    def test_a_room_moved_a_storey_from_its_level_neighbour_separates_them(self):
+        found = meet.separated(PAIR, layer(r1=line((10, 10, -1), (10, 10, 0))), MEMBERS)
+        self.assertEqual(found, [("1", "2", "east")])
+
+    def test_a_squeezed_room_still_against_its_neighbour_meets(self):
+        squeezed = layer(r1=line((10.25, 10, 0), (10, 10, 0), size=(0.5, 1)), r2=line((11, 10, 0), (11, 10, 0)))
+        self.assertEqual(meet.separated(PAIR, squeezed, MEMBERS), [])
+        apart = layer(r1=line((9.75, 10, 0), (10, 10, 0), size=(0.5, 1)), r2=line((11, 10, 0), (11, 10, 0)))
+        self.assertEqual(meet.separated(PAIR, apart, MEMBERS), [("1", "2", "east")])
+
+    def test_an_exit_that_did_not_meet_on_the_map_is_not_judged(self):
+        far = rooms(room(1, 10, 10, east=2), room(2, 14, 7, west=1))
+        self.assertEqual(meet.separated(far, layer(r1=line((3, 3, 0), (10, 10, 0))), MEMBERS), [])
+
+    def test_a_way_up_needs_the_room_over_it(self):
+        stair = rooms(room(1, 10, 10, 0, up=2), room(2, 10, 10, 1, down=1))
+        self.assertEqual(meet.separated(stair, layer(r2=line((12, 10, 1), (10, 10, 1))), MEMBERS), [("1", "2", "up")])
+        both = layer(r1=line((12, 10, 0), (10, 10, 0)), r2=line((12, 10, 1), (10, 10, 1)))
+        self.assertEqual(meet.separated(stair, both, MEMBERS), [])
+
+    def test_rooms_of_two_frames_are_not_judged(self):
+        members = {"mm:1": {SPACE}, "mm:2": {"space:other"}}
+        self.assertEqual(meet.separated(PAIR, layer(r1=line((7, 14, 0), (10, 10, 0))), members), [])
+
+    def test_a_line_no_hand_wrote_is_not_a_hand_placement(self):
+        self.assertEqual(meet.separated(PAIR, layer(r1=line((7, 14, 0), (10, 10, 0), origin="reading")), MEMBERS), [])
+
+    def test_apply_refuses_only_what_the_spec_newly_separates(self):
+        before = layer(r1=line((7, 14, 0), (10, 10, 0)))
+        trio = rooms(room(1, 10, 10, east=2), room(2, 11, 10, west=1, east=3), room(3, 12, 10, west=2))
+        after = layer(r1=line((7, 14, 0), (10, 10, 0)), r3=line((12, 5, 0), (12, 10, 0)))
+        self.assertEqual(meet.newly_separated(before, before, {"1"}, trio, MEMBERS), [])
+        self.assertEqual(meet.newly_separated(before, after, {"3"}, trio, MEMBERS), [("2", "3", "east")])
+
+
+class Shipped(unittest.TestCase):
+    def test_the_hand_layer_separates_no_more_pairs_than_its_ceiling(self):
+        with open(os.path.join(ROOT, "tests", "hand_exits_meet_ratchet.json")) as handle:
+            ceiling = json.load(handle)["separated"]
+        found = meet.shipped()
+        self.assertLessEqual(len(found), ceiling, "the hand layer separates rooms whose exit met on the map (move the neighbour "
+                             "with them; the ceiling rises only by the user's word):\n  %s" % "\n  ".join(" ".join(item) for item in found))
+
+
+if __name__ == "__main__":
+    unittest.main()

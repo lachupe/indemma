@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.457"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): cl
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 11781 Small Hill, west side: a hand cliff line (data/overlays/sides_hand.json, mapedit457-small-hill-west) is on main since 2026-11-07, no verifier picture yet. Take a picture of 11781 looking west.

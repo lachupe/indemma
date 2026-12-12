@@ -82,3 +82,14 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not a layout change: the fallen-oak bridge 21229 is drawn by the bridge rule (src/runtime/bodies/object_bridges.gd, words pick planks, stone, rope or lashed logs). Installed, unplaced models that could be its look: lcplants_fallen_trunk_b (a 9 m fallen trunk with its root plate) and icons_hollow_oak_trunk_fallen_span (36 m, MAPEDIT.842's); taking one as a bridge's model is the place-assets track (a model bridge as data/props/bridges.json `model`, as the Last Bridge has). Left open for that track.
+
+## Model plan (2026-12-11)
+
+- Thing: `lcplants_fallen_trunk_b (pack lcplants-1116); alternative icons_hollow_oak_trunk_fallen_span`
+- Classification: READY
+- Place: map room 21229 A Fallen Tree Bridges the River (Fangorn), the River Limlight
+- Culture: neutral (an old Fangorn oak)
+- Tone: ancient, rotten, mossy, wet
+- Existing models checked: installed pieces lcplants_fallen_trunk_b (a 9 m fallen trunk with its root plate) and icons_hollow_oak_trunk_fallen_span (36 m, MAPEDIT.842, too long for one cell); building:hollow-oak-trunk-fallen-span is installed
+- Verdict: FIT: no new model. Place the existing trunk as the bridge model through data/props/bridges.json `model` (the way the Last Bridge has one); never rescale it; the span is the place-assets track.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

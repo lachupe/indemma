@@ -643,6 +643,12 @@ def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT):
     return names, (None if names else step)
 
 
+def shore_under_floor(out, along, seat, over, shore):
+    thr, inside, back, flank = regions(out, along, seat)
+    hit = shore & (thr | inside | back | flank)
+    return bool(hit.any()) and float(over[hit].max()) < -OPEN_LOW
+
+
 def rock_foot(out, along, over, foot, top):
     """Units past the side where rock already stands to the opening's `top` over the floor across the pocket's width (`over`: the land
     before the mouth minus the door's floor), its foot first within FOOT_MID behind the face's `foot`; `foot` where none does. The pocket
@@ -986,6 +992,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
             first = tried
     chosen = chosen or (near[1] if near else None)
     if chosen is None and first is None:
+        dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and parts.get("water") is not None
+                      and shore_under_floor(out, along, seats[0], hd - base, parts["water"]))
         row["unlaid"] = UNLAID[m["shut"]] if m.get("shut") else UNLAID["tear"] if tore else UNLAID["dip"] if dip else \
             UNLAID["moves"] if moved else next(UNLAID[k] for k in UNLAID if k in at_middle)
         if tore:

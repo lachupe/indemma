@@ -1,7 +1,7 @@
 ---
 id: "FIX.918"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -69,3 +69,7 @@ Next action: commit with `Fixes: FIX.918` and `Co-Authored-By: Codex <noreply@op
 then run the smoke, the existing profile and window smokes, and the gate on the test machine.
 
 Unverified: Godot layout, the gate, off-screen pictures, and the user's actual Windows resolution and scaling.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (19e26ff0c8 2026-12-11 Start and service windows fit their window: the profile editor reflows); not re-verified by picture.

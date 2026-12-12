@@ -1,14 +1,13 @@
 ---
 id: "FIX.1036"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "304d37a64a5a 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "470966baa114 2026-12-11 door_ways_down_smoke"
 ---
 
 # FIX.1036 — door_ways_down_smoke: 12926's hidden way down is checked with discovery off, where the game knows every secret

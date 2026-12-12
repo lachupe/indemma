@@ -133,3 +133,16 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1267.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:goblin-chieftain-throne`
+- Classification: NEW
+- Place: map room 119278 Chieftain's Throneroom (the Ancient Broken Road)
+- Culture: orcish (goblin chieftain, Ancient Broken Road)
+- Tone: grim, crude-grand, smoky
+- Existing models checked: assets.py find throne, high seat, dais, goblin, chieftain: only dwarven thrones (bm-obsidian-throne, bm-ebony-high-seat, moria_graven_throne); FIX.797 step 6 gives the kind throne a throne piece; not checked in keep/
+- Verdict: No orcish throne is installed. New row written; the chair-as-throne spec leaves in FIX.797.
+- Importance: P2
+
+Waits on model: prop:goblin-chieftain-throne

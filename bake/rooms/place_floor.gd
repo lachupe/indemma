@@ -44,7 +44,7 @@ static func table_terrain(catalogue: MapCatalogue, tables: Dictionary, id: Strin
 	return found
 
 static func natural_terrain(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null:
+	if catalogue == null or catalogue.laid_floors.has(id):
 		return ""
 	var found: String = table_terrain(catalogue, table(catalogue), id)
 	if not found.is_empty() and catalogue.field(id, "terrain") == "INDOORS" and built_space(catalogue, id):

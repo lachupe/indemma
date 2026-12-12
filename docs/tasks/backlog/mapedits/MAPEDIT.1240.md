@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.1240"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9e16d0ac43a15bbd70f5ccef72820e0b"
 requested_at: "2026-11-26T21:37:22Z"
+superseded_by: "FIX.795"
 ---
 
 # MAPEDIT.1240 — i end up standing in the boulder here, on the edge, but still
@@ -84,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-11 by FIX.795
+
+The way up or down in room 113001 (standing in the boulder on arrival) is a case FIX.795 lists (landed 2026-12-10, one record per way decided once in the bake). Recheck this room in FIX.795's shots; reopen with that evidence if it still fails. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.795.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.234"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.234"
@@ -48,3 +48,7 @@ new, its peek lines use it. No second item-tooltip path is left. The shop window
 rows have no item hover at all today; adding one there is a follow-up, not part of this fix.
 Validation: examine_popup_smoke (an equipment row's card shows the warhammer's OB 20), inventory_smoke, equipment_doll_smoke.
 Not verified: the look on screen (the user's).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: ItemTooltip.for_item() item_tooltip.gd:43 used at all 10 hover sites; verified by shots 2026-11-22.

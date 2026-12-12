@@ -1,7 +1,7 @@
 ---
 id: "FIX.882"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,7 @@ before the fix. `python3 -m unittest tests.test_bake_stale` could not import the
 Next action: Review the snapshot naming fix and reconcile the planner acceptance with the piece-store release pipeline.
 Blockers / unverified: The piece-store pipeline removed `bake/stale.py` and its failed-attempt planner. The planner acceptance
 cannot be exercised on this branch.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (c120318a39 2026-12-10 world_bake.py names its snapshot run when it creates it; release.sh re); not re-verified by picture.

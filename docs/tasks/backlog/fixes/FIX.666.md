@@ -1,12 +1,13 @@
 ---
 id: "FIX.666"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.793"
+superseded_by: "FIX.793"
 ---
 
 # FIX.666 — Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT.615)
@@ -98,3 +99,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.793, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.793's proof must cover: when FIX.793 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.793
+
+Small-room courses along a multi-cell run are a one-course-per-stretch case. Closed 2026-12-11 in the Track C triage: duplicate of FIX.793.

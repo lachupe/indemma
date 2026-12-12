@@ -32,7 +32,7 @@ cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
 source ./map.conf
 source tools/machine.sh
-pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
+pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
 run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
 argv=("$@")
@@ -65,6 +65,7 @@ if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; th
 [[ -z "$resume" || -f "$resume/failed.json" ]] || compgen -G "$resume/*/done.json" > /dev/null || { echo "release.sh: --resume=$resume holds no failed.json and no step done.json (a run release.sh kept)" >&2; exit 5; }
 if (( run )); then
   python3 tools/preflight.py map-lineage "--map=$map" || exit 1
+  python3 tools/preflight.py map-bound "--map=$map" || { echo "release.sh: refused before step 1: a map-bound file is not made from this map (remake it with the command named above)" >&2; exit 1; }
 fi
 target="${out:-data/world}"
 if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; then echo "release.sh: refused before step 1 (8f draws the far levels): $refusal" >&2; exit 5; fi
@@ -206,7 +207,9 @@ step 8o "who draws the ground at every point" python3 -m bake.ground_owners.grou
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "--in=$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
-step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$(in_of 8t)" "--map=$map" "--out=$(out_of 8t)"
+step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
+step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
+step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
   step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "--out=$(out_of 10)"

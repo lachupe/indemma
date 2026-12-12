@@ -42,3 +42,7 @@ Land preview with captures of the gate rooms and the rooms outside them (play an
 Updated: 2026-11-17
 Next action: the model request's prompt and the user's yes on its cost.
 Blockers / unverified: the model.
+
+## Carried from FIX.540 (2026-12-11)
+
+The user's acceptance of 2026-11-17 on FIX.540: "I wanted at least tbad north one, but none of the gates has it". The check for this ticket includes Tharbad north 11215: its gatehouse (kept by `GATEHOUSE_KEPT`) must be visible and solid in the picture check, whatever the new model does for the other gates.

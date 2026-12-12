@@ -64,7 +64,7 @@ func run() -> void:
 		if pieces.is_empty():
 			pieces = NatureKit.pool(group)
 		for piece: String in pieces:
-			var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+			var mesh: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 			if mesh == null:
 				missing.append(piece)
 				continue

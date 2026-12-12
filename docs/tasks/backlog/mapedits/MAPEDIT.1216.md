@@ -80,3 +80,15 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 119701 "Before a Great Portal" (the Trollshaws, TUNNEL, SUPER_MOB): the portal, "forged from seven massive stone blocks tethered together by iron bars and rusted bolts", with four iron rings, "blocks the northern exit from the cave"; down (FALL) is the tunnel into the Ettenmoors depths.
+- Its north exit is flagged UNMAPPED with no target (data/map/rooms/119.txt), and doors are drawn from mapped exits, so nothing stands there.
+- Reply: it is the troll gate in the north wall; a hand prop is needed to show it.
+
+### Remaining task
+
+Place a closed gate on the north side of 119701 (hand way/door line with an installed stone gate piece; if none fits, file a model request via skill indemma-request-model); confirm in a picture.

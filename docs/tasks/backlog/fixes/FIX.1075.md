@@ -1,7 +1,7 @@
 ---
 id: "FIX.1075"
 kind: "fix"
-status: "needs-review"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -43,3 +43,7 @@ Implemented: bad_checks list in quick_gate.sh, recorded and named by gate_result
 Validation: see above.
 Next action: land.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (ada968cb02 2026-12-11 A failed gate record names its failed checks); not re-verified by picture.

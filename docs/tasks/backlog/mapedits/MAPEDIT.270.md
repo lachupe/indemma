@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.270"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "940315a550a4626a5a3c1be9829d9b54"
 requested_at: "2026-10-31T23:23:06Z"
+superseded_by: "FIX.795"
 ---
 
 # MAPEDIT.270 — exit down is flickering
@@ -93,3 +94,7 @@ Covered by FIX.795, FIX.796 (the user's root-cause run: storage/rootcause-2026-1
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Superseded 2026-12-11 by FIX.795
+
+The way up or down in room 1983 (exit down flickering) is a case FIX.795 lists (landed 2026-12-10, one record per way decided once in the bake). Recheck this room in FIX.795's shots; reopen with that evidence if it still fails. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.795.

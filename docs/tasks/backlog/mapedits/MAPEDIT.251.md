@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.251"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Not geometry: routed to FEAT.168 (a portal drawn in a wall). See docs/tasks/mapedit-batch-2026-11-01/README.md.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.168.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

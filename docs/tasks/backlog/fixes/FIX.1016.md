@@ -1,7 +1,7 @@
 ---
 id: "FIX.1016"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,7 @@ Implemented: `InfoBar.ridden_by_another`; the "ridden by" state is deleted.
 Validation: see above
 Next action: none
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e3372ef0ff 2026-12-09 FEAT.585: the guide's slides rewritten after the user's review, each p); not re-verified by picture.

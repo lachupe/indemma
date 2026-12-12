@@ -1,7 +1,7 @@
 ---
 id: "FIX.732"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -92,3 +92,7 @@ Blockers / unverified: no engine picture taken (client change only)
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: b37be4c27 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed b37be4c27 (2026-11-30); test test_side_closers_census Floating; census --floating 0.

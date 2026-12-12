@@ -1,7 +1,7 @@
 ---
 id: "FIX.893"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -115,3 +115,7 @@ Pictures:
 Note 2026-12-10 (fix/terrain-under-models, FIX.998): the world's land under rooms of a house model is fixed there (the land kept
 until the body is inside). The Prancing Pony's rooms carry no house model (their building's house record is empty), so the blue
 round the inn in space:bree's frame land is another cause; not covered by that branch.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (0acae4ae31 2026-12-04 FIX.893 slice 2: a frame's surround gives way to a footprint's rooms b); not re-verified by picture.

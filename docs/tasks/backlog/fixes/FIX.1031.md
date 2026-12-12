@@ -1,7 +1,7 @@
 ---
 id: "FIX.1031"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -81,3 +81,7 @@ reader. Git refused to stage the files because the worktree index is read-only, 
 passed. The task checker reported seven older record violations and deferred generated views to landing. A read-only Python
 inspection of the available bake confirmed that the deck links resolve and their recorded banks are on the corresponding sides.
 The smoke and its GDScript parsing remain unverified. Resume by running the smoke by name with the current baked map.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (507480c104 2026-12-11 layout_pipeline_smoke checks the loader's own rules, with no hand copy); not re-verified by picture.

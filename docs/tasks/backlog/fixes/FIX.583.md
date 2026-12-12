@@ -1,11 +1,12 @@
 ---
 id: "FIX.583"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.631"
 ---
 
 # FIX.583 — Snow pieces at 7649 stand as flat bright-white blocks
@@ -44,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-11 by FIX.631
+
+Same flat white snow pieces; the snow side kind now lays low pale rock (FIX.631). Recheck 7649 under FIX.631. Closed 2026-12-11 in the Track C triage: duplicate of FIX.631.

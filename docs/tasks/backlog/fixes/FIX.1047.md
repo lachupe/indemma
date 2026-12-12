@@ -1,7 +1,7 @@
 ---
 id: "FIX.1047"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,7 @@ Implemented: nothing yet
 Validation: red on main: <storage>/tmp/indemma-gate-4027414/tests/stairs_smoke.log
 Next action: after pkg16bake lands, run stairs_smoke on main and group the reds by cause.
 Blockers / unverified: pkg16bake
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (79f4507733 2026-12-10 FIX.1047: a way stands in its room's units; the shell's slopes and pos); not re-verified by picture.

@@ -86,3 +86,14 @@ See also (ticket cleanup 2026-12-01): MAPEDIT.726 (better entrances; ruins of a 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:numenorean-fort-ruined (installed 2026-11-15, 10,185 triangles, pack meshy-mapedit-models, waiting for its integrator)`
+- Classification: READY
+- Place: map room 4574 Ruins of a Citadel (the Old East Road): fallen moss-grown blocks round a 30-yard pit; also 726 and 932
+- Culture: Dunedain / Numenorean (Cardolan-Rhudaur fort and citadel)
+- Tone: ancient, ruined, mossy, grey
+- Existing models checked: request list row building:numenorean-fort-ruined (installed); module:numenorean-wall-ruined-run (modelled), building:numenorean-tower-ruined-shell (modelled); not checked in keep/
+- Verdict: READY/FIT: group 672 / 706 / 683 on this one model. The citadel is a ring of blocks round a pit, so check that the fort fits that ground; if it does not, a place study first (a ruined-citadel gem) would be a new request.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

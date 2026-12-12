@@ -1,7 +1,7 @@
 ---
 id: "FIX.833"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -205,3 +205,7 @@ Pictures:
 - <storage>/verify/shots-1207-arch/FIX.833/11701-play-south.png
 - <storage>/verify/shots-1207-arch/FIX.833/11701-overview.png
 - <storage>/verify/shots-1207-arch/FIX.833/11701-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (6062bac68d 2026-12-04 FIX.833 d: every flagged exit has a corridor T3 holds; a way's frame s); not re-verified by picture.

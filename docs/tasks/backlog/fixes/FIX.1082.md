@@ -1,11 +1,12 @@
 ---
 id: "FIX.1082"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "64a36eda8ecb 2026-12-12 collector_smoke"
 ---
 
 # FIX.1082 — Auto-examine repeats mobs just examined: a mob looked at in the last 7 days is not looked at again
@@ -44,3 +45,11 @@ Implemented: MobDatabase.note_looked/looked_recently (7 days, kept in sources.ex
 Validation: collector_smoke week_checks (6 days, 8 days, restart, player examine); laptop quick_gate 4/4 smokes + 167 Python modules
 Next action: picture/live check that a mob is not re-examined within a week
 Blockers / unverified: none
+
+## Track C triage 2026-12-11
+
+Landed 390f8410c5 (Collector.mob_look_due, src collector.gd); only the picture check of repeated auto-examine is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 390f8410c5; Collector.mob_look_due at collector.gd:512; only picture check left.

@@ -1,12 +1,13 @@
 ---
 id: "FIX.736"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "cities-icons"
+owner: "unassigned"
 covered_by: "FIX.797"
+superseded_by: "FIX.797"
 ---
 
 # FIX.736 — Layout hand house models never take the newer model house_waves gives (24 rooms)
@@ -110,3 +111,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.797
+
+A hand house model case of the one model record per place. Closed 2026-12-11 in the Track C triage: duplicate of FIX.797.

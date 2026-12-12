@@ -1,7 +1,7 @@
 ---
 id: "FIX.540"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -95,3 +95,7 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 > I wanted at least tbad north one, but none of the gates has it
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/towns-shots gone (2026-12-01); back to the open pool.
+
+## Decision 2026-12-11: closed, FEAT.304 owns the gate
+
+The user, 2026-12-11 (trackc-decide-1211): close; the better gate is FEAT.304. The code keeps the gatehouse at Tharbad north 11215 only (`GATEHOUSE_KEPT`, tests/test_city_ring.py); every other gate is the opening alone. The 2026-11-17 acceptance remark "I wanted at least tbad north one, but none of the gates has it" is carried to FEAT.304 as a check: Tharbad north's gatehouse must show solid in its picture check.

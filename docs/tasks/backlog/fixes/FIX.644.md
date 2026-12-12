@@ -1,11 +1,12 @@
 ---
 id: "FIX.644"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 terrain_smoke"
 ---
 
 # FIX.644 — terrain_smoke hangs early in its checks under a renderer (killed at 900 s, no shot reached)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1220"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): no change: 109827 already stands straight under its up exit (1624628 at the same cell, one storey up). Not staged.
 
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

@@ -1,11 +1,12 @@
 ---
 id: "FIX.242"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.242"
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 waterfront_smoke"
 ---
 
 # FIX.242 — waterfront_smoke: 4015 keeps its walls passes only from earlier checks' window state

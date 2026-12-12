@@ -1,7 +1,7 @@
 ---
 id: "FIX.1048"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -48,3 +48,7 @@ Implemented: CommandRunner.on_changed, import and reset_bindings lay from memory
 Validation: pending (Godot waits for pkg17b)
 Next action: examine_popup_smoke and the bindings smokes, gate, hand over.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (43c31b45dd 2026-12-10 A rules edit lays the key resolver from the layers in memory, not from); not re-verified by picture.

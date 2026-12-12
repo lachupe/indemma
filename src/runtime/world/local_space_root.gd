@@ -1004,7 +1004,7 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 	var upper: Array[Vector3] = [Vector3(low.x, top, low.y), Vector3(high.x, top, low.y), Vector3(high.x, top, high.y), Vector3(low.x, top, high.y)]
 	var under: Array[Vector3] = [Vector3(low.x - lean, top - depth, low.y), Vector3(high.x + lean, top - depth, low.y),
 		Vector3(high.x + lean, top - depth, high.y + lean), Vector3(low.x - lean, top - depth, high.y + lean)]
-	var crag: Mesh = NatureKit.mesh(FOOT_PIECE)
+	var crag: Mesh = NatureMeshes.mesh(FOOT_PIECE)
 	if crag != null:
 		var shape: AABB = crag.get_aabb()
 		var across: float = (high.x - low.x) / (FOOT_SHELF.size.x * shape.size.x)

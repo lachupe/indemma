@@ -1,7 +1,7 @@
 ---
 id: "FIX.920"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: DialogStack.front() is the one owner of window stacking (popup laye
 Validation: window_front_smoke, room_window_interaction_smoke, window_escape_smoke, test_hud_window_rules, facts check (see the commit report); no quick_gate (the coordinator gates).
 Next action: coordinator gate and landing
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e33d75ce0a 2026-12-11 FIX.920: one owner stacks the windows, the newest opened is in front); not re-verified by picture.

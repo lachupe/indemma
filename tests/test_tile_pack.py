@@ -77,7 +77,7 @@ class RoundTrip(unittest.TestCase):
 
     def test_a_tile_holds_its_sections_and_a_store_reads_back(self):
         raw = tile_sample.tile()
-        self.assertEqual(sorted(pack.sections_of(raw)), sorted(pack.TAGS))
+        self.assertEqual(sorted(pack.sections_of(raw)), sorted((pack.GEOMETRY, pack.INSTANCES, pack.PLACEMENTS)))
         self.assertEqual(pack.tile_fault(raw), "")
         with tempfile.TemporaryDirectory() as folder:
             tile_sample.write(folder)

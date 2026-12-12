@@ -281,7 +281,7 @@ def leaf_of(facts, by):
         return {"leaf": "branches" if branches else "thicket"}
     if made == "cloth":
         by["leaf"] = "a hanging over the gap (look cloth)"
-        return {"leaf": "cloth"}
+        return {"leaf": "cloth", "model": str(facts.get("model", ""))}
     if made == "barred":
         by["leaf"] = "a door of bars (look barred)"
         return {"leaf": "iron_gate"}

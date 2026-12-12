@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.538"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -105,3 +105,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Outcome 2026-11-15 not fixed: needs filler houses for roomless cells (same blocker as MAPEDIT.580 and FEAT.278, both open); verified 2026-11-27 failed: west of 13304 still open ground. Owner: cities (filler buildings, FEAT.278). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

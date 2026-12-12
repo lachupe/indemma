@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.547"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,17 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): the sinking is gone 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main, evidence in the record (map-edit worker 2026-12-01)
+
+## Picture check 2026-12-11
+
+Room 13155, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b3/MAPEDIT.547/13155-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.
+
+Missing view: Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Top-down shows the marker on the water; cannot tell if it sinks to the bed. Need a side view at water level.)

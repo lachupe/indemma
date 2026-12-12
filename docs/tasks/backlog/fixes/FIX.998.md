@@ -1,7 +1,7 @@
 ---
 id: "FIX.998"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -95,3 +95,7 @@ Review round 2026-12-11 (Codex review, review-terrain.md in the storage folder; 
   model: InstanceSurround). FIX.962's note corrected (its hollow is two other rooms in space:bree's frame, unprobed).
 Not run here: the map-tier drawn_ground_smoke (the worktree's world is land_inputs v1 and its layout has no `model_over` until the
 bake; no bake by a worker). Needs the bake: the layout step (roof facts), ground_owners, land_inputs.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e061673622 2026-12-11 FIX.998 review: one rule for the rooms a house model may hide; their l); not re-verified by picture.

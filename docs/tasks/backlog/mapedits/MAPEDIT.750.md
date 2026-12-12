@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.750"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -154,3 +154,7 @@ Pictures:
 5443 north is a hand line's rapids in the pond (water to water), no door or ring; the miniature census has no row there. Left as it was. Pictures (side-step preview, off screen): <storage>/tmp/d4/shots-after (arch); before: <storage>/tmp/d4/shots-before.
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

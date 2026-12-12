@@ -1,7 +1,7 @@
 ---
 id: "FIX.792"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -243,3 +243,7 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.792"`); its proof checks each one's acceptance:
 
 - FIX.596: Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, 
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (392ad3baac 2026-12-02 FIX.792: nothing laid hangs: the support is the drawn land alone; ever); not re-verified by picture.

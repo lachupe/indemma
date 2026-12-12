@@ -311,6 +311,8 @@ static func lay_out(layout: MapLayout, record: Dictionary) -> void:
 		var cell: Vector3i = RoomPositions.take_hand_rect(layout, room, record["id"], cells[room], exacts.get(room))
 		cells[room] = cell
 		layout.places.local[room] = cell
+	RoomPositions.meet_neighbours(layout, members)
+	for room: String in members:
 		for part: Vector3i in layout.cells_under(room):
 			if not frame_cells.has(part):
 				frame_cells[part] = []

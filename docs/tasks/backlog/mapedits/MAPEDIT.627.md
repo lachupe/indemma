@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.627"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,7 @@ Done on main as far as the words go: both broken acceptances (2026-11-14: "more 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done on main, evidence in the record (worker 2026-12-01)
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 117223 Abandoned Ranch, north side: FIX.505 (landed 2026-11-15, every closing piece drawn at every distance) came after the two broken acceptances; the walls look of 2026-11-22 found a continuous dry-stone wall that reads closed. Take a picture of 117223 north, near and zoomed out.

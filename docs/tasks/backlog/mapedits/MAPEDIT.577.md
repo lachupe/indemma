@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.577"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -119,3 +119,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.577/13452-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

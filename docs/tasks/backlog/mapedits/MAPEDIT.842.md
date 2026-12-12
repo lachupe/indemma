@@ -59,3 +59,14 @@ one row 3 cells apart: 108027 stands in the hand miniature space:a-space-in-the-
 (553,-79). Next: the model (model session), then a hand spec for both (one place for the trunk, ends on one row).
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01); back to the open pool.
+
+## Model plan (2026-12-11)
+
+- Thing: `building:hollow-oak-trunk-fallen-span (installed, piece icons_hollow_oak_trunk_fallen_span, 36 m, unplaced)`
+- Classification: READY
+- Place: map rooms 108027 By a Huge Fallen Oak Trunk and 109115 three cells west, with 109119 A Narrow Trunk (the Old Forest)
+- Culture: neutral (the Old Forest, an ancient oak)
+- Tone: ancient, huge, wet, dark, quiet
+- Existing models checked: request list row building:hollow-oak-trunk-fallen-span (installed, not placed: the layout must first put its two end rooms on one row)
+- Verdict: READY: the model exists; the ticket becomes the layout job that lines the end rooms up, then place it.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

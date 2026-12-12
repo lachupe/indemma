@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.744"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Look 2026-11-22 (walls worker, current main 52f6d13ec, off-screen capture)
 
 Already fixed on main by earlier landings: 5427's south is a ruin wall from end to end (o744). Pictures: ../storage/tmp/walls (arch)/before1, before2. No change on fix/miniature-walls; for the verifier's and the user's look.
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 5427 Gate to the Valley, south side: the walls worker's look of 2026-11-22 on main found a ruin wall from end to end. Take a picture of 5427 looking south.

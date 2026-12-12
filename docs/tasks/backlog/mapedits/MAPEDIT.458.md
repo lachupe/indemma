@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.458"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -89,3 +89,7 @@ Capture rooms: 11424 11425 11423
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main per sides_hand mapedit458-rolling-plains-south; pictures to confirm
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 11424 On the Rolling Plains, south side: a hand side line (data/overlays/sides_hand.json, mapedit458-rolling-plains-south) is on main; the walls look of 2026-11-22 read closed. Take a picture of 11424 looking south.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.701"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Implemented: nothing
 Validation: none yet
 Next action: eyes capture standing in 707 and 21923, then the live walk if still unseen
 Blockers / unverified: see above
+
+## Decision 2026-12-11: closed
+
+The user, 2026-12-11 (trackc-decide-1211): close, together with FIX.701 / FIX.20 (one question for the pair). The look it waited for is taken in playtest; anything wrong there becomes a new ticket with its own pictures.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.970"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -53,3 +53,7 @@ Validation: sloping_runs_smoke on 9c186b2af7: floor_steps 0 in all 6 rounds (pai
 three known rock-at-edge points (37221 side 0, 34322 side 1, 41092 side 3), not this ticket's
 Next action: verify in the game (a shell room beside a room it does not draw)
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 6fcc9bb3fc FIX.970 step 3; sloping_runs floor_steps 0; needs in-game verify

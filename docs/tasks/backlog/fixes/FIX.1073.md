@@ -1,7 +1,7 @@
 ---
 id: "FIX.1073"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -55,3 +55,7 @@ for both cases and fails on script errors. The 14 Python way-record contract tes
 failures.
 
 The user will run the headless smoke and gate.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (019b4bb1f8 2026-12-11 Ways: one drawn-end predicate; an arrow way up cuts no ceiling hole an); not re-verified by picture.

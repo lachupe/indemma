@@ -1,7 +1,7 @@
 ---
 id: "FIX.670"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,7 @@ to avoid recursion while an edge is made. The edge bake loads that same table, s
 or a described secret door is built, can depend on the previous bake: the result is not a pure function of the inputs. The user calls
 this a bug (2026-11-27). Fix: compute `described` and the course membership from the inputs (door_reads.json, side_kinds, courses)
 inside the bake, in one pass, never from the previous output; a test bakes twice from scratch and compares.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: EdgeWays.described_on/in_course no longer exist in bake/src/tests (edges port); no test found

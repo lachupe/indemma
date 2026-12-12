@@ -46,6 +46,7 @@ from bake import recipe
 from bake.shared import manifest, paths
 
 STORE = "store"
+DATA = "data"
 OUTSIDE = ("1", "1s", "11", "12")
 DONE = "done.json"
 BEFORE = ".before.json"
@@ -103,6 +104,9 @@ def links(tag):
     out = {}
     for source, pattern in _code(tag).reads:
         if source == STORE:
+            continue
+        if source == DATA:
+            out[os.path.basename(pattern)] = DATA
             continue
         if source not in steps or steps.index(source) >= steps.index(tag):
             raise Broke("step %s reads %s of step %s, which is no earlier step" % (tag, pattern, source))
@@ -361,8 +365,9 @@ def prepare(work, tag, argv=(), from_run=None):
     for name in ("out", "tmp", "in"):
         os.makedirs(os.path.join(base, name))
     watched = []
+    committed = data_links(tag)
     for name, producer in sorted(links(tag).items()):
-        target = os.path.join(work, producer, "out", name)
+        target = os.path.join(work, producer, "out", name) if producer != DATA else committed[name]
         if not os.path.lexists(target) and from_run:
             target = _old_file(from_run, name) or target
             watched.append(target)
@@ -559,11 +564,18 @@ def _done_record(work, tag):
         return None
 
 
+def data_links(tag):
+    """{name: path} of the committed files step `tag` reads through its in/ (a ("data", repo path) read), each linked from the checkout."""
+    return {os.path.basename(path): os.path.join(manifest.PROJECT, path) for source, path in _code(tag).reads if source == DATA}
+
+
 def _inputs(work, tag):
     out = {}
-    for producer in sorted(set(links(tag).values())):
+    for producer in sorted(set(links(tag).values()) - {DATA}):
         held = _done_record(work, producer)
         out[producer] = held["key"] if held else None
+    for name, path in sorted(data_links(tag).items()):
+        out[DATA + ":" + name] = file_sha(path) if os.path.isfile(path) else None
     return out
 
 

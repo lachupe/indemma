@@ -1,7 +1,7 @@
 ---
 id: "FIX.634"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -41,3 +41,11 @@ Implemented: heap/pile -> dungeon_skeleton_heap
 Validation: Blender renders of all 12 bone pieces; a capture of 96163 after landing
 Next action: capture 96163 after the landing
 Blockers / unverified: <explicit, or none>
+
+## Track C triage 2026-12-11
+
+data/props/rules.json bones heap now dungeon_skeleton_heap; the capture is owed.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: data/props/rules.json:3043 bones heap now dungeon_skeleton_heap (FIX.634 comment); capture owed.

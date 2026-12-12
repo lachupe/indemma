@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.980"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,15 @@ MAPEDIT.555 (same room, 2026: an instance with a rock lid, or at least a rock ma
 Track: FEAT.272 (ways up and down, 2026-11-29) and FIX.715 (exit openings are not plain black)
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): block B3 (cave mouths on the open land: how big the bake makes them) with FIX.715 (exit openings drawn plain black). Not coded here; left open for the Caves session.
+
+## Picture check 2026-12-11
+
+Room 14934, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.980/14934-play-north.png (one orbit view, laptop).
+
+Verdict: fail. North opening in the rock is still a flat black square cut into the cliff; smaller now but still looks like a black hole.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: fail (North opening in the rock is still a flat black square cut into the cliff; smaller now but still looks like a black hole.)

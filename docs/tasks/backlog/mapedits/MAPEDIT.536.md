@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.536"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Re-owned to P2.2 as FIX.444: no bake stage reads the stated floor (`cobbles`), s
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: no bake stage reads the stated floor `cobbles` (FIX.444).
 
 Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): block B9 (materials from the words: the stated floor `cobbles` is read by no bake stage, FIX.444); not a hand edit, left for the Caves session's B9 work.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

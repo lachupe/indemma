@@ -84,3 +84,16 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.167.
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:skeleton-animal-lying (bones); installed prop:carcass-animal-large and prop:carcass-animal for the bodies`
+- Classification: ALREADY-WANTED
+- Place: map room 108350 Bear Hideaway (the Lhun Valley), a cave littered with decaying corpses of deer and elk
+- Culture: neutral (a bear lair)
+- Tone: grim, rotting, dark
+- Existing models checked: assets.py find corpse, carcass, bones: prop:carcass-animal-large, prop:carcass-animal, prop:skeleton-lying-humanoid installed; prop:skeleton-animal-lying requested; the study is FEAT.167
+- Verdict: Bodies: READY (installed carcass props, amount words scatter them: FIX.797 step 6). Bones: the animal-skeleton row, MAPEDIT.198 added to it.
+- Importance: P3
+
+Waits on model: prop:skeleton-animal-lying

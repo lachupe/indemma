@@ -1,7 +1,7 @@
 ---
 id: "FIX.1067"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -49,3 +49,7 @@ Implemented: bake hole records, one VacatedMass builder, the test's full hole ch
 Validation: elven_roof_smoke alone, see the finishing commit
 Next action: land with the pkg26 bake; look at the Bruinen-path holes after it
 Blockers / unverified: the real-map look waits for the bake
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (933a35e576 2026-12-11 FIX.1067: the bake gives every hole its roof facts; one builder for va); not re-verified by picture.

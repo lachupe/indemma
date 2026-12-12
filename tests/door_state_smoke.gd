@@ -369,9 +369,6 @@ func check_panel() -> void:
 	join(map, "1", "down", "7", true)
 	add_room(map, "8", Vector3i(0, 6, 0))
 	add_room(map, "9", Vector3i(1, 6, 0))
-	for way: Array in [["1", 2, "3"], ["1", 3, "4"]]:
-		var way_row: Dictionary = WayFixture.row_between(way[0], way[1], way[2], {"kind": "plank", "material": "timber"})
-		WayRecords.sides(map)[str(way_row["key"])] = way_row
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -383,7 +380,9 @@ func check_panel() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	app.window.configure(map, overlay, "1")
+	app.body_view.place_synced(MapMatch.CONFIRMED)
 	app.navigator.confirm_room("1", true)
 	for frame_index: int in range(30): await process_frame
 	var doors: DoorState = app.get_node_or_null("DoorState")
@@ -446,6 +445,7 @@ func check_panel() -> void:
 	check(panel() == "Exits: (west)", "Open again on the next Room.Info")
 	app.session_controller.on_link_state("disconnected")
 	check(panel() == "Exits: [west]" and doors.room.is_empty() and doors.open.is_empty(), "The link gone: shut, and forgotten:\n" + panel())
+	app.body_view.place_synced(MapMatch.CONFIRMED)
 	app.navigator.confirm_room("8", true)
 	for frame_index: int in range(6): await process_frame
 	check(panel() == "Exits: none mapped", "A hall the map gives no way out of: " + panel())

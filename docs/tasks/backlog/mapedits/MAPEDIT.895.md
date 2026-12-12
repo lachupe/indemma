@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.895"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -103,3 +103,17 @@ Pictures:
 - <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.895/12495-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01); back to the open pool.
+
+## Picture check 2026-12-11
+
+Room 12495, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.895/12495-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.
+
+Missing view: Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Dark rock-textured hollow blob; cannot tell if it reads as tree insides. Need a lit interior view.)

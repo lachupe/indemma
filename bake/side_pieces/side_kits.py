@@ -580,11 +580,15 @@ def ways_hit(P, g, ps, ground, index, apart=None):
         return []
     x1, y1 = g.xy(g.L, 0.0)
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
-    cols = [np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")]
+    blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
-        if w["key"] == g.key or (apart is not None and apart(w)):
+        if apart is not None and apart(w):
             continue
+        tested = blocking if w["key"] == g.key else ps
+        if not tested:
+            continue
+        cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
         if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
             out.append(w)
     return out

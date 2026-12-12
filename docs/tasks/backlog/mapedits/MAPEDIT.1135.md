@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1135"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,14 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: flicker, block B8 
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Retake 2026-12-11
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): one still cannot show flicker; no shimmering z-fighting seen on the rock faces, only tree dither at upper right
+Missing view: room 107788, two or more frames at the same pose a moment apart, plus a closer view of the rock faces
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (one still cannot show flicker; no shimmering z-fighting seen on the rock faces, only tree dither at upper right)

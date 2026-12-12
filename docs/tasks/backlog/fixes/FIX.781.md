@@ -1,7 +1,7 @@
 ---
 id: "FIX.781"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -63,3 +63,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 
 - Launcher: an update older than what is installed is not installed; the launcher stays on your release and says so.
 - Launcher: an update that stops half way (a file held open) is undone; the game starts on the release you had.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 5de338f27d (launcher refuses older signed releases); status needs-verification.

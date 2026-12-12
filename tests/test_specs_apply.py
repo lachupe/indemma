@@ -57,7 +57,7 @@ class EverySpecApplies(unittest.TestCase):
             shutil.copytree(os.path.join(SPECS, "applied"), applied)
             pbh.LAYER, pbh.APPLIED = layer, applied
             pbh.stable_keys = lambda ids: {id: "mume:" + id for id in ids}
-            pbh.guard = lambda spec: []
+            pbh.guard = lambda spec, *layers: []
             pbh.probe = lambda ids: {"rooms": {id: {"dead": [], "at": [0.0, 0.0, 0.0]} for id in ids}}
             try:
                 for file, spec in named_specs():

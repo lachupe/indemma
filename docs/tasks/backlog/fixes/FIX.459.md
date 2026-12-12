@@ -1,11 +1,12 @@
 ---
 id: "FIX.459"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix/log"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.16"
 ---
 
 # FIX.459 — Glued prompt seen live: note when MUME sends no go-ahead (combat, pager, type-ahead)
@@ -42,3 +43,7 @@ Implemented: nothing
 Validation: none
 Next action: piggyback on the next live session that fights or uses the pager
 Blockers / unverified: live play needs the user's yes
+
+## Superseded 2026-12-11 by FIX.16
+
+The same live glue check as FIX.16 step 2; LineStart.clean() strips a glued prompt meanwhile. Closed 2026-12-11 in the Track C triage: duplicate of FIX.16.

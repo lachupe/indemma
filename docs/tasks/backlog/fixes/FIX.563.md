@@ -1,7 +1,7 @@
 ---
 id: "FIX.563"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ Look at: run a found refresh on a fresh worktree of main (arch + ThinkPad) and r
 Pictures:
 
 Pipeline 2026-12-01 (ticket cleanup): branch tools/batch-c gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: commit 020ca6ca0 skips .gz layers (point 1); fresh-worktree refresh on arch+laptop not shown

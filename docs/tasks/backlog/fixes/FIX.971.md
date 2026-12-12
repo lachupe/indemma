@@ -1,11 +1,11 @@
 ---
 id: "FIX.971"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
 ---
 
 # FIX.971 — Room and footprint side: the client's join ignores the bake's side letter (ground_edges 8953)
@@ -54,3 +54,7 @@ Next action: fix/footprint-levels-final-letters: footprint_levels.stage() after 
 and meets on the final letters (the Bake reshaping coordinator, 2026-12-07); expected after the bake: front open 279, faces 7 (tunnel
 about 132.0, cave-4 about 42.5), left_off 13, ground_edges_smoke green
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 9c186b2af7: c53be741c4, 6b48ab1c0d, 59e7e774a8 (bake owns meets).
