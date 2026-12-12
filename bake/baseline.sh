@@ -64,9 +64,10 @@ freeze() {
   say "freezing the bake's inputs at $sha8 into $dir"
   cp -r "$map" "$work/$(basename "$map")"
   local tag
+  rm -rf "$work.try-logs"; mkdir -p "$work.try-logs"
   for tag in 1m 1t 1r 2 2p 3l 3 3r 4; do
-    nice -n "$NICE" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work/step$tag.try.log" 2>&1 \
-      || { say "FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; return 1; }
+    nice -n "$NICE" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
+      || { say "FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; return 1; }
   done
   echo "$arda" > "$work/arda.path"
   ( cd "$work" && sha256sum "$(basename "$map")" 2/out/reading_facts.json 4/out/settle_input.json 4/out/census_storyoff.json > SHA256SUMS )
@@ -81,9 +82,9 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
-- SHA256SUMS: the files above. Logs: step*.try.log and the step.log in each step folder.
+- SHA256SUMS: the files above. Logs: try-logs/step*.try.log and the step.log in each step folder.
 EOF
-  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"
+  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"; mv "$work.try-logs" "$dir/try-logs"
   echo "$sha8" > "$base/CURRENT"
   say "frozen in $(( $(date +%s) - began )) s: $dir"
 }

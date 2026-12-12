@@ -127,6 +127,7 @@ class Dirty:
                 tx.remove(kind, key, self.step)
             self._end()
             tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code.settle(tx, self.run), self.read_seq))
+            store_mod._note("s", self.step)
             counts = dict(tx.puts)
         self.puts, self.removals = {}, {}
         if not self.own_line:

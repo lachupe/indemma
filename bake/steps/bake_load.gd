@@ -25,12 +25,7 @@ static func map_argument() -> String:
 
 ## The value of `--NAME=` among the command line's user arguments, "" where it is not given.
 static func argument(name: String) -> String:
-	var prefix: String = "--%s=" % name
-	var value: String = ""
-	for given: String in OS.get_cmdline_user_args():
-		if given.begins_with(prefix):
-			value = given.trim_prefix(prefix)
-	return value
+	return preload("res://bake/steps/bake_step.gd").argument(name)
 
 ## The map at `map_path` laid out over the shipped layers and committed (main thread). `story`: the bake's storeys
 ## (heights.json) put right after the positions, as the game does; off for the bake's own inputs, which must hold the

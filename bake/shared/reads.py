@@ -365,7 +365,9 @@ def step_names():
     step's in/ and out/ as STEP/in and STEP/out, and a later step that reads it back checks them in its own folder, never in the step's
     that made it."""
     scratch = os.environ.get("BAKE_STEP_SCRATCH")
-    return {os.path.dirname(os.path.abspath(scratch)): STEP} if scratch else {}
+    if not scratch:
+        return {}
+    return {os.path.dirname(os.path.abspath(scratch)): STEP, os.path.dirname(os.path.realpath(scratch)): STEP}
 
 
 WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world")

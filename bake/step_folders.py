@@ -199,7 +199,7 @@ def _store_since(seq):
     held = store.Store(paths.bake_store(), create=False)
     try:
         reader = held.reader()
-        return reader.kinds_since(seq), reader.steps_since(seq - 1)
+        return reader.kinds_since(seq), reader.steps_since(seq)
     finally:
         held.close()
 
@@ -408,6 +408,31 @@ def _moved(before, now):
     return sorted(path for path in set(before) | set(now) if before.get(path) != now.get(path))
 
 
+def _covered_by_inputs(rel):
+    from bake import bake_inputs
+    for held in bake_inputs.INPUTS:
+        if held.endswith("/") and rel.startswith(held):
+            return True
+        if "*" in held and fnmatch.fnmatchcase(rel, held):
+            return True
+        if rel == held:
+            return True
+    return False
+
+
+def undeclared_data_reads(tag, record):
+    """The data/ files the step's record says it read that neither its `Code.data` nor (with `Code.sources`) the bake's INPUTS name."""
+    code = _code(tag)
+    found = []
+    for _kind, name, _seen in record.get("reads", ()):
+        if not isinstance(name, str) or not name.startswith("data/") or name in found:
+            continue
+        named = any(name == held or (held.endswith("/") and name.startswith(held)) for held in code.data)
+        if not named and not (code.sources and _covered_by_inputs(name)):
+            found.append(name)
+    return sorted(found)
+
+
 def _record_problems(tag, record):
     problems = []
     for _kind, name, _seen in record.get("reads", ()):
@@ -450,17 +475,22 @@ def check(work, tag, record=None):
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
-    written, transformers = _store_since(before["seq"])
+    written, _inferred = _store_since(before["seq"])
+    transformers = sorted((record or {}).get("transformers", ()))
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
         read_kinds |= set(record.get("kinds", {})) - set(written)
+    loose = undeclared_data_reads(tag, record) if record is not None else []
+    if loose:
+        say("step %s read data files its Code.data and sources do not name: %s" % (tag, " ".join(loose[:12])))
     if problems:
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "inputs": _inputs(work, tag),
-            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"], "out": _tree_sums(out)}
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
+            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
+            "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
@@ -470,7 +500,12 @@ def check(work, tag, record=None):
 def step_names(work):
     """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
     check) and the release folder of data/world."""
-    return {os.path.realpath(work): "work", WORLD: "data/world"}
+    names = {}
+    for path in (work, WORLD):
+        label = "work" if path == work else "data/world"
+        names[os.path.abspath(path)] = label
+        names[os.path.realpath(path)] = label
+    return names
 
 
 def _command_arguments(argv, work):
@@ -509,7 +544,10 @@ def _sources(tag, argv, work):
         sums = bake_inputs.input_sums(_command_arguments(argv, work))
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
-        sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
+        if os.path.isdir(path):
+            sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
+        else:
+            sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
@@ -574,23 +612,21 @@ def forget(work, start):
     if start not in steps:
         raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
     later = steps[steps.index(start):]
-    names, unfinished = set(), []
+    names = set()
     for tag in later:
         held = _done_record(work, tag)
         if held is not None:
             names.update(held["transformers"])
-        else:
-            try:
-                with open(os.path.join(folder(work, tag), BEFORE)) as handle:
-                    unfinished.append(json.load(handle)["seq"])
-            except (OSError, ValueError):
-                pass
-    if (names or unfinished) and os.path.isfile(paths.bake_store()):
+            continue
+        try:
+            with open(os.path.join(folder(work, tag), "tmp", RECORD)) as handle:
+                names.update(json.load(handle).get("transformers", ()))
+        except (OSError, ValueError):
+            pass
+    if names and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                if unfinished:
-                    names.update(tx.steps_since(min(unfinished) - 1))
                 tx.forget(sorted(names))
         finally:
             held.close()
