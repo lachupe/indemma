@@ -20,7 +20,13 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func cadence_checks() -> void:
-	check(StepSounds.contacts(-1.0, 0.2, 2) == 0, "a walk that starts has made no step yet")
+	check(StepSounds.contacts(-1.0, 0.0, 2) == 1, "a walk lands its first foot as it starts: the clip starts on a contact (FIX.1116)")
+	check(StepSounds.contacts(-1.0, 0.6, 2) == 2, "a walk first seen past its middle has landed both feet")
+	var leg: PackedFloat32Array = [-1.0, 0.0, 0.04, 0.08, 0.13, 0.17, 0.22, 0.26, -1.0]
+	var heard: int = 0
+	for at: int in range(1, leg.size()):
+		heard += StepSounds.contacts(leg[at - 1], leg[at], 2)
+	check(heard == 1, "a move of one room, shorter than half a stride, sounds one step (FIX.1116: it sounded none): %d" % heard)
 	check(StepSounds.contacts(0.2, 0.3, 2) == 0, "nothing between two foot contacts")
 	check(StepSounds.contacts(0.45, 0.55, 2) == 1, "one step as the cycle passes its middle")
 	check(StepSounds.contacts(0.95, 0.05, 2) == 1, "and one as it wraps")

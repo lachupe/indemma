@@ -31,9 +31,11 @@ var version: int = 0
 var misplaced: Array[Array] = []
 var misplaced_rooms: int = -1
 
-## What apply_spaces() starts from: nothing stacked or moved, the hand's positions given, a new version.
+var held: Dictionary[String, bool] = {}
+
 func reset(positions: Dictionary) -> void:
 	local.clear()
+	held.clear()
 	moved.clear()
 	stacked.clear()
 	stale.clear()

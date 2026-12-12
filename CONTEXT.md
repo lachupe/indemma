@@ -97,8 +97,7 @@ The system level: the rules every player has, always read under their own: the s
 
 **Include file**:
 A config file another one takes in with `#include NAME`, laid where the line stands so the lines after it win: `core`
-(the player's `config/core.txt`), the player's own `config/include/NAME.txt`, or a shipped one such as `keys-classic`
-(ADR 0304, 0305). Read only, but for core.
+(the player's `config/core.txt`) or the player's own `config/include/NAME.txt` (ADR 0304, 0305, 0338). Read only, but for core.
 _Avoid_: import (that is `#import`, which copies a file's lines into a profile once).
 
 **Close dialog**:

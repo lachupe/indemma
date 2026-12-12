@@ -2,8 +2,6 @@ class_name GroundFieldWindow
 extends RefCounted
 
 const RING: int = 3
-const CORNER: float = -7.5
-const UNIT: float = 1.0
 const REACH: float = 0.5
 
 var file: GroundFieldFile
@@ -23,7 +21,7 @@ static func open(folder: String, spec: Variant) -> GroundFieldWindow:
 	return window
 
 static func point_span(low: float, high: float, offset: float, reach: float) -> Vector2i:
-	return Vector2i(floori((low + offset - reach - CORNER) / UNIT), floori((high + offset + reach - CORNER) / UNIT) + 1)
+	return Vector2i(floori((low + offset - reach - GroundFieldFile.CORNER) / GroundFieldFile.UNIT), floori((high + offset + reach - GroundFieldFile.CORNER) / GroundFieldFile.UNIT) + 1)
 
 static func tile_span(low: float, high: float, offset: float, reach: float, side: int) -> Vector2i:
 	var points: Vector2i = point_span(low, high, offset, reach)
@@ -52,4 +50,4 @@ func near_tile(centre: Vector2, world_origin: Vector2) -> Vector2i:
 	return Vector2i(tile_span(centre.x, centre.x, offset.x, 0.0, file.side).x, tile_span(centre.y, centre.y, offset.y, 0.0, file.side).x)
 
 func bind(material: ShaderMaterial) -> void:
-	LandBind.field(material, tiles.texture, tiles.first, tiles.held, UNIT, Vector2(CORNER, CORNER))
+	LandBind.field(material, tiles.texture, tiles.first, tiles.held, GroundFieldFile.UNIT, Vector2(GroundFieldFile.CORNER, GroundFieldFile.CORNER))

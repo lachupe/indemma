@@ -186,7 +186,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if pool.is_empty():
 		return
 	var piece: String = pool[rng.randi() % pool.size()]
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
@@ -225,7 +225,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		return
 	for sign_value: float in [-1.0, 1.0]:
 		var stone_piece: String = stones[rng.randi() % stones.size()]
-		var stone_mesh: Mesh = NatureKit.mesh(stone_piece)
+		var stone_mesh: Mesh = NatureMeshes.mesh(stone_piece)
 		if stone_mesh == null:
 			continue
 		var stone_bounds: AABB = stone_mesh.get_aabb()
@@ -261,7 +261,7 @@ static func heap_stones(view: MapRoomView, leaf: MeshInstance3D, bounds: AABB, s
 	var wide: float = bounds.size.x * stretch.x
 	var deep: float = bounds.size.z * stretch.z
 	for index: int in range(HEAP_STONES):
-		var mesh: Mesh = NatureKit.mesh(stones[rng.randi() % stones.size()])
+		var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
 		if mesh == null:
 			continue
 		var own: AABB = mesh.get_aabb()
@@ -423,7 +423,7 @@ const STATUE_MODEL: String = "made_statue_figure"
 static func furniture_node(view: MapRoomView, piece: String, lie: int, size: Vector3) -> Node3D:
 	# A statue is the statue kind's own model, the hooded figure of no people in particular (data/props/rules.json): the
 	# user, 2026-10-10, "We generated enough statue to fix this silly prop". The built figure only without the model.
-	if piece == "statue" and NatureKit.mesh(STATUE_MODEL) != null:
+	if piece == "statue" and NatureMeshes.mesh(STATUE_MODEL) != null:
 		piece = STATUE_MODEL
 	# A shelf, a statue and a hearth are the room's own objects (RoomObjectView), fitted to the gap.
 	if piece in ["shelf", "statue", "hearth"]:
@@ -438,7 +438,7 @@ static func furniture_node(view: MapRoomView, piece: String, lie: int, size: Vec
 		var holder := Node3D.new()
 		holder.add_child(shelf)
 		return holder
-	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.available() else null
+	var mesh: Mesh = NatureMeshes.mesh(piece) if NatureKit.available() else null
 	var node := MeshInstance3D.new()
 	if mesh == null:
 		var shape := ShapeLibrary.make_box(size)
@@ -664,7 +664,7 @@ static func hang_rock_screen(view: MapRoomView, holder: Node3D, turn: Transform3
 		var tops: Array[Vector2] = []
 		for k: int in range(SCREEN_ROCKS):
 			var name: String = pool[rng.randi() % pool.size()]
-			var mesh: Mesh = NatureKit.mesh(name)
+			var mesh: Mesh = NatureMeshes.mesh(name)
 			if mesh == null:
 				continue
 			var box: AABB = mesh.get_aabb()

@@ -166,8 +166,8 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   A character with no file yet reads as a file holding `#include core` alone; with no character, `config/core.txt` is
   the root.
 - **An included file is laid where its `#include` stands**: the lines after it win over it, the lines before it lose
-  to it. `#include core` is `config/core.txt`; any other NAME is the player's `config/include/NAME.txt`, else the
-  file of that name shipped in `data/config/system/include/` (`keys-classic`: the user's powwow F keys, `keys-f3-target`). A file is
+  to it. `#include core` is `config/core.txt`; any other NAME is the player's `config/include/NAME.txt`; the game ships
+  no include files (ADR 0338). A file is
   read once, where first named; a cycle, a missing file or a bad line is a notice (Info tab), never a stop. `#include`
   alone lists the files read, lowest first, and `#help`'s Rules page ends with them.
 - **One file holds every kind of line** (`#alias`, `#bind`, `#list`, `#var`, `#button`, `#action`, `#gag`, `#include`),
@@ -441,13 +441,14 @@ a page with its own lines too shows the picture left and the lines right in the 
   `view.new_character`); a new profile is made without one, so a new character starts there; the views page writes it.
 
 `ProfileScreen` makes or edits a profile: its name, which is the character's name in MUME and the only one it has (fixed once made), sex, side, race and subrace
-(`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
+(`data/races.json`), class, the HUD portrait with the body drawn from it, and the Discovery section. The body stands on a 320x440 stage left of the fields
 (160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
-guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
-from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
+guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile
+imports its aliases and bindings from the built-in templates or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
 pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
-identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new
-profile copies; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
+identity and the body first, then Appearance (the HUD portrait: its arrows or a click choose it, and the body is the
+portrait's own, from `assets/ui/avatars/index.json`, the one owner of which bodies a race and sex may wear), then
+Discovery and what a new profile imports; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
 workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.deleted/`.
 
 ## Room card, thing card and examine dialog
@@ -542,8 +543,8 @@ the whole map; knowledge keeps growing either way.
 room a GMCP `Room.Info` named while connected; the explorer's own step by a known way is `offline`; relocations,
 searches and `_map goto` record nothing. A secret door is found when MUME shows it open in the body's room or the
 character walks through it. A door's word in a command (`$map.door.<dir>`, `$map.door`, the door row, the order row, Tab
-completion) follows the option "Door names in commands" (`door_names`): *Found doors (hints)* names a secret door once
-found, *Never: exit (no hints)* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
+completion) follows the option "Door commands use the door's name for" (`door_names`): *Doors I have found* names a secret door once
+found, *Never, always 'exit'* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
 
 The switch is the profile's `mode` ("explorer" for on), set in Settings › Discovery, the minimap's Map › Discovery
 mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),

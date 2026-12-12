@@ -1,18 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A rock side's rules (FEAT.91 packages 10 and 19; the user, 2026-10-23: "Rocks between rooms bigger and bulky"), read off
-# BarrierRocks.plan() for many seeds, no map:
-#   clusters   every cluster is 3 to 5 rocks (3 at the light detail) round a big one at least CLEAR_TALL (2.4) high;
-#   clear      along the side the rocks leave no gap over GAP_MOST (0.8); with an exit, its middle stays clear (EXIT_CLEAR either
-#              way) and is the one hole;
-#   no row     no rock stands on the cell line (every middle in past IN_LEAST), and the big rocks' depths wander (WANDER);
-#   slope      a boulder slope (the words' scree, 15161 south) is rows of rock rising in size toward the side, no gap either;
-#   meshes     VARIANTS different generated rocks, each a unit high standing on y 0, ROCK_TRIANGLES at most;
-#   groups     a hill or mountain room's groups of rock (TerrainDressing.group_spots(), package 19) spread apart, the first by a
-#              boulder slope's side where the room has one.
-#
-#   ./run.sh --headless --script tests/barrier_rocks_smoke.gd
 
 var failed: bool = false
 const EXIT_CLEAR: float = BarrierRocks.EXIT_KEEP
@@ -137,22 +125,20 @@ func run() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 91
 	for i: int in range(64):
-		positions.append(TerrainDressing.lean_point([], rng, 6.7))
-	var two: Array[Vector3] = TerrainDressing.group_spots(positions, 2)
+		positions.append(TerrainPlacing.lean_point([], rng, 6.7))
+	var two: Array[Vector3] = TerrainPlacing.group_spots(positions, 2)
 	check(two.size() == 2 and two[0].distance_to(two[1]) >= 6.0, "two groups %.1f apart" % (two[0].distance_to(two[1]) if two.size() == 2 else 0.0))
 	for side: int in range(4):
-		var by: Array[Vector3] = TerrainDressing.group_spots(positions, 1, [side] as Array[int])
-		check(by[0].dot(TerrainDressing.SIDE_NORMALS[side]) >= 4.0, "side %d: the group stands by its boulder slope (%s)" % [side, by[0]])
-	# The top of a single boulder and the room climbing up to it draw no rock of their words (TerrainDressing.words_rock_is_a_top(),
-	# MapProps.rock_item()): 101929 Top of a Huge Boulder, 101918 Sharply Rising Plain under it; a room beside neither does.
+		var by: Array[Vector3] = TerrainPlacing.group_spots(positions, 1, [side] as Array[int])
+		check(by[0].dot(TerrainPlacing.SIDE_NORMALS[side]) >= 4.0, "side %d: the group stands by its boulder slope (%s)" % [side, by[0]])
 	var map := MapCatalogue.new()
 	for room: Array in [["1", "Top of a Huge Boulder"], ["2", "Sharply Rising Plain"], ["3", "Rolling Plains"]]:
 		map.index_room({"room_id": room[0], "server_id": "100" + str(room[0]), "name": room[1], "map_position_enu": [int(room[0]), 0, 0],
 			"fields": {"terrain": ["FIELD"]}, "exits": {}})
 	map.rooms["2"]["exits"]["up"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
 	map.rooms["2"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["3"]}
-	check(TerrainDressing.words_rock_is_a_top(map, "1") and TerrainDressing.words_rock_is_a_top(map, "2")
-		and not TerrainDressing.words_rock_is_a_top(map, "3"), "the boulder's top and the room below it draw no rock of their words")
+	check(TerrainPlacing.words_rock_is_a_top(map, "1") and TerrainPlacing.words_rock_is_a_top(map, "2")
+		and not TerrainPlacing.words_rock_is_a_top(map, "3"), "the boulder's top and the room below it draw no rock of their words")
 	check(MapProps.rock_item({"prop": "boulder", "origin": "words"}) and MapProps.rock_item({"prop": "rock_small", "origin": "seeded"})
 		and not MapProps.rock_item({"prop": "campfire", "origin": "words"}), "a boulder prop and a rock accent are loose rock, a campfire not")
 	if not failed:

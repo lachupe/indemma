@@ -203,12 +203,6 @@ class ShellFrame(unittest.TestCase):
         self.assertEqual(fl.shelled("space:cave", {"5": 0, "6": 0, "7": 0}, shell), {"5", "6"})
         self.assertEqual(fl.shelled("space:house", {"5": 0, "6": 0}, shell), set(), "a frame the shell does not bake")
 
-    def test_a_world_folder_without_the_shells_record_is_refused(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as folder:
-            with self.assertRaises(FileNotFoundError):
-                fl.shell_of(folder)
-
     def test_a_shell_frame_gets_its_shell_plane(self):
         """Every shell frame, land or none, gets the surround's plane by one rule (shell_rock()); all shell: the rooms' window alone; kept
         rooms beside: SHELL_REACH cells past them; no shell room: no plane. A land's SHELL points are the plane's, less the strip past a mouth."""

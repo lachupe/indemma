@@ -97,7 +97,7 @@ func run() -> void:
 
 ## Each side of `view` not counted before: its rim's rock pieces by source, and the land across it.
 func census_view(map: MapCatalogue, view: MapRoomView) -> void:
-	var open: Array = TerrainDressing.open_sides_of(map, view.id)
+	var open: Array = TerrainPlacing.open_sides_of(map, view.id, DiscoveryPolicy.of(map))
 	var pieces: Array = rock_pieces(view)
 	for side: int in range(4):
 		var key: String = view.id + ":" + str(side)

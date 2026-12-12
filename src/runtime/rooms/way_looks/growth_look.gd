@@ -86,7 +86,7 @@ static func hang_screen_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 		var inward: float = -1.0 if i == 0 else 1.0
 		var heap := ArrayMesh.new()
 		for k: int in range(2):
-			var mesh: Mesh = NatureKit.hedge_mesh(str(pool[rng.randi() % pool.size()]))
+			var mesh: Mesh = NatureMeshes.hedge_mesh(str(pool[rng.randi() % pool.size()]))
 			var wide: float = reach * rng.randf_range(0.7, 0.85)
 			var tall_here: float = high * rng.randf_range(0.95, 1.12)
 			var at := Vector3(inward * reach * (0.3 if k == 0 else 0.72) + rng.randf_range(-0.1, 0.1), -0.15, rng.randf_range(-0.15, 0.15))
@@ -179,7 +179,7 @@ static func hang_branch_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 			WayLooks.append_mesh(heap, stake, Transform3D(Basis(Quaternion(Vector3.UP, lean)), foot + lean * stake.height * 0.5), bark)
 		# Leafy sprigs still on the cut wood, in the hedge's darker shades.
 		for k: int in range(2):
-			var sprig: Mesh = NatureKit.hedge_mesh(NatureKit.HEDGE_SCRUB[rng.randi() % NatureKit.HEDGE_SCRUB.size()])
+			var sprig: Mesh = NatureMeshes.hedge_mesh(NatureKit.HEDGE_SCRUB[rng.randi() % NatureKit.HEDGE_SCRUB.size()])
 			if sprig == null:
 				continue
 			var box: AABB = sprig.get_aabb()
@@ -214,7 +214,7 @@ static func hang_growth_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 	height = maxf(height, least)
 	for i: int in range(2):
 		var piece: String = pool[rng.randi() % pool.size()]
-		var mesh: Mesh = NatureKit.hedge_mesh(piece)
+		var mesh: Mesh = NatureMeshes.hedge_mesh(piece)
 		if mesh == null:
 			return
 		var bounds: AABB = mesh.get_aabb()

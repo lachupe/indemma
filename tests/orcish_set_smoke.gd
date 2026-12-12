@@ -36,6 +36,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_kits() -> void:
+	var hewn_wall: Mesh = CaveKit.mesh("wall", WallKits.base("orcish_hewn"), "orcish_hewn")
 	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
 	for kit: String in ["orcish", "orcish_hewn"]:
 		var family: String = WallKits.base(kit)
@@ -53,6 +54,8 @@ func check_kits() -> void:
 		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
 	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
 		"The hacked wall stands in for the cave kit's boulders")
+	check(CaveKit.kit_of(hewn_wall) == "orcish_hewn" and CaveKit.kit_of(CaveKit.mesh("wall", "natural", "orcish")) == "orcish",
+		"one file, two kits: each kit's piece is told as its own, whichever loaded first")
 	check(WallKitRule.kit_for("orcish", "", "natural", true) == "orcish" and WallKitRule.kit_for("orcish", "", "worked", true, "", "hewn_rock") == "orcish_hewn",
 		"and is worn by what orcs built: natural rock, and worked stone said to be hewn")
 	# The defiled dwarven hall.
@@ -66,7 +69,12 @@ func check_kits() -> void:
 	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
 		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
 	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
-	check(pillars.size() == 2 and pillars.has(CaveKit.mesh("pillar", "worked", "dwarven")), "and its pillars the dwarven one or the one wound with chain, by the room: %d" % pillars.size())
+	var pillar_files: Dictionary = {}
+	for n: int in range(300):
+		pillar_files[WallKits.variant("dwarven_defiled", "pillar", "room%d" % n)] = true
+	var told: bool = pillars.keys().all(func(found: Mesh) -> bool: return CaveKit.kit_of(found) == "dwarven_defiled" and CaveKit.piece_of(found) == "pillar")
+	check(pillars.size() == 2 and pillar_files.has("dwarven/pillar") and pillar_files.has("dwarven_defiled/pillar") and told,
+		"and its pillars the dwarven one or the one wound with chain, by the room: %d, %s" % [pillars.size(), pillar_files.keys()])
 	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
 	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
 	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
@@ -80,7 +88,7 @@ func box_of(holder: Node3D) -> AABB:
 	var first: bool = true
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var to_holder: Transform3D = NatureKit.relative_transform(drawn, holder)
+		var to_holder: Transform3D = NatureMeshes.relative_transform(drawn, holder)
 		box = to_holder * drawn.mesh.get_aabb() if first else box.merge(to_holder * drawn.mesh.get_aabb())
 		first = false
 	return box
@@ -118,7 +126,7 @@ func orcish_pieces(kind: String, fallback: Array) -> Array:
 
 func draws(holder: Node3D, piece: String) -> bool:
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
-		if (node as MeshInstance3D).mesh == NatureKit.mesh(piece):
+		if (node as MeshInstance3D).mesh == NatureMeshes.mesh(piece):
 			return true
 	return false
 
@@ -148,7 +156,7 @@ func check_props() -> void:
 		var drawn: bool = false
 		for piece: String in pieces:
 			drawn = drawn or draws(thing, piece)
-		check(drawn and NatureKit.mesh(pieces[0]) != null, "An orc hold's %s is %s" % [row[0], pieces[0]])
+		check(drawn and NatureMeshes.mesh(pieces[0]) != null, "An orc hold's %s is %s" % [row[0], pieces[0]])
 		check(maxf(size.x, size.z) <= float(row[2]) + 0.05 and size.y <= float(row[3]) + 0.05 and size.y > 0.3,
 			"%s at most %.1f across and %.1f high: %s" % [row[0], row[2], row[3], size])
 		check(thing.find_children("*", "RoomObjectView", true, false).is_empty(), "and no built shape beside it (%s)" % row[0])
@@ -197,12 +205,12 @@ func check_props() -> void:
 	var feet: float = INF
 	for node: Node in hanging.find_children("*", "MeshInstance3D", true, false):
 		var drawn := node as MeshInstance3D
-		if drawn.mesh == NatureKit.mesh("mapedit_hanged_corpse"):
-			feet = minf(feet, (NatureKit.relative_transform(drawn, hanging) * drawn.mesh.get_aabb()).position.y)
+		if drawn.mesh == NatureMeshes.mesh("mapedit_hanged_corpse"):
+			feet = minf(feet, (NatureMeshes.relative_transform(drawn, hanging) * drawn.mesh.get_aabb()).position.y)
 	check(feet > 0.196 * 4.6 + 0.03 and feet < 0.196 * 4.6 + 0.4 and absf(box_of(hanging).size.y - 4.6) < 0.05,
 		"The gallows' corpse hangs with its feet just clear of the platform (%.2f over %.2f)" % [feet, 0.196 * 4.6])
 	carrier_group.free()
-	check(NatureKit.mesh("night_crag_foot") != null and NatureKit.height_of("night_crag_foot") > 0.5, "The crag foot is installed (a tower's standing is to take it)")
+	check(NatureMeshes.mesh("night_crag_foot") != null and NatureKit.height_of("night_crag_foot") > 0.5, "The crag foot is installed (a tower's standing is to take it)")
 	var brazier: Node3D = stood("torch", "brazier")
 	check(draws(brazier, "night_brazier") or not brazier.find_children("*", "MeshInstance3D", true, false).is_empty(), "A brazier is the large ground brazier or a hanging basket")
 	brazier.get_parent().free()

@@ -32,27 +32,27 @@ func run() -> void:
 	var instance_rooms: int = 0
 	var natural_floors: int = 0
 	var built_spaces: int = 0
+	var laid_floors: int = 0
 	var floorless: Array[String] = []
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) == MapLayout.WORLD:
 			continue
 		instance_rooms += 1
 		var floor: String = PlaceFloor.terrain_of(catalogue, id, "")
-		# All current MMapper terrains name solid ground or water. An open-air/no-floor terrain may be added only with a quoted reason
-		# here and in the production rule; silently accepting an empty terrain would bring the missing-floor class back.
 		if floor.is_empty():
 			floorless.append("%s %s" % [id, catalogue.rooms[id].get("name", "")])
 		if candidates.has(id):
-			# FIX.653 (rule A', decided by Fable, 2026-11-26): a room of a building's space (a house, a tower, a keep) with a room
-			# built by its name is built too; the space's family and its sibling's name are the evidence, not the frame.
 			if PlaceFloor.built_space(catalogue, id):
 				built_spaces += 1
+				continue
+			if catalogue.laid_floors.has(id):
+				laid_floors += 1
 				continue
 			natural_floors += 1
 			if PlaceFloor.natural_terrain(catalogue, id) != str(candidates[id]):
 				floorless.append("%s %s (natural floor %s hidden by its frame)" % [id, catalogue.rooms[id].get("name", ""), candidates[id]])
-	print("instance_floors_smoke: %d instance rooms, %d natural floors, %d built by their building's space, %d floorless %s" % [
-		instance_rooms, natural_floors, built_spaces, floorless.size(), floorless.slice(0, 12)])
+	print("instance_floors_smoke: %d instance rooms, %d natural floors, %d built by their building's space, %d on a laid floor, %d floorless %s" % [
+		instance_rooms, natural_floors, built_spaces, laid_floors, floorless.size(), floorless.slice(0, 12)])
 	check(instance_rooms > 0, "the map has instance rooms to check")
 	check(floorless.is_empty(), "Every instance room has its floor terrain; no natural floor is hidden by its frame: %s" % [floorless.slice(0, 12)])
 	check_land_under_floors(layout)

@@ -1,10 +1,7 @@
 extends RefCounted
 
-## Delivered portraits only. Profile identity and portrait artwork remain separate choices.
 const INDEX := "res://assets/ui/avatars/index.json"
 const CLASS_ALIASES := {"healer": "cleric", "ranger": "scout"}
-## Whether the creation form sorts and filters bodies and portraits by the chosen class. Off for now (the user,
-## 2026-10-25: "hide class based filtering for now"); the class itself is still chosen and kept.
 const CLASS_FILTERS := false
 var entries: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -33,8 +30,6 @@ func _init(path: String = INDEX) -> void:
 func entry(id: String) -> Dictionary:
 	return _by_id.get(id, {})
 
-## The portrait drawn from the same individual as a player body (its `body`, FEAT.110), or "". Where two share a body
-## (the Beorning bear, one for both sexes), the one that fits `profile` first.
 func for_body(path: String, profile: Dictionary = {}) -> String:
 	var found: String = ""
 	for item: Dictionary in entries:
@@ -45,6 +40,37 @@ func for_body(path: String, profile: Dictionary = {}) -> String:
 		if found.is_empty():
 			found = str(item.get("id", ""))
 	return found
+
+func bodies(profile: Dictionary = {}) -> PackedStringArray:
+	var found := PackedStringArray()
+	var asked: Dictionary = profile.duplicate()
+	if not CLASS_FILTERS:
+		asked.erase("class")
+	for item: Dictionary in choices(asked) if not profile.is_empty() else entries:
+		var path: String = str(item.get("body", ""))
+		if not path.is_empty() and not path in found and ResourceLoader.exists(path):
+			found.append(path)
+	return found
+
+func body_for(profile: Dictionary) -> String:
+	var chosen: Dictionary = entry(str(profile.get("avatar_id", "")))
+	if not chosen.is_empty() and compatible(chosen, profile) and ResourceLoader.exists(str(chosen.get("body", ""))):
+		return str(chosen["body"])
+	var offered: PackedStringArray = bodies(profile)
+	var model: String = str(profile.get("model", ""))
+	if model in offered:
+		return model
+	return offered[0] if not offered.is_empty() else ""
+
+func avatar_for(profile: Dictionary) -> String:
+	var chosen: Dictionary = entry(str(profile.get("avatar_id", "")))
+	if not chosen.is_empty() and compatible(chosen, profile):
+		return str(chosen["id"])
+	return for_body(body_for(profile), profile)
+
+func stand_in_body() -> String:
+	var all: PackedStringArray = bodies()
+	return all[0] if not all.is_empty() else ""
 
 func compatible(item: Dictionary, profile: Dictionary) -> bool:
 	var race: String = str(profile.get("race", ""))
@@ -89,11 +115,8 @@ func texture(id: String) -> Texture2D:
 		return null
 	var path: String = "res://" + str(item["image"])
 	var result: Texture2D
-	# Imported resources also work in exported PCKs. Raw images support an unimported worktree.
 	if ResourceLoader.exists(path):
 		result = load(path) as Texture2D
-	# A picture whose import is stale (the .import file changed by a merge, the cache not remade) exists but does not
-	# load: the raw file stands in, as for an unimported worktree, instead of falling back to the silhouette.
 	if result == null:
 		var image := Image.load_from_file(path)
 		if image != null and not image.is_empty():

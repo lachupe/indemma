@@ -44,7 +44,7 @@ func check_variant(variant: String) -> void:
 	var inner: float = width / 2.0 - RoomOccupants.WALL_MARGIN
 	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := child as MeshInstance3D
-		var box: AABB = NatureKit.relative_transform(piece, deck) * piece.get_aabb()
+		var box: AABB = NatureMeshes.relative_transform(piece, deck) * piece.get_aabb()
 		if absf(box.end.y) < 0.08 and (box.size.x > 4.0 or box.size.z > width * 0.5):
 			walk = box if walk.size == Vector3.ZERO else walk.merge(box)
 		var near_middle: float = 0.0 if box.position.x < 0.0 and box.end.x > 0.0 else minf(absf(box.position.x), absf(box.end.x))
@@ -74,7 +74,7 @@ func check_turn(look: String, turn: int) -> void:
 	var boxes: Array[AABB] = []
 	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := child as MeshInstance3D
-		boxes.append(NatureKit.relative_transform(piece, deck) * piece.get_aabb())
+		boxes.append(NatureMeshes.relative_transform(piece, deck) * piece.get_aabb())
 	var name: String = "%s L turning %+d" % [look if not look.is_empty() else "plank", turn]
 	var half: float = float(deck.get_meta(ObjectBridges.WIDTH_META, 0.0)) / 2.0
 	var missing: Array[String] = []

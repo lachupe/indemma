@@ -2,7 +2,6 @@ class_name BakedFixture
 extends RefCounted
 
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
-const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.tools import room_facts_fixture; sys.exit(room_facts_fixture.main(sys.argv[2:]))"
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.layout import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
@@ -50,7 +49,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 		return "the made-up map's edge table cannot be read: " + folder
 	var rules: bool = WayRules.rules_on()
 	var ways_laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, true, layers, edge_table)
-	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, ways_laid.overlay, edge_table, folder)
+	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, _ways_map(ways_laid.catalogue, _edge_doc(ways_laid.catalogue, ways_laid.overlay)), folder)
 	WayRules.use_rules(rules)
 	WorldPack.forget()
 	return wrote_ways
@@ -300,7 +299,9 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if not refused.is_empty():
 		return refused
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
-	var edge_folder: String = _edge_folder(_edge_map(catalogue, bake_overlay))
+	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
+	var edge_folder: String = _edge_folder(JSON.stringify(doc))
+	var ways_map: String = _ways_map(catalogue, doc)
 	var table: Variant = _json(edge_folder.path_join(BakedEdges.NAME))
 	var edge_file: WorldRows = WorldRows.open(WorldPack.twin_of(edge_folder.path_join(BakedEdges.NAME)))
 	if not table is Dictionary or edge_file == null:
@@ -309,7 +310,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	BakedEdges.install(catalogue, edge_file)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update((code_key() + "\n" + ways_key() + "\n" + edge_folder.get_file()).to_utf8_buffer())
+	hashing.update((code_key() + "\n" + ways_key() + "\n" + edge_folder.get_file() + "\n" + ways_map).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("ways-" + hashing.finish().hex_encode())
 	var path: String = folder.path_join(WayRecords.NAME)
 	if not FileAccess.file_exists(WorldPack.twin_of(path)):
@@ -317,7 +318,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		DirAccess.make_dir_recursive_absolute(making)
 		for name: String in DirAccess.get_files_at(edge_folder):
 			DirAccess.copy_absolute(edge_folder.path_join(name), making.path_join(name))
-		var wrote: String = _write_ways(catalogue, bake_overlay, table as Dictionary, making)
+		var wrote: String = _write_ways(catalogue, ways_map, making)
 		if not wrote.is_empty():
 			return wrote
 		_settle(making, folder)
@@ -330,17 +331,39 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	return ""
 
 
-static func _write_ways(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, folder: String) -> String:
-	var rules: bool = WayRules.rules_on()
-	WayRules.use_rules(true)
-	var doc: Dictionary = BAKE_WAYS.file_of(catalogue, overlay, table, {})
-	WayRules.use_rules(rules)
-	var path: String = folder.path_join(WayRecords.NAME)
-	if not BAKE_WAYS.write_gzip(path, doc):
-		return "the made-up map's ways cannot be written: " + path
-	_python(ROOMS_STEP, ["--ways=" + ProjectSettings.globalize_path(folder)])
+static func _write_ways(catalogue: MapCatalogue, ways_map: String, folder: String) -> String:
+	var emit: String = folder.path_join("ways-%d.emit" % OS.get_process_id())
+	var why: String = LayoutEmit.write(catalogue, emit)
+	if not why.is_empty():
+		return why
+	var input: String = folder.path_join("ways_map-%d.json" % OS.get_process_id())
+	var file := FileAccess.open(input, FileAccess.WRITE)
+	file.store_string(ways_map)
+	file.close()
+	var arguments: Array[String] = ["--in=" + ProjectSettings.globalize_path(input), "--emit=" + ProjectSettings.globalize_path(emit),
+		"--ways=" + ProjectSettings.globalize_path(folder)]
+	if catalogue.layout.ground != null and catalogue.layout.ground.has_fine():
+		arguments.append("--land=" + ProjectSettings.globalize_path(BakeFolder.folder()))
+	_python(ROOMS_STEP, arguments)
+	DirAccess.remove_absolute(input)
+	DirAccess.remove_absolute(emit)
 	WorldPack.forget()
 	return ""
+
+
+static func _ways_map(catalogue: MapCatalogue, edges: Dictionary) -> String:
+	var doc: Dictionary = edges.duplicate()
+	var ground: GroundHeight = catalogue.layout.ground
+	if ground != null and ground.land.source == GroundHeight.Source.SAMPLER:
+		var box: Array[int] = land_box(catalogue.layout)
+		var rows: Array = []
+		for y: int in range(box[3], box[2] - 1, -1):
+			var row: Array = []
+			for x: int in range(box[0], box[1] + 1):
+				row.append(float(ground.land.sampler.call(x, y)))
+			rows.append(row)
+		doc["land"] = {"box": box, "rows": rows}
+	return JSON.stringify(doc)
 
 
 static func _edge_folder(given: String) -> String:
@@ -373,12 +396,16 @@ static func _edges_refused(catalogue: MapCatalogue) -> String:
 
 
 static func _edge_map(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
+	return JSON.stringify(_edge_doc(catalogue, overlay))
+
+
+static func _edge_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
 	var held: GroundHeight = catalogue.layout.ground
 	var emit: Dictionary = LAYOUT_ROOMS.emit_of(catalogue, bake_overlay)
 	catalogue.layout.ground = held
-	return JSON.stringify(_map_of(catalogue, bake_overlay).merged({"layout": emit["rooms"], "spaces": emit["spaces"],
-		"paths_drawn": emit["paths_drawn"], "has_elevation": emit["has_elevation"]}))
+	return _map_of(catalogue, bake_overlay).merged({"layout": emit["rooms"], "spaces": emit["spaces"],
+		"paths_drawn": emit["paths_drawn"], "has_elevation": emit["has_elevation"]})
 
 
 static func _write_edges(given: String, folder: String) -> void:

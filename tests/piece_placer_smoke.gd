@@ -1,25 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The one placer's rank-and-class path (FEAT.306 step B; PiecePlacer): rules any numbers in data/render/distance_dial.json satisfy.
-# - Ranks are stable for a seed: extra_ranks() with the same darts gives the same ranks, place() the same poses.
-# - The far count is never below the near one: the pieces showing at a dial value t (their rank's start at most t) never fall as t
-#   rises, for a room's extra ranks (extra_ranks(), its own pieces always there) and for place()'s ranks alike; the extra ranks'
-#   starts rise with their slot and lie between the dial's starts; a class whose count_far is 1 gets none.
-# - class_of(): ground pieces off, a feature's piece PIECE (never multiplied), a counted kind or a counted pose COUNTED, trees TREE, a
-#   small rock STONE and a big one ROCK; tree_custom() is off where the dial is.
-# - Counted (FEAT.319): a counted piece's count is the same at every dial value in every tier (no extra ranks; place()'s counted
-#   amount all near ranks); its drawn size is 1 near and never under its floor (size_far), which holds more than any multiplying
-#   class's; the cover's counted pieces are the same class with the same numbers. A crown hung from a counted trunk is drawn with
-#   that trunk as one piece: at every t its middle stands where the trunk's base, scaled by the trunk's size, puts it.
-# - Landmark (FEAT.328): a room's one striking thing among its props (PiecePlacer.landmark_of()) is one at every dial value in every
-#   tier (never multiplied, no extra ranks), the tallest of the kinds the dial names that the words give as one; its drawn size
-#   (DistanceDial.landmark_at()) is 1 near, never under its floor (size_far) and, past its ramp, never under its pixels on screen
-#   (at most `most` times its size); drawn at it (DialRanks.size_landmark()) its meshes' lod_bias covers the scale, and it is
-#   drawn as far as its room (PropDetail.keep()).
-# That no other source names a standing piece's class or rank: tests/test_dial_class_forbid.py.
-#
-#   ./run.sh --headless --script tests/piece_placer_smoke.gd
 
 func run() -> void:
 	var dial: Dictionary = DistanceDial.numbers()
@@ -122,7 +103,7 @@ func check_place(dial: Dictionary) -> void:
 
 func check_classes(dial: Dictionary) -> void:
 	var one := Transform3D.IDENTITY
-	for ground: String in TerrainDressing.GROUND_PIECES:
+	for ground: String in TerrainPlacing.GROUND_PIECES:
 		check_eq(PiecePlacer.class_of(dial, ground, one, false), DistanceDial.OFF, "a ground piece (%s) is off the dial" % ground)
 	for counted: Variant in dial.get("counted_kinds", []):
 		check_eq(PiecePlacer.class_of(dial, str(counted), one, false), DistanceDial.COUNTED, "a counted kind (%s) is counted" % counted)
@@ -197,9 +178,9 @@ func check_landmark(dial: Dictionary) -> void:
 	var stood: Array = [[prop_of(2.0), {"prop": "standing_stone", "amount": "one"}], [statue, {"prop": "statue@north"}],
 		[prop_of(3.0), {"prop": "boulder", "amount": "few"}], [prop_of(4.0), {"prop": "cairn", "amount_copy": 1}],
 		[prop_of(5.0), {"prop": "barrel"}], [prop_of(6.0), {"prop": "cairn", "origin": "seeded"}], [prop_of(7.0), {"prop": "well", "n": 2}]]
-	check(PiecePlacer.landmark_of(rule, stood) == statue, "the landmark is the tallest of the landmark kinds given as one")
-	check(PiecePlacer.landmark_of(rule, stood.slice(2)) == null, "no landmark where the words give none as one")
-	check(PiecePlacer.landmark_of(DistanceDial.with("on", false), stood) == null, "no landmark with the dial off")
+	check(DialRanks.landmark_of(rule, stood) == statue, "the landmark is the tallest of the landmark kinds given as one")
+	check(DialRanks.landmark_of(rule, stood.slice(2)) == null, "no landmark where the words give none as one")
+	check(DialRanks.landmark_of(DistanceDial.with("on", false), stood) == null, "no landmark with the dial off")
 	var floor_: float = DistanceDial.size_far(dial, DistanceDial.LANDMARK)
 	var numbers: Dictionary = DistanceDial.class_numbers(dial, DistanceDial.LANDMARK)
 	var pixels: float = float(numbers.get("pixels", 0.0))

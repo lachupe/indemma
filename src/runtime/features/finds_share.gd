@@ -321,7 +321,7 @@ func leave(dropped: PackedStringArray, refused: Dictionary[String, String]) -> v
 		_leaving[path] = true
 		_leaving[path.get_basename() + PICTURE_SUFFIX] = true
 	if not (dropped.is_empty() and refused.is_empty()):
-		IoQueue.in_order(FindsShare.clear_out.bind(dropped, refused, root.path_join("rejected")))
+		IoQueue.in_order(FindsShare.clear_out.bind(dropped, refused, root.path_join("rejected")), root)
 
 static func clear_out(dropped: PackedStringArray, refused: Dictionary[String, String], rejected_folder: String) -> void:
 	for path: String in dropped:

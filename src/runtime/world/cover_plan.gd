@@ -238,10 +238,6 @@ static func cell_middle(src: Source, c: Vector2i) -> Vector2:
 static func kind_of(byte: int) -> int:
 	return byte & CoverCodecs.KIND_MASK
 
-static func is_crop(tx: PackedByteArray) -> bool:
-	var variant: int = (tx[3] >> CoverCodecs.VARIANT_SHIFT) & CoverCodecs.VARIANT_MASK
-	return CoverCodecs.is_crop(kind_of(tx[0])) and variant != CoverCodecs.VARIANT_WILD
-
 static func row_step(tx: PackedByteArray) -> int:
 	return ((tx[0] >> CoverCodecs.ROW_SHIFT) << 3) | (tx[1] >> CoverCodecs.ROW_SHIFT)
 
@@ -374,7 +370,7 @@ static func plan_cell(src: Source, c: Vector2i, detail: Dictionary, dial: Dictio
 	plan_road_stones(src, c, share, dial, clear, out)
 	if kind_of(tx[0]) == 0 and kind_of(src.region(c)[0]) == 0:
 		return out
-	if is_crop(tx):
+	if SideFalloff.crop_cell(tx):
 		plan_field(src, c, tx, share, dial, clear, out)
 	plan_accents(src, c, share, dial, clear, out)
 	plan_tufts(src, c, share, dial, clear, out, Ground.new(src))

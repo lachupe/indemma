@@ -164,7 +164,7 @@ static func mark_scree(view: MapRoomView, batches: Dictionary, rng: RandomNumber
 			rng.randf_range(0.1, 0.16), rng.randf_range(-0.7, 0.7), rng.randf_range(-0.4, 0.4)])
 	for spec: Array in stones:
 		var piece: String = spec[0]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		var yaw: float = CaveKit.facing(normal) + rng.randf_range(-0.5, 0.5)
 		var shade: int = rng.randi() % view.SHADES.size()
 		if mesh == null:
@@ -203,7 +203,7 @@ static func mark_scrub(view: MapRoomView, batches: Dictionary, rng: RandomNumber
 	var tuft_size: float = rng.randf_range(0.2, 0.28)
 	var tuft_along: float = rng.randf_range(-0.6, 0.6)
 	var tuft_yaw: float = rng.randf_range(0.0, TAU)
-	var mesh: Mesh = NatureKit.hedge_mesh(piece)
+	var mesh: Mesh = NatureMeshes.hedge_mesh(piece)
 	if mesh == null:
 		return last
 	var bounds: AABB = mesh.get_aabb()
@@ -217,7 +217,7 @@ static func mark_scrub(view: MapRoomView, batches: Dictionary, rng: RandomNumber
 		return piece
 	at.y = RoomGroundFrame.base_ground(view, at, up, size.x * 0.5, half_across, tangent, normal) - size.y * 0.25
 	add_mark(batches, piece, mesh, RoomHedges.hedge_material(view, mesh, shade), Transform3D(basis, at))
-	var grass: Mesh = NatureKit.mesh(tuft_piece)
+	var grass: Mesh = NatureMeshes.mesh(tuft_piece)
 	if tuft and grass != null:
 		var tuft_scale: float = tuft_size / NatureKit.height_of(tuft_piece)
 		var reach: float = NatureKit.width_of(tuft_piece) * tuft_scale * 0.5

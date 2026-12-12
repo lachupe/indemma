@@ -65,7 +65,7 @@ func room_reads_the_field() -> void:
 	check(float(most[0]) > 0.9 and int(most[1]) == CoverCodecs.EDGE_ROAD, "the room meets its soft side's road in the field: %s" % [most])
 	check(float(room.edge_at(Vector3(-0.45 * CoverPlan.SIZE, 0.0, -0.45 * CoverPlan.SIZE))[0]) == 0.0, "no pull in the room's far corner")
 	var row: Vector2 = room.absolute(room.middle)
-	var first := Vector2i(floori((row.x - GroundFieldWindow.CORNER) / GroundFieldWindow.UNIT), floori((row.y - GroundFieldWindow.CORNER) / GroundFieldWindow.UNIT))
+	var first := Vector2i(floori((row.x - GroundFieldFile.CORNER) / GroundFieldFile.UNIT), floori((row.y - GroundFieldFile.CORNER) / GroundFieldFile.UNIT))
 	var pulled: int = 0
 	for step: int in range(int(CoverPlan.SIZE) + 1):
 		var at: Vector2i = first + Vector2i(step, 0)
@@ -73,7 +73,7 @@ func room_reads_the_field() -> void:
 		if bytes.size() != CoverCodecs.FIELD_ALL_PICTURES * 4:
 			check(false, "the field holds the room's points (%s)" % [at])
 			return
-		var p := Vector2(GroundFieldWindow.CORNER, GroundFieldWindow.CORNER) + Vector2(at) * GroundFieldWindow.UNIT
+		var p := Vector2(GroundFieldFile.CORNER, GroundFieldFile.CORNER) + Vector2(at) * GroundFieldFile.UNIT
 		check(is_equal_approx(float(field.pull_at(p)[0]), bytes[CoverCodecs.FIELD_PULL_AT] / 255.0), "on a field point the pull is the point's own")
 		pulled += 1 if bytes[CoverCodecs.FIELD_PULL_AT] > 0 else 0
 	check(pulled > 0, "the points toward the soft side hold a pull")

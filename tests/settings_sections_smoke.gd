@@ -55,7 +55,6 @@ func run() -> void:
 	check(same(kept.get("a_newer_builds_key"), [1, 2]), "a key no section names survives a save")
 	check(not kept.has("first_person") and not kept.has("quick_actions"), "the old keys a section read once are dropped")
 
-	# A file from before the sections loads unchanged. The collector restores only in a game that keeps state.
 	var old: Dictionary = JsonFile.read(OLD_FILE)
 	check(old.size() > 25, "the old file reads")
 	app.persist_settings = true
@@ -63,20 +62,18 @@ func run() -> void:
 	app.persist_settings = false
 	var again: Dictionary = store.saved(Settings.USER, old)
 	for key: String in old:
-		if key in ["first_person", "quick_actions", "collect"]:
+		if key in ["first_person", "quick_actions", "collect", "third_mouse_look"]:
 			continue
 		var was: Variant = old[key]
-		# FEAT.485: log_view's `timestamps` is read once as `always_times`, its new name.
 		if key == "log_view" and was is Dictionary and (was as Dictionary).has("timestamps"):
 			was = (was as Dictionary).duplicate()
 			was["always_times"] = was["timestamps"]
 			was.erase("timestamps")
-		# FEAT.493: a palette's former name ("charcoal") is read as its new one.
 		if key == "palette" and was is Dictionary and UiTheme.FORMER_NAMES.has(StringName(str((was as Dictionary).get("preset", "")))):
 			was = (was as Dictionary).duplicate()
 			was["preset"] = str(UiTheme.FORMER_NAMES[StringName(str(was["preset"]))])
 		check(again.has(key) and same(again[key], was), "the old file's %s comes back unchanged: %s, was %s" % [key, again.get(key), was])
-	check(not again.has("first_person") and not again.has("quick_actions"), "its old keys are dropped")
+	check(not again.has("first_person") and not again.has("quick_actions") and not again.has("third_mouse_look"), "its old keys are dropped")
 	check(str((again["collect"] as Dictionary).get("mode", "")) == Collector.CAREFUL, "its collect: true reads as Careful (FEAT.462)")
 	check(app.start_view_mode == CameraController.FIRST_PERSON, "the view it names is the one the start shows")
 

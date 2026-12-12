@@ -598,7 +598,7 @@ static func build_face_rocks(view: MapRoomView, holder: Node3D, side: int, plane
 			var here: float = along
 			along += rng.randf_range(1.6, 3.0)
 			var map_along: float = here * run * (1.0 if side % 2 == 1 else -1.0)
-			var mesh: Mesh = NatureKit.mesh(piece)
+			var mesh: Mesh = NatureMeshes.mesh(piece)
 			if mesh == null:
 				continue
 			var column: int = clampi(roundi(here + 8.0), 0, lows.size() - 1)

@@ -48,10 +48,26 @@ func run() -> void:
 	check_standing(views)
 	check_dressing(views)
 	check_forests(views)
+	check_low_on_ways()
 	for view: MapRoomView in views.values():
 		view.free()
 	print("Active area smoke: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func check_low_on_ways() -> void:
+	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]
+	var open := ActiveArea.outdoor(Vector3.ZERO, doors)
+	var kept: int = 0
+	var spots: int = 0
+	for k: int in range(200):
+		var at := Vector3(ActiveArea.RADIUS + 0.5 + (8.0 - ActiveArea.RADIUS - 0.5) * k / 200.0, 0.0, 0.3)
+		check(open.on_way(at) and not open.allows(at, 0.0, ActiveArea.LOW + 0.1), "nothing taller than LOW stands on a way at %s" % at)
+		spots += 1
+		kept += 1 if open.allows(at, 0.0, ActiveArea.LOW) else 0
+	check(kept > 0 and kept < spots, "low grass stands thinned on an open room's way: %d of %d" % [kept, spots])
+	check(open.allows(doors[0], 0.0, ActiveArea.LOW) == ActiveArea.low_kept(doors[0]), "an open room's exit is no door: low grass may stand there")
+	var walled := ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors)
+	check(walled.at_door(doors[0]) and not walled.allows(doors[0], 0.0, 0.05), "nothing at all stands at a walled room's door")
 
 func check_shape(views: Dictionary[String, MapRoomView]) -> void:
 	for id: String in views:
@@ -118,16 +134,16 @@ func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
 				var pose: Transform3D = poses[i]
 				var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y if NatureKit.has(kind) else INF
 				var rank: String = "own" if i < base else "extra"
-				check(not area.on_way(pose.origin),
-					"%s: a %s %s %.2f tall stands on a way at %s" % [id, rank, kind, tall, pose.origin])
-				var on: bool = area.on_area(pose.origin)
+				check(not area.at_door(pose.origin),
+					"%s: a %s %s %.2f tall stands at a door at %s" % [id, rank, kind, tall, pose.origin])
+				var on: bool = area.on_area(pose.origin) or area.on_way(pose.origin)
 				if tall <= ActiveArea.LOW + 0.001:
 					if on: low_on += 1
 					else: low_beside += 1
 					continue
 				check(not on,
-					"%s: a %s %s %.2f tall stands on the active area at %s" % [id, rank, kind, tall, pose.origin])
-	check(low_on <= low_beside, "low pieces on the area are thinned: %d there, %d beside" % [low_on, low_beside])
+					"%s: a %s %s %.2f tall stands on the active area or a way at %s" % [id, rank, kind, tall, pose.origin])
+	check(low_on <= low_beside, "low pieces on the area and its ways are thinned: %d there, %d beside" % [low_on, low_beside])
 
 func check_forests(views: Dictionary[String, MapRoomView]) -> void:
 	var data: Dictionary = ForestStand.numbers()

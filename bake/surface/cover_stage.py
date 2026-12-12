@@ -61,7 +61,7 @@ from bake.surface import cover_field
 from bake.surface import desolation
 from bake.surface import road_surfaces
 from bake.shared.common import log
-from bake.water.falls import is_fall
+from bake.room_rules.room_facts.death_kind import is_fall
 from bake.shared.grid import FINE
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
