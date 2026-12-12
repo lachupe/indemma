@@ -52,6 +52,7 @@ const HIDDEN_MESHES: Dictionary = {"Medieval_Woman": ["Sword"]}
 ## kind (Spider_Walk, Rat_Idle); bind_clips() also offers each such clip without its prefix.
 const POSE_CLIPS: Array[Array] = [
 	["idle", "idle", "idle_a", "idle_b", "stand", "standing", "flying_idle"],
+	["idle_torch", "idle_torch"],
 	["walk", "walk", "walking", "walk_a", "run", "running", "fast_flying"],
 	# An ordinary step from room to room. Four legs gallop.
 	["jog", "jog_fwd", "gallop", "run", "running", "fast_flying", "walk", "walking"],
@@ -1120,7 +1121,18 @@ func attach_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 		return actions.acting.is_empty() and target() == "idle" and not moving())
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
+		if kind == "light":
+			replay_pose()
 	return prop
+
+func holds_torch_up() -> bool:
+	return _worn.any(func(on: Dictionary) -> bool:
+		var params: Dictionary = TypedRead.dict(on, "params")
+		return str(on.get("kind", "")) == "light" and str(params.get("style", "torch")) == "torch" and str(params.get("at", "hand")) != "belt")
+
+func replay_pose() -> void:
+	if actions.acting.is_empty() and not moving():
+		actions.resume(0.0)
 
 ## Puts the light the character carries in its hand or on its belt (`look` from CarriedLight.of(): kind and params), in
 ## place of the one it carried, or none for {}. Kept through rebody() as any prop.
@@ -1138,6 +1150,8 @@ func set_carried_light(look: Dictionary) -> void:
 		old.queue_free()
 	if not look.is_empty():
 		attach_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
+	if look.is_empty() or str(look.get("kind", "")) != "light":
+		replay_pose()
 
 # -- Weapons ---------------------------------------------------------------------------
 #

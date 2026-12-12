@@ -478,6 +478,8 @@ func play(pose: String, blend: float = EntityView.BLEND_SECONDS) -> void:
 	elif pose == "idle" and view.engaged and not view.weapons.guard().is_empty():
 		# The guard follows the weapon in hand (weapons: see guard()).
 		pose = view.weapons.guard()
+	elif pose == "idle" and view.holds_torch_up() and view.clips.has("idle_torch"):
+		pose = "idle_torch"
 	# In deep water the figure treads water where it would stand, and swims where it would walk.
 	var swimming: bool = view.swims() and (gait or pose in ["idle", "cast"] or pose.begins_with("combat"))
 	if swimming:
