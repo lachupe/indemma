@@ -353,7 +353,18 @@ def data_fingerprint(*recordings):
     for rec in (process(),) + recordings:
         if rec is not None:
             merged.merge(rec.reads)
-    return fingerprint(merged.reads, leave=[paths.scratch(create=False)])
+    return fingerprint(merged.reads, names=step_names(), leave=[paths.scratch(create=False)])
+
+
+STEP = "step"
+
+
+def step_names():
+    """{a bake step's folder: STEP} while the process runs as a step (BAKE_STEP_SCRATCH, its tmp/), else {}: a kept fingerprint names the
+    step's in/ and out/ as STEP/in and STEP/out, and a later step that reads it back checks them in its own folder, never in the step's
+    that made it."""
+    scratch = os.environ.get("BAKE_STEP_SCRATCH")
+    return {os.path.dirname(os.path.abspath(scratch)): STEP} if scratch else {}
 
 
 def stop(rec):
@@ -470,7 +481,7 @@ def fingerprint(reads, names=None, leave=()):
 
 def unchanged(fingerprint_, paths=None):
     """Whether every read of a fingerprint sees what it saw; `paths` ({name: path}) resolves the reads fingerprint() named."""
-    paths = paths or {}
+    paths = dict({name: path for path, name in step_names().items()}, **(paths or {}))
     for kind, name, seen in fingerprint_:
         path = _path_of(name, paths)
         if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:
