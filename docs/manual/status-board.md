@@ -13,6 +13,7 @@ messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptan
 
     tools/status.py board              the whole board
     tools/status.py lost               the lost items alone, 30 rows each
+    tools/status.py priorities [--apply]   the priorities the user set on the page that the records here lack; --apply writes them
 
 The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
 
@@ -93,6 +94,20 @@ sent reads **you**.
 | Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
 | Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, and the session cards with their backlogs |
 
+Priority: every ticket row (session backlogs, the tickets of a track or topic, Acceptance, the ticket rows of waits on
+you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
+the ticket's owner (the coordinator when it has none), which the owner reads with `tools/status.py answers`; the asked
+priority is marked *pending* at once. The record stays the only source: a session runs `tools/status.py priorities
+--apply` on a branch, which writes each pending request through `tools/task_index.py set ID --priority=PN`, commits the
+records and hands the branch over as records only (`land.sh --no-tests`). The mark stays while the record on main still
+says what it said at the click and goes once the landing moved it (to the asked priority or, by a later call, another);
+a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
+and each session's backlog sort by it.
+
+Quick message: each session card has a one-line box; Enter or Send posts a plain message (not a question) to that
+session through the same path as the form below, and "sent" shows beside it. No answer is needed; the session reads it
+at its next turn, when its hooks run `tools/status.py beat`, which prints its unread messages.
+
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
 topic and about, and the text. Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
@@ -101,8 +116,11 @@ with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answer
 addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
 yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
 
-When served it refreshes every 15 seconds, but not while you type in a field or look at an enlarged picture. **Pause**
-stops it, **Resume** restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
+When served it refreshes every 15 seconds without reloading: it fetches the page and swaps only the sections that
+changed, and keeps what you opened (every expandable part has an id made from what it shows), the tab, the scroll, the
+focus and what you typed. While text is selected, a field has focus or holds text, or a picture is enlarged, it waits and
+refreshes right after. What you opened also survives **Refresh now** and a reload. **Pause** stops it, **Resume**
+restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
 live; tickets, branches and the other machines are reused for up to a minute.
 
 The server listens on 127.0.0.1:8583 by default. It takes a post only with the token of the page it served, a Host that
@@ -188,6 +206,7 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `message` | `say`, `ask`, `answer`, `reply`, and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
 | `ack` | `tools/status.py ack ID...`, the page's "Mark read" | the messages its session (or the user) has read |
 | `answered`, `delegated`, `talk`, `verdict` | the page's Acceptance tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
+| `priority` | the page's P0-P3 control, on the user's click | the ticket, the asked priority, the record's priority at the click (`from`), the owner it is addressed to |
 | `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 

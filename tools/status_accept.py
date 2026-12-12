@@ -80,13 +80,15 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
     for record in sorted(found["questions"], key=order):
         asked = accept.questions_of(texts.get(record.get("path", ""), ""))
         if asked.get("items"):
-            questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": asked["intro"],
+            questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
+                              "owner": owner_of_record(record), "intro": asked["intro"],
                               "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                               "items": [{"id": f"{record['id']}?{n}", "text": q, "recommended": recommended(q)}
                                         for n, q in enumerate(asked["items"], 1)]})
     for record in sorted(found["to decide"], key=order):
         said = str(record.get("stage_note") or record["title"])
-        questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": "",
+        questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
+                          "owner": owner_of_record(record), "intro": "",
                           "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                           "items": [{"id": record["id"], "text": said, "recommended": recommended(said)}]})
     return {"tickets": tickets, "questions": questions}
@@ -238,8 +240,12 @@ def caption(label: str) -> str:
     return f'<figcaption class="dim">{e(label)}</figcaption>'
 
 
-def ticket_card(one: dict, marks: dict, live: bool) -> str:
-    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> <b>{e(one["priority"])}</b> {e(one["title"])} '
+def plain_priority(one: dict) -> str:
+    return f'<b>{e(one.get("priority", ""))}</b>'
+
+
+def ticket_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
            f'<span class="dim">· owner {e(one["owner"])}</span>']
     out += [f'<div class="dim">{e(one["request"])}</div>'] if one["request"] else []
     out += [f'<div class="dim">hand-over: {e(one["handoff"])}</div>'] if one["handoff"] else []
@@ -254,8 +260,8 @@ def ticket_card(one: dict, marks: dict, live: bool) -> str:
     return "".join(out) + "</div>"
 
 
-def question_card(one: dict, marks: dict, live: bool) -> str:
-    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {e(one["title"])} '
+def question_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
            f'<span class="dim">· owner {e(one["owner"])}</span>']
     out += [" " + goto(one.get("rooms", [])), thumbs(one["id"], one.get("pictures", []))]
     out += [f'<div class="dim">{e(one["intro"])}</div>'] if one["intro"] else []
@@ -281,21 +287,21 @@ def pending(accepted: dict, events: list[dict]) -> dict:
             "answered": [q for q in accepted["questions"] if q not in questions]}
 
 
-def view(accepted: dict, events: list[dict], live: bool) -> str:
+def view(accepted: dict, events: list[dict], live: bool, priority=plain_priority) -> str:
     left = pending(accepted, events)
     marks = left["marks"]
-    out = [f'<details open><summary><b>To look at and accept: {len(left["tickets"])}</b></summary>']
-    out += [ticket_card(t, marks, live) for t in left["tickets"]] or ['<div class="dim">nothing left to look at</div>']
+    out = [f'<details open id="accept-look"><summary><b>To look at and accept: {len(left["tickets"])}</b></summary>']
+    out += [ticket_card(t, marks, live, priority) for t in left["tickets"]] or ['<div class="dim">nothing left to look at</div>']
     out.append("</details>")
-    out.append(f'<details open><summary><b>Questions and decisions: {len(left["questions"])}</b></summary>')
-    out += [question_card(q, marks, live) for q in left["questions"]] or ['<div class="dim">no open question</div>']
+    out.append(f'<details open id="accept-questions"><summary><b>Questions and decisions: {len(left["questions"])}</b></summary>')
+    out += [question_card(q, marks, live, priority) for q in left["questions"]] or ['<div class="dim">no open question</div>']
     out.append("</details>")
     done = left["decided"] + left["answered"]
     if done:
-        out.append(f'<details><summary><b>You decided: {len(done)}</b> <span class="dim">· they close at the next '
+        out.append(f'<details id="accept-decided"><summary><b>You decided: {len(done)}</b> <span class="dim">· they close at the next '
                    'landing</span></summary>')
-        out += [ticket_card(t, marks, live) for t in left["decided"]]
-        out += [question_card(q, marks, live) for q in left["answered"]]
+        out += [ticket_card(t, marks, live, priority) for t in left["decided"]]
+        out += [question_card(q, marks, live, priority) for q in left["answered"]]
         out.append("</details>")
     if not live:
         out.append('<p class="dim">The buttons work on the served page: tools/status.py open.</p>')
@@ -352,7 +358,7 @@ document.addEventListener("click", async (ev) => {
       ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) })
     .finally(() => { button.disabled = false; });
   reply.textContent = await sent.text();
-  if (sent.ok) { if (field) field.value = ""; again(false); }
+  if (sent.ok) { if (field) field.value = ""; again(); }
 });
 document.addEventListener("keydown", (ev) => { if (box.hidden) return;
   if (ev.key === "ArrowRight") show(at + 1); else if (ev.key === "ArrowLeft") show(at - 1); else if (ev.key === "Escape") box.hidden = true; });

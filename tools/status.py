@@ -12,6 +12,10 @@
     tools/status.py answers           what the user answered, left to you or judged on the status page, that this
                                       session has not acknowledged
     tools/status.py lost [--no-fetch] the lost items alone
+    tools/status.py priorities [--apply]
+                                      the priorities the user set on the page that the records here do not carry yet;
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
+                                      the records and hand them over as records only)
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -393,6 +397,31 @@ def answers(target: Path) -> int:
     return 0
 
 
+def priorities(named: dict) -> int:
+    import status_priority
+    import task_index
+
+    store.sync()
+    found = status_priority.to_apply(store.read_events(store.store_root()), task_index.load())
+    if not found:
+        print("status: every priority the user set on the page is in the records here")
+        return 0
+    print(f"status: {len(found)} priority(ies) the user set on the page, not in the records here")
+    for one in found:
+        print(f"  {one['ticket']} {one['from']} -> {one['priority']} ({one['id']})")
+    if not named.get("apply"):
+        print("status: `tools/status.py priorities --apply` writes them into the records")
+        return 0
+    sys.stdout.flush()
+    for one in found:
+        done = subprocess.run([sys.executable, str(ROOT / "tools/task_index.py"), "set", one["ticket"], f"--priority={one['priority']}"])
+        if done.returncode:
+            return done.returncode
+    status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
+    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
+    return 0
+
+
 def reachable(bind: str, port: int) -> bool:
     with socket.socket() as probe:
         probe.settimeout(1)
@@ -538,6 +567,7 @@ def page(named: dict) -> int:
     import status_accept
     import status_board
     import status_page
+    import status_priority
     from bake.shared import paths
 
     rows = int(named.get("rows", 12))
@@ -561,7 +591,8 @@ def page(named: dict) -> int:
     cache = storage / "status-pictures"
     pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
-    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send)
+    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+                                prioritize=status_priority.request)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
@@ -602,6 +633,8 @@ def main(argv: list[str]) -> int:
         return answers(store.store_root())
     if command == "open":
         return open_page(named)
+    if command == "priorities":
+        return priorities(named)
     if command == "ack":
         return ack(named, rest)
     if command == "beat":
