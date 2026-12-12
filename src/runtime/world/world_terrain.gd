@@ -172,7 +172,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	LandBind.owned(materials, false)
 	textures.mask_texture = null
 	textures.room_fields = null
-	textures.detail_texture = null
+	land_window.forget_detail()
 	textures.sight_texture = null
 	LandBind.sight(materials, false, Vector4i.ZERO)
 	FrameBudget.begin(&"terrain.paint")
@@ -280,6 +280,7 @@ func build_rings() -> void:
 		rings.append(ring)
 		materials.append(material)
 		vertices += mesh.surface_get_array_len(0)
+	land_window.bind_to(materials)
 	stats["rings_ms"] = Time.get_ticks_msec() - started
 	stats["vertices"] = vertices
 	Prof.end("terrain.build_rings")
@@ -482,13 +483,12 @@ func follow_point(at: Vector2) -> void:
 		materials[index].set_shader_parameter("ring_centre", centre + world)
 		previous = Vector4(square.position.x + world.x, square.position.y + world.y, square.end.x + world.x, square.end.y + world.y)
 
-const MOST_CUTS: int = 16
 const HOLE_ROUND: float = 0.6
 var _cuts: Dictionary = {}
+var land_window := LandWindow.new()
 var _cuts_version: int = 0
 var _cuts_pushed: Array = []
 var _holes_key: Array = []
-var _cuts_over: int = 0
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
@@ -518,44 +518,20 @@ func global_of(plan: Rect2) -> Rect2:
 	var a := Vector2((plan.position.x - origin.x) * Grid.SIZE + global_position.x, (origin.y - plan.end.y) * Grid.SIZE + global_position.z)
 	return Rect2(a, plan.size * Grid.SIZE)
 
-func cuts_for_shader() -> Array:
+func cuts_for_shader() -> LandCutGrid:
 	var all: Array = []
-	var focus := Vector2(focus_xz.x + global_position.x, focus_xz.y + global_position.z)
 	for by: StringName in _cuts:
 		var rounded: bool = bool(_cuts[by][1])
 		for plan: Rect2 in _cuts[by][0]:
-			var world: Rect2 = global_of(plan)
-			all.append([world.get_center().distance_squared_to(focus), world, HOLE_ROUND if rounded else 0.0])
-	all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
-	var rects := PackedVector4Array()
-	var rounds := PackedFloat32Array()
-	rects.resize(MOST_CUTS)
-	rounds.resize(MOST_CUTS)
-	for at: int in range(mini(all.size(), MOST_CUTS)):
-		var world: Rect2 = all[at][1]
-		rects[at] = Vector4(world.position.x, world.position.y, world.end.x, world.end.y)
-		rounds[at] = float(all[at][2])
-	var over: int = maxi(all.size() - MOST_CUTS, 0)
-	if over != _cuts_over:
-		_cuts_over = over
-		if over > 0:
-			push_warning("WorldTerrain: %d land cuts, the shader holds %d: the %d farthest (nearest dropped %.0f m from the focus) drawn uncut"
-				% [all.size(), MOST_CUTS, over, sqrt(float(all[MOST_CUTS][0]))])
-	return [rects, rounds, mini(all.size(), MOST_CUTS)]
-
-func cuts_dropped() -> int:
-	return _cuts_over
+			all.append([global_of(plan), HOLE_ROUND if rounded else 0.0])
+	return LandCutGrid.of(all)
 
 func push_cuts() -> void:
-	var seen: Array = [_cuts_version, global_position, origin, focus_xz.snapped(Vector2(64.0, 64.0))]
+	var seen: Array = [_cuts_version, global_position, origin]
 	if seen == _cuts_pushed:
 		return
 	_cuts_pushed = seen
-	var shaded: Array = cuts_for_shader()
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("land_cuts", shaded[0])
-		each.set_shader_parameter("land_cut_round", shaded[1])
-		each.set_shader_parameter("land_cut_count", shaded[2])
+	land_window.set_cuts(cuts_for_shader())
 
 func follow_way_holes() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null

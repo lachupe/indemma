@@ -26,7 +26,6 @@ var _detail_image: Image
 
 const DETAIL_CELLS: int = 96
 var room_fields: Texture2DArray
-var detail_texture: ImageTexture
 var detail_bytes := PackedByteArray()
 var _detail_corner := Vector2i.ZERO
 var _detail_key: String = ""
@@ -276,11 +275,6 @@ func update_detail() -> void:
 		terrain.count("images_made")
 		_detail_image = Image.new()
 	_detail_image.set_data(side, side, false, Image.FORMAT_R8, bytes)
-	if detail_texture == null:
-		terrain.count("textures_made")
-		detail_texture = ImageTexture.create_from_image(_detail_image)
-		LandBind.detail_mask(terrain.materials, detail_texture)
-	else:
-		detail_texture.update(_detail_image)
+	terrain.land_window.set_detail(_detail_image)
 	var offset := Vector2i((west - terrain.surface.west) * MASK_TEXELS, (terrain.surface.north - north) * MASK_TEXELS)
 	LandBind.detail_box(terrain.materials, Vector4i(offset.x, offset.y, side, side))

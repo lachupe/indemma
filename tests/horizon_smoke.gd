@@ -84,8 +84,8 @@ func check_land_draws_rooms(catalogue: MapCatalogue) -> void:
 	var surface: Object = app.world_surface
 	var grounds: Image = terrain.textures.room_image(GroundTextures.GROUNDS)
 	var roads: Image = terrain.textures.room_image(GroundTextures.ROADS)
-	check(grounds != null and roads != null and terrain.textures.detail_texture != null, "FIX.22: the land has the rooms' grounds, roads and the detail mask")
-	if grounds == null or roads == null or terrain.textures.detail_texture == null:
+	check(grounds != null and roads != null and terrain.land_window.detail != null, "FIX.22: the land has the rooms' grounds, roads and the detail mask")
+	if grounds == null or roads == null or terrain.land_window.detail == null:
 		return
 	var record: Dictionary = horizon.kept_level(0)
 	var far: String = ""
