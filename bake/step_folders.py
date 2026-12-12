@@ -704,9 +704,8 @@ def release_command(tag, work, map_path=None):
 
 def _begin(work, map_path=None):
     os.makedirs(work, exist_ok=True)
-    if not os.path.isfile(os.path.join(work, ".store", "begin.json")):
-        from bake import bake_store_driver
-        bake_store_driver.begin(map_path or paths.map_path(), work, work)
+    from bake import bake_store_driver
+    bake_store_driver.begin(map_path or paths.map_path(), work, work)
 
 
 def _out_size(work, tag):

@@ -170,7 +170,7 @@ bake_command() {
 }
 
 if (( run )); then
-  [[ -f "$work/.store/begin.json" ]] || python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
+  python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
 fi
 echo "release bake of $target from $map$( (( run )) || echo ' (a dry run: --run runs it)'), in $work"
 if (( found )); then
@@ -179,7 +179,7 @@ if (( found )); then
 else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
-  case "$tag" in 2|2p|3l|3r) words+=(--no-ingest) ;; esac
+  case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)"

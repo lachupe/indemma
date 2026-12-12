@@ -343,6 +343,23 @@ class ToolsPassTheRequiredFlags(unittest.TestCase):
                     self.assertIn(flag, line, "%s: recipe.py command without %s" % (rel, flag))
 
 
+class Ingest(unittest.TestCase):
+    def test_every_store_transformer_step_leaves_the_ingest_to_the_run(self):
+        commands = dry_run()
+        for tag in ("2", "2p", "3l", "3", "3r"):
+            self.assertIn("--no-ingest", commands[tag][0], tag)
+
+    def test_the_ingest_runs_at_every_start_of_a_try(self):
+        with tempfile.TemporaryDirectory() as work:
+            with mock.patch("bake.bake_store_driver.begin") as begin:
+                step_folders._begin(work, "/nowhere/map")
+                os.makedirs(os.path.join(work, ".store"), exist_ok=True)
+                with open(os.path.join(work, ".store", "begin.json"), "w") as handle:
+                    handle.write("{}")
+                step_folders._begin(work, "/nowhere/map")
+            self.assertEqual(begin.call_count, 2)
+
+
 class Glob(unittest.TestCase):
     def test_a_read_glob_matches_the_producers_declared_writes(self):
         steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}
