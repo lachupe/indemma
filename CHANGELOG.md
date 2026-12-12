@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — Sessions hand ticket changes over at once and list a track's tickets in its goals row, so the status board shows them
+
 ## 2026-12-12 — On the status page, what you accept or answer leaves the open list at once and waits in a folded 'You decided' list until it closes
 
 ## 2026-12-12 — The status page shows a one-click #goto chip and the pictures for each ticket, tags sessions and senders laptop or arch, and hides sessions silent for over 36 hours
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — A ticket asks for city and special-place ambience in the sound system.
 
 ## 2026-12-08 — The 0.2.0 release has its What's new text for players.
-
-## 2026-12-08 — Each release can now carry a plain-words "What's new" that the launcher shows while it updates (FEAT.558)
