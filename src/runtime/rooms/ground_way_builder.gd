@@ -823,7 +823,7 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 		"%s|%s" % [view.id, direction])
 
 static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3Array, piece: String, hand: bool) -> Node3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null or points.size() < 2:
 		return null
 	var first: Vector3 = points[0]

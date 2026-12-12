@@ -1,11 +1,12 @@
 ---
 id: "FIX.841"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UI Fixes session (the test machine)"
+owner: "unassigned"
+proven: "470966baa114 2026-12-11 redhorn_pass_smoke,test_story_steps_held.py,test_water_falls.py"
 ---
 
 # FIX.841 — The story breaks walked steps and stated drops on the Redhorn road (redhorn_pass_smoke red)

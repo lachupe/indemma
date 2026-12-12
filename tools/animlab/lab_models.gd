@@ -9,7 +9,7 @@ extends RefCounted
 
 const ROOTS: PackedStringArray = ["res://assets/creatures"]
 const PACKS: String = "res://data/animation_packs.json"
-const RACES: String = "res://data/races.json"
+const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const NOTABLES: String = "res://data/mobs/notables.json"
 const MOBS: String = "res://data/mobs/mobs.json"
 ## The profile names of the finger bones (the second and later bones of SkeletonProfileHumanoid's hands).
@@ -157,16 +157,9 @@ static func game_uses(uses: Dictionary[String, Array], heights: Dictionary[Strin
 			var entry: Dictionary = table[key]
 			for path: Variant in entry.get("models", []):
 				note(uses, heights, str(path), "named " + key, float(entry.get("height", 0.0)))
-	var races: Variant = JsonFile.read(RACES)
-	if races is Dictionary:
-		for race: Variant in (races as Dictionary).get("races", []):
-			if not race is Dictionary:
-				continue
-			for field: String in ["bodies", "female_bodies"]:
-				for path: Variant in (race as Dictionary).get(field, []):
-					note(uses, heights, str(path), "player " + str((race as Dictionary).get("id", "")),
-						float((race as Dictionary).get("height", 0.0)))
-	# The mob database pins some mobs to a model by path.
+	var race_table := ProfileRaces.new()
+	for item: Dictionary in AvatarCatalogue.new().entries:
+		note(uses, heights, str(item.get("body", "")), "player " + str(item.get("race", "")), race_table.height(str(item.get("race", ""))))
 	var mobs: String = FileAccess.get_file_as_string(MOBS)
 	var pattern := RegEx.create_from_string("res://assets/creatures[^\"]+\\.(glb|gltf|fbx)")
 	for found: RegExMatch in pattern.search_all(mobs):

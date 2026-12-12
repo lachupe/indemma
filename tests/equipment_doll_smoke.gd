@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 
 const View = preload("res://src/runtime/hud/inventory_window.gd")
 const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
-const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
+const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
 ## Answers the window as the inventory feature would, drives, and records the commands.
 class Recorder extends RefCounted:
@@ -264,10 +264,9 @@ func run() -> void:
 		and not other.hand("left")._can_drop_data(Vector2.ZERO, claymore), "a view-only doll takes no drag and no drop")
 	other.queue_free()
 
-	# -- The figure: the player's own body, every race at one height --
-	var races := ProfileRacesScript.new()
-	var tall: PackedStringArray = races.bodies("troll")
-	var short: PackedStringArray = races.bodies("hobbit")
+	var avatars := AvatarCatalogueScript.new()
+	var tall: PackedStringArray = avatars.bodies({"race": "troll", "sex": "male"})
+	var short: PackedStringArray = avatars.bodies({"race": "hobbit", "sex": "male"})
 	if tall.is_empty() or short.is_empty():
 		print("equipment_doll_smoke: no troll or hobbit body installed; the figure's height is not checked")
 	else:

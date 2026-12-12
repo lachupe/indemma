@@ -133,3 +133,16 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1301.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `building:hut-small-stone-worn`
+- Classification: NEW
+- Place: map room 12861 Overgrown Track (Eregion moor by the Sirannon), the small stone dwelling 12853 to its south; sibling MAPEDIT.944
+- Culture: Men of the hills (Dunlending-like, poor; not elven, not Dunedain)
+- Tone: muted, worn, poor, lived-in but neglected
+- Existing models checked: assets.py find (stone cottage, small house, hovel), houses-1123 pack, building:village-small-stone-riverside (a hamlet of five), houses_ruined_stone_cottage (roofless); FIX.797 lists this ticket as a model request where no installed piece fits; not checked in keep/
+- Verdict: Nothing installed is a small whole stone hut. New row written; placement stays in FIX.797 (house record, chooser).
+- Importance: P2
+
+Waits on model: building:hut-small-stone-worn

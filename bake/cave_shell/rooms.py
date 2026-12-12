@@ -118,11 +118,11 @@ def _rows_at(source):
 
 
 def records_source(edges_path, ways=None):
-    """Where a frame's way records come from: `ways` (given, world dir), the records the stages before the shell leave in the world dir
+    """Where a frame's way records come from: `ways` (the ways' store path), the records the stages before the shell leave in the world dir
     (bake/ways/way_records.py shell_input(), the shell's step); else the file beside the edge table `edges_path` (a finished folder's, for
     the tools that read one)."""
     if ways is not None:
-        return (ways[0] or None, os.path.abspath(ways[1]))
+        return (os.path.abspath(ways[0]) if ways[0] else None,)
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 
@@ -251,6 +251,7 @@ class Place:
     outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
+    floor_models: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -600,10 +601,10 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
             room.owner = "built"
     hold_with_the_hall(rooms, {k for k, r in rooms.items() if r.shell and k not in finish and r.kit.startswith("orcish")})
-    from bake.water import falls
+    from bake.room_rules.room_facts.death_kind import is_fall
     for k, room in rooms.items():    # a fall's bottom room is undrawn (the user, 2026-11-25): no hollow; rock, or the open shaft where the place shows it (voids)
         said = names.get(k) or {}
-        if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
+        if "DEATHTRAP" in str(said.get("loadflags", "")) and is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
 
@@ -713,6 +714,22 @@ def place_voids(frame, rooms, names):
     return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
 
 
+def floor_models(rooms, names):
+    from bake.inputs import hand_layers
+    from bake.sockets import socket_bed
+    id_of = {"mume:%s" % row["server"]: k for k, row in names.items() if row.get("server")}
+    out = []
+    for row in socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), names):
+        k = next(iter(row["rooms"]), None)
+        if not row.get("drawn") or k not in rooms or not rooms[k].shell:
+            continue
+        grown = float(row["scale"])
+        _half, (hx, hy) = socket_bed.bed_half((float(row["size"][0]) * grown, float(row["size"][1]) * grown), row["turn"])
+        x, y = rooms[k].centre[0] + float(row["at"][0]), rooms[k].centre[1] + float(row["at"][1])
+        out.append((k, (x - hx, y - hy, x + hx, y + hy)))
+    return out
+
+
 def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
@@ -776,6 +793,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
     spot_ways(place, records, hidden, index)
+    place.floor_models = floor_models(rooms, names)
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

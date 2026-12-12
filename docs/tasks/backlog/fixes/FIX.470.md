@@ -1,7 +1,7 @@
 ---
 id: "FIX.470"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,11 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 
 - the stage note was: landed on main: d1bf00c6b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
 - its live check is still to do: landed on main: d1bf00c6b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Landed d1bf00c6b (2026-11-12): account_screen read-only window; only a live check of the HUD link status is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed d1bf00c6b (2026-11-12); account_screen read-only window; only live check left.

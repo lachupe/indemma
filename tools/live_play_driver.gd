@@ -220,8 +220,8 @@ func profile_create(spec: String) -> void:
 		else:
 			note("pick %s=%s -> %s" % [k, v, str(sc.pick(k, v))])
 	await process_frame
-	if body_steps != 0:
-		sc.step_body(body_steps)
+	for step: int in absi(body_steps):
+		sc.avatar_picker.browse(signi(body_steps))
 	sc.validate()
 	note("create: body=%s problem='%s' button_disabled=%s" % [sc.chosen_body(), sc.problem.text, str(sc.create_button.disabled)])
 	sc.create_profile()

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1061"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake/edges"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: window at the hand front's along.
 Validation: test_edges_sides.py passes; quick_gate on the branch.
 Next action: land, bake, look at 5706 west from 5705.
 Blockers / unverified: the land at the side line in the mouth is assumed at the pocket's threshold (FIX.555's pocket at the hand along).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (40b442b0fe 2026-12-10 Temple doors: a shut lid covers the whole drawn opening; a hand-placed); not re-verified by picture.

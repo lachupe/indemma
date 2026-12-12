@@ -1,7 +1,7 @@
 ---
 id: "FIX.1023"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -77,3 +77,7 @@ Implemented: bank_profile's grid branch on room_on_grid(); terrain_smoke back in
 Validation: terrain_smoke -- --map on the shipped bake: ok, 438 checks (bank slope and shade green)
 Next action: land; look at 8556 from the bank in the game
 Blockers / unverified: the look at the named rooms
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (ada391a4e6 2026-12-10 A river's bank reads the slope and shade of a grid floor across its si); not re-verified by picture.

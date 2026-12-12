@@ -1,7 +1,7 @@
 ---
 id: "FIX.608"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,7 @@ Implemented: see Goal and scope.
 Validation: see Validation.
 Next action: coordinator lands fix/reds-a
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: src/runtime/bodies/body_saddle.gd trunk_bones() landed; stage user, shots verified 2026-11-25.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.480"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -60,3 +60,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Floor suppression removed (69e34abec lineage, landed via 28d666587/3c017da02); 12815 now has a floor but acceptance 2026-11-27 and verification 2026-11-27 say it reads as a brick/plank stone building interior, not a cavern; the stream west/south is not cavernous. Owner: caves (cave shell). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: floor suppression removed (28d666587/3c017da02); 12815 has floor; 11-27 verification: reads as building interior

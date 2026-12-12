@@ -1,7 +1,7 @@
 ---
 id: "FIX.972"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ selector; the readings' light and materials layers remade for bake/sky.py's read
 Validation: the branch gate (184 s); package nb1207e's preflight and bake on 9c186b2af7
 Next action: verify on the next package: a changed data file a stage reads wakes that stage
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 9c186b2af7: 567bf0d1f0, a6f900bb11, 33b1996a4b; needs-verification only.

@@ -277,7 +277,6 @@ func toggle_discovery() -> void:
 	ports.map.terrain.defer_base()
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
-	ports.ui.update_status()
 
 ## Whether MUME last said the door this way out of a room is open: known only for the body's room.
 func discovery_door_open(id: String, direction: String) -> bool:
@@ -348,7 +347,6 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	elif not changed.is_empty():
 		ports.ui.hud.minimap.reveal(changed)
 	if ports.body_view.current.is_empty() or ports.map.window().catalogue == null:
-		ports.ui.update_status()
 		return
 	if full:
 		settle_discovery_view()
@@ -379,7 +377,6 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().rebuild_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	ports.ui.update_room_details()
-	ports.ui.update_status()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are
 ## discovered: a neighbour whose copy of the wall they share is the one shown (the lower id's,

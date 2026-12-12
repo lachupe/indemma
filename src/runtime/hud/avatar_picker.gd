@@ -26,10 +26,6 @@ func _init() -> void:
 	_filter.item_selected.connect(func(_index: int) -> void: _fill())
 	_filter.visible = Catalogue.CLASS_FILTERS
 	header.add_child(_filter)
-	var clear := Button.new()
-	clear.text = "Use silhouette"
-	clear.pressed.connect(func() -> void: choose(""))
-	header.add_child(clear)
 	add_child(header)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -48,13 +44,13 @@ func _init() -> void:
 	add_child(_browser)
 	_browser.hide()
 
-func configure(profile: Dictionary, keep: String = "") -> void:
+func configure(profile: Dictionary, keep: String = "", body_of: String = "") -> void:
 	_profile = profile.duplicate(true)
 	if not Catalogue.CLASS_FILTERS:
 		_profile.erase("class")
 	selected_id = keep
 	var kept: Dictionary = catalogue.entry(keep)
-	if not keep.is_empty() and (kept.is_empty() or not catalogue.compatible(kept, profile)):
+	if kept.is_empty() or not catalogue.compatible(kept, profile):
 		selected_id = ""
 	_classes = [""]
 	_filter.clear()
@@ -66,6 +62,26 @@ func configure(profile: Dictionary, keep: String = "") -> void:
 			_filter.add_item(klass.replace("-", " ").capitalize())
 	_filter.select(0)
 	_fill()
+	if selected_id.is_empty() and not _buttons.is_empty():
+		var index: int = 0
+		for at: int in _buttons.size():
+			if not body_of.is_empty() and str(catalogue.entry(str(_buttons[at].get_meta("avatar_id"))).get("body", "")) == body_of:
+				index = at
+				break
+		selected_id = str(_buttons[index].get_meta("avatar_id"))
+		show_selected()
+
+func card_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for button: Button in _buttons:
+		ids.append(str(button.get_meta("avatar_id")))
+	return ids
+
+func shown_id() -> String:
+	return str(_buttons[_position].get_meta("avatar_id")) if not _buttons.is_empty() else ""
+
+func body() -> String:
+	return str(catalogue.entry(shown_id()).get("body", ""))
 
 func choose(id: String) -> void:
 	selected_id = id
@@ -119,8 +135,10 @@ func show_selected() -> void:
 	update_browser()
 
 func browse(step: int) -> void:
-	_position += step
-	update_browser()
+	if _buttons.is_empty():
+		return
+	_position = clampi(_position + step, 0, _buttons.size() - 1)
+	choose(shown_id())
 
 func update_browser() -> void:
 	_browser.visible = not _buttons.is_empty()

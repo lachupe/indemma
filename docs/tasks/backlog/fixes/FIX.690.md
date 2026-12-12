@@ -1,7 +1,7 @@
 ---
 id: "FIX.690"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "rooms/doors"
 renamed_from: []
@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tests/doors_smoke.gd reworked (876741b0b1, 7896a22ce6), now tier fast; not rerun

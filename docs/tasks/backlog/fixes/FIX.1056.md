@@ -1,7 +1,7 @@
 ---
 id: "FIX.1056"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Implemented: GroundTable.of takes the layout
 Validation: red: <storage>/tmp/hunt/br1/ground_jobs_stress_smoke.log
 Next action: lands with the bug-fix batch.
 Blockers / unverified: none (roads draw: 3437 rows)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a9205338bb 2026-12-10 ground_jobs_stress_smoke opens the baked map as the game does); not re-verified by picture.

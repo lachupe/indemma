@@ -1,7 +1,7 @@
 ---
 id: "FIX.1072"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -67,3 +67,7 @@ Blockers / unverified: under_bridge_smoke's "parapet left open by the landing" c
 was not green on the records-less copy; it needs the package bake. Seen, not fixed (ticket candidate): room_ceiling.gd reads
 WayShape.top_of() of any exit:up, arrows included (7 up arrow ends with no reach on main's bake), and WayShape.hatch() reads reach for
 any up end.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a216bab898 2026-12-11 FIX.1072: handoff (cause ad9f0d80e3, fix, tests, gate)); not re-verified by picture.

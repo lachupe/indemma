@@ -47,7 +47,6 @@ GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/layout_rooms/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
                   "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
                   "bake/shared/fineio.py"),
@@ -260,7 +259,6 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
-    "shell_rooms.json": ("bake", False),         # the rooms and frames the cave shell bakes (bake/cave_shell/shell_members.py, release step 6c): the frames' land reads them (bake/side_pieces/frame_land.py)
     "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/inputs/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
@@ -288,7 +286,6 @@ OUTPUTS = {
     "room_tiles.bin": ("world", True),
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
-    "way_walls.json": ("bake", False),
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_pieces/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader

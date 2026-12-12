@@ -1,7 +1,7 @@
 ---
 id: "FIX.365"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -66,3 +66,7 @@ kind). This ticket's own cause (the land code's order depends on the hash seed) 
 bake. Acceptance, as kinds of that list: FIX.533 (the ledges' notch lost to later passes), FIX.607 (prior relief rising in a room's own
 cell), FIX.618 (the planes solve's ground peaks), FIX.366 (miniature rooms off the land). Each is closed when its kind reads 0 broken on a
 release, and the writers the row lists are folded into the owner one by one (Fable: then delete the step rounds for the exact pass).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 7d4992de76 (12-03) removed planes_faces hash-seed assert; ticket remains as P0 owner of read-backs (FIX.533, 618, 366)

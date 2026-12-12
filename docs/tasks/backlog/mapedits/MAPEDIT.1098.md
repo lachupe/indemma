@@ -84,3 +84,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): furniture off size (elven bed 0.5 m): the class is FIX.589; fixed with it.
+
+## Model plan (2026-12-11)
+
+- Thing: `none (the model exists: m3_elven_bed, 2.1 m long, installed)`
+- Classification: NOT-A-MODEL
+- Place: map room 110721 Small Farmhouse (the Grey Havens)
+- Culture: elvish (Grey Havens)
+- Tone: pale silver-grey wood, quiet
+- Existing models checked: assets.py find elven bed: prop:elven-furniture-set installed (m3_elven_bed 2.1 m long); the ticket body says: linked to FIX.589 (furniture off size), fixed with it
+- Verdict: NOT-A-MODEL: a scale fault in how the bed is drawn (0.5 m), the model is correct; FIX.589 owns it. Do not rescale the model.
+- Not a model request: no row; the ticket stays as it is.

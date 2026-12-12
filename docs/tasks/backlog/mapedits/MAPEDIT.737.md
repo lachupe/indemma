@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.737"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -85,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Off-screen picture (`storage/tmp/brokenground/a5/f5406.png`): the Hidden Pool is drawn as a pool among rocks. Its
 surround shows two huge flat planes (dark blue-grey and olive) beyond the rocks: not traced here.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

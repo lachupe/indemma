@@ -109,3 +109,14 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:dol-guldur-rockspire (installed, piece m1119_dol_guldur_rockspire, assets/props/meshy-models-1119/Dol_Guldur_Rockspire.glb, unplaced)`
+- Classification: READY
+- Place: map room 115363 Stone Bridge (Southern Mirkwood), the rockspire to its east with the gate
+- Culture: orcish / Dol Guldur (a dark-tower rock, evil place, Southern Mirkwood)
+- Tone: grim, black, steep, menacing
+- Existing models checked: assets.py find rockspire; request list row building:dol-guldur-rockspire (installed 2026-11-19); the piece is not drawn anywhere yet; the verification of 2026-11-27 saw a doored tower monolith instead
+- Verdict: READY: place the existing rockspire model east of 115363 (30 m needle with a small rough-hewn gate in a ledge at its foot); the model is not drawn by any rule or hand line, which is the failure the verifier saw.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

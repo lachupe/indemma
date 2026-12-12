@@ -1,7 +1,7 @@
 ---
 id: "FIX.770"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -51,3 +51,7 @@ Blockers / unverified: none
 Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
 
 - Nothing in the game: the indemma-libs Debug build links (developers).
+
+## Closed 2026-12-11 (Track C triage)
+
+Landed per the record (landed: 9c8a5ee23, indemma-libs Debug build links, ctest 28/28 recorded 2026-12-01); a developer-only change, no player-visible effect (ADR 0222). Not re-run here: the libs live in the sibling repository.

@@ -3,6 +3,7 @@ extends RefCounted
 
 var window: MapWindow
 var _waiting: Array[int] = []
+var _unheld: Array[int] = []
 
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
@@ -13,7 +14,7 @@ func _entered(node: Node) -> void:
 		_waiting.append(node.get_instance_id())
 
 func waiting() -> int:
-	return _waiting.size()
+	return _waiting.size() + _unheld.size()
 
 func step(until: int) -> void:
 	var unfinished: Array[int] = []
@@ -25,8 +26,14 @@ func step(until: int) -> void:
 		elif node != null and node.is_inside_tree():
 			KitLoad.when_in(ModelMeshes.under(node), _arrived.bind(id))
 	_waiting.append_array(unfinished)
+	var still: Array[int] = []
+	for id: int in _unheld:
+		var node: Node = instance_from_id(id) as Node
+		if node != null and node.is_inside_tree() and not window.renew_stand_ins(node):
+			still.append(id)
+	_unheld = still
 
 func _arrived(id: int) -> void:
 	var node: Node = instance_from_id(id) as Node
-	if node != null and node.is_inside_tree():
-		window.renew_stand_ins(node)
+	if node != null and node.is_inside_tree() and not window.renew_stand_ins(node) and not id in _unheld:
+		_unheld.append(id)

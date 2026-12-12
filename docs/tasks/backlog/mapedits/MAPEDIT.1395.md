@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1395"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -124,3 +124,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1395.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 11595 "Under the Bridge" (Tharbad, WATER, data/map/rooms/011.txt): hidden door north ("crack") to 113524 A Dark Tunnel, down to 11600.
+- The player liked the entrance, found it a bit square at the edges, and the wall it sits in silly, and asked to be reminded to work on the instance terrain.
+- FEAT.231 (open) is that work: every instance gets its own ground and water from the bake, with terraced earth and rock faces. A one-line note was added there pointing at this ticket. Same room: MAPEDIT.1394 and MAPEDIT.1415 (needs-verification).
+- No picture checked by me beyond the intake text.

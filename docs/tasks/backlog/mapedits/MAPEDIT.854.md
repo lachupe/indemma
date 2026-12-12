@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.854"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome (2026-11-17): Not fixed on mapedit/batch-854: the Dining Hall 8057 moved
 ## Triage 2026-11-30
 
 Verdict d (still open, never worked): Never fixed (outcome 2026-11-17: Dining Hall 8057 moved with the block, check after landing). Rivendell roofs were since rebuilt (4df4b2b36 FEAT.407 lids, 93c2a75b2 roof kit) but no picture shows 8057's roof height; unproven. Owner: other: Rivendell roofs (FEAT.407). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

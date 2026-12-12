@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1331"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -122,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.794: the missing opening west; this ticket is the trunk's place. The request was REQ of the root-cause folder 2026-12-02.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

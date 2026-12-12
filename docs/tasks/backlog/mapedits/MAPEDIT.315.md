@@ -84,3 +84,16 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.17.
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open (code, not hand data). The user: "this room seems to have LOTS of history and tapestries" (The Great Weavehall 17988). FEAT.17 landed 2026-10-21, before this request, and kept tapestries as banners (FIX.119); the room's own reading (data/special_places.json: walls "tapestries", "a dozen woven tapestries") is drawn by nothing that hangs cloth on a room's walls (room_doors.gd hangs cloth only in a way). Wants a rule for wall hangings from the words; the special places track (FEAT.29, parked) owns it.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:wall-tapestry-woven`
+- Classification: NEW
+- Place: map room 17988 The Great Weavehall (the Old East Road), a dozen woven pictures along the north wall; about 104 rooms name tapestries
+- Culture: Dunedain / Numenorean descent (Radorac's hall, Old East Road)
+- Tone: old, rich, faded dyes, dusty, memory
+- Existing models checked: assets.py find tapestry, banner, wall hanging, mural: only demon dungeon banners and flat murals (mural_arnor-kings, mural_arnor-battle); FEAT.17 kept banners; no wall-hanging rule
+- Verdict: No hanging-cloth piece. New row written; the rule that hangs cloth from a room's words belongs to the special-places track (FEAT.29, parked).
+- Importance: P2
+
+Waits on model: prop:wall-tapestry-woven

@@ -39,3 +39,7 @@ Implemented: measurement only (tools/variant_census.py)
 Validation: python3 tools/variant_census.py; tests.test_variant_census
 Next action: design with the user: carrier of the variant (new mesh names per family as FEAT.318 did, or a variant column in side_pieces.bin), then fence as the first family
 Blockers / unverified: the user's nod on the design (needs a bake; workers do not bake)
+
+## Decision 2026-12-11: the carrier is a variant column in the bake (ADR 0331)
+
+The user, 2026-12-11 (trackc-decide-1211), chose: the bake decides each side piece's variant and writes it as a column of `side_pieces.bin`; the game only draws it; one table of mesh families (not new mesh names per family). Fence is the first family. Next action: implement per the Goal and scope; needs a coordinator package's bake. The design blocker is lifted.

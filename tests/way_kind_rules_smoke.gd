@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const KINDS: Array[String] = ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water"]
-const MATERIALS: Array[String] = ["wood", "stone", "rock", "earth", "rope", "bark"]
+const MATERIALS: Array[String] = ["wood", "stone", "iron", "rock", "earth", "rope", "bark"]
 const SAID: Dictionary = {
 	"rope_ladder": "A rope ladder hangs up to a platform.",
 	"ladder": "A ladder leads up.",
@@ -105,6 +105,23 @@ func run() -> void:
 	for end: Dictionary in both(map, overlay, stepped):
 		check_eq(str(end["kind"]), "stairs", "the deck's own words name its way")
 	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "WATER", "CITY", SHORE), "up")["kind"]), "slope", "a bank over the water keeps what the words say")
+	for row: Array in [["hewn_rock", "stone"], ["dressed_stone", "stone"], ["timber", "wood"]]:
+		for from_upper: bool in [false, true]:
+			for kind: String in ["winding", "stairs"]:
+				var built: String = pair(map, "INDOORS", "INDOORS", SAID[kind])
+				overlay.set_room_entry(upper_of(built) if from_upper else built, {"materials": {"walls": row[0]}})
+				for end: Dictionary in both(map, overlay, built):
+					check_eq(str(end["material"]), str(row[1]), "a %s whose words name no material, between rooms one with walls of %s, is of its rooms' build from either end"
+						% [kind, row[0]])
+	var stone_said: String = pair(map, "INDOORS", "INDOORS", "A spiral stone staircase leads up.")
+	overlay.set_room_entry(stone_said, {"materials": {"walls": "timber"}})
+	check_eq(str(RoomWays.way_of(map, overlay, stone_said, "up")["material"]), "stone", "the words' material stands over the rooms' build")
+	var cast: String = pair(map, "INDOORS", "CAVERN", SAID["winding"], "A narrow cast-iron stair winds around an iron pole.")
+	for end: Dictionary in both(map, overlay, cast):
+		check(end["kind"] == "winding" and end["material"] == "iron",
+			"a winding stair is of the material any sentence naming it says, not only the best placed one, from either end: %s" % end)
+	var rail: String = pair(map, "INDOORS", "INDOORS", "A wooden staircase with an iron rail leads up.")
+	check_eq(str(RoomWays.way_of(map, overlay, rail, "up")["material"]), "wood", "the material nearest the stair's own word is the stair's")
 	WayRules.use_rules(false)
 	if failed:
 		end_test(1)

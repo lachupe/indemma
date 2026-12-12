@@ -1,7 +1,7 @@
 ---
 id: "FIX.755"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: the freshness test tests/test_readings_light_fresh.py and the readings_light.json header on main; no picture can judge this
 
 Pictures:
+
+## Decision 2026-12-11: superseded by FIX.936
+
+The user, 2026-12-05 (FIX.936, verbatim): "results do not have to know which inputs exactly caused them" and "We should never reference the map hash". A freshness guard that stamps a stored result with the digest of its inputs is the class FIX.936 removes (readings_light's `inputs` header, tests/test_readings_light_fresh.py and its materials twin go with it, or become rule tests). Building this guard would add a stamp that FIX.936 then deletes. Closed without asking (trackc-decide-1211); the stale-tint case it came from is FIX.936's to cover.

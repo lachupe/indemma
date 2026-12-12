@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1429"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9c715bf12cc1d82398dfc6ba6f027133"
 requested_at: "2026-12-11T12:17:05Z"
+landed: "2e79e0e140bb 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1429 — what is this block to the west before curtain?

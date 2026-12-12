@@ -192,9 +192,9 @@ class Readback:
     live_key() do nothing: only the owner writes its kinds, and only its own run says which keys are live)."""
 
     def __init__(self, path):
-        from bake.shared.store import Store, Tx
-        self.store = Store(path)
-        self._read = Tx(self.store.db, 0)
+        from bake.shared.store import Store
+        self.store = Store(path, create=False)
+        self._read = self.store.reader()
         self.read = {}
         self.built = {}
 

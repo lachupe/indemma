@@ -1,7 +1,7 @@
 ---
 id: "FIX.952"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/sides"
 renamed_from: []
@@ -43,3 +43,11 @@ Implemented: nothing
 Validation: none
 Next action: find the owner of the fact and fix the cause
 Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; rooms to shoot: 105224, 107263.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: a233975447 FIX.951-953: gate panels as stone walls

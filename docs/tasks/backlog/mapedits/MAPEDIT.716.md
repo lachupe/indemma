@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.716"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -106,3 +106,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > The archeway is still in the room. Entrance to the NORTH is the wide arch of chissled stone
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

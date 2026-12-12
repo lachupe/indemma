@@ -1,0 +1,16 @@
+{
+ "name": "east-temple-iron-stair",
+ "who": "the user, 2026-12-11",
+ "rooms": [
+  {
+   "room": "map:5619",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    329,
+    -67,
+    -1
+   ],
+   "evidence": "The Narrow Winding Stair 5619 stands straight over the Underground Crypt 5613, a storey up, so that the cast-iron stair round its iron pole is the one way between them (MAPEDIT.1433, the user in 5613: \"there is a winding stair up and also this pathway saying winding stair\"; decision 2026-12-11: \"5619 over 5613\"; this reverses the \"two cells off\" of MAPEDIT.1179, 2026-12-08). Undo: drop this line"
+  }
+ ]
+}

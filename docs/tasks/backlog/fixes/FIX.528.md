@@ -1,10 +1,11 @@
 ---
 id: "FIX.528"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
+superseded_by: "FIX.797"
 owner: "unassigned"
 covered_by: "FIX.797"
 ---
@@ -67,3 +68,7 @@ Blockers / unverified: the measured cause at 1878
 This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it; covered by FIX.797); not re-verified by picture. Triage evidence: covered_by: FIX.797 (record 2026-12-02); FIX.797 slices landed 00c62e4654

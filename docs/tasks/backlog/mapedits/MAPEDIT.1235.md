@@ -84,3 +84,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:ancient-black-altar (installed and placed in five rooms, piece icons_ancient_black_altar; gem study docs/gem-studies)`
+- Classification: READY
+- Place: map room 118460 Black Altar (the Ancient Broken Road, domed cave of black crystals); same altar as MAPEDIT.964 (101448)
+- Culture: corrupt / Morgoth-worship; shrine of a malevolent force (neutral evil)
+- Tone: grim, sacred-in-a-dark-way, black crystal, scorched
+- Existing models checked: request list row prop:ancient-black-altar: rows gem.black-altar-ROOM for 101448, 15932, 119746, 116468, 38169; 118460 is not among them
+- Verdict: READY: the altar exists; place it on the floor of 118460 (a gem row, prominent: the rooms centre) as for the five rooms; 964 and 1235 are one job.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

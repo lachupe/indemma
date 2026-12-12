@@ -1,21 +1,5 @@
 class_name BarrierRocks
 extends RefCounted
-## A rock side as rock masses (FEAT.91 package 10, WP-D6 of docs/tasks/natural-separators/ADVICE-DRAWING.md; the user,
-## 2026-10-23: "Rocks between rooms bigger and bulky"): clusters of 3 to 5 overlapping rocks along a wandering line, never a row of
-## single stones on the cell line. A cluster is a big rock at least CLEAR_TALL high, one or two lower ones leaning on its flanks
-## (overlapping it by a fifth to two fifths), a bulky one behind it toward the side, and a stone or two wedged at its foot; the next
-## cluster starts before this one ends, so no gap wider than GAP_MOST opens along the side but at an exit. A boulder slope (the
-## words' scree: 15161 "a steep slope covered by fallen boulders blocks your way south", MAPEDIT.9) is rows of rock rising in size
-## toward the side, a slope of rock and stones. Light detail (GraphicsSettings.live_barrier_detail()): three rocks a cluster, no
-## foot stones, no small rows.
-##
-## The rocks are generated (mesh()): an icosphere broken by chipped facets, squashed, its top cut by a tilted plane (a flat
-## bedding face); VARIANTS of them, made once by seed and shared (MaterialLibrary.shapes().built()), instanced turned and scaled
-## evenly (never the stretched crag of TerrainDressing.crag()). All of them are drawn in one material (material()): RockMass's,
-## the land's own mountain rock picture laid three ways in world space, so a boulder and the land's cut face read as one rock; the
-## shade and tone go in the instance colour (BarrierBatch).
-##
-## plan() is a function of its arguments (and the cached meshes' proportions), what tests/barrier_rocks_smoke.gd checks.
 
 const VARIANTS: int = 16
 ## The least height of a cluster's big rock (the clarity rule, FEAT.91 step 1: a barrier at least 2.4 high), and its most.

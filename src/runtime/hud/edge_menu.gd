@@ -38,8 +38,6 @@ var grid_button := GlyphButton.new()
 var report_button := GlyphButton.new()
 ## The tooltip of the report flag.
 const REPORT_TIP: String = "Report a map problem here (same as #createticket)"
-## Kept for whoever asks (MapExplorer.update_status()): the room's ids and the last notice. No bar shows it any more.
-var status_text: String = ""
 
 ## A key pressed while a drop-down or one of its submenus is open: they are windows of their own and
 ## take the keys, so whoever owns the play keys listens here.
@@ -286,9 +284,6 @@ func refresh(path: String) -> void:
 				if sub != null:
 					fill_provider(sub, entry)
 					popup.set_item_disabled(index, sub.item_count == 0 or not entry.is_enabled())
-
-func set_status(text: String) -> void:
-	status_text = text
 
 func any_popup_open() -> bool:
 	for popup: PopupMenu in _popups.values():

@@ -1,7 +1,7 @@
 ---
 id: "FIX.430"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "rooms/doors"
 renamed_from: []
@@ -99,3 +99,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): 12926 way-down opening landed (31ba4d145, c90fa7858); verified 2026-11-27 failed: 12926 still a dark grey slab door on the ground with no doorway (FEAT.272 epic, FIX.725 related). Owner: other: doors and ways down (FEAT.272). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 7896a22ce6 no grey secret plank; 31ba4d145 landed; verify 11-27 failed

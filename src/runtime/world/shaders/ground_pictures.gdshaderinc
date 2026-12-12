@@ -128,16 +128,24 @@ vec4 gs_layer(GsHex g, int layer, bool bump, out vec2 slope) {
 	}
 	float l = float(layer);
 	vec4 a0 = textureGrad(gs_albedo_map, vec3(g.uv0, l), g.dx0, g.dy0);
-	vec4 a1 = textureGrad(gs_albedo_map, vec3(g.uv1, l), g.dx1, g.dy1);
-	vec4 a2 = textureGrad(gs_albedo_map, vec3(g.uv2, l), g.dx2, g.dy2);
-	vec3 w = pow(g.w, vec3(GS_HEX_SHARP)) * (vec3(a0.a, a1.a, a2.a) + 0.2);
-	w /= max(w.x + w.y + w.z, 1e-5);
-	vec4 c = a0 * w.x + a1 * w.y + a2 * w.z;
-	if (bump) {
-		slope = gs_slope(textureGrad(gs_normal_map, vec3(g.uv0, l), g.dx0, g.dy0), g.t0) * w.x
-			+ gs_slope(textureGrad(gs_normal_map, vec3(g.uv1, l), g.dx1, g.dy1), g.t1) * w.y
-			+ gs_slope(textureGrad(gs_normal_map, vec3(g.uv2, l), g.dx2, g.dy2), g.t2) * w.z;
-		slope *= GS_BUMP[layer];
+	vec4 c;
+	if (g.w.y == 0.0 && g.w.z == 0.0) {
+		c = a0;
+		if (bump) {
+			slope = gs_slope(textureGrad(gs_normal_map, vec3(g.uv0, l), g.dx0, g.dy0), g.t0) * GS_BUMP[layer];
+		}
+	} else {
+		vec4 a1 = textureGrad(gs_albedo_map, vec3(g.uv1, l), g.dx1, g.dy1);
+		vec4 a2 = textureGrad(gs_albedo_map, vec3(g.uv2, l), g.dx2, g.dy2);
+		vec3 w = pow(g.w, vec3(GS_HEX_SHARP)) * (vec3(a0.a, a1.a, a2.a) + 0.2);
+		w /= max(w.x + w.y + w.z, 1e-5);
+		c = a0 * w.x + a1 * w.y + a2 * w.z;
+		if (bump) {
+			slope = gs_slope(textureGrad(gs_normal_map, vec3(g.uv0, l), g.dx0, g.dy0), g.t0) * w.x
+				+ gs_slope(textureGrad(gs_normal_map, vec3(g.uv1, l), g.dx1, g.dy1), g.t1) * w.y
+				+ gs_slope(textureGrad(gs_normal_map, vec3(g.uv2, l), g.dx2, g.dy2), g.t2) * w.z;
+			slope *= GS_BUMP[layer];
+		}
 	}
 	vec3 ratio = c.rgb / cover_mean(layer);
 	float grey = dot(ratio, vec3(0.299, 0.587, 0.114));

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1004"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -80,3 +80,7 @@ Validation: `tests/detail_changed_smoke.gd` (300 made-up masks and moves against
 unchanged mask is quiet; the first mask; texels to cells); `tools/quick_gate.sh`.
 Blockers / unverified: the GPU tour leg of the acceptance was not run (the user, 2026-12-09: no long measure runs
 today); the seam is still inferred from the shader, not seen in a picture.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (09135b5cd0 2026-12-09 The land bake hears when the detail mask changes); not re-verified by picture.

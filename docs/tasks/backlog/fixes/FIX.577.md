@@ -1,7 +1,7 @@
 ---
 id: "FIX.577"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ Implemented: nothing
 Validation: none yet
 Next action: sub-owner timing of side_draw, room.dressing and room.build in one laptop walk
 Blockers / unverified: why the work waits on the GPU fence (FIX.579)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: PERF.95 0f5c50f5a5 slow arrival detail; PERF.14/15 dressing; laptop walk not re-measured

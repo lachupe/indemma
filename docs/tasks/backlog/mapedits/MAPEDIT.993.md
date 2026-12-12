@@ -90,3 +90,14 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:orc-corner-guard-tower-stairs (installed and placed at 115505 and 115525, piece icons_orc_guard_tower_stairs)`
+- Classification: READY
+- Place: map room 115505 Under a Guard Tower and its neighbours (Southern Mirkwood: 115525 Under a Wooden Guard Tower; further tower rooms 115506, 115518, 116615 are other shapes)
+- Culture: orcish (Morgundul camp, Southern Mirkwood)
+- Tone: grim, charred timber, crude
+- Existing models checked: request list row building:orc-corner-guard-tower-stairs (placed 2026-11-23), building:trail-in-the-camp-gem; not checked in keep/
+- Verdict: READY/FIT: the special tower model exists and is placed on two rooms. If more tower variants are wanted (a high or broad guard tower, 115518 and 116615), decide after a capture; no row now.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

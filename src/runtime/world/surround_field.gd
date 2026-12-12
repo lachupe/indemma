@@ -674,9 +674,7 @@ func sample(at: Vector2) -> void:
 		s_out = 0.0
 		s_colour = grounds[0].lerp(rock_colour, rockness)
 		if has_reach and near_rect > 0.0:
-			# Within a vast place's reach and out of its rooms: under PlaceEnvelope's floor, and the dark where a gap
-			# between that floor's wandering edge and the face shows it.
-			s_colour = RoomCeiling.UNSEEN_DARK
+			s_colour = CaveLight.FADE
 		s_fosse = 0.0
 		if has_works and works_box.has_point(at):
 			# Under a bridge's deck the fosse runs on (its own drop into shadow, MapTerrain.build(), meets it there).

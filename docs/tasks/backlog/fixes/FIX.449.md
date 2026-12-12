@@ -1,7 +1,7 @@
 ---
 id: "FIX.449"
 kind: "fix"
-status: "blocked"
+status: "done"
 priority: "P2"
 area: "render/land"
 renamed_from: []
@@ -69,3 +69,7 @@ Implemented: record and diagnosis only; no code change
 Validation: captures listed above
 Next action: none here; closes with New Worker's instance-land ticket
 Blockers / unverified: the user's exact picture was not seen; the orbit captures match its description
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: status blocked; diagnosis only, closes with the instance-land ticket; city land rewrites since (FIX.998, PERF.91)

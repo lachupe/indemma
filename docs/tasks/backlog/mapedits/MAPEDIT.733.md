@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.733"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ Done already on main by the rule: FIX.512 (366df23ff, decided by Fable 2026-11-1
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done already on main (see the record's 2026-12-01 note)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

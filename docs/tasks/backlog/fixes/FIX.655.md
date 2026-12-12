@@ -1,11 +1,11 @@
 ---
 id: "FIX.655"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Cave systems research (FEAT.212 cave shell)"
+owner: "unassigned"
 ---
 
 # FIX.655 — The Smugglers' Burrow's cave shell tears and stands open: Stream under an Overhang and Landing
@@ -224,3 +224,11 @@ Pictures:
 - <storage>/tmp/shots-s1128c/FIX.655/6326-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/shell-rim-flaps gone (2026-12-01); back to the open pool.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: branch fix/shell-rim-flaps gone 12-01; B1/B2 shell work landed; FIX.654 same cause; 110035/110036 unverified

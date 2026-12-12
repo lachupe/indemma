@@ -1,7 +1,7 @@
 ---
 id: "FIX.340"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -43,3 +43,11 @@ Blockers / unverified: <explicit, or none>
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: e312554d0 (2026-11-01) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Landed e312554d0 (2026-11-01); tools/props_drawn.py drawn_building() exists; a picture of the room-word props is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: ticket note: landed e312554d0 (2026-11-01); tools/props_drawn.py drawn_building() exists.

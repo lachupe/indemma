@@ -1,14 +1,27 @@
-uniform vec4 land_cuts[16];
-uniform float land_cut_round[16];
+uniform ivec4 land_cut_shape = ivec4(0);
+uniform vec4 land_cut_box = vec4(0.0, 0.0, 128.0, 0.0);
 uniform int land_cut_count = 0;
 
+float land_cut_at(int index) {
+	int width = textureSize(land_window, 0).x;
+	return texelFetch(land_window, ivec2(index % width, land_cut_shape.z + index / width), 0).r;
+}
+
 bool in_land_cut(vec2 p) {
-	for (int i = 0; i < land_cut_count; i++) {
-		vec4 r = land_cuts[i];
+	ivec2 bucket = ivec2(floor((p - land_cut_box.xy) / land_cut_box.z));
+	if (bucket.x < 0 || bucket.y < 0 || bucket.x >= land_cut_shape.x || bucket.y >= land_cut_shape.y) {
+		return false;
+	}
+	int span = (bucket.y * land_cut_shape.x + bucket.x) * 2;
+	int first = int(land_cut_at(span) + 0.5);
+	int held = int(land_cut_at(span + 1) + 0.5);
+	for (int k = 0; k < held; k++) {
+		int e = first + k * 5;
+		vec4 r = vec4(land_cut_at(e), land_cut_at(e + 1), land_cut_at(e + 2), land_cut_at(e + 3));
 		if (p.x <= r.x || p.y <= r.y || p.x >= r.z || p.y >= r.w) {
 			continue;
 		}
-		float round_by = land_cut_round[i];
+		float round_by = land_cut_at(e + 4);
 		if (round_by <= 0.0) {
 			return true;
 		}

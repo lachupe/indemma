@@ -84,3 +84,14 @@ Open: needs a model. Added a row `building:dunedain-mansion-worn` to docs/model-
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: `building:dunedain-mansion-worn (installed 2026-11-15, 5,089 triangles, piece mapedit_models_dunedain_mansion_worn)`
+- Classification: READY
+- Place: map room 4765 Left Wing of a Dunadan Mansion (the Old East Road instance of 3 rooms) and the Refurnished and Scorched Mansion rooms
+- Culture: Dunedain / Numenorean (an old manor, squatters now)
+- Tone: worn but standing, dusty, muted
+- Existing models checked: request list row building:dunedain-mansion-worn (modelled and INSTALLED, not placed)
+- Verdict: READY: the mansion exists; the ticket becomes: place it as the outside of the instance.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

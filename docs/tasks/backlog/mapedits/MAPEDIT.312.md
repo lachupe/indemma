@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.312"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Not geometry: routed to the water track (the waterfall the words name). See docs
 Triage 2026-11-07 (map-edit coordinator): another track's: water track/FEAT.137.
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.517 (waterfall is missing; at shots). Same room, related ask: the verifier judges them together.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

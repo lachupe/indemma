@@ -85,3 +85,16 @@ Pulled from pkg-1110b (2026-11-10, follow-up session): as an instance, Alkaramba
 The redo is blocked on FIX.442 (vacated cells become plain land); redo in one batch with the Sluice line of 531 after it lands.
 
 Note (2026-11-10, P2.2 vacate worker): the vacated-cells rule FIX.442 is on branch fix/vacated-cells (WIP); with it the preview of this edit has no hollow at Alkarambar's cells (temple on level land).
+
+## Model plan (2026-12-11)
+
+- Thing: `building:temple-elven`
+- Classification: ALREADY-WANTED
+- Place: map rooms 12343 Entrance to an Ancient Temple (the outside), 12344 Alkarambar and 12345 Sanctuary of the High Daedeltir (the inside), Eregion
+- Culture: elvish (Eregion, Ost-in-Edhil Noldor)
+- Tone: sacred, white, quiet, cold, cracked by an old tremor but kept clean
+- Existing models checked: request list row building:temple-elven (picture prompt written 2026-11-19, MAPEDIT.530 named in it); building:temple-ancient-stone is a different (Greenway) temple
+- Verdict: Row exists; waits on its picture and Meshy step. Alabaster columns and marble doors in the words.
+- Importance: P2
+
+Waits on model: building:temple-elven

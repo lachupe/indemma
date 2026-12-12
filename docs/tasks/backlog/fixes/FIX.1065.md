@@ -1,7 +1,7 @@
 ---
 id: "FIX.1065"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -61,3 +61,11 @@ town's walls and side pieces (SideDial LINE, the rooms' own wall kits) keep thei
 versions" against the picture first.
 Blockers / unverified: no picture taken (workers do not capture). Goblin-town-like frames: a storey with one open field among caves is now a
 surface place; the caves' points stay SHELL (nearer a shell room), only land nearer the field than any cave is open.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 136bb805dc and 6da274767a (12-11) address the far land; miniature storey height half unverified, no picture

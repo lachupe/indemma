@@ -1,7 +1,7 @@
 ---
 id: "FIX.535"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -181,3 +181,7 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 > needs some fixing, see tickets
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/towns-shots gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: bake/side_pieces/city_ring.py exists; acceptance 11-17 broken; branch fix/towns-shots gone

@@ -1,7 +1,7 @@
 ---
 id: "FIX.954"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -107,3 +107,7 @@ Whole-map proof after the bake: tools/vertical_ways_census.py arrow_buried 0 (ra
 
 Landed in package nb1206r (release bake 2e670dae9e, 2026-12-06): caves/straight-cuts-1206b @ 62a98e8a9e with slices 1, A and B and the post-bake fixes. Measured on main 0053671c19 over the world of 2026-12-09: `python3 -m bake.tools.vertical_ways_census` arrow_buried 0, opening_off_plate 121. The three rooms' pictures (119854, 113650, 99388) are the shots' to judge. Left as follow-ups, not part of this acceptance: a rock lid over a shell room's vertical door, and removing the stand-in for every room.
 Next action: shots and the picture verifier.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (38313d4a5d 2026-12-09 FIX.954 and FIX.960: landed in nb1206r, proved on today's world); not re-verified by picture.

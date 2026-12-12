@@ -116,3 +116,15 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 3975 "Ruined Barracks" (Fornost, FIELD, data/map/rooms/003.txt): "very little left of this old building ... virtually destroyed" by Angmar's orcs; one exit west to 3976.
+- The intake picture already shows a broken pillar with a lintel block, a dark column and rubble, but on a bare grass plain. FIX.797 lists this request as REQ-07 (3975): "a plain request for props".
+- Reply: agreed, the words promise a destroyed building and the plain is mostly bare.
+
+### Remaining task
+
+Add 3 to 5 ruin props to 3975 by hand line (curator style: foundation stubs and a broken wall run, rubble heaps from data/props registry kinds), then capture to check it is not cluttered.

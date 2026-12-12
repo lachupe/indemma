@@ -1,7 +1,7 @@
 ---
 id: "FIX.897"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ Implemented: nothing; ticket only.
 Validation: none yet.
 Next action: write the mstale keep spec for the 282 lines, prove space:moria unchanged, shrink lost_places_known.json.
 Blockers / unverified: none.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: FIX.832 slice a/b answers each hand line, plans to delete lost_places_known.json (still present, place_by_hand.py:483)

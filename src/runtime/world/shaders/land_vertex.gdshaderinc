@@ -26,7 +26,7 @@ uniform bool region_rock_on = false;
 uniform sampler2D room_mask : filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_map : filter_linear_mipmap, repeat_enable;
 uniform bool rooms_drawn = false;
-uniform sampler2D detail_mask : filter_nearest, repeat_disable;
+uniform sampler2D land_window : filter_nearest, repeat_disable;
 uniform ivec4 detail_box = ivec4(0);
 uniform sampler2D sight_mask : filter_linear_mipmap, repeat_disable;
 uniform ivec4 sight_box = ivec4(0);
@@ -99,7 +99,7 @@ bool built_in_detail(ivec2 texel) {
 	if (d.x < 0 || d.y < 0 || d.x >= detail_box.z || d.y >= detail_box.w) {
 		return false;
 	}
-	return texelFetch(detail_mask, d, 0).r > 0.5;
+	return texelFetch(land_window, d, 0).r > 0.5;
 }
 
 float land_owned_cell(ivec2 cell) {

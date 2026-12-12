@@ -59,3 +59,13 @@ Capture rooms: 102823
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.48
+
+## Model plan (2026-12-11)
+
+- Thing: none yet (Witch-king citadel of Angmar (a complete rework))
+- Classification: needs the user's decision, no row written
+- Place: the Angmar citadel (special:mume:12994237), Gates to the Citadel 102823 and the skull over the gate
+- Culture: Angmar / the Witch-king (evil, Morgoth's servant)
+- Tone: grim, black, cold, oppressive
+- Existing models checked: building:dark-keep is requested (an evil place's keep), Entrance_Skull_Gate.glb is installed (the skull taken off the orc outpost's gate), building:dol-guldur-rockspire covers one place only
+- Verdict: the question is in the QA ask list for the user; the ticket stays open and gets a row only after the answer.

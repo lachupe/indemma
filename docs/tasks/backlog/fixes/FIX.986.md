@@ -1,7 +1,7 @@
 ---
 id: "FIX.986"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -153,3 +153,6 @@ FIX.1086's ratchet red (50 > 49, red on main too), which the gate counts as new 
 the base; handover_check refuses on it. Next: `tools/quick_gate.sh --record-main` at origin/main (the map tier; the
 coordinator's call) or FIX.1086 landing, then gate this branch again and hand over. No PLEASE LAND sent.
 
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (3e7a93eab4 2026-12-11 FIX.986: one way for an owner's unparented nodes to go with it (HeldNo); not re-verified by picture.

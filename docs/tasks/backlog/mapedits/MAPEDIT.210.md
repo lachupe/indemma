@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.210"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,7 @@ Verdict c (failed verification, still open): Acceptance 2026-11-15 'Still broken
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 877 and 876, south side: a hand growth line (data/overlays/sides_hand.json, mapedit210-dwarven-home-south) is on main; the walls worker's look of 2026-11-22 read it as thicket and trees along the bank, closed. Take a picture of 877 and 876 looking south.

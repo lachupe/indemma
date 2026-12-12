@@ -1,7 +1,7 @@
 ---
 id: "FIX.766"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -38,3 +38,7 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 69cdf00d01 map-tier tests read what the game reads; a19b3daf0f lava sheet at floor step

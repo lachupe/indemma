@@ -1,7 +1,7 @@
 ---
 id: "FIX.1041"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -48,3 +48,7 @@ Implemented: `frame_ways_out()` includes hidden level exits under the same outsi
 Validation: `test_cave_shell.py` (62 passed, 1 skipped because the shipped shell is absent, 4 subtests passed), `test_cave_shell_ways.py` (41 passed), `test_frame_land.py` (57 passed), and `test_open_way_out.py` (4 passed), each run separately. `python3 tools/facts.py check` passed.
 Next action: hand over; the bake package rebuilds the shells.
 Blockers / unverified: quick_gate (Godot) and the in-game look wait for the package bake; test_cave_shell_census also green.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (1115f6b1cf 2026-12-10 A hidden way out of a cave frame opens onto its outside cell like any ); not re-verified by picture.

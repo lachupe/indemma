@@ -100,7 +100,7 @@ func check_native_heights() -> void:
 		print("Door leaf kits smoke: the nature kit is not installed; the native heights were not checked")
 		return
 	for row: Array in [["table", 0.85], ["anvil", 0.8]]:
-		var mesh: Mesh = NatureKit.mesh(row[0])
+		var mesh: Mesh = NatureMeshes.mesh(row[0])
 		check(mesh != null, "The %s's model is there" % row[0])
 		if mesh == null:
 			continue

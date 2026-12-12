@@ -1,7 +1,7 @@
 ---
 id: "FIX.368"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "runtime"
 renamed_from: []
@@ -80,3 +80,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-play-south.png
 - <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-overview.png
 - <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (46d28616f7 2026-12-04 FIX.368: the record (cause and fix, pictures for shots)); not re-verified by picture.

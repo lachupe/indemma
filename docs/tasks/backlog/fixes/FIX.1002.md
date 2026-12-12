@@ -1,7 +1,7 @@
 ---
 id: "FIX.1002"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -81,3 +81,7 @@ Validation: passed `tests/run_all.sh --jobs=1 start_ladder_smoke` (check_land_ru
 `tools/quick_gate.sh`; two real starts on a machine that trips (the Mac of FIX.996, asked of the tester)
 Next action: lands with FEAT.565
 Blockers / unverified: the Mac
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (2d505ce0c5 2026-12-09 feat/565-start-ladder: ready for its gate on main 4e46ae11b5); not re-verified by picture.

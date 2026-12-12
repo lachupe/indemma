@@ -1,7 +1,7 @@
 ---
 id: "FIX.52"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.52"
@@ -88,3 +88,7 @@ a rule in the code". The executable queue for every up/down pair drawn beside ra
 tests/vertical_ways_smoke.gd's golden (tests/golden/vertical_ways.json, category `beside`: 239 pairs map-wide on
 adra.xml, 2026-10-15, towns and open country together; print them with `--queue`). Nothing to do here without the
 answers; kept open.
+
+## Decision 2026-12-11: closed, fix when seen
+
+The user, 2026-12-11 (trackc-decide-1211): close; fix when seen. The towns named in October are stacked (Grey Havens 2026-10-03, the others 2026-10-04). The leftover pairs (street and hall rooms, the keep, rule spaces, outside towns; the 239 `beside` pairs of tests/golden/vertical_ways.json) are not decided as a batch: each is a hand line when a wrong place is seen in play, as the user's rule says (move the rooms, not a code rule). The five question groups above stay as evidence.

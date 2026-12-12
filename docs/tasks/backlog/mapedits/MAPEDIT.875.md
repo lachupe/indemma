@@ -107,3 +107,12 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 101336 "Clearing among the Pine Trees" (Rivendell, FIELD): north exit to 103028 "Silglin's Laboratory", a legend home (a player-built home).
+- Outcome above: it stood as a Mannish Moss_Cottage inside elven kit walls; it is now res://assets/town/meshy-elven/Rivendell_House.glb (tools/place_by_hand/hand_20261116_rivendell.json) and legend homes under a whole model get no kit walls (src/runtime/rooms/legend_house.gd).
+- Acceptance 2026-11-17: "Still a model. Because it says laboratory?" Reply: no, it is a model because it is a legend home with a hand house_model, not because of the name; the verifier 2026-11-27 saw "an ornate building model", which is that house.
+- Kazadoe's Praying Room 101329 north (MAPEDIT.776) is a door only; the lane is inconsistent. One decision for both is in QA-ASK-USER.

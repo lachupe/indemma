@@ -1,7 +1,7 @@
 ---
 id: "FIX.1084"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ the out-of-sight rooms skip any room the overlay gives a rise.
 Validation: ceilings_smoke alone on the pkg27 bake: 4427 checks, green; hand wins 11.
 Next action: none
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (463cb4df7c 2026-12-11 ceilings_smoke reads a hand rise from every layer over the readings); not re-verified by picture.

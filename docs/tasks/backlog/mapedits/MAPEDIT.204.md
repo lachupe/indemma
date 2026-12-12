@@ -82,3 +82,14 @@ The levee way is FEAT.171.
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.171.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: waits on FEAT.171 (the levee way to an instance's entrance); no hand change can draw it before that feature.
+
+## Model plan (2026-12-11)
+
+- Thing: `none (an exit design: FEAT.171, the levee way to an instance entrance)`
+- Classification: NOT-A-MODEL
+- Place: map room 195 Bend in the Worn Trail (the Lhun Valley), the west exit to the entrance of an instance
+- Culture: neutral (Lhun valley floodplain)
+- Tone: natural, muddy, river-cut
+- Existing models checked: ticket body: the levee way is FEAT.171; no model named
+- Verdict: NOT-A-MODEL: a rule/design question (how a way into an instance looks from open land), FEAT.171. For the coordinator: needs-decision, stays open there.
+- Not a model request: no row; the ticket stays as it is.

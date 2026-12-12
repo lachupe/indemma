@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.732"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -89,3 +89,7 @@ Capture rooms: 5096 5097
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main per 366df23ff (FIX.512, names MAPEDIT.732); pictures to confirm
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

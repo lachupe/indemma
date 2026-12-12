@@ -19,7 +19,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, co
 func drawable_pieces() -> Array[String]:
 	var found: Array[String] = []
 	for name: String in NatureKit.imported_pieces():
-		if NatureKit.mesh(name) != null and NatureKit.height_of(name) > 0.0:
+		if NatureMeshes.mesh(name) != null and NatureKit.height_of(name) > 0.0:
 			found.append(name)
 			if found.size() == 2:
 				break

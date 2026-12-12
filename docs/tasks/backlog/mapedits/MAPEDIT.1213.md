@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1213"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): tried by hand lines: the strip 109749-109756 has two vertical ways (down to 109685, up to 109757) that cannot both meet; the rules already fall it back; needs a decision which way gives. Not staged.
 
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

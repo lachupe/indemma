@@ -40,7 +40,7 @@ func _initialize() -> void:
 		var outdoor: bool = not MapPresentation.is_indoor(catalogue, overlay, id) or not PlaceFloor.natural_terrain(catalogue, id).is_empty()
 		var place: String = EdgeRules.border_place_of(terrain)
 		var dressed: bool = outdoor and not place.is_empty() and layout.ground.land_holds(id)
-		var open: Array = TerrainDressing.open_sides_of(catalogue, id)
+		var open: Array = TerrainPlacing.open_sides_of(catalogue, id, DiscoveryPolicy.of(catalogue))
 		for side: int in range(4):
 			# the hidden doors of the open country, once an edge
 			var entry: Dictionary = MapPresentation.door_entry(catalogue, id, side)

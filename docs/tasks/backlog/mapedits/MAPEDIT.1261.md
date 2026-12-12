@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1261"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -143,3 +143,11 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1261.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 118902 "Lofty Cavern" (the Ancient Broken Road, CAVERN, space the-troll-caves): the words say the ceiling is too high to see in the darkness; a stone door south, stairs up.
+- A high dark ceiling is by design; an opening or tear in the lid is not. Commit ab809b67e3 (FIX.796 step 3, "the lid no longer tears") names this ticket and room: walls, floor and ceiling now share one outline.
+- FIX.796 is needs-verification, so a fresh picture is still wanted there; no picture checked by me.

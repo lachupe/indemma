@@ -1,7 +1,7 @@
 ---
 id: "FIX.1044"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -37,3 +37,7 @@ Implemented: SecretWays.forget(); tests call it.
 Validation: pending
 Next action: run the tests, gate, hand over.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (211c67cc1a 2026-12-10 A found secret is held on every face of its way; tests forget SecretWa); not re-verified by picture.

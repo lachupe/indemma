@@ -1,7 +1,7 @@
 ---
 id: "FIX.337"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -74,3 +74,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-v1/FIX.337/104369-play-south.png
 - <storage>/ticket-shots/shots1207-v1/FIX.337/104369-overview.png
 - <storage>/ticket-shots/shots1207-v1/FIX.337/104369-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (5090c95968 2026-12-04 FIX.337: to the judge with the laptop's four pictures (no tree on wate); not re-verified by picture.

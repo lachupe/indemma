@@ -1,7 +1,7 @@
 ---
 id: "FIX.29"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.29"
@@ -40,3 +40,7 @@ The following is dated source material; the triage above and current decisions/c
   that row (`butcher 2.corpse`, `get 3.sword`), counted the way MUME counts (the order MUME lists them).
   Also: a corpse's menu and card (right click, the thing card, in the room and the inventory) have no **Butcher**
   verb; add it to the corpse's verbs (the user, same session).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: Inventory.ground_target() inventory.gd:664-690; Butcher corpse verb; shots verified 2026-11-22.

@@ -90,3 +90,11 @@ Looked (main 6ff034652; picture t992-15327.png, heights.json): the cells north o
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 15327 "Mountain Trail" (the Redhorn Pass, MOUNTAINS, coord 382 -142): exits south and west only.
+- Worker note 2026-11-22: the cells north hold no rooms, their land is a flat basin at 92 to 95, about 10 under the room, between mountains of 140 to 200 west and 116 to 120 east; heights.json `vacated` lists no vacated cell, so no zone moved away.
+- Reply: nothing was removed and no bake bug was found; the "formation" is roomless land filled by the prior. Whether a hill belongs there is a taste call, asked.

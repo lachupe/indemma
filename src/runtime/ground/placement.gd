@@ -56,7 +56,6 @@ class Spot:
 	extends RefCounted
 	## Where it stands, in its parent's frame (x, z); INF keeps the node's own.
 	var xz := Vector2.INF
-	## The ground: a point of the parent's frame -> the ground's height there, in the parent's frame (ground_through(), view_ground()).
 	var ground: Callable = Callable()
 	## The node's footprint in its own frame (LEVEL, INTO_FACE; SLOPE's reach). Empty: a point.
 	var box := AABB()
@@ -226,10 +225,6 @@ static func own_ground(node: Node3D, pieces: Array[MeshInstance3D]) -> float:
 	lows.sort()
 	return lows[floori((lows.size() - 1) * OWN_GROUND_SHARE)] - lows[0]
 
-## SLOPE for a pose of a MultiMesh (scatter): its origin at `ground` + `lift`. The pose, placed.
-static func lay_pose(pose: Transform3D, ground: float, lift: float) -> Transform3D:
-	return Transform3D(pose.basis, Vector3(pose.origin.x, ground + lift, pose.origin.z))
-
 ## SLOPE on a ground already read in the node's parent's frame (a room's relief through its view's helpers, lie_on_slope(),
 ## lowest_ground(), in a room the land does not hold): the node at `ground` + `lift`.
 ## In a room the land holds (`view` with its LAND, the node to stand under `parent`), the land itself under the node is read instead:
@@ -328,11 +323,38 @@ static func rim_gap(node: Node3D, box: AABB, y: float, ground: Callable) -> floa
 static func set_to_line(node: Node3D, box: AABB, y: float, ground: Callable, sink: float) -> void:
 	node.position.y += rim_gap(node, box, y, ground) - sink
 
-## Raises or lowers `node` till the point `local` of its own frame lies on the land: a door's lid where no way is drawn under it.
-static func lay_point(node: Node3D, local: Vector3, ground: Callable) -> void:
-	var at: Vector3 = node.transform * local
-	var land_at: float = ground.call(at)
-	node.position.y += land_at - at.y
+static func lay_on_land(node: Node3D, box: AABB, ground: Callable) -> void:
+	var y: float = box.position.y
+	var mid: Vector3 = box.get_center()
+	if box.size.x > 0.0 and box.size.z > 0.0:
+		var west: Vector3 = node.transform * Vector3(box.position.x, y, mid.z)
+		var east: Vector3 = node.transform * Vector3(box.end.x, y, mid.z)
+		var north: Vector3 = node.transform * Vector3(mid.x, y, box.position.z)
+		var south: Vector3 = node.transform * Vector3(mid.x, y, box.end.z)
+		var east_land: float = ground.call(east)
+		var west_land: float = ground.call(west)
+		var south_land: float = ground.call(south)
+		var north_land: float = ground.call(north)
+		var across := Vector3(east.x - west.x, east_land - west_land, east.z - west.z)
+		var along := Vector3(south.x - north.x, south_land - north_land, south.z - north.z)
+		var normal: Vector3 = along.cross(across).normalized()
+		if normal.y < 0.0:
+			normal = -normal
+		var angle: float = Vector3.UP.angle_to(normal)
+		if angle >= 0.01:
+			var pivot: Vector3 = node.transform * Vector3(mid.x, y, mid.z)
+			var turn := Basis(Vector3.UP.cross(normal).normalized(), minf(angle, MAX_LEAN))
+			node.transform = Transform3D(turn, pivot - turn * pivot) * node.transform
+	var over: float = -INF
+	for side: int in range(4):
+		for step: int in range(RIM_POINTS + 1):
+			var t: float = float(step) / float(RIM_POINTS)
+			var local := Vector3(box.position.x + box.size.x * t, y, box.position.z if side == 0 else box.end.z) if side < 2 \
+				else Vector3(box.position.x if side == 2 else box.end.x, y, box.position.z + box.size.z * t)
+			var at: Vector3 = node.transform * local
+			var land_at: float = ground.call(at)
+			over = maxf(over, at.y - land_at)
+	node.position.y -= over
 
 # --- The grounds a spot reads -------------------------------------------------------------------------------------------------
 
@@ -341,66 +363,21 @@ static func lay_point(node: Node3D, local: Vector3, ground: Callable) -> void:
 ## once it is built, and what stands in it after (props, people, items) still reads the land through this.
 const LAND: StringName = &"placement_land"
 
-## The land (GroundHeight.at()) read through `to_window`, which takes the parent's frame into the window's (the window whose origin
-## cell is `origin`): a point of the parent's frame -> the ground's height there in the parent's frame.
-static func ground_through(layout: MapLayout, origin: Vector3i, to_window: Transform3D) -> Callable:
-	return land_through(layout.ground, origin, to_window)
-
-static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
-	var back: Transform3D = to_window.affine_inverse()
-	var east: float = origin.x * Grid.SIZE
-	var south: float = origin.y * Grid.SIZE
-	return func(points: PackedVector3Array) -> PackedFloat64Array:
-		var flat := PackedVector3Array()
-		flat.resize(points.size())
-		for i: int in range(points.size()):
-			flat[i] = Vector3(points[i].x, 0.0, points[i].z)
-		var world: PackedVector3Array = to_window * flat
-		for i: int in range(world.size()):
-			var at: Vector3 = world[i]
-			world[i] = Vector3(at.x, land.land_at_point(at.x + east, at.z - south), at.z)
-		var home: PackedVector3Array = back * world
-		var out := PackedFloat64Array()
-		out.resize(home.size())
-		for i: int in range(home.size()):
-			out[i] = home[i].y
-		return out
-
 static func frozen_heights(view: Node) -> Callable:
 	if view == null or view.get("surfaced") != true or not view.has_meta(LAND):
 		return Callable()
 	var land: Dictionary = view.get_meta(LAND)
 	var kept_ground: GroundHeight = land["ground"]
 	var placed: Transform3D = land["placed"]
-	return land_heights(kept_ground.frozen(), Vector3i.ZERO, placed)
+	return LandPoints.land_heights(kept_ground.frozen(), Vector3i.ZERO, placed)
 
 static func view_heights(view: Node) -> Callable:
 	if view != null and view.get("surfaced") == true and view.has_meta(LAND):
 		var land: Dictionary = view.get_meta(LAND)
 		var kept_ground: GroundHeight = land["ground"]
 		var placed: Transform3D = land["placed"]
-		return land_heights(kept_ground, Vector3i.ZERO, placed)
-	return each_point(view_ground(view))
-
-static func each_point(single: Callable) -> Callable:
-	if not single.is_valid():
-		return Callable()
-	return func(points: PackedVector3Array) -> PackedFloat64Array:
-		var out := PackedFloat64Array()
-		out.resize(points.size())
-		for i: int in range(points.size()):
-			var height: float = single.call(points[i])
-			out[i] = height
-		return out
-
-static func land_through(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
-	var back: Transform3D = to_window.affine_inverse()
-	var east: float = origin.x * Grid.SIZE
-	var south: float = origin.y * Grid.SIZE
-	return func(local: Vector3) -> float:
-		var at: Vector3 = to_window * Vector3(local.x, 0.0, local.z)
-		var h: float = land.land_at_point(at.x + east, at.z - south)
-		return (back * Vector3(at.x, h, at.z)).y
+		return LandPoints.land_heights(kept_ground, Vector3i.ZERO, placed)
+	return LandPoints.each_point(view_ground(view))
 
 ## Keeps on a room view the land is the ground of what view_ground() reads (LAND). Called where the view knows its layout.
 static func keep_land(view: Node, layout: MapLayout) -> void:
@@ -417,7 +394,7 @@ static func view_ground(view: Node) -> Callable:
 		var land: Dictionary = view.get_meta(LAND)
 		var kept_ground: GroundHeight = land["ground"]
 		var placed: Transform3D = land["placed"]
-		return land_through(kept_ground, Vector3i.ZERO, placed)
+		return LandPoints.land_through(kept_ground, Vector3i.ZERO, placed)
 	return func(local: Vector3) -> float: return DrawnGround.in_room(view, local)
 
 ## view_ground() for a node under `parent`, a descendant of `view` (a holder of props, a group of pieces): the view's ground read
@@ -434,7 +411,7 @@ static func frozen_ground(view: Node3D, parent: Node3D) -> Callable:
 	var land: Dictionary = view.get_meta(LAND)
 	var kept_ground: GroundHeight = land["ground"]
 	var placed: Transform3D = land["placed"]
-	return _through_parents(land_through(kept_ground.frozen(), Vector3i.ZERO, placed), view, parent)
+	return _through_parents(LandPoints.land_through(kept_ground.frozen(), Vector3i.ZERO, placed), view, parent)
 
 static func _through_parents(ground: Callable, view: Node3D, parent: Node3D) -> Callable:
 	var between := Transform3D.IDENTITY

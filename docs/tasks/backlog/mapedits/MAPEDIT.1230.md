@@ -86,3 +86,14 @@ Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `houses_ruined_stone_cottage (pack houses-1123) with building:mannish-house-ruined and the ruin kit: module:ruin-wall-mannish-run/breach/corner, prop:rubble-heap-dressed`
+- Classification: READY
+- Place: map room 7304 Small Ruin (the Ettenmoors), with the cellar way down (space:in-the-dark-cellar)
+- Culture: Men of the North / Eriador farm stone
+- Tone: ruined, bare, broken floor over a cellar, muted
+- Existing models checked: assets.py find ruin house: houses_ruined_stone_cottage (a roofless fieldstone cottage, walls broken), p1_house_ruined, mapedit_models_ruined_village_street; ruin-wall-mannish kit installed 2026-11-19 (unplaced); prop:rubble-heap-dressed installed
+- Verdict: READY/FIT: no new model. Place the roofless ruined stone cottage plus rubble instead of the whole house; the down way is another track (FIX.797 hand row).
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

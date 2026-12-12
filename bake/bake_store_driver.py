@@ -74,11 +74,27 @@ def first_difference(name, a, b):
     return "byte %d of %d/%d" % (at, len(ra), len(rb))
 
 
+def recipe_writer(by):
+    """Whether a piece's writer is a step of the recipe: the ingest, a release step's record (step_run.step_name()) or a store name
+    with a row in the step manifest (manifest.code_row(): planes.land.join.banks is planes, land.land.trial-a is land)."""
+    from bake import recipe, step_run
+    from bake.inputs import ingest
+    from bake.shared import manifest
+    if by == ingest.BY or by in {step_run.step_name(tag) for tag in recipe.RELEASE_STEPS}:
+        return True
+    try:
+        manifest.code_row(by)
+    except manifest.UnknownStep:
+        return False
+    return True
+
+
 def begin(map_path, work, out, readings=None):
     from bake.inputs import ingest
     store = _store()
     try:
         with store.tx() as tx:
+            dropped = tx.drop_orphan_kinds(recipe_writer)
             ingest.ingest(tx, map_path, readings)
             tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('bake_begin', ?)", (tx.seq,))
             seq = tx.seq
@@ -88,13 +104,15 @@ def begin(map_path, work, out, readings=None):
     with open(os.path.join(work, ".store", "begin.json"), "w") as f:
         json.dump({"seq": seq, "map": map_path, "out": out}, f)
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
+    if dropped:
+        print("store: dropped %d kinds no recipe step writes: %s" % (len(dropped), ", ".join(dropped)))
     return 0
 
 
 def end(work, label=None):
     with open(os.path.join(work, ".store", "begin.json")) as f:
         seq = json.load(f)["seq"]
-    store = _store()
+    store = Store(store_path(), create=False)
     try:
         rows = store.db.execute("SELECT kind, by, old_hash IS NULL, new_hash IS NULL, COUNT(*) FROM journal WHERE seq>=? "
                                 "GROUP BY kind, by, old_hash IS NULL, new_hash IS NULL", (seq,)).fetchall()

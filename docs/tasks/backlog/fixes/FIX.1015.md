@@ -1,7 +1,7 @@
 ---
 id: "FIX.1015"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -49,3 +49,7 @@ Implemented: the rule above
 Validation: the named tests and the quick gate on the branch
 Next action: none
 Blockers / unverified: not tried against live MUME
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (91dc85a6e7 2026-12-09 A MUME login always plays the character's profile); not re-verified by picture.

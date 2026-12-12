@@ -1,0 +1,115 @@
+import unittest
+
+from bake.room_rules.room_facts import overlay as overlay_mod
+from bake.room_rules.room_facts.layout import Layout
+from bake.room_rules.room_facts.people import People
+from bake.room_rules.room_facts.world import World
+from bake.tools.room_facts_fixture import catalogue_of
+from bake.ways import kinds
+
+
+def room(name, terrain, exits, description=""):
+    return {"name": name, "fields": {"terrain": [terrain], "description": [description]}, "exits": exits}
+
+
+def way(to, flags=("EXIT",), door_name=""):
+    return {"outgoing": [to], "flags": list(flags), "door_name": door_name}
+
+
+def world(rooms, overlay=None, layout=None):
+    data = overlay_mod.empty()
+    overlay_mod.layer(data, overlay or {})
+    w = World(catalogue_of({"rooms": rooms}), overlay_mod.Overlay(data, {}), People({}), Layout(layout or {}))
+    w.prepare()
+    return w
+
+
+def pair(low, high, low_terrain="FIELD", high_terrain="FIELD", low_text="", high_text="", up=None, down=None):
+    return {"1": room(low, low_terrain, {"up": up or way("2")}, low_text),
+            "2": room(high, high_terrain, {"down": down or way("1")}, high_text)}
+
+
+class WayKinds(unittest.TestCase):
+    def test_words_name_the_kind_and_the_side(self):
+        w = world(pair("A Cellar", "A Kitchen", "INDOORS", "INDOORS", "A wooden ladder leans against the north wall, leading up."))
+        got = kinds.way_of(w, "1", "up")
+        self.assertEqual((got["kind"], got["origin"], got["material"], got["side"], got["side_room"]), ("ladder", "words", "wood", "north", "1"))
+
+    def test_the_far_room_speaks_for_the_way(self):
+        w = world(pair("A Yard", "A Loft", "CITY", "INDOORS", high_text="Narrow stone stairs lead down to the yard."))
+        got = kinds.way_of(w, "1", "up")
+        self.assertEqual((got["kind"], got["side_room"], got["material"]), ("stairs", "2", "stone"))
+        self.assertIn("the room above", got["evidence"])
+
+    def test_a_sentence_of_the_other_way_loses(self):
+        text = "A rope ladder leads down into darkness. Stone stairs lead up."
+        w = world(pair("A Hall", "A Gallery", "INDOORS", "INDOORS", low_text=text))
+        self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "stairs")
+
+    def test_a_sentence_only_of_the_other_exit_is_left_to_it(self):
+        rooms = pair("A Landing", "A Loft", "INDOORS", "INDOORS", "A ladder leads down to the cellar.")
+        rooms["1"]["exits"]["down"] = way("3")
+        rooms["3"] = room("A Cellar", "INDOORS", {"up": way("1")})
+        got = kinds.way_of(world(rooms), "1", "up")
+        self.assertEqual((got["kind"], got["origin"]), ("stairs", "terrain"))
+
+    def test_a_named_door_decides_without_words(self):
+        w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "trapdoor")))
+        got = kinds.way_of(w, "1", "up")
+        self.assertEqual((got["kind"], got["origin"]), ("trapdoor", "door"))
+
+    def test_an_unnamed_door_is_a_trapdoor_indoors_and_a_hole_outside(self):
+        inside = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"))))
+        outside = world(pair("A Field", "A Ridge", "FIELD", "HILLS", up=way("2", ("EXIT", "DOOR"))))
+        self.assertEqual(kinds.way_of(inside, "1", "up")["kind"], "trapdoor")
+        self.assertEqual(kinds.way_of(outside, "1", "up")["kind"], "hole")
+
+    def test_the_back_exit_lends_its_door(self):
+        w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", down=way("1", ("EXIT", "DOOR"), "ladder")))
+        got = kinds.way_of(w, "1", "up")
+        self.assertEqual((got["kind"], got["door"]), ("ladder", True))
+
+    def test_climb_flag_in_a_forest_is_a_tree(self):
+        w = world(pair("A Glade", "A Bough", "FOREST", "FOREST", up=way("2", ("EXIT", "CLIMB"))))
+        self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "tree")
+        tunnel = world(pair("A Glade", "A Tunnel", "FOREST", "TUNNEL", up=way("2", ("EXIT", "CLIMB"))))
+        self.assertEqual(kinds.way_of(tunnel, "1", "up")["kind"], "climb")
+
+    def test_terrain_default_when_nothing_is_said(self):
+        self.assertEqual(kinds.way_of(world(pair("A", "B", "INDOORS", "INDOORS")), "1", "up")["kind"], "stairs")
+        self.assertEqual(kinds.way_of(world(pair("A", "B", "TUNNEL", "TUNNEL")), "1", "up")["kind"], "slope")
+        self.assertEqual(kinds.way_of(world(pair("A", "B", "FIELD", "HILLS")), "1", "up")["kind"], "slope")
+
+    def test_both_ends_water_one_the_bottom(self):
+        got = kinds.way_of(world(pair("The Bottom", "A Lake", "UNDERWATER", "WATER")), "1", "up")
+        self.assertEqual((got["kind"], got["material"]), ("water", "earth"))
+
+    def test_hand_kind_wins_and_keeps_what_was_said(self):
+        w = world(pair("A Cellar", "A Kitchen", "INDOORS", "INDOORS", "A ladder leads up."), {"rooms": {"2": {"ways": {"down": "winding"}}}})
+        got = kinds.way_of(w, "1", "up")
+        self.assertEqual((got["kind"], got["said"], got["origin"]), ("winding", "ladder", "hand"))
+
+    def test_a_hand_ledge_is_a_slope(self):
+        w = world(pair("A Shelf", "A Ridge", "HILLS", "HILLS"), {"rooms": {"1": {"ways": {"up": "ledge"}}}})
+        self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "slope")
+
+    def test_a_worked_slope_is_stone(self):
+        plain = kinds.way_of(world(pair("A Slope", "A Ridge", "FIELD", "HILLS")), "1", "up")
+        carved = kinds.way_of(world(pair("A Slope", "A Ridge", "FIELD", "HILLS", "The path rises up the hill, cut into the rock.")), "1", "up")
+        built = kinds.way_of(world(pair("A Slope", "A Ridge", "FIELD", "HILLS"), layout={"1": {"space": "s", "family": "keep"}}), "1", "up")
+        self.assertEqual(plain["material"], "rock")
+        self.assertEqual((carved["kind"], carved["material"]), ("slope", "stone"))
+        self.assertEqual(built["material"], "stone")
+
+    def test_long_sentences_are_cut_in_the_evidence(self):
+        text = "A ladder leads up " + "and on " * 40 + "to the loft."
+        got = kinds.way_of(world(pair("A Barn", "A Loft", "INDOORS", "INDOORS", text)), "1", "up")
+        self.assertIn("...”", got["evidence"])
+        self.assertEqual(got["sentence"], text)
+
+    def test_sentences_split_on_their_ends(self):
+        self.assertEqual(kinds.sentences("One. Two!Three? Four; five\nsix"), ["One.", "Two!Three?", "Four;", "five six"])
+
+
+if __name__ == "__main__":
+    unittest.main()

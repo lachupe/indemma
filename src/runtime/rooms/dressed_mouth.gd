@@ -83,7 +83,7 @@ static func dress(icon: PortalIcon, record: Dictionary, piece_name: String = "")
 	for i: int in range(ROCK.size()):
 		var entry: Array = ROCK[i]
 		var name: String = str(entry[0])
-		var mesh: Mesh = NatureKit.mesh(name)
+		var mesh: Mesh = NatureMeshes.mesh(name)
 		if mesh == null:
 			continue
 		var bounds: AABB = mesh.get_aabb()
@@ -117,7 +117,7 @@ static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 ## the rock's stone or in dark iron, a fringe of roots (roots()), or PortalIcon.inset_leaf()'s timber.
 static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2, rock: Color) -> void:
 	var before: int = icon.pieces.size()
-	var made: Mesh = NatureKit.mesh(str(LEAF_PIECES.get(leaf, "")))
+	var made: Mesh = NatureMeshes.mesh(str(LEAF_PIECES.get(leaf, "")))
 	if made != null:
 		var bounds: AABB = made.get_aabb()
 		var across: float = size.x / maxf(bounds.size.x, 0.01)

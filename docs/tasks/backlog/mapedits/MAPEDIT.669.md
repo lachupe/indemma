@@ -84,3 +84,14 @@ Open, needs code plus a model. The reading of 3425 says an archway south through
 Left open: needs code plus a model, unchanged since 2026-11-14. Old East Road 3425 has ways N, S, E, W; the archway through the south hedge is the row `module:timber-archway-burnt` in docs/model-requests.md (status requested, no model yet) and an edge rule that draws an archway on an outdoor side.
 
 Waits on model: module:timber-archway-burnt
+
+## Model plan (2026-12-11)
+
+- Thing: `module:timber-archway-burnt`
+- Classification: ALREADY-WANTED
+- Place: map room 3425 Old East Road, the archway through the south hedge
+- Culture: Dunedain / Numenorean craft (burnt oak beams, excellent joinery)
+- Tone: burnt, battered, ancient, still strong
+- Existing models checked: request list row module:timber-archway-burnt (requested, P3, MAPEDIT.669 named in it)
+- Verdict: Row exists. Also needs a hedge-gap archway edge rule (code).
+- Importance: P3

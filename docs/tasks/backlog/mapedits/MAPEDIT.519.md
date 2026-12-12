@@ -86,3 +86,14 @@ Model request: `building:ruined-village-street-mannish` (new, P1) in docs/model-
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): No commit; acceptance 2026-11-14 broken: the village is not round, replace the model and do not draw it over five rooms; model request building:ruined-village-street-mannish still open. Owner: cities (ruined village model). Table: docs/tasks/triage-stale-1130.md.
+
+## Model plan (2026-12-11)
+
+- Thing: `building:ruined-village-street-mannish (installed 2026-11-15, 11,140 triangles, piece mapedit_models_ruined_village_street_mannish)`
+- Classification: READY
+- Place: map room 120597 Field in Front of the Ruins and the abandoned town south of it (Greenway, the Road to Tharbad); also 354
+- Culture: Men of the North / Eriador (Greenway ruined town)
+- Tone: abandoned, crumbling, shadowy, muted
+- Existing models checked: request list row building:ruined-village-street-mannish (INSTALLED); building:ruined-village-mannish (ring, the one drawn now)
+- Verdict: READY: replace the round ruined-village model by the street model (open at both ends, not drawn over five rooms); a placement job.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

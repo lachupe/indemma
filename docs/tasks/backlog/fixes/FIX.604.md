@@ -1,7 +1,7 @@
 ---
 id: "FIX.604"
 kind: "fix"
-status: "needs-review"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -53,3 +53,7 @@ opened as from the room); pictures at 12998 outside:south:12 before (open gatewa
 the open field both times (the camera does not face the camp). quick_gate plain + handover_check on arch.
 Next action: coordinator review and landing; 1089's pictures after its package lands (111503 east's door, 111659 west's door, 112378 none).
 Blockers / unverified: 1089 not pictured (its row is not drawn on main yet).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: needs-review; 7896a22ce6 door word names leaf, secret known; a233975447 gate panels

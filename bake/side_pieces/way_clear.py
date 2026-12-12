@@ -6,6 +6,7 @@ WALL_H = 0.5
 CLEAR_H = 0.4
 LEAF_CLEAR_H = 0.0
 CLEAR_WAY = 2.6
+NONBLOCK_ROLES = ("ford", "mouth", "kit_door", "kit_mouth")
 BRIDGE_CLEAR_H = 0.05
 BRIDGE_HALF_W = 6.0
 BRIDGE_HALF_LEN = 16.0

@@ -1,7 +1,7 @@
 ---
 id: "FIX.382"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -27,3 +27,7 @@ Implemented: nothing
 Validation: no repro (0/20)
 Next action: on the next hang hang_watch reports, take thread stacks of the hung Godot before it is killed
 Blockers / unverified: no repro
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: 0/20 repros; src/shared/map/layout_pipeline.gd gone (now bake/layout/); parallel load rewritten.

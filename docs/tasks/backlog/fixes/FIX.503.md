@@ -1,11 +1,12 @@
 ---
 id: "FIX.503"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.834"
 ---
 
 # FIX.503 — Two rooms drawn on one rectangle: one room's way walks through the other's closed side (5400 west under 5426's way to 5427)
@@ -40,3 +41,7 @@ Implemented: nothing
 Validation: none
 Next action: decide where 5400 and 5426 stand (the place's readings / layout), then the class over the map
 Blockers / unverified: whether the user wants the two rooms apart or the way moved
+
+## Superseded 2026-12-11 by FIX.834
+
+The same class: a way across another room's closed side; FIX.834 lists the pairs, this one's four kit sides (5400, 2217, 7298, 118094) are among its cases. Closed 2026-12-11 in the Track C triage: duplicate of FIX.834.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1315"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -135,3 +135,11 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1315.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 10332 "Birch Gate" (the Northern Anduin Vale, FIELD, data/map/rooms/010.txt): east exit (HIDDEN + DOOR) to 10358 Country Courtyard through "a simple trellised gate".
+- data/overlays/layout_hand.json space:country-courtyard (MAPEDIT.1025): the courtyard, River Stone Circles 10359, Lush Garden 10363, Golden Wheat Fields 10362, Woodman's Hut 10360 and Crawl Space 22635 are one instance, "its way in from Birch Gate 10332 east". The world draws such a place as a marker for its way in.
+- So the marker east of the gate is the instance entrance. This is inferred from data; the intake picture's orange post is a guess and I did not see it in a capture.

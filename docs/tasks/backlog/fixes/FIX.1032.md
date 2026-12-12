@@ -1,7 +1,7 @@
 ---
 id: "FIX.1032"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -53,3 +53,7 @@ Implemented: fix/after-bake-bake (WayRules.under(), the well check, way_up_of) i
 Validation: tests/way_piece_rooms_smoke.gd raised_floor() green (red without the change); Python way tests green on the stored world.
 Next action: the next bake; then tests.test_way_columns, test_way_supports, test_vertical_ways_census (piece_into_neighbour expected 0).
 Blockers / unverified: about 150 way ends of floor-raised pairs move (their way down joins the column of the way up); not seen on a bake.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (ad9f0d80e3 2026-12-10 Ways: a room drawn a level up on the same storey is the room above (FI); not re-verified by picture.

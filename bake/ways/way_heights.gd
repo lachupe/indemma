@@ -12,7 +12,6 @@ const BY_PLANE: String = "plane"
 const BY_SPOT: String = "spot"
 const BY_HAND: String = "hand"
 const SEATED_BY: String = "seated_by"
-const FIELDS: Array[String] = [WayShape.FLOOR_RISE, REACH, FOOT_BY, REACH_BY]
 const SAMPLES: int = 5
 const LAND_KINDS: Array[String] = ["hole", "trapdoor", "ladder", "rope", "rope_ladder", "stairs", "winding"]
 const LEAST: float = 0.3
@@ -20,31 +19,6 @@ const MOST_STOREYS: float = 2.0
 
 static func drawn(anchor: Dictionary) -> bool:
 	return not anchor.is_empty() and anchor.has("way") and not WayShape.arrow_only(anchor) and not anchor.has("ground_way")
-
-static func of_records(catalogue: MapCatalogue, ends: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	var anchors: Callable = func(id: String, direction: String) -> Dictionary: return anchor_of(ends, id, direction)
-	var ids: Array = ends.keys()
-	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
-	for id: String in ids:
-		if not catalogue.rooms.has(id):
-			continue
-		for direction: String in (ends[id] as Dictionary):
-			var row: Dictionary = row_of(catalogue, id, direction, anchors)
-			if row.is_empty():
-				continue
-			if not out.has(id):
-				out[id] = {}
-			out[id][direction] = row
-	return out
-
-static func put(ends: Dictionary, heights: Dictionary) -> void:
-	for id: String in heights:
-		for direction: String in heights[id]:
-			var record: Dictionary = ends[id][direction]
-			for field: String in FIELDS:
-				record.erase(field)
-			record.merge(heights[id][direction], true)
 
 static func into_rules(catalogue: MapCatalogue, id: String, ways: Dictionary, far_ways: Callable) -> void:
 	var anchors: Callable = func(room: String, direction: String) -> Dictionary:
@@ -83,16 +57,6 @@ static func row_of(catalogue: MapCatalogue, id: String, direction: String, ancho
 		row[REACH] = snappedf(WayShape.reach(direction), 0.01)
 		row[REACH_BY] = BY_STOREY
 	return row
-
-static func anchor_of(ends: Dictionary, id: String, direction: String) -> Dictionary:
-	var record: Variant = (ends.get(id, {}) as Dictionary).get(direction)
-	if not record is Dictionary:
-		return {}
-	var anchor: Dictionary = WayRecords.decode(record, direction)
-	anchor[SEATED_BY] = str((record as Dictionary).get(SEATED_BY, ""))
-	if (record as Dictionary).has(REACH_BY):
-		anchor[REACH_BY] = str(record[REACH_BY])
-	return anchor
 
 static func related(layout: MapLayout, a: StringName, b: StringName) -> bool:
 	return a == b or seated_in(layout, a, b) or seated_in(layout, b, a)

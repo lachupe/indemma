@@ -1,7 +1,7 @@
 ---
 id: "FIX.1068"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -62,3 +62,7 @@ Validation: tests/test_cave_shell_rerun.py `test_a_second_run_on_its_own_folder_
 (dark-cave and a-dark-tunnel-2; red on the code before, where a-dark-tunnel-2's second run wrote other bytes).
 Next action: the landing's cold and warm release bakes
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e794013a0a 2026-12-11 FIX.1068: the cave shell makes its way records again from the given fi); not re-verified by picture.

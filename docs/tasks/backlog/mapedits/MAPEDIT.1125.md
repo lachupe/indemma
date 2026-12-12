@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1125"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,18 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Waits on model: module:hobbit-wall-kit (docs/model-requests.md; this ticket added to its row 2026-12-01, worker me-1201d).
+
+## Model plan (2026-12-11)
+
+- Thing: `module:hobbit-wall-kit`
+- Classification: ALREADY-WANTED
+- Place: map room 103074 Inside a Dim Hobbit Hole
+- Culture: hobbit (Shire and Old Forest hobbit holes)
+- Tone: homely, mossy, warm, round doors
+- Existing models checked: request list row module:hobbit-wall-kit (requested, MAPEDIT.1125 named in it); installed hobbit things houses_hobbit_hole, hobbit_long_burrow, hobbit_two_wing, hobbit_overgrown and others exist, and 13 hobbit entries in place_culture.json; building:hobbit-mossy-burrow requested
+- Verdict: Answer to the ticket: hobbit houses (outsides) exist, a hobbit wall and entrance kit does not; that is the row. Row exists.
+- Importance: P3
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

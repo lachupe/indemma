@@ -43,7 +43,9 @@ are read in (a miniature's own, though it is drawn in the frame round it), which
 a spec gave by hand was the room's drawn place or its line's old `at`, and left the line lost at once. `apply` first
 takes out what an earlier apply of the same spec wrote (evidence ending with the spec's tag), writes the spaces, then
 reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), but those of data/lost_places_known.json)
-or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule).
+or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule); so
+does a line that separates two rooms whose exit met on the map where the layer did not already keep them apart
+(guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them).
 `check` (tools/place_by_hand_probe.gd --probe, the shipped layers alone) prints each room's rectangle, frame, the space
 and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
 not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
@@ -96,6 +98,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
+import hand_exits_meet  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
 from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 
@@ -534,14 +537,18 @@ def take_out_dead(spec, layer, keys, tag):
     return taken
 
 
-def guard(spec):
+def guard(spec, before=None, after=None):
     """The lost lines and clashes (tools/place_by_hand_probe.gd `lost`, `clashes`) of the rooms the spec names or its
-    spaces list, once written: what tests/hand_edits_hold_smoke.gd and an Edit pack's close refuse. [line in words]."""
-    ids = {move["room"][4:] for move in spec.get("rooms", [])} | space_rooms(spec)
+    spaces list, once written: what tests/hand_edits_hold_smoke.gd and an Edit pack's close refuse; and, given the layer
+    `before` and `after` the apply, each exit of those rooms that met on the map and the new lines separate
+    (tools/hand_exits_meet.py, MAPEDIT.1432). [line in words]."""
+    ids = {move["room"][4:] for move in spec.get("rooms", []) if "room" in move} | space_rooms(spec)
     if not ids:
         return []
-    answer = probe(ids)
     found = []
+    if before is not None:
+        found += ["separated: %s %s %s" % pair for pair in hand_exits_meet.newly_separated(before, after, ids)]
+    answer = probe(ids)
     for id in sorted(ids, key=int):
         room = answer["rooms"].get(id, {})
         for line in room.get("lost", []) if not known_lost(id, room) else []:
@@ -873,12 +880,12 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
             portal = layer["spaces"][id]["portals"][front]
             portal["at"] = [round(float(centre[0]) + relative[0] / UNITS, 4), round(float(centre[1]) + relative[1] / UNITS, 4)]
         write_layer(layer)
-    # What the spec wrote leaves no room lost or clashing (guard()): else the layer goes back as it was.
-    wrong = [] if drift else guard(spec)
+    wrong = [] if drift else guard(spec, before, layer)
     if wrong:
         write_layer(before)
-        sys.exit("the layer is put back: the spec's lines leave %d lost lines or clashes (mstale, mclash in the editor; or "
-                 "the spec's `at`, `size`, `over`, an `elevation`):\n  %s" % (len(wrong), "\n  ".join(wrong)))
+        sys.exit("the layer is put back: the spec's lines leave %d lost lines, clashes or separated exits (mstale, mclash in the "
+                 "editor; or the spec's `at`, `size`, `over`, an `elevation`; a separated exit: move the neighbour with them, "
+                 "MAPEDIT.1432):\n  %s" % (len(wrong), "\n  ".join(wrong)))
     if not drift:
         note_written(spec, wrote)
     print("wrote %d spaces and %d rooms' lines to %s" % (len(spec.get("spaces", {})), len(spec.get("rooms", [])), LAYER))

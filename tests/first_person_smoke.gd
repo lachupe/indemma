@@ -74,9 +74,16 @@ func run() -> void:
 	app.navigator.confirm_room("5")
 	check(is_equal_approx(app.timing.duration, MovementTiming.STEP_SECONDS), "a step on its own takes a third of a second: %f" % app.timing.duration)
 	check(actor.motion != null and actor.motion.is_running(), "and is walked, not jumped")
-	await create_timer(0.2).timeout
+	var going := Vector3.ZERO
+	var faced: bool = false
+	while actor.motion != null and actor.motion.is_running() and not faced:
+		var from: Vector3 = actor.position
+		await process_frame
+		going = actor.position - from
+		going.y = 0.0
+		faced = going.length() > 0.0 and facing_of(actor).dot(going.normalized()) > 0.95
+	check(faced, "the figure turns to face the way it is going while it walks: %s going %s" % [facing_of(actor), going])
 	var east := Vector3(1, 0, 0)
-	check(facing_of(actor).dot(east) > 0.95, "the figure turns to face east, the way it is going: %s" % facing_of(actor))
 	await wait_walk(actor)
 	check(actor.position.distance_to(app.walker.player_spot("5", "west")) < 0.05, "and ends on the west side of the middle, where it came in")
 	check(facing_of(actor).dot(east) > 0.95, "standing with its back to the west, where it came from")
@@ -359,6 +366,9 @@ func run() -> void:
 	await settle(2)
 	check(not app.camera_controller.look.looking, "and letting go keeps it free")
 	app.room_context.hide()
+	check(app.thing_card.examine_popup.up(), "a click on a figure with the pointer free opens its examine card")
+	await key(KEY_ESCAPE)
+	check(not app.thing_card.examine_popup.up() and not app.camera_controller.look.looking, "Escape closes the examine card first and leaves the pointer free")
 	await key(KEY_ESCAPE)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back for looking")
 	app.link.feed([["Room.Chars.Set", []]])
@@ -468,15 +478,16 @@ func run() -> void:
 	print("PASS: the figure walks each step and ends with its back to where it came from, and the first-person view looks, walks and gives the map back")
 	end_test(0)
 
-## The mouse turning the camera in third person (FEAT.307): on as shipped (the user, 2026-12-05); unticked, the pointer
-## stays free; ticked, third person holds it,
-## a mouse move with no button turns the camera, Escape frees and takes it back as in first person, the large map takes it
-## and gives it back, and no other view or a setting off holds it.
 func third_person_mouse() -> void:
 	var controller: CameraController = app.camera_controller
 	controller.load_settings({})
 	check(controller.third_mouse_look, "as shipped (a settings file that names nothing) the mouse turns the camera in third person")
+	controller.load_settings({"third_mouse_look": false})
+	check(controller.third_mouse_look and not controller.saved_settings().has(CameraController.THIRD_MOUSE_KEY),
+		"a settings file an older build wrote with the old default off still follows the mouse, and saving keeps no choice")
 	controller.set_third_mouse_look(false)
+	controller.load_settings(controller.saved_settings())
+	check(not controller.third_mouse_look, "a player's own unticking is kept across a save")
 	controller.third_person()
 	await settle(2)
 	check(not app.camera_controller.look.looking, "unticked, third person leaves the pointer free")

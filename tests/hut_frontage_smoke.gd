@@ -51,7 +51,7 @@ func check_looks(spec: Dictionary) -> void:
 		var first: bool = true
 		for child: Node in view.find_children("*", "MeshInstance3D", true, false):
 			var drawn := child as MeshInstance3D
-			var local: AABB = NatureKit.relative_transform(drawn, view) * drawn.get_aabb()
+			var local: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
 			extent = local if first else extent.merge(local)
 			first = false
 		check(not first, "The %s hut builds" % look)

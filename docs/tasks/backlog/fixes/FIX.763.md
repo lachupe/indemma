@@ -1,7 +1,7 @@
 ---
 id: "FIX.763"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ Blockers / unverified: whether a red needs a bake to show its fix
   Placement.settle() at the bedded height: a flat ground and lift 0 in the record, so every bedded stone read as sunk.
   Now placed SLOPE on the land's own ground with the sink kept as its lift; heights unchanged. Not yet gated.
   Next: room_mobs, redhorn_pass, terrain, forest_filler smokes (one per job, --random=50 style args from each header).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (4b76a843c0 2026-12-02 One ground under a point: GroundHeight.in_room() reads a cave shell's ); not re-verified by picture.

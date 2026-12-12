@@ -219,8 +219,12 @@ leaf and "◇ name". With Discovery mode off every door is drawn as found. The l
 ## Buildings and their lids
 
 **Grouping.** `MapBuildings.key_of(id)` groups roofed rooms (`encloses()`: the roofed sky, `MapLighting`) by their
-exits within one frame, never by touching: two interiors side by side with no way between them are two buildings with a
-party wall. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
+exits within one frame; in the world never by touching: two interiors side by side with no way between them are two
+buildings with a party wall. Inside an instance the roofed rooms standing beside each other are one building too, one roof
+over them (`joined()`; MAPEDIT.1427: The Entrance Hall of the Temple under Dark Hallway's choked end), and its indoor rooms
+on neighbouring cells meet, a room a hand drew narrower keeping its size while its neighbour comes to it
+(`RoomPositions.meet_neighbours()`, MAPEDIT.1437); a room inside an instance is drawn at full height whatever its
+rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
 rock (`under_rock()`: its ways lead only to rooms under rock), a group with a room of its own under rock (`sunk()`), a
 town's streets (`streets()`, whose off-street groups are buildings of their own), a room up a tree (its canopy roofs it)
 and `lidless()` rooms. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's

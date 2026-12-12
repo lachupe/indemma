@@ -1,5 +1,5 @@
 """One placer gives every standing piece its dial class and rank (FEAT.306 step B; principle 1). Forbidden across src/ outside
-src/runtime/rooms/piece_placer.gd (ratchet 0):
+src/shared/rooms/piece_placer.gd (ratchet 0):
 
   - naming a standing piece's class: DistanceDial.TREE, UNDERGROWTH, STONE, ROCK, PIECE, COUNTED or LANDMARK, or building its custom data with
     DistanceDial.custom() (PiecePlacer.class_of(), own_class(), row_custom(), tree_custom(), landmark_of());
@@ -26,8 +26,8 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLACER = "src/runtime/rooms/piece_placer.gd"
-EXEMPT = {PLACER, "src/runtime/rooms/distance_dial.gd", "src/runtime/world/side_dial.gd"}
+PLACER = "src/shared/rooms/piece_placer.gd"
+EXEMPT = {PLACER, "src/shared/rooms/distance_dial.gd", "src/runtime/world/side_dial.gd"}
 FORBIDDEN = {
     "a standing piece's class named": re.compile(r"\bDistanceDial\.(TREE|UNDERGROWTH|STONE|ROCK|PIECE|COUNTED|LANDMARK)\b|\bDistanceDial\.custom\("),
     "a rank loop of its own": re.compile(r"\bDistanceDial\.(count_far|most_extra|peak)\("),

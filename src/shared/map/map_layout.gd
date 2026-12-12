@@ -219,8 +219,14 @@ func hand_built_floor(id: String) -> bool:
 func scale_of(id: String) -> float:
 	if rects.scales.has(id):
 		return rects.scales[id]
+	if inside_instance(id):
+		return 1.0
 	var size: Vector2 = dims_of(id)
 	return minf(1.0, sqrt(size.x * size.y))
+
+func inside_instance(id: String) -> bool:
+	var space: StringName = space_of(id)
+	return space != WORLD and not rects.realised.has(id) and not miniature_space(space)
 
 func storey_of(id: String) -> int:
 	return cell_of(id).z

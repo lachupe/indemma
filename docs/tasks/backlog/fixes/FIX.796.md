@@ -1,7 +1,7 @@
 ---
 id: "FIX.796"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -267,3 +267,7 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.796"
 
 - FIX.778: Cave wall shows a long straight ledge band (Troll Warrens lair 6858)
 - FIX.779: Grey gap at a corner of the cave ceiling (Troll Warrens lair 6858)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (d9075d8a25 2026-12-10 FIX.796 step 4: one surface registry, one rank each, one step (Surface); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.576"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ Implemented: nothing
 Validation: none yet
 Next action: make room_due() honour the measured room cost at rest and measure work/frame on the laptop
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 805ba4dab4 PERF.95: standing still the stream slice is the cap

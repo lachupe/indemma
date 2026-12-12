@@ -28,6 +28,8 @@ const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
 
+const THIN_WINDING: Array[String] = ["wood", "iron"]
+
 static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> void:
 	var kind: String = str(anchor.get("way", "stairs"))
 	var material: String = str(anchor.get("way_material", ""))
@@ -167,7 +169,7 @@ static func view_ground(view: MapRoomView) -> Callable:
 		return DrawnGround.in_room(view, RoomGroundFrame.from_ground(view, Vector3(at.x, 0.0, at.y)))
 
 static func head_model(view: MapRoomView, piece: String, direction: String, anchor: Dictionary) -> MeshInstance3D:
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return null
 	var box: AABB = mesh.get_aabb()
@@ -178,7 +180,8 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	var fit: float = least
 	var shift := Vector2(0.0, front)
 	var tall: float = HEAD_TALLEST; var found: bool = false
-	var ground_of: Callable = func(at: Vector3) -> float: return DrawnGround.in_room(view, WayShape.in_room(direction, anchor, at))
+	var way_frame: Transform3D = WayShape.frame(direction, anchor)
+	var ground_of: Callable = func(at: Vector3) -> float: return WayShape.ground_in_frame(way_frame, DrawnGround.in_room(view, way_frame * at), at)
 	while tall > box.size.y * least and not found:
 		var trial: float = tall / maxf(box.size.y, 0.001)
 		var wide: float = box.size.x * trial
@@ -198,7 +201,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	node.mesh = mesh
 	node.basis = Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * fit)
 	var middle := Vector3(shift.x, 0.0, shift.y + box.size.z * fit * 0.5)
-	var ground: float = DrawnGround.in_room(view, WayShape.in_room(direction, anchor, middle))
+	var ground: float = float(ground_of.call(middle))
 	node.position = Vector3(shift.x + box.get_center().x * fit, ground - box.position.y * fit - HEAD_SINK, shift.y + box.end.z * fit)
 	WayModel.seat_head(node, box, piece, ground_of, HEAD_SINK)
 	node.set_meta("head_scale", fit)
@@ -277,7 +280,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
-		node.mesh = NatureKit.mesh(piece)
+		node.mesh = NatureMeshes.mesh(piece)
 		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run * (1.0 if up else -1.0))) \
 			* Basis(Vector3.UP, deg_to_rad(turn))
 		return node
@@ -291,7 +294,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s" % [piece, up]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror))
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
 
@@ -816,10 +819,10 @@ class Mesher:
 		var count: int = WayShape.winding_steps()
 		var rise: float = h / count
 		var sx: float = 1.0 if up else -1.0
-		var thick: float = 0.07 if stuff == "wood" else 0.3
+		var cast: String = stuff if stuff in THIN_WINDING else "stone"
+		var thick: float = 0.07 if stuff in THIN_WINDING else 0.3
 		if post:
-			tube(Vector3(0.0, 0.0 if up else -h, 0.0), Vector3(0.0, h if up else 0.0, 0.0), 0.17, 0.17,
-				stuff if stuff == "wood" else "stone", 8)
+			tube(Vector3(0.0, 0.0 if up else -h, 0.0), Vector3(0.0, h if up else 0.0, 0.0), 0.17, 0.17, cast, 8)
 		for i: int in range(count):
 			var a0: float = i * TAU / count - 0.01
 			var a1: float = (i + 1) * TAU / count + 0.01
@@ -833,7 +836,7 @@ class Mesher:
 				p.append(Vector3(sx * sin(a0) * outer, y, -cos(a0) * outer))
 				p.append(Vector3(sx * sin(a1) * outer, y, -cos(a1) * outer))
 				p.append(Vector3(sx * sin(a1) * inner, y, -cos(a1) * inner))
-			hexa(p, stuff if stuff == "wood" else "stone")
+			hexa(p, cast)
 			steps += 1
 
 	func flight(up: bool, size: Vector2, stuff: String) -> void:

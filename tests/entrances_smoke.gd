@@ -171,14 +171,14 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				counts["course"] += 1
 				made.queue_free()
 				continue
-			if made.icon == null and bool(way["front"]) and not CaveMouth.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
+			if made.icon == null and bool(way["front"]) and not KeptClear.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
 				counts["no_ground"] += 1
 				made.queue_free()
 				continue
 			var house_door: String = str(BuildingFront.of(catalogue, way).get("with", ""))
 			if made.icon == null and not house_door.is_empty():
 				var house: Dictionary = BuildingFront.of(catalogue, {"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
-				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
+				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and KeptClear.front_no_ground(house).is_empty():
 					counts["one_house"] += 1
 				else:
 					bare.append("%s, a door of the house at %s" % [label, house_door])

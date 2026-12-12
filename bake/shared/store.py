@@ -261,6 +261,22 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def writers(self):
+        kinds = [row[0] for row in self.db.execute("SELECT DISTINCT kind FROM piece")]
+        held = {kind: self.db.execute("SELECT by FROM piece WHERE kind=? LIMIT 1", (kind,)).fetchone()[0] for kind in kinds}
+        for step, kind in self.db.execute("SELECT DISTINCT step, kind FROM made"):
+            held.setdefault(kind, step)
+        return held
+
+    def drop_orphan_kinds(self, owned):
+        """Every piece and outputs index line of a kind whose writer owned(by) refuses (FIX.990); the journal keeps their history."""
+        if not self.seq or not self.db.in_transaction:
+            raise RuntimeError("orphan kinds are dropped only in a write transaction")
+        orphans = sorted(kind for kind, by in self.writers().items() if not owned(by))
+        self.db.executemany("DELETE FROM made WHERE kind=?", [(kind,) for kind in orphans])
+        self.db.executemany("DELETE FROM piece WHERE kind=?", [(kind,) for kind in orphans])
+        return orphans
+
     def get(self, kind, key):
         _note("r", kind)
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()

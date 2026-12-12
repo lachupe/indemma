@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.450"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,19 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955/MAPEDIT.450/15264-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/older-448-480 gone (2026-12-01); back to the open pool.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 15264 "The Redhorn Pass" (MOUNTAINS, coord 379 -150): "the slope to the north-west remains much too steep to climb".
+- Outcome 2026-11-14: data/overlays/land_hand.json LH.H1 puts the horn at 378.5,-147.5, two and a half rooms north, and slope_over_walk holds. Verification 2026-11-15 failed ("no Redhorn peak readable to the north"), branch since gone.
+- Not established whether the peak reads now; no picture checked by me, so this is not claimed fixed.
+
+### Remaining task
+
+Confirm in a fresh capture from 15264 looking north that the Redhorn peak reads close (2.5 rooms); if not, raise LH.H1 or its visibility; then close.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

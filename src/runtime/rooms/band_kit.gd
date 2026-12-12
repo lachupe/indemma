@@ -62,7 +62,7 @@ static func kit_mesh(ctx: Dictionary, piece: String) -> Mesh:
 	if bool(ctx["frozen"]):
 		kit_missed(ctx, key, piece)
 		return null
-	var found: Mesh = NatureKit.mesh(piece)
+	var found: Mesh = NatureMeshes.mesh(piece)
 	kit[key] = found
 	return found
 
@@ -74,7 +74,7 @@ static func kit_hedge(ctx: Dictionary, piece: String) -> Mesh:
 	if bool(ctx["frozen"]):
 		kit_missed(ctx, key, piece)
 		return null
-	var found: Mesh = NatureKit.hedge_mesh(piece)
+	var found: Mesh = NatureMeshes.hedge_mesh(piece)
 	kit[key] = found
 	return found
 
@@ -120,9 +120,9 @@ static func kit_fill(kit: Dictionary, missing: Dictionary) -> void:
 			continue
 		match key.left(2):
 			"m:":
-				kit[key] = NatureKit.mesh(str(missing[key]))
+				kit[key] = NatureMeshes.mesh(str(missing[key]))
 			"h:":
-				kit[key] = NatureKit.hedge_mesh(str(missing[key]))
+				kit[key] = NatureMeshes.hedge_mesh(str(missing[key]))
 			"p:":
 				var pieces: Array[String] = []
 				pieces.assign(missing[key])
@@ -144,7 +144,7 @@ static func band_kit_tree(ctx: Dictionary, looks: Dictionary, add: Array) -> Arr
 	if found.is_empty():
 		return add
 	var kit: String = str(found[posmod((str(ctx["key"]) + ":" + piece).hash(), found.size())])
-	var mesh: Mesh = NatureKit.mesh(kit)
+	var mesh: Mesh = NatureMeshes.mesh(kit)
 	var own: Mesh = add[2]
 	if mesh == null or own == null:
 		return add

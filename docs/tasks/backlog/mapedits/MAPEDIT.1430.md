@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1430"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a62a9393a32d28a8f3e77780903f8f2b"
 requested_at: "2026-12-11T12:17:31Z"
+landed: "f5a82fefba79 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1430 — I thought we rendered a metal stair
@@ -125,3 +128,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1430.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Handoff
+
+Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1430).
+- 2026-12-11 the user's decision (asked in the session, recommended option): "Carved stone": the stair 5614-5615-5625 is a stone spiral as the room text says ("carved from the bone of the hills"); the wood default for hewn-rock rooms goes; the iron spiral stays in 5613/5619.
+- Branch temple/job-e-stairs (2026-12-11): RoomWays.derive() reads a way's material from any sentence naming its kind (the word nearest the kind's), else from its rooms' build (stone or rock walls, a stone masonry: stone; timber: wood), else the terrain (ADR 0330); 5614/5615's hewn-rock walls make the stair 5611-5614-5615-5625 stone, drawn as the stone spiral model where it fits. Rule test tests/way_kind_rules_smoke.gd. Needs the bake.

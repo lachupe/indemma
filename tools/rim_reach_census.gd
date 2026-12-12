@@ -99,7 +99,7 @@ func census_view(catalogue: MapCatalogue, view: MapRoomView) -> void:
 	# why the rim rule did not read a side (RoomBorders.build_land_border()): a way leaves by it, the words' scree, a named wall
 	if view.room_build == null:
 		view.room_build = RoomBuild.new(catalogue, app.overlay)
-	var ways: Array = TerrainDressing.open_sides_of(catalogue, view.id)
+	var ways: Array = TerrainPlacing.open_sides_of(catalogue, view.id, DiscoveryPolicy.of(catalogue))
 	for side: int in runs:
 		sides += 1
 		var run: Dictionary = runs[side]

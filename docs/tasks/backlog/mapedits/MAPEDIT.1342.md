@@ -116,3 +116,16 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 111518 "Precarious Overhang" (Emyn-nu-Fuin, MOUNTAINS, data/map/rooms/111.txt) is a rock slab jutting north from a mountainside; its words say it "hangs above a charred valley far below". Exits: north 111517 (Foot of a Ridge), west 111519.
+- Reply to the player: the slab is not over you. "Above" in the words means the slab hangs over the valley, which is far under it. You stand on the slab.
+- The layout puts 111518 directly south of 111517 on the land (MAPEDIT.1156 / MAPEDIT.1148, done). The intake picture shows nothing overhead and no clear low charred valley under the slab edge.
+- Not established from the repo: whether the land falls away far below the slab edge in a fresh bake. No picture checked by me.
+
+### Remaining task
+
+Confirm in a fresh capture from 111518 looking north that the land drops far below the slab edge (the "charred valley far below"); if the edge stands on flat land, file a land-height edit under FEAT.227 style cliff rules.

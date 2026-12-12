@@ -1,7 +1,7 @@
 ---
 id: "FIX.460"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -81,3 +81,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-v1/FIX.460/3926-play-south.png
 - <storage>/ticket-shots/shots1207-v1/FIX.460/3926-overview.png
 - <storage>/ticket-shots/shots1207-v1/FIX.460/3926-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (beac4fdbf7 2026-12-04 FIX.460 heap half done; the live bulletin board split to FEAT.500); not re-verified by picture.

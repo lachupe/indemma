@@ -97,3 +97,15 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 17535 "Dense Forest" (the Lhun Valley, FOREST, data/map/rooms/017.txt, key mume:13019854); its words describe a flat tangled forest, no hill.
+- data/overlays/found.json space:dense-forest: 5 rooms, family patch, flag maze, "drawn apart from its parent (0 of 5 rooms beside it)", so its ground is the patch's own and may sit raised or lowered against the land round it.
+- No height or hill record exists for the room (no hand line; relief.json has no entry). I could not establish the cause from data and no picture is kept.
+
+### Remaining task
+
+Capture 17535 and its patch; if the patch stands as a hill, set the patch ground level to its parent land (frame ground) so a forest reads as a forest.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1063"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Implemented: nothing; read only
 Validation: code read only, no run
 Next action: ask the user whether "lib" is the light (then: should a symbol-`o` night room still show a faint personal pool, reversing FIX.844 slice 2) or the position tracking in the dark (FEAT.414)
 Blockers / unverified: the meaning of "lib"
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (7bce7eeeb8 2026-12-11 FIX.1063 closes with the dim-room position sync); not re-verified by picture.

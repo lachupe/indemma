@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.168"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.168"
@@ -90,3 +90,7 @@ The user's words (tools/accept.py, 2026-11-28-1321.json):
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Bridge moved out of the squeezed miniature and the Guardroom made its own instance (outcome 2026-11-07); user acceptance 2026-11-28 broken: bridge still not in the right place, the guardroom must stand on and NE of the bridge, much closer. Owner: other: bridge/guardroom hand layout (FIX.390). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.214"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.293"
+owner: "unassigned"
 request_id: "1b00a7c8d8476b5a8b1d52eefb9ba325"
 requested_at: "2026-10-31T13:38:52Z"
 ---
@@ -92,3 +92,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): staged shots: FIX.525 (the tr
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: (none)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.469"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,17 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): he
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Picture check 2026-12-11
+
+Room 99350, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b1/MAPEDIT.469/99350-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.
+
+Missing view: Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Night frame, nearly black; bridge deck looks opaque from above. Need a daytime under-bridge view to judge transparency.)

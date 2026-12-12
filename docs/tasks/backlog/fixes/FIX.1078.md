@@ -1,7 +1,7 @@
 ---
 id: "FIX.1078"
 kind: "fix"
-status: "needs-review"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,7 @@ Implemented: info_bar.gd _show_details_host() follows details.visible and the ba
 Validation: see above.
 Next action: land.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (93154f2ac2 2026-12-11 The room details host is visible only while its window is open); not re-verified by picture.
