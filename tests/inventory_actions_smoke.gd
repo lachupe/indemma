@@ -1,26 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The inventory's actions of FEAT.25 step 3, with FEAT.31 and FEAT.32, headless and without a map: the real inventory
-# feature, CharItems, TradeWindows and a QuietRead on a bare explorer handed over in typed contexts, with a link that
-# records what would be sent. MUME decides everything; these checks are of the commands only.
-#
-# - A drop on a full Hand sends only `wield <new>` (decision 29); the target over both Hands `wield <item> 2`, and the
-#   wielded weapon's grip `wield 2` / `wield 1` (MUME's help wield.txt).
-# - A plain drag moves a whole stack, one command per copy named by its own place, last first; Shift+drag asks how
-#   many in a small field, Enter sends, Escape and a wrong number send nothing (decision 30). Give mode gives a stack
-#   whole the same way; a carried thing dragged onto a person of the Room drawer begins the same give (MAPEDIT.1439).
-# - The dark coloured flask is oil: no Drink or Sip; dropped on a lantern, worn or carried, it sends
-#   `fill <N.lantern> <flask>` numbered worn and then carried; from its menu, or onto one of several lanterns alike in
-#   one row, the chooser lists `1.lantern (worn on belt)`, `2.lantern (carried)` (FEAT.31).
-# - In a shop (the room's MMapper flags) a carried thing has Offer and Sell, nothing worn or in a container, nothing
-#   outside a shop: Offer is `value <item>` as a quiet read whose line stands beside the row and in the status line
-#   (a typed `value` where MMapper does not let it through); Sell one MMapper shop.sell, a stack whole on the Sell
-#   target; the shop window's Offer is the same read (FEAT.32).
-# - The rest of 9.2's actions: Pour out, Recite (on oneself), Empty, Whet the wielded weapon, on only where MMapper
-#   tracks them (itemCommands 7 for the last three).
-#
-#   ./run.sh --headless --script tests/inventory_actions_smoke.gd
 
 const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
 const TradeWindowsScript = preload("res://src/runtime/hud/trade_windows.gd")
@@ -394,22 +374,47 @@ func check_containers_and_feedback() -> void:
 	var tab_id: String = str(inventory.model.tabs[0].id)
 	var belt: Control = window.slot_cell("belt", 0)
 	var mark: int = link.sent.size()
-	check(window.can_transfer(drag_of("inventory", 0), belt.target()), "a carried thing may be dropped on a belt container")
-	window.transfer(drag_of("inventory", 0), belt.target())
+	check(window.can_drop(belt, drag_of("inventory", 0)), "a carried thing may be dropped on a belt container")
+	window.drop(belt, drag_of("inventory", 0))
 	var by_belt: Array[String] = since(mark)
 	mark = link.sent.size()
 	window.transfer(drag_of("inventory", 0), window.tab_target(window.tab_ids().find(tab_id)))
 	check(by_belt.size() == 1 and by_belt[0].begins_with("put bread ") and by_belt == since(mark), "the belt container and its tab take the same drop: %s %s" % [by_belt, since(mark)])
+	state(5)
+	mark = link.sent.size()
+	window.drop(belt, drag_of("inventory", 0))
+	check(not inventory.model.equipment.any(func(one: Dictionary) -> bool: return str(one.get("name", "")).contains("bread")),
+		"confirmed: a drop on a belt container predicts a put, never a wear")
+	inventory.operations.cancel()
+	state(0)
+	carry([thing("a loaf of bread", 2), thing("a wooden torch")])
+	mark = link.sent.size()
+	window.drop(belt, drag_of("inventory", 0))
+	check(since(mark).size() == 2, "a stack dropped on a belt container goes whole, as on its tab: %s" % [since(mark)])
+	check(window.hints(belt, drag_of("inventory", 0)), "the belt container lights for a thing with no wear slot")
 	window.feedback.clear()
 	for each: int in range(12):
 		feed("MMapper.Char.Item", {"action": "put", "item": "a loaf of bread", "container": "a sable pouch", "text": "Ok."})
 	check(window.feedback.lines.size() == 1 and window.feedback.lines[0]["count"] == 12 and window.feedback.shown_text(window.feedback.lines[0]) == "Ok. (×12)",
 		"twelve Ok. collapse to one line: %s" % [window.feedback.lines])
-	feed("MMapper.Char.Refused", {"action": "put", "reason": "weight", "text": "You cannot carry that much weight."})
-	check(window.feedback.lines[-1]["kind"] == ItemFeedback.REFUSED and window.feedback.visible, "a refusal is a line of its own")
-	feed("MMapper.Char.Refused", {"action": "put", "reason": "closed", "text": "The sable pouch seems to be closed."})
+	feed("MMapper.Char.Item", {"action": "refused", "reason": "too-heavy", "text": "You can't carry that."})
+	check(window.feedback.lines[-1]["kind"] == ItemFeedback.REFUSED and window.feedback.visible, "an item refusal is a line of its own")
+	var before: int = window.feedback.lines.size()
+	feed("MMapper.Char.Refused", {"action": "open", "dir": "e", "reason": "door-locked", "text": "It seems to be locked."})
+	feed("MMapper.Char.Refused", {"reason": "afraid", "text": "You are too afraid."})
+	check(window.feedback.lines.size() == before, "refusals of doors and other actions are not item replies")
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": true, "items": []})
 	var closed: Dictionary = window.feedback.lines[-1]
-	check(closed["kind"] == ItemFeedback.CLOSED and closed["container"] == tab_id, "a closed container offers Open: %s" % [closed])
+	check(closed["kind"] == ItemFeedback.CLOSED and closed["container"] == tab_id, "a closed listing offers Open: %s" % [closed])
+	titles.clear()
+	for at: int in range(window.tab_bar.tab_count):
+		titles.append(window.tab_bar.get_tab_title(at))
+	check(titles[1] == "Sable pouch", "a closed container's tab does not claim it is empty: %s" % [titles])
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "items": [thing("a loaf of bread", 5)]})
+	titles.clear()
+	for at: int in range(window.tab_bar.tab_count):
+		titles.append(window.tab_bar.get_tab_title(at))
+	check(titles[1] == "Sable pouch (5)", "a tab counts items, not rows: %s" % [titles])
 	state(7)
 	mark = link.sent.size()
 	window.feedback.open_requested.emit(tab_id)

@@ -6,10 +6,9 @@ signal open_requested(container: String)
 const KEPT: int = 6
 const SHOWN: int = 4
 const INFO: StringName = &"info"
-const GOOD: StringName = &"good"
 const REFUSED: StringName = &"refused"
 const CLOSED: StringName = &"closed"
-const TOKENS: Dictionary[StringName, StringName] = {INFO: &"text_dim", GOOD: &"good", REFUSED: &"warning", CLOSED: &"warning"}
+const TOKENS: Dictionary[StringName, StringName] = {INFO: &"text_dim", REFUSED: &"warning", CLOSED: &"warning"}
 
 var lines: Array[Dictionary] = []
 var rows := VBoxContainer.new()

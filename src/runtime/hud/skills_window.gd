@@ -51,7 +51,6 @@ const TIP_ICON: float = 48.0
 
 const SkillCell = preload("res://src/runtime/hud/skill_cell.gd")
 
-## Asked for the slot menu of a skill or spell: its name and where the pill is.
 signal slot_requested(entry_name: String, at: Vector2)
 
 ## A row with the tooltip card of its line (tip_card(), K3).
@@ -71,7 +70,6 @@ var rows_box := VBoxContainer.new()
 var list: ScrollContainer = null
 ## The skill and spell pictures (HudIcons), as the slot cells show them.
 var icons := HudIcons.new()
-## Which slot a name stands in, 0 for none: name -> int (the HUD's, Hud.slot_of()).
 var slot_of: Callable
 ## Each shown line's tooltip name (lower case) -> "skill" or "spell", to find its picture.
 var tip_kinds: Dictionary = {}

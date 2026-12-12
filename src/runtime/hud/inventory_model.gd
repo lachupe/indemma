@@ -279,8 +279,6 @@ func _list_of(where: Dictionary) -> Array:
 			return contents_of(str(where.get("tab", ""))).get("items", [])
 	return []
 
-## How a command names the item `source` points at: the room menu's rule for a container's (SubjectVerbs.item_target(): a
-## grouped look in may have rearranged namesakes), the classifier's numbering for the equipment and the inventory.
 func selector_of(source: Dictionary) -> String:
 	if item_at(source).is_empty():
 		return ""
@@ -307,10 +305,6 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 		return ""
 	match [from, to]:
 		["inventory", "equipment"]:
-			var belt_tab: String = tab_for("equipment", int(target.get("index", -1))) if str(target.get("slot", "")) == "belt" else ""
-			if not belt_tab.is_empty():
-				var held: String = container_target(belt_tab)
-				return "" if held.is_empty() else "put %s %s" % [what, held]
 			var slot: String = str(target.get("slot", ""))
 			if slot == "hand":
 				slot = hand_slot(str(item.get("name", "")))

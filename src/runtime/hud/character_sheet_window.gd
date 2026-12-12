@@ -63,7 +63,6 @@ const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"
 ## The fight's headline figures: the stat key, the tile's name and the hue of the name (the status line's own).
 const TILES: Array = [["ob", "OB", &"figure_ob"], ["db", "DB", &"figure_db"], ["pb", "PB", &"figure_pb"],
 	["armour", "Armour", &"text_dim"]]
-## The survival tiles beside them: the stat key (unused for a word) and the tile's name.
 const SURVIVAL_TILES: Array = [["burden", "Burden"], ["mood", "Mood"], ["wimpy", "Wimpy"]]
 const PortraitScript = preload("res://src/runtime/hud/avatar_portrait.gd")
 
@@ -296,8 +295,6 @@ func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 		bodies[id] = grid
 	return grid
 
-## Combat and survival (FEAT.434 4.4): across the sheet's width, OB, DB, PB and Armour as tiles with the burden, the
-## mood and the wimpy beside them, then the rows of what affects the character, its effects and wounds.
 func build_combat(column: VBoxContainer) -> void:
 	var side := VBoxContainer.new()
 	side.name = "Combat"
@@ -343,8 +340,6 @@ func build_combat(column: VBoxContainer) -> void:
 		values[id] = {str(part[1]): value}
 		bodies[id] = value
 
-## One tile of the combat band, its figure's Label back; a word tile (the burden, the mood, the wimpy) shows its figure
-## at the body size, not the headline's.
 func add_tile(tiles: Container, name_of: String, token: StringName, words: bool) -> Label:
 	var box: Control = HudStyle.tile(name_of, NONE)
 	box.name = "Tile%s" % name_of
@@ -355,7 +350,6 @@ func add_tile(tiles: Container, name_of: String, token: StringName, words: bool)
 	tiles.add_child(box)
 	return figure
 
-## Vitals: the pools as Meters and the position, then the needs (hunger and thirst as MMapper told them).
 func build_vitals(side: VBoxContainer) -> void:
 	add_section(side, "pools", "Vitals")
 	var pools := GridContainer.new()

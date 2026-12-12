@@ -31,7 +31,6 @@ const COLUMNS: Array[Dictionary] = [
 ]
 const SkillCell = preload("res://src/runtime/hud/skill_cell.gd")
 
-## Asked for the slot menu of a skill or spell: its name and where the pill is.
 signal slot_requested(entry_name: String, at: Vector2)
 
 ## The most practices one request asks for (the protocol's `times`, 1-100).
@@ -39,7 +38,6 @@ const MOST_TIMES: int = 100
 
 var keeper: String = ""
 var icons := HudIcons.new()
-## Which slot a name stands in, 0 for none (the HUD's, Hud.slot_of()).
 var slot_of: Callable
 ## The teacher whose table is shown.
 var teacher: String = ""

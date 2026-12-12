@@ -453,6 +453,8 @@ func fit_doll() -> void:
 func hints(cell: Control, data: Dictionary) -> bool:
 	if cell.role != "equipment":
 		return true
+	if drop_target(cell).get("role") == "container":
+		return true
 	var name: String = str(data.get("name", ""))
 	match str(classifier.classify(name).get("slot", "")):
 		"":
@@ -729,10 +731,11 @@ func refresh_tabs() -> void:
 	var wanted: String = shown_tab
 	tab_bar.clear_tabs()
 	_tab_ids.assign([""])
-	tab_bar.add_tab("Inventory (%d)" % model.inventory.size() if model.inventory_known else "Inventory")
+	tab_bar.add_tab("Inventory (%d)" % count_of(model.inventory) if model.inventory_known else "Inventory")
 	for tab: Dictionary in model.tabs:
 		var known: Dictionary = model.contents_of(str(tab.id))
-		tab_bar.add_tab(tab_title(tab) + (" (%d)" % (known["items"] as Array).size() if known.has("items") else ""))
+		var counted: bool = known.has("items") and not bool(known.get("closed", false))
+		tab_bar.add_tab(tab_title(tab) + (" (%d)" % count_of(known["items"]) if counted else ""))
 		_tab_ids.append(str(tab.id))
 	_tab_ids.append(GROUND_TAB)
 	tab_bar.add_tab("Ground")
@@ -927,7 +930,14 @@ func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 ## Whether `data`, dragged out of a cell, may land on `cell`: only while this client may send
 ## commands, and only where the drop means a command.
 func can_drop(cell: Control, data: Dictionary) -> bool:
-	return can_transfer(data, cell.target())
+	return can_transfer(data, drop_target(cell))
+
+func drop_target(cell: Control) -> Dictionary:
+	if cell.role == "equipment" and cell.slot == "belt" and cell.index >= 0:
+		var tab_id: String = model.tab_for("equipment", cell.index)
+		if not tab_id.is_empty():
+			return {"role": "container", "tab": tab_id}
+	return cell.target()
 
 func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -> bool:
 	if str(data.get("kind", "")) != "mume_item" or controller == null:
@@ -977,7 +987,7 @@ func command_target(target: Dictionary) -> Dictionary:
 	return {"role": "drop"} if target.get("role") == "ground" else target
 
 func drop(cell: Control, data: Dictionary) -> void:
-	transfer(data, cell.target())
+	transfer(data, drop_target(cell))
 
 func transfer(data: Dictionary, target: Dictionary) -> void:
 	if not can_transfer(data, target):

@@ -388,11 +388,12 @@ func bind(items: CharItemsScript) -> void:
 			# A corpse's or a chest's: RoomContents keeps it (it may hear the package after this), its tab follows.
 			refresh_room_tabs.call_deferred()
 			return
-		model.set_container(listing)
+		var tab_id: String = model.set_container(listing)
+		if bool(listing.get("closed", false)) and not tab_id.is_empty():
+			report_closed(tab_id)
 		refresh_if_open())
 	items.item_event.connect(on_item_event)
 	items.command_observed.connect(on_command_observed)
-	items.refused.connect(on_refused)
 	window.feedback.open_requested.connect(open_closed_container)
 	if items.equipment_known:
 		model.set_equipment(items.equipment)
@@ -698,6 +699,7 @@ func forget() -> void:
 	_refresh_due_ms = 0
 	window.shown_tab = ""
 	window.say("")
+	window.feedback.clear()
 	refresh_if_open()
 
 # -- Speaking to MUME ---------------------------------------------------------------------------------
@@ -1284,33 +1286,16 @@ func on_command_observed(event: Dictionary) -> void:
 		_external_ground_pending = false
 		schedule_recovery("Ground operation finished.", true, event.get("status") in ["observed", "refused"])
 
-const ITEM_VERBS: PackedStringArray = ["get", "put", "drop", "give", "wear", "remove", "wield", "hold", "light", "receive", "open", "close", "fill", "pour"]
-const CLOSED_WORDS: PackedStringArray = [" seems to be closed", " is closed"]
-
 func report(text: String, refused: bool) -> void:
-	var lowered: String = text.to_lower()
-	for word: String in CLOSED_WORDS:
-		var at: int = lowered.find(word)
-		if at > 0:
-			var tab_id: String = closed_tab_for(text.substr(0, at))
-			if not tab_id.is_empty():
-				window.feedback.add(text, ItemFeedback.CLOSED, tab_id)
-				return
 	window.feedback.add(text, ItemFeedback.REFUSED if refused else ItemFeedback.INFO)
 
-func closed_tab_for(name: String) -> String:
-	var said: String = name.strip_edges()
-	for tab: Dictionary in model.tabs:
-		if classifier.answers(said, str(tab.keyword)):
-			return str(tab.id)
-	return ""
+func report_closed(tab_id: String) -> void:
+	var tab: Dictionary = model.tab_of(tab_id)
+	if not tab.is_empty():
+		window.feedback.add("%s is closed." % window.tab_title(tab), ItemFeedback.CLOSED, tab_id)
 
 func open_closed_container(tab_id: String) -> void:
 	open_container(tab_id)
-
-func on_refused(event: Dictionary) -> void:
-	if str(event.get("action", "")) in ITEM_VERBS:
-		report(str(event.get("text", event.get("reason", ""))), true)
 
 func on_item_event(event: Dictionary) -> void:
 	var action: String = str(event.get("action", ""))

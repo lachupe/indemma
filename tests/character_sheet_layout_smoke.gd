@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The character sheet's layout (FEAT.434 4.4), headless and without a map: Combat and survival across the top as tiles
-# (OB, DB, PB, Armour, then the burden, the mood and the wimpy), the vitals with the needs and then the abilities in the
-# left column, progress, languages and person in the right, and the lead holding the person's name and purse only.
-#
-#   ./run.sh --headless --script tests/character_sheet_layout_smoke.gd
 
 const WindowScript = preload("res://src/runtime/hud/character_sheet_window.gd")
 
