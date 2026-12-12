@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix1117-reed-main"
 ---
 
 # FIX.1117 — A plant drawn as a few flat green triangles beside the body at A Worn Path (253)
