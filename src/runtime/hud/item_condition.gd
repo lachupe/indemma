@@ -46,6 +46,11 @@ static func colour(control: Control, word: String) -> Color:
 			return HudStyle.ink(control, &"partial")
 	return HudStyle.ink(control, &"warning")
 
+static func tone(word: String) -> StringName:
+	if torn(word):
+		return &"danger"
+	return &"warning" if is_poor(word) else &"text"
+
 static func meaning(word: String) -> String:
 	var at: int = tier(word)
 	if at < 0:

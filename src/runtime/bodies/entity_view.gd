@@ -409,6 +409,7 @@ const POSES: Dictionary[String, String] = {
 const RISING_WORDS: PackedStringArray = ["standing", "fighting", "resting", "sleeping", "riding",
 	"stunned", "incapacitated", "dying", "mortally wounded", "dead", "down"]
 
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const BodyLife = preload("res://src/runtime/bodies/body_life.gd")
 const SaddleLock = preload("res://src/runtime/bodies/saddle_lock.gd")
 ## What a rider does from the saddle (FIX.16.1, the user, 2026-09-29): swings, hits taken, parries,
@@ -1130,9 +1131,7 @@ func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 	return prop
 
 func holds_torch_up() -> bool:
-	return _worn.any(func(on: Dictionary) -> bool:
-		var params: Dictionary = TypedRead.dict(on, "params")
-		return str(on.get("kind", "")) == "light" and str(params.get("style", "torch")) == "torch" and str(params.get("at", "hand")) != "belt")
+	return _worn.any(CarriedLight.torch_in_hand)
 
 func replay_pose() -> void:
 	if actions.acting.is_empty() and not moving():
@@ -1141,6 +1140,7 @@ func replay_pose() -> void:
 ## Puts the light the character carries in its hand or on its belt (`look` from CarriedLight.of(): kind and params), in
 ## place of the one it carried, or none for {}. Kept through rebody() as any prop.
 func set_carried_light(look: Dictionary) -> void:
+	var was_up: bool = holds_torch_up()
 	_worn.assign(_worn.filter(func(on: Dictionary) -> bool: return not TypedRead.flag(TypedRead.dict(on, "params"), "carried")))
 	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
 	if old != null:
@@ -1153,8 +1153,8 @@ func set_carried_light(look: Dictionary) -> void:
 		skeleton.remove_child(old)
 		old.queue_free()
 	if not look.is_empty():
-		attach_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
-	if look.is_empty() or str(look.get("kind", "")) != "light":
+		hang_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
+	if holds_torch_up() != was_up:
 		replay_pose()
 
 # -- Weapons ---------------------------------------------------------------------------
