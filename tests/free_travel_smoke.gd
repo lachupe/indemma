@@ -23,8 +23,8 @@ class ShutDoors extends OfflineDoors:
 	func blocks(_from: String, _direction: String) -> bool:
 		return true
 
-func state(game: String, upstream: String = "connected", role: String = "driving") -> void:
-	link.feed([["MMapper.Session.State", {"role": role, "upstream": upstream, "game": game, "echo": true}]])
+func state(game: String, upstream: String = "connected") -> void:
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": game, "echo": true}]])
 
 ## The moves among what was sent since `before`.
 func moves_sent(before: int) -> Array[String]:
@@ -104,18 +104,16 @@ func unplaced_checks(goal: String) -> void:
 	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "a spirit's travel sends nothing and arms nothing: %s" % [link.sent.slice(before)])
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
-	state("playing", "connected", "observing")
-	await settle()
+	link.driving = false
 	before = link.sent.size()
 	app.session_controller.submit_typed("#travel " + goal)
 	await settle()
 	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "observing, travel arms nothing")
-	state("playing")
-	await settle()
+	link.driving = true
 
 func shut_door_checks(goal: String) -> void:
 	var real: OfflineDoors = app.session_controller.offline_doors
-	app.session_controller.offline_doors = ShutDoors.new(app.contexts, Callable(), Callable())
+	app.session_controller.offline_doors = ShutDoors.new(app.contexts, real.doors_of, real.say)
 	app.navigator.doors_block = true
 	check(app.navigator.request_room("1", true), "the body is put in room 1")
 	await settle(5)
