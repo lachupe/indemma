@@ -86,6 +86,16 @@ func travel_checks() -> void:
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BY_HAND, "a step by hand stops it")
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
+	await unplaced_checks(goal)
+
+func unplaced_checks(goal: String) -> void:
+	app.body_view.confirm_body(false)
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "a spirit's travel sends nothing and arms nothing: %s" % [link.sent.slice(before)])
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
 
 func run() -> void:
 	var map_path: String = real_map_path()

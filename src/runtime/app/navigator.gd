@@ -68,6 +68,8 @@ func travel_command(args: String) -> String:
 	var label: String = str(map.rooms[id].get("name", "that room"))
 	if not map.mapped(id):
 		return "%s has not been discovered: travel there in MUME to discover it." % label
+	if not free_travel() and not ports.body_view.body_placed():
+		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
 	if session_controller.actions != null and session_controller.actions.current_facts().fighting == ActionFacts.YES:
 		return "Not while fighting."
 	if not route.plan(map, from, id):
