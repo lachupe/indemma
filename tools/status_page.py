@@ -1,4 +1,6 @@
-"""The status board as a page (FEAT.583, step 2): the blocks of tools/status_board.py in a browser, read-only.
+"""The status board as a page (FEAT.583): the blocks of tools/status_board.py in a browser, in tabs (tickets and
+machines first; acceptance, communication, landings, tracks and topics), where the user accepts tickets and sends
+messages as the user through tools/status_messages.py.
 
     tools/status.py page [--port=N] [--bind=ADDRESS] [--rows=N]    serve it (default 127.0.0.1:8583)
     tools/status.py page --out=FILE                                 write it once
@@ -6,8 +8,12 @@
 import datetime
 import html
 import http.server
+import json
+import re
+import secrets
 import threading
 
+import status_accept
 import status_board
 import status_messages
 import status_store
@@ -18,7 +24,13 @@ FRESH_SECONDS = 60
 RELOAD_SECONDS = 15
 LIVE_SECONDS = 5
 STALL_MINUTES = 3
-REPORTS_SHOWN = 4
+THREADS_SHOWN = 40
+LONG_TEXT = 420
+MAX_TEXT = 4000
+MAX_BODY = 20000
+MAX_IDS = 500
+IDENT = re.compile(r"^[A-Za-z0-9._?-]{1,64}$")
+NAME = re.compile(r"^[^\x00-\x1f\x7f]{1,80}$")
 STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
           "for the user's look": ("user",)}
@@ -36,21 +48,30 @@ STYLE = """
 body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
 a { color: var(--action); }
 a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
-header { background: var(--surface); border-bottom: 1px solid var(--line); }
-.shell { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.shell { width: min(100% - 2rem, 110rem); margin-inline: auto; }
 .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; padding: 1rem 0 .65rem; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.035em; }
 h2 { font-size: 1.1rem; letter-spacing: -.015em; }
 h3 { font-size: .92rem; }
-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding-bottom: .75rem; }
-nav a { font-size: .82rem; font-weight: 600; text-decoration: none; }
-nav a:hover { text-decoration: underline; }
+.tabs { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: thin; }
+.tabs a { flex: none; padding: .45rem .8rem; font-weight: 600; text-decoration: none; color: var(--muted);
+  border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-selected="true"] { color: var(--action); border-bottom-color: var(--action); }
+.count { display: inline-block; min-width: 1.3rem; padding: 0 .35rem; border-radius: 999px; background: var(--urgent-bg);
+  color: var(--urgent); font-size: .75rem; text-align: center; }
+.tab-panel > * + * { margin-top: .8rem; }
 .refresh { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; }
+button.quiet { font-weight: 500; padding: .1rem .45rem; font-size: .8rem; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: .3rem .45rem; width: 100%; }
 button { font: inherit; font-weight: 600; color: var(--action); background: var(--action-bg); border: 1px solid var(--line);
   padding: .3rem .6rem; border-radius: 6px; cursor: pointer; }
 main { padding-block: .9rem 2rem; }
 main > * + * { margin-top: .8rem; }
+section, #send { scroll-margin-top: 8rem; }
 section { min-width: 0; padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .section-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem;
   margin-bottom: .65rem; }
@@ -62,9 +83,23 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .waits h3 { margin: .7rem 0 .3rem; }
 .waits > details, .history > summary { border-top: 1px solid var(--line); padding-block: .35rem; }
 .waits .info { margin-bottom: .3rem; }
-.panel-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: .8rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: .8rem; }
+.comms-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr); align-items: start; gap: 1rem; }
+.send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
+  border: 1px solid var(--line); border-radius: 8px; }
+.send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.send .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.send .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.send .replying { color: var(--urgent); font-weight: 600; }
+.send p { font-size: .8rem; }
+.threads h3 { margin-bottom: .4rem; }
+.entry.unread { border-color: var(--action); box-shadow: inset 3px 0 0 var(--action); }
+.new { color: var(--surface); background: var(--action); border-radius: 4px; padding: 0 .3rem; font-weight: 700; font-size: .7rem; }
+.long[open] > summary { display: none; }
+.long > summary { list-style: none; }
+.long > summary::after { content: " more"; color: var(--action); font-weight: 600; }
 .tiles + .table-wrap { margin-top: .65rem; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: .5rem; }
 .tile { padding: .5rem .65rem; background: var(--wash); border: 1px solid var(--line); border-radius: 7px; }
 .tile b { display: block; font-size: 1.35rem; line-height: 1.1; }
 .tile span { color: var(--muted); font-size: .8rem; }
@@ -115,7 +150,7 @@ summary { overflow-wrap: anywhere; }
 .queue-table .landing { border-color: var(--s1); }
 .queue-table .screenshots { border-color: var(--s2); }
 .queue-table .tests { border-color: var(--s3); }
-.machines, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; }
+.machines, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; align-items: start; }
 .machine, .card { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: .5rem .7rem; overflow-wrap: anywhere; }
 .machine h3 { text-transform: capitalize; }
 .meter { display: grid; grid-template-columns: 2.4rem minmax(2rem, 1fr) minmax(7rem, auto); gap: .5rem; align-items: center;
@@ -135,9 +170,55 @@ summary { overflow-wrap: anywhere; }
 .days i { display: block; width: 70%; max-width: 1.8rem; background: var(--s1); border-radius: 4px 4px 0 0; }
 .dates { display: flex; gap: 2px; font-size: .7rem; color: var(--muted); margin-bottom: .7rem; }
 .dates span { flex: 1; text-align: center; }
-@media (max-width: 50rem) { .panel-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 70rem) { .pair, .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
 @media (max-width: 34rem) { .shell { width: calc(100% - 1rem); } section { padding-inline: .65rem; } .lane { grid-template-columns: 1fr; }
-  .entry-meta time { margin-left: 0; } }
+  .entry-meta time { margin-left: 0; } header { position: static; } .send .two { grid-template-columns: 1fr; }
+  h1 { font-size: 1.25rem; } .heading { padding-top: .6rem; } .tabs { flex-wrap: wrap; } .tabs a { padding: .35rem .5rem; } }
+"""
+SCRIPT = """
+const token = () => document.querySelector('meta[name="page-token"]').content;
+const panels = [...document.querySelectorAll(".tab-panel")];
+const choose = () => {
+  const want = decodeURIComponent(location.hash.slice(1));
+  const target = want ? document.getElementById(want) || document.getElementById("panel-" + want) : null;
+  const panel = (target && target.closest(".tab-panel")) || panels[0];
+  panels.forEach((p) => { p.hidden = p !== panel; });
+  document.querySelectorAll("[data-tab]").forEach((a) => a.setAttribute("aria-selected", String("panel-" + a.dataset.tab === panel.id)));
+  if (target && target !== panel) target.scrollIntoView(); else window.scrollTo(0, 0);
+};
+window.addEventListener("hashchange", choose);
+choose();
+const busy = () => (window.typing && window.typing()) || document.activeElement.matches("input, textarea")
+  || [...document.querySelectorAll("#send input:not([type=hidden]), #send textarea")].some((f) => f.value);
+const again = () => location.reload();
+const every = Number(document.body.dataset.refresh || 0);
+if (every) setInterval(() => { if (!busy()) again(); }, every * 1000);
+document.querySelectorAll("a[data-keep-tab]").forEach((a) => a.addEventListener("click", () => { a.href = a.href.split("#")[0] + location.hash; }));
+document.querySelectorAll("form[data-keep-tab]").forEach((f) => f.addEventListener("submit", () => { f.action = "/" + location.hash; }));
+const form = document.getElementById("send");
+const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ token: token(), ...body }) });
+const plain = () => { form.parent.value = ""; form.kind.value = ""; form.to.disabled = false; form.querySelector(".replying").hidden = true; };
+if (form) form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const sent = await post(Object.fromEntries(new FormData(form)));
+  form.querySelector(".said").textContent = await sent.text();
+  if (sent.ok) { form.reset(); plain(); setTimeout(again, 800); }
+});
+document.addEventListener("click", async (ev) => {
+  const respond = ev.target.closest("[data-respond]");
+  if (respond && form) {
+    location.hash = "send";
+    form.parent.value = respond.dataset.parent; form.kind.value = respond.dataset.respond; form.to.disabled = true;
+    const line = form.querySelector(".replying");
+    line.querySelector("span").textContent = (respond.dataset.respond === "answer" ? "Answering " : "Replying to ")
+      + respond.dataset.who + " (" + respond.dataset.parent + ")";
+    line.hidden = false; form.text.focus(); return;
+  }
+  if (ev.target.closest("[data-cancel]") && form) { plain(); return; }
+  const ack = ev.target.closest("[data-ack]");
+  if (ack) { const sent = await post({ action: "ack", ids: ack.dataset.ack.split(" ") }); if (sent.ok) again(); else ack.textContent = await sent.text(); }
+});
 """
 
 
@@ -362,19 +443,37 @@ def glass(board: dict, now: datetime.datetime) -> str:
     return "".join(out)
 
 
-def entry_card(entry: dict, now: datetime.datetime) -> str:
+LABELS = {"question": "Question", "reply": "Reply", "answer": "Answer", "note": "Note", "message": "Message",
+          **{kind: said.capitalize() for kind, said in status_messages.ANSWERS.items()}}
+
+
+def words(text: str) -> str:
+    if len(text) <= LONG_TEXT:
+        return f'<p class="entry-text">{e(text)}</p>'
+    cut = text[:LONG_TEXT].rsplit(" ", 1)[0]
+    return f'<details class="long"><summary class="entry-text">{e(cut)} …</summary><p class="entry-text">{e(text)}</p></details>'
+
+
+def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False) -> str:
     kind = entry.get("type", entry["kind"])
-    label = {"question": "Question", "reply": "Reply", "answer": "Answer", "note": "Note", "message": "Message"}[kind]
+    label = LABELS.get(kind, kind.capitalize())
     if status_messages.recipient(entry) == status_messages.EVERYONE and kind == "message":
         label = "Broadcast"
+    fresh = entry.get("id") in unread
     address = f" → {e(entry.get('address', entry['to']))}" if entry.get("to") else ""
     topic = status_messages.topic_of(entry)
     topic_line = f'<span>{e(topic)}</span>' if not entry.get("parent") else ""
     about = f'<span>{e(entry["about"])}</span>' if entry.get("about") and entry["about"] != topic else ""
     ident = f'<code>{e(entry["id"])}</code>' if entry.get("id") else ""
-    out = [f'<article class="entry kind-{e(kind)}"><div class="entry-meta"><b>{label}</b>'
+    badge = '<span class="new">new</span>' if fresh else ""
+    action = ""
+    if live and entry.get("id"):
+        verb = "answer" if kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry) else "reply"
+        action = (f'<button type="button" class="quiet" data-respond="{verb}" data-parent="{e(entry["id"])}" '
+                  f'data-who="{e(status_messages.sender_of(entry))}">{verb.capitalize()}</button>')
+    out = [f'<article class="entry kind-{e(kind)}{" unread" if fresh else ""}"><div class="entry-meta">{badge}<b>{e(label)}</b>'
            f'<span>{e(status_messages.sender_of(entry))}{address}</span>{topic_line}{about}{ident}'
-           f'{elapsed(status_store.moment(entry["at"]), now)}</div><p class="entry-text">{e(entry.get("text", ""))}</p>']
+           f'{elapsed(status_store.moment(entry["at"]), now)}{action}</div>{words(entry.get("text", ""))}']
     choices = entry.get("options", [])
     if choices:
         out.append('<ol class="options">')
@@ -383,54 +482,103 @@ def entry_card(entry: dict, now: datetime.datetime) -> str:
             out.append(f'<li>{e(choice)}{recommended}</li>')
         out.append("</ol>")
     if entry["responses"]:
-        out.append('<div class="responses">' + "".join(entry_card(reply, now) for reply in entry["responses"]) + "</div>")
+        out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live) for reply in entry["responses"]) + "</div>")
     out.append("</article>")
     return "".join(out)
 
 
-def feed(entries: list[dict], now: datetime.datetime) -> str:
-    return '<div class="feed">' + "".join(entry_card(entry, now) for entry in entries) + "</div>"
+def feed(entries: list[dict], now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False) -> str:
+    return '<div class="feed">' + "".join(entry_card(entry, now, unread, live) for entry in entries) + "</div>"
 
 
-def comms(messages: status_messages.Messages, questions: list[dict], now: datetime.datetime) -> str:
-    reports, conversations = messages.reports(), messages.conversations()
-    out = ['<section id="comms"><div class="section-head"><h2>Communications</h2></div>']
-    if questions:
-        out.extend(('<h3>Questions for sessions</h3>', feed(questions, now)))
-    out.extend(('<h3>Status reports</h3>',
-                feed(reports[:REPORTS_SHOWN], now) if reports else '<p class="dim">No status reports yet.</p>'))
-    if older := reports[REPORTS_SHOWN:]:
-        out.append(f'<details class="history"><summary>{len(older)} older reports</summary>{feed(older, now)}</details>')
-    if conversations:
-        out.append(f'<details class="history"><summary>Answered questions and message threads '
-                   f'<span class="dim">· {len(conversations)}</span></summary>{feed(conversations, now)}</details>')
+def send_form(receivers: list[str], live: bool) -> str:
+    if not live:
+        return '<div class="send"><h3>Send a message</h3><p class="dim">Sending works on the served page: tools/status.py open.</p></div>'
+    options = "".join(f'<option value="{e(name)}">' for name in receivers)
+    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message as the user</h3>'
+            '<p class="replying" hidden><span></span> <button type="button" class="quiet" data-cancel>Cancel</button></p>'
+            '<input type="hidden" name="parent"><input type="hidden" name="kind">'
+            '<label class="to">To <input name="to" list="receivers" maxlength="80" required '
+            'placeholder="a session, a role, a machine or all"></label>'
+            f'<datalist id="receivers">{options}</datalist>'
+            '<div class="two"><label>Topic <input name="topic" maxlength="80" placeholder="optional"></label>'
+            '<label>About <input name="about" maxlength="80" placeholder="ticket or branch, optional"></label></div>'
+            f'<label>Text <textarea name="text" rows="5" maxlength="{MAX_TEXT}" required></textarea></label>'
+            '<div class="row"><button type="submit">Send</button><span class="said dim" aria-live="polite"></span></div>'
+            '<p class="dim">Written to the board as the user, the same message <code>tools/status.py say</code> writes; '
+            'the receiver reads it with <code>tools/status.py inbox</code>.</p></form>')
+
+
+def receivers_of(board: dict, now: datetime.datetime) -> list[str]:
+    found = {status_messages.EVERYONE, "coordinator"}
+    for one in status_board.sessions_of(board, now):
+        found.update(n for n in (one.get("name"), one.get("role"), one.get("machine")) if n)
+    found.update(e.get("role", "") for e in board["events"] if e["kind"] == "hello" and e.get("role"))
+    found.update(m["machine"] for m in board["machines"])
+    return sorted(n for n in found if n)
+
+
+def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[str], now: datetime.datetime, live: bool) -> str:
+    top = [entry for entry in reversed(messages.entries) if not entry.get("parent")]
+    readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
+    mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)))}">Mark {len(readable)} read</button>'
+            if live and readable else "")
+    out = ['<section id="comms"><div class="section-head"><h2>Communication</h2>'
+           f'<span class="dim">threads: {len(top)} · unread for you: {len(unread)} {mark}</span></div><div class="comms-grid">',
+           send_form(receivers, live), '<div class="threads"><h3>All messages, newest first</h3>']
+    out.append(feed(top[:THREADS_SHOWN], now, unread, live) if top else '<p class="dim">No message yet.</p>')
+    if older := top[THREADS_SHOWN:]:
+        out.append(f'<details class="history"><summary>{len(older)} older</summary>{feed(older, now, unread, live)}</details>')
+    out.append("</div></div></section>")
+    return "".join(out)
+
+
+def ticket_waits(found: dict) -> str:
+    labels = {"questions": "Tickets with questions", "to check": "Verified by pictures", "to decide": "Blocked on your decision"}
+    out = []
+    for kind, rows in found.items():
+        if not rows:
+            continue
+        out.append(f'<details{" open" if kind == "questions" else ""}><summary>{e(labels[kind])} '
+                   f'<span class="dim">· {len(rows)}</span></summary>')
+        for row in sorted(rows, key=lambda r: (r.get("priority", "P9"), r["id"])):
+            out.append(f'<div class="info"><span class="chip">{e(row["id"])}</span> <b>{e(row.get("priority", ""))}</b> '
+                       f'{e(status_board.ticket_title(row))} · {e(row.get("owner", "unassigned"))}'
+                       + "".join(f"<br>{e(q)}" for q in row.get("asked", [])) + "</div>")
+        out.append("</details>")
+    return "".join(out)
+
+
+def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False) -> str:
+    found = status_board.waits_on_user(board["records"])
+    total = len({row["id"] for rows in found.values() for row in rows})
+    accepted = board.get("accept")
+    out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
+           f'<span class="dim">{len(for_user)} communication questions · {total} tickets</span></div>']
+    if for_user:
+        out.append(feed(for_user, now, unread, live))
+        if not live:
+            out.append('<div class="info">Answer in a terminal with <code>tools/status.py answer ID TEXT</code>.</div>')
+    if total:
+        if accepted is not None:
+            out.append(f'<p class="info"><a href="#accept">{len(accepted["tickets"])} to look at and accept, '
+                       f'{len(accepted["questions"])} questions and decisions</a>: pictures and buttons on the Acceptance tab.</p>')
+        else:
+            out.extend(('<h3>Ticket reviews and decisions</h3>', ticket_waits(found)))
+    if not (for_user or total):
+        out.insert(1, '<p class="dim">Nothing waiting on you.</p>')
     out.append("</section>")
     return "".join(out)
 
 
-def waits(board: dict, for_user: list[dict], now: datetime.datetime) -> str:
-    found = status_board.waits_on_user(board["records"])
-    total = len({row["id"] for rows in found.values() for row in rows})
-    out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
-           f'<span class="dim">{len(for_user)} communication questions · {total} tickets</span></div>']
-    if for_user:
-        out.append(feed(for_user, now))
-        out.append('<div class="info">Answer in a terminal with <code>tools/status.py answer ID TEXT</code>.</div>')
-    if total:
-        out.append('<h3>Ticket reviews and decisions</h3>')
-        labels = {"questions": "Tickets with questions", "to check": "Verified by pictures", "to decide": "Blocked on your decision"}
-        for kind, rows in found.items():
-            if not rows:
-                continue
-            out.append(f'<details{" open" if kind == "questions" else ""}><summary>{e(labels[kind])} '
-                       f'<span class="dim">· {len(rows)}</span></summary>')
-            for row in sorted(rows, key=lambda r: (r.get("priority", "P9"), r["id"])):
-                out.append(f'<div class="info"><span class="chip">{e(row["id"])}</span> <b>{e(row.get("priority", ""))}</b> '
-                           f'{e(status_board.ticket_title(row))} · {e(row.get("owner", "unassigned"))}'
-                           + "".join(f"<br>{e(q)}" for q in row.get("asked", [])) + "</div>")
-            out.append("</details>")
-    if not (for_user or total):
-        out.insert(1, '<p class="dim">Nothing waiting on you.</p>')
+def acceptance(board: dict, live: bool) -> str:
+    out = ['<section id="accept" class="waits"><div class="section-head"><h2>Acceptance</h2>'
+           '<span class="dim">Click a picture to enlarge it; arrow keys move, Esc closes. Every click is an event the '
+           "ticket's owner reads with <code>tools/status.py answers</code>.</span></div>"]
+    if board.get("accept") is not None:
+        out.append(status_accept.view(board["accept"], board["events"], live))
+    else:
+        out.append(ticket_waits(status_board.waits_on_user(board["records"])) or '<p class="dim">Nothing waiting on you.</p>')
     out.append("</section>")
     return "".join(out)
 
@@ -469,41 +617,94 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
+TABS = (("overview", "Tickets and machines"), ("acceptance", "Acceptance"), ("communication", "Communication"),
+        ("landed", "Landings"), ("topics", "Tracks and topics"))
+
+
+def user_of() -> dict:
+    return {"session": "", "name": "", "role": "", "machine": status_store.machine()}
+
+
+def panel(name: str, parts: list[str]) -> str:
+    hidden = "" if name == TABS[0][0] else " hidden"
+    return f'<div class="tab-panel" id="panel-{name}" role="tabpanel"{hidden}>' + "".join(parts) + "</div>"
+
+
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
-         paused: bool = False) -> str:
+         paused: bool = False, token: str = "") -> str:
+    live = bool(token)
     messages = status_messages.Messages(board["events"])
-    for_user, for_sessions = [], []
-    for question in messages.open_questions():
-        (for_user if status_messages.waits_on_user(question) else for_sessions).append(question)
-    drawn = (("waits-on-you", "Waits on you"), ("comms", "Communications"), ("tickets", "Tickets"), ("tracks", "Tracks"),
-             ("landing", "Queue"), ("machines", "Machines"), ("sessions", "Sessions"), ("landings", "Landings"))
+    unread = frozenset(m["id"] for m in messages.unread(user_of(), now) if m.get("id"))
+    for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
+    accepted = board.get("accept")
+    waiting = (len(accepted["tickets"]) + len(accepted["questions"])) if accepted is not None else \
+        len({row["id"] for rows in status_board.waits_on_user(board["records"]).values() for row in rows})
+    counts = {"acceptance": waiting, "communication": len(unread)}
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
-           '<meta name="viewport" content="width=device-width, initial-scale=1">']
-    if collected and not paused:
-        out.append(f'<meta http-equiv="refresh" content="{RELOAD_SECONDS}; url=/">')
-    out += ["<title>Indemma status</title>", f"<style>{STYLE}</style></head><body>",
-            '<header><div class="shell"><div class="heading"><div><h1>Indemma status</h1>',
+           '<meta name="viewport" content="width=device-width, initial-scale=1">',
+           f'<meta name="page-token" content="{e(token)}">',
+           "<title>Indemma status</title>", f"<style>{STYLE}{status_accept.STYLE}</style></head>"]
+    out.append(f'<body data-refresh="{RELOAD_SECONDS}">' if collected and not paused else "<body>")
+    out += ['<header><div class="shell"><div class="heading"><div><h1>Indemma status</h1>',
             f'<p class="dim">Main <code>{e(board["main"])}</code> · {"Read " + elapsed(collected, now) if collected else "Snapshot " + e(now.astimezone().strftime("%Y-%m-%d %H:%M %Z"))}</p></div>']
     if collected:
-        mode = 'Refresh paused · <a href="/">Resume</a>' if paused else f'Updates every {RELOAD_SECONDS} s · <a href="/?pause">Pause</a>'
+        mode = ('Refresh paused · <a href="/" data-keep-tab>Resume</a>' if paused
+                else f'Updates every {RELOAD_SECONDS} s · <a href="/?pause" data-keep-tab>Pause</a>')
         option = '<input type="hidden" name="pause">' if paused else ""
-        out.append(f'<div class="refresh"><span class="dim">{mode}</span><form action="/">{option}'
+        out.append(f'<div class="refresh"><span class="dim">{mode}</span><form action="/" data-keep-tab>{option}'
                    '<button id="refresh" type="submit" name="now">Refresh now</button></form></div>')
-    out.append('</div><nav aria-label="Sections">')
-    out += [f'<a href="#{ident}">{label}</a>' for ident, label in drawn]
+    out.append('</div><nav class="tabs" role="tablist" aria-label="Views">')
+    for name, label in TABS:
+        badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
+        out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
     out.append('</nav></div></header><main class="shell">')
-    out += [waits(board, for_user, now)]
-    out += [f'<p class="note">{e(note)}</p>' for note in board["notes"]]
-    out += ['<div class="panel-grid">', comms(messages, for_sessions, now), tickets(board, now), '</div>',
-            '<div class="panel-grid">', tracks(board, now), glass(board, now),
-            "</div>", machines(board, now), sessions(board, now), landings(board, now, rows)]
-    out.append("</main></body></html>")
+    notes = [f'<p class="note">{e(note)}</p>' for note in board["notes"]]
+    out.append(panel("overview", [waits(board, for_user, now, unread, live), *notes,
+                                  '<div class="pair">', tickets(board, now), machines(board, now), "</div>"]))
+    out.append(panel("acceptance", [acceptance(board, live)]))
+    out.append(panel("communication", [comms(messages, unread, receivers_of(board, now), now, live)]))
+    out.append(panel("landed", ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"]))
+    out.append(panel("topics", [tracks(board, now), sessions(board, now)]))
+    out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
+def send(data: dict, write=status_store.append) -> tuple[int, str]:
+    if data.get("action") == "ack":
+        ids = data.get("ids")
+        if not isinstance(ids, list) or not 0 < len(ids) <= MAX_IDS or not all(isinstance(i, str) and IDENT.match(i) for i in ids):
+            return 400, "nothing to mark read"
+        return (200, f"{len(ids)} marked read") if status_messages.ack(ids, as_user=True, write=write) else (500, "not written")
+    text, to, topic, about, parent, kind = (str(data.get(k) or "").strip() for k in ("text", "to", "topic", "about", "parent", "kind"))
+    if not text:
+        return 400, "write something first"
+    if len(text) > MAX_TEXT or not all(NAME.match(word) for word in (topic, about) if word):
+        return 400, f"the text is over {MAX_TEXT} characters or a field is not one line"
+    if parent:
+        if kind not in ("answer", "reply") or not IDENT.match(parent):
+            return 400, "unknown reply"
+        try:
+            written = status_messages.respond(kind, parent, text, as_user=True, write=write)
+        except ValueError as error:
+            return 400, str(error)
+    else:
+        if not NAME.match(to):
+            return 400, "name a receiver: a session, a role, a machine or all"
+        written = status_messages.post(to, text, topic, about, as_user=True, write=write)
+    return (200, f"sent {written['id']}") if written else (500, "the message could not be written")
+
+
+def same_event(event: dict) -> tuple:
+    return event.get("id"), event["kind"], event.get("at")
+
+
 class Source:
-    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS):
+    def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
+                 act=None, pictures=None, say=None, writer=status_store.append):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
+        self.act, self.pictures, self.say, self.writer = act, pictures, say, writer
+        self.token = secrets.token_urlsafe(24) if act or say else ""
+        self.extra: list[dict] = []
         self.lock = threading.Lock()
         self.board: tuple[datetime.datetime, dict] | None = None
         self.made: dict[bool, tuple[datetime.datetime, str]] = {}
@@ -517,25 +718,84 @@ class Source:
             cached = self.made.get(paused)
             if not cached or (now - cached[0]).total_seconds() >= self.quick:
                 board = self.live(self.board[1]) if self.live else self.board[1]
-                self.made[paused] = (now, page(board, now, self.rows, collected=self.board[0], paused=paused))
+                known = {same_event(event) for event in board.get("events", [])}
+                self.extra = [event for event in self.extra if same_event(event) not in known]
+                board = {**board, "events": [*board.get("events", []), *self.extra]}
+                self.made[paused] = (now, page(board, now, self.rows, collected=self.board[0], paused=paused, token=self.token))
             return self.made[paused][1]
+
+    def write(self, kind: str, fields, **_) -> dict | None:
+        event = self.writer(kind, fields)
+        if event:
+            with self.lock:
+                self.extra.append(event)
+        return event
+
+    def forget(self) -> None:
+        with self.lock:
+            self.made.clear()
+
+    def accepted(self) -> dict:
+        if not self.board:
+            self.text()
+        with self.lock:
+            return (self.board[1] if self.board else {}).get("accept", {})
 
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):
-            path, _, query = self.path.partition("?")
-            if path != "/":
-                self.send_error(404)
-                return
-            flags = {flag.partition("=")[0] for flag in query.split("&")}
-            body = source.text(force="now" in flags, paused="pause" in flags).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+
+        def do_GET(self):
+            path, _, query = self.path.partition("?")
+            if path.startswith("/pic/") and source.pictures:
+                parts = path.split("/")
+                name = status_accept.picture_name(source.accepted(), parts[2], parts[3]) if len(parts) == 4 else None
+                found = source.pictures(name) if name else None
+                if not found:
+                    self.send_error(404)
+                    return
+                self.reply(200, found[0], found[1])
+                return
+            if path != "/":
+                self.send_error(404)
+                return
+            flags = {flag.partition("=")[0] for flag in query.split("&")}
+            self.reply(200, source.text(force="now" in flags, paused="pause" in flags).encode())
+
+        def own(self) -> bool:
+            origin, host, port = self.headers.get("Origin"), self.headers.get("Host", ""), self.server.server_address[1]
+            hosts = {f"{self.server.server_address[0]}:{port}", f"127.0.0.1:{port}", f"localhost:{port}"}
+            site = self.headers.get("Sec-Fetch-Site")
+            size = int(self.headers.get("Content-Length") or 0)
+            return (host in hosts and (not origin or origin == f"http://{host}") and site in (None, "same-origin")
+                    and self.headers.get("Content-Type", "").split(";")[0] == "application/json" and 0 < size <= MAX_BODY)
+
+        def do_POST(self):
+            done = {"/act": source.act, "/say": source.say}.get(self.path)
+            if not done or not self.own():
+                self.send_error(403)
+                return
+            try:
+                data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            except ValueError:
+                self.send_error(400)
+                return
+            if not isinstance(data, dict) or not secrets.compare_digest(str(data.get("token", "")), source.token):
+                self.send_error(403)
+                return
+            if self.path == "/act":
+                code, said = source.act(data, source.accepted(), source.write)
+            else:
+                code, said = source.say(data, source.write)
+            source.forget()
+            self.reply(code, said.encode(), "text/plain; charset=utf-8")
 
         def log_message(self, *args):
             pass

@@ -1,7 +1,9 @@
-"""The board as a page (tools/status_page.py, FEAT.583): its sections, what the events say shown as text, and the
-server answering with the page."""
+"""The board as a page (tools/status_page.py, FEAT.583): its tabs and sections, what the events say shown as text, the
+server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
 import http.client
 import io
+import json
+import re
 import sys
 import threading
 import unittest
@@ -11,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
+import status_messages  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -79,7 +82,7 @@ class Page(unittest.TestCase):
         self.assertLess(history.index("Earlier question?"), history.index("An answer"))
         self.assertIn("Operator", history)
         self.assertIn(">12 min ago</time>", history)
-        self.assertNotIn('<meta http-equiv="refresh"', text)
+        self.assertNotIn('data-refresh=', text)
         self.assertNotIn('id="refresh"', text)
 
     def test_a_user_question_appears_in_communications_outside_waits_on_you(self):
@@ -95,6 +98,122 @@ class Page(unittest.TestCase):
         self.assertIn("A question for the user?", waiting)
         self.assertNotIn("A question from the user?", waiting)
         self.assertIn("A question from the user?", communications)
+
+
+def panels(text: str) -> dict:
+    found = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"( hidden)?>', text)
+    starts = [text.index(f'<div class="tab-panel" id="panel-{name}"') for name, _ in found] + [text.index("</main>")]
+    return {name: {"hidden": bool(hidden), "text": text[starts[n]:starts[n + 1]]} for n, (name, hidden) in enumerate(found)}
+
+
+class Tabs(unittest.TestCase):
+    def test_each_view_is_a_tab_and_tickets_and_machines_are_shown_first(self):
+        text = status_page.page(board(), NOW)
+        found = panels(text)
+        self.assertEqual(list(found), [name for name, _ in status_page.TABS])
+        self.assertEqual([name for name, one in found.items() if not one["hidden"]], ["overview"])
+        for name in found:
+            self.assertIn(f'href="#{name}"', text)
+        where = {"overview": ("waits-on-you", "tickets", "machines"), "acceptance": ("accept",), "communication": ("comms",),
+                 "landed": ("landings", "landing"), "topics": ("tracks", "sessions")}
+        for name, sections in where.items():
+            for section in sections:
+                self.assertIn(f'<section id="{section}"', found[name]["text"])
+        self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
+
+    def test_the_tracks_of_the_goals_page_are_on_the_topics_tab(self):
+        goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 5 | **Performance track** | PERF.1 | the laptop |\n"
+                 "| 6 | **UX & UI track** | FEAT.2 | Neon |\n| 7 | **Bake reshaping track** | FEAT.3 | Bake split |\n")
+        text = panels(status_page.page({**board(), "goals": goals}, NOW))["topics"]["text"]
+        for name in ("Performance track", "UX &amp; UI track", "Bake reshaping track"):
+            self.assertIn(name, text)
+
+    def test_messages_are_listed_newest_first_and_the_users_unread_are_marked(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:10:00Z", "id": "old1", "to": "user", "name": "Caves", "text": "older"},
+                  {"kind": "message", "machine": "one", "at": "2026-12-09T11:20:00Z", "id": "new1", "to": "Neon", "name": "Caves", "text": "newer"}]
+        text = panels(status_page.page({**board(), "events": events}, NOW))["communication"]["text"]
+        self.assertLess(text.index("newer"), text.index("older"))
+        self.assertIn('class="entry kind-message unread"', text.split("newer", 1)[1])
+        self.assertIn("Caves → Neon", text)
+
+    def test_the_send_form_is_on_the_served_page_alone(self):
+        self.assertIn('<form id="send"', status_page.page(board(), NOW, token="t"))
+        self.assertNotIn('<form id="send"', status_page.page(board(), NOW))
+
+
+class Store:
+    def __init__(self, events=None):
+        self.events = list(events or [])
+
+    def append(self, kind, fields, **_):
+        if callable(fields):
+            fields = fields(self.events)
+        event = {"at": "2026-12-09T11:59:00Z", "machine": "one", "kind": kind, **fields}
+        self.events.append({k: v for k, v in event.items() if v not in ("", None, [], {})})
+        return self.events[-1]
+
+
+class Sending(unittest.TestCase):
+    QUESTION = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "q1", "type": "question", "to": "user",
+                "session": "s-caves", "name": "Caves", "text": "Which door?"}
+
+    def setUp(self):
+        self.store = Store([self.QUESTION])
+        self.source = status_page.Source(collect=lambda: {**board(), "events": list(self.store.events)}, say=status_page.send,
+                                         writer=self.store.append)
+        self.served = status_page.server(self.source, "127.0.0.1", 0)
+        self.port = self.served.server_address[1]
+        threading.Thread(target=self.served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        self.addCleanup(self.served.server_close)
+        self.addCleanup(self.served.shutdown)
+
+    def post(self, body, headers=None, token=None, path="/say"):
+        data = json.dumps({"token": self.source.token if token is None else token, **body})
+        head = {"Content-Type": "application/json", "Host": f"127.0.0.1:{self.port}", **(headers or {})}
+        with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
+            connection.request("POST", path, data, head)
+            reply = connection.getresponse()
+            return reply.status, reply.read().decode()
+
+    def test_a_message_sent_from_the_page_reaches_the_receivers_inbox_as_the_users(self):
+        code, said = self.post({"to": "Neon", "about": "FEAT.2", "text": "Please look at the fight bar"},
+                               headers={"Origin": f"http://127.0.0.1:{self.port}", "Sec-Fetch-Site": "same-origin"})
+        self.assertEqual(code, 200, said)
+        neon = {"session": "s-neon", "name": "Neon", "role": "", "machine": "two"}
+        found = status_messages.unread(self.store.events, neon, NOW)
+        self.assertEqual([m["text"] for m in found], ["Please look at the fight bar"])
+        self.assertEqual((found[0]["actor"], found[0]["about"], found[0].get("session")), ("user", "FEAT.2", None))
+        self.assertIn("Please look at the fight bar", status_messages.line(found[0]))
+
+    def test_the_user_answers_a_question_from_the_page_and_it_closes(self):
+        self.assertEqual(self.post({"parent": "q1", "kind": "answer", "text": "The north one"})[0], 200)
+        messages = status_messages.Messages(self.store.events)
+        self.assertEqual(messages.by_id["q1"]["answer"]["text"], "The north one")
+        self.assertEqual(messages.by_id["q1"]["answer"]["to"], "s-caves")
+        self.assertEqual(messages.open_questions(), [])
+
+    def test_the_user_marks_messages_read(self):
+        self.post({"to": "user", "text": "for the user"})
+        ident = self.store.events[-1]["id"]
+        self.assertEqual(self.post({"action": "ack", "ids": [ident]})[0], 200)
+        self.assertEqual(self.store.events[-1]["of"], [ident])
+
+    def test_a_post_that_is_not_the_pages_own_is_refused_and_writes_nothing(self):
+        good = {"to": "Neon", "text": "x"}
+        self.assertEqual(self.post(good, token="wrong")[0], 403)
+        self.assertEqual(self.post(good, headers={"Origin": "http://evil.example"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Host": "evil.example"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Content-Type": "text/plain"})[0], 403)
+        self.assertEqual(self.post(good, path="/run")[0], 403)
+        self.assertEqual(self.post({"to": "", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": ""})[0], 400)
+        self.assertEqual(self.post({"to": "Neon\nall", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": "x" * (status_page.MAX_TEXT + 1)})[0], 400)
+        self.assertEqual(self.store.events, [self.QUESTION])
+
+    def test_the_page_answers_without_a_token_when_nothing_can_be_sent(self):
+        self.assertEqual(status_page.Source(collect=board).token, "")
 
 
 class Drawn(unittest.TestCase):
@@ -235,7 +354,7 @@ class Served(unittest.TestCase):
         for _ in range(2):
             page = self.get("/")
             self.assertIn("Indemma status", page)
-            self.assertIn('<meta http-equiv="refresh"', page)
+            self.assertIn('<body data-refresh="15">', page)
         self.assertEqual(self.calls, 1)
 
     def test_the_refresh_button_collects_again_at_once(self):
@@ -245,7 +364,7 @@ class Served(unittest.TestCase):
 
     def test_the_reader_can_pause_refresh_and_refresh_once_while_paused(self):
         page = self.get("/?pause=&now=")
-        self.assertNotIn('<meta http-equiv="refresh"', page)
+        self.assertNotIn('data-refresh=', page)
         self.assertIn('name="pause"', page)
         self.assertIn("Resume", page)
 

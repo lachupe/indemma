@@ -71,7 +71,7 @@ class Recorder:
         self.events.append(event)
         return event
 
-    def say(self, to, text, about=""):
+    def say(self, to, text, about="", as_user=False):
         self.said.append((to, text, about))
         return {"to": to}
 
@@ -92,7 +92,7 @@ class Clicks(unittest.TestCase):
         code, _ = self.act(action="answer", ticket="FIX.7", qid="FIX.7?1", text="orange")
         self.assertEqual(code, 200)
         event = self.rec.events[0]
-        self.assertEqual((event["kind"], event["ticket"], event["text"], event["who"], event["to"]), ("answered", "FIX.7", "orange", "user", "Neon"))
+        self.assertEqual((event["kind"], event["ticket"], event["text"], event["actor"], event["to"]), ("answered", "FIX.7", "orange", "user", "Neon"))
 
     def test_submit_without_words_is_refused(self):
         self.assertEqual(self.act(action="answer", ticket="FIX.7", qid="FIX.7?1", text=" ")[0], 400)
@@ -179,6 +179,8 @@ class Collect(unittest.TestCase):
                        {"id": "FIX.7", "path": "FIX.7.md", "title": "FIX.7 — torch colour", "status": "needs-decision", "priority": "P2",
                         "owner": "Neon", "questions": 1}]
             found = status_accept.collect(root, records, ref="HEAD")
+            nobody = status_accept.collect(root, [{**r, "owner": "unassigned"} for r in records], ref="HEAD")
+        self.assertEqual({one["owner"] for one in [*nobody["tickets"], *nobody["questions"]]}, {status_accept.COORDINATOR})
         ticket = found["tickets"][0]
         self.assertEqual([p["name"] for p in ticket["pictures"]], ["finds/after-pictures/FIX.9/a.webp", "finds/after-pictures/FIX.9/b.webp"])
         self.assertEqual((ticket["request"], ticket["handoff"]), ("the cave mouth floats", "landed; the pictures are in keep"))
@@ -203,7 +205,7 @@ class Drawn(unittest.TestCase):
         for label in ("Accept", "Not yet", "You decide", "Submit", "Do not understand, let's talk"):
             self.assertIn(f">{label}<", live)
         self.assertIn("recommended:", live)
-        self.assertIn('name="accept-token" content="t0k"', live)
+        self.assertIn('name="page-token" content="t0k"', live)
         still = status_page.page(self.board(), NOW)
         self.assertNotIn("data-act=", still)
 
@@ -285,7 +287,7 @@ class Served(unittest.TestCase):
 class Answers(unittest.TestCase):
     def test_an_answer_reaches_the_owner_until_acknowledged_and_shows_in_the_inbox_line(self):
         event = {"at": "2026-12-12T11:59:00Z", "machine": "lap", "kind": "answered", "id": "abc123", "to": "Neon", "ticket": "FIX.7",
-                 "question": "FIX.7?1", "text": "orange", "who": "user", "session": "s-user"}
+                 "question": "FIX.7?1", "text": "orange", "actor": "user"}
         who = {"session": "s-neon", "name": "Neon", "role": "", "machine": "arch"}
         found = status_messages.unread([event], who, NOW)
         self.assertEqual([m["id"] for m in status_messages.answers_of(found)], ["abc123"])
@@ -295,7 +297,7 @@ class Answers(unittest.TestCase):
 
     def test_a_talk_event_is_no_message_of_its_own(self):
         talk = {"at": "2026-12-12T11:59:00Z", "machine": "lap", "kind": "talk", "ticket": "FIX.7", "text": "x"}
-        self.assertEqual(status_messages.folded([talk]), [])
+        self.assertEqual(status_messages.Messages([talk]).entries, [])
 
 
 class Opening(unittest.TestCase):

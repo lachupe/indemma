@@ -23,6 +23,7 @@ import status_store
 import task_index
 
 COORDINATOR = "coordinator"
+UNASSIGNED = "unassigned"
 MAX_TEXT = 4000
 ACTIONS = ("accept", "notyet", "answer", "delegate", "talk")
 PICTURE = re.compile(r"^finds/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\.(webp|png|jpe?g)$")
@@ -47,7 +48,7 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
         if record["status"] in task_index.FINAL:
             continue
         text = read(root, ref, record["path"]) if record.get("path") else ""
-        owner = record.get("owner") or COORDINATOR
+        owner = record.get("owner") if record.get("owner") not in (None, "", UNASSIGNED) else COORDINATOR
         if record.get("stage") == "user":
             names = finds.kept_names(text)
             pictures = ([{"name": names["request"], "label": "the player's request"}] if names["request"] else [])
@@ -128,8 +129,8 @@ def act(data, accepted: dict, storage: Path, write=status_store.append, say=stat
     if action in ("answer", "notyet") and not text:
         return 400, "write something first"
     to = owner_of(accepted, ticket)
-    ident = status_messages.ident(status_store.stamp(), qid or ticket, text + action)
-    base = {"ticket": ticket, "who": "user", "to": to, "id": ident}
+    user = status_messages.author(as_user=True)
+    base = {**user, "ticket": ticket, "to": to, "id": status_messages.ident()}
     if action in ("accept", "notyet"):
         verdict = "done" if action == "accept" else "broken"
         stamp = now or datetime.datetime.now()
@@ -142,13 +143,13 @@ def act(data, accepted: dict, storage: Path, write=status_store.append, say=stat
     elif action == "delegate":
         done = write("delegated", {**base, "question": qid, "text": text or "you decide"})
         if done:
-            say(COORDINATOR, f"The user says YOU DECIDE on {qid}: decide it and record it as the coordinator's call.", qid)
+            say(COORDINATOR, f"The user says YOU DECIDE on {qid}: decide it and record it as the coordinator's call.", about=qid, as_user=True)
     else:
-        done = write("talk", {"ticket": ticket, "question": qid, "who": "user", "text": text or "do not understand"})
+        done = write("talk", {**user, "ticket": ticket, "question": qid, "text": text or "do not understand"})
         if done:
             words = f"The user did not understand {qid} and wants to talk: explain it in plain words in the chat."
             for receiver in dict.fromkeys((to, COORDINATOR)):
-                say(receiver, words, qid)
+                say(receiver, words, about=qid, as_user=True)
     return (200, "recorded") if done else (500, "the event could not be written")
 
 
@@ -225,11 +226,11 @@ def view(accepted: dict, events: list[dict], live: bool) -> str:
 
 STYLE = """
 .thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.3rem 0; }
-.thumbs figure { margin: 0; } .thumbs img { height: 7rem; border-radius: 6px; border: 1px solid var(--axis); cursor: zoom-in; display: block; }
-.ask { border-top: 1px solid var(--grid); padding: 0.45rem 0; margin-left: 1rem; }
+.thumbs figure { margin: 0; } .thumbs img { height: 7rem; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; display: block; }
+.ask { border-top: 1px solid var(--line); padding: 0.45rem 0; margin-left: 1rem; }
 .q { margin: 0.3rem 0 0.3rem 0.5rem; } .rec { color: var(--done); font-size: 0.85rem; }
 .row-act { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.3rem 0; }
-.row-act input, .row-act textarea { flex: 1 1 14rem; font: inherit; padding: 0.2rem 0.4rem; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.row-act input, .row-act textarea { flex: 1 1 14rem; font: inherit; padding: 0.2rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
 .said { color: var(--s1); font-size: 0.85rem; }
 #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; z-index: 10; }
 #lightbox[hidden] { display: none; } #lightbox img { max-width: 92vw; max-height: 88vh; } #lightbox .cap { position: fixed; bottom: 1rem; color: #fff; }
@@ -253,7 +254,7 @@ document.addEventListener("click", async (ev) => {
   const ask = button.closest(".ask"), q = button.closest(".q"), field = button.parentElement.querySelector("input, textarea");
   const reply = button.parentElement.querySelector(".reply");
   const sent = await fetch("/act", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token: document.querySelector('meta[name="accept-token"]').content, action: button.dataset.act,
+    body: JSON.stringify({ token: token(), action: button.dataset.act,
       ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) });
   reply.textContent = await sent.text();
   if (sent.ok) { if (field) field.value = ""; again(false); }

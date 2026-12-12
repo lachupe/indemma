@@ -6,7 +6,8 @@ checked: 2026-12-12
 
 Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0306](../adr/0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) and
-[ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md).
+[ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
+messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
 ## Reading it
 
@@ -64,24 +65,40 @@ Which sessions are listed: `beat` writes only the sessions whose working folder 
 
 ## The page
 
+    tools/status.py open [--browser]                    serve it in the background if nothing listens, print the URL
     tools/status.py page [--port=N] [--bind=ADDRESS] [--no-fetch]
-    tools/status.py page --out=FILE [--no-fetch]
+    tools/status.py page --out=FILE [--no-fetch]        a snapshot: no buttons, no sending
 
-The page starts with open communication questions and ticket reviews or decisions. It shows recent status reports,
-answered questions and message threads alongside ticket counts. The tracks and topics open into their tickets on a
-60-day timeline. The queue lists waiting, running and landed work. Machine cards report load, memory, disk and the
-slot locks held, with Godot processes listed separately. Session cards open into their backlogs. The landings chart
-counts branches named in main's merge history and shows the associated changelog and ticket references.
+`open` starts the server when nothing listens on port 8583, prints http://127.0.0.1:8583/ and, with `--browser`, opens
+it in the default browser; the server keeps running after the command ends (its log is `<storage>/status-page.log`).
 
-The read-only page uses relative times. When served, it refreshes every 15 seconds. Use **Pause** while reading an
-expanded thread and **Resume** to restore automatic refresh. **Refresh now** reads everything again immediately.
-Automatic requests read the machine serving the page live and reuse the wider board for up to a minute. An exported
-page is a self-contained snapshot. Run the command with `--no-fetch` to read local data without syncing either
-repository.
+The page is in tabs; the address keeps the tab (`/#communication`), and a reload stays on it.
 
-The server listens on 127.0.0.1:8583 by default. From another device, forward the port over ssh
-(`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there); `--bind` opens it to a network and is
-for a private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
+| Tab | Shows |
+|---|---|
+| Tickets and machines (default) | what waits on you (questions from sessions with an Answer button, and a link to the Acceptance tab), the ticket counts by kind and phase, and a card per machine: load, memory, disk, slots and what occupies it |
+| Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
+| Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
+| Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
+| Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, and the session cards with their backlogs |
+
+Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
+topic and about, and the text. Reply on an entry answers in its thread (the receiver is its author); Answer on a
+question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
+functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
+with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
+addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
+yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
+
+When served it refreshes every 15 seconds, but not while you type in a field or look at an enlarged picture. **Pause**
+stops it, **Resume** restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
+live; tickets, branches and the other machines are reused for up to a minute.
+
+The server listens on 127.0.0.1:8583 by default. It takes a post only with the token of the page it served, a Host of
+this server, an Origin (when the browser sends one) of this server, no cross-site fetch mark and a JSON body; nothing in
+a message is run. From another device, forward the same port over ssh (`ssh -L 8583:127.0.0.1:8583 HOST`, then open
+http://127.0.0.1:8583/ there; another local port is refused for posts). `--bind` opens it to a network and is for a
+private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
 
 ## The lost items
 
@@ -101,6 +118,7 @@ for a private one only, since the page has no login. Long runs go through `tools
     tools/status.py answer ID TEXT
     tools/status.py reply ID TEXT
     tools/status.py inbox
+    tools/status.py answers            the user's unread answers, decisions left to you and verdicts from the page
     tools/status.py ack ID... | --all
 
 A session receives messages addressed to its name, full or short session ID, latest `hello` role, machine or `all`.
@@ -118,7 +136,7 @@ first acknowledgement. Broadcasts are acknowledged per session. `ack` records re
 The `lost` command lists directed questions that have awaited an answer for half an hour and directed messages,
 answers and replies that have awaited acknowledgment for the same time.
 
-`comms` and the page show open questions first, then status reports with their topic and sender, newest first.
+The page's Communication tab sends and reads the same entries (see "The page"). `comms` shows open questions first, then status reports with their topic and sender, newest first.
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter
 entries by topic or sender, including the responses to every matching entry. Use `--no-fetch` for the local store.
 
@@ -155,8 +173,9 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `queue` | `tools/landing_queue.py add`, and when it starts a package | the package and its branches |
 | `package` | `tools/land_package.sh`, each step | the package, the step, its branches |
 | `landed` | `tools/land.sh` | the commit on main and the branch |
-| `message` | `say`, `ask`, `answer`, `reply` | receiver, text and ID, plus a question's options or a response's parent ID |
-| `ack` | `tools/status.py ack ID...` | the messages its session has read |
+| `message` | `say`, `ask`, `answer`, `reply`, and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
+| `ack` | `tools/status.py ack ID...`, the page's "Mark read" | the messages its session (or the user) has read |
+| `answered`, `delegated`, `talk`, `verdict` | the page's Acceptance tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
 | `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
