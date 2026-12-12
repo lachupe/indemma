@@ -527,7 +527,8 @@
       "bake.surface.cover_field"
      ],
      "callers": [
-      "world_bake"
+      "world_bake",
+      "bake.surface.cover_stage"
      ]
     },
     "surface": {

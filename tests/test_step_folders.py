@@ -180,7 +180,9 @@ class Declared(unittest.TestCase):
                     if tag == "8s":
                         held = piece_store.Store(store_file, create=False)
                         try:
-                            seed("7", held.reader().seq_now())
+                            steps = step_folders.order()
+                            for stage_two in steps[steps.index("7"):steps.index("8s")]:
+                                seed(stage_two, held.reader().seq_now())
                         finally:
                             held.close()
                     code_obj = recipe.RELEASE_STEPS[tag]
@@ -198,7 +200,7 @@ class Declared(unittest.TestCase):
                 self.assertIn("rooms.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")
-                self.assertEqual(removed, ["6w", "7", "8s", "8w"])
+                self.assertEqual(removed, ["6w"] + steps[steps.index("7"):steps.index("8s")] + ["8s", "8w"])
                 self.assertTrue(os.path.isfile(os.path.join(work, "6c", step_folders.DONE)))
                 held = piece_store.Store(store_file, create=False)
                 self.addCleanup(held.close)

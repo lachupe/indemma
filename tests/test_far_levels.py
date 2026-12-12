@@ -325,7 +325,7 @@ class Rules(unittest.TestCase):
     def test_the_recipe_declares_every_file_the_step_reads_and_writes(self):
         from bake import recipe
         code = recipe.RELEASE_STEPS["8f"]
-        read = {name for source, name in code.reads if source == "7"}
+        read = {name for source, name in code.reads if source != "store" and (source, name) == recipe.world_file(name)}
         self.assertEqual(sorted((set(fl.FILE_READS) | set(fl.LOADED_UNDRAWN)) - read), [])
         self.assertEqual(sorted(name for name in code.writes if isinstance(name, str)), [flf.PART_NAME % index for index in range(flf.PARTS)])
 

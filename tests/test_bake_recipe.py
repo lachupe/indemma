@@ -132,6 +132,21 @@ class ReleaseDryRun(unittest.TestCase):
         made = [tag for tag, _, _ in recipe.stamps(MAP, WORK) + recipe.inputs(MAP, WORK)]
         self.assertEqual(made, [tag for tag in recipe.RELEASE_STEPS if tag in self.tags[:len(made)]])
 
+    def test_every_world_file_is_read_from_the_one_step_that_holds_its_final_version(self):
+        from bake import recipe as held, step_folders
+        steps = step_folders.order()
+        tail = steps[steps.index("7") + 1:steps.index("8s")]
+        self.assertLessEqual(set(held.TAIL_FILES), set(tail))
+        written = [name for tag in tail for name in step_folders.file_writes(tag)]
+        self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
+        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), sorted(held.BASE_REWRITTEN))
+        for tag in tail:
+            self.assertEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
+        for tag in steps[steps.index("8s"):]:
+            for name, source in step_folders.links(tag).items():
+                if name in held.WORLD_FILES and source in ["7"] + tail:
+                    self.assertEqual((source, name), held.world_file(name), tag)
+
     def test_every_steps_code_is_there(self):
         from bake.shared import manifest
         for tag, code in recipe.RELEASE_STEPS.items():
@@ -143,8 +158,9 @@ class ReleaseDryRun(unittest.TestCase):
                 self.assertIn(row, manifest.STEP_CODE, (tag, row))
 
 
-STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "7", "8s", "8w", "8", "8o", "8i", "8x", "8f", "8t", "8tp", "8te", "9", "10", "11", "12")
-STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
+STUB_TAGS = tuple(recipe.RELEASE_STEPS)
+STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
+                "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):

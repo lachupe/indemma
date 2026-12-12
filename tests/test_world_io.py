@@ -162,5 +162,25 @@ class OneDecoder(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class StepPair(unittest.TestCase):
+    def test_a_step_reads_its_in_and_writes_its_out_alone(self):
+        with tempfile.TemporaryDirectory() as root:
+            given, out = os.path.join(root, "in"), os.path.join(root, "out")
+            os.makedirs(given)
+            os.makedirs(out)
+            with open(os.path.join(given, "world.json"), "w") as handle:
+                json.dump({"a": 1}, handle)
+            for held in (False, True):
+                folder = world_io.WorldFolder(given, held=held, out=out)
+                meta = folder.load("world.json")
+                meta["b"] = 2
+                folder.dump("world.json", meta)
+                self.assertEqual(folder.load("world.json"), {"a": 1, "b": 2})
+                folder.flush()
+                self.assertEqual(world_io.WorldFolder(given).load("world.json"), {"a": 1})
+                self.assertEqual(world_io.WorldFolder(out).load("world.json"), {"a": 1, "b": 2})
+                os.remove(os.path.join(out, "world.json"))
+
+
 if __name__ == "__main__":
     unittest.main()

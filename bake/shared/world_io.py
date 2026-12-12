@@ -150,15 +150,20 @@ def rim_rounded(doc):
 
 
 class WorldFolder:
-    """A baked world folder: each file decoded once, on first use; with `held`, what is written kept in memory until flush()."""
+    """A baked world folder: each file decoded once, on first use; with `held`, what is written kept in memory until flush(). With `out`,
+    a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written."""
 
-    def __init__(self, folder, held=False):
+    def __init__(self, folder, held=False, out=None):
         self.folder = folder
+        self.out = out or folder
         self._cache = {}
         self._parsed = {}
         self._held = {} if held else None        # name -> the file's bytes, or None: removed
 
     def path(self, name):
+        written = os.path.join(self.out, name)
+        if self.out != self.folder and os.path.exists(written):
+            return written
         return os.path.join(self.folder, name)
 
     # -- the files as stored ---------------------------------------------------------------------------------------------------------
@@ -189,7 +194,7 @@ class WorldFolder:
         if self._held is not None:
             self._held[name] = bytes(data)
             return
-        with open(self.path(name), "wb") as handle:
+        with open(os.path.join(self.out, name), "wb") as handle:
             handle.write(data)
 
     def write_text(self, name, text):
@@ -206,8 +211,8 @@ class WorldFolder:
         self._parsed.pop(name, None)
         if self._held is not None:
             self._held[name] = None
-        elif os.path.exists(self.path(name)):
-            os.remove(self.path(name))
+        elif os.path.exists(os.path.join(self.out, name)):
+            os.remove(os.path.join(self.out, name))
 
     def put_raster(self, name, array, level):
         """A raster deflated (zlib at `level`)."""
@@ -236,11 +241,12 @@ class WorldFolder:
         names = sorted(self._held)
         for name in names:
             data = self._held[name]
+            target = os.path.join(self.out, name)
             if data is None:
-                if os.path.exists(self.path(name)):
-                    os.remove(self.path(name))
+                if os.path.exists(target):
+                    os.remove(target)
                 continue
-            with open(self.path(name), "wb") as handle:
+            with open(target, "wb") as handle:
                 handle.write(data)
         self._held = {}
         return names

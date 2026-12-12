@@ -30,7 +30,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/land/settle.py` | `MapLayout.settle_surface()` ported: bridges' decks and banks, parity checks |
 | `bake/land/fine.py`, `bake/land/fine_stage.py`, `bake/shared/fineio.py` | The fine grid (8 points a cell): floors, bands, sides stamped; `height.bin` derived from it; its file |
 | `bake/surface/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`; `write_paint` is in `bake/surface/paint_files.py`), `surface_stage` |
-| `bake/paint/paint_stage.py` | After the planes stage (`world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
+| `bake/paint/paint_stage.py` | After the planes stage (release step 7p, its inputs from the piece store; without release steps `world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
 | `bake/water/water_model.py` | The water's numbers and rules: `CASCADE_LEAST`, `FALL_LEAST`, `FALL_CURTAIN`, `step_kind(drop)`, `is_fall(step)`, and the writer of `water.bin` / `water.json` (`write_runs`, `write_document`); `tests/test_water_model.py` holds the shipped steps to it |
 | `bake/edges/door_sites.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
 | `bake/shared/story_cache.py` | The story passes' floor shifts kept by the inputs they read, the arguments, the knobs and the code they ran (BAKE.10 step 3) under `<storage>/cache/bake-story` |
@@ -391,7 +391,12 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 6e | edges on the land: the edge table answered by stage 1's land | Godot | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s |
 | 6c | the cave shell's rooms and frames | Python | 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end and ledge course on it | Godot | 2p 3l 3r 5 6e; store 10 | 9 kinds | 227.6 s |
-| 7 | world bake, stage 2 (the ledges notched): planes, faces, paint, cover, sides | Python, parallel tiles | 1m-6e; store 27 | the world (62 files), 66 kinds | 645.2 s |
+| 7 | world bake, stage 2 (the ledges notched): planes and faces; puts the surface's inputs and the story's receipt book for its tail | Python, parallel tiles | 1m-6e; store 27 | the world's base files, its kinds | |
+| 7p | the paint on the final plates, the walks' ends on the final land | Python | 7; store (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
+| 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
+| 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
+| 7s | the side pieces, the frames' land, the way walls, hand_receipts.json | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin, hand_receipts.json; side kinds, way_wall | |
+| 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Godot | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s |
 | 8w | the game's way records from the pieces | Python | store 9 | ways.json.gz/var | 5.7 s |
 | 8 | found land: the layout into the store | Godot | 2p 3l 3r 7 8w | found_land.json, overlay.var, 4 kinds | 102.1 s |
@@ -405,7 +410,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
 | 10 | verify the release | Python | every release file, 9; store 7 | verified.json | 47.9 s |
 
-In all: 9 Godot steps (23.7 min), 17 Python steps; 21 steps still write files, 5 write only pieces (6c, 6w, 8s, 8t, 8tp). The four
+Step 7's tail (7p 7v 7c 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. In all: 9 Godot steps (23.7 min), 22 Python steps; 25 steps still write files, 6 write only pieces (6c, 6w, 7v, 8s, 8t, 8tp). The four
 longest (3, 5, 7, 8f) are two thirds of the bake. The end results: the release files in `data/world` (step 11), manifest.json,
 verified.json, and the pieces pushed with the store (step 12).
 

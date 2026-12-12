@@ -249,6 +249,9 @@ def argument_parser():
                         "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
+    parser.add_argument("--tail-steps", action="store_true", help="release stage 2 (FEAT.604): the paint, the ring gates, the cover map, the side "
+                        "pieces and the cave shell run as their own release steps (7p 7v 7c 7s 7k): none here, no play_zones.json and no "
+                        "hand_receipts.json; the surface's inputs and the story's receipt book are put into the piece store for them")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
@@ -554,8 +557,8 @@ def write_stage(ctx):
         json.dump(document, handle, separators=(",", ":"))
         handle.write("\n")
     mark("write_fine")
-    if finished:
-        hand_receipts.write(args.out, finished.get("receipts") or {})      # FIX.832: every elevation line and set_in statement answered
+    if finished and not args.tail_steps:
+        hand_receipts.write(args.out, finished.get("receipts") or {})
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
             json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
                        "what": "SPEC section 4: every way up or down between two rooms of the world frame that is not stacked (the two rects share "
@@ -701,15 +704,14 @@ def planes_stage(ctx):
     from bake.rooms import room_floors
     edges = shipped_edges(args)
     site_step.write(args.map, edges, args.out, log)
-    play_zones.write(args.out, log)
+    if not args.tail_steps:
+        play_zones.write(args.out, log)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
-        # The planes-and-faces stage (tools/planes_faces_stage.py): the land solved again tile by tile from the rooms' planes, the faces and the water, the world's files rewritten in place.
         import planes_faces_stage
         footprints = {(int(c[0]), int(c[1])) for space_id, space in spaces.items() if space_id not in land_spaces(ctx.spaces_source)
                       for c in (space.get("footprint") or [])}
-        # the orders of the readings the bake read (--readings FILE), not data/world's whatever the bake was given
         readings_path = args.readings if args.readings not in (None, "off") else None
         with planes_clock.part("planes_faces_stage"):
             if os.environ.get("MUME_PLANES_IN_PROCESS") == "1":
@@ -717,20 +719,24 @@ def planes_stage(ctx):
                                                 say=log, readings=readings_path, statements=args.statements, keep=tile_keep.planes_keep_of(args), footprints=footprints)
             else:
                 report = planes_faces_stage.in_a_process(args, planes_dump, footprints, readings_path)
-        # a tile that failed fails the bake (FIX.291: the 2026-10-25 trial's 13 tiles kept their old land and its verify passed over them)
         from bake.planes.planes_guard import failures
         message = failures(report)
         if message:
             log(message)
             sys.exit(message)
-        # the stage changed the floors: the FLOW exits that still rise read again on the world as shipped (the retired world_surface_smoke)
         rising = relist_rising(args.out, solve["flagged"], rooms)
         log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
+    if args.tail_steps:
+        if not args.tile_pieces:
+            sys.exit("--tail-steps goes with --tile-pieces: the release steps read the stage's pieces")
+        tail_pieces(args, planes_dump, (ctx.finished or {}).get("receipts"))
+        log(planes_clock.line("after the planes stage"))
+        return
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     from bake.surface import cover_stage
-    cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
-    book = (ctx.finished or {}).get("receipts")      # FIX.832: the story's receipt book; the side stage answers the hand lines' sides in it
+    cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731
+    book = (ctx.finished or {}).get("receipts")
     store, scratch = ways_store(args)
     try:
         ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, store)), cover,
@@ -741,8 +747,27 @@ def planes_stage(ctx):
         if scratch is not None:
             shutil.rmtree(scratch, ignore_errors=True)
     if book is not None and "side_pieces.after_planes" in ran:
-        hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
+        hand_receipts.write(args.out, book)
     log(planes_clock.line("after the planes stage"))
+
+
+def tail_pieces(args, planes_dump, book):
+    """--tail-steps: what release steps 7p and 7s read from this stage, put into the piece store: the surface's inputs as pickled
+    (constraint_pieces.put_inputs()) and the story's receipt book (hand_receipts.put_book())."""
+    from bake.shared.store import Store
+    from bake.surface import constraint_pieces
+    if not (planes_dump and os.path.exists(planes_dump)):
+        sys.exit("--tail-steps: no surface inputs were pickled (%s); release step 7p reads them" % planes_dump)
+    with open(planes_dump, "rb") as handle:
+        pickled = handle.read()
+    store = Store(store_paths.bake_store())
+    try:
+        moved = constraint_pieces.put_inputs(store, pickled, args.tile_pieces)
+        hand_receipts.put_book(store, book or hand_receipts.new_book(), args.tile_pieces)
+    finally:
+        store.close()
+    log("  tail steps: the surface's inputs (%d MB, %s) and the receipt book (%d receipts) put for release steps 7p and 7s" % (
+        len(pickled) >> 20, "changed" if moved["changed"] else "the same", len(book or {})))
 
 
 def ledges_of(args):
