@@ -60,8 +60,8 @@ class Page(unittest.TestCase):
         text = status_page.page({**board(), "records": records}, NOW)
         table = text[text.index("<tbody>"):text.index("</tbody>")]
         self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number"[^>]*>2</td>')
-        listed = text[text.index("Open, nobody working on them"):]
-        self.assertIn("fixes: 2 not started (P0 1, P2 1)", listed)
+        listed = text[text.index("Open tickets"):]
+        self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
         self.assertNotIn("FIX.3", listed.split("</details>", 1)[0])
 

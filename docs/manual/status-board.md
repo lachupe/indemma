@@ -20,7 +20,7 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Not started* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open, nobody working on them* lists the not-started tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
   landing), `closed` (accepted).
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).

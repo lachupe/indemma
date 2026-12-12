@@ -343,9 +343,9 @@ def not_started_list(board: dict, live: bool) -> str:
             continue
         spread = ", ".join(f"{p} {n}" for p in ("P0", "P1", "P2", "P3") if (n := sum(1 for r in rows if r.get("priority") == p)))
         more = f'<div class="dim">+{len(rows) - NOT_STARTED_SHOWN} more: tools/task_index.py list --kind={e(kind)} --status=open</div>' if len(rows) > NOT_STARTED_SHOWN else ""
-        out.append(f'<details id="{key("not-started", kind)}"><summary>{e(status_board.KINDS[kind])}: {len(rows)} not started ({e(spread)})</summary>'
+        out.append(f'<details id="{key("not-started", kind)}"><summary>{e(status_board.KINDS[kind])}: {len(rows)} open ({e(spread)})</summary>'
                    f'{"".join(backlog_item(r, live) for r in rows[:NOT_STARTED_SHOWN])}{more}</details>')
-    return '<div class="not-started"><h3>Open, nobody working on them</h3>' + "".join(out) + "</div>" if out else ""
+    return '<div class="not-started"><h3>Open tickets</h3>' + "".join(out) + "</div>" if out else ""
 
 
 def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
@@ -354,7 +354,7 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     out = ['<section id="tickets"><div class="section-head"><h2>Tickets by stage</h2></div>',
            tiles(counted, board.get("landings", []), now),
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
-           '<th scope="col" class="number">Not started</th><th scope="col" class="number">Set aside</th><th scope="col">In flight</th>'
+           '<th scope="col" class="number">Open</th><th scope="col" class="number">Set aside</th><th scope="col">In flight</th>'
            '<th scope="col" class="number">Closed</th></tr></thead><tbody>']
     starts = status_board.not_started(board["records"])
     aside = status_board.set_aside(board["records"])
@@ -531,7 +531,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
     if not goals:
         out += [line(topic) for topic in topics]
-    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e("not started" if c == "open" else c)}</span>' for c in ("open", *PHASES, "closed"))
+    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
 
