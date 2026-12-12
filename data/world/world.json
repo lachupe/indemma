@@ -12,10 +12,10 @@
 	"found": {
 		"rules": "ed837361264f0745f60b1462453e1de7",
 		"layers": {
-			"layout_inputs": "55e253f15875",
-			"placements": "7ac40c26227f",
+			"layout_inputs": "bfbf73971864",
+			"placements": "c3a5ece5bd10",
 			"rule_inputs": "801015515e5a",
-			"bake": "55e253f15875"
+			"bake": "bfbf73971864"
 		}
 	},
 	"spaces_from": "found",
@@ -79,8 +79,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "1cf82c9a0fface81a3ade3102f021abd2847db8d8a04c69f5566b48375b19c86",
-		"bytes": 52361158
+		"sha256": "59fe115116e8638a94295afef3c1e0b1a46810a0a19a95177893fe5e77c8b1b9",
+		"bytes": 52356256
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7471,7 +7471,7 @@
 		"held": {
 			"doors": 514,
 			"held": 442,
-			"points_moved": 6727,
+			"points_moved": 6720,
 			"most": 45.43
 		}
 	},
@@ -7480,7 +7480,7 @@
 		"tool": "tools/surface_bake.py",
 		"areas": [
 			[
-				-5,
+				30,
 				-255,
 				605,
 				-16
@@ -7491,7 +7491,7 @@
 			"width": 1322,
 			"height": 622,
 			"format": "1 bit a cell, least significant bit first, rows north to south, deflated",
-			"owned_cells": 21036
+			"owned_cells": 21015
 		},
 		"cuts": {
 			"file": "cuts.bin",
@@ -7521,72 +7521,72 @@
 		"paint": {
 			"written": true,
 			"cells": [
-				-7,
+				28,
 				-257,
 				607,
 				-14
 			],
 			"classes": {
 				"file": "paint_classes.bin",
-				"width": 1230,
+				"width": 1160,
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "a12c961101424a8394f6dcd8a3f495edbb14275c338f9f00b1e7932ea28aee76",
-				"bytes": 217499
+				"sha256": "55870d0fb99a350a4badb0985057645caa35227eed26481b6478d7365a78ac8e",
+				"bytes": 215145
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
 			"points": {
 				"file": "paint.bin",
-				"width": 4920,
+				"width": 4640,
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "af59043dab29a22ce52d3ce6aecbf4fddf414065659e282de5d30c56460a0cd3",
-				"bytes": 2748595
+				"sha256": "b2d1df90974d636f5c138919e93e29c5cca18771473476821a5fcf341e4a8f39",
+				"bytes": 2739609
 			},
 			"ways": {
 				"file": "paint_ways.bin",
-				"width": 4920,
+				"width": 4640,
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "2a2d51ea87dd24c0f8de65f5c2742785dddb6c6bfa4ba443fff7f600de192839",
-				"bytes": 4284973
+				"sha256": "95f44f50cdd79a0db43702ebf9eedd9f2a46389c45cc8f35d5f47d1d964912bb",
+				"bytes": 4270960
 			},
 			"stats": {
 				"plate_affinity": 0.222,
-				"plate_edges": 356995,
+				"plate_edges": 356620,
 				"path_affinity": 0.679,
-				"path_edges": 420903
+				"path_edges": 420635
 			}
 		},
 		"water": {
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3745,
-			"runs_count": 13850,
-			"steps": 1192
+			"reaches": 3789,
+			"runs_count": 13973,
+			"steps": 1208
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
-		"tiles": 907,
-		"plates": 21058,
-		"corridor_count": 32104,
+		"tiles": 893,
+		"plates": 21037,
+		"corridor_count": 32087,
 		"steep_walks": 629,
 		"cuts_made": {
 			"side": 2123,
 			"portal": 33,
 			"join": 473,
-			"lip": 179
+			"lip": 154
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35229,
-			"points": 144466,
-			"falls": 118,
+			"runs_count": 35394,
+			"points": 144831,
+			"falls": 127,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -227970,9 +227970,9 @@
 				}
 			}
 		},
-		"left_out_rooms": 9316,
+		"left_out_rooms": 9337,
 		"moved_rooms": 726,
-		"spaces": 976,
+		"spaces": 979,
 		"sized_rooms": 214,
 		"flat_clusters": 181,
 		"footprints_laid_level": 259,
@@ -228029,7 +228029,7 @@
 		},
 		"corridor_cells": 107,
 		"corridor_water_cells": 11,
-		"vacated_cells_laid": 550,
+		"vacated_cells_laid": 551,
 		"footprint_classes_cleared": {
 			"forest": 289,
 			"water": 11
@@ -230485,17 +230485,17 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 49,
-		"planned": 49,
+		"count": 48,
+		"planned": 48,
 		"left_to_ladders": 0,
-		"why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
-		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"
+		"why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
+		"from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"
 	},
 	"land_cells": {
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "e82ac0e24a2125b538d466e183a50c9dd233975ca8d9f805bec8f50f621c5a6e",
-		"bytes": 10420
+		"sha256": "8e6912c92ea9455c675e80e94a814d57f9773adc391f2849772a419abd747bb5",
+		"bytes": 10434
 	}
 }
