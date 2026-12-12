@@ -36,6 +36,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_kits() -> void:
+	var hewn_wall: Mesh = CaveKit.mesh("wall", WallKits.base("orcish_hewn"), "orcish_hewn")
 	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
 	for kit: String in ["orcish", "orcish_hewn"]:
 		var family: String = WallKits.base(kit)
@@ -53,6 +54,8 @@ func check_kits() -> void:
 		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
 	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
 		"The hacked wall stands in for the cave kit's boulders")
+	check(CaveKit.kit_of(hewn_wall) == "orcish_hewn" and CaveKit.kit_of(CaveKit.mesh("wall", "natural", "orcish")) == "orcish",
+		"one file, two kits: each kit's piece is told as its own, whichever loaded first")
 	check(WallKitRule.kit_for("orcish", "", "natural", true) == "orcish" and WallKitRule.kit_for("orcish", "", "worked", true, "", "hewn_rock") == "orcish_hewn",
 		"and is worn by what orcs built: natural rock, and worked stone said to be hewn")
 	# The defiled dwarven hall.
@@ -66,7 +69,12 @@ func check_kits() -> void:
 	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
 		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
 	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
-	check(pillars.size() == 2 and pillars.has(CaveKit.mesh("pillar", "worked", "dwarven")), "and its pillars the dwarven one or the one wound with chain, by the room: %d" % pillars.size())
+	var pillar_files: Dictionary = {}
+	for n: int in range(300):
+		pillar_files[WallKits.variant("dwarven_defiled", "pillar", "room%d" % n)] = true
+	var told: bool = pillars.keys().all(func(found: Mesh) -> bool: return CaveKit.kit_of(found) == "dwarven_defiled" and CaveKit.piece_of(found) == "pillar")
+	check(pillars.size() == 2 and pillar_files.has("dwarven/pillar") and pillar_files.has("dwarven_defiled/pillar") and told,
+		"and its pillars the dwarven one or the one wound with chain, by the room: %d, %s" % [pillars.size(), pillar_files.keys()])
 	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
 	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
 	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
