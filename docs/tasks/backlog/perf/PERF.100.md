@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# PERF.100 — Entering the Dwarven Halls: one 7.5 s frame, room.build 4955 ms for 34 rooms built at once
+# PERF.100 — The fill paces itself to the machine: rooms take 10-25 s to draw at 200 fps
 ## Goal and scope
 
 <Observable behavior; owned paths; relevant contract/design links.>
@@ -58,3 +58,11 @@ view.minimap 175 ms, side_draw.index 524 ms (PERF.99, fixed), room.props 312 ms,
 pace: "Built The Dwarven Halls of the Blue Mountains: 35 rooms in 17889 ms", "Built the land: 243 rooms in 24568 ms",
 at about 200 fps on an RTX 5060 Ti: the fill does not use what the machine has (the user's question of 2026-12-12,
 "Drawing the room fully takes about 10-15 seconds ... The machine at the same time pushes 200fps").
+
+## Re-scoped 2026-12-12 (coordinator's word)
+
+PERF.100 is now the fill's pace: the stream slice follows the machine's measured frame headroom instead of the fixed
+4-12 ms, the count caps (side_draw TILES_PER_FRAME and ASKED_PER_TILE, map_filler ASKED_AT_ONCE, cover_clutter
+PLANS_AT_ONCE and the like) become the time budget, and fill jobs are not held to the worker pool's low-priority
+share while a place fills. The 7.5 s frame this record opened with was release 0.0.1's and is gone in 0.2.0 (above).
+The other 0.2.0 long frames are PERF.101. First step: measure a drawn fill on the test machine.
