@@ -187,6 +187,14 @@ static func mirror(user_root: String) -> PackedStringArray:
 		for name: String in files_under(into):
 			if name not in shipped:
 				DirAccess.remove_absolute(into.path_join(name))
+	for name: String in ClientDocs.NAMES:
+		var source: String = ClientDocs.source_of(name)
+		var path: String = folder(user_root).path_join(name)
+		var text: String = FileAccess.get_file_as_string(source)
+		if not FileAccess.file_exists(source) or (has(path) and FileAccess.get_file_as_string(path) == text):
+			continue
+		IoQueue.replace(path, text)
+		written.append(path)
 	return written
 
 static func template_classes() -> PackedStringArray:

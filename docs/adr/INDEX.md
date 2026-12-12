@@ -290,7 +290,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Look, view and interface
 
-- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted · hud, palette, theme, settings, guide
+- [0344 — The HUD keeps room awareness visible while dialogs are open](0344-core-hud-keeps-room-awareness-visible.md) · accepted · hud, ui, settings
+- [0347 — Heard rescue calls and Save's pick are quick action buttons](0347-heard-rescue-calls-and-save-s-pick-are-quick-action-buttons.md) · accepted · hud, input, ui
+- [0341 — Ship three OFL fonts for the interface: Spectral, Fira Sans and JetBrains Mono](0341-shipped-three-font-stack-spectral-fira-sans-jetbrains-mono.md) · accepted · hud, ui, theme, fonts, assets
+- [0342 — Subtle procedural window ornaments follow character side (White Side vs Dark Side) and palettes use a lifted 3-tier surface ramp](0342-character-aware-procedural-window-ornaments-white-vs-dark-side.md) · accepted · hud, palette, theme, settings, ui
+- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted; "no ornaments" superseded by 0342 · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
@@ -329,7 +333,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0191 — Effects split: troubles in a right-edge column that grows upward, good effects in the row under the portrait](0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md) · accepted · hud, ui
 - [0194 — Windows have a small and a large size: small fits beside the room info, large may cover it](0194-windows-have-a-small-and-a-large-size-small-fits-beside-the-room-info.md) · superseded by 0235 · ui, hud
 - [0195 — Windows use a larger type scale than the in-play HUD](0195-windows-use-a-larger-type-scale-than-the-in-play-hud.md) · accepted; numbers superseded by 0224 · ui, hud
-- [0235 — Windows take the area up to the player's frame; the inventory fills most of it](0235-windows-take-the-area-up-to-the-player-frame.md) · accepted · ui, hud
+- [0235 — Windows take the area up to the player's frame; the inventory fills most of it](0235-windows-take-the-area-up-to-the-player-frame.md) · superseded by 0344 · ui, hud
 - [0236 — A key runs on press unless a bound combo names it; every key is a rebindable binding](0236-a-key-runs-on-press-unless-a-bound-combo-names-it-every-key-is-a-rebin.md) · accepted · ui, input
 - [0238 — A key cycles a list its setting owns; a held key peeks through one owner](0238-a-key-cycles-a-list-its-setting-owns-a-held-key-peeks-through-one-owne.md) · accepted · ui, input
 - [0264 — Spell effects are muted and short, grow with the spell's level, and one fx player draws them](0264-spell-effects-are-muted-and-short-grow-with-the-spell-s-level-and-one.md) · accepted · combat, rendering, effects
@@ -355,7 +359,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **animation**: 0208
 - **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0328
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
-- **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
+- **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328, 0331
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
@@ -392,6 +396,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **figures**: 0090, 0112, 0113
 - **floors**: 0074, 0186, 0190
 - **folk**: 0215
+- **fonts**: 0341
 - **gems**: 0318
 - **ground**: 0066, 0067
 - **growth**: 0211
@@ -400,9 +405,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301, 0341, 0342, 0344, 0347
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -428,7 +433,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
-- **palette**: 0301
+- **palette**: 0301, 0342
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
 - **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0325, 0328, 0329, 0339
 - **performance**: 0031, 0078
@@ -454,7 +459,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
 - **sessions**: 0306, 0340
-- **settings**: 0301
+- **settings**: 0301, 0342, 0344
 - **shaders**: 0293, 0312
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
 - **sight**: 0311
@@ -470,12 +475,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
-- **theme**: 0301
+- **theme**: 0301, 0341, 0342
 - **tickets**: 0222, 0294, 0296, 0306
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0338
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0338, 0341, 0342, 0344, 0347
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294

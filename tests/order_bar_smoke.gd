@@ -469,16 +469,13 @@ func the_layout() -> void:
 		"a row of its own over the fight row, inside the band: %s over %s in %s" % [orders, fight, band])
 	check(absf(orders.get_center().x - hud.screen.x * 0.5) < 2.0 and absf(fight.get_center().x - hud.screen.x * 0.5) < 2.0,
 		"both in the middle of the screen: %s" % orders)
-	check(not hud.target.escape.visible and hud.target.escape.text.is_empty()
-		and KeyHints.hint_of(hud.target.flee) == TargetBar.ESCAPE_TEXT % "Space",
-		"nothing stands over Flee, so nothing is under the orders: Flee's hint says the words, '%s'" % KeyHints.hint_of(hud.target.flee))
 	check(not orders.intersects(hud.status_corner.words_rect()) and not orders.intersects(hud.left_row.get_global_rect()),
 		"clear of the band's corners")
 	var before: float = bar.position.y - hud.bars.size.y
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "position": "standing"})
 	say("Room.Chars.Update", {"id": 8, "fighting": null})
 	await settle(4)
-	check(not hud.target.escape.visible and absf((bar.position.y - hud.bars.size.y) - before) < 0.5,
+	check(absf((bar.position.y - hud.bars.size.y) - before) < 0.5,
 		"the orders stand as high over the bottom window out of the fight as in it: nothing moves when a fight begins")
 	check(hud.group.get_rect().end.y <= hud.bars.position.y or not hud.group.visible, "the group's column stops above the taller band")
 	# Narrow: still inside the band.

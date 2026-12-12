@@ -326,8 +326,8 @@ func saving() -> void:
 	say("Room.Chars.Update", {"id": ORC, "fighting": SAM})
 	check(bar.save.visible and bar.save.text == "Rescue Sam" and KeyHints.hint_of(bar.save) == keys.hint("#rescue worst") and bar.visible,
 		"fought and at \"bad\": \"%s\", and the band stands for it" % bar.save.text)
-	check(hud.fight_row.is_ancestor_of(bar) and bar.row.get_children().find(bar.save) == bar.row.get_children().find(bar.assist) + 1,
-		"Save stands beside Assist")
+	check(hud.fight_row.is_ancestor_of(bar) and bar.row.get_children().find(bar.save) == bar.row.get_children().find(bar.flee) + 1,
+		"Save stands beside Flee")
 	check(click(bar.save) == ["rescue sam"], "a click sends exactly `rescue sam`: %s" % [sent])
 	check(bar.save.disabled and click(bar.save).is_empty() and (await key("Shift+F9")).is_empty(), "and waits for MUME's answer: no second command meanwhile")
 	answered()
@@ -486,7 +486,7 @@ func calling() -> void:
 	bar.refresh()
 	say("Room.Chars.Update", {"id": ORC, "fighting": "you"})
 	say("Char.Vitals", {"opponent": "an orc", "opponent-hits": "hurt"})
-	check(bar.visible and bar.calls.visible and bar.calls.text == "Calls", "in a fight with company the band has one Calls button")
+	check(bar.visible and bar.has_company(), "in a fight with company the list of calls can be opened")
 	await settle(3)
 	var band: float = hud.bars.size.x
 	check(hud.fight_row.get_combined_minimum_size().x <= band, "the fight row fits its band at 1366: %.0f of %.0f" % [hud.fight_row.get_combined_minimum_size().x, band])
@@ -494,18 +494,18 @@ func calling() -> void:
 		"wait": "emote says : wait", "ride": "emote says : ride"}
 	# By the list.
 	check(not calls.is_open(), "the list is closed")
-	click(bar.calls)
+	calls.toggle(bar)
 	await settle(2)
 	check(calls.is_open() and calls.list.visible and not calls.ways.visible and calls.buttons.size() == 6, "a click on Calls opens the list of the six, without the ways")
-	check(calls.list.get_global_rect().end.y <= bar.calls.get_global_rect().position.y, "over the button: %s above %s" % [calls.list.get_global_rect(), bar.calls.get_global_rect()])
-	click(bar.calls)
+	check(calls.list.get_global_rect().end.y <= bar.get_global_rect().position.y, "over the button: %s above %s" % [calls.list.get_global_rect(), bar.get_global_rect()])
+	calls.toggle(bar)
 	check(not calls.is_open(), "a second click closes it")
 	for id: String in expected:
-		click(bar.calls)
+		calls.toggle(bar)
 		check(click(calls.buttons[id]) == [expected[id]], "the list's %s sends exactly \"%s\": %s" % [id, expected[id], sent])
 		check(not calls.is_open(), "and closes the list")
 	# The call with a direction: nothing until the way is given.
-	click(bar.calls)
+	calls.toggle(bar)
 	check(click(calls.buttons["go"]).is_empty() and calls.is_open() and calls.ways.visible and calls.armed == "go", "\"all …\" says nothing yet: the ways show")
 	check(click(calls.way_buttons["west"]) == ["emote says : all west"] and not calls.is_open() and calls.armed.is_empty(), "a click on a way says it, once: %s" % [sent])
 	check(click(calls.way_buttons["west"]).is_empty(), "a way with no call waiting says nothing")
@@ -515,7 +515,7 @@ func calling() -> void:
 	own.bindings["play|Alt+5"] = expected["wait"]
 	keys.lay([own])
 	# The key hints stand in the list.
-	click(bar.calls)
+	calls.toggle(bar)
 	await settle(2)
 	check(calls.buttons["flee"].text == "Alt+1: FLEE" and calls.buttons["wait"].text == "Alt+5: WAIT", "the list shows each call's key: %s" % calls.buttons["flee"].text)
 	calls.close()

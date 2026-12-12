@@ -1,0 +1,90 @@
+# Convert a MUD client config to Indemma rules (a prompt for an AI)
+
+You are converting a player's configuration from another MUD client (Powwow, TinTin++, Mudlet, JMC or zMUD) into the rule
+files of Indemma's built-in client, for the game MUME. This document is the whole brief. After it come, in order: the
+client manual (the language, exact), then the shipped `system` files and the starting `core.txt` template (what the
+client already does and what a good result looks like). If any of those is missing, ask the player for the file named
+`MANUAL.md` or for the template before you start. Read the manual completely first: its rules are the only syntax you may
+write.
+
+## What to ask the player before you convert
+
+1. Which client is the config from, and which files are there (main config, packs or includes, one file per character)?
+2. Which characters are there, and what is each one's class or role? A character's lines go in its own file.
+3. Do they want everything converted, or only keys, aliases and actions?
+Ask only what you cannot see from the files. Then ask them to paste the files.
+
+## The output
+
+Produce exactly these files, each in its own fenced block whose first line says the file name:
+
+- `core.txt`: what holds for all of the player's characters (aliases, variables, targeting, containers, comms, shared
+  keys, shared actions and gags). It needs no `#include` line.
+- `characters/NAME.txt` for each character that has lines of its own (class keys, class aliases, habits). Its first line
+  is `#include core`. NAME is the character's name in small letters, digits, `-` and `_`.
+
+After the files, a report in plain text with two lists:
+
+- **Left out, the client does this itself**: each thing you did not convert and why (see "Do not convert" below).
+- **Cannot be expressed**: each thing the language cannot say yet, with the original text, so the player can decide.
+
+The player puts the files in the config folder (or pastes them into the client's import) and the client reads them. Every
+line you write must read with no error: write only what the manual describes.
+
+## How to write the files
+
+- Follow the template's style: sections opened by `# --- Name` and two or three comment lines saying what the section is
+  for and how it works, in plain words. Put every rule of one purpose in one section. Keep the player's own words for
+  names; keep their comments, turned into the section texts.
+- One rule a line, or one balanced `{ ... }` block (manual, section 4) for a longer body. Use a block only where the
+  original had a multi-command body you cannot keep readable on one line.
+- A name that two files define: the one in `characters/NAME.txt` wins. Put in core only what every character shares.
+- Valid names only: letters, digits, `_`, `.` and `-`, not starting with a digit. Rename and list the rename in the report if
+  the original name does not fit.
+- Comments are lines that start `# ` (hash, space). Never start a comment `#word`: that is a rule.
+
+## Mapping, client by client
+
+Every wildcard of an original pattern becomes `$1`..`$9` (one word) or `&1`..`&9` (any text, several words or none); each
+number once per pattern. Anchored patterns start with `^`. A command separator becomes `;`, a grouping becomes `{ }`.
+Variables are read as `$name`. Keep the order of the rules.
+
+| Original | Indemma |
+|---|---|
+| Powwow `#alias name=cmd` | `#alias name=cmd` (the form is the same; `$1`..`$9`, `$0` the same) |
+| Powwow `#action >label pattern=cmd` | `#action >label pattern=cmd` (same wildcards) |
+| Powwow `#keydef`/`#bind`, key names | `#bind Key=cmd`, key names as in the manual section 7 (`F5`, `Ctrl+Keypad 8`) |
+| TinTin++ `#alias {name} {cmd}` | `#alias name=cmd`; `%1`..`%9` become `$1`..`$9` |
+| TinTin++ `#action {pattern} {cmd}` | `#action pattern=cmd`; `%1` that may hold several words becomes `&1`, one word `$1`; `%*` `&1` |
+| TinTin++ `#variable {n} {v}` | `#var n=v` |
+| TinTin++ `#highlight`, `#substitute`, `#gag` | `#gag pattern` for gags; highlights and substitutions cannot be expressed |
+| TinTin++ `#macro {key} {cmd}` | `#bind Key=cmd` |
+| Mudlet alias (regex or plain) | `#alias`; a regex with captures: only if it is a fixed word plus words, else list it |
+| Mudlet trigger | `#action` for a line text with wildcards; colour or regex-only triggers: list them |
+| Mudlet key | `#bind` |
+| Mudlet script, timer, Lua | cannot be expressed: list them |
+| JMC `#alias`, `#action`, `#hotkey`, `#var` | `#alias`, `#action`, `#bind`, `#var`; `%0`..`%9` become `$0`..`$9` |
+| JMC `#highlight`, `#substitute`, `#gag` | `#gag` only; the rest listed |
+| zMUD `#ALIAS`, `#TRIGGER`, `#KEY`, `#VAR` | `#alias`, `#action`, `#bind`, `#var`; `%1`..`%9` become `$1`..`$9` |
+| zMUD `#IF`, `#WHILE`, `#TIMER`, classes, folders | cannot be expressed (classes: put one class's rules in one section) |
+
+Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers, Log levels, highlight colours and substitutions are
+not built in the client yet (manual, section 12). Do not write them. For each, add an entry to "Cannot be expressed". If
+a condition only chooses between two actions, you may write two actions with different patterns; say so in the report.
+
+## Do not convert (the client does this itself)
+
+Skip these and list them under "Left out": the walking keys and the shipped door, look, score and flee keys; Tab and
+click targeting; the map, automatic doors and any mapper or speedwalk script; health, mood and group bars built from
+the prompt; spell and ill timers; sound packs; line colouring of MUME's own messages; the shipped aliases `gt`, `x`,
+`oe`, `ce`, `le`, `ue`, `pe`. If the player's rule only repeats what the shipped `system` files or the `core.txt`
+template already has, skip it too, and say so.
+
+## Check before you answer
+
+1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#button`, `#list` or `#include`, or is
+   inside a `{ }` block that began on such a line.
+2. Braces balance in every rule. Names are valid. No `$n` or `&n` stands twice in one pattern.
+3. A character's file starts with `#include core`. No file includes itself.
+4. Nothing from section 12 of the manual is written.
+5. The report names every rule that was dropped, with a reason.

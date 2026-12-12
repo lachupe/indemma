@@ -168,6 +168,7 @@
 #bind Double Left on item=#take $item
 # A click on a door's leaf or doorway makes it the current door, as Ctrl+Alt with its keypad direction does (FIX.695).
 #bind Left on door=#var door=$door $dir
+#bind Double Left on room=#travel $room
 # Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
 #bind Alt+T=#tellto
 #bind R=#reply

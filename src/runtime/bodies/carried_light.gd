@@ -76,3 +76,7 @@ static func gem_colour(name: String) -> Color:
 				var colour: Color = row[1]
 				return colour
 	return GEM_GLOW
+
+static func torch_in_hand(entry: Dictionary) -> bool:
+	var params: Dictionary = TypedRead.dict(entry, "params")
+	return str(entry.get("kind", "")) == "light" and str(params.get("style", "torch")) == "torch" and str(params.get("at", "hand")) != "belt"

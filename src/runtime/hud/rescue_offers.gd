@@ -1,0 +1,75 @@
+class_name RescueOffers
+extends RefCounted
+
+const ASKED: String = "Rescue %s · asked"
+const HURT: String = "Rescue %s · hurt"
+const RESCUE: String = "#rescue"
+const WORST: String = "worst"
+
+var asked_label: String = ""
+var hurt_label: String = ""
+
+static func command(bar: TargetBar, args: String) -> void:
+	if bar == null:
+		return
+	var word: String = args.strip_edges()
+	if word.is_empty():
+		bar.key_rescue()
+	elif word == WORST:
+		bar.press_save()
+	else:
+		var member: int = bar.group.member_called(word) if bar.group != null else 0
+		bar.request_rescue(word, member if member != 0 else -1, TargetBar.rescue_about())
+
+static func chars_of(hud: Hud) -> RoomChars:
+	if hud == null or hud.target == null or hud.target.targets == null:
+		return null
+	return hud.target.targets.chars
+
+static func in_room(chars: RoomChars, name: String) -> int:
+	var wanted: String = RoomOccupants.match_name(name)
+	if chars == null or wanted.is_empty():
+		return -1
+	for id: int in chars.order:
+		var given: String = RoomOccupants.who(chars.occupants.get(id, {}))
+		if given == wanted or given.begins_with(wanted + " "):
+			return id
+	if wanted.contains(" "):
+		return -1
+	for id: int in chars.order:
+		if chars.occupants.has(id) and RoomChars.answers_to(chars.occupants[id], wanted):
+			return id
+	return -1
+
+func ally_here(hud: Hud, name: String) -> bool:
+	var chars: RoomChars = chars_of(hud)
+	var id: int = in_room(chars, name)
+	return id >= 0 and hud.target.is_ally(chars.occupants[id])
+
+func asked(hud: Hud, caller: String, named: String, seconds: float) -> String:
+	var chars: RoomChars = chars_of(hud)
+	var id: int = in_room(chars, caller if named.is_empty() or named.to_lower() == "me" else named)
+	if id < 0 or not hud.target.is_ally(chars.occupants[id]):
+		return ""
+	var word: String = chars.target_for(id)
+	if word.is_empty():
+		return ""
+	var label: String = ASKED % RoomChars.title(chars.occupants[id])
+	if not asked_label.is_empty() and asked_label != label:
+		hud.quick.take(asked_label)
+	hud.quick.put(label, "%s %s" % [RESCUE, word], QuickButtons.PRIORITY_MOST, seconds)
+	asked_label = label
+	return label
+
+func tick(hud: Hud) -> void:
+	if hud == null or hud.target == null:
+		return
+	var one: Dictionary = hud.target.saving if hud.target.save.visible else {}
+	var label: String = "" if one.is_empty() else HURT % str(one["title"])
+	if label == hurt_label and (label.is_empty() or hud.quick.entry_of(label) != null):
+		return
+	if not hurt_label.is_empty():
+		hud.quick.take(hurt_label)
+	if not label.is_empty():
+		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1)
+	hurt_label = label

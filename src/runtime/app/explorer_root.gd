@@ -1,10 +1,6 @@
 class_name ExplorerRoot
 extends RefCounted
 
-# The composition root of the explorer's features (ARCH.17 part 4, ARCH.5 part 3): the one place that builds them, in the
-# one order they have always been added in, and wires the few of them another needs (the card's keepers, the registry's
-# door and trade readers). MapExplorer._ready() calls it once, after the editor, before the settings are read back.
-# The order is fixed by tests/explorer_root_smoke.gd: a feature's _ready() finds what the ones before it wired.
 
 const DemoEntryScript = preload("res://src/runtime/features/demo_entry.gd")
 const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
@@ -18,30 +14,30 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.readers.room_contents.listen(explorer.link)
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
-	explorer.add_feature(keepers) # named NPCs, keepers, shop and guild words
+	explorer.add_feature(keepers)
 	explorer.add_feature(explorer.contexts.ui.sound)
-	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new()) # refused steps on the room panel's line; the fight forgets on disconnect
+	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new())
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
-	explorer.thing_card.containers.card = explorer.thing_card # a tied fixture's menu takes the card's verbs (FEAT.189)
-	explorer.add_feature(explorer.thing_card.containers) # the room's objects (MMapper.Room) and its lootable containers
+	explorer.thing_card.containers.card = explorer.thing_card
+	explorer.add_feature(explorer.thing_card.containers)
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
-	explorer.add_feature(inventory) # the inventory window (I, F5), with MMapper.Char through char_items.gd
+	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
-	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())) # weapons and the light in the player's (and the ghost's) hands
-	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new()) # the character sheet (P), from char_sheet and vitals
-	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new()) # the skills and spells (Character menu), from the `prac` table
+	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier()))
+	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new())
+	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new())
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
 	trade_windows.use_state(explorer.readers.trade)
 	explorer.trade_windows = trade_windows
-	explorer.add_feature(trade_windows) # the shop, guild, inn and trophies windows, asking MMapper (MMapper.Trade)
+	explorer.add_feature(trade_windows)
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
 	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
 		explorer.refresh_present.call_deferred())
 	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
-	explorer.add_feature(door_state) # the body's room's doors open or shut, from Room.Info and Room.UpdateExits
+	explorer.add_feature(door_state)
 	explorer.readers.doors = door_state
 	explorer.readers.use_clock()
-	explorer.add_feature(FarWays.new()) # a way to another storey of an instance: a stair and its words, no line
+	explorer.add_feature(FarWays.new())
 	var live_capture := LiveCapture.new()
 	live_capture.save_profile = func(chosen: Dictionary, field: String, value: Variant) -> void:
 		if explorer.profiles != null:
@@ -51,7 +47,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(live_capture)
 	var share := FindsShare.new()
 	explorer.session_controller.mapedit_requests.send = share.queue_request
-	explorer.session_controller.mapedit_requests.errors = explorer.error_ring # the run's engine errors ride along (FEAT.505 5b)
+	explorer.session_controller.mapedit_requests.errors = explorer.error_ring
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
@@ -60,20 +56,16 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.guide.answer_question = share.answer_offer
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
-	explorer.add_feature(GroupAsks.new()) # the gtell button under the group, and "group" beside a player who raised a hand (FEAT.42)
+	explorer.add_feature(GroupAsks.new())
 	var demo_entry: DemoEntryScript = DemoEntryScript.new()
 	demo_entry.app = explorer
-	explorer.add_feature(demo_entry) # Game > Demo studio…, a process of its own (TODO 7.14)
+	explorer.add_feature(demo_entry)
 
-## The settings store's sections (Settings, facts row settings.store), in the order they are restored. Each owner keeps
-## its keys, their defaults and their old names in its own code (to/from); a new setting goes in its owner's section, a
-## new section is one line here. USER: the client's settings file; CHARACTER: the played profile's prefs.
 static func register_settings(explorer: MapExplorer) -> void:
 	var store: Settings = explorer.settings
 	store.profile = func() -> Dictionary: return explorer.profile
 	store.profiles = func() -> ProfileStore: return explorer.profiles
 	explorer.profiles_controller.settings = store
-	# The map and overlay the explorer last opened (the command line's --map= and --overlay= win for their run).
 	store.section(&"map", Settings.USER, func() -> Dictionary: return {"map": explorer.map_path, "overlay": explorer.overlay_path},
 		func(kept: Dictionary) -> void:
 			explorer.map_path = TypedRead.text(kept, "map", "")
@@ -86,7 +78,6 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
-	# View › Room descriptions in the transcript: left out unless the file says shown.
 	store.section(&"transcript", Settings.USER,
 		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown},
 		func(kept: Dictionary) -> void: explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false)))
@@ -98,33 +89,25 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.combat.fx.restore_settings(kept))
 	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},
 		func(kept: Dictionary) -> void: explorer.socials.set_mode(TypedRead.text(kept, "socials", "on")))
-	# The collector; a test run, which keeps no state, starts it disabled.
 	store.section(&"collect", Settings.USER, func() -> Dictionary: return {"collect": explorer.collector.settings()},
 		func(kept: Dictionary) -> void: explorer.collector.restore(kept.get("collect", {}) if explorer.persist_settings else false))
 	store.section(&"camera", Settings.USER, func() -> Dictionary: return explorer.camera_controller.saved_settings(),
 		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept), PackedStringArray(["third_mouse_look"]))
-	# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).
 	store.section(&"developer", Settings.USER, func() -> Dictionary: return {"developer": explorer.hud.menu.registry.developer},
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
-	# Game > Key hints: how long Alt is held before the hints show.
 	store.section(&"hints", Settings.USER, func() -> Dictionary: return {"hint_hold": explorer.hud.hints.hold_seconds},
 		func(kept: Dictionary) -> void: explorer.hud.hints.hold_seconds = TypedRead.num(kept, "hint_hold", KeyHints.DEFAULT_HOLD))
-	# Game > Mobs where they belong: off unless the file says on.
 	store.section(&"theory_mobs", Settings.USER, func() -> Dictionary: return {"theory_mobs": explorer.theory_mobs()},
 		func(kept: Dictionary) -> void: explorer.set_theory_mobs(TypedRead.flag(kept, "theory_mobs", false)))
-	# The room grid as last chosen (FEAT.385); an older true/false reads as full/off.
 	store.section(&"room_grid", Settings.USER, func() -> Dictionary: return {"room_grid": explorer.window.grid_mode},
 		func(kept: Dictionary) -> void: explorer.window.set_grid_mode(MapWindow.grid_mode_of(kept.get("room_grid", false))))
-	# Game > Renderer (RendererChoice.check_at_start() acts on it at the start).
 	store.section(&"renderer", Settings.USER, func() -> Dictionary: return {"renderer": explorer.renderer_choice},
 		func(kept: Dictionary) -> void: explorer.renderer_choice = RendererChoice.normal(kept.get("renderer", "auto")))
-	# The link's transport (LinkChoice, ADR 0170): read first of all, before the link is made (MapExplorer._ready()).
 	store.section(&"link", Settings.USER, func() -> Dictionary: return {"link": explorer.link_setting},
 		func(kept: Dictionary) -> void: explorer.link_setting = TypedRead.text(kept, "link", ""))
-	# The played profile's own (ProfilesController.apply_profile()): the room's Autoresize (HUD v1 §4), on unless it
-	# said off; Spiders as ladybirds (FEAT.10), off unless it said on; the view mode and the orbit modes' poses (FEAT.291).
 	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
+	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)
 	store.section(&"spiders", Settings.CHARACTER, func() -> Dictionary: return {SpiderComfort.PREF: SpiderComfort.ladybirds},
 		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,

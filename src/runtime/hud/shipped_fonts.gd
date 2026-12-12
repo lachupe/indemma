@@ -1,13 +1,33 @@
 class_name ShippedFonts
 extends RefCounted
 
-const BOOK: FontFile = preload("res://assets/ui/fonts/DejaVuSansMono.ttf")
-const BOLD: FontFile = preload("res://assets/ui/fonts/DejaVuSansMono-Bold.ttf")
-const FACES: Array[FontFile] = [BOOK, BOLD, preload("res://assets/fonts/CormorantGaramond-Italic.ttf"),
-	preload("res://assets/fonts/CinzelDecorative-Regular.ttf")]
+const SYMBOLS: FontFile = preload("res://assets/ui/fonts/DejaVuSansMono.ttf")
+const SYMBOLS_BOLD: FontFile = preload("res://assets/ui/fonts/DejaVuSansMono-Bold.ttf")
+const TITLE: FontFile = preload("res://assets/fonts/Spectral-SemiBold.ttf")
+const TITLE_BOLD: FontFile = preload("res://assets/fonts/Spectral-Bold.ttf")
+const UI: FontFile = preload("res://assets/fonts/FiraSans-Regular.ttf")
+const UI_SEMIBOLD: FontFile = preload("res://assets/fonts/FiraSans-SemiBold.ttf")
+const UI_BOLD: FontFile = preload("res://assets/fonts/FiraSans-Bold.ttf")
+const BOOK: FontFile = preload("res://assets/fonts/JetBrainsMono-Regular.ttf")
+const BOLD: FontFile = preload("res://assets/fonts/JetBrainsMono-Bold.ttf")
+const FACES: Array[FontFile] = [
+	BOOK,
+	BOLD,
+	SYMBOLS,
+	SYMBOLS_BOLD,
+	TITLE,
+	TITLE_BOLD,
+	UI,
+	UI_SEMIBOLD,
+	UI_BOLD,
+	preload("res://assets/fonts/CormorantGaramond-Italic.ttf"),
+	preload("res://assets/fonts/CinzelDecorative-Regular.ttf"),
+]
 
 static func seal() -> void:
 	_close(ThemeDB.fallback_font)
+	for face: FontFile in FACES:
+		_close(face)
 	var theme: Theme = ThemeDB.get_project_theme()
 	if theme != null and theme.has_default_font():
 		_close(theme.default_font)
@@ -42,7 +62,7 @@ static func _close(font: Font) -> void:
 	for fallback: Font in font.fallbacks:
 		if not fallback is SystemFont:
 			kept.append(fallback)
-	if BOOK != font and not BOOK in kept:
-		kept.append(BOOK)
+	if SYMBOLS != font and not SYMBOLS in kept:
+		kept.append(SYMBOLS)
 	if kept != font.fallbacks:
 		font.fallbacks = kept

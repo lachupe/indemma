@@ -92,6 +92,12 @@ func run() -> void:
 	typed("#quick -room 5 Lever=pull lever")
 	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number and the saved forms put no button")
 
+	typed("#quick Aa=look a")
+	typed("#quick Bb=look b")
+	check(typed("#quick 1") == ["look b"] and typed("#quick 2") == ["look a"], "#quick N presses the Nth standing button, as a click does: %s" % [quick.labels()])
+	check(typed("#quick 3").is_empty() and typed("#quick 7").is_empty() and typed("#quick 0").is_empty(), "a slot with no button, or past the sixth, sends nothing")
+	typed("#unquick Aa")
+	typed("#unquick Bb")
 	typed("#quick -pri 3 -for 60 Low=look low")
 	typed("#quick First=look first")
 	typed("#quick -for 60 -pri 8 High=look high")
@@ -109,7 +115,7 @@ func run() -> void:
 	check(quick.labels() == ["High", "Sixth", "Fifth", "Fourth", "Third", "Second"], "a newcomer lower than all that stand is not shown, and nothing leaves: %s" % [quick.labels()])
 	typed("#quick -pri 9 Top=look top")
 	check(quick.labels() == ["Top", "High", "Sixth", "Fifth", "Fourth", "Third"], "a higher newcomer stands first: %s" % [quick.labels()])
-	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() == hud.selected_row, "the band's own rows are not pushed out")
+	check(hud.target.get_parent() == hud.selected_row and hud.doors.get_parent() != hud.selected_row, "the target row stays in the band; the door actions are a popup outside it")
 
 	hud.fit_fight_row(4000.0)
 	check_eq(quick.drawn_labels(), quick.labels(), "a wide band draws them all")

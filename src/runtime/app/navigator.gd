@@ -13,6 +13,7 @@ var ports: Contexts
 ## The moves sent to MUME and not yet walked (move_sent(), take_room()): the window builds the rooms along their
 ## line first (ReachPreload.hint_moves(), TODO P.13).
 var moves := MoveQueue.new()
+var route := RouteWalk.new()
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var session_controller: SessionController
 var walker: Walker
@@ -43,12 +44,79 @@ func resolve_reference(reference: String) -> String:
 		return RoomKey.resolve(ports.map.catalogue(), reference, RoomKey.Purpose.PROFILE)
 	return ports.map.catalogue().server_ids.get(RoomKey.server_id_of(reference), "")
 
-## A line was sent to MUME (CommandSink.send()): where it is a move, it joins the moves the body has
-## yet to walk, and the window is told the rooms they lead through.
 func move_sent(line: String) -> void:
 	var now: int = Time.get_ticks_msec()
-	if moves.sent(line, now) and ports.map.catalogue() != null:
+	if not moves.sent(line, now):
+		return
+	if not route.stepping:
+		stop_route(BY_HAND)
+	if ports.map.catalogue() != null:
 		ports.map.window().hint_line(moves.line(ports.map.catalogue(), ports.body_view.body_room, now))
+
+const BY_HAND: String = "a step by hand"
+const FIGHT: String = "a fight"
+const ESCAPE: String = "Escape"
+const BLOCKED: String = "the way is shut"
+const OBSERVING: String = "another client drives"
+const LINK_DOWN: String = "the link went down"
+const LEFT_GAME: String = "the character left the game"
+const DIED: String = "the character died"
+const RELOADED: String = "the map was loaded again"
+const RELOCATED: String = "the body was put in another room"
+
+func travel_command(args: String) -> String:
+	var map: MapCatalogue = ports.map.catalogue()
+	if map == null or ports.map.loading():
+		return "#travel: no map is loaded yet."
+	var id: String = room_of_reference(args.strip_edges())
+	var from: String = ports.body_view.body_room
+	if id.is_empty() or from.is_empty() or id == from:
+		return ""
+	if not map.mapped(id):
+		return "That room has not been discovered: travel there in MUME to discover it."
+	var label: String = str(map.rooms[id].get("name", "that room"))
+	if not free_travel() and not ports.body_view.body_placed():
+		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
+	if not free_travel() and not ports.sink().driving():
+		return "Another client drives this session: #travel is its to give."
+	if session_controller != null and session_controller.engaged():
+		return "Not while fighting or held."
+	if route.active():
+		return "Already walking: Escape stops the walk first."
+	if not route.plan(map, from, id):
+		return "No known way to %s." % label
+	ports.ui.flash("Walking to %s: %s" % [label, KnownRoute.short(route.steps)])
+	step_route()
+	return ""
+
+func step_route() -> void:
+	if not route.active():
+		return
+	if not free_travel() and not ports.sink().driving():
+		stop_route(OBSERVING)
+		return
+	if session_controller != null and session_controller.engaged():
+		stop_route(FIGHT)
+		return
+	var from: String = ports.body_view.body_room
+	route.stepping = true
+	move_key(route.next(), false)
+	route.stepping = false
+	if free_travel() and route.active() and ports.body_view.body_room == from:
+		stop_route(BLOCKED)
+
+func stop_route(why: String) -> bool:
+	if not route.stop(why):
+		return false
+	ports.ui.flash("Walk stopped: %s." % why)
+	return true
+
+func route_arrived(id: String) -> void:
+	match route.arrived(id):
+		RouteWalk.GOING:
+			step_route.call_deferred()
+		RouteWalk.AWAY:
+			ports.ui.flash("Walk stopped: %s." % RouteWalk.AWAY)
 
 ## The explorer's own move: a step with no session attached, or a room chosen from the search,
 ## the room menu or the Exits menu. With a session attached it is not where MUME has the player,
@@ -138,25 +206,24 @@ func confirm_room(id: String, relocate: bool = false, received_ms: int = -1) -> 
 func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> bool:
 	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
 		return false
-	# A room MUME has just named is discovered before it is drawn, so that the window builds it; a
-	# position alone discovers nothing (note_live_visit()).
 	if ports.body_view.body_confirmed:
 		discovery.note_live_visit(id, ports.body_view.body_room)
 	ports.ui.room_context.hide()
-	if id == ports.body_view.body_room: return true # A repeated look does not restart animation.
+	if id == ports.body_view.body_room: return true
 	if not BakedLayout.baked_room(ports.map.catalogue(), id):
 		ports.ui.flash("This room is new since the last bake: drawn plain, its exits unknown, until the next bake.")
 	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id)
 	var walk: bool = not way.is_empty()
-	# Into or out of a local space: a step, but cut rather than walked in phase 1.
 	var crossed: bool = way == "enter" or way == "leave"
 	var from: String = ports.body_view.body_room
 	ports.body_view.stand(id)
-	# The move that brought the body here is answered; what was typed after it leads on from here.
 	moves.arrived(ports.map.catalogue(), from, id, Time.get_ticks_msec())
+	if relocate:
+		stop_route(RELOCATED)
+	else:
+		route_arrived(id)
 	ports.map.window().hint_line(moves.line(ports.map.catalogue(), id, Time.get_ticks_msec()))
 	ports.ui.ground_cover.body_room = id
-	# Weather MUME reports about now was walked into, even while a ghost is looking elsewhere.
 	ports.ui.lighting.stepped()
 	ports.body.set_came_from(walker.arrival_side(from, id) if crossed else walker.came_in_by(from, id, way))
 	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms)
@@ -169,21 +236,16 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
-	# What was on the last room's floor says nothing about this one's; a view sent alone (a spirit) takes nothing of it.
 	if body_observed():
 		ports.session.room_objects.clear()
 	ports.session.mob_db.room = room_key(id)
 	if walk and crossed:
 		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration))
-		# The rooms walked outside are not framed from inside, and the camera is where the body is.
 		ports.body.travel_zoom.reset()
 		if not ports.body_view.peeking:
 			ports.body.rig.follow(ports.body.actor, true)
 	elif walk:
 		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration))
-		# Into or out of a smaller room -- a miniature's -- the rooms change size, and the steps taken at the
-		# other size say nothing of how far to frame these: the pace starts over (TravelZoom.room_scale), from
-		# where it has the camera, which it brings in at its own rate (calm_pace()).
 		if ports.map.catalogue().rooms.has(from) and not is_equal_approx(PlayScale.figure(ports.map.window(), from), PlayScale.figure(ports.map.window(), id)):
 			calm_pace()
 		else:
@@ -192,11 +254,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 			ports.body.rig.resume_follow()
 	else:
 		ports.body.actor.snap(walker.player_spot(id, ""))
-		# At the room's size at once, as the crowd is: a jump walks through no door (fit_to_room()).
 		walker.size_at_door(ports.body.actor, id, 0.0)
 		ports.body.set_facing(Walker.facing_of(ports.body.actor))
-		# A way of the map followed but not walked -- drawn as an arrow -- glides the camera there; anything else
-		# is a relocation, and cuts (glides()).
 		var gliding: bool = glides(from, id, relocate)
 		if gliding:
 			calm_pace()
@@ -208,28 +267,19 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 			else:
 				ports.body.rig.follow(ports.body.actor, true)
 		ports.body.timing.last_received_ms = -1
-	# Looking out of the character's eyes, ahead is where the camera looks.
 	if ports.body.first_person():
 		ports.body.set_facing(camera_controller.fps_forward())
-	# In deep water the body swims, from the middle of a step walked into it, where it crosses in.
 	walker.body_water(ports.body.actor, id, duration if walk else 0.0)
-	# Room.Chars and MMapper.Map.Position arrive independently, so the crowd is re-anchored
-	# on every move rather than assuming the two land in a particular order.
 	FrameBudget.begin(&"step.people")
 	place_people(id)
 	FrameBudget.end()
-	# The fight hears of every move: a step ends the escape run's sprint, and the relocation after
-	# the player's death gives the figure its pose from Char.Vitals again (CombatDirector.body_moved).
 	ports.ui.combat.body_moved(walk)
-	# Offline the game's part is played: DoorState hears the room's doors as MUME's Room.Info gives them.
 	if free_travel() and session_controller != null and session_controller.offline_doors != null:
 		session_controller.offline_doors.arrive(id)
 	ports.ui.tell("Offline step" if walk else "Relocated to destination; previous motion cancelled.")
 	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
 	ports.ui.refresh_present()
-	# The profile's map progress: the body has stood here. See note_visit().
 	discovery.note_visit(id, from, walk)
-	# Out of the character's eyes the rooms seen change with every step.
 	if ports.body.first_person() and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		discovery.queue_discovery_refresh()
 	return true
@@ -411,14 +461,9 @@ func show_observed() -> void:
 	ports.ui.objects_view.visible = shown
 	ports.ui.refresh_present()
 
-## A movement key, pressed.
-##
-## With a session attached and this client driving it, the step is MUME's to take: the word is
-## sent, and the body moves when MMapper reports where it went. With no character in the game
-## (free_travel()) there is no body to move, so the explorer walks on its own. Alt makes it a
-## ghost's step: the body stays where it is and a ghost looks ahead, coming back when Alt is let
-## go -- except in free travel, where there is nothing to come back to and Alt only walks.
 func move_key(direction: String, ghostly: bool) -> void:
+	if not ghostly and not route.stepping:
+		stop_route(BY_HAND)
 	if free_travel():
 		request_direction(direction)
 	elif ghostly:

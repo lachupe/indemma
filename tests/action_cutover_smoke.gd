@@ -84,6 +84,11 @@ func key(chord: String, _unicode: int = 0) -> Array[String]:
 	await settle(1)
 	return sent.duplicate()
 
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	return sent.duplicate()
+
 func click(button: Button) -> Array[String]:
 	sent.clear()
 	button.pressed.emit()
@@ -162,22 +167,19 @@ func run() -> void:
 func the_assist() -> void:
 	check(hud.get_node_or_null("FightKeys") != null and bar.model == model and skills.model == model and spells.model == model
 		and orders.model == model and notice.model == model, "one model, bound to the line, the slots, the orders and the notice")
-	check(bar.assist.text == "Assist Gandalf" and not bar.assist.disabled and is_equal_approx(bar.assist.modulate.a, 1.0),
-		"idle, the leader fighting: Assist is lit")
-	check(click(bar.assist) == ["assist gandalf"] and notice.shown_text().is_empty(), "and a click sends it, with nothing to say")
+	check(bar.assist_ally().get("word", "") == "gandalf", "idle, the leader fighting: Assist names him")
+	check(act(bar.press_assist) == ["assist gandalf"] and notice.shown_text().is_empty(), "and a click sends it, with nothing to say")
 	answered()
 	# In a fight of one's own.
 	say("Char.Vitals", {"position": "fighting", "opponent": "a big orc"})
 	say("Room.Chars.Update", {"id": 7, "fighting": "you"})
 	director.targets.select(7)
 	await settle(2)
-	check(not bar.assist.disabled and is_equal_approx(bar.assist.modulate.a, ActionNotice.BLOCKED_ALPHA),
-		"fighting: Assist is dimmed and still takes the click: %.2f" % bar.assist.modulate.a)
+	check(str(model.state_of(&"assist", null, {"kind": "ally"})["status"]) == "blocked", "fighting: Assist is blocked and still takes the press")
 	var by_key: Array[String] = await key("F4")
 	check(by_key.is_empty() and not bar.waiting("assist"), "F4 while fighting sends nothing, and nothing waits: %s" % [by_key])
 	check(notice.shown_text() == ASSIST_WORDS + ActionModel.AGAIN_WORDS and notice.visible,
 		"the line over the band says why, in MUME's words, and how to send anyway: %s" % notice.shown_text())
-	check(bar.assist.self_modulate != Color.WHITE or bar.assist.has_meta(&"action_flash"), "and the button flashed")
 	clock_now += 0.5
 	var again: Array[String] = await key("F4")
 	check(again == ["assist gandalf"] and bar.waiting("assist") and notice.shown_text() == ASSIST_WORDS + ActionModel.ANYWAY_WORDS,
@@ -186,7 +188,7 @@ func the_assist() -> void:
 	clock_now += 1.2
 	check((await key("F4")).is_empty(), "a press 1.2 s later is a first press again: nothing sent")
 	clock_now += 1.2
-	var by_click: Array[String] = click(bar.assist)
+	var by_click: Array[String] = act(bar.press_assist)
 	check(by_click.is_empty() and notice.shown_text() == ASSIST_WORDS + ActionModel.AGAIN_WORDS, "the click is answered as the key: nothing, the same words")
 	clock_now += 0.4
 	check((await key("F4")) == ["assist gandalf"], "and the key within a second of the click sends: one action, whichever pressed")
@@ -204,7 +206,7 @@ func the_fight_line() -> void:
 	var pinned: ActionFacts = model.current_facts()
 	check(pinned.pinned == ActionFacts.YES and str(model.state_of(&"move.north")["status"]) == "blocked" and model.press(&"move.north")
 		and model.press(&"move.north"), "walking is always sent, pinned or not")
-	var hit: Array[String] = click(bar.hit)
+	var hit: Array[String] = act(bar.press_hit)
 	check(hit.size() == 1 and hit[0].begins_with("kill ") and hit[0].ends_with("orc"), "Hit at the figure picked is sent: %s" % [hit])
 	var opponent: Dictionary = {"id": 7, "kind": "creature", "opponent": true, "engaged": true}
 	check(str(model.state_of(&"attack", null, opponent)["status"]) == "useless" and model.press(&"attack", opponent)
@@ -218,16 +220,16 @@ func the_fight_line() -> void:
 	bar.refresh()
 	# Step 2b: a member of the group is a friend. Hit is no longer dead on one (it was disabled): the press is the
 	# model's to stop, and only a deliberate second press, after a pause, attacks.
-	check(not bar.hit.disabled and click(bar.hit).is_empty() and bar.hit_about()["kind"] == "ally" and bool(bar.hit_about()["friend"])
+	check(act(bar.press_hit).is_empty() and bar.hit_about()["kind"] == "ally" and bool(bar.hit_about()["friend"])
 		and str(model.last_notice["line"]) == "Friend: Gandalf" + ActionModel.PAUSE_WORDS,
 		"at a member of the group Hit sends nothing and says whose friend: '%s'" % str(model.last_notice.get("line", "")))
 	var mashed: Array[String] = []
 	for press: int in range(10):
 		clock_now += 0.1
-		mashed.append_array(click(bar.hit))
+		mashed.append_array(act(bar.press_hit))
 	check(mashed.is_empty(), "ten presses in a second send nothing: %s" % [mashed])
 	clock_now += 0.6
-	check(click(bar.hit) == ["kill gandalf"], "a press after a pause of 0.6 s sends once")
+	check(act(bar.press_hit) == ["kill gandalf"], "a press after a pause of 0.6 s sends once")
 	clock_now += 3.0
 	director.targets.select(7)
 	# Lead while riding (the user: "already implemented in MUME").
@@ -362,7 +364,7 @@ func the_line() -> void:
 	say("Char.Vitals", {"position": "fighting", "opponent": "a big orc"})
 	say("Room.Chars.Update", {"id": 7, "fighting": "you"})
 	await settle(2)
-	check(click(bar.assist).is_empty() and notice.shown_text().begins_with(ASSIST_WORDS), "a block stands on the line")
+	check(act(bar.press_assist).is_empty() and notice.shown_text().begins_with(ASSIST_WORDS), "a block stands on the line")
 	say("Char.Vitals", {"bashed": true})
 	clock_now += 0.1
 	check(click(skills.buttons["kick"]).size() == 1 and notice.shown_text().begins_with("Bashed"), "the next one replaces it: one line")
@@ -383,7 +385,7 @@ func the_line() -> void:
 	notice.refresh()
 	check(notice.shown_text().is_empty() and not notice.visible, "and is gone")
 	clock_now += 2.0
-	click(bar.assist)
+	act(bar.press_assist)
 	clock_now += ActionNotice.SHOW_SECONDS + 0.1
 	notice.refresh()
 	check(notice.shown_text().is_empty() and not notice.visible and not notice.report(), "a reason stands for its seconds, then goes; nothing to report then")

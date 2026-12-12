@@ -2,7 +2,7 @@
 	"about": [
 		"The group's calls in a fight (TODO 12.3, powwow ideas 11-12): what each key or popup button says, and the words",
 		"a call is heard by. One press sends one command: `via` with {text} filled from the call's `text`; a call with",
-		"`direction` true asks for the way first (a second key or a click) and fills {dir} and {DIR} with it.",
+		"`direction` true asks for the way first (a second key or a click) and fills {dir} and {DIR} with it. `names` true: heard with one other word, the one to help (\"resc Tipp\"), and a 'Rescue X · asked' button stands on the quick action bar (FEAT.483).",
 		"The words are the player's own from /home/aza/data/powwow (see each `source`): his in-fight call was the alias",
 		"`sa <text>`, which sends `emote says : <text>` (12,325 times in the 2005-06 logs), and `gt <text>`, a tell to each",
 		"member ('Group: <text>', pow/group.pow:7-8), from before MUME had a group tell. `via` is the first; `via_choices`",
@@ -24,7 +24,7 @@
 			"source": "his `sa flee` 40 times and 'tell kazadoe Group: FLEE' (logs/archives/log-2006.03.18-14.17.52.txt:15761); Duke's `'f` = emote says 'FLEE' (pow/tmp/shortcut.pow:50-72); heard as \"Vardamir says 'flee'\" (log-2005.11.07-15.57.10.txt:62323), 'Zomb perdnul:  flee!' (log-2006.01.09-22.58.05.txt:126935)"
 		},
 		{
-			"id": "rescue", "label": "RESCUE", "text": "RESCUE", "keys": [],
+			"id": "rescue", "label": "RESCUE", "text": "RESCUE", "keys": [], "names": true,
 			"hear": {"rescue": "RESCUE", "resc": "RESCUE"},
 			"source": "Duke's `'re` = emote says 'RESCUE' (pow/tmp/shortcut.pow:50-72); heard as \"Vardamir says 'rescue'\" (log-2006.04.19-23.32.31.txt:37801), \"'resc'\" (log-2005.11.07-15.57.10.txt:95736)"
 		},

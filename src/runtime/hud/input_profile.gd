@@ -23,6 +23,7 @@ var button_icons: Dictionary[String, String] = {}
 var actions: Dictionary[String, Dictionary] = {}
 var includes: Dictionary[String, int] = {}
 var lines: Dictionary[String, int] = {}
+var spans: Dictionary[String, Vector2i] = {}
 var under: String = ""
 var path: String = ""
 var taken_key: String = ""
@@ -52,6 +53,7 @@ func clear() -> void:
 	actions.clear()
 	includes.clear()
 	lines.clear()
+	spans.clear()
 
 func take(other: InputProfile) -> void:
 	aliases = other.aliases
@@ -63,19 +65,66 @@ func take(other: InputProfile) -> void:
 	actions = other.actions
 	includes = other.includes
 	lines = other.lines
+	spans = other.spans
 
 static func is_comment(line: String) -> bool:
 	return line.is_empty() or line == "#" or line.begins_with("# ")
 
+static func chunks(text: String) -> Array[Dictionary]:
+	var rows: PackedStringArray = text.split("\n")
+	var out: Array[Dictionary] = []
+	var offsets: PackedInt32Array = row_offsets(rows)
+	var scan: Dictionary = CommandEngine.nesting("\n".join(rows))
+	var base: int = 0
+	var at: int = 0
+	while at < rows.size():
+		var first: String = rows[at].strip_edges()
+		if is_comment(first):
+			out.append({"statement": false, "text": rows[at], "line": "", "start": at + 1, "end": at + 1, "open": false})
+			at += 1
+			continue
+		var depth_at: PackedInt32Array = scan["depth"]
+		var last: int = at
+		while last < rows.size() and depth_at[offsets[last] - base + rows[last].length()] > 0:
+			last += 1
+		var open: bool = last >= rows.size()
+		if open:
+			last = at
+		var raw: PackedStringArray = []
+		var plain: PackedStringArray = []
+		for n: int in range(at, last + 1):
+			raw.append(rows[n])
+			plain.append(rows[n].trim_suffix("\r"))
+		out.append({"statement": true, "text": "\n".join(raw), "line": "\n".join(plain).strip_edges(), "start": at + 1,
+			"end": last + 1, "open": open})
+		at = last + 1
+		if open and at < rows.size():
+			base = offsets[at]
+			scan = CommandEngine.nesting("\n".join(rows.slice(at)))
+	return out
+
+static func row_offsets(rows: PackedStringArray) -> PackedInt32Array:
+	var offsets := PackedInt32Array()
+	var at: int = 0
+	for n: int in range(rows.size()):
+		offsets.append(at)
+		at += rows[n].length() + 1
+	return offsets
+
+static func statements(text: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for chunk: Dictionary in chunks(text):
+		if bool(chunk["statement"]):
+			out.append(chunk)
+	return out
+
 func read_text(text: String, source: String = "") -> PackedStringArray:
 	var errors: PackedStringArray = []
-	var number: int = 0
-	for raw: String in text.split("\n"):
-		number += 1
-		var line: String = raw.strip_edges()
-		if is_comment(line):
-			continue
-		var why: String = read_line(line)
+	for statement: Dictionary in statements(text):
+		var number: int = int(statement["start"])
+		var why: String = read_line(str(statement["line"]))
+		if bool(statement["open"]):
+			errors.append("%s:%d: a { block that is never closed" % [source, number])
 		if not why.is_empty():
 			errors.append("%s:%d: %s" % [source, number, why])
 		elif taken_key.begins_with("include|"):
@@ -83,6 +132,7 @@ func read_text(text: String, source: String = "") -> PackedStringArray:
 				includes[taken_key.trim_prefix("include|")] = number
 		else:
 			lines[taken_key] = number
+			spans[taken_key] = Vector2i(number, int(statement["end"]))
 	return errors
 
 func read_line(line: String) -> String:
@@ -192,13 +242,13 @@ func line_of(key: String) -> String:
 		"include":
 			return "#include %s" % id
 		"alias":
-			return "#alias %s=%s" % [id, aliases[id]]
+			return "#alias %s=%s" % [id, written_body(aliases[id])]
 		"bind":
-			return "#bind %s=%s" % [InputBindings.shown_key(id), bindings[id]]
+			return "#bind %s=%s" % [InputBindings.shown_key(id), written_body(bindings[id])]
 		"list":
-			return "#list %s=%s" % [id, lists[id]]
+			return "#list %s=%s" % [id, written_body(lists[id])]
 		"var":
-			return "#var %s=%s" % [id, vars[id]]
+			return "#var %s=%s" % [id, written_body(vars[id])]
 		"button":
 			if is_section(id):
 				return "#button %s" % id
@@ -206,6 +256,9 @@ func line_of(key: String) -> String:
 		"action":
 			return action_line(actions[id])
 	return ""
+
+static func written_body(body: String) -> String:
+	return "{%s}" % body if "\n" in body else body
 
 static func kind_of_key(key: String) -> String:
 	return str(KIND_OF_VERB.get(key.get_slice("|", 0), ""))
@@ -232,29 +285,29 @@ func only(wanted: PackedStringArray) -> InputProfile:
 	return made if not made.keys().is_empty() else null
 
 func written_over(text: String) -> String:
-	var rows: PackedStringArray = text.split("\n")
-	if rows[rows.size() - 1].is_empty():
-		rows.remove_at(rows.size() - 1)
+	var kept: String = text.trim_suffix("\n") if text.ends_with("\n") else text
+	var found: Array[Dictionary] = []
+	if not text.is_empty():
+		found = chunks(kept)
 	var row_keys: Array[String] = []
 	var same: Array[bool] = []
 	var last: Dictionary[String, int] = {}
-	for n: int in range(rows.size()):
-		var line: String = rows[n].strip_edges()
-		var scratch := InputProfile.new()
+	for n: int in range(found.size()):
 		var key: String = ""
-		if not is_comment(line) and scratch.read_line(line).is_empty():
+		var scratch := InputProfile.new()
+		if bool(found[n]["statement"]) and scratch.read_line(str(found[n]["line"])).is_empty():
 			key = scratch.taken_key
 			last[key] = n
 		row_keys.append(key)
 		same.append(not key.is_empty() and has_line(key) and scratch.line_of(key) == line_of(key))
 	var out: PackedStringArray = []
 	var out_keys: Array[String] = []
-	for n: int in range(rows.size()):
+	for n: int in range(found.size()):
 		var key: String = row_keys[n]
 		if not key.is_empty() and not has_line(key):
 			continue
 		var live: bool = not key.is_empty() and last[key] == n
-		out.append(line_of(key) if live and not same[n] else rows[n])
+		out.append(line_of(key) if live and not same[n] else str(found[n]["text"]))
 		out_keys.append(key if live else "")
 	_order_buttons(out, out_keys)
 	var fresh: PackedStringArray = []
@@ -312,20 +365,20 @@ func note_lines(text: String) -> void:
 	read.clear()
 	read.read_text(text)
 	lines = read.lines
+	spans = read.spans
 	for named: String in includes:
 		includes[named] = int(read.includes.get(named, -1))
 
 static func only_kinds(text: String, kinds: Array[String]) -> String:
 	var out: PackedStringArray = []
-	for raw: String in text.split("\n"):
-		var line: String = raw.strip_edges()
+	for chunk: Dictionary in chunks(text):
 		var scratch := InputProfile.new()
-		if is_comment(line) or not scratch.read_line(line).is_empty():
-			out.append(raw)
+		if not bool(chunk["statement"]) or not scratch.read_line(str(chunk["line"])).is_empty():
+			out.append(str(chunk["text"]))
 		elif scratch.taken_key == "include|" + ConfigTree.CORE:
 			continue
 		elif scratch.taken_key.begins_with("include|") or kind_of_key(scratch.taken_key) in kinds:
-			out.append(raw)
+			out.append(str(chunk["text"]))
 	return "\n".join(out)
 
 func text_of(kind: String) -> String:
