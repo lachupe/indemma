@@ -12,10 +12,16 @@
                                       it runs in are added)
     tools/status.py hello [--role=ROLE] [--topics=A,B]
                                       what this session is: its role and the topics it leads
-    tools/status.py say --to=WHO [--about=ID] TEXT
+    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] TEXT
                                       a message to a session (its name), a role, a machine or `all`
-    tools/status.py inbox             the messages this session has not acknowledged
-    tools/status.py ack ID... | --all this session has read them
+    tools/status.py ask --to=WHO [--options='A|B|C'] [--topic=TOPIC] [--about=ID] TEXT
+                                      ask a question; the first option is recommended
+    tools/status.py answer ID TEXT     answer a question addressed to you
+    tools/status.py reply ID TEXT      reply in the conversation
+    tools/status.py comms [--no-fetch] [--topic=TOPIC] [--session=WHO]
+                                      open questions, status reports and conversations
+    tools/status.py inbox             open questions and unread messages for this session
+    tools/status.py ack ID... | --all this session has read its messages
     tools/status.py note --topic=TOPIC [--about=ID] TEXT
                                       this session's state note on a topic: what is done, what is next, what blocks
                                       (written at a clean point and before the session ends)
@@ -31,6 +37,7 @@ The state store is the checkout of indemma-status beside this one (INDEMMA_STATU
 runs in a repository whose origin is not the project's writes nothing.
 """
 import datetime
+import getpass
 import json
 import os
 import select
@@ -43,6 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
+import status_messages  # noqa: E402
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -53,7 +61,10 @@ README = "# Indemma status\n\nEvents and machine snapshots written by the tools 
 
 def options(words: list[str]) -> tuple[dict, list[str]]:
     named, rest = {}, []
-    for word in words:
+    for at, word in enumerate(words):
+        if word == "--":
+            rest.extend(words[at + 1:])
+            break
         if word.startswith("--"):
             key, _, value = word[2:].partition("=")
             named[key] = value or True
@@ -154,15 +165,32 @@ def started(pid: str) -> str:
 
 
 def jobs_here() -> list[dict]:
+    folder = Path(os.environ["JOBS_DIR"]) if os.environ.get("JOBS_DIR") else store.storage() / "jobs"
     running = []
-    for record in sorted((store.storage() / "jobs").glob("*.job")):
+    for record in sorted(folder.glob("*.job")):
         if record.with_suffix(".status").exists():
             continue
-        words = record.read_text().split(None, 4)
-        if len(words) < 3 or not words[0].isdigit() or started(words[0]) != words[1]:
+        try:
+            words = record.read_text().split(None, 4)
+        except (OSError, UnicodeError):
             continue
-        running.append({"name": record.stem, "minutes": int((store.now().timestamp() - int(words[2])) // 60),
-                        "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")[:90]})
+        if len(words) < 3 or not words[0].isdecimal() or not words[2].isdecimal() or started(words[0]) != words[1]:
+            continue
+        job = {"name": record.stem, "minutes": int((store.now().timestamp() - int(words[2])) // 60),
+               "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~"), "waiting": False}
+        try:
+            owner = record.with_suffix(".who").read_text().splitlines()
+        except (OSError, UnicodeError):
+            owner = []
+        if len(owner) == 3 and owner[0].split() == words[:3] and owner[1]:
+            job.update(session=owner[1], folder=owner[2])
+        try:
+            queued = (folder / "queue" / record.stem).read_text().split()
+        except (OSError, UnicodeError):
+            queued = []
+        if len(queued) == 4 and queued[0].isdecimal() and queued[1:3] == words[:2]:
+            job["waiting"] = queued[3] == "waiting"
+        running.append(job)
     return sorted(running, key=lambda j: j["minutes"])
 
 
@@ -217,6 +245,29 @@ def command_of(pid: str) -> str:
     return " ".join(Path(word).name if word.startswith("/") else word for word in words if word)[:110]
 
 
+def slot_occupancy(folder: Path, locks: str) -> int:
+    slots = set()
+    for path in folder.glob("slot.*"):
+        if not path.suffix[1:].isdigit():
+            continue
+        try:
+            file = path.stat()
+        except OSError:
+            continue
+        slots.add((os.major(file.st_dev), os.minor(file.st_dev), file.st_ino))
+    held = set()
+    for line in locks.splitlines():
+        words = line.split()
+        if len(words) < 6 or words[1] != "FLOCK":
+            continue
+        try:
+            major, minor, inode = words[5].split(":")
+            held.add((int(major, 16), int(minor, 16), int(inode)))
+        except ValueError:
+            continue
+    return len(slots & held)
+
+
 def slots_here() -> dict:
     folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
     try:
@@ -225,7 +276,10 @@ def slots_here() -> dict:
         said = []
     holders, waits = [], []
     for charge in sorted(folder.glob("charge.*")):
-        words = charge.read_text().split()
+        try:
+            words = charge.read_text().split()
+        except FileNotFoundError:
+            continue
         if len(words) >= 2 and started(words[0]) == words[1]:
             holders.append({"minutes": age_minutes(words[0]), "gb": float(words[2]) if len(words) > 2 else 0.0, "what": command_of(words[0])})
     queue = folder / "queue"
@@ -236,7 +290,9 @@ def slots_here() -> dict:
             continue
         if len(words) >= 2 and started(words[0]) == words[1]:
             waits.append(age_minutes(words[0]))
-    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "waiting": len(waits), "longest_wait": max(waits, default=0),
+    occupied = slot_occupancy(folder, Path("/proc/locks").read_text())
+    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "occupied": occupied,
+            "waiting": len(waits), "longest_wait": max(waits, default=0),
             "holders": sorted(holders, key=lambda h: -h["minutes"])}
 
 
@@ -256,47 +312,108 @@ def worktrees_here() -> list[dict]:
 
 
 def unread_here(target: Path) -> list[dict]:
-    import status_messages
     now = store.now()
-    events = store.read_events(target, now - datetime.timedelta(days=status_messages.WINDOW_DAYS))
+    events = store.read_events(target)
     return status_messages.unread(events, status_messages.me(events), now)
 
 
 def inbox(target: Path, hook: bool = False) -> int:
-    import status_messages
     found = unread_here(target)
-    if found:
-        print(f"status: {len(found)} unread message(s); answer where needed, then `tools/status.py ack ID...`")
-        for message in found:
+    questions = [m for m in found if m.get("type") == "question"]
+    unread = [m for m in found if m.get("type") != "question"]
+    if questions:
+        print(f"status: {len(questions)} open question(s); use `tools/status.py answer ID TEXT`")
+        for question in questions:
+            print(f"  {status_messages.line(question)}")
+            for choice in status_messages.option_lines(question):
+                print(f"    {choice}")
+    if unread:
+        print(f"status: {len(unread)} unread message(s); use `tools/status.py ack ID...` after reading")
+        for message in unread:
             print(f"  {status_messages.line(message)}")
-    elif not hook:
+    elif not questions and not hook:
         print("status: no unread message")
     return 0
 
 
-def say(named: dict, rest: list[str]) -> int:
-    import status_messages
+def field(named: dict, key: str) -> str:
+    value = named.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def author() -> dict:
+    return {} if store.session()["session"] else {"name": getpass.getuser(), "actor": status_messages.USER}
+
+
+def say(named: dict, rest: list[str], question: bool = False) -> int:
     text = " ".join(rest).strip()
-    if not text or not isinstance(named.get("to"), str):
+    to = field(named, "to")
+    if not text or not to:
         print(__doc__, file=sys.stderr)
         return 2
-    at = store.now()
-    sender = store.session()
-    fields = {"id": status_messages.ident(store.stamp(at), sender["session"] or store.machine(), text), "to": named["to"],
-              "text": text, "about": named.get("about", "") if isinstance(named.get("about"), str) else ""}
-    written = store.append("message", fields, root=ROOT, at=at)
+    fields = {**author(), "id": status_messages.ident(), "to": to, "text": text,
+              "topic": field(named, "topic"), "about": field(named, "about")}
+    if question:
+        choices = [choice.strip() for choice in field(named, "options").split("|")] if "options" in named else []
+        if any(not choice for choice in choices):
+            print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
+            return 2
+        fields.update(type="question", options=choices)
+    written = store.append("message", fields, root=ROOT)
     if not written:
         return 1
-    print(f"status: message {fields['id']} to {named['to']}")
+    print(f"status: {'question' if question else 'message'} {fields['id']} to {to}")
+    return 0
+
+
+def respond(kind: str, rest: list[str]) -> int:
+    parent, *words = rest or [""]
+    text = " ".join(words).strip()
+    if not parent or not text:
+        print(__doc__, file=sys.stderr)
+        return 2
+    store.sync()
+
+    def fields(events: list[dict]) -> dict:
+        message = status_messages.Messages(events).response_fields(kind, parent, status_messages.me(events))
+        return {**author(), **message, "id": status_messages.ident(), "text": text}
+
+    try:
+        written = store.append("message", fields, root=ROOT)
+    except ValueError as error:
+        print(f"status: {error}", file=sys.stderr)
+        return 1
+    if not written:
+        return 1
+    print(f"status: {kind} {written['id']} to {parent}")
+    return 0
+
+
+def comms(named: dict) -> int:
+    if not named.get("no-fetch"):
+        ok, message = store.sync()
+        if not ok:
+            print(f"status: {message}", file=sys.stderr)
+    messages = status_messages.Messages(store.read_events())
+    topic, session = field(named, "topic").casefold(), field(named, "session").casefold()
+    for label, entries in (("open questions", messages.open_questions()), ("status reports", messages.reports()),
+                           ("conversations", messages.conversations())):
+        selected = [e for e in entries if (not topic or status_messages.topic_of(e).casefold() == topic)
+                    and (not session or session in {status_messages.sender_of(e).casefold(), e.get("session", "").casefold()})]
+        print(f"== {label}: {len(selected)}")
+        for entry in selected:
+            print(f"  [{status_messages.topic_of(entry)}]")
+            print("\n".join(status_messages.thread_lines(entry)))
     return 0
 
 
 def note(named: dict, rest: list[str]) -> int:
     text = " ".join(rest).strip()
-    if not text or not isinstance(named.get("topic"), str):
+    topic = field(named, "topic")
+    if not text or not topic:
         print(__doc__, file=sys.stderr)
         return 2
-    fields = {"topic": named["topic"], "text": text, "about": named.get("about", "") if isinstance(named.get("about"), str) else ""}
+    fields = {**author(), "id": status_messages.ident(), "topic": topic, "text": text, "about": field(named, "about")}
     return 0 if store.append("note", fields, root=ROOT) else 1
 
 
@@ -316,7 +433,7 @@ def notes(rest: list[str]) -> int:
 
 def ack(named: dict, rest: list[str]) -> int:
     target = store.store_root()
-    ids = [m["id"] for m in unread_here(target)] if named.get("all") else rest
+    ids = [m["id"] for m in unread_here(target) if m.get("type") != "question"] if named.get("all") else rest
     if not ids:
         print("status: nothing to acknowledge")
         return 0
@@ -386,11 +503,13 @@ def board(named: dict, only_lost: bool = False) -> int:
 def page(named: dict) -> int:
     import status_board
     import status_page
+    from functools import partial
+
     rows = int(named.get("rows", 12))
+    collect = partial(status_board.collect, fetch=not named.get("no-fetch"))
     if isinstance(named.get("out"), str):
-        now = store.now()
-        text = status_page.page(status_board.collect(fetch=not named.get("no-fetch")), now, rows)
-        Path(named["out"]).write_text(text)
+        data = collect()
+        Path(named["out"]).write_text(status_page.page(data, store.now(), rows), encoding="utf-8")
         return 0
     bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))
     def live(board: dict) -> dict:
@@ -399,7 +518,7 @@ def page(named: dict) -> int:
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
         return {**board, "machines": [mine, *(m for m in board["machines"] if m["machine"] != mine["machine"])]}
 
-    served = status_page.server(status_page.Source(rows=rows, live=live), bind, port)
+    served = status_page.server(status_page.Source(collect=collect, rows=rows, live=live), bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
         served.serve_forever()
@@ -420,8 +539,12 @@ def main(argv: list[str]) -> int:
         fields = {"role": named.get("role", ""), "topics": [t for t in str(named.get("topics", "")).split(",") if t and t != "True"]}
         store.append("hello", fields, root=ROOT)
         return 0
-    if command == "say":
-        return say(named, rest)
+    if command in ("say", "ask"):
+        return say(named, rest, question=command == "ask")
+    if command in ("answer", "reply"):
+        return respond(command, rest)
+    if command == "comms":
+        return comms(named)
     if command == "note":
         return note(named, rest)
     if command == "notes":

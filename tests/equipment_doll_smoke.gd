@@ -136,10 +136,11 @@ func run() -> void:
 	check(quiver.get_center().x < middle and pack.get_center().x > middle and is_equal_approx(quiver.get_center().y, pack.get_center().y),
 		"the quiver on the left, the backpack on the right, at one height")
 	check(is_equal_approx(doll.hand("right").size.y, doll.hand("right").size.x * EquipmentDoll.HAND_TALL), "a Hand twice as tall as wide")
-	check(doll.cell("head").condition_bar and doll.cell("head").item.condition == "flawless" and doll.cell("feet").item.condition == null,
+	check(doll.cell("head").condition_dot and doll.cell("head").item.condition == "flawless" and doll.cell("feet").item.condition == null,
 		"conditions as MUME gave them")
-	check(is_equal_approx(EquipmentDoll.ItemSlot.condition_share("flawless"), 1.0) and EquipmentDoll.ItemSlot.condition_share("worn out") < 0.5
-		and EquipmentDoll.ItemSlot.condition_share("satisfactory") < 1.0, "the bar's share follows MUME's words")
+	var hero: float = minf(minf(doll.cell("head").size.x, doll.cell("body").size.x), minf(doll.cell("legs").size.x, doll.hand("right").size.x))
+	var accessory: float = maxf(maxf(doll.cell("wrist").size.x, doll.cell("finger").size.x), maxf(doll.cell("neck").size.x, doll.cell("hands").size.x))
+	check(hero >= accessory * 1.3, "the hero slots are visibly larger than the accessories")
 	show([])
 	var outlined: int = 0
 	for cell: Control in doll.cells:

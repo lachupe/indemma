@@ -14,6 +14,7 @@ import re
 import socket
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +95,8 @@ def sessions_dir() -> Path:
 
 
 def session() -> dict:
+    if ident := os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"):
+        return {"session": ident, "name": ""}
     ident = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     record = sessions_dir() / f"{os.environ.get('CLAUDE_PID', '')}.json"
     records = [record] if record.is_file() else sorted(sessions_dir().glob("*.json")) if ident else []
@@ -136,7 +139,7 @@ def push_later(store: Path) -> None:
                      env={**os.environ, "INDEMMA_STATUS_REPO": str(store)})
 
 
-def append(kind: str, fields: dict | None = None, root=ROOT, store: Path | None = None, push: bool = True,
+def append(kind: str, fields: dict | Callable[[list[dict]], dict] | None = None, root=ROOT, store: Path | None = None, push: bool = True,
            at: datetime.datetime | None = None) -> dict | None:
     if not live(root):
         return None
@@ -144,11 +147,13 @@ def append(kind: str, fields: dict | None = None, root=ROOT, store: Path | None 
     if not ready(store):
         print(f"status: no state store at {store}: run tools/status.py setup (the event {kind} was not written)", file=sys.stderr)
         return None
-    at = at or now()
-    event = {"at": stamp(at), "machine": machine(), **session(), "kind": kind, **(fields or {})}
-    event = {key: value for key, value in event.items() if value not in ("", None, [], {})}
-    relative = f"events/{machine()}/{at.strftime('%Y-%m-%d')}.jsonl"
     with locked(store):
+        if callable(fields):
+            fields = fields(read_events(store))
+        at = at or now()
+        event = {"at": stamp(at), "machine": machine(), **session(), "kind": kind, **(fields or {})}
+        event = {key: value for key, value in event.items() if value not in ("", None, [], {})}
+        relative = f"events/{event['machine']}/{at.strftime('%Y-%m-%d')}.jsonl"
         target = store / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "a") as handle:

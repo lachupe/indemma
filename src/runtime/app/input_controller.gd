@@ -209,21 +209,9 @@ func aim(args: String, hold: HeldKeys.Hold) -> String:
 func bindings() -> InputBindings:
 	return ports.ui.hud.bindings
 
-## Play escape (TODO 9.7, 9.11), the play context's Escape: #back. Close dialog (the top-most
-## open window: CommandRunner.close_dialog(), DialogStack) and Leave field (the text field typed into) are the dialog
-## and text contexts' Escape, read ahead of this in _input(); the overlay editor's selection is cleared by its own
-## handler before this (OverlayEditor._unhandled_key_input), as are the character sheet and the trade windows, which
-## read the key bound to #back themselves. Here, the first of these that applies:
-##   1. the large map closes (giving the eyes back a pointer it took from them);
-##   2. in the first-person view, and in third person with the mouse turning the camera (FEAT.307), the pointer is
-##      freed, or taken back for looking when it is free;
-##   3. in the map view the camera goes back to the character in the view chosen, as made (reset_view()), and
-##      a panned minimap is recentred on the character.
-## The order is the user's (2026-10-15, docs/tasks/play-readiness/spec.md): the large map, then the first-person
-## look, then the camera reset; ESCAPE_MAP_FIRST false would swap 1 and 3.
 func escape() -> void:
-	# Swapped, a map view off the character is reset first, with the large map left open, and the
-	# next press closes the map.
+	if navigator.stop_route(Navigator.ESCAPE):
+		return
 	var reset_first: bool = not ESCAPE_MAP_FIRST and not ports.body.first_person() and not view_at_rest()
 	if ports.ui.hud.map_large and not reset_first:
 		camera_controller.set_large_map(false)
@@ -312,7 +300,7 @@ func window(args: String) -> String:
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.
 func developer_window(args: String) -> String:
 	if not bindings().developer:
-		return "the Developer menu is off (Settings › Data and logs › Developer menu)"
+		return "the Developer menu is off (Settings › Profiles & Data › Developer menu)"
 	match args.strip_edges().to_lower():
 		"editor": document.toggle_editor()
 		"mobs": mob_panel.toggle()

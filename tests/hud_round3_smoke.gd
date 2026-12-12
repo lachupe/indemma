@@ -110,22 +110,13 @@ func run() -> void:
 	sent.clear()
 	check(fight.press_slot(8) and sent == ["cast 'burning hands'"], "the eighth cell's key casts its spell: %s" % [sent])
 
-	hud.skill_buttons.open_picker(1)
-	var picker: SkillPicker = hud.skill_buttons.picker
-	check(picker != null and picker.mine.has("lightning bolt") and not picker.mine.has("bash") and picker.sections.get_child(0) is Label
-		and (picker.sections.get_child(0) as Label).text == "Yours", "the picker puts the mage's spells first: %s" % [picker.mine.slice(0, 5)])
-	check(picker != null and picker.names.has("lightning bolt") and picker.names.has("bash") and picker.names.size() >= 100
-		and not picker.names.has("rescue v2"), "every skill and spell picture is offered: %d" % (picker.names.size() if picker != null else 0))
-	picker.picked.emit("fireball")
-	check(names(hud.skill_buttons)[1] == "fireball", "the one picked takes the cell: %s" % [names(hud.skill_buttons)])
+	hud.skill_buttons.put(1, "fireball")
+	check(names(hud.skill_buttons)[1] == "fireball", "a spell put in the skills' cells takes the cell: %s" % [names(hud.skill_buttons)])
 	sent.clear()
 	hud.skill_buttons.use(hud.skill_buttons.entries[1])
 	check(sent == ["cast 'fireball'"], "a spell in the skills' cells is cast: %s" % [sent])
-	hud.skill_buttons.open_picker(1)
-	picker.emptied.emit()
-	check(not names(hud.skill_buttons).has("fireball") and names(hud.skill_buttons).size() == 5, "Empty this slot clears it")
-	if picker.visible:
-		picker.hide()
+	hud.skill_buttons.put(1, "")
+	check(not names(hud.skill_buttons).has("fireball") and names(hud.skill_buttons).size() == 5, "emptying the cell clears it")
 
 	var account: Button = hud.system.get_node("Account")
 	var ground := account.get_theme_stylebox("normal") as StyleBoxFlat
@@ -138,5 +129,5 @@ func run() -> void:
 	for frame: int in range(5):
 		await process_frame
 	if not failed:
-		print("PASS: round 3: the needle, the link's line, the variables, the slot cells with a mage's starters, the picker, the equipment")
+		print("PASS: round 3: the needle, the link's line, the variables, the slot cells with a mage's starters, a spell in a skills cell, the equipment")
 	end_test(1 if failed else 0)

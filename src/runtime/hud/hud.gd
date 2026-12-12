@@ -998,7 +998,8 @@ func place_bars(width: float, middle: float) -> float:
 			var line: float = target.get_combined_minimum_size().y
 			var above: float = maxf(fight_size.y - line, 0.0) if skill_buttons.visible or spell_buttons.visible else 0.0
 			gap = maxf(gap, target.escape.get_combined_minimum_size().y + ORDER_GAP - above)
-		var order_lift: float = (fight_size.y if fight_row.visible else 0.0) + gap
+		var line_room: float = 0.0 if selected_row.visible else target.get_combined_minimum_size().y + float(fight_row.get_theme_constant("separation"))
+		var order_lift: float = (fight_size.y + line_room if fight_row.visible else 0.0) + gap
 		var row_least: float = left_size.x + 12.0 if left_row.visible and left_size.y > order_lift else 0.0
 		var row_most: float = width
 		var smart_size: Vector2 = smart.get_combined_minimum_size() if smart.visible else Vector2.ZERO
@@ -1135,3 +1136,20 @@ func view_lift() -> float:
 	if screen.y <= 0.0:
 		return 0.0
 	return (screen.y * 0.5 - free_rect.get_center().y) / screen.y
+
+func action_rows() -> Array[ActionButtons]:
+	return [skill_buttons, spell_buttons, extra_buttons]
+
+func slot_of(entry_name: String) -> int:
+	for row: ActionButtons in action_rows():
+		var number: int = row.slot_of(entry_name)
+		if number > 0:
+			return number
+	return 0
+
+func name_in_slot(number: int) -> String:
+	for row: ActionButtons in action_rows():
+		var found: String = row.name_in_slot(number)
+		if not found.is_empty():
+			return found
+	return ""

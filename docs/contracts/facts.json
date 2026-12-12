@@ -5037,10 +5037,37 @@
    "guards": [
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
-    "tests/command_engine_smoke.gd"
+    "tests/command_engine_smoke.gd",
+    "tests/client_blocks_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
+   "state": "settled"
+  },
+  {
+   "id": "client.brace_scan",
+   "sees": "where a { } block of a client rule opens and closes, and where a command line splits at ; and at the end of a row: one scan that skips escaped characters and comment rows, shared by the rules-file reader, the unbracing of a rule's body and the splitting of a command line",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/command_engine.gd:nesting",
+   "record": "data/config/system/",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "brace_balance",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.579: the row-by-row brace count of the rules-file reader is deleted; CommandEngine.nesting is the one scan"
+    }
+   ],
+   "guards": [
+    "tests/client_blocks_smoke.gd"
+   ],
+   "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
+   "ticket": "FEAT.579",
    "state": "settled"
   },
   {
@@ -8730,6 +8757,24 @@
    "state": "settled"
   },
   {
+   "id": "machine.job_attribution",
+   "sees": "the session and worktree that started a recorded job, tied to the job's PID, kernel start time and recorded start second",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_begin",
+   "record": "<storage>/jobs/NAME.who keyed to <storage>/jobs/NAME.job",
+   "readers": [
+    "tools/status.py:jobs_here"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_board.py"
+   ],
+   "drawn_check": "tests/test_status_board.py (the job runner records the session and the board uses only attribution for the current run)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
    "id": "machine.job_start",
    "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
    "stage": "machine tools",
@@ -9239,15 +9284,17 @@
   },
   {
    "id": "status.event",
-   "sees": "what a tool did to a branch, a ticket, a landing or the queue, with the time, the machine and the session: the gate's verdict, the hand-over check, a stage or status change, a queue line, a package step, a landing; a message from a session to a session, a role, a machine or all, and who acknowledged it",
+   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author and the parent of each answer or reply",
    "stage": "status board",
    "owner": "tools/status_store.py:append",
    "record": "<state store>/events/<machine>/<day>.jsonl",
    "readers": [
     "tools/status_board.py:slices",
     "tools/status_board.py:lost",
+    "tools/status_messages.py:Messages",
     "tools/status_messages.py:unread",
     "tools/status_messages.py:unanswered",
+    "tools/status.py:comms",
     "tools/status_page.py:page"
    ],
    "mirrors": [],
@@ -9255,7 +9302,8 @@
    "guards": [
     "tests/test_status_store.py",
     "tests/test_status_board.py",
-    "tests/test_status_messages.py"
+    "tests/test_status_messages.py",
+    "tests/test_status_page.py"
    ],
    "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
    "ticket": "FEAT.583",
@@ -10484,6 +10532,53 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
    "ticket": "FIX.1110",
+   "state": "settled"
+  },
+  {
+   "id": "item.condition",
+   "sees": "which of the four steps (new, well-maintained, used, worn, the worst worn drawn as torn) an item's condition word is, its dot colour and its card line",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/item_condition.gd:tier",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/item_slot.gd:_draw",
+    "src/runtime/hud/item_tooltip.gd:build"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bCONDITION_(GOOD|FAIR)\\b|\\bPOOR\\s*:\\s*PackedStringArray",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.434 4.1"
+    }
+   ],
+   "guards": [
+    "tests/item_condition_smoke.gd",
+    "tests/equipment_doll_smoke.gd"
+   ],
+   "ticket": "FEAT.434",
+   "state": "settled",
+   "drawn_check": "tests/item_condition_smoke.gd (tier, torn and colour: four steps and the torn look; the card line says what each step costs)"
+  },
+  {
+   "id": "route.known_walk",
+   "sees": "the way the character is walked or told to a room: the shortest walk over rooms entered and ways known (a secret not found is no way under Discovery mode), never into or through a deathtrap, never by an exit that leads to several rooms; the corpse's way back and a double-click travel (#travel) both take it",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/known_route.gd:walk",
+   "record": "",
+   "readers": [
+    "src/runtime/map/route_walk.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/known_route_smoke.gd"
+   ],
+   "drawn_check": "tests/free_travel_smoke.gd (travel: one step sent per arrival over three rooms; a refusal, Escape, a fight and a step by hand stop it)",
+   "ticket": "FEAT.596",
    "state": "settled"
   },
   {

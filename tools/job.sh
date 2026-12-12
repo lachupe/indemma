@@ -46,14 +46,12 @@ case "$command" in
     work_priority
     set -- "${work_wrap[@]}" "${work_prio[@]}" "$@"
     if [[ "$command" == run ]]; then
-      job_record "$name" - "$what"
+      job_record "$name" - "$what" || exit 1
       [[ -z "$when_free" ]] || job_queue_wait "$name" || exit 1
       "$@"
       exit $?
     fi
     source "$here/tools/lib/detach.sh"
-    # The record is the detached shell's own (its pid, its traps); the command is its child, waited for, so that a signal to
-    # the job is taken at once: the child is stopped too and the status says 143, not a late 0.
     for f in "$dir/$name.job" "$dir/$name.status"; do [[ ! -e "$f" ]] || mv -f "$f" "$f.old"; done
     # shellcheck disable=SC2016
     JOB_WHEN_FREE="$when_free" JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; what="$4"; shift 4; job_begin "$name" "$log" "$what" || exit 2
@@ -62,7 +60,6 @@ case "$command" in
       "$@" & child=$!
       trap "kill -TERM $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP
       wait "$child"; code=$?
-      # The log always ends with a last line (FIX.856: a land.sh refused in 0 s left an empty log): the code and the command.
       echo "job.sh: $name ended with exit $code after $SECONDS s: $what"
       job_end "$code"; exit "$code"' \
       job "$here" "$name" "$dir/$name.log" "$what" "$@" > "$dir/$name.log" 2>&1
@@ -96,14 +93,12 @@ if [[ "$command" == list || "$command" == clean ]]; then
     if [[ "$command" == list ]]; then
       printf '%-34s %-14s %5s min  %s\n' "$name" "$state" "$age" "${what:0:90}"
     elif [[ "$state" != RUNNING* ]] && (( age >= older * 60 )); then
-      # Moved aside, not deleted: <storage>/jobs/old is the user's to empty.
-      mkdir -p "$old" && for f in "$record" "$dir/$name.status" "$dir/$name.status.old" "$dir/$name.log"; do [[ ! -e "$f" ]] || mv -f "$f" "$old/"; done
+      mkdir -p "$old" && for f in "$record" "$dir/$name.who" "$dir/$name.status" "$dir/$name.status.old" "$dir/$name.log"; do [[ ! -e "$f" ]] || mv -f "$f" "$old/"; done
       echo "job.sh: the record of $name ($state, $age min old) moved to $old"
     fi
   done
   exit 0
 fi
-# waiters: by pid and age; this shell's own ancestors are left out.
 older="${older:-3}"
 mine=" $$ "; p=$$
 while [[ "$p" -gt 1 ]]; do p="$(proc_parent "$p")"; [[ -n "$p" ]] || break; mine+="$p "; done

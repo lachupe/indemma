@@ -3,21 +3,23 @@ extends PanelContainer
 
 
 signal tab_shown(tab: String)
+signal copy_reset_asked
 
 const PATH: String = "Settings"
-const GRAPHICS: String = "Graphics"
-const INTERFACE: String = "Interface"
-const SOUND: String = "Sound"
-const DISCOVERY: String = "Discovery"
-const KEYS: String = "Keys and aliases"
-const COMFORT: String = "Comfort"
-const DATA: String = "Data and logs"
-const TABS: PackedStringArray = [GRAPHICS, INTERFACE, SOUND, DISCOVERY, KEYS, COMFORT, DATA]
+const INTERFACE: String = "Interface & HUD"
+const GRAPHICS: String = "Graphics & Camera"
+const SOUND: String = "Sound & Alerts"
+const GAMEPLAY: String = "Gameplay & Discovery"
+const CLIENT: String = "Client Settings"
+const DATA: String = "Profiles & Data"
+const TABS: PackedStringArray = [INTERFACE, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
+const RAIL_GROUPS: Dictionary[String, String] = {INTERFACE: "Look & Play", CLIENT: "Built-in client", DATA: "Account"}
+const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
 const ROW_MOST: float = 680.0
 const CONTROL_WIDTH: float = 240.0
 const PREVIEW_WIDTH: float = 176.0
 const KEY_WIDTH: float = 64.0
-const RAIL_WIDTH: float = 144.0
+const RAIL_WIDTH: float = 160.0
 const RAIL_WINDOW: float = 640.0
 const SIZE_CLASS: StringName = &"workspace"
 const REFRESH_SECONDS: float = 0.5
@@ -45,6 +47,8 @@ var region: Callable
 
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
+var head_actions := HBoxContainer.new()
+var copy_reset_button: Button = HudStyle.window_button(null, "Copy / Reset Char…")
 var tabs := TabContainer.new()
 var rail_frame := PanelContainer.new()
 var rail := VBoxContainer.new()
@@ -71,7 +75,12 @@ func _init() -> void:
 	frame.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(frame)
 	close_button.name = "Close"
-	frame.add_child(HudStyle.window_head(title, close, [], close_button))
+	head_actions.name = "HeadActions"
+	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
+	copy_reset_button.name = "CopyReset"
+	copy_reset_button.pressed.connect(func() -> void: copy_reset_asked.emit())
+	head_actions.add_child(copy_reset_button)
+	frame.add_child(HudStyle.window_head(title, close, [head_actions], close_button))
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -97,6 +106,8 @@ func _init() -> void:
 	body.add_child(rail_rule)
 	var group := ButtonGroup.new()
 	for tab: String in TABS:
+		if RAIL_GROUPS.has(tab):
+			HudStyle.group_heading(rail, RAIL_GROUPS[tab]).name = "Group" + RAIL_GROUPS[tab].replace(" ", "").replace("&", "")
 		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
 		button.name = tab
 		button.toggle_mode = true
@@ -105,6 +116,12 @@ func _init() -> void:
 		mark_on(button)
 		rail.add_child(button)
 		rail_buttons[tab] = button
+		if RAIL_NOTES.has(tab):
+			var under: Label = HudStyle.text(RAIL_NOTES[tab], HudStyle.TINY_SIZE, &"text_dim")
+			under.name = "Note" + tab.replace(" ", "")
+			under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			under.custom_minimum_size.x = RAIL_WIDTH - 12.0
+			rail.add_child(under)
 		selector.add_item(tab)
 	selector.item_selected.connect(func(index: int) -> void: show_category(TABS[index]))
 	body.add_child(tabs)
@@ -233,6 +250,12 @@ func open(tab: String = "") -> void:
 			build(other)
 	show_tab_content()
 	place()
+
+func toggle(tab: String) -> void:
+	if visible and current() == tab:
+		close()
+	else:
+		open(tab)
 
 func close() -> void:
 	visible = false

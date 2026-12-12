@@ -123,8 +123,6 @@ func fill_log() -> void:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
-		buttons.add_child(button("folder", "Open rules folder", func() -> void:
-			show_folder.call(highlights.folder if highlights != null else InputProfile.ROOT)))
 		column.add_child(buttons)
 
 func fill_transcript() -> void:

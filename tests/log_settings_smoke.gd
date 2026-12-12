@@ -74,7 +74,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():

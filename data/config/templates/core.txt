@@ -177,13 +177,19 @@
 # --- Keys every character shares
 # F1 kills the target (it takes cell 1 of the action bar from the F key; the 1 key still fires the cell). Keypad
 # Divide and Keypad Multiply aim at the two spare targets (they need Targeting). Alt+1 searches and Ctrl+1
-# flushes, both quick. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
+# flushes, both quick. Ctrl+Shift+1 to 6 press the quick action bar's buttons. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
 # keys, flee, look, score and the action bar's keys are the game's own.
 #bind F1=kill $target
 #bind Keypad Divide=tt $target1
 #bind Keypad Multiply=tt $target2
 #bind Alt+1=search quick
 #bind Ctrl+1=flush quick
+#bind Ctrl+Shift+1=#quick 1
+#bind Ctrl+Shift+2=#quick 2
+#bind Ctrl+Shift+3=#quick 3
+#bind Ctrl+Shift+4=#quick 4
+#bind Ctrl+Shift+5=#quick 5
+#bind Ctrl+Shift+6=#quick 6
 #bind Alt+Keypad Add={stand;ride my}
 #bind Alt+Keypad Subtract={lead;dismount}
 

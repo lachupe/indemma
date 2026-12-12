@@ -232,7 +232,9 @@ def questions_of(text: str) -> dict:
             intro.append(line.strip())
     if items:
         return {"intro": " ".join(intro), "items": [" ".join(i) for i in items], "pictures": pictures}
-    return {"intro": "", "items": [" ".join(intro)] if intro else [], "pictures": pictures}
+    question = " ".join(intro)
+    return {"intro": "", "items": [question] if question and question.casefold().rstrip(".") != "none" else [],
+            "pictures": pictures}
 
 
 QUESTION_ROOM = re.compile(NO_ROOM_BEFORE + r"(\d{3,6})\b(?!,-?\d|\.\d)")

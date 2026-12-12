@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
-REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh")
+REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/status_store.py")
 STORE_PATHS = """import os, sys
 print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get(sys.argv[1], ""))
 """

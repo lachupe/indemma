@@ -1,74 +1,151 @@
-"""Messages between sessions and machines as events of the state store (FEAT.583, design point 5).
-
-A `message` event has an id, a receiver (`to`: a session's name or id, a role, a machine, or `all`) and a text; an
-`ack` event names the ids its session has read. A message to `all` is read per session; any other message is answered
-by the first ack of a session it addresses.
-"""
+"""Read the status store's messages, acknowledgements and reports as conversations."""
 import datetime
-import hashlib
+import uuid
 
 import status_store
 
 EVERYONE = "all"
+USER = "user"
 UNANSWERED_MINUTES = 30
 WINDOW_DAYS = 7
 
 
-def ident(at: str, sender: str, text: str) -> str:
-    return hashlib.sha1(f"{at}|{sender}|{text}".encode()).hexdigest()[:6]
+def ident() -> str:
+    return uuid.uuid4().hex[:12]
 
 
 def me(events: list[dict], session: dict | None = None, machine: str | None = None) -> dict:
     session = session if session is not None else status_store.session()
-    said = [e for e in events if e["kind"] == "hello" and session.get("session") and e.get("session") == session["session"]]
-    return {"session": session.get("session", ""), "name": session.get("name", ""), "role": said[-1].get("role", "") if said else "",
-            "machine": machine or status_store.machine()}
+    said = next((e for e in reversed(events) if e["kind"] == "hello" and session.get("session")
+                 and e.get("session") == session["session"]), {})
+    return {"session": session.get("session", ""), "name": session.get("name", "") or said.get("name", ""),
+            "role": said.get("role", ""), "machine": machine or status_store.machine()}
 
 
 def answers_to(who: dict) -> set[str]:
-    names = {who.get("name", ""), who.get("role", ""), who.get("machine", ""), who.get("session", ""), who.get("session", "")[:8], EVERYONE}
-    return {name.lower() for name in names if name}
+    session = who.get("session", "")
+    names = {who.get("name", ""), who.get("role", ""), who.get("machine", ""), session, session[:8], EVERYONE}
+    if not session:
+        names.add(USER)
+    return {name.casefold() for name in names if name}
+
+
+def recipient(entry: dict) -> str:
+    return entry.get("to", "").casefold()
 
 
 def sender_of(event: dict) -> str:
     return event.get("name") or event.get("session", "")[:8] or event.get("machine", "")
 
 
-def folded(events: list[dict]) -> list[dict]:
-    found = {}
-    for event in events:
-        if event["kind"] == "message" and event.get("id"):
-            found[event["id"]] = {**event, "acks": []}
-    for event in events:
-        if event["kind"] == "ack":
-            for one in event.get("of", []):
-                if one in found:
-                    found[one]["acks"].append(event)
-    return sorted(found.values(), key=lambda m: m["at"])
-
-
-def read_by(message: dict, who: dict) -> bool:
-    if message.get("to", "").lower() == EVERYONE:
-        return any(a.get("session") == who.get("session") and a.get("machine") == who.get("machine") for a in message["acks"])
-    return bool(message["acks"])
+def topic_of(event: dict) -> str:
+    return event.get("topic") or event.get("about") or "General"
 
 
 def mine(message: dict, who: dict) -> bool:
-    return bool(who.get("session")) and message.get("session") == who["session"]
+    if session := who.get("session"):
+        return message.get("session") == session
+    return message.get("actor") == USER and not message.get("session")
+
+
+def waits_on_user(question: dict) -> bool:
+    return recipient(question) in (USER, EVERYONE) and not mine(question, {"session": ""})
+
+
+def read_by(message: dict, who: dict) -> bool:
+    if recipient(message) == EVERYONE:
+        return any(a.get("session", "") == who.get("session", "") and a["machine"] == who["machine"] for a in message["acks"])
+    return bool(message["acks"])
+
+
+class Messages:
+    def __init__(self, events: list[dict]):
+        events = sorted(events, key=lambda e: e["at"])
+        self.entries = [{**e, "acks": [], "responses": []} for e in events
+                        if (e["kind"] == "message" and e.get("id")) or e["kind"] == "note"]
+        names = {e["session"]: e["name"] for e in events if e.get("session") and e.get("name")}
+        self.by_id = {entry["id"]: entry for entry in self.entries if entry.get("id")}
+        for entry in self.entries:
+            if not entry.get("name") and entry.get("session") in names:
+                entry["name"] = names[entry["session"]]
+            if entry.get("to") in names:
+                entry["address"] = names[entry["to"]]
+            parent = self.by_id.get(entry.get("parent"))
+            if parent:
+                parent["responses"].append(entry)
+                if parent.get("type") == "question" and entry.get("type") == "answer":
+                    parent.setdefault("answer", entry)
+        for event in events:
+            if event["kind"] == "ack":
+                for ident in event.get("of", []):
+                    if ident in self.by_id:
+                        self.by_id[ident]["acks"].append(event)
+
+    def open_questions(self) -> list[dict]:
+        return [e for e in reversed(self.entries) if e.get("type") == "question" and "answer" not in e]
+
+    def reports(self) -> list[dict]:
+        return [e for e in reversed(self.entries) if e["kind"] == "note"
+                or (recipient(e) == EVERYONE and not e.get("type"))]
+
+    def conversations(self) -> list[dict]:
+        return [e for e in reversed(self.entries) if "answer" in e or
+                (e["kind"] == "message" and not e.get("type") and recipient(e) != EVERYONE and e["responses"])]
+
+    def unread(self, who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
+        first = now - datetime.timedelta(days=days)
+        routes = answers_to(who)
+        return [e for e in self.entries if e["kind"] == "message" and recipient(e) in routes and not mine(e, who)
+                and (("answer" not in e) if e.get("type") == "question"
+                     else not read_by(e, who) and status_store.moment(e["at"]) >= first)]
+
+    def response_fields(self, kind: str, parent_id: str, who: dict) -> dict:
+        parent = self.by_id.get(parent_id)
+        if parent is None:
+            raise ValueError(f"unknown message {parent_id}")
+        if kind == "answer":
+            if parent.get("type") != "question":
+                raise ValueError(f"{parent_id} is not a question")
+            if "answer" in parent:
+                raise ValueError(f"question {parent_id} is already answered")
+            if recipient(parent) not in answers_to(who) or mine(parent, who):
+                raise ValueError(f"question {parent_id} is addressed to {parent['to']}")
+        if mine(parent, who):
+            to = parent.get("to") or EVERYONE
+        else:
+            to = parent.get("session") or parent.get("actor") or parent["machine"]
+        return {"type": kind, "parent": parent_id, "to": to}
 
 
 def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
-    first = now - datetime.timedelta(days=days)
-    return [m for m in folded(events) if m.get("to", "").lower() in answers_to(who) and not mine(m, who)
-            and not read_by(m, who) and status_store.moment(m["at"]) >= first]
+    return Messages(events).unread(who, now, days)
 
 
 def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNANSWERED_MINUTES) -> list[dict]:
     late = now - datetime.timedelta(minutes=minutes)
-    return [m for m in folded(events) if m.get("to", "").lower() != EVERYONE and not m["acks"] and status_store.moment(m["at"]) <= late]
+    return [e for e in Messages(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
+            and ("answer" not in e if e.get("type") == "question" else not e["acks"])
+            and status_store.moment(e["at"]) <= late]
 
 
 def line(message: dict) -> str:
     about = f" [{message['about']}]" if message.get("about") else ""
     when = status_store.moment(message["at"]).astimezone().strftime("%m-%d %H:%M")
-    return f"{message['id']} {when} {sender_of(message)} -> {message.get('to', '')}{about}: {message.get('text', '')}"
+    kind = message.get("type")
+    label = "Question · " if kind == "question" else f"{kind.capitalize()} to {message['parent']} · " if kind else ""
+    address = f" -> {message.get('address', message['to'])}" if message.get("to") else ""
+    return (f"{message.get('id', '—')} {when} {label}{sender_of(message)}{address}{about}: "
+            f"{message.get('text', '')}")
+
+
+def option_lines(question: dict) -> list[str]:
+    return [f"{n}. {option}{' (recommended)' if n == 1 else ''}" for n, option in enumerate(question.get("options", []), 1)]
+
+
+def thread_lines(entry: dict, indent: str = "  ") -> list[str]:
+    first, *rest = line(entry).splitlines()
+    lines = [indent + first, *(indent + "  " + part for part in rest)]
+    lines.extend(indent + "  " + option for option in option_lines(entry))
+    for reply in entry["responses"]:
+        lines.extend(thread_lines(reply, indent + "  "))
+    return lines

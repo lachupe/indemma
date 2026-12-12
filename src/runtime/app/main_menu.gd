@@ -98,7 +98,7 @@ func build_menu() -> void:
 	var menu: EdgeMenu = ports.ui.hud.menu
 	var entries: MenuRegistry = menu.registry
 	entries.add(&"game.settings", "Game", "Settings…", func() -> void: open_settings(""), 10)
-	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.KEYS), 20)
+	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
 	build_collector_entries(entries)
@@ -149,7 +149,7 @@ func build_menu() -> void:
 	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
 
 func build_discovery_entries(entries: MenuRegistry) -> void:
-	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.DISCOVERY
+	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	var on: Callable = discovery.discovery_enabled
 	const OFF: String = "Needs Discovery mode on."
 	entries.add_separator(tab, 5, "Discovery")
@@ -205,6 +205,8 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 	CollectorPill.attach(ports.ui.hud, collector)
 
 const SPELL_EFFECTS_MENU: String = "Spell effects"
+const COMFORT: String = "Comfort"
+const COMFORT_ORDER: int = 70
 
 func build_settings_entries(entries: MenuRegistry) -> void:
 	for index: int in SettingsWindow.TABS.size():
@@ -214,8 +216,10 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.log_settings", SettingsWindow.PATH, LogSettingsDialog.TITLE,
 		func() -> void: session_controller.log_settings.open(), 40)
 	build_discovery_entries(entries)
-	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
-	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
+	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
+	entries.add_separator(gameplay, COMFORT_ORDER, COMFORT)
+	var effects_menu: String = gameplay + "/" + SPELL_EFFECTS_MENU
+	entries.add_submenu(gameplay, SPELL_EFFECTS_MENU, COMFORT_ORDER + 10)
 	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
 		var label: String = entry[0]
 		var chosen: String = entry[1]
@@ -224,8 +228,8 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				if ports.ui.combat != null:
 					ports.ui.combat.fx.set_mode(chosen),
 			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
-	entries.add_check(&"game.spiders_as_ladybirds", SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SpiderComfort.LABEL,
-		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, 30)
+	entries.add_check(&"game.spiders_as_ladybirds", gameplay, SpiderComfort.LABEL,
+		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, COMFORT_ORDER + 20)
 	var interface: String = SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE
 	entries.add_separator(interface, -20, APPEARANCE)
 	entries.add_submenu(interface, PALETTE, -10)
@@ -347,7 +351,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 26)
 	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
 	entries.add_check(&"view.frame_stats", interface, "Frame times", frame_stats.toggle, func() -> bool: return frame_stats.visible, 37)
-	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.KEYS, commands.open_dialog, 30)
+	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, commands.open_dialog, 30)
 	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
@@ -392,12 +396,13 @@ func build_places(menu: EdgeMenu) -> void:
 		settings.add_page(SettingsWindow.SOUND, sound_page)
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)
-	settings.add_page(SettingsWindow.KEYS, keys)
-	commands.open_keys = func() -> void: open_settings(SettingsWindow.KEYS)
+	settings.add_page(SettingsWindow.CLIENT, keys)
+	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
+	settings.copy_reset_asked.connect(commands.open_copy_reset)
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
-		elif tab == SettingsWindow.KEYS:
+		elif tab == SettingsWindow.CLIENT:
 			commands.keys_page().open())
 	ports.ui.hud.add_overlay(settings)
 	DialogStack.join(settings, settings.close)

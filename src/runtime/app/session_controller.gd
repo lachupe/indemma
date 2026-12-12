@@ -259,7 +259,8 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_rooms_known(on_rooms_known)
 	xml_stream.movement_seen.connect(func(element: Dictionary) -> void: RoomOccupantsHints.movement_seen(occupants, element))
 	xml_stream.achievement_earned.connect(func(element: Dictionary) -> void:
-		console.write_to("info", XmlStream.text(element), "#c4a000"))
+		console.write_to("info", XmlStream.text(element), "#c4a000")
+		readers.char_moments.say(CharMoments.ACHIEVEMENT, MessagePlaces.GOT, XmlStream.text(element)))
 	ports.ui.add_node(combat_feed)
 	combat_feed.listen(ports.session.link_now())
 	if room_event_feed != null:
@@ -459,6 +460,11 @@ func queue_facts() -> void:
 	_facts_due = true
 	update_facts.call_deferred()
 
+func engaged() -> bool:
+	if _facts_due:
+		update_facts()
+	return actions != null and actions.current_facts().engaged()
+
 func write_report(line: String) -> void:
 	console.write_notice(line, "#c4a000")
 
@@ -476,6 +482,8 @@ func update_facts() -> void:
 		extra["place"] = {"flags": ["indoors"]}
 	actions.update(ActionFacts.gather(vitals, char_modes, room_chars, group,
 		char_sheet.affects, extra))
+	if actions.current_facts().engaged():
+		navigator.stop_route(Navigator.FIGHT)
 
 func door_state() -> DoorStateScript:
 	if _door_state == null:
@@ -814,6 +822,7 @@ func on_link_state(state: String) -> void:
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		navigator.end_peek()
+		navigator.stop_route(Navigator.LINK_DOWN)
 		ports.body_view.confirm_body(false)
 		update_body_look()
 		lifecycle.forget(SessionReaders.LINK_DOWN)
@@ -859,6 +868,7 @@ func leave_game(why: String) -> void:
 		return
 	var was: String = ports.session.game_away()
 	ports.session.set_game_away(why)
+	navigator.stop_route(Navigator.LEFT_GAME)
 	if was.is_empty():
 		navigator.end_peek()
 		ports.body_view.confirm_body(false)
@@ -898,6 +908,8 @@ func on_game_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
 		group.following.refused(frame)
+		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
+			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary and str(frame.get("kind", "")) == "refused" \
 			and str(frame.get("detail", "")) in STEP_REFUSALS:
 		step_cautions.answered()
@@ -937,6 +949,7 @@ func on_remote_position(payload: Dictionary) -> void:
 	say_corpse()
 
 func on_you_died() -> void:
+	navigator.stop_route(Navigator.DIED)
 	if ports.body_view.body_confirmed and not ports.body_view.body_room.is_empty():
 		_corpse_room = ports.body_view.body_room
 
@@ -951,12 +964,12 @@ func say_corpse() -> void:
 		_corpse_room = ""
 		return
 	var place: String = str(ports.map.catalogue().rooms[_corpse_room].get("name", "the room you died in"))
-	var steps: PackedStringArray = CorpseRoute.way(ports.map.catalogue(), at, _corpse_room)
+	var steps: PackedStringArray = KnownRoute.way(ports.map.catalogue(), at, _corpse_room)
 	if steps.is_empty():
 		ports.ui.flash("Your corpse: %s (no known way from here)." % place)
 	else:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
-			CorpseRoute.short(steps)])
+			KnownRoute.short(steps)])
 func apply_remote_position() -> bool:
 	var placed: Dictionary = map_match.place(ports.map.catalogue(), ports.session.last_position())
 	var how: String = str(placed["how"])

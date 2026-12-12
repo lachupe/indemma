@@ -45,7 +45,8 @@ class Store(unittest.TestCase):
 
     def env(self, store, machine, **more):
         return mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": machine,
-                                            "INDEMMA_SESSIONS_DIR": str(self.sessions), **more})
+                                            "INDEMMA_SESSIONS_DIR": str(self.sessions), "CODEX_THREAD_ID": "",
+                                            "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "", "CLAUDE_PID": "", **more})
 
     def test_an_event_goes_to_its_machines_file_of_the_day_and_is_committed(self):
         with self.env(self.one, "one"):
@@ -95,6 +96,11 @@ class Store(unittest.TestCase):
         with self.env(self.one, "one", CLAUDE_PID="4242", CLAUDE_CODE_SESSION_ID="abc-1"):
             event = status_store.append("stage", {"ticket": "FIX.1", "stage": "gate"}, push=False)
         self.assertEqual((event["session"], event["name"]), ("abc-1", "Bake reshaping"))
+
+    def test_codex_events_record_the_current_thread(self):
+        with self.env(self.one, "one", CODEX_THREAD_ID="thread", CODEX_SESSION_ID="session", CLAUDE_CODE_SESSION_ID="outer"):
+            event = status_store.append("message", {"text": "ready", "id": "note1", "to": "all"}, push=False)
+        self.assertEqual(event["session"], "thread")
 
     def test_events_are_read_in_order_and_from_a_moment_on(self):
         with self.env(self.one, "one"):
