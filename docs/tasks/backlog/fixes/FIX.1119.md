@@ -11,35 +11,34 @@ owner: "unassigned"
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+No grid in the grass of open country. Owner: ActiveArea.allows (facts row dressing.player_area), src/runtime/rooms/active_area.gd.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: dressing.player_area, src/runtime/rooms/active_area.gd:allows.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- Low grass (up to 0.3) grows thinned on a room's ways as on its walking area; nothing taller on either; nothing at a walled room's door.
+- No straight bare lanes through open fields.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+tests/active_area_smoke.gd (check_low_on_ways and the dressing check); distance_dial_smoke, play_zone_smoke, cover_plan_smoke; quick_gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Cause: ADR 0315 (7ec46680da, 2026-12-10) made ActiveArea.allows() the one keep-clear rule and kept grass up to 0.3 off every way.
+In open country each room's ways run from its middle to each exit (RoomArea.doors_of: every side with a target), 2 units wide, so
+the near grass (CoverClutter's clear_of over every room) and the rooms' low dressing left straight bare lanes through every cell,
+tall grass only in the squares between. The baked ground field (decoded ground_field.bin round 2043) and CoverPlan's cell scatter
+are smooth and not the cause. The user chose "Low grass everywhere": ADR 0339.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12
+Implemented: ActiveArea.allows(): low pieces thinned on ways as on the area; at_door() keeps a walled room's door clear; ADR 0339; facts row.
+Validation: active_area_smoke, distance_dial_smoke, play_zone_smoke, cover_plan_smoke 4 of 4.
+Next action: hand over.
+Blockers / unverified: the look in game (no capture made).
 
 ## Request (the user's install, 2026-12-12)
 
