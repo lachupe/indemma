@@ -376,6 +376,24 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             self.assertEqual(os.listdir(out), ["manifest.json"])
 
 
+class GodotReadsTheFilesItNeeds(unittest.TestCase):
+    TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+
+    def test_6e_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+        for tag in ("6e", "8"):
+            linked = step_folders.links(tag)
+            for name, producer in self.TWINS.items():
+                self.assertEqual(linked.get(name), producer, "%s: %s" % (tag, name))
+
+    def test_8_takes_its_ways_and_their_twin_from_8r_not_7(self):
+        linked = step_folders.links("8")
+        self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8r", "8r"))
+
+    def test_6e_links_no_runs_folder_and_names_its_land_files(self):
+        self.assertNotIn("runs", step_folders.links("6e"))
+        self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS["6e"].reads)
+
+
 class Glob(unittest.TestCase):
     def test_a_read_glob_matches_the_producers_declared_writes(self):
         steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}
