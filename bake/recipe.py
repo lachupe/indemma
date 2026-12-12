@@ -78,6 +78,17 @@ LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edge
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "shell_rooms.json", "side_pieces.bin", "side_ways.json.gz", WAYS_RECORDS, "ways.var",
                 "way_walls.json")
+BAKE_KINDS = ("land_block", "land_block_stamp", "land_cells", "land_cells.code", "mountain.code", "mountain_block", "side_bank", "side_bank.code",
+              "surface.code", "surface_blade_band", "surface_border", "surface_corridor", "surface_crag_band", "surface_drain", "surface_fill_hole",
+              "surface_lip_line", "surface_plate", "surface_river", "surface_room_cuts", "surface_tile", "water_lines", "water_reach", "water_sheet",
+              "water_window")
+PLANES_KINDS = ("code", "ctx", "order", "plane", "room", "room_planes.solve", "room_planes.solve.code", "tile", "tile_in", "join_sheet.code",
+                "join_sheet.sheet", "join_window.code", "join_window.window") + tuple(
+    "join.%s%s" % (part, end) for part in ("banks", "decks_banks", "mouths", "ways") for end in ("", ".code"))
+STORY_PASSES_NAMED = ("trial-a", "trial-b", "real")
+LAND_KINDS = BAKE_KINDS + tuple("planes.land." + part for part in PLANES_KINDS) + tuple(
+    "%s.land.%s.%s" % (step, story, part) for story in STORY_PASSES_NAMED for step, parts in (("land", ("area", "code")), ("solve_regions", ("code", "window")))
+    for part in parts)
 RELEASE_FILES = (("2p", "people.json"), ("3r", "rooms.json.gz"), ("3l", "front_stairs.json"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
 RELEASE_STEPS = {
@@ -98,7 +109,8 @@ RELEASE_STEPS = {
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
     "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), reads=(("2p", "people.json"), ("2p", "people.var")),
               writes=("settle_input.json", "census_storyoff.json", "bake_input.json")),
-    "5": Code(python=("world_bake",), entry="world_bake", reads=BAKE_READS, writes=LAND_FILES + ("runs",)),
+    "5": Code(python=("world_bake",), entry="world_bake", reads=BAKE_READS + (("store", "layout_room"),),
+              writes=LAND_FILES + ("runs",) + tuple(("store", kind) for kind in LAND_KINDS)),
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
                reads=(("5", "*"),) + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells", "side_bank")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
@@ -141,7 +153,8 @@ RELEASE_STEPS = {
     "9": Code(python=("bake.bake_inputs",), entry="bake.bake_inputs", always="the manifest of the placed release, the sums of its files: cheap",
               reads=RELEASE_FILES, writes=("manifest.json",) + tuple(twin_name(name) for name in TWINNED)),
     "10": Code(python=("bake.tools.verify",), files=("tools/store_check.py",), entry="bake.tools.verify",
-               always="the verify stamp is the proof of this release, written by this run", reads=RELEASE_FILES + (("9", "*"),), writes=("verified.json",)),
+               always="the verify stamp is the proof of this release, written by this run", reads=RELEASE_FILES + (("9", "*"),),
+               writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify.sheet.code", "verify.sheet.window", "verify_verdict"))),
     "11": Code(python=("bake.place",), always="writes data/world, outside the release", reads=RELEASE_FILES + (("9", "*"), ("10", "verified.json"))),
     "12": Code(files=("tools/store.sh",), always="pushes to the store, outside the release"),
 }
