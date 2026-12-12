@@ -97,7 +97,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi)):
 		var deck_id: String = lo if ground.is_fixed(lo) else hi
 		var under: String = hi if deck_id == lo else lo
-		var edge: Vector3 = ground.edge_point(deck_id, side_toward(layout, deck_id, under), under)
+		var edge: Vector3 = way_end(layout, deck_id, under)
 		var foot := Vector3(edge.x, ground.at(edge.x, edge.z) if ground.land_holds(under) else ground.stand_height(under), edge.z)
 		if beside >= 0 and deck == "ladder":
 			ladder = deck_ladder(layout, deck_id, under, beside, deck_edge)
@@ -326,11 +326,58 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 			t += SAMPLE
 	return on_pier
 
+static func way_end(layout: MapLayout, id: String, far: String) -> Vector3:
+	var ground: GroundHeight = layout.ground
+	var side: int = side_toward(layout, id, far)
+	if not layout.rooms.has(far):
+		return ground.edge_point(id, side)
+	var rect: Rect2 = layout.rect_of(id)
+	var middle: Vector2 = rect.get_center()
+	var toward: Vector2 = layout.rect_of(far).get_center() - middle
+	if toward.length() < 0.0001:
+		var offset := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y) if side >= 0 and side < 4 else Vector2.ZERO
+		toward = offset if offset != Vector2.ZERO else Vector2.RIGHT
+	var heading: Vector2 = toward.normalized()
+	var reach: float = INF
+	if absf(heading.x) > 0.0001:
+		reach = minf(reach, rect.size.x * 0.5 / absf(heading.x))
+	if absf(heading.y) > 0.0001:
+		reach = minf(reach, rect.size.y * 0.5 / absf(heading.y))
+	reach *= Grid.SIZE
+	var on_land: bool = ground.land_holds(id)
+	var from: Vector2 = middle * Grid.SIZE
+	var plate: Dictionary = ground.plate_rim(id) if on_land else {}
+	if not plate.is_empty():
+		reach = rim_reach_along(plate["radii"], plate["centre"], from, heading, reach)
+	else:
+		reach -= GroundHeight.EDGE_INSET
+	var point: Vector2 = from + heading * maxf(reach, 0.0)
+	return Vector3(point.x, ground.at(point.x, -point.y) if on_land else ground.stand_height(id), -point.y)
+
+static func rim_reach_along(radii: PackedFloat32Array, plate_centre: Vector2, from: Vector2, heading: Vector2, limit: float) -> float:
+	var inside := func(distance: float) -> bool:
+		var offset: Vector2 = from + heading * distance - plate_centre
+		return offset.length() <= PlateRim.radius_toward(radii, offset.angle()) - GroundHeight.RIM_INSET
+	var wanted: float = maxf(limit - GroundHeight.RIM_INSET, 0.0)
+	if not inside.call(0.0):
+		return 0.0
+	if inside.call(wanted):
+		return wanted
+	var low: float = 0.0
+	var high: float = wanted
+	for step: int in range(24):
+		var mid: float = (low + high) * 0.5
+		if inside.call(mid):
+			low = mid
+		else:
+			high = mid
+	return low
+
 const EDGE_KEEP: float = 1.6
 
 static func end_of(layout: MapLayout, id: String, far: String) -> Vector3:
 	var ground: GroundHeight = layout.ground
-	var end: Vector3 = meet_floor(layout, id, ground.edge_point(id, side_toward(layout, id, far), far))
+	var end: Vector3 = meet_floor(layout, id, way_end(layout, id, far))
 	var rect: Rect2 = layout.rect_of(id)
 	var west: float = rect.position.x * Grid.SIZE + EDGE_KEEP
 	var east: float = rect.end.x * Grid.SIZE - EDGE_KEEP

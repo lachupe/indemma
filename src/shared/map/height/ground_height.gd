@@ -728,18 +728,13 @@ func entrance_lift(id: String) -> float:
 const EDGE_INSET: float = 3.0
 const RIM_INSET: float = 0.3
 
-func edge_point(id: String, side: int, target: String = "") -> Vector3:
+func edge_point(id: String, side: int) -> Vector3:
 	var map: MapLayout = layout()
 	if map == null:
 		return Vector3.ZERO
 	var rect: Rect2 = map.rect_of(id)
-	var middle: Vector2 = rect.get_center()
 	var offset := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y) if side >= 0 and side < 4 else Vector2.ZERO
-	var toward: Vector2 = map.rect_of(target).get_center() - middle if not target.is_empty() and map.rooms.has(target) else offset
-	if toward.length() < 0.0001:
-		toward = offset if offset != Vector2.ZERO else Vector2.RIGHT
-	var toward_target: bool = not target.is_empty() and map.rooms.has(target)
-	var heading: Vector2 = toward.normalized()
+	var heading: Vector2 = offset if offset != Vector2.ZERO else Vector2.RIGHT
 	var reach: float = INF
 	if absf(heading.x) > 0.0001:
 		reach = minf(reach, rect.size.x * 0.5 / absf(heading.x))
@@ -747,47 +742,22 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 		reach = minf(reach, rect.size.y * 0.5 / absf(heading.y))
 	reach *= Grid.SIZE
 	var on_land: bool = land_holds(id)
-	var from: Vector2 = middle * Grid.SIZE
-	if on_land:
-		var plate: Variant = land.surface.plates.get(id) if land.surface != null else null
-		if plate is Dictionary and (plate as Dictionary).has("rim") and (plate as Dictionary).has("c") and ((plate as Dictionary)["rim"] as Array).size() == PlateRim.BEARINGS:
-			var radii: Array = (plate as Dictionary)["rim"]
-			var centre: Array = (plate as Dictionary)["c"]
-			var plate_centre: Vector2 = Vector2(float(centre[0]), float(centre[1])) * Grid.SIZE
-			var rim_radii := PackedFloat32Array(radii)
-			if toward_target:
-				reach = rim_reach_along(rim_radii, plate_centre, from, heading, reach)
-			else:
-				from = plate_centre
-				var rim: float = PlateRim.radius_toward(rim_radii, heading.angle())
-				reach = minf(reach - RIM_INSET, rim - RIM_INSET)
-		else:
-			reach -= EDGE_INSET
+	var from: Vector2 = rect.get_center() * Grid.SIZE
+	var plate: Dictionary = plate_rim(id) if on_land else {}
+	if not plate.is_empty():
+		from = plate["centre"]
+		reach = minf(reach - RIM_INSET, PlateRim.radius_toward(plate["radii"], heading.angle()) - RIM_INSET)
 	else:
 		reach -= EDGE_INSET
 	var point: Vector2 = from + heading * maxf(reach, 0.0)
-	var x: float = point.x
-	var z: float = -point.y
-	return Vector3(x, at(x, z) if on_land else stand_height(id), z)
+	return Vector3(point.x, at(point.x, -point.y) if on_land else stand_height(id), -point.y)
 
-static func rim_reach_along(radii: PackedFloat32Array, plate_centre: Vector2, from: Vector2, heading: Vector2, limit: float) -> float:
-	var inside := func(distance: float) -> bool:
-		var offset: Vector2 = from + heading * distance - plate_centre
-		return offset.length() <= PlateRim.radius_toward(radii, offset.angle()) - RIM_INSET
-	var wanted: float = maxf(limit - RIM_INSET, 0.0)
-	if not inside.call(0.0):
-		return 0.0
-	if inside.call(wanted):
-		return wanted
-	var low: float = 0.0
-	var high: float = wanted
-	for step: int in range(24):
-		var mid: float = (low + high) * 0.5
-		if inside.call(mid):
-			low = mid
-		else:
-			high = mid
-	return low
+func plate_rim(id: String) -> Dictionary:
+	var plate: Variant = land.surface.plates.get(id) if land.surface != null else null
+	if not plate is Dictionary or not (plate as Dictionary).has("rim") or not (plate as Dictionary).has("c") or ((plate as Dictionary)["rim"] as Array).size() != PlateRim.BEARINGS:
+		return {}
+	var centre: Array = (plate as Dictionary)["c"]
+	return {"centre": Vector2(float(centre[0]), float(centre[1])) * Grid.SIZE, "radii": PackedFloat32Array((plate as Dictionary)["rim"])}
 
 func is_fixed(id: String) -> bool:
 	return land.surface != null and land.surface.room_fixed.has(id)
