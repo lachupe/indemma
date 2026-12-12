@@ -47,6 +47,7 @@ from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import walk_step
 from bake.side_pieces import way_clear
+from bake.side_pieces.way_clear import NONBLOCK_ROLES
 from bake.side_pieces import support
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
@@ -76,7 +77,6 @@ MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "sno
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
          "kit_plain"]
-NONBLOCK_ROLES = ("ford", "mouth", "kit_door", "kit_mouth")
 CLOSES_BIT = 0x80
 
 REED_GREEN, SEDGE = 0x6f9450, 0x9a9642

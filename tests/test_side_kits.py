@@ -562,6 +562,26 @@ class InAWay(unittest.TestCase):
             self.assertEqual(left, [], u)                                      # nothing for FIX.496's census to exempt
             self.assertEqual(over, {"over": {self.KEY: ["other"]}} if self.hits(ps, w).size else {}, u)
 
+    def test_a_sides_own_way_keeps_its_posts_out_as_t3_does(self):
+        """pkg29's Moria gate 96683:north|96979:south: a post at the end of a doorway side shorter than its way's clearance stood in the side's own
+        way. The guard and T3 judge one rule: on its own way a side's doorway piece is let stand (way_clear.NONBLOCK_ROLES), any other piece is not."""
+        from types import SimpleNamespace
+        from bake.side_pieces import way_clear
+        w = corridor(self.g, self.g.L / 2.0, key=self.KEY)
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
+        mx, my = self.g.xy(self.g.L / 2.0, 0.0)
+        near_x, near_y = self.g.xy(self.g.L / 2.0 - 0.8, 0.0)
+
+        def made(role, x, y):
+            return SimpleNamespace(role=role, x=x, y=y, wr=0.65, h=3.0, z=10.0)
+        gate = made("kit_door", mx, my)
+        post = made("kit_post", near_x, near_y)
+        self.assertIn("kit_door", way_clear.NONBLOCK_ROLES)
+        self.assertEqual(sk.ways_hit(sp, self.g, [gate], self.ground, index), [])
+        self.assertEqual([h["key"] for h in sk.ways_hit(sp, self.g, [gate, post], self.ground, index)], [self.KEY])
+        self.assertTrue(sk.in_ways(sp, self.g, [post], self.ground, index))
+        self.assertTrue(len(self.hits([post], w)))
+
     def test_stands_is_the_predicate_lay_lays_by(self):
         """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
         for w in (corridor(self.g, self.g.L / 2.0, along_side=True), corridor(self.g, self.g.L / 2.0), corridor(self.g, 2.0, bridge=True)):
