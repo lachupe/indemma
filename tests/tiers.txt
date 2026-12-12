@@ -801,6 +801,7 @@ effect_events_smoke fast
 baked_layout_smoke fast
 room_facts_drawn_smoke fast
 exit_rule_smoke fast
+relief_height_smoke fast
 head_ties_smoke map
 figure_stage_smoke fast
 front_stairs_smoke map

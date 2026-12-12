@@ -26,7 +26,6 @@ from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine, write_fine
 from bake.shared.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
 from bake.land.hand import course_texels, keep_statements, level_hand_rivers, stamp_hand_summits
-from bake.inputs.hand_readers import planned_ledges, read_ledges
 from bake.land.knowledge import LAYER_DEFAULTS, SOURCE_RANK
 from bake.land.readings import readings_settings
 from bake.land.relief_land import exit_verdict
@@ -439,18 +438,15 @@ def check_doors(expect):
 
 
 def check_ledges(expect):
-    """The release's ledge contract (bake/tools/verify.py ledge_faults()) on made-up planner files and world.json entries: a whole zigzag kept,
+    """The release's ledge contract (bake/tools/verify.py ledge_faults()) on made-up ledge_course pieces and world.json entries: a whole zigzag kept,
     one with a stretch steeper than a lane left to a ladder; planned ledges shipping none, a count short of the planned with nothing
     left to ladders, a planner file the bake did not read, or one with no ledge, each a fault."""
-    import tempfile
+    from bake.ways import ledge_courses
     whole = [[0, 0, 0], [0, 0.2, 0], [1, 0.8, 0], [0, 1.4, 0], [0, 1.6, 0]]
     broken = [[0, 0, 0], [0, 0.2, 0], [0.5, 3.9, 0], [0, 4.0, 0]]
-    with tempfile.TemporaryDirectory() as folder:
-        path = os.path.join(folder, "ledges.json")
-        with open(path, "w") as handle:
-            json.dump({"ledges": [{"rooms": ["1", "2"], "course": whole, "whole": True},
-                                  {"rooms": ["3", "4"], "course": broken, "whole": False}]}, handle)
-        planned, kept = planned_ledges(path), read_ledges(path)
+    pieces = {"1|2|5": {"rooms": ["1", "2"], "course": whole, "whole": True, "found_in": ["1", 0]},
+              "3|4|4": {"rooms": ["3", "4"], "course": broken, "whole": False, "found_in": ["3", 0]}}
+    planned, kept = ledge_courses.planned(pieces), ledge_courses.kept(pieces)
     expect(len(planned) == 2 and len(kept) == 1 and kept[0]["rooms"] == ["1", "2"],
            "ledges: of a whole zigzag and a broken one both planned, the whole one kept: %d, %s" % (len(planned), kept))
     good = {"count": 1, "planned": 2, "left_to_ladders": 1}

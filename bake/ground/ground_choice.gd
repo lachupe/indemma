@@ -78,6 +78,12 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var deck: String = LayoutLand.deck_over(map, id)
 		if not deck.is_empty():
 			record["dk"] = deck
+		var floor_baked: float = baked_floor(id)
+		if not is_nan(floor_baked):
+			record["bf"] = floor_baked
+		var faces: Array = [0, 1, 2, 3].map(func(side: int) -> float: return FaceDepth.face_depth(map.catalogue(), id, side, map))
+		if faces.any(func(depth: float) -> bool: return depth != 0.0):
+			record["fd"] = faces
 		record.merge(ground_facts(id))
 		result[id] = record
 	holes_in(MapLayout.WORLD)

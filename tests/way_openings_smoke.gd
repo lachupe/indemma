@@ -67,8 +67,6 @@ func run() -> void:
 		var grown: Dictionary = WayRules.fit_on(disc(reach + 0.01), stairs, WayRules.small_kind(finish))
 		check(str(grown["plate_fit"]) != WayRules.NOWHERE,
 			"A plate of the small reach %.2f holds the %s room's small kind: %s" % [reach, finish, grown])
-	var records := {"7": {"down": WayRecords.encode("down", none)}}
-	check(load("res://bake/steps/bake_ways.gd").unfitted(records).size() == 1, "The bake names it")
 
 	for kind: String in WayShape.kinds():
 		if kind in ["water", "ledge"]:

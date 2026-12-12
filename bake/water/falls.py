@@ -15,34 +15,17 @@ chasm in no canyon is no body (FIX.493: a deathtrap is an exit, never a room dra
 the words."""
 from __future__ import annotations
 
-import json
-import os
 import re
 
 from bake.shared.exit_rule import walk_kind
 from bake.shared import lexicon, words
 from bake.shared.lexicon import drop_kind
-from bake.shared import code_ran
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 NAME_WORD = re.compile(r"[a-z]{4,}")
 NOT_A_NAME_WORD = {"with", "from", "into", "over", "under", "near", "along", "beside", "edge", "path", "trail", "road", "side"}
 DROP_DEPTH = lexicon.FALL_DEPTH
-@code_ran.memo()
-def _death_rules():
-    """The death words in SpaceRulesMap.death_kind()'s order, from the one list (data/vocab/room_words.json)."""
-    from bake.shared import paths as store_paths
-    with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
-        said = json.load(handle)
-    return [(k, re.compile(said["space_rules_map.DEATH_" + k].replace("(?i)", ""), re.I)) for k in ("FIRE", "WATER", "FALL")]
-
-
-def is_fall(name, desc):
-    """Whether a deathtrap's words make it a fall: SpaceRulesMap.death_kind() over its name and description, the first of fire, water, fall that
-    matches. For rooms the settle input's `fall_cells` does not list (they are the surface's only); the caller checks the DEATHTRAP flag."""
-    text = " ".join(("%s . %s" % (name or "", desc or "")).lower().split())
-    return next((k for k, rx in _death_rules() if rx.search(text)), "") == "FALL"
 
 
 def name_words(name):

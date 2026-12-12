@@ -14,14 +14,13 @@ Tiers of command():
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
-                               [--ledges L] [--label NAME] [--snapshot-run RUN] [--from-stage S]
+                               [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
 runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
 other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
-  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
 import os
@@ -59,12 +58,12 @@ RELEASE_STEPS = {
     "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
     "5": Code(python=("world_bake",), entry="world_bake"),
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land"),
-    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
-    "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
-    "6m": Code(always="a move of one file: nothing to keep"),
+    "6c": Code(rows=("cave_shell_members",), entry="bake.cave_shell.shell_members"),
+    "6w": Code(rows=("way_land",), godot=WAYS + ("bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,),
+               entry="bake.ways.land_ways"),
     "7": Code(python=("world_bake",), entry="world_bake"),
-    "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),
+    "8s": Code(rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), entry="bake.ways.seat_pieces"),
+    "8w": Code(rows=("way_export",), entry="bake.ways.way_export"),
     "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout"),
     "8o": Code(python=("bake.ground_owners.ground_owners",), entry="bake.ground_owners.ground_owners"),
     "8i": Code(rows=("land_inputs",), entry="bake.land_inputs.land_inputs"),
@@ -78,9 +77,9 @@ RELEASE_STEPS = {
 }
 
 
-def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
+def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, people=None, front_stairs=None, edge_land=None, rooms=None, shell_rooms=None):
+            people=None, front_stairs=None, edge_land=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's)."""
     if tier not in TIERS:
@@ -106,9 +105,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--tile-pieces", "land" if tier == "release-land" else "world"]
     if tier == "release-land":
         return argv + ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
-    argv += ["--ledges", ledges]
-    argv += ["--ways", ways] if ways else []
-    argv += ["--shell-rooms", shell_rooms] if shell_rooms else []
+    argv += ["--ledges"]
     argv += ["--edge-land", edge_land] if edge_land else []
     if out:
         argv += ["--out", out]
@@ -155,57 +152,27 @@ def inputs(map, work, facts_out=None):
             ("4", "bake facts: settle input and census (story off)", godot)]
 
 
-def ledges(map, land, out, edges):
-    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--edges=%s" % edges]
-
-
-def ways(map, land, out, shell, edges, people=None, ledges=None):
-    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges] + (["--people=%s" % people] if people else []) + (["--ledges=%s" % ledges] if ledges else [])
-
-
-def seat(map, world, out, shell, edges, people=None):
-    return ["env", "MUME_WORLD_FINE=%s" % world, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground"] + (["--people=%s" % people] if people else [])
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
-    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "people", "front-stairs", "edge-land", "rooms", "shell-rooms"):
+    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "label", "snapshot-run", "workers", "dump",
+                 "from-stage", "people", "front-stairs", "edge-land", "rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
         two.add_argument("--" + name)
-    three = sub.add_parser("ledges")
-    for name in ("map", "land", "out", "edges"):
-        three.add_argument("--" + name)
-    four = sub.add_parser("ways")
-    for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
-        four.add_argument("--" + name)
-    five = sub.add_parser("seat")
-    for name in ("map", "world", "out", "shell", "edges", "people"):
-        five.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
-                        ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
-                        from_stage=a.from_stage, ways=a.ways, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land, rooms=a.rooms, shell_rooms=a.shell_rooms)
+                        label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
+                        from_stage=a.from_stage, front_stairs=a.front_stairs,
+                        people=a.people, edge_land=a.edge_land, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
         for tag, name, line in inputs(a.map, a.work, a.facts_out):
             print("%s\t%s\t%s" % (tag, name, " ".join(shlex.quote(word) for word in line)))
-    elif a.what == "ways":
-        print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
-    elif a.what == "seat":
-        print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people)))
-    else:
-        print("\n".join(ledges(a.map, a.land, a.out, a.edges)))
     return 0
 
 

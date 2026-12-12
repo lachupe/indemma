@@ -1,0 +1,160 @@
+"""The seat on the final land (release step 8s, bake/ways/seat_pieces.py): the ground ends are decided again in Python on the final land's
+layout, only they are seated, and every end's heights are reckoned over the records through the cave shell with the seated ends laid in.
+Per edit (ADR 0328: "all steps support per-edit processing"), a run decides again only the rooms whose reads an edit touched, on the store's
+one per-piece mechanism (way_seat_reads, writer way_seat), and its pieces are a fresh store's whole run's.
+
+    python3 -m unittest tests.test_way_seat
+"""
+import copy
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake.layout import baked_layout, land_layout  # noqa: E402
+from bake.tools import room_facts_fixture  # noqa: E402
+from bake.ways import land_ways, placed_ways, seat_pieces, way_heights, way_records  # noqa: E402
+from tests.test_way_trace import made_up, run, stage_of, store_in  # noqa: E402
+
+
+def seat(store, folder, given, final=None):
+    final = final or given
+    run(store, folder, given)
+    land_ways.put(store, stage_of(final), baked_layout.SEAT)
+    shell = way_records.taken(store, "shell")
+    said = []
+    with store.tx() as tx:
+        ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, final["land"]), {}, baked_layout.SEAT)
+        made = seat_pieces.decided(tx, ways, copy.deepcopy(shell["ends"]), said.append)
+        whole = whole_seat(ways, shell["ends"])
+    return made, whole, shell, said
+
+
+def whole_seat(ways, shell_ends):
+    rooms = list(ways.w.catalogue.keys)
+    ground = {}
+    for rid in placed_ways.ordered(rooms):
+        own = {d: e for d, e in ways.records(rid).items() if e.get("ground")}
+        if own:
+            ground[rid] = own
+    laid = {k: dict(room) for k, room in shell_ends.items()}
+    for rid, own in ground.items():
+        laid.setdefault(rid, {}).update(own)
+    return {seat_pieces.SEAT: ground, seat_pieces.HEIGHT: way_heights.of_records(ways.laid, set(rooms), ways.far, laid)}
+
+
+def pieces(store):
+    with store.tx() as tx:
+        return {kind: tx.all(kind) for kind in seat_pieces.KINDS + (seat_pieces.READS,)}
+
+
+class Seat(unittest.TestCase):
+    def test_only_the_ground_ends_are_seated_and_the_heights_are_the_whole_maps(self):
+        store, folder = store_in(self)
+        _made, whole, _shell, said = seat(store, folder, made_up())
+        held = pieces(store)
+        self.assertTrue(whole[seat_pieces.SEAT] and whole[seat_pieces.HEIGHT])
+        self.assertTrue(all(end.get("ground") for own in held[seat_pieces.SEAT].values() for end in own.values()))
+        self.assertEqual(held[seat_pieces.SEAT], whole[seat_pieces.SEAT])
+        self.assertEqual(held[seat_pieces.HEIGHT], whole[seat_pieces.HEIGHT])
+        self.assertTrue(said[0].startswith("way records: 2 ends over the ground seated on the final land"))
+
+    def test_the_shells_records_are_not_changed(self):
+        store, folder = store_in(self)
+        given = made_up()
+        run(store, folder, given)
+        land_ways.put(store, stage_of(given), baked_layout.SEAT)
+        shell = way_records.taken(store, "shell")
+        before = copy.deepcopy(shell["ends"])
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
+            seat_pieces.decided(tx, ways, shell["ends"], lambda _m: None)
+        self.assertEqual(shell["ends"], before)
+
+
+class OnlyEqualsWhole(unittest.TestCase):
+    def edited(self, edit, final_only=False):
+        store, folder = store_in(self)
+        given = made_up()
+        first, _whole, _shell, _said = seat(store, folder, given)
+        self.assertEqual(first.woken, set(given["rooms"]))
+        after = copy.deepcopy(given)
+        edit(after)
+        made, whole, _shell, _said = seat(store, folder, given if final_only else after, after)
+        fresh, fresh_folder = store_in(self)
+        seat(fresh, fresh_folder, given if final_only else after, after)
+        self.assertEqual(pieces(store), pieces(fresh))
+        held = pieces(store)
+        self.assertEqual(held[seat_pieces.SEAT], whole[seat_pieces.SEAT])
+        self.assertEqual(held[seat_pieces.HEIGHT], whole[seat_pieces.HEIGHT])
+        return made.woken
+
+    def test_a_run_with_nothing_edited_decides_no_room(self):
+        self.assertEqual(self.edited(lambda given: None), set())
+
+    def test_a_rooms_words_wake_the_room_and_its_partner_only(self):
+        def edit(given):
+            given["rooms"]["2"]["name"] = "A dusty loft"
+        self.assertEqual(self.edited(edit), {"1", "2"})
+
+    def test_a_move_on_the_final_land_only_wakes_the_rooms_that_read_it(self):
+        def edit(given):
+            given["centres"]["4"] = [6.3, 0.2]
+        self.assertEqual(self.edited(edit, final_only=True), {"3", "4"})
+
+    def test_the_final_land_under_a_ground_way_wakes_its_pair_only(self):
+        def edit(given):
+            given["land"]["rows"] = [[max(0.0, min(2.0, float(x - 4) * 1.5)) for x in range(-2, 13)] for _ in range(5)]
+        self.assertEqual(self.edited(edit, final_only=True), {"3", "4"})
+
+    def test_a_far_floor_on_the_final_land_reheights_its_partner(self):
+        def edit(given):
+            given["floors"]["4"] = 2.5
+        self.assertEqual(self.edited(edit, final_only=True), {"3", "4"})
+
+    def test_a_way_the_first_land_moved_reheights_the_rooms_that_read_its_end(self):
+        def edit(given):
+            given["centres"]["2"] = [0.3, 0.2]
+        self.assertEqual(self.edited(edit), {"1", "2"})
+
+    def test_a_room_gone_takes_its_pieces_and_wakes_its_neighbours_only(self):
+        def edit(given):
+            del given["rooms"]["5"]
+            del given["rooms"]["3"]["exits"]["north"]
+        self.assertTrue(self.edited(edit).isdisjoint({"1", "2"}))
+
+
+class FarEnds(unittest.TestCase):
+    def test_a_rooms_heights_read_its_far_end_by_value(self):
+        store, folder = store_in(self)
+        seat(store, folder, made_up())
+        self.assertIn("end:2", pieces(store)[seat_pieces.READS]["1"]["checked"])
+
+    def test_a_room_whose_far_ground_end_was_seated_other_is_decided_again(self):
+        store, folder = store_in(self)
+        given = made_up()
+        seat(store, folder, given)
+        with store.tx() as tx:
+            held = tx.get(seat_pieces.READS, "4")
+            tx.put(seat_pieces.READS, "4", dict(held, read=[], checked={"end:3": tx.get(seat_pieces.READS, "3")["checked"]["end:3"]}), seat_pieces.BY)
+        after = copy.deepcopy(given)
+        after["centres"]["3"] = [4.3, -0.2]
+        made, _whole, _shell, _said = seat(store, folder, given, after)
+        self.assertEqual(made.woken, {"3", "4"})
+
+    def test_a_ground_flag_change_in_way_end_wakes_that_room(self):
+        store, folder = store_in(self)
+        given = made_up()
+        seat(store, folder, given)
+        shell = way_records.taken(store, "shell")
+        flipped = copy.deepcopy(shell["ends"])
+        flipped["1"]["up"] = dict(flipped["1"]["up"], ground=True)
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
+            made = seat_pieces.seated(tx, ways, flipped, False)
+        self.assertIn("1", made.woken)
+
+
+if __name__ == "__main__":
+    unittest.main()

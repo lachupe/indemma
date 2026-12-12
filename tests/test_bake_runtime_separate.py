@@ -40,6 +40,7 @@ DECIDING_LEFT = {
     "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
     "room.drawn_scale": "MapLayout.scale_of: to become a baked room field",
     "room.static_geometry": "the room producer: the bake's room_tiles step stores it, the game runs it for a room the store does not hold",
+    "ground.drawn_relief": "ReliefHeight.drawn_height: the room producer draws the ground from the record's relief; the bake's ways read the same rows through its declared mirror",
 }
 
 

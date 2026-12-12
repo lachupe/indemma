@@ -87,7 +87,7 @@ class Scratch(unittest.TestCase):
         return self.sides.read_text().split(), done.stdout
 
     def test_a_layout_change_is_its_own_outcome_and_passes_without_an_override(self):
-        said = "sides: LAYOUT CHANGED: the kept world predates shell_rooms.json (this code's bake writes it)"
+        said = "sides: LAYOUT CHANGED: the kept world predates frame_land.bin (this code's bake writes it)"
         probed, out = self.preflight(1, SIDES_CODE="3", SIDES_SAYS=said)
         self.assertEqual(probed, ["probed"])
         self.assertIn("preflight: " + said, out)

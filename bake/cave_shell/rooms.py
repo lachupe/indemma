@@ -118,11 +118,11 @@ def _rows_at(source):
 
 
 def records_source(edges_path, ways=None):
-    """Where a frame's way records come from: `ways` (given, world dir), the records the stages before the shell leave in the world dir
+    """Where a frame's way records come from: `ways` (the ways' store path), the records the stages before the shell leave in the world dir
     (bake/ways/way_records.py shell_input(), the shell's step); else the file beside the edge table `edges_path` (a finished folder's, for
     the tools that read one)."""
     if ways is not None:
-        return (ways[0] or None, os.path.abspath(ways[1]))
+        return (os.path.abspath(ways[0]) if ways[0] else None,)
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 
@@ -601,10 +601,10 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
             room.owner = "built"
     hold_with_the_hall(rooms, {k for k, r in rooms.items() if r.shell and k not in finish and r.kit.startswith("orcish")})
-    from bake.water import falls
+    from bake.room_rules.room_facts.death_kind import is_fall
     for k, room in rooms.items():    # a fall's bottom room is undrawn (the user, 2026-11-25): no hollow; rock, or the open shaft where the place shows it (voids)
         said = names.get(k) or {}
-        if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
+        if "DEATHTRAP" in str(said.get("loadflags", "")) and is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
 
