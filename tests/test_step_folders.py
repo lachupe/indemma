@@ -360,6 +360,22 @@ class Ingest(unittest.TestCase):
             self.assertEqual(begin.call_count, 2)
 
 
+class NineWritesTheManifestOnly(unittest.TestCase):
+    def test_step_nine_declares_and_writes_manifest_json_alone(self):
+        self.assertEqual(recipe.RELEASE_STEPS["9"].writes, ("manifest.json",))
+        from bake import bake_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            release, out, project = (os.path.join(tmp, name) for name in ("release", "out", "project"))
+            for folder in (release, out, project):
+                os.makedirs(folder)
+            with open(os.path.join(release, "manifest.json"), "w") as handle:
+                json.dump({"inputs": {}}, handle)
+            with open(os.path.join(release, "people.json"), "w") as handle:
+                json.dump({"people": {}}, handle)
+            bake_inputs.write_release(release, out, project=project)
+            self.assertEqual(os.listdir(out), ["manifest.json"])
+
+
 class Glob(unittest.TestCase):
     def test_a_read_glob_matches_the_producers_declared_writes(self):
         steps = {"a": recipe.Code(writes=("x.bin", "y.bin", "z.json")), "b": recipe.Code(reads=(("a", "*.bin"), ("a", "z.json")))}

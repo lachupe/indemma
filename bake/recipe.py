@@ -34,7 +34,6 @@ from typing import NamedTuple
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
-from bake.shared.godot_variant import TWINNED, twin_name  # noqa: E402
 from bake.shared.manifest import WAYS_RECORDS  # noqa: E402
 
 PYTHON = "python3"
@@ -96,7 +95,8 @@ SIDE_KINDS = ("frame_land.code", "frame_land:out", "frame_land_view.code", "fram
               "side_view:global", "side_view:key", "side_view:land", "side_view:world")
 WORLD_KINDS = BAKE_KINDS + SIDE_KINDS + tuple("planes.world." + part for part in PLANES_KINDS) + tuple(
     "%s.world.%s" % (field, part) for field in ("cover_field", "paint") for part in ("code", "ctx", "tile", "tile_in"))
-RELEASE_FILES = (("2p", "people.json"), ("3r", "rooms.json.gz"), ("3l", "front_stairs.json"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
+RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
+                 ("3l", "front_stairs.var"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
 RELEASE_STEPS = {
     "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
@@ -158,7 +158,7 @@ RELEASE_STEPS = {
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.step",
                reads=tuple(read for read in RELEASE_FILES if read[0] != "8t"), writes=("room_tiles.bin",)),
     "9": Code(python=("bake.bake_inputs",), entry="bake.bake_inputs",
-              reads=RELEASE_FILES, writes=("manifest.json",) + tuple(twin_name(name) for name in TWINNED)),
+              reads=RELEASE_FILES, writes=("manifest.json",)),
     "10": Code(python=("bake.tools.verify",), files=("tools/store_check.py",), entry="bake.tools.verify",
                reads=RELEASE_FILES + (("9", "*"),),
                writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify.sheet.code", "verify.sheet.window", "verify_verdict"))),
