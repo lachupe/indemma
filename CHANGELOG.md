@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — The 0.2.0 release notes add what pkg28 and pkg29 brought: place sounds, notices, offline characters, real models first and the east temple.
+
 ## 2026-12-12 — A cave mouth above a valley's river stands on its path with a foot of rock, no longer hanging over the valley
 
 ## 2026-12-12 — The lid over a way down lies on sloping land along its whole edge, never standing over it downhill
@@ -291,8 +293,6 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Closed the stale PERF.57 map-tier pooling record after package nb1207j.
 
 ## 2026-12-08 — Tickets no picture can judge (sound, performance, feel) reach the acceptance page on the user's word, with their question and no pictures (FEAT.557)
-
-## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
 
 ## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
 
